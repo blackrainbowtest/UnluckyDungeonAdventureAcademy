@@ -21,12 +21,19 @@
 
 # game/data/player.rpy
 
+define player_start_max_hp = 100
+define player_start_max_mp = 50
+
 default player = {
     "name": "",
     "age": 18,
     "avatar": "nyra_01",
     "level": 1,
     "exp": 0,
+    "hp": player_start_max_hp,
+    "max_hp": player_start_max_hp,
+    "mp": player_start_max_mp,
+    "max_mp": player_start_max_mp,
     "free_points": 6,
 
     "talents": {
@@ -46,3 +53,12 @@ default player = {
         "mana": 5 # Магический запас
     }
 }
+
+init python:
+    def change_player_hp(amount):
+        maximum = player.get("max_hp", player_start_max_hp)
+        player["hp"] = max(0, min(maximum, player.get("hp", maximum) + amount))
+
+    def change_player_mp(amount):
+        maximum = player.get("max_mp", player_start_max_mp)
+        player["mp"] = max(0, min(maximum, player.get("mp", maximum) + amount))

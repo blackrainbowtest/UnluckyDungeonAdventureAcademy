@@ -70,6 +70,16 @@ define menu_music_tracks = [
     "audio/music/main_menu/menu_track_02.ogg",
     "audio/music/main_menu/menu_track_03.ogg",
 ]
+
+define game_music_tracks = sorted(
+    (
+        path for path in renpy.list_files()
+        if path.startswith("audio/music/game/game_track_")
+        and path.endswith(".ogg")
+        and path.removeprefix("audio/music/game/game_track_").removesuffix(".ogg").isdecimal()
+    ),
+    key=lambda path: int(path.rsplit("_", 1)[-1][:-4]),
+)
 ## menu_track_01.ogg
 ## menu_track_02.ogg
 ## menu_track_03.ogg

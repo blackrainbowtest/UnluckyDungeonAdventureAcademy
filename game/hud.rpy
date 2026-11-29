@@ -1,0 +1,109 @@
+#   ____  ____  _     ___ _____ ____  _   _    _    ____  ____    ____ _____ _   _ ____ ___ ___  
+#  / ___||  _ \| |   |_ _|_   _/ ___|| | | |  / \  |  _ \|  _ \  / ___|_   _| | | |  _ \_ _/ _ \ 
+#  \___ \| |_) | |    | |  | | \___ \| |_| | / _ \ | |_) | | | | \___ \ | | | | | | | | | | | | |
+#   ___) |  __/| |___ | |  | |  ___) |  _  |/ ___ \|  _ <| |_| |  ___) || | | |_| | |_| | | |_| |
+#  |____/|_|   |_____|___| |_| |____/|_| |_/_/   \_\_| \_\____/  |____/ |_|  \___/|____/___\___/ 
+
+# /* ******************************************************************************************************** */
+# /*                                                                                                          */
+# /*   File: C:\renpy\games\UnluckyDungeonAdventureAcademy\game\hud.rpy                                       */
+# /*                                                        /\_/\                                             */
+# /*                                                       ( •.• )                                            */
+# /*   By: unluckydungeonadventure.gmail.com                > ^ <                                             */
+# /*                                                                                                          */
+# /*   Created: 2026/11/29 15:19:11 by UDA                                                                    */
+# /*   Updated: 2026/11/29 15:19:11 by UDA                                                                    */
+# /*                                                                                                          */
+# /* ******************************************************************************************************** */
+
+default hud_collapsed = False
+
+
+screen hud():
+    if not main_menu and not _menu:
+        $ eye_path = "images/ui/hud/eye_closed.png" if hud_collapsed else "images/ui/hud/eye_open.png"
+        $ eye_size = (128, 128) if renpy.variant("touch") else (96, 96)
+
+        imagebutton:
+            idle Transform(eye_path, xysize=eye_size)
+            hover Transform(eye_path.removesuffix(".png") + "_hover.png", xysize=eye_size)
+            xalign 1.0
+            yalign 0.0
+            offset (-32, 32)
+            alt (_("Показать HUD") if hud_collapsed else _("Скрыть HUD"))
+            action ToggleVariable("hud_collapsed")
+
+        if not hud_collapsed:
+            $ avatar_path = nyra_avatars.get(player["avatar"])
+            $ max_hp = player.get("max_hp", player_start_max_hp)
+            $ max_mp = player.get("max_mp", player_start_max_mp)
+
+            fixed:
+                xysize (2059, 573)
+                at Transform(pos=(32, 32), zoom=0.4)
+
+                # Use panel-native coordinates and put its decorative frame over the portrait.
+                add Transform("images/ui/hud/hud_panel_avatar_bg.png", xysize=(488, 488)):
+                    pos (55, 45)
+
+                if avatar_path:
+                    add Transform(avatar_path, xysize=(488, 488), fit="contain"):
+                        pos (55, 45)
+
+                add "images/ui/hud/hud_panel.png"
+
+                text player["name"]:
+                    pos (625, 120)
+                    yanchor 0.5
+                    font gui.name_text_font
+                    size 56
+                    bold True
+                    color "#E9B2FF"
+                    substitute False
+
+                use hud_resource_bar("hp", 250, player.get("hp", max_hp), max_hp)
+                use hud_resource_bar("mp", 386, player.get("mp", max_mp), max_mp)
+
+            $ shortcut_size = (128, 128) if renpy.variant("touch") else (120, 120)
+            hbox:
+                pos (32, 288)
+                spacing 32
+
+                for icon, title, shortcut in (
+                    ("hud_map.png", _("Карта"), Show("world_map")),
+                    ("hud_inventory.png", _("Инвентарь"), None),
+                    ("hud_skills.png", _("Навыки"), None),
+                    ("hud_courtyard.png", _("Главный двор"), None),
+                ):
+                    $ icon_path = "images/ui/hud/" + icon
+                    $ icon_image = Transform(icon_path, xysize=shortcut_size)
+                    imagebutton:
+                        idle icon_image
+                        hover Transform(icon_path.removesuffix(".png") + "_hover.png", xysize=shortcut_size)
+                        insensitive icon_image
+                        alt title
+                        action shortcut
+                        sensitive (shortcut is not None)
+
+
+screen hud_resource_bar(resource, y, current, maximum):
+    $ asset = "images/ui/hud/hud_" + resource
+
+    add (asset + "_icon.png") pos (625, y - 13)
+    add (asset + "_bg.png") pos (755, y)
+
+    bar:
+        style "hud_resource_bar"
+        pos (755, y)
+        value StaticValue(current, maximum)
+        left_bar (asset + "_fill.png")
+
+
+style hud_resource_bar is bar:
+    xysize (1099, 97)
+    right_bar Null(1099, 97)
+    bar_resizing False
+    fore_gutter 0
+    aft_gutter 0
+    thumb None
+    thumb_shadow None

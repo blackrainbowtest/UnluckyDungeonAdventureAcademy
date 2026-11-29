@@ -21,13 +21,8 @@
 
 label academy_courtyard:
 
-    scene expression Solid("#384B40")
-    # scene expression Image(
-    #     "images/locations/academy_courtyard.png"
-    # )
+    scene expression Image("images/locations/academy_courtyard.png")
 
     window hide
-
-    pause
-
+    call screen hud
     return

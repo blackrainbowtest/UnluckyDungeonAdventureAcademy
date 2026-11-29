@@ -3,6 +3,14 @@
 # Определение персонажей игры.
 define e = Character(_('Эйлин'), color="#c8ffc8")
 
+init 10 python:
+    def restore_game_music_after_load():
+        queued = renpy.music.get_loop(channel="music") or []
+        if game_music_tracks and not any(renpy.loadable(track) for track in queued):
+            renpy.music.play(game_music_tracks, channel="music", loop=True)
+
+    config.after_load_callbacks.append(restore_game_music_after_load)
+
 # Вместо использования оператора image можете просто
 # складывать все ваши файлы изображений в папку images.
 # Например, сцену bg room можно вызвать файлом "bg room.png",
@@ -10,6 +18,9 @@ define e = Character(_('Эйлин'), color="#c8ffc8")
 
 # Игра начинается здесь:
 label start:
+
+    if game_music_tracks:
+        play music game_music_tracks loop
 
     call screen create_nyra
 

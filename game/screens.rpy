@@ -558,7 +558,9 @@ init python:
 
     def menu_music_stop():
         queued = renpy.music.get_loop(channel="music") or []
-        if menu_music_current() in menu_music_tracks or any(track in menu_music_tracks for track in queued):
+        if any(track in menu_music_tracks for track in queued) or (
+            not queued and menu_music_current() in menu_music_tracks
+        ):
             renpy.music.stop(channel="music", fadeout=0)
 
     config.start_callbacks.append(menu_music_stop)
@@ -1058,88 +1060,108 @@ screen file_slots(title):
 
                     $ slot = i + 1
 
-                    button:
-                        action FileAction(slot)
+                    $ slot_size = (660, 350) if phone_layout else (500, 350)
+                    $ delete_size = (88, 88) if phone_layout else (64, 64)
 
-                        xysize ((660, 350) if phone_layout else (500, 350))
-                        background ("gui/file_slots/empty_slot_phone_idle.png" if phone_layout else "gui/file_slots/empty_slot_idle.png")
-                        hover_background ("gui/file_slots/empty_slot_phone_hover.png" if phone_layout else "gui/file_slots/empty_slot_hover.png")
+                    fixed:
+                        xysize slot_size
 
-                        # Было: has vbox. Fixed позволяет привязать пустую подпись к низу карточки.
-                        # Было: has fixed (без явного размера внутренней области).
-                        has fixed:
-                            # Размер карточки минус padding по 20 px с каждой стороны.
-                            xysize ((620, 310) if phone_layout else (460, 310))
+                        button:
+                            action FileAction(slot)
 
-                        if not phone_layout and FileLoadable(slot):
-                            # ПК: скриншот (50, 20) относительно карточки, размер 400x225.
-                            add FileScreenshot(slot):
-                                xalign 0.5
-                                ypos 0
-                                xysize (400, 225)
+                            xysize slot_size
+                            background ("gui/file_slots/empty_slot_phone_idle.png" if phone_layout else "gui/file_slots/empty_slot_idle.png")
+                            hover_background ("gui/file_slots/empty_slot_phone_hover.png" if phone_layout else "gui/file_slots/empty_slot_hover.png")
 
-                            # Здесь впоследствии можно добавить прозрачную рамку поверх скриншота.
-                            # Дата отдельно от миниатюры: нижняя граница на Y=290 карточки.
-                            text FileTime(slot, format=_("{#file_time}%A, %d %B %Y, %H:%M"), empty=_("Пустой слот")):
-                                style "slot_time_text"
-                                xalign 0.5
-                                xsize 440
-                                textalign 0.5
-                                yalign 1.0
-                                yoffset -40
-                                size 18
-                                color "#FFF1C1"
-                                hover_color "#FFF1C1"
-                        elif phone_layout:
-                            if FileLoadable(slot):
-                                vbox:
+                            # Было: has vbox. Fixed позволяет привязать пустую подпись к низу карточки.
+                            # Было: has fixed (без явного размера внутренней области).
+                            has fixed:
+                                # Размер карточки минус padding по 20 px с каждой стороны.
+                                xysize ((620, 310) if phone_layout else (460, 310))
+
+                            if not phone_layout and FileLoadable(slot):
+                                # ПК: скриншот (50, 20) относительно карточки, размер 400x225.
+                                add FileScreenshot(slot):
                                     xalign 0.5
-                                    spacing 4
+                                    ypos 0
+                                    xysize (400, 225)
 
+                                # Здесь впоследствии можно добавить прозрачную рамку поверх скриншота.
+                                # Дата отдельно от миниатюры: нижняя граница на Y=290 карточки.
+                                text FileTime(slot, format=_("{#file_time}%A, %d %B %Y, %H:%M"), empty=_("Пустой слот")):
+                                    style "slot_time_text"
+                                    xalign 0.5
+                                    xsize 440
+                                    textalign 0.5
+                                    yalign 1.0
+                                    yoffset -40
+                                    size 18
+                                    color "#FFF1C1"
+                                    hover_color "#FFF1C1"
+                            elif phone_layout:
+                                if FileLoadable(slot):
+                                    vbox:
+                                        xalign 0.5
+                                        spacing 4
+
+                                        add FileScreenshot(slot):
+                                            xalign 0.5
+                                            xysize (400, 225)
+
+                                        text FileTime(slot, format=_("{#file_time}%A, %d %B %Y, %H:%M")):
+                                            style "slot_time_text"
+                                            xalign 0.5
+                                            xsize 600
+                                            textalign 0.5
+                                            yoffset 0
+
+                                        text FileSaveName(slot):
+                                            style "slot_name_text"
+                                            xalign 0.5
+                                            xsize 600
+                                            textalign 0.5
+                                            yoffset 0
+                            else:
+                                # Прежняя компоновка пустых слотов и мобильного варианта.
+                                vbox:
+                                    # Было: add FileScreenshot(slot) xalign 0.5
                                     add FileScreenshot(slot):
                                         xalign 0.5
                                         xysize (400, 225)
 
-                                    text FileTime(slot, format=_("{#file_time}%A, %d %B %Y, %H:%M")):
-                                        style "slot_time_text"
-                                        xalign 0.5
-                                        xsize 600
-                                        textalign 0.5
-                                        yoffset 0
+                                    if FileLoadable(slot):
+                                        text FileTime(slot, format=_("{#file_time}%A, %d %B %Y, %H:%M"), empty=_("Пустой слот")):
+                                            style "slot_time_text"
 
+                                    # На ПК заполненный слот показывает только дату и время.
                                     text FileSaveName(slot):
                                         style "slot_name_text"
-                                        xalign 0.5
-                                        xsize 600
-                                        textalign 0.5
-                                        yoffset 0
-                        else:
-                            # Прежняя компоновка пустых слотов и мобильного варианта.
-                            vbox:
-                                # Было: add FileScreenshot(slot) xalign 0.5
-                                add FileScreenshot(slot):
+
+                            if not FileLoadable(slot):
+                                text FileTime(slot, format=_("{#file_time}%A, %d %B %Y, %H:%M"), empty=_("Пустой слот")):
+                                    style "slot_time_text"
                                     xalign 0.5
-                                    xysize (400, 225)
+                                    yalign 1.0
+                                    # Нижний padding карточки 20 + смещение 30 = 50 px.
+                                    yoffset -40
+                                    color "#FFF1C1"
+                                    hover_color "#FFF1C1"
 
-                                if FileLoadable(slot):
-                                    text FileTime(slot, format=_("{#file_time}%A, %d %B %Y, %H:%M"), empty=_("Пустой слот")):
-                                        style "slot_time_text"
+                            key "save_delete" action FileDelete(slot)
 
-                                # На ПК заполненный слот показывает только дату и время.
-                                text FileSaveName(slot):
-                                    style "slot_name_text"
-
-                        if not FileLoadable(slot):
-                            text FileTime(slot, format=_("{#file_time}%A, %d %B %Y, %H:%M"), empty=_("Пустой слот")):
-                                style "slot_time_text"
-                                xalign 0.5
-                                yalign 1.0
-                                # Нижний padding карточки 20 + смещение 30 = 50 px.
-                                yoffset -40
-                                color "#FFF1C1"
-                                hover_color "#FFF1C1"
-
-                        key "save_delete" action FileDelete(slot)
+                        textbutton "X":
+                            style "page_button"
+                            text_style "page_button_text"
+                            xysize delete_size
+                            xalign 1.0
+                            yalign 0.0
+                            offset (-8, 8)
+                            idle_background Transform("gui/file_slots/page_button_idle.png", xysize=delete_size)
+                            hover_background Transform("gui/file_slots/page_button_hover.png", xysize=delete_size)
+                            insensitive_background Transform("gui/file_slots/page_button_insensitive.png", xysize=delete_size)
+                            text_size (38 if phone_layout else 30)
+                            alt _("Удалить сохранение")
+                            action FileDelete(slot, confirm=False)
 
             ## Кнопки для доступа к другим страницам.
             vbox:

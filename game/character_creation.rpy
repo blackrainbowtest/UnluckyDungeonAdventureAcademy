@@ -19,6 +19,8 @@
 
 # game/character_creation.rpy
 
+define nyra_name_max_length = 20
+
 # Названия характеристик.
 define nyra_stat_labels = [
     ("atk", _("Атака")),
@@ -57,6 +59,9 @@ init python:
         player["free_points"] -= amount
 
     def valid_nyra_name(name):
+        if len(name) > nyra_name_max_length:
+            return False
+
         name = name.strip()
         if not name:
             return True
@@ -127,7 +132,7 @@ screen create_nyra():
         input:
             pos (270, 758)
             value DictInputValue(player, "name")
-            length 20
+            length nyra_name_max_length
             xysize ((400 if touch_input else 540), 52)
             size 30
             textalign 0.5
