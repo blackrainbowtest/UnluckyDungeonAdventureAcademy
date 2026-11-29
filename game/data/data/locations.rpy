@@ -17,31 +17,98 @@
 # /* ******************************************************************************************************** */
 
 
+default world_state = {
+    "current_location": "academy_courtyard",
+    "unlocked_locations": ["main_gate", "academy_courtyard", "academy_hall", "academy_garden"],
+}
+
+# Map bounds use the original 1672×941 image coordinates.
+# The fifth value reserves space for the icon already printed on each plaque.
 define location_database = {
+    "main_gate": {
+        "name": _("Главные ворота"),
+        "map_plaque": (744, 796, 163, 49, 49),
+    },
     "academy_courtyard": {
-        "name": _("Главный двор академии"),
+        "name": _("Площадь академии"),
+        "map_plaque": (728, 461, 188, 37, 0),
         "background": "images/locations/academy_courtyard.png",
-
-        "connections": [
-            "academy_hall",
-            "academy_garden"
-        ],
-
+        "connections": ["academy_hall", "academy_garden"],
         "fast_travel_allowed": True,
         "danger_level": 0,
-        "encounter_chance": 0.0
+        "encounter_chance": 0.0,
     },
-
+    "academy_hall": {
+        "name": _("Главный корпус академии"),
+        "map_plaque": (693, 79, 262, 62, 77),
+    },
     "academy_garden": {
         "name": _("Сад академии"),
+        "map_plaque": (539, 587, 215, 53, 57),
         "background": "images/locations/academy_garden.png",
-
-        "connections": [
-            "academy_courtyard"
-        ],
-
+        "connections": ["academy_courtyard"],
         "fast_travel_allowed": True,
         "danger_level": 0,
-        "encounter_chance": 0.0
-    }
+        "encounter_chance": 0.0,
+    },
+    "dormitory_1": {
+        "name": _("Общежитие 1"),
+        "map_plaque": (411, 163, 167, 50, 48),
+    },
+    "dormitory_2": {
+        "name": _("Общежитие 2"),
+        "map_plaque": (389, 280, 170, 51, 49),
+    },
+    "dormitory_3": {
+        "name": _("Общежитие 3"),
+        "map_plaque": (434, 448, 170, 51, 48),
+    },
+    "dormitory_4": {
+        "name": _("Общежитие 4"),
+        "map_plaque": (1095, 160, 171, 51, 49),
+    },
+    "dormitory_5": {
+        "name": _("Общежитие 5"),
+        "map_plaque": (1062, 305, 175, 53, 52),
+    },
+    "library": {
+        "name": _("Библиотека"),
+        "map_plaque": (244, 438, 151, 53, 49),
+    },
+    "greenhouse": {
+        "name": _("Оранжерея"),
+        "map_plaque": (148, 329, 183, 53, 52),
+    },
+    "training_grounds": {
+        "name": _("Тренировочная площадка"),
+        "map_plaque": (152, 74, 228, 54, 54),
+    },
+    "dining_hall": {
+        "name": _("Столовая"),
+        "map_plaque": (1127, 465, 175, 52, 51),
+    },
+    "quest_board": {
+        "name": _("Доска заданий"),
+        "map_plaque": (1215, 246, 175, 52, 50),
+    },
+    "bathhouse_spa": {
+        "name": _("Баня и спа"),
+        "map_plaque": (1174, 569, 207, 54, 53),
+    },
+    "observatory": {
+        "name": _("Обсерватория"),
+        "map_plaque": (1373, 71, 198, 62, 64),
+    },
+    "harbor": {
+        "name": _("Гавань"),
+        "map_plaque": (1482, 340, 160, 52, 54),
+    },
+    "beach": {
+        "name": _("Пляж"),
+        "map_plaque": (1470, 669, 140, 51, 51),
+    },
+    "bus_stop": {
+        "name": _("Автобусная остановка"),
+        "map_plaque": (115, 642, 159, 53, 50),
+    },
 }

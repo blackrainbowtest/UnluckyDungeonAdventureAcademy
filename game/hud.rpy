@@ -34,6 +34,8 @@ screen hud():
             action ToggleVariable("hud_collapsed")
 
         if not hud_collapsed:
+            use hud_calendar()
+
             $ avatar_path = nyra_avatars.get(player["avatar"])
             $ max_hp = player.get("max_hp", player_start_max_hp)
             $ max_mp = player.get("max_mp", player_start_max_mp)
@@ -84,6 +86,34 @@ screen hud():
                         alt title
                         action shortcut
                         sensitive (shortcut is not None)
+
+
+screen hud_calendar():
+    $ touch_layout = renpy.variant("touch")
+    $ date_format = renpy.translate_string(_("День {day} · Месяц {month}"))
+
+    frame:
+        xalign 0.5
+        ypos 32
+        xsize 590
+        padding (24, 14)
+        background Solid("#21152BE8")
+
+        vbox:
+            xalign 0.5
+            spacing 4
+
+            text date_format.format(day=game_calendar["day"], month=game_calendar["month"]):
+                id "calendar_date"
+                xalign 0.5
+                size (46 if touch_layout else 38)
+                color "#FFF1C1"
+
+            text renpy.translate_string(calendar_period_names[game_calendar["time_of_day"]]):
+                id "calendar_period"
+                xalign 0.5
+                size (42 if touch_layout else 34)
+                color "#E9B2FF"
 
 
 screen hud_resource_bar(resource, y, current, maximum):

@@ -2,6 +2,7 @@
 
 # Определение персонажей игры.
 define e = Character(_('Эйлин'), color="#c8ffc8")
+define nyra = Character("player['name']", dynamic=True, show_is_nyra=True)
 
 init 10 python:
     def restore_game_music_after_load():
@@ -25,6 +26,7 @@ label start:
     call screen create_nyra
 
     if _return == "confirmed":
+        call academy_intro from _call_academy_intro
         jump academy_courtyard
 
     return

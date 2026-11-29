@@ -2,30 +2,63 @@ screen world_map():
     modal True
     zorder 150
 
+    default blocked_location = False
     key "game_menu" action Hide("world_map")
 
     add "gui/overlay/confirm.png"
 
     fixed:
-        align (0.5, 0.5)
-        xysize (1200, 540)
+        xysize (1672, 941)
+        at Transform(zoom=1.5, align=(0.5, 0.5))
 
-        add "gui/confirm/confirm_panel.png"
+        add "images/maps/academy_map.png"
 
-        text _("Карта мира"):
-            xalign 0.5
-            ypos 155
-            size 54
-            color "#FFF1C1"
+        for location_id, location in location_database.items():
+            $ x, y, width, height, icon_inset = location["map_plaque"]
+            $ available = location_id in world_state["unlocked_locations"]
 
-        text _("Карта находится в разработке"):
-            align (0.5, 0.5)
-            size 42
-            color "#FFF1C1"
+            button:
+                id ("map_" + location_id)
+                pos (x, y)
+                xysize (width, height)
+                padding (0, 0)
+                background None
+                hover_background Solid("#E9B2FF30")
+                alt renpy.translate_string(location["name"])
+                if location_id == world_state["current_location"]:
+                    action Hide("world_map")
+                elif available:
+                    action [
+                        Hide("world_map"),
+                        SetDict(world_state, "current_location", location_id),
+                        Jump("academy_location")
+                    ]
+                else:
+                    action SetScreenVariable("blocked_location", True)
+
+                text renpy.translate_string(location["name"]):
+                    xcenter ((width + icon_inset) // 2)
+                    yalign 0.5
+                    xsize (width - icon_inset - 8)
+                    textalign 0.5
+                    size (19 if location_id == "academy_hall" else 14 if width - icon_inset < 125 else 16)
+                    color ("#FFF1C1" if available else "#E0C9EB")
+                    outlines [(1, "#140A21", 0, 0)]
 
         textbutton "X":
             style "page_button"
             text_style "page_button_text"
             align (1.0, 0.0)
-            offset (-32, 32)
+            offset (-12, 12)
+            xysize (56, 56)
+            idle_background Transform("gui/file_slots/page_button_idle.png", xysize=(56, 56))
+            hover_background Transform("gui/file_slots/page_button_hover.png", xysize=(56, 56))
+            text_size 30
+            alt _("Закрыть карту")
             action Hide("world_map")
+
+    if blocked_location:
+        use dialogue_panel(
+            player["name"], _("Мне пока туда нельзя."),
+            is_nyra=True, on_dismiss=SetScreenVariable("blocked_location", False)
+        )
