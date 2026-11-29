@@ -245,6 +245,7 @@ screen quick_menu():
         hbox:
             style_prefix "quick"
             style "quick_menu"
+            spacing 65
 
             textbutton _("Назад") action Rollback()
             textbutton _("История") action ShowMenu('history')
@@ -270,6 +271,7 @@ style quick_button_text is button_text
 style quick_menu:
     xalign 0.5
     yalign 1.0
+    yoffset -38
 
 style quick_button:
     properties gui.button_properties("quick_button")
@@ -2133,6 +2135,7 @@ screen quick_menu():
         hbox:
             style "quick_menu"
             style_prefix "quick"
+            spacing 65
 
             textbutton _("Назад") action Rollback()
             textbutton _("Пропуск") action Skip() alternate Skip(fast=True, confirm=True)
