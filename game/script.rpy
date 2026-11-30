@@ -26,7 +26,11 @@ label start:
     call screen create_nyra
 
     if _return == "confirmed":
-        call academy_intro from _call_academy_intro
-        jump academy_courtyard
+        jump day_01_start
 
     return
+
+
+# Return point retained for saves made during the original introduction.
+label _call_academy_intro:
+    jump academy_courtyard

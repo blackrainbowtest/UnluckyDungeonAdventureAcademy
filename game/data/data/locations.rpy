@@ -41,6 +41,7 @@ define location_database = {
     "academy_hall": {
         "name": _("Главный корпус академии"),
         "map_plaque": (693, 79, 262, 62, 77),
+        "background": "images/locations/academy_main_hall.png",
     },
     "academy_garden": {
         "name": _("Сад академии"),
@@ -70,6 +71,7 @@ define location_database = {
     "dormitory_5": {
         "name": _("Общежитие 5"),
         "map_plaque": (1062, 305, 175, 53, 52),
+        "background": "images/locations/dormitory_05_exterior.png",
     },
     "library": {
         "name": _("Библиотека"),

@@ -19,7 +19,7 @@
 default hud_collapsed = False
 
 
-screen hud():
+screen hud(story_mode=False):
     if not main_menu and not _menu:
         $ eye_path = "images/ui/hud/eye_closed.png" if hud_collapsed else "images/ui/hud/eye_open.png"
         $ eye_size = (128, 128) if renpy.variant("touch") else (96, 96)
@@ -72,7 +72,7 @@ screen hud():
                 spacing 32
 
                 for icon, title, shortcut in (
-                    ("hud_map.png", _("Карта"), Show("world_map")),
+                    ("hud_map.png", _("Карта"), Show("world_map", story_mode=story_mode)),
                     ("hud_inventory.png", _("Инвентарь"), None),
                     ("hud_skills.png", _("Навыки"), None),
                     ("hud_courtyard.png", _("Главный двор"), None),

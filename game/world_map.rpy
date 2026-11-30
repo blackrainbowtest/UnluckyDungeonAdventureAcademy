@@ -1,4 +1,4 @@
-screen world_map():
+screen world_map(story_mode=False):
     modal True
     zorder 150
 
@@ -27,6 +27,9 @@ screen world_map():
                 alt renpy.translate_string(location["name"])
                 if location_id == world_state["current_location"]:
                     action Hide("world_map")
+                elif available and story_mode:
+                    # Travel must not interrupt the scripted sequence.
+                    action NullAction()
                 elif available:
                     action [
                         Hide("world_map"),
