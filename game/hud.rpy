@@ -54,14 +54,26 @@ screen hud(story_mode=False):
 
                 add "images/ui/hud/hud_panel.png"
 
-                text player["name"]:
+                hbox:
                     pos (625, 120)
                     yanchor 0.5
-                    font gui.name_text_font
-                    size 56
-                    bold True
-                    color "#E9B2FF"
-                    substitute False
+                    spacing 32
+
+                    add Transform(
+                        Text(player["name"], font=gui.name_text_font, size=56,
+                             bold=True, color="#E9B2FF", substitute=False, layout="nobreak"),
+                        xysize=(840, 76), fit="scale-down",
+                    ) yalign 0.5
+
+                    hbox:
+                        yalign 0.5
+                        spacing 18
+
+                        for capsule in energy_capsules():
+                            add Transform(
+                                "images/ui/hud/energy/energy_" + capsule + ".png",
+                                xysize=(34, 76),
+                            )
 
                 use hud_resource_bar("hp", 250, player.get("hp", max_hp), max_hp)
                 use hud_resource_bar("mp", 386, player.get("mp", max_mp), max_mp)
@@ -73,7 +85,7 @@ screen hud(story_mode=False):
 
                 for icon, title, shortcut in (
                     ("hud_map.png", _("Карта"), Show("world_map", story_mode=story_mode)),
-                    ("hud_inventory.png", _("Инвентарь"), None),
+                    ("hud_inventory.png", _("Инвентарь"), Show("nyra_inventory")),
                     ("hud_skills.png", _("Навыки"), None),
                     ("hud_courtyard.png", _("Главный двор"), None),
                 ):

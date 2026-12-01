@@ -166,8 +166,8 @@ label day_01_director_office:
     nyra "Спасибо!"
     $ player["academy_registered"] = True
     $ player["dormitory"] = 5
-    if "academy_key" not in inventory["items"]:
-        $ inventory["items"].append("academy_key")
+    if not inventory_has("academy_key"):
+        $ inventory_add("academy_key")
     if "dormitory_5" not in world_state["unlocked_locations"]:
         $ world_state["unlocked_locations"].append("dormitory_5")
     $ renpy.notify("Получен ключ от комнаты. Следующая цель — найти общежитие №5.")

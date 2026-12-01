@@ -639,12 +639,7 @@ screen main_menu():
         xsize 940
         ysize 240
 
-        # Старый вариант (вызывал ошибку):
-        # action FileLoad(FileNewest())
-        # sensitive FileNewest() is not None
-
-        # Используем встроенную функцию Ren'Py.
-        action Continue()
+        action ContinueWithGameMusic()
 
     # 3. Загрузить сохранение.
     imagebutton:

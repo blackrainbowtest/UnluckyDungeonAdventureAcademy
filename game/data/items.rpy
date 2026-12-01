@@ -37,7 +37,7 @@ define item_database = {
     "academy_key": {
         "name": _("Ключ академии"),
         "description": _("Ключ от одной из комнат академии."),
-        "type": "quest",
+        "type": "key",
         "max_stack": 1,
 
         "icons": {
@@ -45,6 +45,13 @@ define item_database = {
             "medium": "images/items/medium/academy_key.png",
             "large": "images/items/large/academy_key.png"
         }
+    },
+
+    "energy_drink": {
+        "name": _("Энергетик"),
+        "description": _("Даёт бонусную энергию. При достижении дневного лимита энергия блокируется до завтра."),
+        "type": "consumable",
+        "max_stack": 20,
     },
 
     "mana_potion": {
