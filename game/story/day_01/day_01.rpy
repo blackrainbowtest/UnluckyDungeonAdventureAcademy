@@ -13,6 +13,7 @@ label day_01_start:
     jump day_01_arrival
 
 label day_01_end:
+    $ exit_scene_sprites()
     window hide
     hide screen hud
     scene black

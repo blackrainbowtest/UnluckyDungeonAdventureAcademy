@@ -1,3 +1,43 @@
+transform nyra_exit_left:
+    nyra_courtyard_position
+    offset (0, 0)
+    easein 0.65 xpos -665
+
+transform day01_partner_enter:
+    day01_partner_position
+    xpos 3225
+    easeout 1.25 xpos 1840
+
+transform day01_partner_exit_right:
+    day01_partner_position
+    offset (0, 0)
+    easein 0.65 xpos 3225
+
+init python:
+    def exit_scene_sprites():
+        exits = {
+            "nyra": nyra_exit_left,
+            "day01_nyra_sprite": nyra_exit_left,
+            "day01_director_sprite": day01_partner_exit_right,
+            "day01_momo_sprite": day01_partner_exit_right,
+            "day01_unknown_student_sprite": day01_partner_exit_right,
+            "day01_tv_presenter_sprite": day01_partner_exit_right,
+        }
+        tags = [tag for tag in renpy.get_showing_tags(sort=True) if tag in exits]
+        if not tags:
+            return
+
+        renpy.store._window_hide(auto=True)
+        for tag in tags:
+            attributes = renpy.get_attributes(tag) or ()
+            renpy.show((tag,) + attributes, at_list=[exits[tag]])
+        renpy.pause(0.65, hard=True)
+
+        for tag in tags:
+            renpy.hide(tag)
+        # The following dissolve must start from the empty old background.
+        renpy.with_statement(None)
+
 # Apply after the placement transform: at character_position, sprite_happy.
 # Offsets are local to this transform and add to those of the placement.
 transform sprite_idle:

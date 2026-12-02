@@ -1,9 +1,11 @@
 # Дорога к общежитию
 label day_01_dormitory_path:
     $ game_calendar["time_of_day"] = "day"
+    $ exit_scene_sprites()
     scene day01_bg_dormitory_path
-    show day01_nyra_sprite neutral at nyra_courtyard_position
     with dissolve
+    show day01_nyra_sprite neutral at nyra_enter_courtyard
+    $ renpy.pause(1.25, hard=True)
     show day01_nyra_sprite happy
     nyra "Ну вот! Всё прошло замечательно."
     show day01_nyra_sprite proud
@@ -24,9 +26,11 @@ label day_01_dormitory_path:
     show day01_nyra_sprite annoyed
     nyra "Почему меня не поселили в первом?!"
     $ world_state["current_location"] = "dormitory_5"
+    $ exit_scene_sprites()
     scene day01_bg_dormitory_05_exterior
-    show day01_nyra_sprite neutral at nyra_courtyard_position
     with dissolve
+    show day01_nyra_sprite neutral at nyra_enter_courtyard
+    $ renpy.pause(1.25, hard=True)
     show day01_nyra_sprite happy
     nyra "Пятое! Наконец-то!"
     show day01_nyra_sprite relieved
@@ -36,9 +40,11 @@ label day_01_dormitory_path:
 
 # Знакомство с Момо
 label day_01_meet_momo:
+    $ exit_scene_sprites()
     scene day01_bg_dormitory_05_lobby
-    show day01_nyra_sprite neutral at nyra_courtyard_position
     with dissolve
+    show day01_nyra_sprite neutral at nyra_enter_courtyard
+    $ renpy.pause(1.25, hard=True)
     show day01_nyra_sprite curious
     nyra "Эй... Здесь есть кто-нибудь?"
     show day01_nyra_sprite looking_left at nyra_courtyard_position, sprite_look_left

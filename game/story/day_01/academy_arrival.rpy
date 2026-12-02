@@ -1,8 +1,9 @@
 # Прибытие в академию
 label day_01_arrival:
     scene day01_bg_academy_main_square
+    with None
     show day01_nyra_sprite neutral at nyra_enter_courtyard
-    show day01_nyra_sprite neutral
+    $ renpy.pause(1.25, hard=True)
     nyra "Ну вот... наконец-то добралась."
     show day01_nyra_sprite curious
     nyra "Значит, это и есть знаменитая Академия приключений?"
@@ -101,9 +102,11 @@ label day_01_unknown_student:
 # Главный холл академии
 label day_01_academy_hall:
     $ world_state["current_location"] = "academy_hall"
+    $ exit_scene_sprites()
     scene day01_bg_academy_main_hall
-    show day01_nyra_sprite neutral at nyra_courtyard_position
     with dissolve
+    show day01_nyra_sprite neutral at nyra_enter_courtyard
+    $ renpy.pause(1.25, hard=True)
     show day01_nyra_sprite surprised
     nyra "Ничего себе..."
     show day01_nyra_sprite looking_up

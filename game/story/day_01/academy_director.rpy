@@ -1,8 +1,10 @@
 # Перед кабинетом директора
 label day_01_director_door:
+    $ exit_scene_sprites()
     scene day01_bg_academy_corridor
-    show day01_nyra_sprite neutral at nyra_courtyard_position
     with dissolve
+    show day01_nyra_sprite neutral at nyra_enter_courtyard
+    $ renpy.pause(1.25, hard=True)
     show day01_nyra_sprite serious
     nyra "Так, спокойно. Нужно произвести хорошее первое впечатление."
     show day01_nyra_sprite thinking
@@ -27,10 +29,12 @@ label day_01_director_door:
 
 # Кабинет директора
 label day_01_director_office:
+    $ exit_scene_sprites()
     scene day01_bg_director_office
-    show day01_nyra_sprite neutral at nyra_courtyard_position
     with dissolve
-    show day01_director_sprite reading at day01_partner_position
+    show day01_nyra_sprite neutral at nyra_enter_courtyard
+    show day01_director_sprite reading at day01_partner_enter
+    $ renpy.pause(1.25, hard=True)
     "Директор изучает документы."
     show day01_director_sprite neutral
     day01_director "Доброе утро. Проходи."

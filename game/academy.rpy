@@ -20,6 +20,7 @@
 # game/academy.rpy
 
 label academy_courtyard:
+    $ exit_scene_sprites()
 
     scene expression Image("images/locations/academy_courtyard.png")
 
@@ -48,9 +49,11 @@ transform nyra_enter_courtyard:
 
 
 label academy_intro:
+    $ exit_scene_sprites()
     scene expression Image(location_database["academy_courtyard"]["background"])
     window hide
 
+    with None
     show nyra neutral at nyra_enter_courtyard
     $ renpy.pause(1.25, hard=True)
 
@@ -83,6 +86,7 @@ label academy_location:
     $ destination = location_database[world_state["current_location"]]
     $ location_background = destination.get("background")
 
+    $ exit_scene_sprites()
     if location_background and renpy.loadable(location_background):
         scene expression Image(location_background)
     else:

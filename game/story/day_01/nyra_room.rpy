@@ -8,10 +8,12 @@ label day_01_nyra_room:
     day01_momo "Открывай!"
     $ player["room_access"] = True
     "Найра открывает дверь ключом."
+    $ exit_scene_sprites()
     scene day01_bg_nyra_room_evening
-    show day01_nyra_sprite neutral at nyra_courtyard_position
-    show day01_momo_sprite neutral at day01_partner_position
     with dissolve
+    show day01_nyra_sprite neutral at nyra_enter_courtyard
+    show day01_momo_sprite neutral at day01_partner_enter
+    $ renpy.pause(1.25, hard=True)
     show day01_nyra_sprite surprised
     nyra "Ого..."
     day01_momo "Ну как?"
@@ -125,9 +127,11 @@ label day_01_watch_tv:
 # Завершение первого дня
 label day_01_sleep:
     $ game_calendar["time_of_day"] = "night"
+    $ exit_scene_sprites()
     scene day01_bg_nyra_room_night
-    show day01_nyra_sprite neutral at nyra_courtyard_position
     with dissolve
+    show day01_nyra_sprite neutral at nyra_enter_courtyard
+    $ renpy.pause(1.25, hard=True)
     show day01_nyra_sprite thinking
     nyra "Сегодня столько всего произошло..."
     nyra "Я приехала в новую академию."

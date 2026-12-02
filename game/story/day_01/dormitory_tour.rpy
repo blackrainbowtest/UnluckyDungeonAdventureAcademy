@@ -1,9 +1,11 @@
 # Жилая зона
 label day_01_dormitory_living_area:
+    $ exit_scene_sprites()
     scene day01_bg_dormitory_05_corridor
-    show day01_nyra_sprite neutral at nyra_courtyard_position
-    show day01_momo_sprite neutral at day01_partner_position
     with dissolve
+    show day01_nyra_sprite neutral at nyra_enter_courtyard
+    show day01_momo_sprite neutral at day01_partner_enter
+    $ renpy.pause(1.25, hard=True)
     show day01_momo_sprite presenting
     day01_momo "Итак! Это наша жилая зона."
     day01_momo "Здесь находятся комнаты студентов."
@@ -48,10 +50,12 @@ label day_01_dormitory_living_area:
 
 # Зона отдыха
 label day_01_dormitory_lounge:
+    $ exit_scene_sprites()
     scene day01_bg_dormitory_05_lounge
-    show day01_nyra_sprite neutral at nyra_courtyard_position
-    show day01_momo_sprite neutral at day01_partner_position
     with dissolve
+    show day01_nyra_sprite neutral at nyra_enter_courtyard
+    show day01_momo_sprite neutral at day01_partner_enter
+    $ renpy.pause(1.25, hard=True)
     show day01_momo_sprite presenting
     day01_momo "Та-да-а-ам!"
     day01_momo "Наша зона отдыха!"
@@ -123,10 +127,12 @@ label day_01_dormitory_lounge:
 
 # Кухня
 label day_01_dormitory_kitchen:
+    $ exit_scene_sprites()
     scene day01_bg_dormitory_05_kitchen
-    show day01_nyra_sprite neutral at nyra_courtyard_position
-    show day01_momo_sprite neutral at day01_partner_position
     with dissolve
+    show day01_nyra_sprite neutral at nyra_enter_courtyard
+    show day01_momo_sprite neutral at day01_partner_enter
+    $ renpy.pause(1.25, hard=True)
     show day01_momo_sprite presenting
     day01_momo "Добро пожаловать в сердце нашего общежития!"
     show day01_nyra_sprite happy
@@ -197,10 +203,12 @@ label day_01_dormitory_kitchen:
 
 # Бытовая зона
 label day_01_dormitory_bathroom:
+    $ exit_scene_sprites()
     scene day01_bg_dormitory_05_bathroom
-    show day01_nyra_sprite neutral at nyra_courtyard_position
-    show day01_momo_sprite neutral at day01_partner_position
     with dissolve
+    show day01_nyra_sprite neutral at nyra_enter_courtyard
+    show day01_momo_sprite neutral at day01_partner_enter
+    $ renpy.pause(1.25, hard=True)
     show day01_momo_sprite explaining
     day01_momo "Здесь находятся туалеты и душевые."
     show day01_nyra_sprite relieved
@@ -208,10 +216,12 @@ label day_01_dormitory_bathroom:
     day01_momo "Горячая вода есть круглосуточно."
     show day01_nyra_sprite happy
     nyra "С каждым твоим словом это общежитие нравится мне всё больше."
+    $ exit_scene_sprites()
     scene day01_bg_dormitory_05_laundry
-    show day01_nyra_sprite neutral at nyra_courtyard_position
-    show day01_momo_sprite neutral at day01_partner_position
     with dissolve
+    show day01_nyra_sprite neutral at nyra_enter_courtyard
+    show day01_momo_sprite neutral at day01_partner_enter
+    $ renpy.pause(1.25, hard=True)
     show day01_momo_sprite pointing
     day01_momo "А чуть дальше находится прачечная."
     day01_momo "Там можно стирать одежду."
@@ -238,10 +248,12 @@ label day_01_dormitory_bathroom:
 
 # Первая подруга
 label day_01_momo_friendship:
+    $ exit_scene_sprites()
     scene day01_bg_dormitory_05_corridor
-    show day01_nyra_sprite neutral at nyra_courtyard_position
-    show day01_momo_sprite neutral at day01_partner_position
     with dissolve
+    show day01_nyra_sprite neutral at nyra_enter_courtyard
+    show day01_momo_sprite neutral at day01_partner_enter
+    $ renpy.pause(1.25, hard=True)
     show day01_momo_sprite happy
     day01_momo "Ну вот! Теперь ты знаешь практически всё наше общежитие."
     show day01_nyra_sprite grateful
