@@ -84,6 +84,7 @@ define location_database = {
     "training_grounds": {
         "name": _("Тренировочная площадка"),
         "map_plaque": (152, 74, 228, 54, 54),
+        "background": "images/locations/training_grounds.png",
     },
     "dining_hall": {
         "name": _("Столовая"),

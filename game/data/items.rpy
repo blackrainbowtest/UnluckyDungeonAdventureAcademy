@@ -23,7 +23,7 @@
 define item_database = {
     "health_potion": {
         "name": _("Зелье здоровья"),
-        "description": _("Восстанавливает 50 HP."),
+        "description": _("Восстанавливает до [health_potion_healing] HP."),
         "type": "consumable",
         "max_stack": 20,
 
@@ -32,6 +32,14 @@ define item_database = {
             "medium": "images/items/medium/health_potion.png",
             "large": "images/items/large/health_potion.png"
         }
+    },
+
+    "slime": {
+        "name": _("Слизь"),
+        "description": _("Ресурс из учебного подземелья. Его принимают торговец и академия."),
+        "type": "resource",
+        "max_stack": 20,
+        "icons": {"small": "images/items/small/slime.png"},
     },
 
     "academy_key": {

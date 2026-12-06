@@ -87,7 +87,14 @@ label academy_location:
     $ location_background = destination.get("background")
 
     $ exit_scene_sprites()
-    if location_background and renpy.loadable(location_background):
+    if world_state["current_location"] == "dormitory_5" and player.get("room_access"):
+        if game_calendar["time_of_day"] == "night":
+            scene day01_bg_nyra_room_night
+        elif game_calendar["time_of_day"] == "evening":
+            scene day01_bg_nyra_room_evening
+        else:
+            scene day01_bg_nyra_room_day
+    elif location_background and renpy.loadable(location_background):
         scene expression Image(location_background)
     else:
         scene expression Solid("#21152B")

@@ -62,3 +62,13 @@ init python:
     def change_player_mp(amount):
         maximum = player.get("max_mp", player_start_max_mp)
         player["mp"] = max(0, min(maximum, player.get("mp", maximum) + amount))
+
+    def health_potion_can_use():
+        maximum = player.get("max_hp", player_start_max_hp)
+        return player.get("hp", maximum) < maximum and inventory_has("health_potion")
+
+    def health_potion_use():
+        if not health_potion_can_use() or not inventory_remove("health_potion"):
+            return False
+        change_player_hp(health_potion_healing)
+        return True

@@ -99,6 +99,86 @@ screen hud(story_mode=False):
                         action shortcut
                         sensitive (shortcut is not None)
 
+        if day_01_completed and not story_mode:
+            use academy_activity_buttons()
+
+
+screen academy_activity_buttons():
+    $ location = world_state["current_location"]
+    $ period = game_calendar["time_of_day"]
+    $ in_room = location == "dormitory_5" and player.get("room_access")
+
+    vbox:
+        xalign 1.0
+        xoffset -32
+        ycenter 0.5
+        spacing 14
+
+        if location == "academy_hall":
+            if "training_grounds" not in world_state["unlocked_locations"]:
+                textbutton _("Занятия"):
+                    id "academy_classes"
+                    style "academy_activity_button"
+                    action Jump("academy_first_classes")
+            textbutton _("Торговец"):
+                id "academy_trade"
+                style "academy_activity_button"
+                action Jump("academy_trader")
+            textbutton _("Заказ академии"):
+                id "academy_order"
+                style "academy_activity_button"
+                action Jump("academy_slime_order")
+        elif location == "training_grounds":
+            if training_permit:
+                textbutton _("Учебное подземелье"):
+                    id "training_entry"
+                    style "academy_activity_button"
+                    action Jump("training_dungeon_entry")
+            else:
+                textbutton _("Инструктаж"):
+                    id "training_briefing"
+                    style "academy_activity_button"
+                    action Jump("academy_practice_briefing")
+            if training_waiting_slime:
+                textbutton _("Забрать добычу"):
+                    id "training_claim"
+                    style "academy_activity_button"
+                    action Jump("training_claim_loot")
+        elif in_room:
+            if period == "morning" and "training_grounds" not in world_state["unlocked_locations"]:
+                textbutton _("В главный корпус"):
+                    id "room_to_class"
+                    style "academy_activity_button"
+                    action [SetDict(world_state, "current_location", "academy_hall"), Jump("academy_location")]
+            if period == "day":
+                textbutton _("Отдохнуть"):
+                    id "room_rest"
+                    style "academy_activity_button"
+                    action Jump("academy_room_rest")
+            if period in ("day", "evening", "night"):
+                textbutton _("Спать"):
+                    id "room_sleep"
+                    style "academy_activity_button"
+                    action Jump("academy_room_sleep")
+
+        if period == "morning" and "training_grounds" in world_state["unlocked_locations"]:
+            textbutton _("Начать день"):
+                id "academy_new_day"
+                style "academy_activity_button"
+                action Jump("academy_after_breakfast")
+
+
+style academy_activity_button is button:
+    xalign 1.0
+    yminimum 76
+    padding (24, 12)
+    background Solid("#21152BE8")
+    hover_background Solid("#67365B")
+
+style academy_activity_button_text is button_text:
+    size 42
+    color "#FFF1C1"
+
 
 screen hud_calendar():
     $ touch_layout = renpy.variant("touch")

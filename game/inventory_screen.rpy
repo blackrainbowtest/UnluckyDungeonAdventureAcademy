@@ -4,6 +4,7 @@ define inventory_grid_pos = (104, 210)
 define inventory_grid_size = (592, 660)
 define inventory_slot_size = 210
 define inventory_slot_step = (264, 220)
+define inventory_drag_handle_size = 64
 
 init python:
     def inventory_slot_position(index):
@@ -34,6 +35,10 @@ init python:
     def inventory_drink_action():
         # Screen actions must leave the current dialogue or HUD interaction open.
         if energy_use_drink():
+            renpy.retain_after_load()
+
+    def inventory_health_potion_action():
+        if health_potion_use():
             renpy.retain_after_load()
 
 screen nyra_inventory():
@@ -109,7 +114,7 @@ screen nyra_inventory():
             xysize inventory_grid_size
             child_size (inventory_grid_size[0], max(inventory_grid_size[1], ((cell_count + 1) // 2) * inventory_slot_step[1]))
             mousewheel True
-            draggable touch
+            draggable True
 
             draggroup:
                 for index in range(cell_count):
@@ -121,7 +126,7 @@ screen nyra_inventory():
                         draggable (stack is not None)
                         droppable True
                         drag_offscreen True
-                        drag_handle ((0, 0, inventory_slot_size, 64) if touch else (0.0, 0.0, 1.0, 1.0))
+                        drag_handle ((0, 0, inventory_drag_handle_size, inventory_drag_handle_size) if stack else (0.0, 0.0, 1.0, 1.0))
                         mouse_drop True
                         clicked SetScreenVariable("selected", index)
                         dragged inventory_finish_drag
@@ -133,14 +138,23 @@ screen nyra_inventory():
                             hover_background Transform(inventory_art + "slot_hover.png", xysize=(inventory_slot_size, inventory_slot_size))
 
                             fixed:
-                                use inventory_slot(stack, touch)
+                                use inventory_slot(stack)
 
-                                if touch:
+                                # Reserve the icon for moving the item. The rest
+                                # of the slot lets the viewport claim a swipe.
+                                if stack:
                                     button:
                                         id ("inventory_select_%s_%d" % (tab, index))
-                                        ypos 64
-                                        xysize (inventory_slot_size, inventory_slot_size - 64)
+                                        ypos inventory_drag_handle_size
+                                        xysize (inventory_slot_size, inventory_slot_size - inventory_drag_handle_size)
                                         background None
+                                        action SetScreenVariable("selected", index)
+
+                                    button:
+                                        xpos inventory_drag_handle_size
+                                        xysize (inventory_slot_size - inventory_drag_handle_size, inventory_drag_handle_size)
+                                        background None
+                                        keyboard_focus False
                                         action SetScreenVariable("selected", index)
 
         vbar:
@@ -165,13 +179,22 @@ screen nyra_inventory():
                         yminimum 62
                         action Function(inventory_drink_action)
                         sensitive energy_can_use_drink()
+                elif selected_stack[0] == "health_potion":
+                    textbutton _("Выпить"):
+                        text_size 32
+                        yminimum 62
+                        action Function(inventory_health_potion_action)
+                        sensitive health_potion_can_use()
             elif tab == "resources":
                 $ occupied = sum(stack is not None for stack in slots)
                 text _("Занято слотов: [occupied]/[inventory_resource_slots]") size 30 color "#E0C9EB"
-            if touch and not selected_stack:
-                text _("Смахните список для прокрутки. Перетаскивайте за значок в углу.") size 27 color "#E0C9EB"
+            if not selected_stack:
+                if touch:
+                    text _("Смахните список для прокрутки. Перетаскивайте за значок в углу.") size 27 color "#E0C9EB"
+                else:
+                    text _("Потяните список для прокрутки, а предмет — за значок в углу.") size 27 color "#E0C9EB"
 
-screen inventory_slot(stack, touch):
+screen inventory_slot(stack):
     if stack:
         $ item_id, amount = stack
         $ item = item_database.get(item_id, {})
@@ -194,8 +217,7 @@ screen inventory_slot(stack, touch):
             color "#FFF1C1"
             outlines [(2, "#21152B", 0, 0)]
 
-        if touch:
-            text "≡" pos (16, 9) size 35 color "#FFF1C1"
+        text "≡" pos (16, 9) size 35 color "#FFF1C1"
 
 style nyra_inventory_scrollbar is vscrollbar:
     base_bar Transform(inventory_art + "scrollbar_track.png", xysize=(36, 660))

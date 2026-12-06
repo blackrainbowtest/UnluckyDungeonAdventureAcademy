@@ -20,7 +20,7 @@ label day_01_end:
     with Fade(1.0, 0.25, 0.0)
 
     $ day_01_completed = True
-    $ calendar_start_day(2, 1)
+    $ calendar_sleep_until(2, 1)
     jump day_01_morning
 
 label day_01_morning:
