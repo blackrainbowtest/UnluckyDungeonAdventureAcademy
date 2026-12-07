@@ -19,13 +19,53 @@
 
 # game/academy.rpy
 
+define location_period_suffixes = {
+    "morning": ("_morning", "_day"),
+    "day": ("_noon", "_day"),
+    "evening": ("_evening",),
+    "night": ("_night",),
+}
+
+init python:
+    def location_background_file(path, period):
+        stem, extension = path.rsplit(".", 1)
+        suffixes = location_period_suffixes[period] + ("", "_day", "_noon", "_morning", "_evening", "_night")
+        for suffix in dict.fromkeys(suffixes):
+            candidate = "{}{}.{}".format(stem, suffix, extension)
+            if renpy.loadable(candidate):
+                return candidate
+        return None
+
+    def _location_backdrop_frame(st, at, path, title, period, fallback):
+        if period is None:
+            period = getattr(renpy.store, "game_calendar", {}).get("time_of_day", "morning")
+
+        selected = location_background_file(path, period)
+        if selected is None and fallback:
+            selected = location_background_file(fallback, period)
+        if selected:
+            return selected, None
+
+        status = renpy.translate_string(_("Фон локации пока в разработке."))
+        return Fixed(
+            Solid("#21152B"),
+            Text(renpy.translate_string(title) + "\n\n" + status,
+                 align=(0.5, 0.5), text_align=0.5, size=48, color="#FFF1C1"),
+        ), None
+
+    def location_backdrop(path, title, period=None, fallback=None):
+        return Transform(
+            DynamicDisplayable(_location_backdrop_frame, path, title, period, fallback),
+            xysize=(config.screen_width, config.screen_height),
+        )
+
 label academy_courtyard:
     $ exit_scene_sprites()
 
-    scene expression Image("images/locations/academy_courtyard.png")
+    scene expression location_backdrop(location_database["academy_courtyard"]["background"], location_database["academy_courtyard"]["name"])
 
     window hide
-    call screen hud
+    call screen hud(location_title=location_database["academy_courtyard"]["name"])
     return
 
 
@@ -50,7 +90,7 @@ transform nyra_enter_courtyard:
 
 label academy_intro:
     $ exit_scene_sprites()
-    scene expression Image(location_database["academy_courtyard"]["background"])
+    scene expression location_backdrop(location_database["academy_courtyard"]["background"], location_database["academy_courtyard"]["name"])
     window hide
 
     with None
@@ -83,27 +123,18 @@ label academy_intro:
 
 
 label academy_location:
-    $ destination = location_database[world_state["current_location"]]
-    $ location_background = destination.get("background")
+    $ location_id = world_state["current_location"]
+    $ destination = location_database[location_id]
+    $ location_background = destination.get("background", "images/locations/{}.png".format(location_id))
+    $ location_title = destination["name"]
+
+    if location_id == "dormitory_5" and player.get("room_access"):
+        $ location_background = "images/locations/nyra_room.png"
+        $ location_title = _("Комната Найры")
 
     $ exit_scene_sprites()
-    if world_state["current_location"] == "dormitory_5" and player.get("room_access"):
-        if game_calendar["time_of_day"] == "night":
-            scene day01_bg_nyra_room_night
-        elif game_calendar["time_of_day"] == "evening":
-            scene day01_bg_nyra_room_evening
-        else:
-            scene day01_bg_nyra_room_day
-    elif location_background and renpy.loadable(location_background):
-        scene expression Image(location_background)
-    else:
-        scene expression Solid("#21152B")
-        $ location_title = renpy.translate_string(destination["name"])
-        show expression Text(
-            location_title + "\n\n" + _("Фон локации пока в разработке."),
-            text_align=0.5, size=48, color="#FFF1C1"
-        ) as location_placeholder at truecenter
+    scene expression location_backdrop(location_background, location_title)
 
     window hide
-    call screen hud
+    call screen hud(location_title=location_title)
     return

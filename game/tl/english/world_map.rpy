@@ -38,7 +38,7 @@ translate english strings:
     old "Общежитие 4"
     new "Dormitory 4"
 
-    old "Общежитие 5"
+    old "Общежитие № 5"
     new "Dormitory 5"
 
     old "Библиотека"

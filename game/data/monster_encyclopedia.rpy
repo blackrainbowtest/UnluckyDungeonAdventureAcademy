@@ -1,0 +1,75 @@
+define encyclopedia_art = "images/ui/encyclopedia/"
+define encyclopedia_max_stars = 3
+
+define encyclopedia_fact_rarities = {
+    "common": _("Обычные сведения"),
+    "uncommon": _("Необычные сведения"),
+    "rare": _("Редкие сведения"),
+}
+
+define encyclopedia_monsters = {
+    "slime": {
+        "rarity": _("Обычный"),
+        "rank": "E",
+        "facts": {
+            "basic": ("common", None),
+            "ice": ("uncommon", _("Магия льда наносит слизню двойной урон (×2).")),
+            "lightning": ("rare", _("Магия молнии наносит слизню тройной урон (×3).")),
+        },
+    },
+    "beetle": {
+        "rarity": _("Необычный"),
+        "rank": "D",
+        "facts": {
+            "basic": ("common", None),
+        },
+    },
+}
+
+# A tuple preserves acquisition order and keeps each fact unique in saves.
+default encyclopedia_knowledge = {}
+
+init python:
+    def encyclopedia_learn(monster_id, fact_id):
+        entry = encyclopedia_monsters.get(monster_id)
+        if entry is None or fact_id not in entry["facts"]:
+            return False
+
+        learned = encyclopedia_knowledge.get(monster_id, ())
+        if fact_id in learned:
+            return False
+
+        encyclopedia_knowledge[monster_id] = learned + (fact_id,)
+        return True
+
+    def encyclopedia_name(monster_id):
+        return renpy.translate_string(training_enemies[monster_id]["name"])
+
+    def encyclopedia_matches(query):
+        query = query.strip().casefold()
+        return [monster_id for monster_id in encyclopedia_monsters
+                if encyclopedia_knowledge.get(monster_id)
+                and query in encyclopedia_name(monster_id).casefold()]
+
+    def encyclopedia_stars(monster_id):
+        return min(len(encyclopedia_knowledge.get(monster_id, ())), encyclopedia_max_stars)
+
+    def encyclopedia_fact_text(monster_id, fact_id):
+        description = encyclopedia_monsters[monster_id]["facts"][fact_id][1]
+        if description is not None:
+            return renpy.translate_string(description)
+
+        pattern = renpy.translate_string(_("Здоровье: {hp} · Атака: {attack} · Броня: {armor}"))
+        return pattern.format(**training_enemies[monster_id])
+
+    def _encyclopedia_restore_lesson_facts():
+        changed = False
+        if "training_grounds" in world_state["unlocked_locations"]:
+            changed = encyclopedia_learn("slime", "basic")
+            changed = encyclopedia_learn("slime", "ice") or changed
+        if training_permit:
+            changed = encyclopedia_learn("slime", "lightning") or changed
+        if changed:
+            renpy.block_rollback()
+
+    config.after_load_callbacks.append(_encyclopedia_restore_lesson_facts)

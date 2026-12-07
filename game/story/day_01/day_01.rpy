@@ -27,5 +27,5 @@ label day_01_morning:
     scene day01_bg_nyra_room_day
     with dissolve
 
-    call screen hud
+    call screen hud(location_title=_("Комната Найры"))
     jump day_01_morning

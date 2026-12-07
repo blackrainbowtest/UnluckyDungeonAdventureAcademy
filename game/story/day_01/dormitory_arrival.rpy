@@ -1,8 +1,9 @@
 # Дорога к общежитию
 label day_01_dormitory_path:
-    $ game_calendar["time_of_day"] = "day"
+    $ calendar_set_period("day")
     $ exit_scene_sprites()
     scene day01_bg_dormitory_path
+    show screen hud(story_mode=True, location_title=_("Дорога к общежитиям"))
     with dissolve
     show day01_nyra_sprite neutral at nyra_enter_courtyard
     $ renpy.pause(1.25, hard=True)
@@ -28,6 +29,7 @@ label day_01_dormitory_path:
     $ world_state["current_location"] = "dormitory_5"
     $ exit_scene_sprites()
     scene day01_bg_dormitory_05_exterior
+    show screen hud(story_mode=True, location_title=location_database["dormitory_5"]["name"])
     with dissolve
     show day01_nyra_sprite neutral at nyra_enter_courtyard
     $ renpy.pause(1.25, hard=True)
@@ -42,6 +44,7 @@ label day_01_dormitory_path:
 label day_01_meet_momo:
     $ exit_scene_sprites()
     scene day01_bg_dormitory_05_lobby
+    show screen hud(story_mode=True, location_title=_("Холл общежития № 5"))
     with dissolve
     show day01_nyra_sprite neutral at nyra_enter_courtyard
     $ renpy.pause(1.25, hard=True)

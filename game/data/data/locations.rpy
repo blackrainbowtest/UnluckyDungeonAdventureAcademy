@@ -22,6 +22,25 @@ default world_state = {
     "unlocked_locations": ["main_gate", "academy_courtyard", "academy_hall", "academy_garden"],
 }
 
+define dormitory_5_shared_rooms = {
+    "dormitory_5_lounge": {
+        "name": _("Комната отдыха"),
+        "background": "images/locations/dormitory_05_lounge.png",
+    },
+    "dormitory_5_kitchen": {
+        "name": _("Общая кухня"),
+        "background": "images/locations/dormitory_05_kitchen.png",
+    },
+    "dormitory_5_bathroom": {
+        "name": _("Душевые и туалеты"),
+        "background": "images/locations/dormitory_05_bathroom.png",
+    },
+    "dormitory_5_laundry": {
+        "name": _("Прачечная"),
+        "background": "images/locations/dormitory_05_laundry.png",
+    },
+}
+
 # Map bounds use the original 1672×941 image coordinates.
 # The fifth value reserves space for the icon already printed on each plaque.
 define location_database = {
@@ -69,10 +88,16 @@ define location_database = {
         "map_plaque": (1095, 160, 171, 51, 49),
     },
     "dormitory_5": {
-        "name": _("Общежитие 5"),
+        "name": _("Общежитие № 5"),
         "map_plaque": (1062, 305, 175, 53, 52),
+        "map_destination": "dormitory_5_corridor",
         "background": "images/locations/dormitory_05_exterior.png",
     },
+    "dormitory_5_corridor": {
+        "name": _("Коридор общежития № 5"),
+        "background": "images/locations/dormitory_05_corridor.png",
+    },
+    **dormitory_5_shared_rooms,
     "library": {
         "name": _("Библиотека"),
         "map_plaque": (244, 438, 151, 53, 49),

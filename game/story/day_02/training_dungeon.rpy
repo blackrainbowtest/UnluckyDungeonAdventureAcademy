@@ -23,7 +23,7 @@ label training_dungeon_entry:
         "Остаться на площадке":
             jump academy_location
 
-    show screen hud(story_mode=True)
+    show screen hud(story_mode=True, location_title=_("Учебное подземелье"))
     scene training_dungeon_bg
     show day01_nyra_sprite curious at nyra_courtyard_position
     "У входа белые стрелки на стенах указывают путь обратно к лестнице."
@@ -113,6 +113,7 @@ label training_dungeon_combat:
 
     if not enemy_hp:
         $ training_win(enemy)
+        $ encyclopedia_learn(enemy_id, "basic")
         "[enemy_name!t] побеждён. Найра забирает добычу."
         return "passed"
     $ retaliation = training_enemy_damage(enemy)

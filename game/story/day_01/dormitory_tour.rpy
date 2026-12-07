@@ -2,6 +2,7 @@
 label day_01_dormitory_living_area:
     $ exit_scene_sprites()
     scene day01_bg_dormitory_05_corridor
+    show screen hud(story_mode=True, location_title=location_database["dormitory_5_corridor"]["name"])
     with dissolve
     show day01_nyra_sprite neutral at nyra_enter_courtyard
     show day01_momo_sprite neutral at day01_partner_enter
@@ -52,6 +53,7 @@ label day_01_dormitory_living_area:
 label day_01_dormitory_lounge:
     $ exit_scene_sprites()
     scene day01_bg_dormitory_05_lounge
+    show screen hud(story_mode=True, location_title=location_database["dormitory_5_lounge"]["name"])
     with dissolve
     show day01_nyra_sprite neutral at nyra_enter_courtyard
     show day01_momo_sprite neutral at day01_partner_enter
@@ -129,6 +131,7 @@ label day_01_dormitory_lounge:
 label day_01_dormitory_kitchen:
     $ exit_scene_sprites()
     scene day01_bg_dormitory_05_kitchen
+    show screen hud(story_mode=True, location_title=location_database["dormitory_5_kitchen"]["name"])
     with dissolve
     show day01_nyra_sprite neutral at nyra_enter_courtyard
     show day01_momo_sprite neutral at day01_partner_enter
@@ -205,6 +208,7 @@ label day_01_dormitory_kitchen:
 label day_01_dormitory_bathroom:
     $ exit_scene_sprites()
     scene day01_bg_dormitory_05_bathroom
+    show screen hud(story_mode=True, location_title=location_database["dormitory_5_bathroom"]["name"])
     with dissolve
     show day01_nyra_sprite neutral at nyra_enter_courtyard
     show day01_momo_sprite neutral at day01_partner_enter
@@ -218,6 +222,7 @@ label day_01_dormitory_bathroom:
     nyra "С каждым твоим словом это общежитие нравится мне всё больше."
     $ exit_scene_sprites()
     scene day01_bg_dormitory_05_laundry
+    show screen hud(story_mode=True, location_title=location_database["dormitory_5_laundry"]["name"])
     with dissolve
     show day01_nyra_sprite neutral at nyra_enter_courtyard
     show day01_momo_sprite neutral at day01_partner_enter
@@ -250,6 +255,7 @@ label day_01_dormitory_bathroom:
 label day_01_momo_friendship:
     $ exit_scene_sprites()
     scene day01_bg_dormitory_05_corridor
+    show screen hud(story_mode=True, location_title=location_database["dormitory_5_corridor"]["name"])
     with dissolve
     show day01_nyra_sprite neutral at nyra_enter_courtyard
     show day01_momo_sprite neutral at day01_partner_enter

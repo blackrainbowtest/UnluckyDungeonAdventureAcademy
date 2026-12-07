@@ -13,9 +13,11 @@ screen world_map(story_mode=False):
 
         add "images/maps/academy_map.png"
 
-        for location_id, location in location_database.items():
+        $ mapped_locations = [(key, info) for key, info in location_database.items() if "map_plaque" in info]
+        for location_id, location in mapped_locations:
             $ x, y, width, height, icon_inset = location["map_plaque"]
             $ available = location_id in world_state["unlocked_locations"]
+            $ target_id = location_id if story_mode else location.get("map_destination", location_id)
 
             button:
                 id ("map_" + location_id)
@@ -25,7 +27,7 @@ screen world_map(story_mode=False):
                 background None
                 hover_background Solid("#E9B2FF30")
                 alt renpy.translate_string(location["name"])
-                if location_id == world_state["current_location"]:
+                if target_id == world_state["current_location"]:
                     action Hide("world_map")
                 elif available and story_mode:
                     # Travel must not interrupt the scripted sequence.
@@ -33,7 +35,7 @@ screen world_map(story_mode=False):
                 elif available:
                     action [
                         Hide("world_map"),
-                        SetDict(world_state, "current_location", location_id),
+                        SetDict(world_state, "current_location", target_id),
                         Jump("academy_location")
                     ]
                 else:

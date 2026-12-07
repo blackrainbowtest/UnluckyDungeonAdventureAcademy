@@ -53,7 +53,7 @@ init python:
 
         run = training_run
         training_run = None
-        game_calendar["time_of_day"] = "evening" if run["period"] == "day" else "night"
+        calendar_set_period("evening" if run["period"] == "day" else "night")
         world_state["current_location"] = "training_grounds"
         if defeated:
             if player["hp"] < 1:
@@ -97,7 +97,7 @@ init python:
         if not restored:
             return _("Все капсулы энергии уже заполнены.")
         room_last_rest_date = date
-        game_calendar["time_of_day"] = "evening"
+        calendar_set_period("evening")
         message = renpy.translate_string(_("Восстановлено энергии: {amount}."))
         return message.format(amount=restored)
 

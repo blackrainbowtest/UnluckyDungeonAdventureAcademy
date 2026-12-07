@@ -1,6 +1,6 @@
 # Комната Найры
 label day_01_nyra_room:
-    $ game_calendar["time_of_day"] = "evening"
+    $ calendar_set_period("evening")
     show day01_momo_sprite pointing
     day01_momo "А вот и твоя комната!"
     show day01_nyra_sprite excited
@@ -10,6 +10,7 @@ label day_01_nyra_room:
     "Найра открывает дверь ключом."
     $ exit_scene_sprites()
     scene day01_bg_nyra_room_evening
+    show screen hud(story_mode=True, location_title=_("Комната Найры"))
     with dissolve
     show day01_nyra_sprite neutral at nyra_enter_courtyard
     show day01_momo_sprite neutral at day01_partner_enter
@@ -126,7 +127,7 @@ label day_01_watch_tv:
 
 # Завершение первого дня
 label day_01_sleep:
-    $ game_calendar["time_of_day"] = "night"
+    $ calendar_set_period("night")
     $ exit_scene_sprites()
     scene day01_bg_nyra_room_night
     with dissolve

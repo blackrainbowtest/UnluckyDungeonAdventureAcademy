@@ -2,6 +2,7 @@
 label day_01_director_door:
     $ exit_scene_sprites()
     scene day01_bg_academy_corridor
+    show screen hud(story_mode=True, location_title=_("Коридор академии"))
     with dissolve
     show day01_nyra_sprite neutral at nyra_enter_courtyard
     $ renpy.pause(1.25, hard=True)
@@ -31,6 +32,7 @@ label day_01_director_door:
 label day_01_director_office:
     $ exit_scene_sprites()
     scene day01_bg_director_office
+    show screen hud(story_mode=True, location_title=_("Кабинет директора"))
     with dissolve
     show day01_nyra_sprite neutral at nyra_enter_courtyard
     show day01_director_sprite reading at day01_partner_enter
