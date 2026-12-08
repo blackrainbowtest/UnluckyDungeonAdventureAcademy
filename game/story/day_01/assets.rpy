@@ -27,7 +27,13 @@ init python:
 
         asset = asset_for(emotion) or asset_for("neutral")
         if asset:
-            return Transform(asset, xysize=(960, 1020), fit="contain", yalign=1.0)
+            return Transform(
+                asset,
+                xysize=(960, 1020),
+                fit="contain",
+                yalign=1.0,
+                xzoom=1.0 if character_id == "nyra" else -1.0,
+            )
 
         return Fixed(
             Text(name, size=44, color="#E9B2FF", align=(0.5, 0.35),

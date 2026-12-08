@@ -67,20 +67,26 @@
 - `momo_waving.png`
 - `momo_worried.png`
 
-### Незнакомка — `game/images/characters/unknown_student/sprites/`
-
-- `unknown_student_neutral.png`
-
-### Телеведущий — `game/images/characters/tv_presenter/sprites/`
-
-- `tv_presenter_neutral.png`
-
 ### Монстры учебного подземелья
 
 | Папка назначения | Файл |
 | --- | --- |
 | `game/images/characters/slime/sprites/` | `slime_neutral.png` |
 | `game/images/characters/cave_beetle/sprites/` | `cave_beetle_neutral.png` |
+
+## Портреты NPC для диалогов
+
+Квадратные PNG на прозрачном фоне. Диалоговое окно вписывает их в область `250 × 250` справа.
+
+При запуске игра находит портреты по шаблону `game/images/characters/<id>/avatars/<id>.png`. Для NPC с заданным тегом изображения (`image="<id>"`) используется этот тег. Если тег не задан, имя переменной персонажа служит ID, например `define librarian = Character("Библиотекарь")` подхватит `game/images/characters/librarian/avatars/librarian.png`.
+
+| Папка назначения | Файл |
+| --- | --- |
+| `game/images/characters/momo/avatars/` | `momo.png` |
+| `game/images/characters/director/avatars/` | `director.png` |
+| `game/images/characters/tv_presenter/avatars/` | `tv_presenter.png` |
+| `game/images/characters/instructor/avatars/` | `instructor.png` |
+| `game/images/characters/merchant/avatars/` | `merchant.png` |
 
 ## Звуки
 
@@ -120,6 +126,7 @@
 - Фоны главной площади, корпуса академии, кабинета директора, дороги к общежитиям и всех помещений общежития № 5. Для комнаты Найры есть дневной, вечерний и ночной варианты в `game/images/locations/`.
 - Все эмоции Найры из сюжетного списка в `game/images/characters/nyra/sprites/`.
 - `momo_affectionate.png`, `momo_awkward.png`, `momo_celebrating.png` и `momo_curious.png` в `game/images/characters/momo/sprites/basic/`.
-- Спрайт смеющейся незнакомки `game/images/characters/unknown_student/sprites/unknown_student_laughing.png`.
+- Спрайты незнакомки `unknown_student_laughing.png` и `unknown_student_neutral.png` в `game/images/characters/unknown_student/sprites/` и портрет `game/images/characters/unknown_student/avatars/unknown_student.png`.
+- Спрайт ведущей `game/images/characters/tv_presenter/sprites/tv_presenter_neutral.png`.
 - Замок карты `game/images/ui/hud/ui_lock.png` уже используется для закрытых локаций.
 - Иконки хлеба, варенья и готового блюда подключены из `game/images/items/small/`: `bread.png`, `strawberry_jam.png` и `bread_with_jam.png`.

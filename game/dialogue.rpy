@@ -17,6 +17,33 @@
 # /* ******************************************************************************************************** */
 
 
+init python:
+    def collect_npc_dialogue_portraits():
+        portraits = {}
+        for path in renpy.list_files():
+            parts = path.split("/")
+            if len(parts) == 5 and parts[:2] == ["images", "characters"] and parts[3] == "avatars":
+                npc_id = parts[2]
+                if parts[4] == npc_id + ".png":
+                    portraits[npc_id] = path
+        return portraits
+
+    def current_npc_dialogue_portrait():
+        npc_id = renpy.get_say_image_tag()
+        if npc_id:
+            return npc_dialogue_portraits.get(npc_id)
+
+        # Untagged characters can use their store variable as the portrait ID.
+        speaker = renpy.last_say().who
+        if speaker is not None:
+            for npc_id, path in npc_dialogue_portraits.items():
+                if getattr(renpy.store, npc_id, None) is speaker:
+                    return path
+
+
+define npc_dialogue_portraits = collect_npc_dialogue_portraits()
+
+
 screen dialogue_panel(who, what, is_nyra=False, portrait=None, on_dismiss=None):
     $ speaker_on_right = who is not None and not is_nyra
     $ touch_layout = renpy.variant("touch")

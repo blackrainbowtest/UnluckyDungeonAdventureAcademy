@@ -95,6 +95,8 @@ style frame:
 ## https://www.renpy.org/doc/html/screen_special.html#say
 
 screen say(who, what, is_nyra=False, portrait=None):
+    if who is not None and not is_nyra and portrait is None:
+        $ portrait = current_npc_dialogue_portrait()
     use dialogue_panel(who, what, is_nyra, portrait)
 
 

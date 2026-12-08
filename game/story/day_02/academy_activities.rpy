@@ -1,5 +1,5 @@
-define academy_instructor = Character(_("Инструктор"))
-define academy_merchant = Character(_("Торговец"))
+define academy_instructor = Character(_("Инструктор"), image="instructor")
+define academy_merchant = Character(_("Торговец"), image="merchant")
 
 label academy_first_classes:
     scene day01_bg_academy_main_hall

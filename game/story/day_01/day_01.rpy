@@ -1,12 +1,12 @@
 default player_contacts = {}
 default day_01_completed = False
 
-define day01_unknown_student = Character("Незнакомка")
-define day01_director = Character("Директор")
-define day01_momo = Character("Момо")
-define day01_tv_presenter = Character("Телеведущий")
+define day01_unknown_student = Character("Незнакомка", image="unknown_student")
+define day01_director = Character("Директор", image="director")
+define day01_momo = Character("Момо", image="momo")
+define day01_tv_presenter = Character("Телеведущий", image="tv_presenter")
 define day01_commercial = Character("Реклама")
-define day01_momo_message = Character("Момо (сообщение)")
+define day01_momo_message = Character("Момо (сообщение)", kind=day01_momo)
 
 label day_01_start:
     show screen hud(story_mode=True)
