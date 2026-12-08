@@ -64,14 +64,14 @@ init python:
             amount -= added
         return True
 
-    def inventory_add(item_id, amount=1):
+    def inventory_add(item_id, amount=1, allow_overflow=False):
         if item_id not in item_database or type(amount) is not int or amount <= 0:
             return False
 
         category = inventory_category(item_id)
         current = inventory["slots"][category]
         draft = current[:]
-        limit = inventory_resource_slots if category == "resources" else None
+        limit = inventory_resource_slots if category == "resources" and not allow_overflow else None
         if not _inventory_place(draft, item_id, amount, item_database[item_id]["max_stack"], limit):
             return False
         current[:] = draft

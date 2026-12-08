@@ -16,6 +16,14 @@ label academy_first_classes:
         $ calendar_set_period("day")
     jump academy_location
 
+label academy_daily_lesson:
+    scene day01_bg_academy_main_hall
+    window auto
+    academy_instructor "Сегодня тренируем ориентирование. Отметьте на карте повороты и ближайший путь к выходу."
+    "Найра заканчивает упражнение, сверив свой маршрут с белыми метками на схеме."
+    $ academy_finish_daily_lesson()
+    jump academy_location
+
 label academy_practice_briefing:
     window auto
     academy_instructor "В учебной пещере две комнаты. Ищи белые метки на стенах: по ним всегда можно вернуться к выходу."

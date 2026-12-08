@@ -2,49 +2,32 @@
 
 ## Фоны
 
-Фоны загружаются из `game/images/locations/`. Для главной площади уже используется `academy_courtyard.png`. Игра автоматически подхватит любой из перечисленных ниже файлов при следующем запуске.
+Папка назначения — `game/images/locations/`. Рекомендуемый размер фона — `1672 × 941` пикселей, как у комнаты Найры.
 
-- `game/images/locations/academy_main_hall.png` — главный холл академии.
-- `game/images/locations/academy_corridor.png` — коридор академии.
-- `game/images/locations/director_office.png` — кабинет директора.
-- `game/images/locations/dormitory_path.png` — дорога к общежитиям.
-- `game/images/locations/dormitory_05_exterior.png` — общежитие №5.
-- `game/images/locations/dormitory_05_lobby.png` — холл общежития №5.
-- `game/images/locations/dormitory_05_corridor.png` — жилой коридор общежития №5.
-- `game/images/locations/dormitory_05_lounge.png` — зона отдыха.
-- `game/images/locations/dormitory_05_kitchen.png` — кухня.
-- `game/images/locations/dormitory_05_bathroom.png` — душевые и туалеты.
-- `game/images/locations/dormitory_05_laundry.png` — прачечная.
-- `game/images/locations/nyra_room_day.png` — комната найры.
-- `game/images/locations/nyra_room_evening.png` — комната найры. При наличии дневной версии используется она с затемнением.
-- `game/images/locations/nyra_room_night.png` — комната найры. При наличии дневной версии используется она с затемнением.
+### Локации, доступные сейчас
 
-Остальные отсутствующие фоны заменяет цветная панель с названием локации.
+- `main_gate.png` — главные ворота.
+- `training_grounds.png` — тренировочная площадка.
+- `training_dungeon.png` — учебное подземелье.
+
+### Закрытые локации карты
+
+- `dormitory_1.png`, `dormitory_2.png`, `dormitory_3.png`, `dormitory_4.png` — общежития № 1–4.
+- `library.png` — библиотека.
+- `greenhouse.png` — оранжерея.
+- `dining_hall.png` — столовая.
+- `quest_board.png` — доска заданий.
+- `bathhouse_spa.png` — баня и спа.
+- `observatory.png` — обсерватория.
+- `harbor.png` — гавань.
+- `beach.png` — пляж.
+- `bus_stop.png` — автобусная остановка.
+
+Варианты освещения кладутся в ту же папку с суффиксами `_morning`, `_day`, `_noon`, `_evening` и `_night` перед `.png`. Подойдёт и один базовый фон. Если картинки нет, игра показывает название локации и сообщение о разработке.
 
 ## Спрайты
 
 Игра ищет `<персонаж>_<эмоция>.png` в `game/images/characters/<персонаж>/sprites/` и её подкаталогах. Для отсутствующей эмоции используется `neutral` того же персонажа. Если нейтрального спрайта нет, имя персонажа появляется на месте спрайта.
-
-### Найра — `game/images/characters/nyra/sprites/`
-
-- `nyra_annoyed.png`
-- `nyra_awkward.png`
-- `nyra_blushing.png`
-- `nyra_deadpan.png`
-- `nyra_embarrassed.png`
-- `nyra_exhausted.png`
-- `nyra_facepalm.png`
-- `nyra_furious.png`
-- `nyra_looking_left.png`
-- `nyra_looking_right.png`
-- `nyra_looking_up.png`
-- `nyra_nervous.png`
-- `nyra_shocked.png`
-- `nyra_surprised.png`
-- `nyra_teasing.png`
-- `nyra_terrified.png`
-- `nyra_worried.png`
-- `nyra_yawning.png`
 
 ### Директор — `game/images/characters/director/sprites/`
 
@@ -59,13 +42,9 @@
 - `director_strict.png`
 - `director_warm_smile.png`
 
-### Момо — `game/images/characters/momo/sprites/`
+### Момо — `game/images/characters/momo/sprites/basic/`
 
-- `momo_affectionate.png`
-- `momo_awkward.png`
-- `momo_celebrating.png`
 - `momo_confident.png`
-- `momo_curious.png`
 - `momo_excited.png`
 - `momo_explaining.png`
 - `momo_follow_me.png`
@@ -90,12 +69,18 @@
 
 ### Незнакомка — `game/images/characters/unknown_student/sprites/`
 
-- `unknown_student_laughing.png`
 - `unknown_student_neutral.png`
 
 ### Телеведущий — `game/images/characters/tv_presenter/sprites/`
 
 - `tv_presenter_neutral.png`
+
+### Монстры учебного подземелья
+
+| Папка назначения | Файл |
+| --- | --- |
+| `game/images/characters/slime/sprites/` | `slime_neutral.png` |
+| `game/images/characters/cave_beetle/sprites/` | `cave_beetle_neutral.png` |
 
 ## Звуки
 
@@ -103,6 +88,17 @@
 - `game/audio/sfx/phone_notification.ogg` — первое сообщение Момо.
 
 До появления файлов эти моменты проходят без звукового эффекта.
+
+## Иконки предметов и готовки
+
+Папка назначения — `game/images/items/small/`. Формат — PNG на прозрачном фоне, `256 × 256` пикселей, как у имеющихся иконок предметов. В ячейке инвентаря и при выборе ингредиента картинка выводится в пределах `135 × 135` пикселей.
+
+| Файл | Предмет | Подключение |
+| --- | --- | --- |
+| `slime.png` | Слизь из учебного подземелья | Путь задан в каталоге предметов. |
+| `energy_drink.png` | Энергетик | После добавления PNG указать путь в каталоге предметов. |
+
+Без иконки в ячейке отображается название предмета.
 
 ## Компьютер Найры и энциклопедия монстров
 
@@ -118,3 +114,12 @@
 | `star_empty.png` | 64 × 64 | Контур звезды знаний на прозрачном фоне. |
 
 При отсутствии файлов экран показывает встроенные обозначения. Портреты выводятся размером `146 × 146` на карточке и `235 × 235` в записи, лупа — `45 × 45`, звёзды — `40 × 40`.
+
+## Уже есть в проекте
+
+- Фоны главной площади, корпуса академии, кабинета директора, дороги к общежитиям и всех помещений общежития № 5. Для комнаты Найры есть дневной, вечерний и ночной варианты в `game/images/locations/`.
+- Все эмоции Найры из сюжетного списка в `game/images/characters/nyra/sprites/`.
+- `momo_affectionate.png`, `momo_awkward.png`, `momo_celebrating.png` и `momo_curious.png` в `game/images/characters/momo/sprites/basic/`.
+- Спрайт смеющейся незнакомки `game/images/characters/unknown_student/sprites/unknown_student_laughing.png`.
+- Замок карты `game/images/ui/hud/ui_lock.png` уже используется для закрытых локаций.
+- Иконки хлеба, варенья и готового блюда подключены из `game/images/items/small/`: `bread.png`, `strawberry_jam.png` и `bread_with_jam.png`.

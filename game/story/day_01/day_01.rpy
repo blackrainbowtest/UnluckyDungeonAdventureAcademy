@@ -21,8 +21,9 @@ label day_01_end:
 
     $ day_01_completed = True
     $ calendar_sleep_until(2, 1)
-    jump day_01_morning
+    jump day_02_morning
 
+# Kept as a return point for saves already in the old free-roaming morning.
 label day_01_morning:
     scene day01_bg_nyra_room_day
     with dissolve

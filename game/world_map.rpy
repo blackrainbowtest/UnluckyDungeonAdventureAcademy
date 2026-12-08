@@ -18,6 +18,8 @@ screen world_map(story_mode=False):
             $ x, y, width, height, icon_inset = location["map_plaque"]
             $ available = location_id in world_state["unlocked_locations"]
             $ target_id = location_id if story_mode else location.get("map_destination", location_id)
+            $ location_name = renpy.translate_string(location["name"])
+            $ name_center = (width + icon_inset) // 2
 
             button:
                 id ("map_" + location_id)
@@ -26,7 +28,7 @@ screen world_map(story_mode=False):
                 padding (0, 0)
                 background None
                 hover_background Solid("#E9B2FF30")
-                alt renpy.translate_string(location["name"])
+                alt (location_name if available else renpy.translate_string(_("{name} (закрыто)")).format(name=location_name))
                 if target_id == world_state["current_location"]:
                     action Hide("world_map")
                 elif available and story_mode:
@@ -41,14 +43,20 @@ screen world_map(story_mode=False):
                 else:
                     action SetScreenVariable("blocked_location", True)
 
-                text renpy.translate_string(location["name"]):
-                    xcenter ((width + icon_inset) // 2)
+                text location_name:
+                    xcenter name_center
                     yalign 0.5
                     xsize (width - icon_inset - 8)
                     textalign 0.5
                     size (19 if location_id == "academy_hall" else 14 if width - icon_inset < 125 else 16)
                     color ("#FFF1C1" if available else "#E0C9EB")
                     outlines [(1, "#140A21", 0, 0)]
+
+            if not available:
+                add Transform("images/ui/hud/ui_lock.png", xysize=(36, 36)):
+                    id ("map_lock_" + location_id)
+                    xcenter (x + name_center)
+                    ycenter (y + height // 2)
 
         textbutton "X":
             style "page_button"

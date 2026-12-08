@@ -21,6 +21,31 @@
 
 # Общий каталог предметов.
 define item_database = {
+    "bread": {
+        "name": _("Хлеб"),
+        "description": _("Ломтик хлеба для завтрака."),
+        "type": "resource",
+        "cooking_ingredient": True,
+        "max_stack": 20,
+        "icons": {"small": "images/items/small/bread.png"},
+    },
+    "jam": {
+        "name": _("Варенье"),
+        "description": _("Порция ягодного варенья."),
+        "type": "resource",
+        "cooking_ingredient": True,
+        "max_stack": 20,
+        "icons": {"small": "images/items/small/strawberry_jam.png"},
+    },
+    "bread_with_jam": {
+        "name": _("Хлеб с вареньем"),
+        "description": _("Ломтик хлеба с ягодным вареньем."),
+        "type": "resource",
+        "edible": True,
+        "max_stack": 20,
+        "icons": {"small": "images/items/small/bread_with_jam.png"},
+    },
+
     "health_potion": {
         "name": _("Зелье здоровья"),
         "description": _("Восстанавливает до [health_potion_healing] HP."),

@@ -36,7 +36,7 @@ define nyra_stat_labels = [
 
 init python:
 
-    def change_nyra_stat(stat, amount):
+    def change_nyra_stat(stat, amount, retain_on_load=False):
 
         if stat not in player["stats"]:
             return
@@ -57,6 +57,8 @@ init python:
 
         player["stats"][stat] += amount
         player["free_points"] -= amount
+        if retain_on_load:
+            renpy.retain_after_load()
 
     def valid_nyra_name(name):
         if len(name) > nyra_name_max_length:
@@ -72,6 +74,19 @@ init python:
 
         return any(char.isalpha() for char in name)
 
+
+
+screen nyra_stat_plus(stat_key, stat_label, position, button_size, label_size=38, retain_on_load=False):
+    textbutton "+":
+        id ("stat_plus_" + stat_key)
+        pos position
+        xysize button_size
+        text_size label_size
+        text_align (0.5, 0.5)
+        text_color "#FFF1DA"
+        alt renpy.translate_string(_("Повысить: {}")).format(renpy.translate_string(stat_label))
+        sensitive player["free_points"] > 0
+        action Function(change_nyra_stat, stat_key, 1, retain_on_load=retain_on_load)
 
 
 screen create_nyra():
@@ -221,14 +236,7 @@ screen create_nyra():
                     size 36
                     yalign 0.5
 
-                textbutton "+":
-                    xpos 522
-                    xysize (72, 82)
-                    text_size 38
-                    text_align (0.5, 0.5)
-                    text_color "#FFF1DA"
-                    sensitive player["free_points"] > 0
-                    action Function(change_nyra_stat, stat_key, 1)
+                use nyra_stat_plus(stat_key, stat_label, (522, 0), (72, 82))
 
     hbox:
         pos (270, 952)

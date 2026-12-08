@@ -21,6 +21,9 @@ default hud_collapsed = False
 
 screen hud(story_mode=False, location_title=None):
     if not main_menu and not _menu:
+        # The dialogue window can already be visible during its opening transition.
+        $ dialogue_visible = any(renpy.get_screen(name) is not None for name in ("say", "choice", "nvl"))
+        $ dialogue_active = dialogue_visible or renpy.get_mode() in ("say", "menu", "nvl", "nvl_menu")
         $ eye_path = "images/ui/hud/eye_closed.png" if hud_collapsed else "images/ui/hud/eye_open.png"
         $ eye_size = (128, 128) if renpy.variant("touch") else (96, 96)
 
@@ -32,6 +35,7 @@ screen hud(story_mode=False, location_title=None):
             offset (-32, 32)
             alt (_("Показать HUD") if hud_collapsed else _("Скрыть HUD"))
             action ToggleVariable("hud_collapsed")
+            sensitive not dialogue_active
 
         if not hud_collapsed:
             use hud_calendar(location_title)
@@ -53,6 +57,16 @@ screen hud(story_mode=False, location_title=None):
                         pos (55, 45)
 
                 add "images/ui/hud/hud_panel.png"
+
+                button:
+                    id "hud_profile"
+                    pos (55, 45)
+                    xysize (488, 488)
+                    background None
+                    hover_background Solid("#E9B2FF18")
+                    alt _("Профиль Найры")
+                    action Show("nyra_profile")
+                    sensitive not dialogue_active
 
                 hbox:
                     pos (625, 120)
@@ -86,7 +100,7 @@ screen hud(story_mode=False, location_title=None):
                 for icon, title, shortcut in (
                     ("hud_map.png", _("Карта"), Show("world_map", story_mode=story_mode)),
                     ("hud_inventory.png", _("Инвентарь"), Show("nyra_inventory")),
-                    ("hud_skills.png", _("Навыки"), None),
+                    ("hud_skills.png", _("Навыки"), Show("nyra_skills")),
                     ("hud_courtyard.png", _("Главный двор"), None),
                 ):
                     $ icon_path = "images/ui/hud/" + icon
@@ -97,9 +111,9 @@ screen hud(story_mode=False, location_title=None):
                         insensitive icon_image
                         alt title
                         action shortcut
-                        sensitive (shortcut is not None)
+                        sensitive (shortcut is not None and not dialogue_active)
 
-        if day_01_completed and not story_mode:
+        if day_01_completed and not story_mode and not dialogue_active:
             use academy_activity_buttons()
 
 
@@ -116,11 +130,11 @@ screen academy_activity_buttons():
         spacing (28 if touch_corridor else 14)
 
         if location == "academy_hall":
-            if "training_grounds" not in world_state["unlocked_locations"]:
-                textbutton _("Занятия"):
-                    id "academy_classes"
-                    style "academy_activity_button"
-                    action Jump("academy_first_classes")
+            $ classes_label = "academy_daily_lesson" if "training_grounds" in world_state["unlocked_locations"] else "academy_first_classes"
+            textbutton _("Занятия"):
+                id "academy_classes"
+                style "academy_activity_button"
+                action Jump(classes_label)
             textbutton _("Торговец"):
                 id "academy_trade"
                 style "academy_activity_button"
@@ -161,6 +175,11 @@ screen academy_activity_buttons():
                 style "dormitory_action_button"
                 action [SetDict(world_state, "current_location", "academy_courtyard"), Jump("academy_location")]
         elif location in dormitory_5_shared_rooms:
+            if location == "dormitory_5_kitchen" and day_02_breakfast_cooked:
+                textbutton _("Кухонный столик"):
+                    id "kitchen_counter"
+                    style "dormitory_action_button"
+                    action Jump("dormitory_5_cook")
             textbutton _("Выйти в коридор"):
                 id "shared_room_to_corridor"
                 style "dormitory_action_button"
@@ -298,13 +317,25 @@ screen hud_resource_bar(resource, y, current, maximum):
     $ asset = "images/ui/hud/hud_" + resource
 
     add (asset + "_icon.png") pos (625, y - 13)
-    add (asset + "_bg.png") pos (755, y)
 
-    bar:
-        style "hud_resource_bar"
+    fixed:
         pos (755, y)
-        value StaticValue(current, maximum)
-        left_bar (asset + "_fill.png")
+        xysize (1099, 97)
+        add (asset + "_bg.png")
+
+        bar:
+            id ("hud_" + resource + "_bar")
+            style "hud_resource_bar"
+            value StaticValue(current, maximum)
+            left_bar (asset + "_fill.png")
+
+        text "{} / {}".format(current, maximum):
+            id ("hud_" + resource + "_value")
+            align (0.5, 0.5)
+            size 72
+            bold True
+            color "#FFF8E8"
+            outlines [(5, "#160D22", 0, 0)]
 
 
 style hud_resource_bar is bar:

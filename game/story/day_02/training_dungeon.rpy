@@ -113,6 +113,7 @@ label training_dungeon_combat:
 
     if not enemy_hp:
         $ training_win(enemy)
+        $ record_monster_victory(enemy_id)
         $ encyclopedia_learn(enemy_id, "basic")
         "[enemy_name!t] побеждён. Найра забирает добычу."
         return "passed"

@@ -5,6 +5,7 @@ define training_search_slime = 1
 define training_side_slime = 1
 define training_spell_cost = 8
 define training_invisibility_cost = 6
+define training_victory_xp = 5
 define training_enemies = {
     "slime": {"name": _("Слизень"), "hp": 19, "attack": 14, "armor": 1, "slime": 1},
     "beetle": {"name": _("Пещерный жук"), "hp": 26, "attack": 20, "armor": 3, "slime": 0},
@@ -16,17 +17,29 @@ define academy_potion_price = 12
 define academy_slime_price = 3
 define academy_order_slime = 2
 define academy_order_gold = 8
+define academy_daily_lesson_xp = 20
 
 default training_permit = False
 default training_run = None
 default training_waiting_slime = 0
 default room_last_rest_date = None
 default academy_slime_order_done = False
+default academy_last_lesson_date = None
 
 init python:
     def training_open_practice():
         if "training_grounds" not in world_state["unlocked_locations"]:
             world_state["unlocked_locations"].append("training_grounds")
+
+    def academy_finish_daily_lesson():
+        global academy_last_lesson_date
+        date = (game_calendar["day"], game_calendar["month"])
+        if academy_last_lesson_date == date:
+            renpy.notify(renpy.translate_string(_("Опыт за этот урок сегодня уже получен.")))
+            return
+
+        academy_last_lesson_date = date
+        gain_player_exp(academy_daily_lesson_xp)
 
     def training_enter():
         global training_run
@@ -71,6 +84,7 @@ init python:
     def training_win(enemy):
         training_run["gold"] += renpy.random.randint(*training_gold_range)
         training_run["slime"] += enemy["slime"]
+        gain_player_exp(training_victory_xp)
 
     def training_attack_damage(enemy, magic=False):
         stats = player["stats"]

@@ -41,10 +41,18 @@ init python:
         if health_potion_use():
             renpy.retain_after_load()
 
-screen nyra_inventory():
+    def inventory_eat_food(item_id, finish_tutorial=False):
+        if inventory_remove(item_id):
+            if finish_tutorial:
+                return True
+            renpy.retain_after_load()
+            renpy.notify(_("Еда употреблена."))
+
+screen nyra_inventory(tutorial_food=None):
     modal True
     zorder 150
-    key "game_menu" action Hide("nyra_inventory")
+    $ close_inventory = Return(False) if tutorial_food else Hide("nyra_inventory")
+    key "game_menu" action close_inventory
 
     default tab = "resources"
     default selected = None
@@ -72,7 +80,7 @@ screen nyra_inventory():
             xysize (width, height)
             background None
             keyboard_focus False
-            action Hide("nyra_inventory")
+            action close_inventory
 
     fixed:
         align (0.5, 0.5)
@@ -85,7 +93,7 @@ screen nyra_inventory():
             xysize (64, 70)
             text_size 52
             alt _("Закрыть инвентарь")
-            action Hide("nyra_inventory")
+            action close_inventory
 
         hbox:
             xalign 0.5
@@ -185,6 +193,11 @@ screen nyra_inventory():
                         yminimum 62
                         action Function(inventory_health_potion_action)
                         sensitive health_potion_can_use()
+                elif item.get("edible"):
+                    textbutton _("Употребить"):
+                        text_size 32
+                        yminimum 62
+                        action Function(inventory_eat_food, selected_stack[0], selected_stack[0] == tutorial_food)
             elif tab == "resources":
                 $ occupied = sum(stack is not None for stack in slots)
                 text _("Занято слотов: [occupied]/[inventory_resource_slots]") size 30 color "#E0C9EB"
@@ -194,7 +207,7 @@ screen nyra_inventory():
                 else:
                     text _("Потяните список для прокрутки, а предмет — за значок в углу.") size 27 color "#E0C9EB"
 
-screen inventory_slot(stack):
+screen inventory_slot(stack, show_drag_handle=True):
     if stack:
         $ item_id, amount = stack
         $ item = item_database.get(item_id, {})
@@ -217,7 +230,8 @@ screen inventory_slot(stack):
             color "#FFF1C1"
             outlines [(2, "#21152B", 0, 0)]
 
-        text "≡" pos (16, 9) size 35 color "#FFF1C1"
+        if show_drag_handle:
+            text "≡" pos (16, 9) size 35 color "#FFF1C1"
 
 style nyra_inventory_scrollbar is vscrollbar:
     base_bar Transform(inventory_art + "scrollbar_track.png", xysize=(36, 660))

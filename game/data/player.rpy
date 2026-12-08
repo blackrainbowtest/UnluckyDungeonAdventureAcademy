@@ -23,6 +23,9 @@
 
 define player_start_max_hp = 100
 define player_start_max_mp = 50
+define player_first_level_xp = 60
+define player_level_xp_step = 20
+define player_level_stat_points = 2
 
 default player = {
     "name": "",
@@ -54,7 +57,72 @@ default player = {
     }
 }
 
+default monster_victory_counts = {}
+
 init python:
+    def monster_victories(monster_id):
+        return monster_victory_counts.get(monster_id, 0)
+
+    def total_monster_victories():
+        return sum(monster_victory_counts.values())
+
+    def record_monster_victory(monster_id):
+        monster_victory_counts[monster_id] = monster_victories(monster_id) + 1
+
+    def _restore_monster_victory_counts():
+        global monster_victory_counts
+        if "monster_victory_counts" not in globals():
+            monster_victory_counts = {}
+            renpy.block_rollback()
+
+    config.after_load_callbacks.append(_restore_monster_victory_counts)
+
+    def player_exp_for_level(level):
+        steps = level - 1
+        return steps * player_first_level_xp + player_level_xp_step * steps * (steps - 1) // 2
+
+    def player_level_progress():
+        level = player.get("level", 1)
+        level_start = player_exp_for_level(level)
+        progress = player.get("exp", 0) - level_start
+        return progress, player_exp_for_level(level + 1) - level_start
+
+    def _apply_player_levels():
+        previous_level = player.get("level", 1)
+        level = previous_level
+        total_exp = player.get("exp", 0)
+        while total_exp >= player_exp_for_level(level + 1):
+            level += 1
+
+        points = (level - previous_level) * player_level_stat_points
+        if points:
+            player["level"] = level
+            player["free_points"] = player.get("free_points", 0) + points
+        return points
+
+    def _player_level_message(points):
+        message = renpy.translate_string(_("Достигнут уровень {level}. Очки характеристик: +{points}."))
+        return message.format(level=player["level"], points=points)
+
+    def gain_player_exp(amount):
+        if type(amount) is not int or amount <= 0:
+            return
+
+        player["exp"] = player.get("exp", 0) + amount
+        points = _apply_player_levels()
+        message = renpy.translate_string(_("Получено {amount} XP.")).format(amount=amount)
+        if points:
+            message += " " + _player_level_message(points)
+        renpy.notify(message)
+
+    def _restore_player_levels():
+        points = _apply_player_levels()
+        if points:
+            renpy.block_rollback()
+            renpy.notify(_player_level_message(points))
+
+    config.after_load_callbacks.append(_restore_player_levels)
+
     def change_player_hp(amount):
         maximum = player.get("max_hp", player_start_max_hp)
         player["hp"] = max(0, min(maximum, player.get("hp", maximum) + amount))
