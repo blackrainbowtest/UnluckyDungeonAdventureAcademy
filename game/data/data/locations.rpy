@@ -41,6 +41,32 @@ define dormitory_5_shared_rooms = {
     },
 }
 
+define academy_building_links = {
+    "academy_courtyard": ((_("В главный корпус"), "academy_hall"),),
+    "academy_hall": (
+        (_("Левый корпус"), "academy_left_wing"),
+        (_("Правый корпус"), "academy_right_wing"),
+        (_("Лазарет"), None),
+        (_("Лестница на второй этаж (закрыто)"), None),
+        (_("Выйти на площадь академии"), "academy_courtyard"),
+    ),
+    "academy_left_wing": (
+        (_("Класс"), "academy_classroom"),
+        (_("Раздевалка"), None),
+        (_("Столовая"), "dining_hall"),
+        (_("В главный коридор"), "academy_hall"),
+    ),
+    "academy_right_wing": (
+        (_("Кабинет директора"), None),
+        (_("Учительская"), None),
+        (_("Спортзал"), None),
+        (_("Душевая"), None),
+        (_("В главный коридор"), "academy_hall"),
+    ),
+    "academy_classroom": ((_("В левый корпус"), "academy_left_wing"),),
+    "dining_hall": ((_("Выйти"), "academy_left_wing"),),
+}
+
 # Map bounds use the original 1672×941 image coordinates.
 # The fifth value reserves space for the icon already printed on each plaque.
 define location_database = {
@@ -61,6 +87,19 @@ define location_database = {
         "name": _("Главный корпус академии"),
         "map_plaque": (693, 79, 262, 62, 77),
         "background": "images/locations/academy_main_hall.png",
+    },
+    "academy_left_wing": {
+        "name": _("Левый корпус"),
+        "background": "images/locations/academy_corridor.png",
+    },
+    "academy_right_wing": {
+        "name": _("Правый корпус"),
+        "background": "images/locations/academy_corridor.png",
+    },
+    "academy_classroom": {
+        "name": _("Класс"),
+        "background": "images/locations/academy_classroom.png",
+        "fallback_background": "images/locations/academy_main_hall.png",
     },
     "academy_garden": {
         "name": _("Сад академии"),
@@ -114,6 +153,8 @@ define location_database = {
     "dining_hall": {
         "name": _("Столовая"),
         "map_plaque": (1127, 465, 175, 52, 51),
+        "background": "images/locations/dining_hall.png",
+        "fallback_background": "images/locations/dormitory_05_kitchen.png",
     },
     "quest_board": {
         "name": _("Доска заданий"),

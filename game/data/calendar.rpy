@@ -43,7 +43,15 @@ init python:
         return day, month
 
     def calendar_set_period(period):
-        _calendar_set_datetime(game_calendar["day"], game_calendar["month"], calendar_period_start_hours[period])
+        calendar_set_hour(calendar_period_start_hours[period])
+
+    def calendar_set_hour(hour):
+        _calendar_set_datetime(game_calendar["day"], game_calendar["month"], hour)
+
+    def calendar_weekday():
+        # Day 2 of the first month is Monday (index 0).
+        elapsed_days = (game_calendar["month"] - 1) * calendar_days_per_month + game_calendar["day"] - 2
+        return elapsed_days % 7
 
     def calendar_advance_hour():
         hour = game_calendar["hour"] + 1
@@ -51,7 +59,7 @@ init python:
             day, month = _calendar_next_date()
             _calendar_set_datetime(day, month, 0)
         else:
-            _calendar_set_datetime(game_calendar["day"], game_calendar["month"], hour)
+            calendar_set_hour(hour)
 
     def calendar_can_sleep():
         hour = game_calendar["hour"]

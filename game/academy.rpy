@@ -133,7 +133,12 @@ label academy_location:
         $ location_title = _("Комната Найры")
 
     $ exit_scene_sprites()
-    scene expression location_backdrop(location_background, location_title)
+    scene expression location_backdrop(location_background, location_title, fallback=destination.get("fallback_background"))
+
+    if location_id == "academy_classroom" and day_02_short_break_pending():
+        jump day_02_short_break
+    if day_02_lunch_bell_pending():
+        call day_02_lunch_bell from academy_after_day_02_lunch_bell
 
     window hide
     call screen hud(location_title=location_title)

@@ -110,6 +110,9 @@ init python:
         cell_count = len(slots) + int(all(slots))
         return max(6, ((cell_count + 1) // 2) * 2)
 
+    def inventory_consume_food(item_id):
+        return bool(item_database.get(item_id, {}).get("edible") and inventory_remove(item_id))
+
     def inventory_move(category, source, target):
         slots = inventory["slots"].get(category)
         if (

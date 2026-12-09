@@ -1,132 +1,157 @@
-# Недостающие ресурсы игры
+# Недостающая графика игры
+
+Пометка **Предложено** означает, что имя файла ещё не закреплено в Ren’Py. Для таких файлов потребуется подключение к соответствующей сцене или экрану.
 
 ## Фоны
 
-Папка назначения — `game/images/locations/`. Рекомендуемый размер фона — `1672 × 941` пикселей, как у комнаты Найры.
+Рекомендуемый исходный размер — 1672 × 941 px, как у готовых фонов локаций. Игра вписывает фоны в экран 2560 × 1440 px. Для локации достаточно одного базового PNG. Дополнительное освещение можно положить рядом, добавив к имени суффикс `_morning`, `_day`, `_noon`, `_evening` или `_night`.
 
 ### Локации, доступные сейчас
 
-- `main_gate.png` — главные ворота.
-- `training_grounds.png` — тренировочная площадка.
-- `training_dungeon.png` — учебное подземелье.
+| Путь от корня проекта | Что должно быть на изображении | Требование или текущее использование |
+| --- | --- | --- |
+| `game/images/locations/main_gate.png` | Главные ворота академии со стороны подхода. | Фон открытой локации карты. |
+| `game/images/locations/training_grounds.png` | Тренировочная площадка академии с местом для инструктажа и входом в учебное подземелье. | Фон для инструктажа, входа и получения оставленной добычи. |
+| `game/images/locations/training_dungeon.png` | Учебная пещера с развилкой, нишей и белыми указателями пути к выходу. | Один фон используется при исследовании и в бою. Белые метки должны читаться за спрайтами. |
+| `game/images/locations/academy_classroom.png` | Аудитория с партами, доской и столом преподавателя. | Утренний и дневной свет. Фон используется для расписания, трёх уроков и перемены с Момо. Сейчас виден главный холл. |
+| `game/images/locations/academy_left_wing.png` · **Предложено** | Коридор левого корпуса с дверями класса, раздевалки и столовой. | Должен визуально отличаться от правого корпуса. Сейчас оба используют `academy_corridor.png`. |
+| `game/images/locations/academy_right_wing.png` · **Предложено** | Коридор правого корпуса с дверями кабинета директора, учительской, спортзала и душевой. | Отдельный ракурс для навигации по правому корпусу. |
+| `game/images/locations/dining_hall.png` | Столовая академии с раздачей, обеденными столами и свободным стулом у стола Аурелии. | Дневной свет для обеда в 12:00–14:00. Оставить место для сидящего спрайта и экранов покупки и выбора действий. Сейчас видна общая кухня общежития. |
 
 ### Закрытые локации карты
 
-- `dormitory_1.png`, `dormitory_2.png`, `dormitory_3.png`, `dormitory_4.png` — общежития № 1–4.
-- `library.png` — библиотека.
-- `greenhouse.png` — оранжерея.
-- `dining_hall.png` — столовая.
-- `quest_board.png` — доска заданий.
-- `bathhouse_spa.png` — баня и спа.
-- `observatory.png` — обсерватория.
-- `harbor.png` — гавань.
-- `beach.png` — пляж.
-- `bus_stop.png` — автобусная остановка.
+Имена соответствуют ID локаций. Ren’Py ищет эти фоны по умолчанию при входе в локацию.
 
-Варианты освещения кладутся в ту же папку с суффиксами `_morning`, `_day`, `_noon`, `_evening` и `_night` перед `.png`. Подойдёт и один базовый фон. Если картинки нет, игра показывает название локации и сообщение о разработке.
+| Путь от корня проекта | Что должно быть на изображении |
+| --- | --- |
+| `game/images/locations/dormitory_1.png` | Фасад и вход в общежитие № 1. |
+| `game/images/locations/dormitory_2.png` | Фасад и вход в общежитие № 2. |
+| `game/images/locations/dormitory_3.png` | Фасад и вход в общежитие № 3. |
+| `game/images/locations/dormitory_4.png` | Фасад и вход в общежитие № 4. |
+| `game/images/locations/library.png` | Интерьер библиотеки академии со стеллажами и стойкой выдачи для будущего займа книг. |
+| `game/images/locations/greenhouse.png` | Интерьер оранжереи академии с проходом между растениями. |
+| `game/images/locations/quest_board.png` | Доска объявлений с листками заказов. Игровой заказ с текстом и наградой рисует Ren’Py. Пункт доски уже работает из главного холла, отдельная точка карты закрыта. |
+| `game/images/locations/bathhouse_spa.png` | Интерьер бани и спа с зоной отдыха. |
+| `game/images/locations/observatory.png` | Зал обсерватории с телескопом. |
+| `game/images/locations/harbor.png` | Гавань с причалами и лодками. |
+| `game/images/locations/beach.png` | Пляж с береговой линией. |
+| `game/images/locations/bus_stop.png` | Автобусная остановка с навесом и указателем. |
+
+### Иллюстрации к действиям из TODO
+
+| Путь от корня проекта | Что должно быть на изображении | Требование |
+| --- | --- | --- |
+| `game/images/ui/tv/tv_news.png` · **Предложено** | Кадр новостей академии или студия для уже готового спрайта ведущей. | Для просмотра телевизора в свободном режиме. Текст выводится поверх изображения внизу. |
+| `game/images/ui/tv/tv_film.png` · **Предложено** | Кадр внутриигрового фильма. | Оставить нижнюю часть спокойной для текста программы. |
+| `game/images/ui/tv/tv_anime.png` · **Предложено** | Кадр внутриигрового аниме. | Оставить нижнюю часть спокойной для текста программы. |
+| `game/images/locations/dormitory_05_bathroom_wash_eyes.png` · **Предложено** | Найра у раковины в душевых общежития № 5, смачивает глаза водой. | Отдельная иллюстрация для действия «Намочить глазки». Оставить место для реплики внизу. |
 
 ## Спрайты
 
-Игра ищет `<персонаж>_<эмоция>.png` в `game/images/characters/<персонаж>/sprites/` и её подкаталогах. Для отсутствующей эмоции используется `neutral` того же персонажа. Если нейтрального спрайта нет, имя персонажа появляется на месте спрайта.
+Прозрачные PNG. Существующий загрузчик ищет `<персонаж>_<эмоция>.png` в папке `sprites/` персонажа и её подкаталогах, вписывает рисунок в область 960 × 1020 px и выравнивает по нижнему краю. Сохраняйте масштаб и якорь относительно нейтрального спрайта того же персонажа. Спрайты собеседников и монстров этот загрузчик отражает по горизонтали при выводе.
 
-### Директор — `game/images/characters/director/sprites/`
+### Директор
 
-- `director_amused.png`
-- `director_curious.png`
-- `director_deadpan.png`
-- `director_explaining.png`
-- `director_giving_key.png`
-- `director_neutral.png`
-- `director_reading.png`
-- `director_serious.png`
-- `director_strict.png`
-- `director_warm_smile.png`
+| Путь от корня проекта | Поза или выражение |
+| --- | --- |
+| `game/images/characters/director/sprites/director_amused.png` | Сдержанно смеётся над ответом Найры. |
+| `game/images/characters/director/sprites/director_curious.png` | С интересом слушает, слегка наклонив голову. |
+| `game/images/characters/director/sprites/director_deadpan.png` | Невозмутимое лицо для сухой шутки. |
+| `game/images/characters/director/sprites/director_explaining.png` | Объясняет правила, подчёркивая мысль жестом. |
+| `game/images/characters/director/sprites/director_giving_key.png` | Протягивает Найре ключ от её комнаты. |
+| `game/images/characters/director/sprites/director_reading.png` | Читает бумаги в кабинете, взгляд опущен. |
+| `game/images/characters/director/sprites/director_serious.png` | Серьёзный внимательный взгляд. |
+| `game/images/characters/director/sprites/director_strict.png` | Строгое выражение при предупреждении. |
+| `game/images/characters/director/sprites/director_warm_smile.png` | Тёплая прощальная улыбка. |
 
-### Момо — `game/images/characters/momo/sprites/basic/`
+### Момо
 
-- `momo_confident.png`
-- `momo_excited.png`
-- `momo_explaining.png`
-- `momo_follow_me.png`
-- `momo_giggling.png`
-- `momo_happy.png`
-- `momo_holding_cookie.png`
-- `momo_holding_phone.png`
-- `momo_laughing.png`
-- `momo_neutral.png`
-- `momo_offering_cookie.png`
-- `momo_pointing.png`
-- `momo_presenting.png`
-- `momo_proud.png`
-- `momo_showing_phone.png`
-- `momo_smile.png`
-- `momo_surprised.png`
-- `momo_teasing.png`
-- `momo_thinking.png`
-- `momo_very_happy.png`
-- `momo_waving.png`
-- `momo_worried.png`
+| Путь от корня проекта | Поза или выражение |
+| --- | --- |
+| `game/images/characters/momo/sprites/momo_affectionate.png` | Мягкая, дружеская улыбка. |
+| `game/images/characters/momo/sprites/momo_awkward.png` | Неловко отводит взгляд. |
+| `game/images/characters/momo/sprites/momo_celebrating.png` | Радостно вскидывает руки. |
+| `game/images/characters/momo/sprites/momo_curious.png` | С любопытством наклоняет голову. Поза нужна в прологе, утром второго дня, на переменах и при знакомстве с Аурелией. |
+| `game/images/characters/momo/sprites/momo_holding_cookie.png` | Держит печенье в руке. |
+| `game/images/characters/momo/sprites/momo_holding_phone.png` | Держит телефон экраном к себе. |
+| `game/images/characters/momo/sprites/momo_laughing.png` | Открыто смеётся. |
+| `game/images/characters/momo/sprites/momo_offering_cookie.png` | Протягивает печенье Найре. |
+| `game/images/characters/momo/sprites/momo_pointing.png` | Показывает направление или предмет во время экскурсии. |
+| `game/images/characters/momo/sprites/momo_presenting.png` | Представляет комнату широким жестом. |
+| `game/images/characters/momo/sprites/momo_proud.png` | Довольная собой, с гордой улыбкой. |
+| `game/images/characters/momo/sprites/momo_showing_phone.png` | Поворачивает экран телефона к Найре. |
+| `game/images/characters/momo/sprites/momo_smile.png` | Лёгкая повседневная улыбка. |
+| `game/images/characters/momo/sprites/momo_surprised.png` | Широко раскрывает глаза от неожиданности. |
+| `game/images/characters/momo/sprites/momo_teasing.png` | Лукавая улыбка, поддразнивает Найру. |
+| `game/images/characters/momo/sprites/momo_thinking.png` | Задумчивое выражение, рука у подбородка. |
+| `game/images/characters/momo/sprites/momo_very_happy.png` | Очень радостное выражение для первой встречи в холле. |
+| `game/images/characters/momo/sprites/momo_waving.png` | Машет рукой при встрече или на прощание. |
+| `game/images/characters/momo/sprites/momo_worried.png` | Встревоженное выражение. |
+
+### Аурелия, инструктор и торговец
+
+| Путь от корня проекта | Поза и требование |
+| --- | --- |
+| `game/images/characters/aurelia/sprites/aurelia_neutral.png` · **Предложено** | Аурелия сидит за обеденным столом с чашкой, улыбается немного смущённо. Белый плащ можно показать у неё на руке после того, как она освободила стул. Спрайт нужен для знакомства и разговора за столом. |
+| `game/images/characters/instructor/sprites/instructor_neutral.png` · **Предложено** | Преподаватель академии в спокойной объясняющей позе. Один спрайт должен подходить для ориентирования, основ магии, монстроведения и инструктажа на площадке. |
+| `game/images/characters/merchant/sprites/merchant_neutral.png` · **Предложено** | Торговец академии в нейтральной позе для разговора о покупке зелий и продаже слизи. |
 
 ### Монстры учебного подземелья
 
-| Папка назначения | Файл |
+| Путь от корня проекта | Что должно быть на изображении |
 | --- | --- |
-| `game/images/characters/slime/sprites/` | `slime_neutral.png` |
-| `game/images/characters/cave_beetle/sprites/` | `cave_beetle_neutral.png` |
+| `game/images/characters/slime/sprites/slime_neutral.png` | Слизень целиком, у земли. Используется в бою и на демонстрации в классе на монстроведении. |
+| `game/images/characters/cave_beetle/sprites/cave_beetle_neutral.png` | Пещерный жук целиком, в нейтральной боевой позе. |
 
 ## Портреты NPC для диалогов
 
-Квадратные PNG на прозрачном фоне. Диалоговое окно вписывает их в область `250 × 250` справа.
+Квадратные прозрачные PNG с читаемым лицом в области 250 × 250 px справа. Стандартный загрузчик связывает имя `<id>.png` и папку персонажа с тегом его реплик.
 
-При запуске игра находит портреты по шаблону `game/images/characters/<id>/avatars/<id>.png`. Для NPC с заданным тегом изображения (`image="<id>"`) используется этот тег. Если тег не задан, имя переменной персонажа служит ID, например `define librarian = Character("Библиотекарь")` подхватит `game/images/characters/librarian/avatars/librarian.png`.
-
-| Папка назначения | Файл |
+| Путь от корня проекта | Что должно быть на изображении |
 | --- | --- |
-| `game/images/characters/momo/avatars/` | `momo.png` |
-| `game/images/characters/director/avatars/` | `director.png` |
-| `game/images/characters/tv_presenter/avatars/` | `tv_presenter.png` |
-| `game/images/characters/instructor/avatars/` | `instructor.png` |
-| `game/images/characters/merchant/avatars/` | `merchant.png` |
-
-## Звуки
-
-- `game/audio/sfx/door_knock.ogg` — стук в дверь директора.
-- `game/audio/sfx/phone_notification.ogg` — первое сообщение Момо.
-
-До появления файлов эти моменты проходят без звукового эффекта.
+| `game/images/characters/momo/avatars/momo.png` | Лицо Момо с открытой дружелюбной улыбкой. |
+| `game/images/characters/director/avatars/director.png` | Портрет директора для деловых и дружелюбных реплик в кабинете. |
+| `game/images/characters/tv_presenter/avatars/tv_presenter.png` | Портрет ведущей, совпадающий с её обликом в прологе. |
+| `game/images/characters/instructor/avatars/instructor.png` | Портрет преподавателя для занятий и инструктажа. |
+| `game/images/characters/merchant/avatars/merchant.png` | Портрет торговца академии для реплик в магазине. |
+| `game/images/characters/aurelia/avatars/aurelia.png` | Доброжелательная Аурелия Фоксблейд с чуть смущённой улыбкой, как при знакомстве в столовой. |
 
 ## Иконки предметов и готовки
 
-Папка назначения — `game/images/items/small/`. Формат — PNG на прозрачном фоне, `256 × 256` пикселей, как у имеющихся иконок предметов. В ячейке инвентаря и при выборе ингредиента картинка выводится в пределах `135 × 135` пикселей.
+Прозрачные PNG. Для новых предметов ориентир — 256 × 256 px, как у малой иконки ключа. Инвентарь, выбор ингредиентов и окно перекуса выводят предмет в области 135 × 135 px.
 
-| Файл | Предмет | Подключение |
+| Путь от корня проекта | Что должно быть на изображении | Требование |
 | --- | --- | --- |
-| `slime.png` | Слизь из учебного подземелья | Путь задан в каталоге предметов. |
-| `energy_drink.png` | Энергетик | После добавления PNG указать путь в каталоге предметов. |
+| `game/images/items/small/slime.png` | Порция слизи, добытая в подземелье. | Путь задан в каталоге. Изображение представляет трофей в сумке. |
+| `game/images/items/small/energy_drink.png` · **Предложено** | Флакон или банка энергетика. | У предмета уже есть действие употребления. Иконку нужно указать в каталоге. |
+| `game/images/items/small/baked_apple.png` · **Предложено** | Порция печёного яблока с запечённой кожицей. | Для инвентаря и окна перекуса. Иконку нужно указать в каталоге. |
+| `game/images/items/small/vegetable_soup.png` · **Предложено** | Миска густого овощного супа. | Для инвентаря и окна перекуса. Иконку нужно указать в каталоге. |
+| `game/images/items/small/spoiled_food.png` · **Предложено** | Испорченные продукты после неудачной готовки. | Визуально отличить от съедобных блюд. В TODO этот результат можно выбросить. |
+| `game/images/ui/inventory/drag_handle.png` · **Предложено** | Ручка перетаскивания вместо символа `≡`. | Иконка должна помещаться в активную область 64 × 64 px в левом верхнем углу занятой ячейки. |
 
-Без иконки в ячейке отображается название предмета.
+### Книжная полка и мини-игра из TODO
+
+| Путь от корня проекта | Что должно быть на изображении | Требование |
+| --- | --- | --- |
+| `game/images/ui/books/book_01.png` · **Предложено** | Обложка первой стартовой книги. | Название выводит интерфейс. Четыре книги должны различаться в списке. |
+| `game/images/ui/books/book_02.png` · **Предложено** | Обложка второй стартовой книги. | Тот же формат и ракурс, что у первой. |
+| `game/images/ui/books/book_03.png` · **Предложено** | Обложка третьей стартовой книги. | Тот же формат и ракурс, что у первой. |
+| `game/images/ui/books/book_04.png` · **Предложено** | Обложка четвёртой стартовой книги. | Тот же формат и ракурс, что у первой. |
+| `game/images/ui/minigames/cookie_bowl_covered.png` · **Предложено** | Перевёрнутая миска, скрывающая место под ней. | Один PNG с прозрачным фоном для всех трёх кликабельных позиций. До выбора позиции выглядят одинаково. |
+| `game/images/ui/minigames/cookie_bowl_empty.png` · **Предложено** | Поднятая миска, под которой пусто. | Прозрачный PNG. Тот же холст и якорь, что у закрытого состояния. |
+| `game/images/ui/minigames/cookie_bowl_revealed.png` · **Предложено** | Поднятая миска с видимым печеньем под ней. | Прозрачный PNG. Тот же холст и якорь, что у закрытого состояния. |
 
 ## Компьютер Найры и энциклопедия монстров
 
-Папка для файлов `game/images/ui/encyclopedia/`. Сайт уже рисует свои поля, карточки и кнопки. Для фона монитора оставь область сайта свободной от нарисованных элементов интерфейса. В координатах изображения она начинается в `(290, 160)` и занимает `1980 × 1120` пикселей.
+Экран уже рисует поле поиска, карточки и кнопки. В фоне монитора оставить область сайта `(290, 160)` размером 1980 × 1120 px свободной от нарисованных элементов интерфейса.
 
-| Файл | Размер PNG | Что нужно |
+| Путь от корня проекта | Размер PNG | Что должно быть на изображении |
 | --- | --- | --- |
-| `monitor.png` | 2560 × 1440 | Фон монитора, который будет за панелью сайта. |
-| `slime.png` | 384 × 384 | Портрет слизня по центру на прозрачном фоне. |
-| `beetle.png` | 384 × 384 | Портрет пещерного жука по центру на прозрачном фоне. |
-| `search.png` | 64 × 64 | Лупа на прозрачном фоне. |
-| `star_filled.png` | 64 × 64 | Заполненная звезда знаний на прозрачном фоне. |
-| `star_empty.png` | 64 × 64 | Контур звезды знаний на прозрачном фоне. |
+| `game/images/ui/encyclopedia/monitor.png` | 2560 × 1440 px | Фон монитора за панелью сайта. |
+| `game/images/ui/encyclopedia/slime.png` | 384 × 384 px | Портрет слизня по центру на прозрачном фоне, вместо знака вопроса. |
+| `game/images/ui/encyclopedia/beetle.png` | 384 × 384 px | Портрет пещерного жука по центру на прозрачном фоне, вместо знака вопроса. Имя соответствует ID монстра в энциклопедии. |
+| `game/images/ui/encyclopedia/search.png` | 64 × 64 px | Лупа на прозрачном фоне, вместо символа `⌕` в кнопке поиска. |
+| `game/images/ui/encyclopedia/star_filled.png` | 64 × 64 px | Заполненная звезда знаний на прозрачном фоне, вместо `★`. |
+| `game/images/ui/encyclopedia/star_empty.png` | 64 × 64 px | Пустой контур звезды на прозрачном фоне, вместо `☆`. Центр и размер совпадают с заполненной звездой. |
 
-При отсутствии файлов экран показывает встроенные обозначения. Портреты выводятся размером `146 × 146` на карточке и `235 × 235` в записи, лупа — `45 × 45`, звёзды — `40 × 40`.
-
-## Уже есть в проекте
-
-- Фоны главной площади, корпуса академии, кабинета директора, дороги к общежитиям и всех помещений общежития № 5. Для комнаты Найры есть дневной, вечерний и ночной варианты в `game/images/locations/`.
-- Все эмоции Найры из сюжетного списка в `game/images/characters/nyra/sprites/`.
-- `momo_affectionate.png`, `momo_awkward.png`, `momo_celebrating.png` и `momo_curious.png` в `game/images/characters/momo/sprites/basic/`.
-- Спрайты незнакомки `unknown_student_laughing.png` и `unknown_student_neutral.png` в `game/images/characters/unknown_student/sprites/` и портрет `game/images/characters/unknown_student/avatars/unknown_student.png`.
-- Спрайт ведущей `game/images/characters/tv_presenter/sprites/tv_presenter_neutral.png`.
-- Замок карты `game/images/ui/hud/ui_lock.png` уже используется для закрытых локаций.
-- Иконки хлеба, варенья и готового блюда подключены из `game/images/items/small/`: `bread.png`, `strawberry_jam.png` и `bread_with_jam.png`.
+Портреты выводятся в области 146 × 146 px на карточке и 235 × 235 px в записи. Лупа выводится в области 45 × 45 px, звёзды — 40 × 40 px.

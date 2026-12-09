@@ -45,6 +45,20 @@ define item_database = {
         "max_stack": 20,
         "icons": {"small": "images/items/small/bread_with_jam.png"},
     },
+    "baked_apple": {
+        "name": _("Печёное яблоко"),
+        "description": _("Яблоко, запечённое до мягкости."),
+        "type": "resource",
+        "edible": True,
+        "max_stack": 20,
+    },
+    "vegetable_soup": {
+        "name": _("Овощной суп"),
+        "description": _("Порция густого овощного супа."),
+        "type": "resource",
+        "edible": True,
+        "max_stack": 20,
+    },
 
     "health_potion": {
         "name": _("Зелье здоровья"),

@@ -124,8 +124,9 @@ label day_02_breakfast_eating:
     show day01_momo_sprite curious at day01_partner_position
     with dissolve
     nyra "Дошли. И даже раньше звонка."
-    day01_momo "Значит, я успею найти нам места. Увидимся на занятиях!"
+    day01_momo "Класс в левом корпусе. Я займу нам места, увидимся на занятиях!"
 
+    $ calendar_set_hour(academy_lesson_hours[0][0])
     hide screen hud
     jump academy_location
 

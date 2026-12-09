@@ -130,19 +130,37 @@ screen academy_activity_buttons():
         spacing (28 if touch_corridor else 14)
 
         if location == "academy_hall":
-            $ classes_label = "academy_daily_lesson" if "training_grounds" in world_state["unlocked_locations"] else "academy_first_classes"
-            textbutton _("Занятия"):
-                id "academy_classes"
-                style "academy_activity_button"
-                action Jump(classes_label)
-            textbutton _("Торговец"):
+            textbutton _("Магазин академии"):
                 id "academy_trade"
                 style "academy_activity_button"
                 action Jump("academy_trader")
-            textbutton _("Заказ академии"):
+            textbutton _("Доска заданий"):
                 id "academy_order"
                 style "academy_activity_button"
                 action Jump("academy_slime_order")
+        elif location == "academy_classroom":
+            $ lesson = academy_current_lesson()
+            $ lesson_scene = academy_lesson_scenes.get(lesson[2]) if lesson else None
+            if lesson_scene:
+                textbutton _("Посетить урок"):
+                    id "academy_visit_lesson"
+                    style "academy_activity_button"
+                    action Jump(lesson_scene)
+            elif day_02_short_break_pending():
+                textbutton _("Перемена с Момо"):
+                    style "academy_activity_button"
+                    action Jump("day_02_short_break")
+        elif location == "dining_hall":
+            textbutton _("Купить обед"):
+                id "academy_lunch_buy"
+                style "academy_activity_button"
+                action Jump("academy_cafeteria_buy")
+            textbutton _("Сесть за стол"):
+                id "academy_lunch_sit"
+                style "academy_activity_button"
+                action Jump("academy_cafeteria_sit")
+            if academy_lunch_is_open():
+                use academy_lunch_wait_button(Jump("academy_cafeteria_wait"))
         elif location == "training_grounds":
             if training_permit:
                 textbutton _("Учебное подземелье"):
@@ -190,7 +208,14 @@ screen academy_activity_buttons():
                     id "room_to_class"
                     style "academy_activity_button"
                     action [SetDict(world_state, "current_location", "academy_hall"), Jump("academy_location")]
-        if period == "morning" and "training_grounds" in world_state["unlocked_locations"]:
+        for title, destination in academy_building_links.get(location, ()):
+            textbutton title:
+                id ("academy_to_" + destination if destination else None)
+                style "academy_activity_button"
+                action ([SetDict(world_state, "current_location", destination), Jump("academy_location")] if destination else None)
+                sensitive (destination is not None)
+
+        if location not in ("academy_classroom", "dining_hall") and period == "morning" and "training_grounds" in world_state["unlocked_locations"]:
             textbutton _("Начать день"):
                 id "academy_new_day"
                 style "academy_activity_button"
@@ -198,6 +223,65 @@ screen academy_activity_buttons():
 
     if in_room:
         use nyra_room_actions()
+    elif location == "academy_classroom":
+        use academy_timetable(lesson)
+
+
+screen academy_timetable(lesson):
+    $ today = calendar_weekday()
+    $ next_day, next_start, next_end, next_subject = academy_next_lesson()
+    $ next_lesson_text = renpy.translate_string(_("Ближайшее занятие: {day}, {start:02d}:00–{end:02d}:00 · {subject}"))
+    $ time_headers = ["{:02d}:00–{:02d}:00".format(start, end) for start, end in academy_lesson_hours]
+
+    frame:
+        id "academy_timetable"
+        xalign 0.32
+        ypos 430
+        padding (32, 24)
+        background Solid("#21152BF5")
+
+        vbox:
+            spacing 16
+            text _("Расписание на неделю") size 46 color "#FFF1C1"
+
+            use academy_timetable_row([_("День недели")] + time_headers, "#E9B2FF")
+
+            for weekday, subjects in enumerate(academy_weekly_schedule):
+                $ text_color = "#FFF1C1" if weekday == today else "#E9DCEF"
+                $ day_subjects = [academy_subject_names[subject] for subject in subjects] or [_("Выходной")]
+                frame:
+                    xsize 1370
+                    padding (0, 8)
+                    background (Solid("#59345F") if weekday == today else None)
+                    use academy_timetable_row([academy_weekdays[weekday]] + day_subjects, text_color, weekday == today)
+
+            text academy_classroom_status(lesson) id "academy_classroom_status" size 36 color "#FFF1C1"
+            text next_lesson_text.format(
+                day=renpy.translate_string(academy_weekdays[next_day]),
+                start=next_start, end=next_end,
+                subject=renpy.translate_string(academy_subject_names[next_subject])
+            ) xmaximum 1370 size 32 color "#E9DCEF"
+            $ break_times = renpy.translate_string(_("{0:02d}:00–{1:02d}:00 · короткая перемена     {2:02d}:00–{3:02d}:00 · обеденная перемена     С {4:02d}:00 · свободное время"))
+            text break_times.format(
+                academy_lesson_hours[0][1], academy_lesson_hours[1][0],
+                academy_lesson_hours[1][1], academy_lesson_hours[2][0],
+                academy_lesson_hours[2][1]
+            ):
+                xmaximum 1370
+                size 25
+                color "#E9DCEF"
+
+
+screen academy_timetable_row(cells, text_color, current_day=False):
+    hbox:
+        for index, cell in enumerate(cells):
+            fixed:
+                xysize ((290 if index == 0 else 360), 42)
+                text renpy.translate_string(cell):
+                    yalign 0.5
+                    size 32
+                    color text_color
+                    bold (current_day and index == 0)
 
 
 screen nyra_room_actions():
@@ -246,10 +330,12 @@ style academy_activity_button is button:
     padding (24, 12)
     background Solid("#21152BE8")
     hover_background Solid("#67365B")
+    insensitive_background Solid("#21152BE8")
 
 style academy_activity_button_text is button_text:
     size 42
     color "#FFF1C1"
+    insensitive_color "#B6A5BF"
 
 
 screen hud_calendar(location_title=None):

@@ -42,7 +42,7 @@ init python:
             renpy.retain_after_load()
 
     def inventory_eat_food(item_id, finish_tutorial=False):
-        if inventory_remove(item_id):
+        if inventory_consume_food(item_id):
             if finish_tutorial:
                 return True
             renpy.retain_after_load()

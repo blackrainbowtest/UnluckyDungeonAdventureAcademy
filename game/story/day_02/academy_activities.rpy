@@ -1,27 +1,39 @@
 define academy_instructor = Character(_("Инструктор"), image="instructor")
 define academy_merchant = Character(_("Торговец"), image="merchant")
 
+# Keep the former introductory entry point for saves and rollback.
 label academy_first_classes:
-    scene day01_bg_academy_main_hall
+label academy_daily_lesson:
+    $ orientation_slot = academy_classroom_lesson("orientation")
+    if not orientation_slot:
+        jump academy_location
+
+    $ classroom = location_database["academy_classroom"]
+    scene expression location_backdrop(classroom["background"], classroom["name"], fallback=classroom["fallback_background"])
     show day01_nyra_sprite thinking at nyra_courtyard_position
     window auto
-    "На первых занятиях Найра изучает карту учебных пещер и отрабатывает сигналы для отступления."
-    nyra "Если заблужусь, буду держаться отметок на стенах. Кажется, я запомнила."
-    academy_instructor "В пещерах водятся слизни. Запишите их основные характеристики. Ледяная магия наносит им вдвое больше урона."
-    $ encyclopedia_learn("slime", "basic")
-    $ encyclopedia_learn("slime", "ice")
-    "После занятий учеников отправляют на тренировочную площадку за допуском к практике."
-    $ training_open_practice()
-    if game_calendar["time_of_day"] == "morning":
-        $ calendar_set_period("day")
-    jump academy_location
+    if academy_orientation_completed:
+        academy_instructor "Снова карта учебной пещеры. Найдите себя по белой метке у развилки и проложите путь к выходу."
+        "Найра сверила повороты на карте с отметками и начертила обратный маршрут."
+    else:
+        academy_instructor "На карте подземелья белые кружки с номерами обозначают метки на стенах. По ним можно понять, где вы находитесь."
+        academy_instructor "Представь, что стоишь у развилки. Рядом белая метка, а на карте таких развилок две. Как понять, какая из них твоя?"
+        menu:
+            "Сверить номер метки и число проходов с картой.":
+                academy_instructor "Верно."
+            "Выбрать развилку, которая на карте ближе к выходу.":
+                academy_instructor "Близость к выходу сама по себе не подскажет, где ты стоишь."
+        academy_instructor "Сверь номер метки и число проходов со схемой. Когда найдёшь свою развилку, отметь от неё повороты до выхода."
+        nyra "Сначала найду себя на карте. Потом буду искать дорогу."
 
-label academy_daily_lesson:
-    scene day01_bg_academy_main_hall
-    window auto
-    academy_instructor "Сегодня тренируем ориентирование. Отметьте на карте повороты и ближайший путь к выходу."
-    "Найра заканчивает упражнение, сверив свой маршрут с белыми метками на схеме."
-    $ academy_finish_daily_lesson()
+    if "training_grounds" not in world_state["unlocked_locations"]:
+        academy_instructor "В пещерах водятся слизни. Запишите их основные характеристики. Ледяная магия наносит им вдвое больше урона."
+        $ encyclopedia_learn("slime", "basic")
+        $ encyclopedia_learn("slime", "ice")
+        "После занятия можно получить допуск к практике на тренировочной площадке."
+        $ training_open_practice()
+
+    $ academy_finish_lesson(orientation_slot)
     jump academy_location
 
 label academy_practice_briefing:
