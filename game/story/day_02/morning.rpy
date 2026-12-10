@@ -179,20 +179,24 @@ screen day_02_breakfast_counter(wrong_recipe, tutorial):
 
             hbox:
                 xalign 0.5
-                spacing 22
+                spacing 32
 
                 for index, item_id in enumerate(day_02_breakfast_slots):
                     $ ingredient_name = renpy.translate_string(item_database[item_id]["name"] if item_id else _("Пусто"))
-                    textbutton ingredient_name:
+                    button:
                         id ("breakfast_slot_" + str(index))
-                        xysize (306, 172)
-                        background Solid("#41294D")
-                        hover_background Solid("#654470")
-                        text_align (0.5, 0.5)
-                        text_color "#FFF1C1"
-                        text_size 43
+                        xysize (inventory_slot_size, inventory_slot_size)
+                        padding (0, 0)
+                        background Transform(inventory_art + "slot_idle.png", xysize=(inventory_slot_size, inventory_slot_size))
+                        hover_background Transform(inventory_art + "slot_hover.png", xysize=(inventory_slot_size, inventory_slot_size))
                         alt renpy.translate_string(_("Слот {index}: {ingredient}")).format(index=index + 1, ingredient=ingredient_name)
                         action SetScreenVariable("ingredient_slot", index)
+
+                        if item_id:
+                            fixed:
+                                use inventory_slot((item_id, 1), show_drag_handle=False, show_amount=False)
+                        else:
+                            text _("Пусто") align (0.5, 0.5) size 34 color "#CBB3CF"
 
             fixed:
                 xysize (1360, 60)
@@ -208,9 +212,13 @@ screen day_02_breakfast_counter(wrong_recipe, tutorial):
                 spacing 18
 
                 textbutton _("Приготовить"):
-                    style "academy_activity_button"
+                    id "breakfast_cook"
+                    style "cooking_button"
                     action If(day_02_breakfast_recipe_ready(), Return("cook"), SetScreenVariable("wrong_recipe", True))
-                textbutton _("Закрыть") style "academy_activity_button" action Return("close")
+                textbutton _("Закрыть"):
+                    id "breakfast_close"
+                    style "cooking_button"
+                    action Return("close")
 
 
 screen day_02_breakfast_ingredient_picker(slot_index):
@@ -263,13 +271,32 @@ screen day_02_breakfast_ingredient_picker(slot_index):
 
         hbox:
             xalign 0.5
-            ypos 942
+            yalign 1.0
+            yoffset -48
             spacing 16
 
             textbutton _("Очистить слот"):
-                style "academy_activity_button"
+                id "breakfast_clear_slot"
+                style "cooking_button"
                 sensitive (day_02_breakfast_slots[slot_index] is not None)
                 action [Function(day_02_set_breakfast_slot, slot_index, None), SetScreenVariable("wrong_recipe", False), SetScreenVariable("ingredient_slot", None)]
             textbutton _("Назад"):
-                style "academy_activity_button"
+                id "breakfast_picker_back"
+                style "cooking_button"
                 action SetScreenVariable("ingredient_slot", None)
+
+
+style cooking_button is button:
+    xysize (344, 108)
+    padding (40, 10)
+    idle_background Transform("gui/confirm/button_idle.png", xysize=(344, 108))
+    hover_background Transform("gui/confirm/button_hover.png", xysize=(344, 108))
+    insensitive_background Transform("gui/confirm/button_idle.png", xysize=(344, 108), alpha=0.5)
+
+style cooking_button_text is button_text:
+    align (0.5, 0.5)
+    size 30
+    color "#FFF1C1"
+    hover_color "#FFFFFF"
+    insensitive_color "#B6A5BF"
+    outlines [(2, "#21152B", 0, 0)]

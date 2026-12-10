@@ -38,7 +38,7 @@ screen hud(story_mode=False, location_title=None):
             sensitive not dialogue_active
 
         if not hud_collapsed:
-            use hud_calendar(location_title)
+            use hud_calendar(location_title, show_location=renpy.get_screen("combat_enemy_hud") is None)
 
             $ avatar_path = nyra_avatars.get(player["avatar"])
             $ max_hp = player.get("max_hp", player_start_max_hp)
@@ -129,7 +129,12 @@ screen academy_activity_buttons():
         ycenter 0.5
         spacing (28 if touch_corridor else 14)
 
-        if location == "academy_hall":
+        if location == "academy_courtyard":
+            textbutton _("Маршруты по академии"):
+                id "academy_routes"
+                style "academy_activity_button"
+                action Show("academy_routes")
+        elif location == "academy_hall":
             textbutton _("Магазин академии"):
                 id "academy_trade"
                 style "academy_activity_button"
@@ -137,6 +142,7 @@ screen academy_activity_buttons():
             textbutton _("Доска заданий"):
                 id "academy_order"
                 style "academy_activity_button"
+                sensitive academy_location_available("quest_board")
                 action Jump("academy_slime_order")
         elif location == "academy_classroom":
             $ lesson = academy_current_lesson()
@@ -161,12 +167,21 @@ screen academy_activity_buttons():
                 action Jump("academy_cafeteria_sit")
             if academy_lunch_is_open():
                 use academy_lunch_wait_button(Jump("academy_cafeteria_wait"))
+        elif location == "quest_board":
+            textbutton _("Посмотреть заказ"):
+                id "academy_route_order"
+                style "academy_activity_button"
+                action Jump("academy_slime_order")
         elif location == "training_grounds":
             if training_permit:
                 textbutton _("Учебное подземелье"):
                     id "training_entry"
                     style "academy_activity_button"
                     action Jump("training_dungeon_entry")
+                textbutton _("Начальная пещера"):
+                    id "starter_cave_entry"
+                    style "academy_activity_button"
+                    action Jump("starter_cave_entry")
             else:
                 textbutton _("Инструктаж"):
                     id "training_briefing"
@@ -177,6 +192,11 @@ screen academy_activity_buttons():
                     id "training_claim"
                     style "academy_activity_button"
                     action Jump("training_claim_loot")
+            if starter_cave_waiting_loot:
+                textbutton _("Забрать добычу из пещеры"):
+                    id "starter_cave_claim"
+                    style "academy_activity_button"
+                    action Jump("starter_cave_claim_loot")
         elif location == "dormitory_5_corridor":
             textbutton _("Комната Найры"):
                 id "corridor_nyra_room"
@@ -213,7 +233,15 @@ screen academy_activity_buttons():
                 id ("academy_to_" + destination if destination else None)
                 style "academy_activity_button"
                 action ([SetDict(world_state, "current_location", destination), Jump("academy_location")] if destination else None)
-                sensitive (destination is not None)
+                sensitive (destination is not None and (
+                    destination not in academy_lesson_unlocks or academy_location_available(destination)
+                ))
+
+        if academy_courtyard_return_available(location):
+            textbutton _("Выйти на площадь академии"):
+                id "academy_route_return"
+                style "academy_activity_button"
+                action [SetDict(world_state, "current_location", "academy_courtyard"), Jump("academy_location")]
 
         if location not in ("academy_classroom", "dining_hall") and period == "morning" and "training_grounds" in world_state["unlocked_locations"]:
             textbutton _("Начать день"):
@@ -225,6 +253,48 @@ screen academy_activity_buttons():
         use nyra_room_actions()
     elif location == "academy_classroom":
         use academy_timetable(lesson)
+
+
+screen academy_routes():
+    modal True
+    zorder 150
+    key "game_menu" action Hide("academy_routes")
+    add "gui/overlay/confirm.png"
+
+    frame:
+        align (0.5, 0.5)
+        padding (32, 24)
+        background Solid("#21152BF5")
+        vbox:
+            spacing 18
+            text _("Маршруты по академии") size 46 color "#FFF1C1"
+
+            vpgrid:
+                cols 2
+                spacing 14
+                xysize (1414, 700)
+                mousewheel True
+                draggable True
+
+                for route_id in academy_courtyard_destinations:
+                    $ route = location_database[route_id]
+                    $ route_title = renpy.translate_string(route["name"])
+                    $ destination = route.get("map_destination", route_id)
+                    $ available = academy_location_available(route_id)
+                    if not available:
+                        $ route_title = renpy.translate_string(_("{name} (закрыто)")).format(name=route_title)
+                    textbutton route_title:
+                        id ("academy_route_" + route_id)
+                        style "academy_activity_button"
+                        xalign 0.0
+                        xsize 700
+                        sensitive available
+                        action [Hide("academy_routes"), SetDict(world_state, "current_location", destination), Jump("academy_location")]
+
+            textbutton _("Назад"):
+                id "academy_routes_back"
+                style "academy_activity_button"
+                action Hide("academy_routes")
 
 
 screen academy_timetable(lesson):
@@ -338,7 +408,7 @@ style academy_activity_button_text is button_text:
     insensitive_color "#B6A5BF"
 
 
-screen hud_calendar(location_title=None):
+screen hud_calendar(location_title=None, show_location=True):
     $ touch_layout = renpy.variant("touch")
     $ date_format = renpy.translate_string(_("День {day} · Месяц {month}"))
     $ current_title = location_title
@@ -383,40 +453,83 @@ screen hud_calendar(location_title=None):
                     size (42 if touch_layout else 34)
                     color "#E9B2FF"
 
-    frame:
-        xpos (config.screen_width // 2 + 315)
-        ypos 32
-        xsize 760
-        yminimum (142 if touch_layout else 122)
-        padding (24, 14)
-        background Solid("#21152BE8")
+    if show_location:
+        frame:
+            xpos (config.screen_width // 2 + 315)
+            ypos 32
+            xsize 760
+            yminimum (142 if touch_layout else 122)
+            padding (24, 14)
+            background Solid("#21152BE8")
 
-        text renpy.translate_string(current_title):
-            id "calendar_location"
-            align (0.5, 0.5)
-            text_align 0.5
-            size (46 if touch_layout else 38)
-            color "#FFF1C1"
+            text renpy.translate_string(current_title):
+                id "calendar_location"
+                align (0.5, 0.5)
+                text_align 0.5
+                size (46 if touch_layout else 38)
+                color "#FFF1C1"
 
 
-screen hud_resource_bar(resource, y, current, maximum):
+screen combat_enemy_hud(monster_id):
+    if not main_menu and not _menu and not hud_collapsed:
+        $ enemy = dungeon_enemies[monster_id]
+        $ name = encyclopedia_name(monster_id)
+        $ portrait = encyclopedia_art + monster_id + ".png"
+
+        fixed:
+            xysize (2059, 573)
+            at Transform(xalign=1.0, xoffset=-160, ypos=32, zoom=0.4)
+
+            add Transform("images/ui/hud/hud_panel_avatar_bg.png", xysize=(488, 488), xzoom=-1.0) pos (1516, 45)
+            if renpy.loadable(portrait):
+                add Transform(portrait, xysize=(488, 488), fit="contain") pos (1516, 45)
+            else:
+                text name[:1]:
+                    id "enemy_hud_portrait_placeholder"
+                    xcenter 1760
+                    ycenter 289
+                    font gui.name_text_font
+                    size 230
+                    bold True
+                    color "#E9B2FF"
+            add Transform("images/ui/hud/hud_panel.png", xzoom=-1.0)
+
+            add Transform(
+                Text(name, font=gui.name_text_font, size=56, bold=True,
+                     color="#E9B2FF", substitute=False, layout="nobreak"),
+                xysize=(1200, 76), fit="scale-down",
+            ):
+                pos (223, 120)
+                yanchor 0.5
+
+            use hud_resource_bar("hp", 250, combat_hp, enemy["hp"], mirrored=True)
+            use hud_resource_bar("mp", 386, combat_mp, enemy.get("mp", 0), mirrored=True)
+
+
+screen hud_resource_bar(resource, y, current, maximum, mirrored=False):
     $ asset = "images/ui/hud/hud_" + resource
+    $ prefix = "enemy_hud_" if mirrored else "hud_"
+    $ xzoom = -1.0 if mirrored else 1.0
 
-    add (asset + "_icon.png") pos (625, y - 13)
+    add Transform(asset + "_icon.png", xzoom=xzoom) pos ((1311 if mirrored else 625), y - 13)
 
     fixed:
-        pos (755, y)
+        pos ((205 if mirrored else 755), y)
         xysize (1099, 97)
-        add (asset + "_bg.png")
 
-        bar:
-            id ("hud_" + resource + "_bar")
-            style "hud_resource_bar"
-            value StaticValue(current, maximum)
-            left_bar (asset + "_fill.png")
+        fixed:
+            xysize (1099, 97)
+            at Transform(xzoom=xzoom)
+            add (asset + "_bg.png")
+
+            bar:
+                id (prefix + resource + "_bar")
+                style "hud_resource_bar"
+                value StaticValue(current, max(1, maximum))
+                left_bar (asset + "_fill.png")
 
         text "{} / {}".format(current, maximum):
-            id ("hud_" + resource + "_value")
+            id (prefix + resource + "_value")
             align (0.5, 0.5)
             size 72
             bold True

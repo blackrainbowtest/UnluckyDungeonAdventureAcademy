@@ -207,7 +207,7 @@ screen nyra_inventory(tutorial_food=None):
                 else:
                     text _("Потяните список для прокрутки, а предмет — за значок в углу.") size 27 color "#E0C9EB"
 
-screen inventory_slot(stack, show_drag_handle=True):
+screen inventory_slot(stack, show_drag_handle=True, show_amount=True):
     if stack:
         $ item_id, amount = stack
         $ item = item_database.get(item_id, {})
@@ -223,15 +223,20 @@ screen inventory_slot(stack, show_drag_handle=True):
                 color "#FFF1C1"
                 substitute False
 
-        text str(amount):
-            align (1.0, 1.0)
-            offset (-15, -12)
-            size 35
-            color "#FFF1C1"
-            outlines [(2, "#21152B", 0, 0)]
+        if show_amount:
+            text str(amount):
+                align (1.0, 1.0)
+                offset (-15, -12)
+                size 35
+                color "#FFF1C1"
+                outlines [(2, "#21152B", 0, 0)]
 
         if show_drag_handle:
-            text "≡" pos (16, 9) size 35 color "#FFF1C1"
+            $ drag_icon = inventory_art + "drag_handle.png"
+            if renpy.loadable(drag_icon):
+                add Transform(drag_icon, xysize=(inventory_drag_handle_size, inventory_drag_handle_size))
+            else:
+                text "≡" pos (16, 9) size 35 color "#FFF1C1"
 
 style nyra_inventory_scrollbar is vscrollbar:
     base_bar Transform(inventory_art + "scrollbar_track.png", xysize=(36, 660))

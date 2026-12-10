@@ -19,7 +19,7 @@
 
 default world_state = {
     "current_location": "academy_courtyard",
-    "unlocked_locations": ["main_gate", "academy_courtyard", "academy_hall", "academy_garden"],
+    "unlocked_locations": ["main_gate", "academy_courtyard", "academy_hall"],
 }
 
 define dormitory_5_shared_rooms = {
@@ -67,6 +67,30 @@ define academy_building_links = {
     "dining_hall": ((_("Выйти"), "academy_left_wing"),),
 }
 
+define academy_courtyard_destinations = (
+    "main_gate", "academy_garden",
+    "dormitory_1", "dormitory_2", "dormitory_3", "dormitory_4", "dormitory_5",
+    "library", "greenhouse", "training_grounds", "dining_hall",
+    "quest_board", "bathhouse_spa", "observatory",
+)
+
+define academy_lesson_unlocks = {
+    "dining_hall": "magic",
+    "quest_board": "monsters",
+}
+
+init python:
+    def academy_location_available(location_id):
+        if location_id in world_state["unlocked_locations"]:
+            return True
+        return academy_lesson_unlocks.get(location_id) in academy_completed_subjects
+
+    def academy_courtyard_return_available(location_id):
+        return (
+            location_id in academy_courtyard_destinations
+            and location_database[location_id].get("map_destination", location_id) == location_id
+        )
+
 # Map bounds use the original 1672×941 image coordinates.
 # The fifth value reserves space for the icon already printed on each plaque.
 define location_database = {
@@ -78,7 +102,7 @@ define location_database = {
         "name": _("Площадь академии"),
         "map_plaque": (728, 461, 188, 37, 0),
         "background": "images/locations/academy_courtyard.png",
-        "connections": ["academy_hall", "academy_garden"],
+        "connections": ["academy_hall", *academy_courtyard_destinations],
         "fast_travel_allowed": True,
         "danger_level": 0,
         "encounter_chance": 0.0,
@@ -90,11 +114,11 @@ define location_database = {
     },
     "academy_left_wing": {
         "name": _("Левый корпус"),
-        "background": "images/locations/academy_corridor.png",
+        "background": "images/locations/academy_left_wing.png",
     },
     "academy_right_wing": {
         "name": _("Правый корпус"),
-        "background": "images/locations/academy_corridor.png",
+        "background": "images/locations/academy_right_wing.png",
     },
     "academy_classroom": {
         "name": _("Класс"),
@@ -159,6 +183,7 @@ define location_database = {
     "quest_board": {
         "name": _("Доска заданий"),
         "map_plaque": (1215, 246, 175, 52, 50),
+        "fallback_background": "images/locations/academy_main_hall.png",
     },
     "bathhouse_spa": {
         "name": _("Баня и спа"),

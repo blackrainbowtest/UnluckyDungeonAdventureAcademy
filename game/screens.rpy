@@ -1878,6 +1878,8 @@ screen notify(message):
     style_prefix "notify"
 
     frame at notify_appear:
+        xalign (0.5 if starter_cave_run is not None else 0.0)
+        ypos (190 if starter_cave_run is not None else gui.notify_ypos)
         text "[message!tq]"
 
     timer 3.25 action Hide('notify')

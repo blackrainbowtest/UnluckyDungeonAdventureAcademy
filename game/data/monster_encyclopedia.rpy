@@ -25,6 +25,16 @@ define encyclopedia_monsters = {
             "basic": ("common", None),
         },
     },
+    "cave_bat": {
+        "rarity": _("Обычный"),
+        "rank": "D",
+        "facts": {"basic": ("common", None)},
+    },
+    "stone_guardian": {
+        "rarity": _("Необычный"),
+        "rank": "C",
+        "facts": {"basic": ("common", None)},
+    },
 }
 
 # A tuple preserves acquisition order and keeps each fact unique in saves.
@@ -44,7 +54,7 @@ init python:
         return True
 
     def encyclopedia_name(monster_id):
-        return renpy.translate_string(training_enemies[monster_id]["name"])
+        return renpy.translate_string(dungeon_enemies[monster_id]["name"])
 
     def encyclopedia_matches(query):
         query = query.strip().casefold()
@@ -60,8 +70,12 @@ init python:
         if description is not None:
             return renpy.translate_string(description)
 
-        pattern = renpy.translate_string(_("Здоровье: {hp} · Атака: {attack} · Броня: {armor}"))
-        return pattern.format(**training_enemies[monster_id])
+        monster = dungeon_enemies[monster_id]
+        if "level" in monster:
+            pattern = _("Уровень: {level} · Здоровье: {hp} · Атака: {attack} · Броня: {armor}")
+        else:
+            pattern = _("Здоровье: {hp} · Атака: {attack} · Броня: {armor}")
+        return renpy.translate_string(pattern).format(**monster)
 
     def _encyclopedia_restore_lesson_facts():
         changed = False

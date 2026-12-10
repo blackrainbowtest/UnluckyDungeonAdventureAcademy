@@ -14,6 +14,7 @@ define training_enemies = {
 define room_rest_energy = 2
 define health_potion_healing = 50
 define academy_potion_price = 12
+define academy_pickaxe_price = 10
 define academy_slime_price = 3
 define academy_order_slime = 2
 define academy_order_gold = 8
@@ -41,22 +42,42 @@ init python:
         academy_last_lesson_date = date
         gain_player_exp(academy_daily_lesson_xp)
 
+    def dungeon_can_enter():
+        return (training_permit and game_calendar["time_of_day"] in ("day", "evening")
+                and training_run is None and starter_cave_run is None)
+
+    def dungeon_return_to_grounds(period, defeated):
+        calendar_set_period("evening" if period == "day" else "night")
+        world_state["current_location"] = "training_grounds"
+        if defeated and player["hp"] < 1:
+            change_player_hp(1 - player["hp"])
+
+    def dungeon_deliver_item(item_id, amount):
+        delivered = 0
+        while delivered < amount and inventory_add(item_id):
+            delivered += 1
+        return delivered
+
+    def dungeon_reward_victory(enemy_id, xp):
+        gain_player_exp(xp)
+        record_monster_victory(enemy_id)
+        encyclopedia_learn(enemy_id, "basic")
+
     def training_enter():
         global training_run
-        period = game_calendar["time_of_day"]
-        if not training_permit or training_run is not None:
+        if not dungeon_can_enter() or not energy_spend(training_entry_cost):
             return False
-        if period not in ("day", "evening") or not energy_spend(training_entry_cost):
-            return False
-        training_run = {"period": period, "gold": 0, "slime": 0}
+        training_run = {
+            "period": game_calendar["time_of_day"], "gold": 0, "slime": 0,
+            "room": "entrance", "resolved": (), "niche_checked": False,
+            "side_open": False, "side_collected": False,
+        }
         return True
 
     def training_collect_waiting():
         global training_waiting_slime
-        collected = 0
-        while training_waiting_slime and inventory_add("slime"):
-            training_waiting_slime -= 1
-            collected += 1
+        collected = dungeon_deliver_item("slime", training_waiting_slime)
+        training_waiting_slime -= collected
         return collected
 
     def training_finish(defeated=False):
@@ -66,37 +87,35 @@ init python:
 
         run = training_run
         training_run = None
-        calendar_set_period("evening" if run["period"] == "day" else "night")
-        world_state["current_location"] = "training_grounds"
+        dungeon_return_to_grounds(run["period"], defeated)
         if defeated:
-            if player["hp"] < 1:
-                change_player_hp(1 - player["hp"])
             return (0, 0, 0)
 
         inventory["gold"] += run["gold"]
-        collected = 0
-        while collected < run["slime"] and inventory_add("slime"):
-            collected += 1
+        collected = dungeon_deliver_item("slime", run["slime"])
         waiting = run["slime"] - collected
         training_waiting_slime += waiting
         return (run["gold"], collected, waiting)
 
-    def training_win(enemy):
+    def training_win(enemy_id):
         training_run["gold"] += renpy.random.randint(*training_gold_range)
-        training_run["slime"] += enemy["slime"]
-        gain_player_exp(training_victory_xp)
+        training_run["slime"] += training_enemies[enemy_id]["slime"]
+        dungeon_reward_victory(enemy_id, training_victory_xp)
 
-    def training_attack_damage(enemy, magic=False):
+    def dungeon_attack_damage(enemy, magic=False):
         stats = player["stats"]
         if magic:
             change_player_mp(-training_spell_cost)
             return 12 + stats["matk"]
+        if enemy.get("evasion", 0) and renpy.random.randrange(100) < enemy["evasion"]:
+            return 0
         return max(1, 5 + stats["atk"] - enemy["armor"])
 
-    def training_enemy_damage(enemy, bypass=False):
+    def dungeon_enemy_damage(enemy, bypass=False, charged=False):
         if bypass:
             return max(1, enemy["attack"] // 2 - player["stats"]["eva"])
-        return max(1, enemy["attack"] - player["stats"]["def"])
+        attack = enemy["charged_attack"] if charged else enemy["attack"]
+        return max(1, attack - player["stats"]["def"])
 
     def room_rest():
         global room_last_rest_date
@@ -122,6 +141,16 @@ init python:
             return _("В инвентаре нет места для зелья.")
         inventory["gold"] -= academy_potion_price
         return _("Зелье здоровья куплено.")
+
+    def academy_buy_pickaxe():
+        if inventory_has("pickaxe"):
+            return _("У Найры уже есть кирка.")
+        if inventory["gold"] < academy_pickaxe_price:
+            return _("Не хватает золота.")
+        if not inventory_add("pickaxe"):
+            return _("В инвентаре нет места для кирки.")
+        inventory["gold"] -= academy_pickaxe_price
+        return _("Кирка куплена.")
 
     def academy_sell_slime():
         if not inventory_remove("slime"):

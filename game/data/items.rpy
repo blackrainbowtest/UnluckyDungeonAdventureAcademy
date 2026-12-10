@@ -51,6 +51,7 @@ define item_database = {
         "type": "resource",
         "edible": True,
         "max_stack": 20,
+        "icons": {"small": "images/items/small/baked_apple.png"},
     },
     "vegetable_soup": {
         "name": _("Овощной суп"),
@@ -58,6 +59,7 @@ define item_database = {
         "type": "resource",
         "edible": True,
         "max_stack": 20,
+        "icons": {"small": "images/items/small/vegetable_soup.png"},
     },
 
     "health_potion": {
@@ -94,11 +96,26 @@ define item_database = {
         }
     },
 
+    "pickaxe": {
+        "name": _("Кирка"),
+        "description": _("Инструмент для добычи руды. После работы остаётся в сумке."),
+        "type": "resource",
+        "max_stack": 1,
+        "icons": {"small": "images/items/small/pickaxe.png"},
+    },
+    "copper_ore": {
+        "name": _("Медная руда"),
+        "description": _("Кусок породы с прожилками меди из Начальной пещеры."),
+        "type": "resource",
+        "max_stack": 20,
+        "icons": {"small": "images/items/small/copper_ore.png"},
+    },
     "energy_drink": {
         "name": _("Энергетик"),
         "description": _("Даёт бонусную энергию. При достижении дневного лимита энергия блокируется до завтра."),
         "type": "consumable",
         "max_stack": 20,
+        "icons": {"small": "images/items/small/energy_drink.png"},
     },
 
     "mana_potion": {

@@ -16,7 +16,7 @@ screen world_map(story_mode=False):
         $ mapped_locations = [(key, info) for key, info in location_database.items() if "map_plaque" in info]
         for location_id, location in mapped_locations:
             $ x, y, width, height, icon_inset = location["map_plaque"]
-            $ available = location_id in world_state["unlocked_locations"]
+            $ available = academy_location_available(location_id)
             $ target_id = location_id if story_mode else location.get("map_destination", location_id)
             $ location_name = renpy.translate_string(location["name"])
             $ name_center = (width + icon_inset) // 2

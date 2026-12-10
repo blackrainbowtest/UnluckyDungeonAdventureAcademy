@@ -1,4 +1,10 @@
 translate english strings:
+    old "Маршруты по академии"
+    new "Academy routes"
+
+    old "Посмотреть заказ"
+    new "View the request"
+
     old "Камень"
     new "Rock"
 

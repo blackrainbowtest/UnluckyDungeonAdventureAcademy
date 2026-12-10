@@ -38,7 +38,7 @@ label academy_daily_lesson:
 
 label academy_practice_briefing:
     window auto
-    academy_instructor "В учебной пещере две комнаты. Ищи белые метки на стенах: по ним всегда можно вернуться к выходу."
+    academy_instructor "В учебной пещере держись белых меток. На карте увидишь, где ты сейчас и куда ведут проходы."
     academy_instructor "Если понадобится отступить, возвращайся с тем, что успела собрать. Добычу, которая не влезет в сумку, оставишь у меня."
     academy_instructor "Ещё одна подсказка про слизней. Молния наносит им втрое больше урона."
     $ encyclopedia_learn("slime", "lightning")
@@ -128,6 +128,8 @@ label academy_trader_menu:
 
         "Купить зелье здоровья ([academy_potion_price] золота)":
             $ trade_result = academy_buy_potion()
+        "Купить кирку ([academy_pickaxe_price] золота)":
+            $ trade_result = academy_buy_pickaxe()
         "Продать единицу слизи (+[academy_slime_price] золота)":
             $ trade_result = academy_sell_slime()
         "Уйти":

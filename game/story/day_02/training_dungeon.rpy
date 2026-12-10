@@ -2,6 +2,40 @@ image training_dungeon_bg = day01_background("training_dungeon", "Учебное
 image training_slime_sprite = day01_sprite("slime", "neutral", "Слизень", renpy.list_files())
 image training_beetle_sprite = day01_sprite("cave_beetle", "neutral", "Пещерный жук", renpy.list_files())
 
+default combat_turn = None
+default combat_mp = 0
+default training_navigation_taught = False
+default dungeon_combat_taught = False
+
+define training_dungeon_rooms = {
+    "entrance": {
+        "name": _("Вход"), "map_pos": (76, 536),
+        "links": {"forward": "slime_hall"}, "background": "plain_forward", "exit": True,
+    },
+    "slime_hall": {
+        "name": _("Зал слизня"), "map_pos": (76, 336),
+        "links": {"forward": "fork", "back": "entrance"},
+        "background": "plain_forward", "enemy": "slime", "blocked": "forward",
+    },
+    "fork": {
+        "name": _("Развилка"), "map_pos": (76, 136),
+        "links": {"right": "side_room", "back": "slime_hall"},
+        "background": "plain_right", "enemy": "beetle", "blocked": "right", "exit": True,
+    },
+    "side_room": {
+        "name": _("Боковая комната"), "map_pos": (202, 136),
+        "links": {"left": "fork"}, "background": "plain_left",
+    },
+}
+
+init python:
+    def training_prepare_map(room_id):
+        if "room" not in training_run:
+            # An older save can resume at a return point of the linear route.
+            resolved = ("slime_hall",) if room_id == "fork" else ()
+            training_run.update(room=room_id, resolved=resolved, niche_checked=(room_id != "entrance"),
+                                side_open=False, side_collected=False)
+
 label training_dungeon_entry:
     window auto
     if not training_permit:
@@ -26,52 +60,135 @@ label training_dungeon_entry:
     show screen hud(story_mode=True, location_title=_("Учебное подземелье"))
     scene training_dungeon_bg
     show day01_nyra_sprite curious at nyra_courtyard_position
-    "У входа белые стрелки на стенах указывают путь обратно к лестнице."
-    menu:
-        "У стены блестит влажная ниша."
+    show screen training_dungeon_map
+    if not training_navigation_taught:
+        "Зелёная точка на карте показывает, где сейчас Найра. Квадраты — комнаты, линии между ними — проходы."
+        "Нажми «Вперёд», чтобы войти в зал слизня. «Назад» вернёт к лестнице. На развилке появится путь в боковую комнату."
+        "Подойди к слизню кнопкой «К противнику» и выбери «Сразиться». Чтобы выйти с добычей, вернись к лестнице."
+        $ training_navigation_taught = True
 
-        "Осмотреть нишу":
-            $ training_run["slime"] += training_search_slime
-            "Найра собирает слизь со стенок ниши."
-        "Пройти мимо":
-            pass
-        "Вернуться с добычей":
-            jump training_dungeon_exit
+label training_dungeon_explore:
+    $ training_prepare_map("entrance")
+    $ training_room = training_dungeon_rooms[training_run["room"]]
+    $ training_background = "images/locations/dungeons/{}.png".format(training_room["background"])
+    scene expression location_backdrop(training_background, training_room["name"], fallback="images/locations/training_dungeon.png")
+    show day01_nyra_sprite curious at nyra_courtyard_position
+    show screen training_dungeon_map
+    window hide
+    call screen training_dungeon_actions
+    $ training_action, training_target = _return
+    if training_action == "leave":
+        jump training_dungeon_exit
+    if training_action == "fight":
+        if training_target == "slime":
+            jump training_dungeon_slime
+        jump training_dungeon_beetle
+    if training_action == "move":
+        if training_target == "side_room" and not training_run["side_open"]:
+            if not energy_spend(training_side_cost):
+                if nyra_energy["locked"]:
+                    $ renpy.notify(_("Энергия заблокирована до следующего дня."))
+                else:
+                    $ renpy.notify(_("Не хватает энергии, чтобы открыть боковой проход."))
+                jump training_dungeon_explore
+            $ training_run["side_open"] = True
+        $ training_run["room"] = training_target
+    elif training_action == "niche":
+        $ training_run["niche_checked"] = True
+        $ training_run["slime"] += training_search_slime
+        window auto
+        "Найра собирает слизь со стенок ниши."
+    elif training_action == "search_side":
+        $ training_run["side_collected"] = True
+        $ training_run["slime"] += training_side_slime
+        window auto
+        "За дверью Найра находит ещё немного слизи. Теперь можно вернуться к развилке."
+    jump training_dungeon_explore
 
+label training_dungeon_slime:
+    hide screen training_dungeon_map
     show training_slime_sprite at day01_partner_position
+    window auto
     "У прохода в следующую комнату растёкся слизень."
     call training_dungeon_encounter("slime") from training_after_slime
     if _return == "defeated":
         jump training_dungeon_defeat
     if _return == "retreat":
         jump training_dungeon_exit
-    hide training_slime_sprite
+    $ training_prepare_map("slime_hall")
+    $ training_run["resolved"] += ("slime_hall",)
+    jump training_dungeon_explore
 
+label training_dungeon_beetle:
+    hide screen training_dungeon_map
     show training_beetle_sprite at day01_partner_position
+    window auto
     "В дальней комнате пещерный жук сторожит развилку. За ним видны лестница и низкая боковая дверь."
     call training_dungeon_encounter("beetle") from training_after_beetle
     if _return == "defeated":
         jump training_dungeon_defeat
     if _return == "retreat":
         jump training_dungeon_exit
-    hide training_beetle_sprite
+    $ training_prepare_map("fork")
+    $ training_run["resolved"] += ("fork",)
 
 label training_dungeon_fork:
-    menu:
-        "Лестница ведёт на площадку. Чтобы открыть боковой проход, нужна [training_side_cost] ед. энергии."
+    if "room" not in training_run:
+        $ training_prepare_map("fork")
+        $ training_run["resolved"] += ("fork",)
+    $ training_run["room"] = "fork"
+    jump training_dungeon_explore
 
-        "Выйти с добычей":
-            jump training_dungeon_exit
-        "Открыть боковой проход":
-            if not energy_spend(training_side_cost):
-                if nyra_energy["locked"]:
-                    "Энергия заблокирована до следующего дня."
-                else:
-                    "Не хватает энергии, чтобы открыть боковой проход."
-                jump training_dungeon_fork
-            $ training_run["slime"] += training_side_slime
-            "За дверью Найра находит ещё немного слизи и возвращается к лестнице."
-            jump training_dungeon_exit
+screen training_dungeon_map():
+    use dungeon_room_map(training_dungeon_rooms, training_run.get("room", "entrance"), "training")
+
+screen training_dungeon_actions():
+    $ room_id = training_run["room"]
+    $ room = training_dungeon_rooms[room_id]
+    $ enemy_id = room.get("enemy")
+    $ enemy_ahead = enemy_id and room_id not in training_run["resolved"]
+    frame:
+        xalign 0.98
+        yalign 0.43
+        xsize 630
+        padding (24, 22)
+        background Solid("#141C25F5")
+        vbox:
+            spacing 14
+            text renpy.translate_string(room["name"]) size 48 color "#FFF1C1" xalign 0.5
+            add Solid("#A48F6B") xysize (578, 2)
+
+            for direction, destination in room["links"].items():
+                $ title = renpy.translate_string(dungeon_direction_names[direction])
+                if destination == "side_room" and not training_run["side_open"]:
+                    $ title = renpy.translate_string(_("Направо · {cost} ед. энергии")).format(cost=training_side_cost)
+                textbutton title:
+                    id ("training_move_" + direction)
+                    style "starter_cave_button"
+                    sensitive (not (enemy_ahead and direction == room.get("blocked")))
+                    action Return(("move", destination))
+
+            if room_id == "slime_hall" and not training_run["niche_checked"]:
+                textbutton _("Осмотреть нишу"):
+                    id "training_inspect_niche"
+                    style "starter_cave_button"
+                    action Return(("niche", None))
+            if enemy_ahead:
+                text encyclopedia_name(enemy_id) color "#E9DCEF" size 32
+                textbutton _("К противнику"):
+                    id "training_room_encounter"
+                    style "starter_cave_button"
+                    action Return(("fight", enemy_id))
+            if room_id == "side_room" and not training_run["side_collected"]:
+                textbutton _("Осмотреться"):
+                    id "training_search_side"
+                    style "starter_cave_button"
+                    action Return(("search_side", None))
+            if room.get("exit") and not enemy_ahead:
+                textbutton _("Выйти с добычей"):
+                    id "training_room_exit"
+                    style "starter_cave_button"
+                    action Return(("leave", None))
 
 label training_dungeon_encounter(enemy_id):
     $ enemy = training_enemies[enemy_id]
@@ -81,7 +198,7 @@ label training_dungeon_encounter(enemy_id):
             $ enemy_hp = enemy["hp"]
             jump training_dungeon_combat
         "Обойти":
-            $ change_player_hp(-training_enemy_damage(enemy, bypass=True))
+            $ change_player_hp(-dungeon_enemy_damage(enemy, bypass=True))
             if not player["hp"]:
                 return "defeated"
             "При обходе Найра получает удар, но успевает проскочить дальше."
@@ -100,32 +217,75 @@ label training_dungeon_encounter(enemy_id):
             return "retreat"
 
 label training_dungeon_combat:
-    $ enemy_name = enemy["name"]
+    call dungeon_combat(enemy_id, starting_hp=enemy_hp) from training_after_combat
+    if _return != "victory":
+        return _return
+    $ training_win(enemy_id)
+    $ enemy_name = training_enemies[enemy_id]["name"]
+    "[enemy_name!t] побеждён. Найра забирает добычу."
+    return "passed"
+
+label dungeon_combat(monster_id, starting_hp=None):
+    $ combat_enemy = dungeon_enemies[monster_id]
+    $ combat_enemy_name = combat_enemy["name"]
+    $ combat_hp = combat_enemy["hp"] if starting_hp is None else starting_hp
+    $ combat_mp = combat_enemy.get("mp", 0)
+    $ combat_turn = 1
+    $ combat_charging = False
+    show screen combat_enemy_hud(monster_id)
+    if not dungeon_combat_taught:
+        "Бой идёт по ходам. В меню видны HP противника и здоровье Найры. После твоего действия уцелевший противник может ответить."
+        "Обычный удар не тратит ману. Заклинание расходует [training_spell_cost] MP и помогает против брони. Попробуй выбрать одно из этих действий."
+        "Если здоровье на исходе, можно отступить с добычей. Следи за предупреждениями противника: перед тяжёлым ударом появится действие «Защищаться»."
+        $ dungeon_combat_taught = True
+
+label dungeon_combat_round:
+    if renpy.get_screen("combat_enemy_hud") is None:
+        show screen combat_enemy_hud(monster_id)
+    $ combat_guard = False
     menu:
-        "[enemy_name!t]: [enemy_hp] HP. У Найры [player['hp']] HP и [player['mp']] MP."
+        "[combat_enemy_name!t] · [combat_hp] HP. У Найры [player['hp']] HP и [player['mp']] MP."
 
         "Ударить":
-            $ enemy_hp = max(0, enemy_hp - training_attack_damage(enemy))
+            $ damage = dungeon_attack_damage(combat_enemy)
+            $ combat_hp = max(0, combat_hp - damage)
+            if damage == 0:
+                "Противник уклоняется от удара."
         "Применить заклинание ([training_spell_cost] MP)" if player["mp"] >= training_spell_cost:
-            $ enemy_hp = max(0, enemy_hp - training_attack_damage(enemy, magic=True))
+            $ combat_hp = max(0, combat_hp - dungeon_attack_damage(combat_enemy, magic=True))
+        "Защищаться" if combat_charging:
+            $ combat_guard = True
         "Отступить с добычей":
+            hide screen combat_enemy_hud
             return "retreat"
 
-    if not enemy_hp:
-        $ training_win(enemy)
-        $ record_monster_victory(enemy_id)
-        $ encyclopedia_learn(enemy_id, "basic")
-        "[enemy_name!t] побеждён. Найра забирает добычу."
-        return "passed"
-    $ retaliation = training_enemy_damage(enemy)
-    $ change_player_hp(-retaliation)
-    if not player["hp"]:
-        return "defeated"
-    "Противник наносит [retaliation] урона."
-    jump training_dungeon_combat
+    if not combat_hp:
+        hide screen combat_enemy_hud
+        return "victory"
+
+    if not combat_charging and combat_enemy.get("charged_attack") and combat_turn % 3 == 2:
+        $ combat_charging = True
+        "Каменный страж поднимает кулаки. На следующем ходу он обрушит тяжёлый удар. Приготовься защищаться."
+    else:
+        $ retaliation = dungeon_enemy_damage(combat_enemy, charged=combat_charging)
+        if combat_guard:
+            $ retaliation = max(1, retaliation // 3)
+            "Найра прикрывается и смягчает тяжёлый удар."
+        $ combat_charging = False
+        $ change_player_hp(-retaliation)
+        if not player["hp"]:
+            hide screen combat_enemy_hud
+            return "defeated"
+        "Противник наносит [retaliation] урона."
+    # A save at the old training retaliation line still has enemy_hp.
+    if combat_turn is None:
+        jump training_dungeon_combat
+    $ combat_turn += 1
+    jump dungeon_combat_round
 
 label training_dungeon_exit:
     $ outing_gold, outing_slime, outing_waiting = training_finish()
+    hide screen training_dungeon_map
     hide screen hud
     call training_show_grounds from training_exit_grounds
     "Добыча вылазки — золото: [outing_gold], слизь в сумке: [outing_slime]."
@@ -135,6 +295,7 @@ label training_dungeon_exit:
 
 label training_dungeon_defeat:
     $ training_finish(defeated=True)
+    hide screen training_dungeon_map
     hide screen hud
     call training_show_grounds from training_defeat_grounds
     "Инструктор помогает Найре вернуться на площадку. Добыча этой вылазки потеряна."

@@ -59,10 +59,10 @@ translate english academy_daily_lesson_c8943f02:
     "After class, students can get a practice permit at the training grounds."
 
 # game/story/day_02/academy_activities.rpy:41
-translate english academy_practice_briefing_537c2433:
+translate english academy_practice_briefing_63ff6484:
 
-    # academy_instructor "В учебной пещере две комнаты. Ищи белые метки на стенах: по ним всегда можно вернуться к выходу."
-    academy_instructor "There are two rooms in the training cave. Look for white marks on the walls. They’ll always lead you back to the exit."
+    # academy_instructor "В учебной пещере держись белых меток. На карте увидишь, где ты сейчас и куда ведут проходы."
+    academy_instructor "Follow the white marks in the training cave. The map will show you where you are and where the passages lead."
 
 # game/story/day_02/academy_activities.rpy:42
 translate english academy_practice_briefing_dec869c2:
