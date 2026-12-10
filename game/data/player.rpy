@@ -140,3 +140,13 @@ init python:
             return False
         change_player_hp(health_potion_healing)
         return True
+
+    def mana_potion_can_use():
+        maximum = player.get("max_mp", player_start_max_mp)
+        return player.get("mp", maximum) < maximum and inventory_has("mana_potion")
+
+    def mana_potion_use():
+        if not mana_potion_can_use() or not inventory_remove("mana_potion"):
+            return False
+        change_player_mp(mana_potion_healing)
+        return True

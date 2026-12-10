@@ -1,11 +1,18 @@
 image training_dungeon_bg = day01_background("training_dungeon", "Учебное подземелье")
 image training_slime_sprite = day01_sprite("slime", "neutral", "Слизень", renpy.list_files())
-image training_beetle_sprite = day01_sprite("cave_beetle", "neutral", "Пещерный жук", renpy.list_files())
+image training_beetle_sprite = day01_sprite("cave_beetle", "neutral", "Пещерный жук", renpy.list_files(), mirror=False)
 
 default combat_turn = None
 default combat_mp = 0
 default training_navigation_taught = False
 default dungeon_combat_taught = False
+
+define dungeon_enemy_sprite_tags = {
+    "slime": "training_slime_sprite",
+    "beetle": "training_beetle_sprite",
+    "cave_bat": "starter_cave_bat",
+    "stone_guardian": "starter_cave_guardian",
+}
 
 define training_dungeon_rooms = {
     "entrance": {
@@ -199,6 +206,7 @@ label training_dungeon_encounter(enemy_id):
             jump training_dungeon_combat
         "Обойти":
             $ change_player_hp(-dungeon_enemy_damage(enemy, bypass=True))
+            $ shake_hit_sprite("day01_nyra_sprite", nyra_courtyard_position)
             if not player["hp"]:
                 return "defeated"
             "При обходе Найра получает удар, но успевает проскочить дальше."
@@ -243,6 +251,7 @@ label dungeon_combat_round:
     if renpy.get_screen("combat_enemy_hud") is None:
         show screen combat_enemy_hud(monster_id)
     $ combat_guard = False
+    $ damage = 0
     menu:
         "[combat_enemy_name!t] · [combat_hp] HP. У Найры [player['hp']] HP и [player['mp']] MP."
 
@@ -252,12 +261,16 @@ label dungeon_combat_round:
             if damage == 0:
                 "Противник уклоняется от удара."
         "Применить заклинание ([training_spell_cost] MP)" if player["mp"] >= training_spell_cost:
-            $ combat_hp = max(0, combat_hp - dungeon_attack_damage(combat_enemy, magic=True))
+            $ damage = dungeon_attack_damage(combat_enemy, magic=True)
+            $ combat_hp = max(0, combat_hp - damage)
         "Защищаться" if combat_charging:
             $ combat_guard = True
         "Отступить с добычей":
             hide screen combat_enemy_hud
             return "retreat"
+
+    if damage:
+        $ shake_hit_sprite(dungeon_enemy_sprite_tags[monster_id], day01_partner_position)
 
     if not combat_hp:
         hide screen combat_enemy_hud
@@ -273,6 +286,7 @@ label dungeon_combat_round:
             "Найра прикрывается и смягчает тяжёлый удар."
         $ combat_charging = False
         $ change_player_hp(-retaliation)
+        $ shake_hit_sprite("day01_nyra_sprite", nyra_courtyard_position)
         if not player["hp"]:
             hide screen combat_enemy_hud
             return "defeated"

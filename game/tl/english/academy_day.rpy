@@ -1,4 +1,67 @@
 translate english strings:
+    old "В сумке нет места для покупки."
+    new "There’s no room in your bag for the purchase."
+
+    old "Покупка добавлена в сумку."
+    new "The purchase was added to your bag."
+
+    old "В сумке нет ресурса для продажи."
+    new "You don’t have that resource in your bag."
+
+    old "Получено золота: {price}."
+    new "Gold received: {price}."
+
+    old "Купить припасы"
+    new "Buy supplies"
+
+    old "Продать медную руду (+[academy_ore_price] золота)"
+    new "Sell copper ore (+[academy_ore_price] gold)"
+
+    old "Припасы · золото: [inventory['gold']]."
+    new "Supplies · gold: [inventory['gold']]."
+
+    old "Купить зелье маны ([academy_mana_potion_price] золота)"
+    new "Buy a mana potion ([academy_mana_potion_price] gold)"
+
+    old "Купить энергетик ([academy_energy_drink_price] золота)"
+    new "Buy an energy drink ([academy_energy_drink_price] gold)"
+
+    old "Купить хлеб ([academy_bread_price] золота)"
+    new "Buy bread ([academy_bread_price] gold)"
+
+    old "Купить варенье ([academy_jam_price] золота)"
+    new "Buy jam ([academy_jam_price] gold)"
+
+    old "Восстанавливает до [mana_potion_healing] MP."
+    new "Restores up to [mana_potion_healing] MP."
+
+    old "Зелье маны"
+    new "Mana potion"
+
+    old "Энергетик"
+    new "Energy drink"
+
+    old "Хлеб"
+    new "Bread"
+
+    old "Варенье"
+    new "Jam"
+
+    old "Ломтик хлеба для завтрака."
+    new "A slice of bread for breakfast."
+
+    old "Порция ягодного варенья."
+    new "A serving of berry jam."
+
+    old "Даёт бонусную энергию. При достижении дневного лимита энергия блокируется до завтра."
+    new "Grants bonus energy. At the daily limit, your energy is locked until tomorrow."
+
+    old "Выпить"
+    new "Drink"
+
+    old "Дождаться 12:00"
+    new "Wait until 12:00"
+
     old "Маршруты по академии"
     new "Academy routes"
 

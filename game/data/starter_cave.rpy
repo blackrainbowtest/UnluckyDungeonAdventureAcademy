@@ -64,11 +64,14 @@ define starter_cave_findings = {
     },
 }
 
-default starter_cave_state = {"room": "entrance", "defeated": (), "findings": {}, "completed": False}
+default starter_cave_state = starter_cave_initial_state()
 default starter_cave_run = None
 default starter_cave_waiting_loot = {}
 
 init python:
+    def starter_cave_initial_state():
+        return {"room": "entrance", "defeated": (), "findings": {}, "completed": False}
+
     def starter_cave_enter():
         global starter_cave_run
         if not dungeon_can_enter() or not energy_spend(starter_cave_entry_cost):

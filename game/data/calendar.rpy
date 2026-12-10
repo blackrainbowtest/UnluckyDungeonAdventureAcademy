@@ -34,6 +34,7 @@ init python:
         game_calendar.update(day=day, month=month, hour=hour, time_of_day=_calendar_period_for_hour(hour))
         if changed:
             energy_reset_day()
+            dungeon_reset_day()
 
     def _calendar_next_date():
         day = game_calendar["day"] + 1

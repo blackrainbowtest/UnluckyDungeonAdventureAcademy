@@ -14,6 +14,14 @@ transform day01_partner_exit_right:
     easein 0.65 xpos 3225
 
 init python:
+    def shake_hit_sprite(tag, placement):
+        if not renpy.showing(tag):
+            return
+        image_name = (tag,) + (renpy.get_attributes(tag) or ())
+        renpy.show(image_name, at_list=[placement, sprite_shake])
+        renpy.pause(0.35)
+        renpy.show(image_name, at_list=[placement, sprite_idle])
+
     def exit_scene_sprites():
         exits = {
             "nyra": nyra_exit_left,
@@ -57,7 +65,7 @@ transform sprite_surprised:
     easein 0.21 yoffset 0
     yoffset 0
 
-transform sprite_angry:
+transform sprite_shake:
     offset (0, 0)
     linear 0.06 xoffset -12
     linear 0.08 xoffset 12
@@ -65,6 +73,9 @@ transform sprite_angry:
     linear 0.07 xoffset 6
     easeout 0.06 xoffset 0
     xoffset 0
+
+transform sprite_angry:
+    sprite_shake
 
 transform sprite_sad:
     offset (0, 0)

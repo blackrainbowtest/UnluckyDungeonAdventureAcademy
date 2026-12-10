@@ -47,6 +47,7 @@ label academy_practice_briefing:
     jump academy_location
 
 label academy_after_breakfast:
+label academy_wait_until_noon:
     $ calendar_set_period("day")
     jump academy_location
 
@@ -118,7 +119,7 @@ style nyra_bed_button_text is academy_activity_button_text:
 
 label academy_trader:
     window auto
-    academy_merchant "Зелья беру из лазарета, а слизь скупаю для занятий по алхимии."
+    academy_merchant "Есть зелья, припасы и кирки. Если принесёшь из пещеры слизь или медную руду, выкуплю."
     jump academy_trader_menu
 
 label academy_trader_menu:
@@ -127,15 +128,36 @@ label academy_trader_menu:
         "Золото: [inventory['gold']]. Слизь в сумке: [slime_in_bag]."
 
         "Купить зелье здоровья ([academy_potion_price] золота)":
-            $ trade_result = academy_buy_potion()
+            $ trade_result = academy_buy_item("health_potion", academy_potion_price)
         "Купить кирку ([academy_pickaxe_price] золота)":
-            $ trade_result = academy_buy_pickaxe()
+            $ trade_result = academy_buy_item("pickaxe", academy_pickaxe_price)
+        "Купить припасы":
+            jump academy_trader_supplies
         "Продать единицу слизи (+[academy_slime_price] золота)":
-            $ trade_result = academy_sell_slime()
+            $ trade_result = academy_sell_item("slime", academy_slime_price)
+        "Продать медную руду (+[academy_ore_price] золота)":
+            $ trade_result = academy_sell_item("copper_ore", academy_ore_price)
         "Уйти":
             jump academy_location
     "[trade_result!t]"
     jump academy_trader_menu
+
+label academy_trader_supplies:
+    menu:
+        "Припасы · золото: [inventory['gold']]."
+
+        "Купить зелье маны ([academy_mana_potion_price] золота)":
+            $ trade_result = academy_buy_item("mana_potion", academy_mana_potion_price)
+        "Купить энергетик ([academy_energy_drink_price] золота)":
+            $ trade_result = academy_buy_item("energy_drink", academy_energy_drink_price)
+        "Купить хлеб ([academy_bread_price] золота)":
+            $ trade_result = academy_buy_item("bread", academy_bread_price)
+        "Купить варенье ([academy_jam_price] золота)":
+            $ trade_result = academy_buy_item("jam", academy_jam_price)
+        "Назад":
+            jump academy_trader_menu
+    "[trade_result!t]"
+    jump academy_trader_supplies
 
 label academy_slime_order:
     window auto

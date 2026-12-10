@@ -13,15 +13,22 @@ define training_enemies = {
 
 define room_rest_energy = 2
 define health_potion_healing = 50
+define mana_potion_healing = 30
 define academy_potion_price = 12
 define academy_pickaxe_price = 10
+define academy_mana_potion_price = 10
+define academy_energy_drink_price = 8
+define academy_bread_price = 2
+define academy_jam_price = 2
 define academy_slime_price = 3
+define academy_ore_price = 4
 define academy_order_slime = 2
 define academy_order_gold = 8
 define academy_daily_lesson_xp = 20
 
 default training_permit = False
 default training_run = None
+default training_daily_progress = {}
 default training_waiting_slime = 0
 default room_last_rest_date = None
 default academy_slime_order_done = False
@@ -45,6 +52,11 @@ init python:
     def dungeon_can_enter():
         return (training_permit and game_calendar["time_of_day"] in ("day", "evening")
                 and training_run is None and starter_cave_run is None)
+
+    def dungeon_reset_day():
+        global starter_cave_state
+        training_daily_progress.clear()
+        starter_cave_state = starter_cave_initial_state()
 
     def dungeon_return_to_grounds(period, defeated):
         calendar_set_period("evening" if period == "day" else "night")
@@ -71,6 +83,7 @@ init python:
             "period": game_calendar["time_of_day"], "gold": 0, "slime": 0,
             "room": "entrance", "resolved": (), "niche_checked": False,
             "side_open": False, "side_collected": False,
+            **training_daily_progress,
         }
         return True
 
@@ -87,6 +100,9 @@ init python:
 
         run = training_run
         training_run = None
+        for key in ("resolved", "niche_checked", "side_open", "side_collected"):
+            if key in run:
+                training_daily_progress[key] = run[key]
         dungeon_return_to_grounds(run["period"], defeated)
         if defeated:
             return (0, 0, 0)
@@ -134,29 +150,21 @@ init python:
         message = renpy.translate_string(_("Восстановлено энергии: {amount}."))
         return message.format(amount=restored)
 
-    def academy_buy_potion():
-        if inventory["gold"] < academy_potion_price:
-            return _("Не хватает золота.")
-        if not inventory_add("health_potion"):
-            return _("В инвентаре нет места для зелья.")
-        inventory["gold"] -= academy_potion_price
-        return _("Зелье здоровья куплено.")
-
-    def academy_buy_pickaxe():
-        if inventory_has("pickaxe"):
+    def academy_buy_item(item_id, price):
+        if item_id == "pickaxe" and inventory_has(item_id):
             return _("У Найры уже есть кирка.")
-        if inventory["gold"] < academy_pickaxe_price:
+        if inventory["gold"] < price:
             return _("Не хватает золота.")
-        if not inventory_add("pickaxe"):
-            return _("В инвентаре нет места для кирки.")
-        inventory["gold"] -= academy_pickaxe_price
-        return _("Кирка куплена.")
+        if not inventory_add(item_id):
+            return _("В сумке нет места для покупки.")
+        inventory["gold"] -= price
+        return _("Покупка добавлена в сумку.")
 
-    def academy_sell_slime():
-        if not inventory_remove("slime"):
-            return _("У Найры нет слизи для продажи.")
-        inventory["gold"] += academy_slime_price
-        return _("Единица слизи продана.")
+    def academy_sell_item(item_id, price):
+        if not inventory_remove(item_id):
+            return _("В сумке нет ресурса для продажи.")
+        inventory["gold"] += price
+        return renpy.translate_string(_("Получено золота: {price}.")).format(price=price)
 
     def academy_turn_in_slime_order():
         global academy_slime_order_done

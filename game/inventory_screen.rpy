@@ -41,6 +41,10 @@ init python:
         if health_potion_use():
             renpy.retain_after_load()
 
+    def inventory_mana_potion_action():
+        if mana_potion_use():
+            renpy.retain_after_load()
+
     def inventory_eat_food(item_id, finish_tutorial=False):
         if inventory_consume_food(item_id):
             if finish_tutorial:
@@ -193,6 +197,12 @@ screen nyra_inventory(tutorial_food=None):
                         yminimum 62
                         action Function(inventory_health_potion_action)
                         sensitive health_potion_can_use()
+                elif selected_stack[0] == "mana_potion":
+                    textbutton _("Выпить"):
+                        text_size 32
+                        yminimum 62
+                        action Function(inventory_mana_potion_action)
+                        sensitive mana_potion_can_use()
                 elif item.get("edible"):
                     textbutton _("Употребить"):
                         text_size 32

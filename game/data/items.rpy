@@ -120,7 +120,7 @@ define item_database = {
 
     "mana_potion": {
         "name": _("Зелье маны"),
-        "description": _("Восстанавливает 30 MP."),
+        "description": _("Восстанавливает до [mana_potion_healing] MP."),
         "type": "consumable",
         "max_stack": 20,
 

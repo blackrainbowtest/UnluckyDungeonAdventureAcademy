@@ -182,6 +182,11 @@ screen academy_activity_buttons():
                     id "starter_cave_entry"
                     style "academy_activity_button"
                     action Jump("starter_cave_entry")
+                if period == "morning":
+                    textbutton _("Дождаться 12:00"):
+                        id "academy_wait_until_noon"
+                        style "academy_activity_button"
+                        action Jump("academy_wait_until_noon")
             else:
                 textbutton _("Инструктаж"):
                     id "training_briefing"
@@ -242,12 +247,6 @@ screen academy_activity_buttons():
                 id "academy_route_return"
                 style "academy_activity_button"
                 action [SetDict(world_state, "current_location", "academy_courtyard"), Jump("academy_location")]
-
-        if location not in ("academy_classroom", "dining_hall") and period == "morning" and "training_grounds" in world_state["unlocked_locations"]:
-            textbutton _("Начать день"):
-                id "academy_new_day"
-                style "academy_activity_button"
-                action Jump("academy_after_breakfast")
 
     if in_room:
         use nyra_room_actions()

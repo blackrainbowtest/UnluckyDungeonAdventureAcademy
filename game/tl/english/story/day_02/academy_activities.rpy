@@ -83,13 +83,18 @@ translate english academy_practice_briefing_c8b837cc:
     "Nyra received permission to enter the training dungeon."
 
 # game/story/day_02/academy_activities.rpy:121
-translate english academy_trader_5570924b:
+translate english academy_trader_94d68ede:
 
-    # academy_merchant "Зелья беру из лазарета, а слизь скупаю для занятий по алхимии."
-    academy_merchant "I get my potions from the infirmary and buy slime for alchemy classes."
+    # academy_merchant "Есть зелья, припасы и кирки. Если принесёшь из пещеры слизь или медную руду, выкуплю."
+    academy_merchant "I sell potions, supplies, and pickaxes. Bring me slime or copper ore from the cave and I’ll buy it."
 
 # game/story/day_02/academy_activities.rpy:135
 translate english academy_trader_menu_9d772698:
+
+    # "[trade_result!t]"
+    "[trade_result!t]"
+
+translate english academy_trader_supplies_9d772698:
 
     # "[trade_result!t]"
     "[trade_result!t]"
