@@ -37,6 +37,11 @@ define training_dungeon_rooms = {
 }
 
 init python:
+    def training_room_enemy(room_id):
+        if room_id in training_run.get("resolved", ()):
+            return None
+        return training_dungeon_rooms[room_id].get("enemy")
+
     def training_prepare_map(room_id):
         if "room" not in training_run:
             # An older save can resume at a return point of the linear route.
@@ -148,13 +153,13 @@ label training_dungeon_fork:
     jump training_dungeon_explore
 
 screen training_dungeon_map():
-    use dungeon_room_map(training_dungeon_rooms, training_run.get("room", "entrance"), "training")
+    $ current_room = training_run.get("room", "entrance")
+    use dungeon_room_map(training_dungeon_rooms, current_room, "training", enemy_id=training_room_enemy(current_room))
 
 screen training_dungeon_actions():
     $ room_id = training_run["room"]
     $ room = training_dungeon_rooms[room_id]
-    $ enemy_id = room.get("enemy")
-    $ enemy_ahead = enemy_id and room_id not in training_run["resolved"]
+    $ enemy_id = training_room_enemy(room_id)
     $ panel_width = 710 if renpy.variant("touch") else 630
     $ travel_width = panel_width - 48
     frame:
@@ -172,7 +177,7 @@ screen training_dungeon_actions():
                 $ title = renpy.translate_string(dungeon_direction_names[direction])
                 if destination == "side_room" and not training_run["side_open"]:
                     $ title = renpy.translate_string(_("Направо · {cost} ед. энергии")).format(cost=training_side_cost)
-                $ can_move = not (enemy_ahead and direction == room.get("blocked"))
+                $ can_move = not (enemy_id and direction == room.get("blocked"))
                 use travel_button("training_move_" + direction, title, Return(("move", destination)),
                                   travel_width, direction=direction, enabled=can_move)
 
@@ -181,7 +186,7 @@ screen training_dungeon_actions():
                     id "training_inspect_niche"
                     style "starter_cave_button"
                     action Return(("niche", None))
-            if enemy_ahead:
+            if enemy_id:
                 text encyclopedia_name(enemy_id) color "#E9DCEF" size 32
                 use travel_button("training_room_encounter", _("К противнику"), Return(("fight", enemy_id)), travel_width)
             if room_id == "side_room" and not training_run["side_collected"]:
@@ -189,7 +194,7 @@ screen training_dungeon_actions():
                     id "training_search_side"
                     style "starter_cave_button"
                     action Return(("search_side", None))
-            if room.get("exit") and not enemy_ahead:
+            if room.get("exit") and not enemy_id:
                 use travel_button("training_room_exit", _("Выйти с добычей"), Return(("leave", None)),
                                   travel_width, direction="exit")
 

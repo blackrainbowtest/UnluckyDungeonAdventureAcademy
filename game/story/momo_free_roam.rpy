@@ -55,12 +55,27 @@ default momo_room_talks = {}
 default momo_personal_talks = ()
 
 init python:
-    def momo_scheduled_room():
+    def momo_meeting_slot():
         hour = game_calendar["hour"]
-        for (start, end), room in zip(momo_hours, momo_schedule[calendar_weekday()]):
+        for index, (start, end) in enumerate(momo_hours):
             if start <= hour < end:
-                return room
+                return index
         return None
+
+    def momo_scheduled_room():
+        slot = momo_meeting_slot()
+        if slot is not None:
+            return momo_schedule[calendar_weekday()][slot]
+        return None
+
+    def momo_next_meeting():
+        weekday = calendar_weekday()
+        for index, (start, _end) in enumerate(momo_hours):
+            if game_calendar["hour"] < start:
+                return weekday, start, momo_schedule[weekday][index]
+
+        tomorrow = (weekday + 1) % len(momo_schedule)
+        return tomorrow, momo_hours[0][0], momo_schedule[tomorrow][0]
 
     def momo_is_present():
         return day_01_completed and momo_scheduled_room() == world_state["current_location"]
@@ -211,6 +226,19 @@ screen momo_relationship():
 screen momo_weekly_schedule():
     modal True
     zorder 150
+    $ today = calendar_weekday()
+    $ active_slot = momo_meeting_slot()
+    $ current_room = momo_scheduled_room()
+
+    if current_room:
+        $ room_name = renpy.translate_string(location_database[current_room]["name"])
+        $ status = renpy.translate_string(_("Момо сейчас здесь · {room}")).format(room=room_name)
+    else:
+        $ next_weekday, next_hour, next_room = momo_next_meeting()
+        $ next_day = renpy.translate_string(academy_weekdays[next_weekday])
+        $ room_name = renpy.translate_string(location_database[next_room]["name"])
+        $ status = renpy.translate_string(_("Момо занята. Следующая встреча · {day}, {hour:02d}:00 · {room}")).format(day=next_day, hour=next_hour, room=room_name)
+
     use nyra_player_panel(_("Расписание Момо"), _("Закрыть"), Hide("momo_weekly_schedule"), (2070, 1120)):
         vbox:
             xalign 0.5
@@ -221,24 +249,29 @@ screen momo_weekly_schedule():
                 spacing 10
                 xoffset 10
                 null width 242
-                for start, end in momo_hours:
+                for slot, (start, end) in enumerate(momo_hours):
                     fixed:
                         xysize (400, 50)
-                        text "{:02d}:00–{:02d}:00".format(start, end) align (0.5, 0.5) size 34 color "#E9B2FF"
+                        text "{:02d}:00–{:02d}:00".format(start, end):
+                            align (0.5, 0.5)
+                            size 34
+                            color ("#FFF1C1" if slot == active_slot else "#E9B2FF")
 
             for weekday, rooms in enumerate(momo_schedule):
                 frame:
                     xfill True
-                    background Solid("#482445" if weekday == calendar_weekday() else "#25192D")
+                    background Solid("#482445" if weekday == today else "#25192D")
                     padding (10, 6)
                     hbox:
                         spacing 10
                         fixed:
                             xysize (242, 82)
                             text renpy.translate_string(academy_weekdays[weekday]) yalign 0.5 size 30 color "#FFF1C1"
-                        for room in rooms:
+                        for slot, room in enumerate(rooms):
                             fixed:
                                 xysize (400, 82)
+                                if weekday == today and slot == active_slot:
+                                    add Solid("#67365B")
                                 text renpy.translate_string(location_database[room]["name"]):
                                     align (0.5, 0.5)
                                     xmaximum 380
@@ -246,4 +279,9 @@ screen momo_weekly_schedule():
                                     size 31
                                     color "#FFF1C1"
 
-            text _("В остальные часы Момо занята.") xalign 0.5 size 30 color "#E9B2FF"
+            text status:
+                id "momo_schedule_status"
+                xalign 0.5
+                size 34
+                color "#FFF1C1"
+                substitute False

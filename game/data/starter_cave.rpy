@@ -72,6 +72,10 @@ init python:
     def starter_cave_initial_state():
         return {"room": "entrance", "defeated": (), "findings": {}, "completed": False}
 
+    def starter_cave_room_enemy(room_id):
+        enemy_id = starter_cave_rooms[room_id].get("enemy")
+        return enemy_id if enemy_id not in starter_cave_state["defeated"] else None
+
     def starter_cave_enter():
         global starter_cave_run
         if not dungeon_can_enter() or not energy_spend(starter_cave_entry_cost):

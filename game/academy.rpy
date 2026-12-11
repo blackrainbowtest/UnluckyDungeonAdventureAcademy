@@ -144,9 +144,6 @@ label academy_location:
     if day_02_lunch_bell_pending():
         call day_02_lunch_bell from academy_after_day_02_lunch_bell
 
-    if momo_is_present():
-        show day01_momo_sprite neutral at day01_partner_position
-
     window hide
     call screen hud(location_title=location_title)
     return

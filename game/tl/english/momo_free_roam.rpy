@@ -5,8 +5,11 @@ translate english strings:
     old "Расписание Момо"
     new "Momo's schedule"
 
-    old "В остальные часы Момо занята."
-    new "Momo is busy outside these hours."
+    old "Момо сейчас здесь · {room}"
+    new "Momo is here now · {room}"
+
+    old "Момо занята. Следующая встреча · {day}, {hour:02d}:00 · {room}"
+    new "Momo is busy. Next meeting · {day}, {hour:02d}:00 · {room}"
 
     old "Отношения с Момо · [friendship]%"
     new "Friendship with Momo · [friendship]%"

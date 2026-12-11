@@ -26,6 +26,18 @@ screen hud(story_mode=False, location_title=None):
         $ dialogue_active = dialogue_visible or renpy.get_mode() in ("say", "menu", "nvl", "nvl_menu")
         $ eye_path = "images/ui/hud/eye_closed.png" if hud_collapsed else "images/ui/hud/eye_open.png"
         $ eye_size = (128, 128) if renpy.variant("touch") else (96, 96)
+        $ momo_here = not story_mode and momo_is_present()
+
+        if momo_here and not renpy.showing("day01_momo_sprite"):
+            imagebutton:
+                id "momo_in_room"
+                idle "day01_momo_sprite neutral"
+                xcenter 1530
+                yalign 1.0
+                focus_mask True
+                alt _("Поговорить с Момо")
+                action Jump("momo_free_roam_visit")
+                sensitive not dialogue_active
 
         imagebutton:
             idle Transform(eye_path, xysize=eye_size)
@@ -114,10 +126,10 @@ screen hud(story_mode=False, location_title=None):
                         sensitive (shortcut is not None and not dialogue_active)
 
         if day_01_completed and not story_mode and not dialogue_active:
-            use academy_activity_buttons()
+            use academy_activity_buttons(momo_here)
 
 
-screen academy_activity_buttons():
+screen academy_activity_buttons(momo_here):
     $ location = world_state["current_location"]
     $ period = game_calendar["time_of_day"]
     $ in_room = location == "dormitory_5" and player.get("room_access")
@@ -131,7 +143,7 @@ screen academy_activity_buttons():
         xsize travel_width
         spacing (13 if touch else 10)
 
-        if momo_is_present():
+        if momo_here:
             textbutton _("Поговорить с Момо"):
                 id "momo_visit"
                 style "location_activity_button"
@@ -428,6 +440,8 @@ style location_activity_button_text:
 screen hud_calendar(location_title=None, show_location=True):
     $ touch_layout = renpy.variant("touch")
     $ date_format = renpy.translate_string(_("День {day} · Месяц {month}"))
+    $ date = date_format.format(day=game_calendar["day"], month=game_calendar["month"])
+    $ weekday = renpy.translate_string(academy_weekdays[calendar_weekday()])
     $ current_title = location_title
     if current_title is None:
         $ current_location = world_state["current_location"]
@@ -447,11 +461,13 @@ screen hud_calendar(location_title=None, show_location=True):
             xalign 0.5
             spacing 4
 
-            text date_format.format(day=game_calendar["day"], month=game_calendar["month"]):
+            add Transform(
+                Text("{} · {}".format(weekday, date), size=(42 if touch_layout else 36),
+                     color="#FFF1C1", substitute=False, layout="nobreak"),
+                xysize=(542, 52 if touch_layout else 44), fit="scale-down",
+            ):
                 id "calendar_date"
                 xalign 0.5
-                size (46 if touch_layout else 38)
-                color "#FFF1C1"
 
             hbox:
                 xalign 0.5

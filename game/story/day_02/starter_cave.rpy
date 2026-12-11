@@ -101,8 +101,7 @@ label starter_cave_claim_loot:
 screen starter_cave_actions(interactive=True):
     $ room_id = starter_cave_state["room"]
     $ room = starter_cave_rooms[room_id]
-    $ enemy_id = room.get("enemy")
-    $ enemy_alive = enemy_id and enemy_id not in starter_cave_state["defeated"]
+    $ enemy_id = starter_cave_room_enemy(room_id)
     $ finding_id = room.get("finding")
     $ finding_status = starter_cave_state["findings"].get(finding_id)
     $ panel_width = 710 if renpy.variant("touch") else 630
@@ -121,11 +120,11 @@ screen starter_cave_actions(interactive=True):
             add Solid("#A48F6B") xysize (travel_width, 2)
 
             for direction, destination in room["links"].items():
-                $ can_move = interactive and not (enemy_alive and direction in room.get("blocks", ()))
+                $ can_move = interactive and not (enemy_id and direction in room.get("blocks", ()))
                 use travel_button("starter_cave_" + direction, dungeon_direction_names[direction],
                                   Return(("move", destination)), travel_width, direction=direction, enabled=can_move)
 
-            if enemy_alive:
+            if enemy_id:
                 text encyclopedia_name(enemy_id) color "#E9DCEF" size 32
                 textbutton _("Сразиться"):
                     id "starter_cave_fight"
@@ -133,7 +132,7 @@ screen starter_cave_actions(interactive=True):
                     sensitive interactive
                     action Return(("fight", enemy_id))
 
-            if finding_id and not enemy_alive:
+            if finding_id and not enemy_id:
                 $ finding = starter_cave_findings[finding_id]
                 if finding_status != "depleted":
                     textbutton _("Осмотреться"):
@@ -160,6 +159,7 @@ screen starter_cave_actions(interactive=True):
                 text _("Пещера пройдена") id "starter_cave_completed" size 36 color "#A6E2B9"
 
 screen starter_cave_map():
+    $ current_room = starter_cave_state["room"]
     $ markers = {}
     for room_id, room in starter_cave_rooms.items():
         if room.get("boss") and not starter_cave_state["completed"]:
@@ -169,9 +169,19 @@ screen starter_cave_map():
         if status:
             $ ore_icon = starter_cave_findings[finding_id]["map_icon"]
             $ markers[room_id] = (ore_icon, "■", "#BFDCE5", (68, 68), 0.35 if status == "depleted" else 1.0)
-    use dungeon_room_map(starter_cave_rooms, starter_cave_state["room"], "starter_cave", markers)
+    use dungeon_room_map(starter_cave_rooms, current_room, "starter_cave", markers, starter_cave_room_enemy(current_room))
 
-screen dungeon_room_map(rooms, current_room, id_prefix, markers=None):
+transform dungeon_room_enemy_position:
+    xcenter 1650
+    yalign 1.0
+    yoffset -76
+    zoom 0.72
+
+screen dungeon_room_map(rooms, current_room, id_prefix, markers=None, enemy_id=None):
+    if enemy_id:
+        add dungeon_enemy_sprite_tags[enemy_id] at dungeon_room_enemy_position:
+            id "dungeon_room_enemy"
+
     frame:
         xalign 0.50
         yalign 0.36

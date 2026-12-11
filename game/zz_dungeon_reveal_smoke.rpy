@@ -1,0 +1,72 @@
+init python:
+    def dungeon_reveal_capture(name):
+        folder = "udaa-dungeon-reveal-touch" if renpy.variant("touch") else "udaa-dungeon-reveal"
+        renpy.take_screenshot()
+        renpy.screenshot(renpy.config.basedir + "/game/saves/" + folder + "/" + name + ".png")
+
+label dungeon_reveal_smoke_start:
+    $ day_01_completed = True
+    $ player["name"] = "Найра"
+    $ player["stats"]["atk"] = 100
+    $ player["stats"]["matk"] = 100
+    $ world_state["current_location"] = "training_grounds"
+    $ training_permit = True
+    $ training_navigation_taught = True
+    $ dungeon_combat_taught = True
+    $ calendar_start_day(3, 1)
+    $ calendar_set_hour(12)
+    jump academy_location
+
+testcase dungeon_reveal_smoke:
+    run Language(None)
+    run Start("dungeon_reveal_smoke_start")
+    click id "training_entry"
+    click "Войти"
+    assert not id "dungeon_room_enemy"
+    click id "training_move_forward"
+    assert id "dungeon_room_enemy"
+    assert eval training_room_enemy("slime_hall") == "slime"
+    run Function(dungeon_reveal_capture, "slime")
+    click id "training_room_encounter"
+    advance until screen "choice"
+    assert not id "dungeon_room_enemy"
+    assert eval renpy.showing("training_slime_sprite")
+    click "Сразиться"
+    click "Ударить"
+    advance until id "training_move_forward"
+    assert not id "dungeon_room_enemy"
+    click id "training_move_forward"
+    assert id "dungeon_room_enemy"
+    assert eval training_room_enemy("fork") == "beetle"
+    click id "training_move_back"
+    assert not id "dungeon_room_enemy"
+    click id "training_move_back"
+    click id "training_room_exit"
+    advance until id "starter_cave_entry"
+
+    click id "starter_cave_entry"
+    click "Войти"
+    assert not id "dungeon_room_enemy"
+    click id "starter_cave_forward"
+    assert id "dungeon_room_enemy"
+    assert eval starter_cave_room_enemy("ore_corridor") == "cave_bat"
+    run Function(dungeon_reveal_capture, "bat")
+    click id "starter_cave_fight"
+    assert eval renpy.showing("starter_cave_bat")
+    assert not id "dungeon_room_enemy"
+    click "Применить заклинание (8 MP)"
+    advance until id "starter_cave_inspect"
+    assert not id "dungeon_room_enemy"
+    click id "starter_cave_forward"
+    assert id "dungeon_room_enemy"
+    assert eval starter_cave_room_enemy("guardian_hall") == "stone_guardian"
+    run Function(dungeon_reveal_capture, "guardian")
+    click id "starter_cave_fight"
+    click "Применить заклинание (8 MP)"
+    advance until id "starter_cave_completed"
+    assert not id "dungeon_room_enemy"
+    click id "starter_cave_back"
+    assert not id "dungeon_room_enemy"
+    click id "starter_cave_forward"
+    assert not id "dungeon_room_enemy"
+    exit
