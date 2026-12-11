@@ -1872,38 +1872,60 @@ style skip_triangle:
 ##
 ## https://www.renpy.org/doc/html/screen_special.html#notify-screen
 
+init python:
+    def _show_next_notification():
+        renpy.hide_screen("notify", immediately=True)
+        pending = renpy.session.get("udaa_pending_notifications")
+        if pending:
+            renpy.display_notify(renpy.translate_string(pending.pop(0)))
+        else:
+            renpy.restart_interaction()
+
+    def _queue_notification(message):
+        # Pending messages belong to the running UI, not to the save.
+        renpy.session.setdefault("udaa_pending_notifications", []).append(message)
+        if renpy.get_screen("notify") is None:
+            _show_next_notification()
+
+    def _clear_notifications():
+        renpy.session.pop("udaa_pending_notifications", None)
+        renpy.hide_screen("notify", immediately=True)
+
+    config.notify = _queue_notification
+    config.start_callbacks.append(_clear_notifications)
+    config.after_load_callbacks.append(_clear_notifications)
+
 screen notify(message):
 
-    zorder 100
+    zorder 160
     style_prefix "notify"
 
     frame at notify_appear:
-        xalign (0.5 if starter_cave_run is not None else 0.0)
-        ypos (190 if starter_cave_run is not None else gui.notify_ypos)
-        text "[message!tq]"
+        xalign 0.5
+        ypos 190
+        xmaximum (config.screen_width * 3 // 4)
+        text "[message!q]" xalign 0.5 text_align 0.5
 
-    timer 3.25 action Hide('notify')
+    timer 3.75 action Function(_show_next_notification, _update_screens=False) modal False
 
 
 transform notify_appear:
-    on show:
-        alpha 0
-        linear .25 alpha 1.0
-    on hide:
-        linear .5 alpha 0.0
+    alpha 0.0
+    linear .25 alpha 1.0
+    pause 3.0
+    linear .5 alpha 0.0
 
 
 style notify_frame is empty
 style notify_text is gui_text
 
 style notify_frame:
-    ypos gui.notify_ypos
-
-    background Frame("gui/notify.png", gui.notify_frame_borders, tile=gui.frame_tile)
-    padding gui.notify_frame_borders.padding
+    background Solid("#21152BF5")
+    padding (28, 12)
 
 style notify_text:
     properties gui.text_properties("notify")
+    color "#FFF1C1"
 
 
 ## Экран NVL ###################################################################

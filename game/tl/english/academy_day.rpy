@@ -380,8 +380,26 @@ translate english strings:
     old "Остаться на площадке"
     new "Stay at the training grounds"
 
-    old "Получено {amount} XP."
-    new "Received {amount} XP."
+    old "Урок завершён: {subject}"
+    new "Lesson completed: {subject}"
+
+    old "+{amount} XP"
+    new "+{amount} XP"
+
+    old "Уровень {level} · +{points} очк. характеристик"
+    new "Level {level} · Stat points +{points}"
+
+    old "Победа"
+    new "Victory"
+
+    old "Золото: {amount}"
+    new "Gold: {amount}"
+
+    old "Добыча вылазки: {loot}"
+    new "Expedition loot: {loot}"
+
+    old "Зелье здоровья"
+    new "Health Potion"
 
     old "Опыт за этот урок сегодня уже получен."
     new "You’ve already received XP for this class today."

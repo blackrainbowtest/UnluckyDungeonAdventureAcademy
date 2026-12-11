@@ -93,7 +93,7 @@ init python:
         loot = starter_cave_run["loot"]
         for item_id, amount in enemy["loot"].items():
             loot[item_id] = loot.get(item_id, 0) + amount
-        dungeon_reward_victory(enemy_id, enemy["xp"])
+        dungeon_reward_victory(enemy_id, enemy["xp"], enemy["gold"], enemy["loot"])
 
     def starter_cave_collect_loot():
         collected = 0

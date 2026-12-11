@@ -48,13 +48,13 @@ label academy_practice_briefing:
 
 label academy_after_breakfast:
 label academy_wait_until_noon:
-    $ calendar_set_period("day")
+    call academy_time_skip(calendar_set_period, "day") from academy_after_wait_until_noon
     jump academy_location
 
 label academy_room_rest:
     call screen nyra_bed_menu
     if _return == "nap":
-        $ calendar_advance_hour()
+        call academy_time_skip(calendar_advance_hour) from academy_after_room_nap
     elif _return == "sleep":
         jump academy_room_sleep
     jump academy_location
@@ -65,12 +65,23 @@ label academy_room_sleep:
         "Лечь спать до следующего утра?"
 
         "Спать" if calendar_can_sleep():
-            scene day01_bg_nyra_room_night
-            with fade
-            $ calendar_sleep_next_day()
+            call academy_time_skip(calendar_sleep_next_day) from academy_after_room_sleep
         "Остаться в комнате":
             pass
     jump academy_location
+
+label academy_time_skip(advance_time, *args):
+    window hide None
+    show screen academy_time_cover
+    with Dissolve(0.35)
+    $ renpy.pause(0.25, modal=False)
+    $ advance_time(*args)
+    return
+
+screen academy_time_cover():
+    modal True
+    zorder 1000
+    add Solid("#000")
 
 screen nyra_bed_menu():
     modal True
@@ -117,47 +128,20 @@ style nyra_bed_button is academy_activity_button:
 style nyra_bed_button_text is academy_activity_button_text:
     insensitive_color "#B6A5BF"
 
+default academy_trader_intro_seen = False
+
 label academy_trader:
-    window auto
-    academy_merchant "Есть зелья, припасы и кирки. Если принесёшь из пещеры слизь или медную руду, выкуплю."
-    jump academy_trader_menu
+    if not academy_trader_intro_seen:
+        window auto
+        academy_merchant "Есть зелья, припасы и кирки. Если принесёшь из пещеры слизь или медную руду, выкуплю."
+        $ academy_trader_intro_seen = True
 
+# Both labels are entry points in older saves.
 label academy_trader_menu:
-    $ slime_in_bag = inventory_count("slime")
-    menu:
-        "Золото: [inventory['gold']]. Слизь в сумке: [slime_in_bag]."
-
-        "Купить зелье здоровья ([academy_potion_price] золота)":
-            $ trade_result = academy_buy_item("health_potion", academy_potion_price)
-        "Купить кирку ([academy_pickaxe_price] золота)":
-            $ trade_result = academy_buy_item("pickaxe", academy_pickaxe_price)
-        "Купить припасы":
-            jump academy_trader_supplies
-        "Продать единицу слизи (+[academy_slime_price] золота)":
-            $ trade_result = academy_sell_item("slime", academy_slime_price)
-        "Продать медную руду (+[academy_ore_price] золота)":
-            $ trade_result = academy_sell_item("copper_ore", academy_ore_price)
-        "Уйти":
-            jump academy_location
-    "[trade_result!t]"
-    jump academy_trader_menu
-
 label academy_trader_supplies:
-    menu:
-        "Припасы · золото: [inventory['gold']]."
-
-        "Купить зелье маны ([academy_mana_potion_price] золота)":
-            $ trade_result = academy_buy_item("mana_potion", academy_mana_potion_price)
-        "Купить энергетик ([academy_energy_drink_price] золота)":
-            $ trade_result = academy_buy_item("energy_drink", academy_energy_drink_price)
-        "Купить хлеб ([academy_bread_price] золота)":
-            $ trade_result = academy_buy_item("bread", academy_bread_price)
-        "Купить варенье ([academy_jam_price] золота)":
-            $ trade_result = academy_buy_item("jam", academy_jam_price)
-        "Назад":
-            jump academy_trader_menu
-    "[trade_result!t]"
-    jump academy_trader_supplies
+    window hide
+    call screen academy_shop
+    jump academy_location
 
 label academy_slime_order:
     window auto

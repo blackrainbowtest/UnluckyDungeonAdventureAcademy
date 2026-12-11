@@ -8,6 +8,24 @@ define day01_tv_presenter = Character("Телеведущий", image="tv_presen
 define day01_commercial = Character("Реклама")
 define day01_momo_message = Character("Момо (сообщение)", kind=day01_momo)
 
+init python:
+    def day01_register_at_academy():
+        player["academy_registered"] = True
+        player["dormitory"] = 5
+        if not inventory_has("academy_key"):
+            inventory_add("academy_key")
+        if "dormitory_5" not in world_state["unlocked_locations"]:
+            world_state["unlocked_locations"].append("dormitory_5")
+
+    def day01_add_momo_contact():
+        player_contacts.setdefault("momo", {
+            "name": "Момо",
+            "residence": "Общежитие №5",
+            "status": "подруга",
+            "friendship": 40,
+            "description": "Очень дружелюбная и общительная девушка. Первая подруга Найры в академии.",
+        })
+
 label day_01_start:
     show screen hud(story_mode=True)
     jump day_01_arrival

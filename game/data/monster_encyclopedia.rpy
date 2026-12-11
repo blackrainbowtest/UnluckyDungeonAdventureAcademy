@@ -70,11 +70,8 @@ init python:
         if description is not None:
             return renpy.translate_string(description)
 
-        monster = dungeon_enemies[monster_id]
-        if "level" in monster:
-            pattern = _("Уровень: {level} · Здоровье: {hp} · Атака: {attack} · Броня: {armor}")
-        else:
-            pattern = _("Здоровье: {hp} · Атака: {attack} · Броня: {armor}")
+        monster = dungeon_enemy_stats(monster_id)
+        pattern = _("Уровень: {level} · Здоровье: {hp} · Атака: {attack} · Броня: {armor}")
         return renpy.translate_string(pattern).format(**monster)
 
     def _encyclopedia_restore_lesson_facts():

@@ -7,15 +7,15 @@ define inventory_slot_step = (264, 220)
 define inventory_drag_handle_size = 64
 
 init python:
-    def inventory_slot_position(index):
-        return (50 + index % 2 * inventory_slot_step[0], index // 2 * inventory_slot_step[1])
+    def inventory_slot_position(index, columns=2, step=(264, 220), left=50):
+        return (left + index % columns * step[0], index // columns * step[1])
 
-    def inventory_finish_drag(drags, drop):
+    def inventory_finish_drag(columns, step, grid_size, drags, drop):
         source = drags[0]
         category, source_index = source.drag_name
         pointer_x = source.x + source.grab_x
         pointer_y = source.y + source.grab_y
-        source.snap(*inventory_slot_position(source_index))
+        source.snap(*inventory_slot_position(source_index, columns, step, left=0))
         if drop is None or drop.drag_name[0] != category:
             return
 
@@ -23,11 +23,11 @@ init python:
         if viewport is None:
             return
         visible_y = pointer_y - viewport.yadjustment.value
-        if not (0 <= pointer_x < inventory_grid_size[0] and 0 <= visible_y < inventory_grid_size[1]):
+        if not (0 <= pointer_x < grid_size[0] and 0 <= visible_y < grid_size[1]):
             return
 
         target_index = drop.drag_name[1]
-        if inventory_move(category, source_index, target_index):
+        if inventory_move(category, source_index, target_index, columns):
             renpy.retain_after_load()
             renpy.set_screen_variable("selected", target_index, screen="nyra_inventory")
             renpy.restart_interaction()
@@ -62,15 +62,27 @@ screen nyra_inventory(tutorial_food=None):
     default selected = None
 
     $ touch = renpy.variant("touch")
+    $ panel_width, panel_height = (1980, 1280) if touch else (1620, 1200)
+    $ columns = 3 if touch else 4
+    $ slot_size, gap = (280, 22) if touch else (224, 20)
+    $ handle_size = 90 if touch else inventory_drag_handle_size
+    $ slot_step = (slot_size + gap, slot_size + gap)
+    $ grid_x, grid_y = (78, 245) if touch else (68, 220)
+    $ grid_width = columns * slot_step[0] - gap
+    $ grid_height = panel_height - grid_y - 76
+    $ grid_size = (grid_width, grid_height)
+    $ details_x = grid_x + grid_width + 92
+    $ details_width = panel_width - details_x - grid_x
     $ slots = inventory["slots"][tab]
-    $ cell_count = inventory_visible_slot_count(tab)
+    $ cell_count = inventory_visible_slot_count(tab, columns)
+    $ rows = (cell_count + columns - 1) // columns
+    $ content_height = rows * slot_step[1] - gap
     $ selected_stack = slots[selected] if selected is not None and selected < len(slots) else None
     $ item = item_database.get(selected_stack[0], {}) if selected_stack else {}
 
     add "gui/overlay/confirm.png"
 
     # Leave the panel and its drag area outside the dismissal hitboxes.
-    $ panel_width, panel_height = inventory_panel_size
     $ side_margin = (config.screen_width - panel_width) // 2
     $ top_margin = (config.screen_height - panel_height) // 2
     for x, y, width, height in (
@@ -88,32 +100,30 @@ screen nyra_inventory(tutorial_food=None):
 
     fixed:
         align (0.5, 0.5)
-        xysize inventory_panel_size
-        add Transform(inventory_art + "inventory_panel.png", xysize=inventory_panel_size)
+        xysize (panel_width, panel_height)
+        add Frame(inventory_art + "inventory_panel.png", 85, 85)
 
-        text _("Инвентарь") xalign 0.5 ypos 47 size 56 color "#FFF1C1"
+        text _("Инвентарь") xalign 0.5 ypos 44 size (64 if touch else 56) color "#FFF1C1"
         textbutton "×":
-            pos (698, 36)
-            xysize (64, 70)
-            text_size 52
+            id "inventory_close"
+            style "inventory_action_button"
+            xalign 1.0
+            xoffset -grid_x
+            ypos 36
+            xysize ((104, 104) if touch else (80, 80))
+            text_size (58 if touch else 48)
             alt _("Закрыть инвентарь")
             action close_inventory
 
         hbox:
-            xalign 0.5
-            ypos 131
-            spacing 12
+            pos (grid_x, 142 if touch else 128)
+            spacing (16 if touch else 12)
 
             for category, title in inventory_tabs:
-                textbutton title:
-                    ysize 64
-                    padding (15, 4)
-                    text_size 31
-                    text_color "#E9B2FF"
-                    text_selected_color "#FFF1C1"
-                    background Solid("#482445")
-                    hover_background Solid("#67365B")
-                    selected_background Solid("#713865")
+                textbutton renpy.translate_string(title):
+                    style "inventory_tab_button"
+                    ysize (82 if touch else 68)
+                    text_size (36 if touch else 31)
                     selected (tab == category)
                     action [
                         SetScreenVariable("tab", category),
@@ -122,9 +132,9 @@ screen nyra_inventory(tutorial_food=None):
 
         viewport:
             id ("inventory_grid_" + tab)
-            pos inventory_grid_pos
-            xysize inventory_grid_size
-            child_size (inventory_grid_size[0], max(inventory_grid_size[1], ((cell_count + 1) // 2) * inventory_slot_step[1]))
+            pos (grid_x, grid_y)
+            xysize grid_size
+            child_size (grid_width, max(grid_height, content_height))
             mousewheel True
             draggable True
 
@@ -134,102 +144,121 @@ screen nyra_inventory(tutorial_food=None):
 
                     drag:
                         drag_name (tab, index)
-                        pos inventory_slot_position(index)
+                        pos inventory_slot_position(index, columns, slot_step, left=0)
                         draggable (stack is not None)
                         droppable True
                         drag_offscreen True
-                        drag_handle ((0, 0, inventory_drag_handle_size, inventory_drag_handle_size) if stack else (0.0, 0.0, 1.0, 1.0))
+                        drag_handle ((0, 0, handle_size, handle_size) if stack else (0.0, 0.0, 1.0, 1.0))
                         mouse_drop True
                         clicked SetScreenVariable("selected", index)
-                        dragged inventory_finish_drag
+                        dragged renpy.curry(inventory_finish_drag)(columns, slot_step, grid_size)
 
                         window:
-                            xysize (inventory_slot_size, inventory_slot_size)
+                            xysize (slot_size, slot_size)
                             padding (0, 0)
-                            background Transform(inventory_art + ("slot_hover.png" if index == selected else "slot_idle.png"), xysize=(inventory_slot_size, inventory_slot_size))
-                            hover_background Transform(inventory_art + "slot_hover.png", xysize=(inventory_slot_size, inventory_slot_size))
+                            background Transform(inventory_art + ("slot_hover.png" if index == selected else "slot_idle.png"), xysize=(slot_size, slot_size))
+                            hover_background Transform(inventory_art + "slot_hover.png", xysize=(slot_size, slot_size))
 
                             fixed:
-                                use inventory_slot(stack)
+                                use inventory_slot(stack, slot_size=slot_size, handle_size=handle_size)
 
                                 # Reserve the icon for moving the item. The rest
                                 # of the slot lets the viewport claim a swipe.
                                 if stack:
                                     button:
                                         id ("inventory_select_%s_%d" % (tab, index))
-                                        ypos inventory_drag_handle_size
-                                        xysize (inventory_slot_size, inventory_slot_size - inventory_drag_handle_size)
+                                        ypos handle_size
+                                        xysize (slot_size, slot_size - handle_size)
                                         background None
                                         action SetScreenVariable("selected", index)
 
                                     button:
-                                        xpos inventory_drag_handle_size
-                                        xysize (inventory_slot_size - inventory_drag_handle_size, inventory_drag_handle_size)
+                                        xpos handle_size
+                                        xysize (slot_size - handle_size, handle_size)
                                         background None
                                         keyboard_focus False
                                         action SetScreenVariable("selected", index)
 
-        vbar:
-            style "nyra_inventory_scrollbar"
-            pos (709, 210)
-            xysize (36, 660)
-            value YScrollValue("inventory_grid_" + tab)
+        if content_height > grid_height:
+            vbar:
+                style "nyra_inventory_scrollbar"
+                pos (grid_x + grid_width + 18, grid_y)
+                xysize ((40 if touch else 32), grid_height)
+                value YScrollValue("inventory_grid_" + tab)
 
-        vbox:
-            pos (79, 891)
-            xsize 642
-            spacing 10
+        frame:
+            pos (details_x, grid_y)
+            xysize (details_width, grid_height)
+            padding (28, 30)
+            background Solid("#211228")
 
-            if selected_stack:
-                text item.get("name", selected_stack[0]) size 36 color "#FFF1C1" substitute False
-                if item.get("description"):
-                    text item["description"] size 28 color "#E0C9EB"
-                if selected_stack[0] == "energy_drink":
-                    text _("Использовано за день: [nyra_energy['drinks']]/[energy_drink_daily_limit]") size 28 color "#E0C9EB"
-                    textbutton _("Выпить"):
-                        text_size 32
-                        yminimum 62
-                        action Function(inventory_drink_action)
-                        sensitive energy_can_use_drink()
-                elif selected_stack[0] == "health_potion":
-                    textbutton _("Выпить"):
-                        text_size 32
-                        yminimum 62
-                        action Function(inventory_health_potion_action)
-                        sensitive health_potion_can_use()
-                elif selected_stack[0] == "mana_potion":
-                    textbutton _("Выпить"):
-                        text_size 32
-                        yminimum 62
-                        action Function(inventory_mana_potion_action)
-                        sensitive mana_potion_can_use()
-                elif item.get("edible"):
-                    textbutton _("Употребить"):
-                        text_size 32
-                        yminimum 62
-                        action Function(inventory_eat_food, selected_stack[0], selected_stack[0] == tutorial_food)
-            elif tab == "resources":
-                $ occupied = sum(stack is not None for stack in slots)
-                text _("Занято слотов: [occupied]/[inventory_resource_slots]") size 30 color "#E0C9EB"
-            if not selected_stack:
-                if touch:
-                    text _("Смахните список для прокрутки. Перетаскивайте за значок в углу.") size 27 color "#E0C9EB"
-                else:
-                    text _("Потяните список для прокрутки, а предмет — за значок в углу.") size 27 color "#E0C9EB"
+            viewport:
+                mousewheel True
+                draggable True
+                vbox:
+                    spacing (20 if touch else 16)
+                    if selected_stack:
+                        $ item_id = selected_stack[0]
+                        use inventory_item_details(item_id, 48 if touch else 38, 36 if touch else 30)
+                        $ use_item = None
+                        $ use_label = _("Выпить")
+                        $ usable = True
+                        if item_id == "energy_drink":
+                            text _("Использовано за день: [nyra_energy['drinks']]/[energy_drink_daily_limit]") size (36 if touch else 30) color "#E0C9EB"
+                            $ use_item = Function(inventory_drink_action)
+                            $ usable = energy_can_use_drink()
+                        elif item_id == "health_potion":
+                            $ use_item = Function(inventory_health_potion_action)
+                            $ usable = health_potion_can_use()
+                        elif item_id == "mana_potion":
+                            $ use_item = Function(inventory_mana_potion_action)
+                            $ usable = mana_potion_can_use()
+                        elif item.get("edible"):
+                            $ use_label = _("Употребить")
+                            $ use_item = Function(inventory_eat_food, item_id, item_id == tutorial_food)
 
-screen inventory_slot(stack, show_drag_handle=True, show_amount=True):
+                        if use_item is not None:
+                            textbutton renpy.translate_string(use_label):
+                                id "inventory_consume"
+                                style "inventory_action_button"
+                                xfill True
+                                yminimum (104 if touch else 80)
+                                text_size (42 if touch else 34)
+                                action use_item
+                                sensitive usable
+                    else:
+                        if tab == "resources":
+                            $ occupied = sum(stack is not None for stack in slots)
+                            text _("Занято слотов: [occupied]/[inventory_resource_slots]") size (38 if touch else 32) color "#FFF1C1"
+                        if touch:
+                            text _("Смахните список для прокрутки. Перетаскивайте за значок в углу.") size 34 color "#E0C9EB"
+                        else:
+                            text _("Потяните список для прокрутки, а предмет — за значок в углу.") size 29 color "#E0C9EB"
+
+screen inventory_item_details(item_id, name_size, body_size):
+    $ item = item_database.get(item_id, {})
+    vbox:
+        spacing 8
+        text renpy.translate_string(item.get("name", item_id)) size name_size color "#FFF1C1" substitute False
+        if item.get("description"):
+            text renpy.translate_string(item["description"]) size body_size color "#E0C9EB"
+        if item.get("effect"):
+            text renpy.translate_string(item["effect"]) size body_size color "#E9B2FF"
+
+screen inventory_slot(stack, show_drag_handle=True, show_amount=True, slot_size=inventory_slot_size, handle_size=inventory_drag_handle_size):
     if stack:
         $ item_id, amount = stack
         $ item = item_database.get(item_id, {})
         $ icon = next((path for path in item.get("icons", {}).values() if renpy.loadable(path)), None)
         if icon:
-            add Transform(icon, xysize=(135, 135), fit="contain") align (0.5, 0.5)
+            $ icon_size = slot_size * 135 // inventory_slot_size
+            add Transform(icon, xysize=(icon_size, icon_size), fit="contain") align (0.5, 0.5)
         else:
-            text item.get("name", item_id):
+            text renpy.translate_string(item.get("name", item_id)):
                 align (0.5, 0.5)
-                xsize 174
+                xsize (slot_size - 24)
                 text_align 0.5
-                size 25
+                size (max(18, slot_size // 8))
                 color "#FFF1C1"
                 substitute False
 
@@ -237,19 +266,41 @@ screen inventory_slot(stack, show_drag_handle=True, show_amount=True):
             text str(amount):
                 align (1.0, 1.0)
                 offset (-15, -12)
-                size 35
+                size (slot_size // 6)
                 color "#FFF1C1"
                 outlines [(2, "#21152B", 0, 0)]
 
         if show_drag_handle:
             $ drag_icon = inventory_art + "drag_handle.png"
             if renpy.loadable(drag_icon):
-                add Transform(drag_icon, xysize=(inventory_drag_handle_size, inventory_drag_handle_size))
+                add Transform(drag_icon, xysize=(handle_size, handle_size))
             else:
                 text "≡" pos (16, 9) size 35 color "#FFF1C1"
 
 style nyra_inventory_scrollbar is vscrollbar:
-    base_bar Transform(inventory_art + "scrollbar_track.png", xysize=(36, 660))
+    base_bar Frame(inventory_art + "scrollbar_track.png", 8, 15)
     thumb Transform(inventory_art + "scrollbar_thumb.png", xysize=(32, 102))
     thumb_shadow None
     unscrollable "insensitive"
+
+style inventory_action_button is button:
+    background Frame(inventory_art + "slot_idle.png", 22, 22)
+    hover_background Frame(inventory_art + "slot_hover.png", 22, 22)
+    insensitive_background Transform(Frame(inventory_art + "slot_idle.png", 22, 22), alpha=0.55)
+    padding (18, 10)
+
+style inventory_action_button_text is button_text:
+    align (0.5, 0.5)
+    color "#FFF1C1"
+    hover_color "#FFF8E8"
+    insensitive_color "#B6A5BF"
+
+style inventory_tab_button is button:
+    padding (20, 8)
+    background Solid("#482445")
+    hover_background Solid("#67365B")
+    selected_background Solid("#713865")
+
+style inventory_tab_button_text is button_text:
+    color "#E9B2FF"
+    selected_color "#FFF1C1"

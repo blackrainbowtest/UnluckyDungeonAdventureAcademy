@@ -102,23 +102,23 @@ init python:
                     break
         return True
 
-    def inventory_visible_slot_count(category):
+    def inventory_visible_slot_count(category, columns=2):
         slots = inventory["slots"][category]
         if category == "resources":
             return max(inventory_resource_slots, len(slots))
         # Keep one free destination when the grid is otherwise full.
-        cell_count = len(slots) + int(all(slots))
-        return max(6, ((cell_count + 1) // 2) * 2)
+        cell_count = max(6, len(slots) + int(all(slots)))
+        return ((cell_count + columns - 1) // columns) * columns
 
     def inventory_consume_food(item_id):
         return bool(item_database.get(item_id, {}).get("edible") and inventory_remove(item_id))
 
-    def inventory_move(category, source, target):
+    def inventory_move(category, source, target, columns=2):
         slots = inventory["slots"].get(category)
         if (
             slots is None or type(source) is not int or type(target) is not int
             or not 0 <= source < len(slots) or not slots[source]
-            or not 0 <= target < inventory_visible_slot_count(category) or source == target
+            or not 0 <= target < inventory_visible_slot_count(category, columns) or source == target
         ):
             return False
 

@@ -105,25 +105,25 @@ screen starter_cave_actions(interactive=True):
     $ enemy_alive = enemy_id and enemy_id not in starter_cave_state["defeated"]
     $ finding_id = room.get("finding")
     $ finding_status = starter_cave_state["findings"].get(finding_id)
+    $ panel_width = 710 if renpy.variant("touch") else 630
+    $ travel_width = panel_width - 48
 
     frame:
         xalign 0.98
         yalign 0.43
-        xsize 630
+        xsize panel_width
         padding (24, 22)
         background Solid("#141C25F5")
 
         vbox:
             spacing 14
             text renpy.translate_string(room["name"]) size 48 color "#FFF1C1" xalign 0.5
-            add Solid("#A48F6B") xysize (578, 2)
+            add Solid("#A48F6B") xysize (travel_width, 2)
 
             for direction, destination in room["links"].items():
-                textbutton renpy.translate_string(dungeon_direction_names[direction]):
-                    id ("starter_cave_" + direction)
-                    style "starter_cave_button"
-                    sensitive (interactive and not (enemy_alive and direction in room.get("blocks", ())))
-                    action Return(("move", destination))
+                $ can_move = interactive and not (enemy_alive and direction in room.get("blocks", ()))
+                use travel_button("starter_cave_" + direction, dungeon_direction_names[direction],
+                                  Return(("move", destination)), travel_width, direction=direction, enabled=can_move)
 
             if enemy_alive:
                 text encyclopedia_name(enemy_id) color "#E9DCEF" size 32
@@ -154,11 +154,8 @@ screen starter_cave_actions(interactive=True):
                     text renpy.translate_string(finding["depleted_text"]) size 32 color "#DFC4AD"
 
             if room_id == "entrance":
-                textbutton _("Выйти на площадку"):
-                    id "starter_cave_leave"
-                    style "starter_cave_button"
-                    sensitive interactive
-                    action Return(("flee", None))
+                use travel_button("starter_cave_leave", _("Выйти на площадку"), Return(("flee", None)),
+                                  travel_width, direction="exit", enabled=interactive)
             if room.get("boss") and starter_cave_state["completed"]:
                 text _("Пещера пройдена") id "starter_cave_completed" size 36 color "#A6E2B9"
 

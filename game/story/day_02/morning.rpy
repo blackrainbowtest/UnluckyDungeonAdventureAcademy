@@ -5,14 +5,14 @@ default day_02_breakfast_cooked = False
 default day_02_breakfast_slots = (None, None, None, None)
 
 init python:
-    def day_02_give_breakfast_ingredients():
+    def day_02_give_breakfast_ingredients(amount=2):
         global day_02_breakfast_given
         if day_02_breakfast_given:
             return
 
         # Give enough for the lesson and one more recipe at the shared kitchen.
         for item_id in day_02_breakfast_ingredients:
-            inventory_add(item_id, 2, allow_overflow=True)
+            inventory_add(item_id, amount, allow_overflow=True)
         day_02_breakfast_given = True
 
     def day_02_breakfast_available_amount(index, item_id):

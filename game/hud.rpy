@@ -121,27 +121,33 @@ screen academy_activity_buttons():
     $ location = world_state["current_location"]
     $ period = game_calendar["time_of_day"]
     $ in_room = location == "dormitory_5" and player.get("room_access")
-    $ touch_corridor = location == "dormitory_5_corridor" and renpy.variant("touch")
+    $ touch = renpy.variant("touch")
+    $ travel_width = 710 if touch else 620
 
     vbox:
         xalign 1.0
-        xoffset (-184 if touch_corridor else -32)
+        xoffset (-60 if touch else -36)
         ycenter 0.5
-        spacing (28 if touch_corridor else 14)
+        xsize travel_width
+        spacing (13 if touch else 10)
 
-        if location == "academy_courtyard":
-            textbutton _("Маршруты по академии"):
-                id "academy_routes"
-                style "academy_activity_button"
-                action Show("academy_routes")
-        elif location == "academy_hall":
+        if momo_is_present():
+            textbutton _("Поговорить с Момо"):
+                id "momo_visit"
+                style "location_activity_button"
+                action Jump("momo_free_roam_visit")
+
+        if location in ("academy_courtyard", "training_grounds"):
+            use travel_button("academy_routes", _("Маршруты по академии"), Show("academy_routes"), travel_width)
+
+        if location == "academy_hall":
             textbutton _("Магазин академии"):
                 id "academy_trade"
-                style "academy_activity_button"
+                style "location_activity_button"
                 action Jump("academy_trader")
             textbutton _("Доска заданий"):
                 id "academy_order"
-                style "academy_activity_button"
+                style "location_activity_button"
                 sensitive academy_location_available("quest_board")
                 action Jump("academy_slime_order")
         elif location == "academy_classroom":
@@ -150,103 +156,92 @@ screen academy_activity_buttons():
             if lesson_scene:
                 textbutton _("Посетить урок"):
                     id "academy_visit_lesson"
-                    style "academy_activity_button"
+                    style "location_activity_button"
                     action Jump(lesson_scene)
             elif day_02_short_break_pending():
                 textbutton _("Перемена с Момо"):
-                    style "academy_activity_button"
+                    style "location_activity_button"
                     action Jump("day_02_short_break")
         elif location == "dining_hall":
             textbutton _("Купить обед"):
                 id "academy_lunch_buy"
-                style "academy_activity_button"
+                style "location_activity_button"
                 action Jump("academy_cafeteria_buy")
             textbutton _("Сесть за стол"):
                 id "academy_lunch_sit"
-                style "academy_activity_button"
+                style "location_activity_button"
                 action Jump("academy_cafeteria_sit")
             if academy_lunch_is_open():
                 use academy_lunch_wait_button(Jump("academy_cafeteria_wait"))
         elif location == "quest_board":
             textbutton _("Посмотреть заказ"):
                 id "academy_route_order"
-                style "academy_activity_button"
+                style "location_activity_button"
                 action Jump("academy_slime_order")
         elif location == "training_grounds":
             if training_permit:
-                textbutton _("Учебное подземелье"):
-                    id "training_entry"
-                    style "academy_activity_button"
-                    action Jump("training_dungeon_entry")
-                textbutton _("Начальная пещера"):
-                    id "starter_cave_entry"
-                    style "academy_activity_button"
-                    action Jump("starter_cave_entry")
+                use travel_button("training_entry", _("Учебное подземелье"), Jump("training_dungeon_entry"), travel_width, direction="back")
+                use travel_button("starter_cave_entry", _("Начальная пещера"), Jump("starter_cave_entry"), travel_width, direction="back")
                 if period == "morning":
                     textbutton _("Дождаться 12:00"):
                         id "academy_wait_until_noon"
-                        style "academy_activity_button"
+                        style "location_activity_button"
                         action Jump("academy_wait_until_noon")
             else:
                 textbutton _("Инструктаж"):
                     id "training_briefing"
-                    style "academy_activity_button"
+                    style "location_activity_button"
                     action Jump("academy_practice_briefing")
             if training_waiting_slime:
                 textbutton _("Забрать добычу"):
                     id "training_claim"
-                    style "academy_activity_button"
+                    style "location_activity_button"
                     action Jump("training_claim_loot")
             if starter_cave_waiting_loot:
                 textbutton _("Забрать добычу из пещеры"):
                     id "starter_cave_claim"
-                    style "academy_activity_button"
+                    style "location_activity_button"
                     action Jump("starter_cave_claim_loot")
         elif location == "dormitory_5_corridor":
-            textbutton _("Комната Найры"):
-                id "corridor_nyra_room"
-                style "dormitory_action_button"
-                action [SetDict(world_state, "current_location", "dormitory_5"), Jump("academy_location")]
-                sensitive bool(player.get("room_access"))
+            textbutton _("Расписание Момо"):
+                id "momo_schedule"
+                style "location_activity_button"
+                action Show("momo_weekly_schedule")
+            use travel_button("corridor_nyra_room", _("Комната Найры"),
+                              [SetDict(world_state, "current_location", "dormitory_5"), Jump("academy_location")],
+                              travel_width, enabled=bool(player.get("room_access")))
             for room_id, room in dormitory_5_shared_rooms.items():
-                textbutton renpy.translate_string(room["name"]):
-                    id ("corridor_" + room_id)
-                    style "dormitory_action_button"
-                    action [SetDict(world_state, "current_location", room_id), Jump("academy_location")]
-            textbutton _("Выйти на площадь академии"):
-                id "corridor_courtyard"
-                style "dormitory_action_button"
-                action [SetDict(world_state, "current_location", "academy_courtyard"), Jump("academy_location")]
+                use travel_button("corridor_" + room_id, room["name"],
+                                  [SetDict(world_state, "current_location", room_id), Jump("academy_location")], travel_width)
+            use travel_button("corridor_courtyard", _("Выйти на площадь академии"),
+                              [SetDict(world_state, "current_location", "academy_courtyard"), Jump("academy_location")],
+                              travel_width, direction="exit")
         elif location in dormitory_5_shared_rooms:
             if location == "dormitory_5_kitchen" and day_02_breakfast_cooked:
                 textbutton _("Кухонный столик"):
                     id "kitchen_counter"
-                    style "dormitory_action_button"
+                    style "location_activity_button"
                     action Jump("dormitory_5_cook")
-            textbutton _("Выйти в коридор"):
-                id "shared_room_to_corridor"
-                style "dormitory_action_button"
-                action [SetDict(world_state, "current_location", "dormitory_5_corridor"), Jump("academy_location")]
+            use travel_button("shared_room_to_corridor", _("Выйти в коридор"),
+                              [SetDict(world_state, "current_location", "dormitory_5_corridor"), Jump("academy_location")],
+                              travel_width, direction="exit")
         elif in_room:
             if period == "morning" and "training_grounds" not in world_state["unlocked_locations"]:
-                textbutton _("В главный корпус"):
-                    id "room_to_class"
-                    style "academy_activity_button"
-                    action [SetDict(world_state, "current_location", "academy_hall"), Jump("academy_location")]
+                use travel_button("room_to_class", _("В главный корпус"),
+                                  [SetDict(world_state, "current_location", "academy_hall"), Jump("academy_location")], travel_width)
         for title, destination in academy_building_links.get(location, ()):
-            textbutton title:
-                id ("academy_to_" + destination if destination else None)
-                style "academy_activity_button"
-                action ([SetDict(world_state, "current_location", destination), Jump("academy_location")] if destination else None)
-                sensitive (destination is not None and (
-                    destination not in academy_lesson_unlocks or academy_location_available(destination)
-                ))
+            $ available = destination is not None and (destination not in academy_lesson_unlocks or academy_location_available(destination))
+            $ travel_action = [SetDict(world_state, "current_location", destination), Jump("academy_location")] if available else None
+            $ direction = "exit" if destination == "academy_courtyard" or (destination == "academy_hall" and location != "academy_courtyard") else "enter"
+            if location == "academy_hall" and destination == "academy_left_wing":
+                $ direction = "left"
+            use travel_button("academy_to_" + destination if destination else None, title, travel_action,
+                              travel_width, direction=direction, enabled=available)
 
         if academy_courtyard_return_available(location):
-            textbutton _("Выйти на площадь академии"):
-                id "academy_route_return"
-                style "academy_activity_button"
-                action [SetDict(world_state, "current_location", "academy_courtyard"), Jump("academy_location")]
+            use travel_button("academy_route_return", _("Выйти на площадь академии"),
+                              [SetDict(world_state, "current_location", "academy_courtyard"), Jump("academy_location")],
+                              travel_width, direction="exit")
 
     if in_room:
         use nyra_room_actions()
@@ -257,43 +252,42 @@ screen academy_activity_buttons():
 screen academy_routes():
     modal True
     zorder 150
-    key "game_menu" action Hide("academy_routes")
-    add "gui/overlay/confirm.png"
+    $ touch = renpy.variant("touch")
+    $ panel_size = (2070, 1220) if touch else (1670, 1060)
+    $ route_width = 943 if touch else 743
+    $ grid_width, grid_height = (route_width * 2 + 14, 848 if touch else 714)
+    $ close_routes = Hide("academy_routes")
 
-    frame:
-        align (0.5, 0.5)
-        padding (32, 24)
-        background Solid("#21152BF5")
-        vbox:
-            spacing 18
-            text _("Маршруты по академии") size 46 color "#FFF1C1"
+    use nyra_player_panel(_("Маршруты по академии"), _("Закрыть"), close_routes, panel_size):
+        vpgrid:
+            id "academy_routes_grid"
+            cols 2
+            spacing 14
+            pos (70, 150)
+            xysize (grid_width, grid_height)
+            mousewheel True
+            draggable True
 
-            vpgrid:
-                cols 2
-                spacing 14
-                xysize (1414, 700)
-                mousewheel True
-                draggable True
+            for route_id in (route for route in academy_courtyard_destinations if route != world_state["current_location"]):
+                $ route = location_database[route_id]
+                $ destination = route.get("map_destination", route_id)
+                $ available = academy_location_available(route_id)
+                use travel_button("academy_route_" + route_id, route["name"],
+                                  [close_routes, SetDict(world_state, "current_location", destination), Jump("academy_location")],
+                                  route_width, enabled=available)
 
-                for route_id in academy_courtyard_destinations:
-                    $ route = location_database[route_id]
-                    $ route_title = renpy.translate_string(route["name"])
-                    $ destination = route.get("map_destination", route_id)
-                    $ available = academy_location_available(route_id)
-                    if not available:
-                        $ route_title = renpy.translate_string(_("{name} (закрыто)")).format(name=route_title)
-                    textbutton route_title:
-                        id ("academy_route_" + route_id)
-                        style "academy_activity_button"
-                        xalign 0.0
-                        xsize 700
-                        sensitive available
-                        action [Hide("academy_routes"), SetDict(world_state, "current_location", destination), Jump("academy_location")]
+        vbar:
+            style "nyra_inventory_scrollbar"
+            pos (78 + grid_width, 150)
+            xysize (36, grid_height)
+            unscrollable "hide"
+            value YScrollValue("academy_routes_grid")
 
-            textbutton _("Назад"):
-                id "academy_routes_back"
-                style "academy_activity_button"
-                action Hide("academy_routes")
+        fixed:
+            xalign 0.5
+            ypos (panel_size[1] - 150)
+            xysize (304, 104)
+            use travel_button("academy_routes_back", _("Назад"), close_routes, 304, direction="exit")
 
 
 screen academy_timetable(lesson):
@@ -361,12 +355,20 @@ screen nyra_room_actions():
         # Stagger the labels for the two objects that sit close together.
         $ positions = ((245, 1130), (590, 1234), (1190, 1130), (2180, 1130))
 
+    $ door_width = 1072 if touch_layout else 438
+    fixed:
+        xcenter positions[0][0]
+        ypos positions[0][1]
+        xysize (door_width, 106)
+        use travel_button("room_door", _("Выйти в коридор"),
+                          [SetDict(world_state, "current_location", "dormitory_5_corridor"), Jump("academy_location")],
+                          door_width, direction="exit")
+
     for index, (button_id, title, room_action) in enumerate((
-        ("room_door", _("Выйти в коридор"), [SetDict(world_state, "current_location", "dormitory_5_corridor"), Jump("academy_location")]),
         ("room_bookshelf", _("Книжная полка"), None),
         ("room_bed", _("Кровать"), Jump("academy_room_rest")),
         ("room_computer", _("Компьютер"), Show("monster_encyclopedia")),
-    )):
+    ), start=1):
         textbutton title:
             id button_id
             style "dormitory_action_button"
@@ -405,6 +407,22 @@ style academy_activity_button_text is button_text:
     size 42
     color "#FFF1C1"
     insensitive_color "#B6A5BF"
+
+style location_activity_button is academy_activity_button:
+    xfill True
+    yminimum 78
+    padding (24, 12)
+
+style location_activity_button_text is academy_activity_button_text:
+    size 34
+
+style location_activity_button:
+    variant "touch"
+    yminimum 100
+
+style location_activity_button_text:
+    variant "touch"
+    size 38
 
 
 screen hud_calendar(location_title=None, show_location=True):
@@ -471,8 +489,9 @@ screen hud_calendar(location_title=None, show_location=True):
 
 screen combat_enemy_hud(monster_id):
     if not main_menu and not _menu and not hud_collapsed:
-        $ enemy = dungeon_enemies[monster_id]
-        $ name = encyclopedia_name(monster_id)
+        $ enemy = combat_enemy if combat_enemy else dungeon_enemies[monster_id]
+        $ label = renpy.translate_string(_("{name} · Ур. {level}"))
+        $ name = label.format(name=encyclopedia_name(monster_id), level=enemy.get("level", dungeon_enemies[monster_id]["level"]))
         $ portrait = encyclopedia_art + monster_id + ".png"
 
         fixed:

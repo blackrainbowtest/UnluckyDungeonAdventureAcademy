@@ -76,7 +76,7 @@ label academy_cafeteria_talk:
 
 label academy_cafeteria_wait:
     if academy_lunch_is_open():
-        $ calendar_set_hour(academy_lesson_hours[2][0])
+        call academy_time_skip(calendar_set_hour, academy_lesson_hours[2][0]) from academy_after_cafeteria_wait
     jump academy_location
 
 screen academy_lunch_wait_button(wait_action):

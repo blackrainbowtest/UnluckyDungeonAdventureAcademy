@@ -107,7 +107,7 @@ screen nyra_skills():
                         size 39
                         color "#FFF1DA"
 
-                    text str(player["stats"][stat_key]):
+                    text str(player_stat_value(stat_key)):
                         id ("skill_value_" + stat_key)
                         xpos 414
                         xanchor 0.5
@@ -116,3 +116,10 @@ screen nyra_skills():
                         color "#FFF1C1"
 
                     use nyra_stat_plus(stat_key, stat_label, (461, 7), (152, 164), label_size=58, retain_on_load=True)
+
+        if momo_bond_earned:
+            text _("Дружба с Момо · +[momo_bond_attack] к атаке"):
+                xalign 0.5
+                ypos 1024
+                size 32
+                color "#E9B2FF"

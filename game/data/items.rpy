@@ -64,7 +64,7 @@ define item_database = {
 
     "health_potion": {
         "name": _("Зелье здоровья"),
-        "description": _("Восстанавливает до [health_potion_healing] HP."),
+        "effect": _("Восстанавливает до [health_potion_healing] HP."),
         "type": "consumable",
         "max_stack": 20,
 
@@ -112,7 +112,7 @@ define item_database = {
     },
     "energy_drink": {
         "name": _("Энергетик"),
-        "description": _("Даёт бонусную энергию. При достижении дневного лимита энергия блокируется до завтра."),
+        "effect": _("Даёт бонусную энергию. При достижении дневного лимита энергия блокируется до завтра."),
         "type": "consumable",
         "max_stack": 20,
         "icons": {"small": "images/items/small/energy_drink.png"},
@@ -120,7 +120,7 @@ define item_database = {
 
     "mana_potion": {
         "name": _("Зелье маны"),
-        "description": _("Восстанавливает до [mana_potion_healing] MP."),
+        "effect": _("Восстанавливает до [mana_potion_healing] MP."),
         "type": "consumable",
         "max_stack": 20,
 

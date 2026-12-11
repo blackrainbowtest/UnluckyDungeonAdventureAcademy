@@ -53,13 +53,23 @@ init python:
 
     def academy_finish_lesson(lesson):
         global academy_orientation_completed, academy_completed_subjects
-        _, end, subject = lesson
+        _start, end, subject = lesson
+        xp, points = 0, 0
         if subject == "orientation":
             academy_orientation_completed = True
-            academy_finish_daily_lesson()
+            xp, points = academy_finish_daily_lesson()
         elif subject not in academy_completed_subjects:
             academy_completed_subjects += (subject,)
         calendar_set_hour(end)
+
+        name = renpy.translate_string(academy_subject_names[subject])
+        message = renpy.translate_string(_("Урок завершён: {subject}")).format(subject=name)
+        if xp:
+            message += " · " + renpy.translate_string(_("+{amount} XP")).format(amount=xp)
+        elif subject == "orientation":
+            message += " · " + renpy.translate_string(_("Опыт за этот урок сегодня уже получен."))
+        renpy.notify(message)
+        notify_player_level(points)
 
     def academy_lunch_is_open():
         return bool(academy_weekly_schedule[calendar_weekday()]) and (

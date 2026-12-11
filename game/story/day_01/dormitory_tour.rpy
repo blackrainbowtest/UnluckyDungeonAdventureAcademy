@@ -302,13 +302,7 @@ label day_01_momo_friendship:
     nyra "Я поняла."
     show day01_momo_sprite giggling
     day01_momo "Хи-хи!"
-    $ player_contacts["momo"] = {
-        "name": "Момо",
-        "residence": "Общежитие №5",
-        "status": "подруга",
-        "friendship": 40,
-        "description": "Очень дружелюбная и общительная девушка. Первая подруга Найры в академии.",
-        }
+    $ day01_add_momo_contact()
     $ renpy.notify("Новый контакт: Момо")
     show day01_momo_sprite happy
     day01_momo "Всё! Теперь ты от меня так просто не избавишься!"

@@ -135,10 +135,17 @@ label academy_location:
     $ exit_scene_sprites()
     scene expression location_backdrop(location_background, location_title, fallback=destination.get("fallback_background"))
 
+    if renpy.get_screen("academy_time_cover"):
+        hide screen academy_time_cover
+        $ renpy.transition(Dissolve(0.45))
+
     if location_id == "academy_classroom" and day_02_short_break_pending():
         jump day_02_short_break
     if day_02_lunch_bell_pending():
         call day_02_lunch_bell from academy_after_day_02_lunch_bell
+
+    if momo_is_present():
+        show day01_momo_sprite neutral at day01_partner_position
 
     window hide
     call screen hud(location_title=location_title)

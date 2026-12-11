@@ -87,6 +87,10 @@ init python:
         progress = player.get("exp", 0) - level_start
         return progress, player_exp_for_level(level + 1) - level_start
 
+    def player_stat_value(stat):
+        bonus = momo_bond_attack if stat == "atk" and momo_bond_earned else 0
+        return player["stats"][stat] + bonus
+
     def _apply_player_levels():
         previous_level = player.get("level", 1)
         level = previous_level
@@ -100,26 +104,21 @@ init python:
             player["free_points"] = player.get("free_points", 0) + points
         return points
 
-    def _player_level_message(points):
-        message = renpy.translate_string(_("Достигнут уровень {level}. Очки характеристик: +{points}."))
-        return message.format(level=player["level"], points=points)
+    def notify_player_level(points):
+        if points:
+            message = renpy.translate_string(_("Уровень {level} · +{points} очк. характеристик"))
+            renpy.notify(message.format(level=player["level"], points=points))
 
     def gain_player_exp(amount):
         if type(amount) is not int or amount <= 0:
-            return
+            return 0, 0
 
         player["exp"] = player.get("exp", 0) + amount
-        points = _apply_player_levels()
-        message = renpy.translate_string(_("Получено {amount} XP.")).format(amount=amount)
-        if points:
-            message += " " + _player_level_message(points)
-        renpy.notify(message)
+        return amount, _apply_player_levels()
 
     def _restore_player_levels():
-        points = _apply_player_levels()
-        if points:
+        if _apply_player_levels():
             renpy.block_rollback()
-            renpy.notify(_player_level_message(points))
 
     config.after_load_callbacks.append(_restore_player_levels)
 

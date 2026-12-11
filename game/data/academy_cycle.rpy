@@ -7,8 +7,8 @@ define training_spell_cost = 8
 define training_invisibility_cost = 6
 define training_victory_xp = 5
 define training_enemies = {
-    "slime": {"name": _("Слизень"), "hp": 19, "attack": 14, "armor": 1, "slime": 1},
-    "beetle": {"name": _("Пещерный жук"), "hp": 26, "attack": 20, "armor": 3, "slime": 0},
+    "slime": {"name": _("Слизень"), "level": 1, "hp": 19, "attack": 14, "armor": 1, "slime": 1},
+    "beetle": {"name": _("Пещерный жук"), "level": 2, "hp": 26, "attack": 20, "armor": 3, "slime": 0},
 }
 
 define room_rest_energy = 2
@@ -43,11 +43,10 @@ init python:
         global academy_last_lesson_date
         date = (game_calendar["day"], game_calendar["month"])
         if academy_last_lesson_date == date:
-            renpy.notify(renpy.translate_string(_("Опыт за этот урок сегодня уже получен.")))
-            return
+            return 0, 0
 
         academy_last_lesson_date = date
-        gain_player_exp(academy_daily_lesson_xp)
+        return gain_player_exp(academy_daily_lesson_xp)
 
     def dungeon_can_enter():
         return (training_permit and game_calendar["time_of_day"] in ("day", "evening")
@@ -70,10 +69,26 @@ init python:
             delivered += 1
         return delivered
 
-    def dungeon_reward_victory(enemy_id, xp):
-        gain_player_exp(xp)
+    def dungeon_reward_victory(enemy_id, xp, gold, loot):
+        earned_xp, points = gain_player_exp(xp)
         record_monster_victory(enemy_id)
         encyclopedia_learn(enemy_id, "basic")
+
+        parts = [renpy.translate_string(_("Победа"))]
+        if earned_xp:
+            parts.append(renpy.translate_string(_("+{amount} XP")).format(amount=earned_xp))
+        spoils = []
+        if gold:
+            spoils.append(renpy.translate_string(_("Золото: {amount}")).format(amount=gold))
+        for item_id, amount in loot.items():
+            if amount:
+                name = renpy.translate_string(item_database[item_id]["name"])
+                spoils.append("{} ×{}".format(name, amount))
+        if spoils:
+            message = renpy.translate_string(_("Добыча вылазки: {loot}"))
+            parts.append(message.format(loot=", ".join(spoils)))
+        renpy.notify(" · ".join(parts))
+        notify_player_level(points)
 
     def training_enter():
         global training_run
@@ -114,18 +129,30 @@ init python:
         return (run["gold"], collected, waiting)
 
     def training_win(enemy_id):
-        training_run["gold"] += renpy.random.randint(*training_gold_range)
-        training_run["slime"] += training_enemies[enemy_id]["slime"]
-        dungeon_reward_victory(enemy_id, training_victory_xp)
+        gold = renpy.random.randint(*training_gold_range)
+        slime = training_enemies[enemy_id]["slime"]
+        training_run["gold"] += gold
+        training_run["slime"] += slime
+        dungeon_reward_victory(enemy_id, training_victory_xp, gold, {"slime": slime})
+
+    def dungeon_enemy_stats(enemy_id):
+        enemy = dungeon_enemies[enemy_id].copy()
+        extra_levels = max(0, (player.get("level", 1) - enemy["level"]) // 2)
+        enemy["level"] += extra_levels
+        enemy["hp"] += extra_levels * max(3, enemy["hp"] // 7)
+        enemy["attack"] += extra_levels
+        enemy["armor"] += extra_levels // 2
+        if "charged_attack" in enemy:
+            enemy["charged_attack"] += 2 * extra_levels
+        return enemy
 
     def dungeon_attack_damage(enemy, magic=False):
-        stats = player["stats"]
         if magic:
             change_player_mp(-training_spell_cost)
-            return 12 + stats["matk"]
+            return 12 + player_stat_value("matk")
         if enemy.get("evasion", 0) and renpy.random.randrange(100) < enemy["evasion"]:
             return 0
-        return max(1, 5 + stats["atk"] - enemy["armor"])
+        return max(1, 5 + player_stat_value("atk") - enemy["armor"])
 
     def dungeon_enemy_damage(enemy, bypass=False, charged=False):
         if bypass:

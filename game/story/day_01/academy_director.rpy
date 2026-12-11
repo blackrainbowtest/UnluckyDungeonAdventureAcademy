@@ -170,12 +170,7 @@ label day_01_director_office:
     day01_director "Добро пожаловать в академию."
     show day01_nyra_sprite smile
     nyra "Спасибо!"
-    $ player["academy_registered"] = True
-    $ player["dormitory"] = 5
-    if not inventory_has("academy_key"):
-        $ inventory_add("academy_key")
-    if "dormitory_5" not in world_state["unlocked_locations"]:
-        $ world_state["unlocked_locations"].append("dormitory_5")
+    $ day01_register_at_academy()
     $ renpy.notify("Получен ключ от комнаты. Следующая цель — найти общежитие №5.")
 
     jump day_01_dormitory_path

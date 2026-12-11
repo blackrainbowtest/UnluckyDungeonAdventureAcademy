@@ -4,6 +4,7 @@ image training_beetle_sprite = day01_sprite("cave_beetle", "neutral", "Пеще�
 
 default combat_turn = None
 default combat_mp = 0
+default combat_enemy = None
 default training_navigation_taught = False
 default dungeon_combat_taught = False
 
@@ -154,26 +155,26 @@ screen training_dungeon_actions():
     $ room = training_dungeon_rooms[room_id]
     $ enemy_id = room.get("enemy")
     $ enemy_ahead = enemy_id and room_id not in training_run["resolved"]
+    $ panel_width = 710 if renpy.variant("touch") else 630
+    $ travel_width = panel_width - 48
     frame:
         xalign 0.98
         yalign 0.43
-        xsize 630
+        xsize panel_width
         padding (24, 22)
         background Solid("#141C25F5")
         vbox:
             spacing 14
             text renpy.translate_string(room["name"]) size 48 color "#FFF1C1" xalign 0.5
-            add Solid("#A48F6B") xysize (578, 2)
+            add Solid("#A48F6B") xysize (travel_width, 2)
 
             for direction, destination in room["links"].items():
                 $ title = renpy.translate_string(dungeon_direction_names[direction])
                 if destination == "side_room" and not training_run["side_open"]:
                     $ title = renpy.translate_string(_("Направо · {cost} ед. энергии")).format(cost=training_side_cost)
-                textbutton title:
-                    id ("training_move_" + direction)
-                    style "starter_cave_button"
-                    sensitive (not (enemy_ahead and direction == room.get("blocked")))
-                    action Return(("move", destination))
+                $ can_move = not (enemy_ahead and direction == room.get("blocked"))
+                use travel_button("training_move_" + direction, title, Return(("move", destination)),
+                                  travel_width, direction=direction, enabled=can_move)
 
             if room_id == "slime_hall" and not training_run["niche_checked"]:
                 textbutton _("Осмотреть нишу"):
@@ -182,30 +183,24 @@ screen training_dungeon_actions():
                     action Return(("niche", None))
             if enemy_ahead:
                 text encyclopedia_name(enemy_id) color "#E9DCEF" size 32
-                textbutton _("К противнику"):
-                    id "training_room_encounter"
-                    style "starter_cave_button"
-                    action Return(("fight", enemy_id))
+                use travel_button("training_room_encounter", _("К противнику"), Return(("fight", enemy_id)), travel_width)
             if room_id == "side_room" and not training_run["side_collected"]:
                 textbutton _("Осмотреться"):
                     id "training_search_side"
                     style "starter_cave_button"
                     action Return(("search_side", None))
             if room.get("exit") and not enemy_ahead:
-                textbutton _("Выйти с добычей"):
-                    id "training_room_exit"
-                    style "starter_cave_button"
-                    action Return(("leave", None))
+                use travel_button("training_room_exit", _("Выйти с добычей"), Return(("leave", None)),
+                                  travel_width, direction="exit")
 
 label training_dungeon_encounter(enemy_id):
-    $ enemy = training_enemies[enemy_id]
     $ stealth_talent = player.get("talents", {}).get("stealth")
     menu:
         "Сразиться":
-            $ enemy_hp = enemy["hp"]
+            $ enemy_hp = dungeon_enemy_stats(enemy_id)["hp"]
             jump training_dungeon_combat
         "Обойти":
-            $ change_player_hp(-dungeon_enemy_damage(enemy, bypass=True))
+            $ change_player_hp(-dungeon_enemy_damage(dungeon_enemy_stats(enemy_id), bypass=True))
             $ shake_hit_sprite("day01_nyra_sprite", nyra_courtyard_position)
             if not player["hp"]:
                 return "defeated"
@@ -234,7 +229,7 @@ label training_dungeon_combat:
     return "passed"
 
 label dungeon_combat(monster_id, starting_hp=None):
-    $ combat_enemy = dungeon_enemies[monster_id]
+    $ combat_enemy = dungeon_enemy_stats(monster_id)
     $ combat_enemy_name = combat_enemy["name"]
     $ combat_hp = combat_enemy["hp"] if starting_hp is None else starting_hp
     $ combat_mp = combat_enemy.get("mp", 0)
