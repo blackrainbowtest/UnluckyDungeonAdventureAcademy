@@ -1294,7 +1294,12 @@ screen preferences():
                     vbox:
                         style_prefix "radio"
                         label _("Режим экрана")
-                        textbutton _("Оконный") action Preference("display", "window")
+                        textbutton _("Оконный"):
+                            if renpy.variant("pc") and renpy.get_renderer_info()["resizable"]:
+                                action Function(fit_desktop_window)
+                                selected (not preferences.fullscreen)
+                            else:
+                                action Preference("display", "window")
                         textbutton _("Полный") action Preference("display", "fullscreen")
 
                 vbox:

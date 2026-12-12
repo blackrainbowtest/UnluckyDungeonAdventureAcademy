@@ -57,6 +57,11 @@ init python:
 
         player["stats"][stat] += amount
         player["free_points"] -= amount
+        if stat == "mana":
+            had_full_mana = player["mp"] >= player.get("max_mp", player_start_max_mp)
+            player_sync_mana_capacity()
+            if had_full_mana:
+                change_player_mp(player["max_mp"])
         if retain_on_load:
             renpy.retain_after_load()
 
@@ -239,43 +244,23 @@ screen create_nyra():
                 use nyra_stat_plus(stat_key, stat_label, (522, 0), (72, 82))
 
     hbox:
-        pos (270, 952)
+        pos (270, 992)
         spacing 120
 
         for category in talent_categories:
             $ category_key = category["key"]
-
-            vbox:
-                xsize 600
-
-                textbutton category["name"]:
-                    xysize (600, 48)
-                    text_size 32
-                    text_align (0.5, 0.5)
-                    text_color "#FFF1DA"
-                    action SetScreenVariable(
-                        "open_category",
-                        None if open_category == category_key else category_key
-                    )
-
-                if open_category == category_key:
-                    for talent_id, talent_name in category["options"]:
-                        textbutton talent_name:
-                            xysize (600, 51)
-                            text_size 30
-                            text_align (0.5, 0.5)
-                            text_color "#FFF1DA"
-                            action [
-                                SetDict(player["talents"], category_key, talent_id),
-                                SetScreenVariable("open_category", None)
-                            ]
-                else:
-                    textbutton get_talent_name(category, player["talents"][category_key]):
-                        xysize (600, 120)
-                        text_size 38
-                        text_align (0.5, 0.5)
-                        text_color "#FFF1DA"
-                        action SetScreenVariable("open_category", category_key)
+            button:
+                id ("create_talent_" + category_key)
+                xysize (600, 172)
+                padding (0, 0)
+                background None
+                hover_background None
+                action SetScreenVariable("open_category", category)
+                vbox:
+                    align (0.5, 0.5)
+                    spacing 12
+                    text category["name"] size 31 color "#D9B3F2" xalign 0.5
+                    text get_talent_name(category, player_talent(category_key)) size 40 color "#FFF1DA" xalign 0.5
 
     textbutton _("Подтвердить персонажа"):
         pos (1280, 1251)
@@ -293,6 +278,38 @@ screen create_nyra():
             SetDict(player, "name", player["name"].strip() or renpy.translate_string("Найра")),
             Return("confirmed")
         ]
+
+    if open_category is not None:
+        button:
+            xfill True
+            yfill True
+            background Solid("#0B0714C0")
+            action SetScreenVariable("open_category", None)
+        frame:
+            xalign 0.5
+            yalign 0.5
+            xsize (1360 if touch_input else 1160)
+            padding (40, 34)
+            background Solid("#241732")
+            vbox:
+                spacing 18
+                text open_category["name"] size 44 color "#FFD891"
+                for talent_id, talent_name in open_category["options"]:
+                    $ chosen = player_talent(open_category["key"]) == talent_id
+                    button:
+                        id ("create_select_" + talent_id)
+                        style "inventory_action_button"
+                        xfill True
+                        yminimum (125 if touch_input else 110)
+                        background (Solid("#513969") if chosen else Solid("#352449"))
+                        hover_background Solid("#5B4175")
+                        selected chosen
+                        action SetDict(player["talents"], open_category["key"], talent_id)
+                        vbox:
+                            spacing 6
+                            text talent_name size (40 if touch_input else 36) color ("#FFE2A3" if chosen else "#FFF1DA")
+                            text talent_descriptions[talent_id] size (34 if touch_input else 30) color "#E9DCEF"
+                textbutton _("Готово") xalign 1.0 action SetScreenVariable("open_category", None)
 
 
 
@@ -367,8 +384,35 @@ translate english strings:
     old "Урон"
     new "Damage"
 
-    old "Ловкость"
-    new "Agility"
+    old "Таланты"
+    new "Talents"
+
+    old "Найра ходит первой. Её первая атака гарантированно попадает и становится критической."
+    new "Nyra acts first. Her first attack always hits and is a critical hit."
+
+    old "Раз в игровой день Найра автоматически спасается при смертельном ударе и уходит с добычей и 1 HP."
+    new "Once per day, Nyra automatically escapes a lethal blow with her loot and 1 HP."
+
+    old "За [training_invisibility_cost] MP позволяет пройти мимо врага и забрать находку без боя."
+    new "Spend [training_invisibility_cost] MP to slip past an enemy and claim the find without a fight."
+
+    old "Один раз за бой. На следующие два хода +4 к атаке и +3 к выносливости."
+    new "Once per fight. Gain 4 Attack and 3 Endurance for the next two turns."
+
+    old "Один раз за бой. На следующие два хода +5 к уклонению и +3 к скорости."
+    new "Once per fight. Gain 5 Evasion and 3 Speed for the next two turns."
+
+    old "Один раз за бой. На следующие два хода +4 к защите и +4 к выносливости."
+    new "Once per fight. Gain 4 Defense and 4 Endurance for the next two turns."
+
+    old "При осмотре сразу распознаёт ловушки и мимиков, прежде чем Найра коснётся находки."
+    new "Spot traps and mimics while inspecting a find, before Nyra touches it."
+
+    old "Карта заранее показывает количество врагов в других комнатах."
+    new "See enemy counts in other rooms on the map."
+
+    old "Карта выделяет путь к боссу, учитывая силу врагов и количество доступной добычи."
+    new "The map highlights a route to the boss based on enemy strength and available loot."
 
     old "Кошачьи способности"
     new "Feline Abilities"

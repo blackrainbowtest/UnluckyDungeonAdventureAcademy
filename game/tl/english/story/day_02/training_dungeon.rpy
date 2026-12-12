@@ -28,18 +28,6 @@ translate english training_dungeon_encounter_8b3dee21:
     # "При обходе Найра получает удар, но успевает проскочить дальше."
     "Nyra takes a hit while slipping past, but makes it through."
 
-# game/story/day_02/training_dungeon.rpy:90
-translate english training_dungeon_encounter_bd59212e:
-
-    # "Найра бесшумно проходит вдоль стены. Слизень её не замечает."
-    "Nyra slips silently along the wall. The slime doesn’t notice her."
-
-# game/story/day_02/training_dungeon.rpy:93
-translate english training_dungeon_encounter_18d9a0a8:
-
-    # "Найра рывком пересекает комнату. Жук не успевает развернуться."
-    "Nyra dashes across the room before the beetle can turn."
-
 # game/story/day_02/training_dungeon.rpy:97
 translate english training_dungeon_encounter_34fff982:
 
@@ -51,30 +39,6 @@ translate english training_after_combat_a29f1191:
 
     # "[enemy_name!t] побеждён. Найра забирает добычу."
     "[enemy_name!t] is defeated. Nyra collects the loot."
-
-# game/story/day_02/training_dungeon.rpy:127
-translate english dungeon_combat_round_45dd8b1b:
-
-    # "Противник уклоняется от удара."
-    "The enemy dodges the blow."
-
-# game/story/day_02/training_dungeon.rpy:140
-translate english dungeon_combat_round_30237406:
-
-    # "Каменный страж поднимает кулаки. На следующем ходу он обрушит тяжёлый удар. Приготовься защищаться."
-    "The Stone Guardian raises its fists. It will land a crushing blow next turn. Get ready to guard."
-
-# game/story/day_02/training_dungeon.rpy:145
-translate english dungeon_combat_round_5173a96f:
-
-    # "Найра прикрывается и смягчает тяжёлый удар."
-    "Nyra braces and softens the heavy blow."
-
-# game/story/day_02/training_dungeon.rpy:150
-translate english dungeon_combat_round_b06cde71:
-
-    # "Противник наносит [retaliation] урона."
-    "The enemy deals [retaliation] damage."
 
 # game/story/day_02/training_dungeon.rpy:158
 translate english training_exit_grounds_5b018c57:
@@ -151,22 +115,199 @@ translate english training_dungeon_beetle_8bf41d26:
 # game/story/day_02/training_dungeon.rpy:234
 translate english dungeon_combat_f022f939:
 
-    # "Бой идёт по ходам. В меню видны HP противника и здоровье Найры. После твоего действия уцелевший противник может ответить."
-    "Combat is turn-based. The menu shows your enemy’s HP and Nyra’s health. If the enemy survives your move, it can strike back."
+    # "Очередь вверху показывает, кто ходит следующим. Скорость и выбранная атака влияют на время до следующего хода."
+    "The queue at the top shows who acts next. Speed and your chosen attack affect the time until your next turn."
 
 # game/story/day_02/training_dungeon.rpy:235
 translate english dungeon_combat_64bb839c:
 
-    # "Обычный удар не тратит ману. Заклинание расходует [training_spell_cost] MP и помогает против брони. Попробуй выбрать одно из этих действий."
-    "A regular attack costs no mana. A spell costs [training_spell_cost] MP and helps against armor. Try choosing one of these actions."
+    # "Физические атаки не расходуют ману. Тёмная магия наносит урон, а исцеление восстанавливает здоровье."
+    "Physical attacks cost no mana. Dark magic deals damage, and healing restores health."
 
 # game/story/day_02/training_dungeon.rpy:236
 translate english dungeon_combat_136a09eb:
 
-    # "Если здоровье на исходе, можно отступить с добычей. Следи за предупреждениями противника: перед тяжёлым ударом появится действие «Защищаться»."
-    "If your health is running low, you can retreat with your loot. Watch for warnings. When an enemy prepares a heavy blow, you’ll be able to choose “Guard.”"
+    # "Если здоровье на исходе, можно отступить с добычей. Следи за предупреждениями противника: перед тяжёлым ударом доступна «Защита»."
+    "If your health is running low, you can retreat with your loot. Watch for warnings. When an enemy prepares a heavy blow, you can choose “Guard.”"
 
 translate english strings:
+    old "Показать здоровье противника"
+    new "Show enemy health"
+
+    old "Быстрая"
+    new "Quick"
+
+    old "Обычная"
+    new "Normal"
+
+    old "Тяжёлая"
+    new "Heavy"
+
+    old "Тьма"
+    new "Dark"
+
+    old "Исцелить"
+    new "Heal"
+
+    old "Огонь"
+    new "Fire"
+
+    old "Лёд"
+    new "Ice"
+
+    old "Молния"
+    new "Lightning"
+
+    old "Уворот"
+    new "Dodge"
+
+    old "Закрыто"
+    new "Locked"
+
+    old "Не выбран"
+    new "Not selected"
+
+    old "Уже применён"
+    new "Already used"
+
+    old "Полное HP"
+    new "Full HP"
+
+    old "Меньше урона, выше точность. Скорость и уклонение усиливают удар, следующий ход наступит раньше."
+    new "Lower damage, better accuracy. Speed and evasion strengthen the hit, and your next turn comes sooner."
+
+    old "Надёжный удар. Урон зависит от атаки Найры."
+    new "A reliable hit based on Nyra’s Attack."
+
+    old "Высокий урон от атаки и выносливости. Ниже точность, следующий ход наступит позже."
+    new "High damage from Attack and Endurance. Lower accuracy and a longer wait until your next turn."
+
+    old "Тёмная магия. Урон зависит от магической атаки. Цена: [training_spell_cost] MP."
+    new "Dark magic scales with Magic Attack. Cost: [training_spell_cost] MP."
+
+    old "Восстановить здоровье с учётом магической атаки. Цена: [combat_heal_cost] MP."
+    new "Restore HP based on Magic Attack. Cost: [combat_heal_cost] MP."
+
+    old "Огненная магия пока недоступна."
+    new "Fire magic is locked."
+
+    old "Ледяная магия пока недоступна."
+    new "Ice magic is locked."
+
+    old "Электрическая магия пока недоступна."
+    new "Lightning magic is locked."
+
+    old "Выбрать физическую атаку."
+    new "Choose a physical attack."
+
+    old "Открыть список заклинаний."
+    new "Open the spell list."
+
+    old "Блок снижает урон следующего удара. Эффект зависит от защиты и выносливости."
+    new "Block the next hit. Damage reduction scales with Defense and Endurance."
+
+    old "Повысить шанс уклониться от следующего удара."
+    new "Increase your chance to dodge the next hit."
+
+    old "Выбранные при создании боевые способности."
+    new "Combat abilities chosen during character creation."
+
+    old "Найра уклоняется от удара."
+    new "Nyra dodges the blow."
+
+    old "Найра блокирует часть урона."
+    new "Nyra blocks part of the damage."
+
+    old "Каменная рука сломана."
+    new "The stone arm breaks."
+
+    old "Критический удар: {damage} урона."
+    new "Critical hit for {damage} damage."
+
+    old "Найра наносит {damage} урона."
+    new "Nyra deals {damage} damage."
+
+    old "Противник наносит {damage} урона."
+    new "The enemy deals {damage} damage."
+
+    old "Найра восстанавливает {hp} HP."
+    new "Nyra restores {hp} HP."
+
+    old "Навык активен на два следующих хода Найры."
+    new "The ability lasts for Nyra’s next two turns."
+
+    old "Нанести обычный урон по здоровью стража."
+    new "Deal regular damage to the Guardian’s HP."
+
+    old "Вернуться к действиям без расхода хода."
+    new "Return to combat actions without spending a turn."
+
+    old "Рука"
+    new "Arm"
+
+    old "Повредить руку. Поломка лишит стража тяжёлого удара."
+    new "Damage the arm. Breaking it stops the Guardian’s heavy blows."
+
+    old "Нанести обычный удар без расхода маны."
+    new "Make a regular attack without spending mana."
+
+    old "Магия"
+    new "Spell"
+
+    old "Применить заклинание за [training_spell_cost] MP."
+    new "Cast a spell for [training_spell_cost] MP."
+
+    old "Мало маны"
+    new "Low mana"
+
+    old "Защита{#combat}"
+    new "Guard"
+
+    old "Смягчить тяжёлый удар."
+    new "Reduce the damage from a heavy blow."
+
+    old "Нет угрозы"
+    new "No threat"
+
+    old "Выйти из боя с добычей."
+    new "Leave the fight with your loot."
+
+    old "Выбрать, куда ударить стража."
+    new "Choose where to strike the Guardian."
+
+    old "Страж готовит тяжёлый удар!"
+    new "The Guardian is preparing a heavy blow!"
+
+    old "Противник уклоняется от удара."
+    new "The enemy dodges the blow."
+
+    old "Каменная рука ломается. Тяжёлый удар сорван."
+    new "The stone arm breaks, interrupting the heavy blow."
+
+    old "Найра прикрывается и смягчает тяжёлый удар."
+    new "Nyra braces and softens the heavy blow."
+
+    old "Противник наносит [retaliation] урона."
+    new "The enemy deals [retaliation] damage."
+
+    old "Выбери цель."
+    new "Choose a target."
+
+    old "Корпус"
+    new "Body"
+
+    old "Каменная рука"
+    new "Stone arm"
+
+    old "Отмена"
+    new "Cancel"
+
+    old "Каменная рука · [combat_arm_hp]/[arm_max_hp]"
+    new "Stone arm · [combat_arm_hp]/[arm_max_hp]"
+
+    old "Каменная рука сломана"
+    new "Stone arm broken"
+
     old "Зал слизня"
     new "Slime Hall"
 

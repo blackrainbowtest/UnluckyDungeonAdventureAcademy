@@ -103,6 +103,20 @@ define item_database = {
         "max_stack": 1,
         "icons": {"small": "images/items/small/pickaxe.png"},
     },
+    "lockpick": {
+        "name": _("Отмычка"),
+        "description": _("Инструмент для взлома замков. Ломается при неудачной попытке."),
+        "type": "resource",
+        "max_stack": 20,
+        "icons": {"small": "images/ui/lockpicking/lockpick.png"},
+    },
+    "guardian_chest_key": {
+        "name": _("Ключ от сундука Стража"),
+        "description": _("Открывает сундук в зале Каменного стража."),
+        "type": "key",
+        "max_stack": 1,
+        "icons": {"small": "images/items/small/academy_key.png"},
+    },
     "copper_ore": {
         "name": _("Медная руда"),
         "description": _("Кусок породы с прожилками меди из Начальной пещеры."),

@@ -69,3 +69,61 @@ translate english starter_cave_claim_loot_30398248:
 
     # "В сумке пока нет места для остальной добычи."
     "There’s still no room in your bag for the rest of the loot."
+
+translate english starter_cave_trap_triggered:
+    "The trap springs. Nyra loses 12 HP."
+
+translate english starter_cave_mimic_reveal:
+    "The chest opens a mouth. It’s a mimic!"
+
+translate english starter_cave_invisible_pass:
+    "Nyra turns invisible and slips past the enemy."
+
+translate english starter_cave_mimic_defeated:
+    "Nyra defeats the mimic and claims the loot."
+
+translate english strings:
+    old "Мимик"
+    new "Mimic"
+
+    old "Жук"
+    new "Beetle"
+
+    old "Страж"
+    new "Guardian"
+
+    old "Быстрый рывок спасает Найру. Она уходит с добычей и 1 HP."
+    new "Quick Dash saves Nyra. She escapes with her loot and 1 HP."
+
+    old "Невидимость ([training_invisibility_cost] MP)"
+    new "Invisibility ([training_invisibility_cost] MP)"
+
+    old "Найден сундук"
+    new "Chest found"
+
+    old "У стены стоит старый сундук."
+    new "An old chest rests against the wall."
+
+    old "Сундук осмотрен."
+    new "The chest has been searched."
+
+    old "Открыть сундук"
+    new "Open chest"
+
+    old "Кошачий взгляд замечает ловушку у рудной жилы."
+    new "Cat Vision spots a trap by the ore vein."
+
+    old "Кошачий взгляд выдаёт мимика, притворившегося сундуком."
+    new "Cat Vision reveals the mimic disguised as a chest."
+
+    old "Замечена ловушка"
+    new "Trap spotted"
+
+    old "В сундуке мимик"
+    new "Mimic detected"
+
+    old "В сумке нет места для находки."
+    new "There is no room in the bag for this find."
+
+    old "Получено: {item} ×{amount}."
+    new "Received: {item} ×{amount}."

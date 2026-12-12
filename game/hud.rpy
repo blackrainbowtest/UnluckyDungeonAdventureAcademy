@@ -150,7 +150,8 @@ screen academy_activity_buttons(momo_here):
                 action Jump("momo_free_roam_visit")
 
         if location in ("academy_courtyard", "training_grounds"):
-            use travel_button("academy_routes", _("Маршруты по академии"), Show("academy_routes"), travel_width)
+            $ routes_screen = "world_map" if location == "academy_courtyard" else "academy_routes"
+            use travel_button("academy_routes", _("Маршруты по академии"), Show(routes_screen), travel_width)
 
         if location == "academy_hall":
             textbutton _("Магазин академии"):
@@ -504,6 +505,24 @@ screen hud_calendar(location_title=None, show_location=True):
 
 
 screen combat_enemy_hud(monster_id):
+    if combat_timeline is not None:
+        frame:
+            id "combat_turn_order"
+            xalign 0.5
+            ypos 178
+            padding (16, 10)
+            background Solid("#211229EF")
+            hbox:
+                spacing 12
+                for index, actor in enumerate(dungeon_turn_preview()):
+                    if index:
+                        text "›" size 31 color "#E3C3E8" yalign 0.5
+                    text (_("Найра") if actor == "nyra" else combat_enemy_short_names[monster_id]):
+                        size (33 if renpy.variant("touch") else 28)
+                        color ("#FFD891" if index == 0 else "#FFF1C1")
+                        bold (index == 0)
+                        yalign 0.5
+
     if not main_menu and not _menu and not hud_collapsed:
         $ enemy = combat_enemy if combat_enemy else dungeon_enemies[monster_id]
         $ label = renpy.translate_string(_("{name} · Ур. {level}"))
@@ -537,7 +556,18 @@ screen combat_enemy_hud(monster_id):
                 yanchor 0.5
 
             use hud_resource_bar("hp", 250, combat_hp, enemy["hp"], mirrored=True)
-            use hud_resource_bar("mp", 386, combat_mp, enemy.get("mp", 0), mirrored=True)
+            $ arm_max_hp = dungeon_enemies[monster_id].get("arm_hp")
+            if arm_max_hp:
+                $ arm_status = _("Каменная рука · [combat_arm_hp]/[arm_max_hp]") if combat_arm_hp else _("Каменная рука сломана")
+                text arm_status:
+                    id "enemy_hud_arm_status"
+                    xpos 223
+                    ycenter 411
+                    font gui.name_text_font
+                    size 60
+                    color "#FFF1C1"
+            else:
+                use hud_resource_bar("mp", 386, combat_mp, enemy.get("mp", 0), mirrored=True)
 
 
 screen hud_resource_bar(resource, y, current, maximum, mirrored=False):

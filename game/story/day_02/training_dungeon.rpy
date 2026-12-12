@@ -1,10 +1,39 @@
 image training_dungeon_bg = day01_background("training_dungeon", "Учебное подземелье")
 image training_slime_sprite = day01_sprite("slime", "neutral", "Слизень", renpy.list_files())
 image training_beetle_sprite = day01_sprite("cave_beetle", "neutral", "Пещерный жук", renpy.list_files(), mirror=False)
+image dungeon_nyra = day01_sprite("nyra", "combat", "Найра", renpy.list_files(), mirror=False)
+
+transform dungeon_nyra_position:
+    xcenter combat_nyra_xcenter
+    yalign 1.0
+    yoffset -242
+    zoom 0.80
+
+transform dungeon_enemy_position:
+    xcenter combat_enemy_xcenter
+    yalign 1.0
+    yoffset -242
+    zoom 0.82
+
+transform dungeon_nyra_hit:
+    dungeon_nyra_position
+    sprite_hit_motion
+
+transform dungeon_enemy_hit:
+    dungeon_enemy_position
+    sprite_hit_motion
+
+transform dungeon_enemy_departure:
+    dungeon_enemy_position
+    easeout 0.30 xoffset 135 alpha 0.0
 
 default combat_turn = None
 default combat_mp = 0
 default combat_enemy = None
+# Existing saves can resume during a guardian fight with no arm state yet.
+default combat_arm_hp = starter_cave_enemies["stone_guardian"]["arm_hp"]
+default combat_attack_target = None
+default combat_feedback = ()
 default training_navigation_taught = False
 default dungeon_combat_taught = False
 
@@ -13,6 +42,7 @@ define dungeon_enemy_sprite_tags = {
     "beetle": "training_beetle_sprite",
     "cave_bat": "starter_cave_bat",
     "stone_guardian": "starter_cave_guardian",
+    "cave_mimic": "starter_cave_mimic",
 }
 
 define training_dungeon_rooms = {
@@ -41,6 +71,14 @@ init python:
         if room_id in training_run.get("resolved", ()):
             return None
         return training_dungeon_rooms[room_id].get("enemy")
+
+    def training_room_blocker(room_id):
+        return None if room_id in training_run.get("bypassed", ()) else training_room_enemy(room_id)
+
+    def training_record_encounter(room_id, outcome):
+        training_prepare_map(room_id)
+        key = "bypassed" if outcome == "bypassed" else "resolved"
+        training_run[key] = training_run.get(key, ()) + (room_id,)
 
     def training_prepare_map(room_id):
         if "room" not in training_run:
@@ -128,8 +166,7 @@ label training_dungeon_slime:
         jump training_dungeon_defeat
     if _return == "retreat":
         jump training_dungeon_exit
-    $ training_prepare_map("slime_hall")
-    $ training_run["resolved"] += ("slime_hall",)
+    $ training_record_encounter("slime_hall", _return)
     jump training_dungeon_explore
 
 label training_dungeon_beetle:
@@ -142,8 +179,7 @@ label training_dungeon_beetle:
         jump training_dungeon_defeat
     if _return == "retreat":
         jump training_dungeon_exit
-    $ training_prepare_map("fork")
-    $ training_run["resolved"] += ("fork",)
+    $ training_record_encounter("fork", _return)
 
 label training_dungeon_fork:
     if "room" not in training_run:
@@ -154,12 +190,13 @@ label training_dungeon_fork:
 
 screen training_dungeon_map():
     $ current_room = training_run.get("room", "entrance")
-    use dungeon_room_map(training_dungeon_rooms, current_room, "training", enemy_id=training_room_enemy(current_room))
+    use dungeon_room_map(training_dungeon_rooms, current_room, "training", enemy_id=training_room_enemy(current_room), enemy_at=training_room_enemy)
 
 screen training_dungeon_actions():
     $ room_id = training_run["room"]
     $ room = training_dungeon_rooms[room_id]
     $ enemy_id = training_room_enemy(room_id)
+    $ blocker = training_room_blocker(room_id)
     $ panel_width = 710 if renpy.variant("touch") else 630
     $ travel_width = panel_width - 48
     frame:
@@ -177,11 +214,11 @@ screen training_dungeon_actions():
                 $ title = renpy.translate_string(dungeon_direction_names[direction])
                 if destination == "side_room" and not training_run["side_open"]:
                     $ title = renpy.translate_string(_("Направо · {cost} ед. энергии")).format(cost=training_side_cost)
-                $ can_move = not (enemy_id and direction == room.get("blocked"))
+                $ can_move = not (blocker and direction == room.get("blocked"))
                 use travel_button("training_move_" + direction, title, Return(("move", destination)),
                                   travel_width, direction=direction, enabled=can_move)
 
-            if room_id == "slime_hall" and not training_run["niche_checked"]:
+            if room_id == "slime_hall" and not blocker and not training_run["niche_checked"]:
                 textbutton _("Осмотреть нишу"):
                     id "training_inspect_niche"
                     style "starter_cave_button"
@@ -194,12 +231,13 @@ screen training_dungeon_actions():
                     id "training_search_side"
                     style "starter_cave_button"
                     action Return(("search_side", None))
-            if room.get("exit") and not enemy_id:
+            if room.get("exit") and not blocker:
                 use travel_button("training_room_exit", _("Выйти с добычей"), Return(("leave", None)),
                                   travel_width, direction="exit")
 
 label training_dungeon_encounter(enemy_id):
-    $ stealth_talent = player.get("talents", {}).get("stealth")
+    $ stealth_talent = player_talent("stealth")
+    $ already_bypassed = training_run.get("room") in training_run.get("bypassed", ())
     menu:
         "Сразиться":
             $ enemy_hp = dungeon_enemy_stats(enemy_id)["hp"]
@@ -211,16 +249,10 @@ label training_dungeon_encounter(enemy_id):
                 return "defeated"
             "При обходе Найра получает удар, но успевает проскочить дальше."
             return "passed"
-        "Пройти мимо слизня тихим шагом" if enemy_id == "slime" and stealth_talent == "silent_step":
-            "Найра бесшумно проходит вдоль стены. Слизень её не замечает."
-            return "passed"
-        "Проскочить мимо жука быстрым рывком" if enemy_id == "beetle" and stealth_talent == "quick_dash":
-            "Найра рывком пересекает комнату. Жук не успевает развернуться."
-            return "passed"
-        "Стать невидимой ([training_invisibility_cost] MP)" if stealth_talent == "invisibility" and player["mp"] >= training_invisibility_cost:
+        "Стать невидимой ([training_invisibility_cost] MP)" if stealth_talent == "invisibility" and not already_bypassed and player["mp"] >= training_invisibility_cost:
             $ change_player_mp(-training_invisibility_cost)
             "Найра проходит мимо противника под покровом невидимости."
-            return "passed"
+            return "bypassed"
         "Вернуться с добычей":
             return "retreat"
 
@@ -235,66 +267,147 @@ label training_dungeon_combat:
 
 label dungeon_combat(monster_id, starting_hp=None):
     $ combat_enemy = dungeon_enemy_stats(monster_id)
-    $ combat_enemy_name = combat_enemy["name"]
     $ combat_hp = combat_enemy["hp"] if starting_hp is None else starting_hp
     $ combat_mp = combat_enemy.get("mp", 0)
+    $ combat_arm_hp = combat_enemy.get("arm_hp", 0)
     $ combat_turn = 1
     $ combat_charging = False
+    $ combat_feedback = ()
+    $ dungeon_combat_start_timeline()
+    hide day01_nyra_sprite
+    show dungeon_nyra at dungeon_nyra_position
+    $ dungeon_show_enemy(monster_id, dungeon_enemy_position)
     show screen combat_enemy_hud(monster_id)
+    window auto
     if not dungeon_combat_taught:
-        "Бой идёт по ходам. В меню видны HP противника и здоровье Найры. После твоего действия уцелевший противник может ответить."
-        "Обычный удар не тратит ману. Заклинание расходует [training_spell_cost] MP и помогает против брони. Попробуй выбрать одно из этих действий."
-        "Если здоровье на исходе, можно отступить с добычей. Следи за предупреждениями противника: перед тяжёлым ударом появится действие «Защищаться»."
+        "Очередь вверху показывает, кто ходит следующим. Скорость и выбранная атака влияют на время до следующего хода." id dungeon_combat_f022f939
+        "Физические атаки не расходуют ману. Тёмная магия наносит урон, а исцеление восстанавливает здоровье." id dungeon_combat_64bb839c
+        "Если здоровье на исходе, можно отступить с добычей. Следи за предупреждениями противника: перед тяжёлым ударом доступна «Защита»." id dungeon_combat_136a09eb
         $ dungeon_combat_taught = True
 
 label dungeon_combat_round:
+    if combat_timeline is None:
+        $ dungeon_combat_start_timeline()
+    if not renpy.showing("dungeon_nyra"):
+        hide day01_nyra_sprite
+        show dungeon_nyra at dungeon_nyra_position
+        $ dungeon_show_enemy(monster_id, dungeon_enemy_position)
     if renpy.get_screen("combat_enemy_hud") is None:
         show screen combat_enemy_hud(monster_id)
-    $ combat_guard = False
-    $ damage = 0
-    menu:
-        "[combat_enemy_name!t] · [combat_hp] HP. У Найры [player['hp']] HP и [player['mp']] MP."
+    window hide None
+    if dungeon_next_actor(combat_timeline) == "enemy":
+        jump dungeon_combat_enemy_turn
+    if combat_buff_turns == 0:
+        $ combat_buff = None
 
-        "Ударить":
-            $ damage = dungeon_attack_damage(combat_enemy)
-            $ combat_hp = max(0, combat_hp - damage)
-            if damage == 0:
-                "Противник уклоняется от удара."
-        "Применить заклинание ([training_spell_cost] MP)" if player["mp"] >= training_spell_cost:
-            $ damage = dungeon_attack_damage(combat_enemy, magic=True)
-            $ combat_hp = max(0, combat_hp - damage)
-        "Защищаться" if combat_charging:
-            $ combat_guard = True
-        "Отступить с добычей":
-            hide screen combat_enemy_hud
-            return "retreat"
+    call screen dungeon_battle_controls(monster_id, combat_feedback)
+    $ combat_action = _return
+    if combat_action in ("attack", "magic", "abilities"):
+        call screen dungeon_battle_controls(monster_id, combat_feedback, mode=combat_action)
+        $ combat_action = _return
+    if combat_action == "back":
+        jump dungeon_combat_round
+    if combat_action == "retreat":
+        hide screen combat_enemy_hud
+        hide screen dungeon_enemy_hp_labels onlayer master
+        $ combat_timeline = None
+        window auto
+        return "retreat"
 
-    if damage:
-        $ shake_hit_sprite(dungeon_enemy_sprite_tags[monster_id], day01_partner_position)
+    $ combat_attack_target = "body"
+    if combat_action in combat_physical_attacks and monster_id == "stone_guardian":
+        call screen dungeon_battle_controls(monster_id, combat_feedback, mode="target")
+        if _return == "back":
+            jump dungeon_combat_round
+        $ combat_attack_target = _return
+
+    $ combat_feedback = ()
+    $ combat_healed = 0
+    if combat_action in combat_physical_attacks or combat_action == "spell":
+        $ damage, combat_critical = dungeon_player_damage(combat_action)
+        if combat_attack_target == "arm":
+            $ combat_arm_hp = max(0, combat_arm_hp - damage)
+            if not combat_arm_hp:
+                if combat_charging:
+                    $ combat_charging = False
+                    $ combat_staggered = True
+                    $ combat_feedback += (_("Каменная рука ломается. Тяжёлый удар сорван."),)
+                else:
+                    $ combat_feedback += (_("Каменная рука сломана."),)
+        else:
+            $ combat_hp = max(0, combat_hp - damage)
+        if damage:
+            $ dungeon_show_combat_number(-damage, monster_id)
+            if combat_critical:
+                $ combat_feedback += (dungeon_combat_note(_("Критический удар: {damage} урона."), damage=damage),)
+            else:
+                $ combat_feedback += (dungeon_combat_note(_("Найра наносит {damage} урона."), damage=damage),)
+            $ dungeon_show_enemy(monster_id, dungeon_enemy_hit)
+            $ renpy.pause(0.35)
+        else:
+            $ combat_feedback += (_("Противник уклоняется от удара."),)
+    elif combat_action == "heal":
+        $ combat_healed = dungeon_player_heal()
+        $ combat_feedback += (dungeon_combat_note(_("Найра восстанавливает {hp} HP."), hp=combat_healed),)
+    elif combat_action in ("guard", "evade"):
+        $ combat_stance = "guard" if combat_action == "guard" else "dodge"
+    elif combat_action == "talent":
+        $ combat_buff = player_talent("physical")
+        $ combat_used_ability = True
+        $ combat_buff_turns = 2
+        $ combat_feedback += (_("Навык активен на два следующих хода Найры."),)
 
     if not combat_hp:
         hide screen combat_enemy_hud
+        hide screen dungeon_enemy_hp_labels onlayer master
+        $ dungeon_show_enemy(monster_id, dungeon_enemy_departure)
+        $ renpy.pause(0.30, hard=True)
+        $ renpy.hide(dungeon_enemy_sprite_tags[monster_id])
+        $ combat_timeline = None
+        window auto
         return "victory"
 
-    if not combat_charging and combat_enemy.get("charged_attack") and combat_turn % 3 == 2:
-        $ combat_charging = True
-        "Каменный страж поднимает кулаки. На следующем ходу он обрушит тяжёлый удар. Приготовься защищаться."
-    else:
-        $ retaliation = dungeon_enemy_damage(combat_enemy, charged=combat_charging)
-        if combat_guard:
-            $ retaliation = max(1, retaliation // 3)
-            "Найра прикрывается и смягчает тяжёлый удар."
-        $ combat_charging = False
-        $ change_player_hp(-retaliation)
-        $ shake_hit_sprite("day01_nyra_sprite", nyra_courtyard_position)
-        if not player["hp"]:
-            hide screen combat_enemy_hud
-            return "defeated"
-        "Противник наносит [retaliation] урона."
-    # A save at the old training retaliation line still has enemy_hp.
-    if combat_turn is None:
-        jump training_dungeon_combat
+    $ dungeon_advance_timeline(combat_timeline, "nyra", combat_action)
+    $ combat_regenerated = dungeon_combat_regenerate()
+    $ dungeon_show_combat_number(combat_healed + combat_regenerated)
+    if combat_action != "talent" and combat_buff_turns:
+        $ combat_buff_turns -= 1
     $ combat_turn += 1
+    jump dungeon_combat_round
+
+label dungeon_combat_enemy_turn:
+    $ combat_enemy_turns += 1
+    $ combat_arm_broken = monster_id == "stone_guardian" and not combat_arm_hp
+    $ combat_bracing = False
+    if combat_staggered:
+        $ combat_staggered = False
+    elif not combat_charging and not combat_arm_broken and combat_enemy.get("charged_attack") and combat_enemy_turns % 3 == 2:
+        $ combat_charging = True
+        $ combat_bracing = True
+    else:
+        $ retaliation = dungeon_enemy_strike(combat_charging)
+        if combat_stance == "guard" and retaliation:
+            $ combat_feedback += (_("Найра блокирует часть урона."),)
+        $ combat_charging = False
+        $ combat_stance = None
+        if retaliation:
+            $ change_player_hp(-retaliation)
+            $ dungeon_show_combat_number(-retaliation)
+            $ combat_feedback += (dungeon_combat_note(_("Противник наносит {damage} урона."), damage=retaliation),)
+            show dungeon_nyra at dungeon_nyra_hit
+            $ renpy.pause(0.35)
+            if not player["hp"]:
+                hide screen combat_enemy_hud
+                hide screen dungeon_enemy_hp_labels onlayer master
+                $ combat_timeline = None
+                window auto
+                if dungeon_try_emergency_dash():
+                    "[dungeon_dash_message!t]"
+                    return "retreat"
+                return "defeated"
+        else:
+            $ combat_feedback += (_("Найра уклоняется от удара."),)
+    $ dungeon_advance_timeline(combat_timeline, "enemy", brace=combat_bracing)
     jump dungeon_combat_round
 
 label training_dungeon_exit:

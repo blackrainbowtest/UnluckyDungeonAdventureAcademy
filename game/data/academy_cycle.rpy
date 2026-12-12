@@ -7,8 +7,8 @@ define training_spell_cost = 8
 define training_invisibility_cost = 6
 define training_victory_xp = 5
 define training_enemies = {
-    "slime": {"name": _("Слизень"), "level": 1, "hp": 19, "attack": 14, "armor": 1, "slime": 1},
-    "beetle": {"name": _("Пещерный жук"), "level": 2, "hp": 26, "attack": 20, "armor": 3, "slime": 0},
+    "slime": {"name": _("Слизень"), "level": 1, "hp": 19, "attack": 14, "armor": 1, "endurance": 3, "speed": 4, "slime": 1},
+    "beetle": {"name": _("Пещерный жук"), "level": 2, "hp": 26, "attack": 20, "armor": 3, "endurance": 5, "magic_defense": 2, "speed": 6, "slime": 0},
 }
 
 define room_rest_energy = 2
@@ -16,6 +16,7 @@ define health_potion_healing = 50
 define mana_potion_healing = 30
 define academy_potion_price = 12
 define academy_pickaxe_price = 10
+define academy_lockpick_price = 4
 define academy_mana_potion_price = 10
 define academy_energy_drink_price = 8
 define academy_bread_price = 2
@@ -145,14 +146,6 @@ init python:
         if "charged_attack" in enemy:
             enemy["charged_attack"] += 2 * extra_levels
         return enemy
-
-    def dungeon_attack_damage(enemy, magic=False):
-        if magic:
-            change_player_mp(-training_spell_cost)
-            return 12 + player_stat_value("matk")
-        if enemy.get("evasion", 0) and renpy.random.randrange(100) < enemy["evasion"]:
-            return 0
-        return max(1, 5 + player_stat_value("atk") - enemy["armor"])
 
     def dungeon_enemy_damage(enemy, bypass=False, charged=False):
         if bypass:

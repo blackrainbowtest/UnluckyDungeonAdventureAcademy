@@ -32,7 +32,8 @@ testcase dungeon_reveal_smoke:
     assert not id "dungeon_room_enemy"
     assert eval renpy.showing("training_slime_sprite")
     click "Сразиться"
-    click "Ударить"
+    click id "combat_attack"
+    click id "combat_normal"
     advance until id "training_move_forward"
     assert not id "dungeon_room_enemy"
     click id "training_move_forward"
@@ -52,9 +53,15 @@ testcase dungeon_reveal_smoke:
     assert eval starter_cave_room_enemy("ore_corridor") == "cave_bat"
     run Function(dungeon_reveal_capture, "bat")
     click id "starter_cave_fight"
-    assert eval renpy.showing("starter_cave_bat")
+    assert eval renpy.showing("starter_cave_bat flying")
+    assert eval renpy.showing("dungeon_nyra")
+    assert not screen "say"
+    assert id "combat_attack"
     assert not id "dungeon_room_enemy"
-    click "Применить заклинание (8 MP)"
+    click id "combat_magic"
+    click id "combat_spell"
+    advance until screen "say"
+    assert eval not renpy.showing("starter_cave_bat")
     advance until id "starter_cave_inspect"
     assert not id "dungeon_room_enemy"
     click id "starter_cave_forward"
@@ -62,7 +69,8 @@ testcase dungeon_reveal_smoke:
     assert eval starter_cave_room_enemy("guardian_hall") == "stone_guardian"
     run Function(dungeon_reveal_capture, "guardian")
     click id "starter_cave_fight"
-    click "Применить заклинание (8 MP)"
+    click id "combat_magic"
+    click id "combat_spell"
     advance until id "starter_cave_completed"
     assert not id "dungeon_room_enemy"
     click id "starter_cave_back"

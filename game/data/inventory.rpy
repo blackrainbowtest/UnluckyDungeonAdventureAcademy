@@ -21,6 +21,10 @@
 
 # None marks an empty slot. An occupied slot contains an immutable (ID, quantity) pair.
 define inventory_resource_slots = 12
+
+init python:
+    def inventory_resource_capacity():
+        return inventory_resource_slots + max(0, player_stat_value("vit") - 5)
 define inventory_tabs = (("resources", _("Ресурсы")), ("keys", _("Ключи")), ("quest", _("Квестовые предметы")))
 
 default inventory = {
@@ -71,7 +75,7 @@ init python:
         category = inventory_category(item_id)
         current = inventory["slots"][category]
         draft = current[:]
-        limit = inventory_resource_slots if category == "resources" and not allow_overflow else None
+        limit = inventory_resource_capacity() if category == "resources" and not allow_overflow else None
         if not _inventory_place(draft, item_id, amount, item_database[item_id]["max_stack"], limit):
             return False
         current[:] = draft
@@ -105,7 +109,7 @@ init python:
     def inventory_visible_slot_count(category, columns=2):
         slots = inventory["slots"][category]
         if category == "resources":
-            return max(inventory_resource_slots, len(slots))
+            return max(inventory_resource_capacity(), len(slots))
         # Keep one free destination when the grid is otherwise full.
         cell_count = max(6, len(slots) + int(all(slots)))
         return ((cell_count + columns - 1) // columns) * columns

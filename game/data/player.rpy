@@ -41,7 +41,7 @@ default player = {
 
     "talents": {
         "stealth": "silent_step",
-        "physical": "agility",
+        "physical": "endurance",
         "cat": "cat_vision"
     },
 
@@ -90,6 +90,16 @@ init python:
     def player_stat_value(stat):
         bonus = momo_bond_attack if stat == "atk" and momo_bond_earned else 0
         return player["stats"][stat] + bonus
+
+    def player_talent(category):
+        talent = player.get("talents", {}).get(category)
+        return "endurance" if talent == "agility" else talent
+
+    def player_sync_mana_capacity():
+        player["max_mp"] = player_start_max_mp + 4 * max(0, player["stats"].get("mana", 5) - 5)
+        player["mp"] = min(player["mp"], player["max_mp"])
+
+    config.after_load_callbacks.append(player_sync_mana_capacity)
 
     def _apply_player_levels():
         previous_level = player.get("level", 1)

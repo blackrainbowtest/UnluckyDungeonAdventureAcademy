@@ -229,7 +229,8 @@ screen nyra_inventory(tutorial_food=None):
                     else:
                         if tab == "resources":
                             $ occupied = sum(stack is not None for stack in slots)
-                            text _("Занято слотов: [occupied]/[inventory_resource_slots]") size (38 if touch else 32) color "#FFF1C1"
+                            $ resource_capacity = inventory_resource_capacity()
+                            text _("Занято слотов: [occupied]/[resource_capacity]") size (38 if touch else 32) color "#FFF1C1"
                         if touch:
                             text _("Смахните список для прокрутки. Перетаскивайте за значок в углу.") size 34 color "#E0C9EB"
                         else:

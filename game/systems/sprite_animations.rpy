@@ -67,6 +67,10 @@ transform sprite_surprised:
 
 transform sprite_shake:
     offset (0, 0)
+    sprite_hit_motion
+
+transform sprite_hit_motion:
+    xoffset 0
     linear 0.06 xoffset -12
     linear 0.08 xoffset 12
     linear 0.08 xoffset -10

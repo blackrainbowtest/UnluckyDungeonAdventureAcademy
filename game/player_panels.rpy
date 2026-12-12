@@ -90,6 +90,14 @@ screen nyra_skills():
             size 44
             color "#E9B2FF"
 
+        textbutton _("Таланты"):
+            id "open_nyra_talents"
+            xpos 1070
+            ypos 137
+            xysize (252, 72)
+            style "inventory_action_button"
+            action Show("nyra_talents")
+
         grid 2 4:
             xalign 0.5
             ypos 236
@@ -123,3 +131,34 @@ screen nyra_skills():
                 ypos 1024
                 size 32
                 color "#E9B2FF"
+
+
+screen nyra_talents():
+    modal True
+    zorder 151
+
+    use nyra_player_panel(_("Таланты"), _("Закрыть навыки"), Hide("nyra_talents"), (1440, 1110)):
+        viewport:
+            xalign 0.5
+            ypos 145
+            xysize (1260, 880)
+            mousewheel True
+            draggable True
+            scrollbars "vertical"
+            vbox:
+                spacing 12
+                for category in talent_categories:
+                    text category["name"] size 39 color "#DDBBFA"
+                    for talent_id, title in category["options"]:
+                        $ chosen = player_talent(category["key"]) == talent_id
+                        frame:
+                            xfill True
+                            padding (18, 14)
+                            background Solid("#412653" if chosen else "#302137")
+                            hbox:
+                                spacing 16
+                                if not chosen:
+                                    add Transform("images/ui/hud/ui_lock.png", xysize=(34, 34), fit="contain")
+                                vbox:
+                                    text title size 35 color ("#FFE2A3" if chosen else "#DECFE4")
+                                    text talent_descriptions[talent_id] size 29 color "#E9DCEF"

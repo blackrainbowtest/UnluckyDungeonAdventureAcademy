@@ -35,6 +35,11 @@ define encyclopedia_monsters = {
         "rank": "C",
         "facts": {"basic": ("common", None)},
     },
+    "cave_mimic": {
+        "rarity": _("Необычный"),
+        "rank": "D",
+        "facts": {"basic": ("common", None)},
+    },
 }
 
 # A tuple preserves acquisition order and keeps each fact unique in saves.

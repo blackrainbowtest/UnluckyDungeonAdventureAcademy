@@ -1,0 +1,113 @@
+label lockpicking_smoke_start:
+    $ training_permit = True
+    $ dungeon_combat_taught = True
+    $ calendar_start_day(3, 1)
+    $ calendar_set_hour(12)
+    $ starter_cave_enter()
+    $ starter_cave_state["room"] = "guardian_hall"
+    $ starter_cave_state["bypassed"] = ("stone_guardian",)
+    $ starter_cave_state["findings"]["guardian_chest"] = "found"
+    $ inventory_add("lockpick", 2)
+    jump starter_cave_explore
+
+testcase lockpicking_rules_smoke:
+    run Language(None)
+    run Start("lockpicking_smoke_start")
+    assert eval lockpicking_power() == 5.0
+    assert eval [row["stages"] for row in lockpicking_difficulties.values()] == [1, 2, 5, 5, 6]
+    assert eval abs(lockpicking_amplitude(0, 0, lockpicking_difficulties["common"]) - 0.6) < 0.001
+    assert eval abs(lockpicking_amplitude(0, 0, lockpicking_difficulties["legendary"]) - 4.8) < 0.001
+    assert eval lockpicking_amplitude(-90, 90, lockpicking_difficulties["common"]) == 6.0
+    run SetDict(player["stats"], "eva", 10)
+    assert eval lockpicking_power() == 8.0
+    run SetDict(player["stats"], "spd", 10)
+    assert eval lockpicking_power() == 10.0
+    assert eval lockpicking_amplitude(0, 0, lockpicking_difficulties["legendary"]) < 4.8
+    click id "starter_cave_lockpick"
+    assert id "lockpicking_title"
+    assert eval inventory_count("lockpick") == 2
+    run SetDict(lockpicking_session.record, "target_angle", 42.0)
+    drag pos (1280, 650) to pos (1455, 650)
+    assert eval abs(lockpicking_session.angle - 42.0) < 0.5
+    if eval not renpy.variant("touch"):
+        keysym "K_RIGHT"
+        assert eval abs(lockpicking_session.angle - 45.0) < 0.5
+        keysym "K_a"
+        keysym "K_SPACE"
+    else:
+        click id "lockpicking_turn"
+    pause until eval lockpicking_session.phase == "searching" and lockpicking_session.record["completed_stages"] == 1
+    assert eval inventory_count("lockpick") == 2
+    assert eval abs(lockpicking_session.record["target_angle"] - 42.0) >= 22.0
+    run Function(setattr, renpy.store, "lockpicking_smoke_target", lockpicking_session.record["target_angle"])
+    click id "lockpicking_stop"
+    assert id "starter_cave_lockpick"
+    assert eval inventory_count("lockpick") == 2
+    click id "starter_cave_lockpick"
+    assert eval lockpicking_session.record["target_angle"] == lockpicking_smoke_target
+    assert eval lockpicking_session.record["completed_stages"] == 1
+    run Function(lockpicking_session.set_angle, -100 if lockpicking_smoke_target >= 0 else 100)
+    assert eval abs(lockpicking_session.angle) == 90.0
+    click id "lockpicking_turn"
+    run Function(lockpicking_session.confirm)
+    pause until eval lockpicking_session.phase == "pick_breaking"
+    assert eval inventory_count("lockpick") == 1
+    pause until eval lockpicking_session.phase == "searching"
+    assert eval lockpicking_session.angle == 0.0
+    assert eval lockpicking_session.record["completed_stages"] == 1 and lockpicking_session.record["target_angle"] == lockpicking_smoke_target
+    run Function(lockpicking_session.set_angle, lockpicking_smoke_target)
+    if eval not renpy.variant("touch"):
+        keysym "K_RETURN"
+    else:
+        click id "lockpicking_turn"
+    pause until eval starter_cave_state["findings"]["guardian_chest"] == "depleted"
+    assert eval inventory_count("lockpick") == 1
+    assert eval starter_cave_run["gold"] == 12 and inventory_count("mana_potion") == 1
+    assert not id "starter_cave_lockpick"
+    assert not id "starter_cave_harvest"
+    assert eval not starter_cave_finding_locked("guardian_chest")
+    exit
+
+testcase lockpicking_key_smoke:
+    run Language("english")
+    run Start("lockpicking_smoke_start")
+    run Function(inventory_remove, "lockpick")
+    click id "starter_cave_lockpick"
+    assert eval renpy.get_widget("lockpicking_screen", "lockpicking_title").text == ["Lockpicking · Guardian’s Chest"]
+    run SetDict(lockpicking_session.record, "target_angle", 60.0)
+    run Function(lockpicking_session.set_angle, -60)
+    click id "lockpicking_turn"
+    pause until eval lockpicking_session.phase == "no_lockpicks"
+    assert eval inventory_count("lockpick") == 0
+    assert eval renpy.get_widget("lockpicking_screen", "lockpicking_status").text == ["No Lockpicks"]
+    run Function(lockpicking_session.confirm)
+    assert eval lockpicking_session.phase == "no_lockpicks"
+    click id "lockpicking_stop"
+    assert eval inventory_count("lockpick") == 0 and starter_cave_finding_locked("guardian_chest")
+    run Function(inventory_add, "academy_key")
+    assert eval not starter_cave_use_chest_key("guardian_chest")
+    run Function(inventory_add, "guardian_chest_key")
+    click id "starter_cave_unlock_key"
+    assert eval starter_cave_state["findings"]["guardian_chest"] == "depleted"
+    assert eval starter_cave_run["gold"] == 12 and inventory_count("mana_potion") == 1
+    assert eval inventory_has("guardian_chest_key")
+    exit
+
+testcase lockpicking_save_smoke:
+    run Language(None)
+    run Start("lockpicking_smoke_start")
+    click id "starter_cave_lockpick"
+    run Function(lockpicking_session.set_angle, lockpicking_session.record["target_angle"])
+    click id "lockpicking_turn"
+    pause until eval lockpicking_session.phase == "searching" and lockpicking_session.record["completed_stages"] == 1
+    run Function(setattr, renpy.store, "lockpicking_saved_target", lockpicking_session.record["target_angle"])
+    run Function(renpy.save, "lockpicking-smoke-state")
+    run SetDict(lockpicking_session.record, "completed_stages", 0)
+    run Function(renpy.load, "lockpicking-smoke-state")
+    pause until screen "lockpicking_screen"
+    assert eval lockpicking_session.record["completed_stages"] == 1
+    assert eval lockpicking_session.record["target_angle"] == lockpicking_saved_target
+    assert eval inventory_count("lockpick") == 2
+    click id "lockpicking_stop"
+    run Function(renpy.unlink_save, "lockpicking-smoke-state")
+    exit

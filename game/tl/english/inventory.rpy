@@ -65,8 +65,8 @@ translate english strings:
     old "Использовано за день: [nyra_energy['drinks']]/[energy_drink_daily_limit]"
     new "Used today: [nyra_energy['drinks']]/[energy_drink_daily_limit]"
 
-    old "Занято слотов: [occupied]/[inventory_resource_slots]"
-    new "Slots used: [occupied]/[inventory_resource_slots]"
+    old "Занято слотов: [occupied]/[resource_capacity]"
+    new "Slots used: [occupied]/[resource_capacity]"
 
     old "Смахните список для прокрутки. Перетаскивайте за значок в углу."
     new "Swipe to scroll. Use the corner handle to move an item."

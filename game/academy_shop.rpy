@@ -8,6 +8,7 @@ define academy_shop_buy_stock = (
     ("mana_potion", academy_mana_potion_price),
     ("energy_drink", academy_energy_drink_price),
     ("pickaxe", academy_pickaxe_price),
+    ("lockpick", academy_lockpick_price),
 )
 define academy_shop_sell_stock = (("slime", academy_slime_price), ("copper_ore", academy_ore_price))
 define academy_shop_categories = (

@@ -7,9 +7,37 @@
 init offset = -2
 
 ## Вызываю gui.init, чтобы сбросить стили, чувствительные к стандартным
-## значениям, и задать высоту и ширину окна игры.
+## значениям, и задать виртуальный размер сцены и интерфейса.
 init python:
     gui.init(2560, 1440)
+
+## Базовый размер окна на ПК. Ren'Py масштабирует виртуальную сцену.
+define config.physical_width = 1920
+define config.physical_height = 1080
+default preferences.physical_size = (config.physical_width, config.physical_height) if renpy.variant("pc") else None
+
+init python:
+    def fit_desktop_window(size=None):
+        base_width, base_height = config.physical_width, config.physical_height
+        width, height = size or (base_width, base_height)
+        max_width, max_height = renpy.get_renderer_info().get("max_window_size", (base_width, base_height))
+        # Keep a 16:9 client area when the taskbar and window frame take up space.
+        units = min(width // 16, height // 9, max_width // 16, max_height // 9)
+        fitted = (16 * units, 9 * units)
+        if units and (preferences.fullscreen or fitted != renpy.get_physical_size()):
+            preferences.maximized = False
+            renpy.set_physical_size(fitted)
+
+    def fit_initial_desktop_window():
+        if renpy.session.get("udaa_window_size_checked"):
+            return
+        renpy.session["udaa_window_size_checked"] = True
+        if renpy.variant("pc") and not preferences.fullscreen and renpy.get_renderer_info()["resizable"]:
+            width, height = renpy.get_physical_size()
+            if abs(width * 9 - height * 16) >= 16:
+                fit_desktop_window((width, height))
+
+    config.interact_callbacks.append(fit_initial_desktop_window)
 
 ## Включить проверку на недопустимые или нестабильные свойства в экранах или
 ## преобразованиях
