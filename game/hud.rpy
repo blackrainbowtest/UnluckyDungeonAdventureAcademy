@@ -150,8 +150,7 @@ screen academy_activity_buttons(momo_here):
                 action Jump("momo_free_roam_visit")
 
         if location in ("academy_courtyard", "training_grounds"):
-            $ routes_screen = "world_map" if location == "academy_courtyard" else "academy_routes"
-            use travel_button("academy_routes", _("Маршруты по академии"), Show(routes_screen), travel_width)
+            use travel_button("academy_routes", _("Маршруты по академии"), Show("world_map"), travel_width)
 
         if location == "academy_hall":
             textbutton _("Магазин академии"):
@@ -192,15 +191,13 @@ screen academy_activity_buttons(momo_here):
                 style "location_activity_button"
                 action Jump("academy_slime_order")
         elif location == "training_grounds":
-            if training_permit:
-                use travel_button("training_entry", _("Учебное подземелье"), Jump("training_dungeon_entry"), travel_width, direction="back")
-                use travel_button("starter_cave_entry", _("Начальная пещера"), Jump("starter_cave_entry"), travel_width, direction="back")
-                if period == "morning":
-                    textbutton _("Дождаться 12:00"):
-                        id "academy_wait_until_noon"
-                        style "location_activity_button"
-                        action Jump("academy_wait_until_noon")
-            else:
+            use academy_dungeon_tiles(training_permit and period in ("day", "evening"), touch)
+            if training_permit and period == "morning":
+                fixed:
+                    xysize (travel_width, 180 if touch else 154)
+                    use academy_dungeon_tile("academy_wait_until_noon", _("Дождаться 12:00"),
+                        Jump("academy_wait_until_noon"), 122 if touch else 108, touch, symbol="12:00")
+            elif not training_permit:
                 textbutton _("Инструктаж"):
                     id "training_briefing"
                     style "location_activity_button"
@@ -260,6 +257,72 @@ screen academy_activity_buttons(momo_here):
         use nyra_room_actions()
     elif location == "academy_classroom":
         use academy_timetable(lesson)
+
+
+screen academy_dungeon_tiles(open_now, touch):
+    $ tile_size = 232 if touch else 212
+
+    grid 2 2:
+        xalign 0.5
+        spacing (18 if touch else 14)
+
+        use academy_dungeon_tile("training_entry", _("Учебное подземелье"),
+            Jump("training_dungeon_entry") if open_now else None, tile_size, touch,
+            picture="images/locations/training_dungeon.png")
+        use academy_dungeon_tile("starter_cave_entry", _("Начальная пещера"),
+            Jump("starter_cave_entry") if open_now else None, tile_size, touch,
+            picture="images/locations/starter_cave_entrance.png")
+        use academy_dungeon_tile("toxic_dungeon", _("Токсичное подземелье"),
+            None, tile_size, touch, tint="#263B2B")
+        use academy_dungeon_tile("lava_dungeon", _("Лавовое подземелье"),
+            None, tile_size, touch, tint="#4D2929")
+
+
+screen academy_dungeon_tile(tile_id, title, tile_action, tile_size, touch,
+                           picture=None, symbol=None, tint="#382A49"):
+    $ available = tile_action is not None
+    $ inner_size = tile_size - 12
+    $ caption_width = (360 if symbol else tile_size)
+
+    vbox:
+        xalign 0.5
+        spacing 4
+
+        button:
+            id tile_id
+            style "inventory_action_button"
+            xalign 0.5
+            xysize (tile_size, tile_size)
+            padding (6, 6)
+            alt title
+            action tile_action
+            sensitive available
+
+            fixed:
+                xysize (inner_size, inner_size)
+                add Solid(tint)
+                if picture:
+                    # Both entrance backgrounds are 1672 by 941.
+                    add Transform(Transform(picture, crop=(365, 0, 941, 941), crop_relative=False),
+                                  xysize=(inner_size, inner_size))
+                if symbol:
+                    text symbol:
+                        align (0.5, 0.5)
+                        size (33 if touch else 29)
+                        bold True
+                        color "#FFF1C1"
+                if not available:
+                    add Solid("#17101D66")
+                    add Transform("images/ui/hud/ui_lock.png", xysize=(76, 76), fit="contain"):
+                        align (0.5, 0.5)
+
+        text title:
+            xysize (caption_width, (50 if touch else 42) if symbol else (72 if touch else 64))
+            xalign 0.5
+            textalign 0.5
+            size (30 if touch else 26)
+            color ("#FFF1C1" if available else "#D9CADF")
+            outlines [(2, "#17101D", 0, 0)]
 
 
 screen academy_routes():

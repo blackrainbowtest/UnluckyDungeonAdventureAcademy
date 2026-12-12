@@ -115,7 +115,11 @@ init python:
         return ((cell_count + columns - 1) // columns) * columns
 
     def inventory_consume_food(item_id):
-        return bool(item_database.get(item_id, {}).get("edible") and inventory_remove(item_id))
+        item = item_database.get(item_id, {})
+        if not item.get("edible") or not inventory_remove(item_id):
+            return False
+        player_apply_food(item.get("food_bonus", {}))
+        return True
 
     def inventory_move(category, source, target, columns=2):
         slots = inventory["slots"].get(category)

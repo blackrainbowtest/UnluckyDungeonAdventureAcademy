@@ -127,3 +127,81 @@ translate english strings:
 
     old "Получено: {item} ×{amount}."
     new "Received: {item} ×{amount}."
+
+    old "Внутренний проход"
+    new "Inner Passage"
+
+    old "Каменный коридор"
+    new "Stone Corridor"
+
+    old "Обнаружена оловянная жила"
+    new "Tin vein discovered"
+
+    old "В стене видны светлые прожилки олова."
+    new "Pale veins of tin show in the wall."
+
+    old "Найден кошелёк"
+    new "Coin purse found"
+
+    old "На земле лежит потёртый кошелёк."
+    new "A worn coin purse lies on the ground."
+
+    old "Кошелёк пуст."
+    new "The purse is empty."
+
+    old "Подобрать кошелёк"
+    new "Pick up purse"
+
+    old "Найден скелет путешественника"
+    new "Traveler's skeleton found"
+
+    old "У стены лежат кости. Рядом виднеется дорожная сумка."
+    new "Bones lie against the wall. A travel bag rests beside them."
+
+    old "Сумка осмотрена."
+    new "The bag has been searched."
+
+    old "Обыскать сумку"
+    new "Search bag"
+
+    old "Найдено зелье здоровья"
+    new "Health potion found"
+
+    old "В нише стоит флакон с зельем здоровья."
+    new "A vial of health potion sits in the alcove."
+
+    old "Найдено зелье маны"
+    new "Mana potion found"
+
+    old "В нише стоит флакон с зельем маны."
+    new "A vial of mana potion sits in the alcove."
+
+    old "Ниша пуста."
+    new "The alcove is empty."
+
+    old "Взять зелье"
+    new "Take potion"
+
+    old "Найден свёрток"
+    new "Bundle found"
+
+    old "В углу кто-то оставил свёрток."
+    new "Someone left a bundle in the corner."
+
+    old "Ловушка обезврежена."
+    new "The trap has been disarmed."
+
+    old "Развернуть свёрток"
+    new "Unwrap bundle"
+
+    old "Обычный сундук"
+    new "Common Chest"
+
+    old "На полу стоит небольшой деревянный сундук."
+    new "A small wooden chest sits on the floor."
+
+    old "Здесь ничего нет."
+    new "There's nothing here."
+
+    old "Кошачий взгляд замечает ловушку."
+    new "Cat Vision spots a trap."

@@ -38,7 +38,7 @@ screen lockpicking_screen(session, chest_name):
     $ touch = renpy.variant("touch")
     $ panel = lockpicking_geometry["touch_panel" if touch else "panel"]
     $ completed = session.record["completed_stages"]
-    $ required = session.difficulty["stages"]
+    $ required = session.record["required_stages"]
     $ picks = inventory_count("lockpick")
     $ can_turn = session.phase == "searching" and picks > 0
     $ status = {
@@ -83,11 +83,9 @@ screen lockpicking_screen(session, chest_name):
             xalign 0.5
             ypos 213
             xysize lockpicking_geometry["board"]
-            add (lockpicking_art + lockpicking_geometry["core"]["file"]) at lockpicking_piece("core", session, session.phase):
-                id "lockpicking_core_art"
+            add (lockpicking_art + lockpicking_geometry["core"]["file"]) at lockpicking_piece("core", session, session.phase)
             add (lockpicking_art + lockpicking_geometry["body"]["file"]) at lockpicking_piece("body", session, None)
-            add (lockpicking_art + lockpicking_geometry["wrench"]["file"]) at lockpicking_piece("wrench", session, session.phase):
-                id "lockpicking_wrench_art"
+            add (lockpicking_art + lockpicking_geometry["wrench"]["file"]) at lockpicking_piece("wrench", session, session.phase)
             add (lockpicking_art + lockpicking_geometry["pick"]["file"]) at lockpicking_piece("pick", session, session.phase)
             add drag_input
 
@@ -98,7 +96,7 @@ screen lockpicking_screen(session, chest_name):
             if status:
                 text status id "lockpicking_status" size 38 color "#FFD891" xalign 0.5
             else:
-                text _("Найди правильное положение отмычки.") size 34 color "#FFF1C1" xalign 0.5
+                text _("Ищи положение, в котором отмычка дрожит меньше.") size 34 color "#FFF1C1" xalign 0.5
             text _("Отмычек в инвентаре: [picks]") id "lockpicking_supplies" size 32 color "#E9DCEF" xalign 0.5
 
         hbox:

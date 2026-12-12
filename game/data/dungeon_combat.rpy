@@ -122,7 +122,7 @@ init python:
 
     def dungeon_combat_regenerate():
         before = player["hp"]
-        change_player_hp(dungeon_combat_stat("vit") // 4)
+        change_player_hp(dungeon_combat_stat("vit") // 4 + daily_food_bonuses.get("combat_hp_regen", 0))
         change_player_mp(player_stat_value("mana") // 3)
         return player["hp"] - before
 

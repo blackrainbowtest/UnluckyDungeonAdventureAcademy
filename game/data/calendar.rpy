@@ -35,6 +35,7 @@ init python:
         if changed:
             energy_reset_day()
             dungeon_reset_day()
+            player_reset_food()
 
     def _calendar_next_date():
         day = game_calendar["day"] + 1
@@ -49,10 +50,12 @@ init python:
     def calendar_set_hour(hour):
         _calendar_set_datetime(game_calendar["day"], game_calendar["month"], hour)
 
+    def calendar_elapsed_days():
+        return (game_calendar["month"] - 1) * calendar_days_per_month + game_calendar["day"] - 1
+
     def calendar_weekday():
         # Day 2 of the first month is Monday (index 0).
-        elapsed_days = (game_calendar["month"] - 1) * calendar_days_per_month + game_calendar["day"] - 2
-        return elapsed_days % 7
+        return (calendar_elapsed_days() - 1) % 7
 
     def calendar_advance_hour():
         hour = game_calendar["hour"] + 1
@@ -61,6 +64,18 @@ init python:
             _calendar_set_datetime(day, month, 0)
         else:
             calendar_set_hour(hour)
+
+    def calendar_rewind_hour():
+        hour = game_calendar["hour"]
+        if hour > 0:
+            calendar_set_hour(hour - 1)
+            return
+
+        day, month = game_calendar["day"], game_calendar["month"]
+        if day > 1:
+            _calendar_set_datetime(day - 1, month, 23)
+        elif month > 1:
+            _calendar_set_datetime(calendar_days_per_month, month - 1, 23)
 
     def calendar_can_sleep():
         hour = game_calendar["hour"]

@@ -65,6 +65,9 @@ testcase dungeon_reveal_smoke:
     advance until id "starter_cave_inspect"
     assert not id "dungeon_room_enemy"
     click id "starter_cave_forward"
+    assert id "starter_cave_map_current_inner_passage"
+    assert not id "dungeon_room_enemy"
+    click id "starter_cave_forward"
     assert id "dungeon_room_enemy"
     assert eval starter_cave_room_enemy("guardian_hall") == "stone_guardian"
     run Function(dungeon_reveal_capture, "guardian")

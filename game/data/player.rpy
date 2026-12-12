@@ -58,6 +58,7 @@ default player = {
 }
 
 default monster_victory_counts = {}
+default daily_food_bonuses = {}
 
 init python:
     def monster_victories(monster_id):
@@ -96,10 +97,32 @@ init python:
         return "endurance" if talent == "agility" else talent
 
     def player_sync_mana_capacity():
-        player["max_mp"] = player_start_max_mp + 4 * max(0, player["stats"].get("mana", 5) - 5)
+        player["max_mp"] = (player_start_max_mp + 4 * max(0, player["stats"].get("mana", 5) - 5)
+                            + daily_food_bonuses.get("max_mp", 0))
         player["mp"] = min(player["mp"], player["max_mp"])
 
     config.after_load_callbacks.append(player_sync_mana_capacity)
+
+    def player_apply_food(bonuses):
+        for stat, value in bonuses.items():
+            increase = value - daily_food_bonuses.get(stat, 0)
+            if increase <= 0:
+                continue
+            daily_food_bonuses[stat] = value
+            if stat == "max_hp":
+                player["max_hp"] = player.get("max_hp", player_start_max_hp) + increase
+                change_player_hp(increase)
+            elif stat == "max_mp":
+                player_sync_mana_capacity()
+                change_player_mp(increase)
+
+    def player_reset_food():
+        if not daily_food_bonuses:
+            return
+        player["max_hp"] = player.get("max_hp", player_start_max_hp) - daily_food_bonuses.get("max_hp", 0)
+        daily_food_bonuses.clear()
+        change_player_hp(0)
+        player_sync_mana_capacity()
 
     def _apply_player_levels():
         previous_level = player.get("level", 1)

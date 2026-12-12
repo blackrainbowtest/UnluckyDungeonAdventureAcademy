@@ -1,4 +1,5 @@
 define starter_cave_entry_cost = training_entry_cost
+define starter_cave_difficulty = 1
 define starter_cave_enemies = {
     "cave_bat": {
         "name": _("Пещерная летучая мышь"), "level": 2,
@@ -31,30 +32,45 @@ define starter_cave_rooms = {
         "name": _("Вход"),
         "background": "images/locations/starter_cave_entrance.png",
         "color": "#18272D",
-        "map_pos": (130, 536),
+        "map_pos": (130, 540),
         "links": {"forward": "ore_corridor"},
     },
     "ore_corridor": {
-        "name": _("Рудный коридор"),
-        "background": "images/locations/starter_cave_ore_corridor.png",
+        "name": _("Каменный коридор"),
+        "background": "images/locations/dungeons/plain_forward.png",
         "color": "#172E35",
-        "map_pos": (130, 336),
-        "links": {"forward": "guardian_hall", "back": "entrance"},
+        "map_pos": (130, 402),
+        "links": {"forward": "inner_passage", "back": "entrance"},
         "enemy": "cave_bat",
         "blocks": ("forward",),
         "finding": "ore_vein",
+    },
+    "inner_passage": {
+        "name": _("Внутренний проход"),
+        "background": "images/locations/dungeons/plain_forward.png",
+        "color": "#263740",
+        "map_pos": (130, 264),
+        "links": {"forward": "guardian_hall", "back": "ore_corridor"},
     },
     "guardian_hall": {
         "name": _("Зал мини-босса"),
         "background": "images/locations/starter_cave_guardian_hall.png",
         "color": "#252731",
-        "map_pos": (130, 136),
-        "links": {"back": "ore_corridor"},
+        "map_pos": (130, 126),
+        "links": {"back": "inner_passage"},
         "enemy": "stone_guardian",
         "boss": True,
         "finding": "guardian_chest",
     },
 }
+
+# Finding ID, base weight, and added weight per difficulty above the first.
+define starter_cave_finding_weights = (
+    ("ore_vein", 20, 0), ("tin_vein", 15, 0),
+    ("coin_purse", 18, 0), ("travelers_skeleton", 5, 6),
+    ("health_stash", 8, 1), ("mana_stash", 8, 1),
+    ("trapped_bundle", 8, 2), ("common_chest", 8, 2),
+)
 
 define starter_cave_findings = {
     "ore_vein": {
@@ -70,13 +86,69 @@ define starter_cave_findings = {
         "map_icon": "ore_vein.png",
         "danger": "trap", "chance": 15,
     },
+    "tin_vein": {
+        "notice": _("Обнаружена оловянная жила"),
+        "description": _("В стене видны светлые прожилки олова."),
+        "depleted_text": _("Жила исчерпана."),
+        "action": _("Добыть руду"),
+        "tool": "pickaxe",
+        "tool_required": _("Нужна кирка"),
+        "item": "tin_ore", "amount": 2, "energy": 1,
+        "map_icon": "ore_vein.png",
+        "danger": "trap", "chance": 10,
+    },
+    "coin_purse": {
+        "notice": _("Найден кошелёк"),
+        "description": _("На земле лежит потёртый кошелёк."),
+        "depleted_text": _("Кошелёк пуст."),
+        "action": _("Подобрать кошелёк"),
+        "gold": 1, "energy": 0, "map_icon": "purse.png",
+    },
+    "travelers_skeleton": {
+        "notice": _("Найден скелет путешественника"),
+        "description": _("У стены лежат кости. Рядом виднеется дорожная сумка."),
+        "depleted_text": _("Сумка осмотрена."),
+        "action": _("Обыскать сумку"),
+        "item": "health_potion", "amount": 1, "gold": 2, "energy": 0,
+        "map_icon": "skeleton.png", "danger": "trap", "chance": 20,
+    },
+    "health_stash": {
+        "notice": _("Найдено зелье здоровья"),
+        "description": _("В нише стоит флакон с зельем здоровья."),
+        "depleted_text": _("Ниша пуста."),
+        "action": _("Взять зелье"),
+        "item": "health_potion", "amount": 1, "energy": 0, "map_icon": "potion.png",
+    },
+    "mana_stash": {
+        "notice": _("Найдено зелье маны"),
+        "description": _("В нише стоит флакон с зельем маны."),
+        "depleted_text": _("Ниша пуста."),
+        "action": _("Взять зелье"),
+        "item": "mana_potion", "amount": 1, "energy": 0, "map_icon": "potion.png",
+    },
+    "trapped_bundle": {
+        "notice": _("Найден свёрток"),
+        "description": _("В углу кто-то оставил свёрток."),
+        "depleted_text": _("Ловушка обезврежена."),
+        "action": _("Развернуть свёрток"),
+        "energy": 0, "map_icon": "bundle.png", "danger": "trap", "chance": 100,
+    },
+    "common_chest": {
+        "name": _("Обычный сундук"),
+        "notice": _("Найден сундук"),
+        "description": _("На полу стоит небольшой деревянный сундук."),
+        "depleted_text": _("Сундук осмотрен."),
+        "action": _("Открыть сундук"),
+        "loot_profile": "common_cave_chest", "energy": 0, "map_icon": "chest.png",
+        "danger": "mimic", "chance": 12, "lock": {"rarity": "common"},
+    },
     "guardian_chest": {
         "name": _("Сундук Стража"),
         "notice": _("Найден сундук"),
         "description": _("У стены стоит старый сундук."),
         "depleted_text": _("Сундук осмотрен."),
         "action": _("Открыть сундук"),
-        "item": "mana_potion", "amount": 1, "gold": 12, "energy": 0,
+        "loot_profile": "guardian_chest", "energy": 0,
         "map_icon": "chest.png",
         "danger": "mimic", "chance": 20,
         "lock": {"rarity": "uncommon", "key": "guardian_chest_key"},
@@ -92,7 +164,27 @@ init python:
 
     def starter_cave_initial_state():
         return {"room": "entrance", "defeated": (), "bypassed": (), "findings": {},
-                "hazards": {}, "locks": {}, "completed": False}
+                "hazards": {}, "locks": {}, "chests": {}, "completed": False}
+
+    def starter_cave_roll_findings(difficulty):
+        layout = {}
+        pool = list(starter_cave_finding_weights)
+        for room_id, chance in (("ore_corridor", 72), ("inner_passage", 56)):
+            if renpy.random.randrange(100) >= min(95, chance + 10 * (difficulty - 1)):
+                continue
+            weights = [base + bonus * (difficulty - 1) for _, base, bonus in pool]
+            finding_id = renpy.random.choices([entry[0] for entry in pool], weights=weights)[0]
+            layout[room_id] = finding_id
+            vein = finding_id in ("ore_vein", "tin_vein")
+            pool = [entry for entry in pool if entry[0] != finding_id
+                    and not (vein and entry[0] in ("ore_vein", "tin_vein"))]
+        return layout
+
+    def starter_cave_room_finding(room_id):
+        layout = starter_cave_state.get("layout")
+        if layout is not None and room_id in ("ore_corridor", "inner_passage"):
+            return layout.get(room_id)
+        return starter_cave_rooms[room_id].get("finding")
 
     def starter_cave_migrate_locks():
         if "locks" not in starter_cave_state:
@@ -102,6 +194,8 @@ init python:
                 for finding_id in starter_cave_state["findings"]
                 if starter_cave_findings.get(finding_id, {}).get("lock")
             }
+            if starter_cave_state["completed"]:
+                lockpicking_unlock(starter_cave_state["locks"], "guardian_chest")
 
     config.after_load_callbacks.append(starter_cave_migrate_locks)
 
@@ -127,12 +221,12 @@ init python:
         return None if enemy_id in starter_cave_state.get("bypassed", ()) else enemy_id
 
     def starter_cave_enter():
-        global starter_cave_run
+        global starter_cave_run, starter_cave_state
         if not dungeon_can_enter() or not energy_spend(starter_cave_entry_cost):
             return False
         starter_cave_run = {"period": game_calendar["time_of_day"], "gold": 0, "loot": {}}
-        starter_cave_state["room"] = "entrance"
-        starter_cave_state["bypassed"] = ()
+        starter_cave_state = starter_cave_initial_state()
+        starter_cave_state["layout"] = starter_cave_roll_findings(starter_cave_difficulty)
         return True
 
     def starter_cave_bypass(enemy_id):
@@ -161,11 +255,12 @@ init python:
                 room = starter_cave_rooms[destination]
                 enemy = starter_cave_room_blocker(destination)
                 threat = starter_cave_enemies[enemy]["level"] if enemy else 0
-                finding_id = room.get("finding")
+                finding_id = starter_cave_room_finding(destination)
                 loot = 0
                 if finding_id and starter_cave_state["findings"].get(finding_id) != "depleted":
                     finding = starter_cave_findings[finding_id]
-                    loot = finding["amount"] + finding.get("gold", 0) // 10
+                    profile_id = finding.get("loot_profile")
+                    loot = chest_loot_profiles[profile_id]["item_budget"][0] // 4 if profile_id else finding.get("amount", 0) + finding.get("gold", 0)
                 heappush(pending, (cost + max(1, 4 + threat * 2 - loot), path + (destination,)))
         return ()
 
@@ -209,11 +304,19 @@ init python:
         if defeated:
             return 0, 0
         inventory["gold"] += run["gold"]
+        for chest in starter_cave_state.get("chests", {}).values():
+            for item_id, amount in chest["items"].items():
+                run["loot"][item_id] = run["loot"].get(item_id, 0) + amount
         for item_id, amount in run["loot"].items():
             starter_cave_waiting_loot[item_id] = starter_cave_waiting_loot.get(item_id, 0) + amount
         return run["gold"], starter_cave_collect_loot()
 
     def starter_cave_discover(finding_id):
+        if finding_id is None:
+            room_id = starter_cave_state["room"]
+            searched = starter_cave_state.get("empty_searched", ())
+            starter_cave_state["empty_searched"] = searched + (room_id,)
+            return _("Здесь ничего нет.")
         finding = starter_cave_findings[finding_id]
         if finding_id not in starter_cave_state["findings"]:
             starter_cave_state["findings"][finding_id] = "found"
@@ -223,7 +326,7 @@ init python:
         if player_talent("cat") == "cat_vision":
             hazard = starter_cave_state.get("hazards", {}).get(finding_id)
             if hazard == "trap":
-                return _("Кошачий взгляд замечает ловушку у рудной жилы.")
+                return _("Кошачий взгляд замечает ловушку.")
             if hazard == "mimic":
                 return _("Кошачий взгляд выдаёт мимика, притворившегося сундуком.")
         return finding["description"]
@@ -255,18 +358,61 @@ init python:
                 change_player_hp(-12)
                 return "trap"
             return "mimic"
-        if not inventory_add(finding["item"], finding["amount"]):
+        if finding.get("loot_profile"):
+            starter_cave_open_chest(finding_id, finding)
+            return
+        item_id = finding.get("item")
+        if item_id and not inventory_add(item_id, finding["amount"]):
             renpy.notify(_("В сумке нет места для находки."))
             return
         if finding["energy"]:
             energy_spend(finding["energy"])
-        starter_cave_run["gold"] += finding.get("gold", 0)
+        gold = finding.get("gold", 0)
+        starter_cave_run["gold"] += gold
         starter_cave_state["findings"][finding_id] = "depleted"
-        message = renpy.translate_string(_("Получено: {item} ×{amount}."))
-        name = renpy.translate_string(item_database[finding["item"]]["name"])
-        renpy.notify(message.format(item=name, amount=finding["amount"]))
+        messages = []
+        if item_id:
+            message = renpy.translate_string(_("Получено: {item} ×{amount}."))
+            name = renpy.translate_string(item_database[item_id]["name"])
+            messages.append(message.format(item=name, amount=finding["amount"]))
+        if gold:
+            messages.append(renpy.translate_string(_("Золото: {amount}")).format(amount=gold))
+        if messages:
+            renpy.notify(" · ".join(messages))
+
+    def starter_cave_open_chest(finding_id, finding):
+        chests = starter_cave_state.setdefault("chests", {})
+        if finding_id not in chests:
+            room = starter_cave_rooms[starter_cave_state["room"]]
+            guardian = starter_cave_enemies.get(room.get("enemy"), {})
+            chests[finding_id] = chest_loot_generate(
+                chest_loot_profiles[finding["loot_profile"]],
+                guardian.get("level", 0), player.get("level", 1), starter_cave_difficulty,
+                finding.get("lock", {}).get("rarity"), calendar_elapsed_days(),
+            )
+
+        contents = chests[finding_id]
+        gold, items = chest_loot_take(contents)
+        starter_cave_run["gold"] += gold
+        messages = []
+        if gold:
+            messages.append(renpy.translate_string(_("Золото: {amount}")).format(amount=gold))
+        if items:
+            message = renpy.translate_string(_("Добыча вылазки: {loot}"))
+            names = ("{} ×{}".format(renpy.translate_string(item_database[item_id]["name"]), amount)
+                     for item_id, amount in items.items())
+            messages.append(message.format(loot=", ".join(names)))
+        if contents["items"]:
+            messages.append(renpy.translate_string(_("В сумке нет места для находки.")))
+        else:
+            starter_cave_state["findings"][finding_id] = "depleted"
+        if messages:
+            renpy.notify(" · ".join(messages))
 
     def starter_cave_backdrop(room_id):
         room = starter_cave_rooms[room_id]
-        path = location_background_file(room["background"], game_calendar["time_of_day"])
+        background = room["background"]
+        if starter_cave_room_finding(room_id) in ("ore_vein", "tin_vein"):
+            background = "images/locations/starter_cave_ore_corridor.png"
+        path = location_background_file(background, game_calendar["time_of_day"])
         return Transform(path, xysize=(config.screen_width, config.screen_height)) if path else Solid(room["color"])

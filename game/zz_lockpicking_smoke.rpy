@@ -61,8 +61,9 @@ testcase lockpicking_rules_smoke:
     else:
         click id "lockpicking_turn"
     pause until eval starter_cave_state["findings"]["guardian_chest"] == "depleted"
-    assert eval inventory_count("lockpick") == 1
-    assert eval starter_cave_run["gold"] == 12 and inventory_count("mana_potion") == 1
+    assert eval inventory_count("lockpick") >= 1
+    assert eval 14 <= starter_cave_run["gold"] <= 19
+    assert eval sum(inventory_count(item_id) for item_id in chest_loot_profiles["guardian_chest"]["items"]) > 1
     assert not id "starter_cave_lockpick"
     assert not id "starter_cave_harvest"
     assert eval not starter_cave_finding_locked("guardian_chest")
@@ -89,8 +90,33 @@ testcase lockpicking_key_smoke:
     run Function(inventory_add, "guardian_chest_key")
     click id "starter_cave_unlock_key"
     assert eval starter_cave_state["findings"]["guardian_chest"] == "depleted"
-    assert eval starter_cave_run["gold"] == 12 and inventory_count("mana_potion") == 1
+    assert eval 14 <= starter_cave_run["gold"] <= 19
+    assert eval any(inventory_has(item_id) for item_id in chest_loot_profiles["guardian_chest"]["items"])
     assert eval inventory_has("guardian_chest_key")
+    exit
+
+testcase chest_loot_full_bag:
+    run Language(None)
+    run Start("lockpicking_smoke_start")
+    run Function(inventory_add, "lockpick", 18)
+    run Function(inventory_add, "bread", 220)
+    run Function(inventory_add, "guardian_chest_key")
+    click id "starter_cave_unlock_key"
+    pause until id "starter_cave_harvest"
+    assert eval starter_cave_state["chests"]["guardian_chest"]["items"]
+    assert eval starter_cave_state["chests"]["guardian_chest"]["gold"] == 0
+    assert eval 14 <= starter_cave_run["gold"] <= 19
+    run SetDict(renpy.session, "chest_loot_pending", dict(starter_cave_state["chests"]["guardian_chest"]["items"]))
+    run SetDict(renpy.session, "chest_loot_gold", starter_cave_run["gold"])
+    run SetDict(player, "level", 10)
+    click id "starter_cave_harvest"
+    assert eval starter_cave_state["chests"]["guardian_chest"]["items"] == renpy.session["chest_loot_pending"]
+    assert eval starter_cave_run["gold"] == renpy.session["chest_loot_gold"]
+    run Function(inventory_remove, "bread", 80)
+    click id "starter_cave_harvest"
+    pause until eval starter_cave_state["findings"]["guardian_chest"] == "depleted"
+    assert eval all(inventory_count(item) == amount + (20 if item == "lockpick" else 0) for item, amount in renpy.session["chest_loot_pending"].items())
+    assert eval starter_cave_run["gold"] == renpy.session["chest_loot_gold"]
     exit
 
 testcase lockpicking_save_smoke:
@@ -100,14 +126,19 @@ testcase lockpicking_save_smoke:
     run Function(lockpicking_session.set_angle, lockpicking_session.record["target_angle"])
     click id "lockpicking_turn"
     pause until eval lockpicking_session.phase == "searching" and lockpicking_session.record["completed_stages"] == 1
-    run Function(setattr, renpy.store, "lockpicking_saved_target", lockpicking_session.record["target_angle"])
+    run SetDict(renpy.session, "udaa_lockpicking_saved_target", lockpicking_session.record["target_angle"])
+    run Function(lockpicking_session.set_angle, -90 if lockpicking_session.record["target_angle"] >= 0 else 90)
+    click id "lockpicking_turn"
+    pause until eval lockpicking_session.phase == "pick_breaking"
     run Function(renpy.save, "lockpicking-smoke-state")
     run SetDict(lockpicking_session.record, "completed_stages", 0)
+    run SetDict(lockpicking_session.record, "target_angle", 0.0)
     run Function(renpy.load, "lockpicking-smoke-state")
     pause until screen "lockpicking_screen"
+    pause until eval lockpicking_session.phase == "searching"
     assert eval lockpicking_session.record["completed_stages"] == 1
-    assert eval lockpicking_session.record["target_angle"] == lockpicking_saved_target
-    assert eval inventory_count("lockpick") == 2
+    assert eval lockpicking_session.record["target_angle"] == renpy.session["udaa_lockpicking_saved_target"]
+    assert eval inventory_count("lockpick") == 1
     click id "lockpicking_stop"
     run Function(renpy.unlink_save, "lockpicking-smoke-state")
     exit

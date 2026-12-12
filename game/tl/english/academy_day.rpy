@@ -422,3 +422,26 @@ translate english strings:
     old "Продать единицу слизи (+[academy_slime_price] золота)"
     new "Sell one slime (+[academy_slime_price] gold)"
 
+    old "Токсичное подземелье"
+    new "Toxic Dungeon"
+
+    old "Лавовое подземелье"
+    new "Lava Dungeon"
+
+    old "Оловянная руда"
+    new "Tin ore"
+
+    old "Светлая руда из Начальной пещеры."
+    new "Pale ore from the Starter Cave."
+
+    old "До конца дня: +5 к максимуму HP."
+    new "Until the end of the day: +5 max HP."
+
+    old "До конца дня: +5 к максимуму MP."
+    new "Until the end of the day: +5 max MP."
+
+    old "До конца дня: +15 к максимуму HP и MP."
+    new "Until the end of the day: +15 max HP and MP."
+
+    old "До конца дня: +5 HP за ход в бою."
+    new "Until the end of the day: recover 5 HP per combat turn."

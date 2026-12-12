@@ -41,8 +41,8 @@ translate english strings:
     old "Прогресс: [completed]/[required]"
     new "Progress: [completed]/[required]"
 
-    old "Найди правильное положение отмычки."
-    new "Find the correct lockpick position."
+    old "Ищи положение, в котором отмычка дрожит меньше."
+    new "Find the position where the lockpick shakes less."
 
     old "Отмычек в инвентаре: [picks]"
     new "Lockpicks in inventory: [picks]"

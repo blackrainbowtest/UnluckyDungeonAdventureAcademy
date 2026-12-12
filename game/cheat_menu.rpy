@@ -97,7 +97,14 @@ screen academy_cheat_menu():
     $ locations_total = len(location_database)
     $ hud_story_mode = renpy.get_screen_variable("story_mode", "hud") if renpy.get_screen("hud") else None
     $ can_skip_breakfast = hud_story_mode and academy_first_school_day() and game_calendar["hour"] < academy_lesson_hours[0][0]
-    $ can_skip_day = day_01_completed and hud_story_mode is False and training_run is None and starter_cave_run is None
+    $ in_expedition = training_run is not None or starter_cave_run is not None
+    $ can_skip_day = day_01_completed and hud_story_mode is False and not in_expedition
+    $ hour = game_calendar["hour"]
+    $ clock = "{:02d}:00".format(hour)
+    $ first_day = game_calendar["day"] == 1 and game_calendar["month"] == 1
+    # A date change resets daily dungeon progress, including the current cave room.
+    $ can_rewind = hour > 0 or (not first_day and not in_expedition)
+    $ can_advance = hour < 23 or not in_expedition
 
     add "gui/overlay/confirm.png"
 
@@ -136,6 +143,14 @@ screen academy_cheat_menu():
                 text _("HP: [player['hp']]/[max_hp]   ·   MP: [player['mp']]/[max_mp]   ·   Энергия: [energy]/[energy_capacity]"):
                     size (40 if touch else 33)
                     color "#E9B2FF"
+
+                hbox:
+                    spacing 16
+                    text _("Время: [clock]") yalign 0.5 size (40 if touch else 33) color "#FFF1C1"
+                    use academy_cheat_button("cheat_hour_back", _("На час назад"),
+                        Function(cheat_apply, calendar_rewind_hour), enabled=can_rewind, touch=touch)
+                    use academy_cheat_button("cheat_hour_forward", _("На час вперёд"),
+                        Function(cheat_apply, calendar_advance_hour), enabled=can_advance, touch=touch)
 
                 hbox:
                     spacing 18

@@ -156,7 +156,7 @@ screen starter_cave_actions(interactive=True):
     $ room = starter_cave_rooms[room_id]
     $ enemy_id = starter_cave_room_enemy(room_id)
     $ blocker = starter_cave_room_blocker(room_id)
-    $ finding_id = room.get("finding")
+    $ finding_id = starter_cave_room_finding(room_id)
     $ finding_status = starter_cave_state["findings"].get(finding_id)
     $ panel_width = 710 if renpy.variant("touch") else 630
     $ travel_width = panel_width - 48
@@ -192,56 +192,91 @@ screen starter_cave_actions(interactive=True):
                         sensitive (interactive and player["mp"] >= training_invisibility_cost)
                         action Return(("bypass", enemy_id))
 
-            if finding_id and not blocker:
-                $ finding = starter_cave_findings[finding_id]
-                if finding_status != "depleted":
-                    textbutton _("Осмотреться"):
-                        id "starter_cave_inspect"
-                        style "starter_cave_button"
-                        sensitive interactive
-                        action Return(("inspect", finding_id))
-                if finding_status == "found":
-                    $ problem = starter_cave_finding_problem(finding_id)
-                    if player_talent("cat") == "cat_vision":
-                        $ hazard = starter_cave_state.get("hazards", {}).get(finding_id)
-                        if hazard:
-                            text (_("Замечена ловушка") if hazard == "trap" else _("В сундуке мимик")):
-                                id "starter_cave_hazard_detected"
-                                size 29
-                                color "#FFD891"
-                    if starter_cave_finding_locked(finding_id):
-                        $ key_id = finding["lock"].get("key")
-                        $ has_key = key_id and inventory_has(key_id)
-                        $ has_picks = inventory_has("lockpick")
-                        if key_id:
-                            textbutton _("Открыть ключом"):
-                                id "starter_cave_unlock_key"
-                                style "starter_cave_button"
-                                sensitive (interactive and has_key)
-                                action Return(("unlock_key", finding_id))
-                        textbutton _("Взломать замок"):
-                            id "starter_cave_lockpick"
-                            style "starter_cave_button"
-                            sensitive (interactive and has_picks)
-                            action Return(("lockpick", finding_id))
-                        if not has_key and not has_picks:
-                            text _("Нужны отмычки или подходящий ключ.") size 28 color "#DFC4AD"
-                    else:
-                        textbutton renpy.translate_string(finding["action"]):
-                            id "starter_cave_harvest"
-                            style "starter_cave_button"
-                            sensitive (interactive and not problem)
-                            action Return(("harvest", finding_id))
-                    if problem:
-                        text renpy.translate_string(problem) id "starter_cave_harvest_problem" size 28 color "#DFC4AD"
-                elif finding_status == "depleted":
-                    text renpy.translate_string(finding["depleted_text"]) size 32 color "#DFC4AD"
-
             if room_id == "entrance":
                 use travel_button("starter_cave_leave", _("Выйти на площадку"), Return(("flee", None)),
                                   travel_width, direction="exit", enabled=interactive)
             if room.get("boss") and starter_cave_state["completed"]:
                 text _("Пещера пройдена") id "starter_cave_completed" size 36 color "#A6E2B9"
+
+
+    if interactive and not blocker and (finding_id or room_id in ("ore_corridor", "inner_passage")):
+        use starter_cave_finding_actions(room_id, finding_id, finding_status)
+
+
+screen starter_cave_finding_actions(room_id, finding_id, status):
+    $ finding = starter_cave_findings.get(finding_id)
+    $ size = 216 if renpy.variant("touch") else 186
+
+    vbox:
+        align (0.5, 0.5)
+        spacing 12
+
+        if status == "found":
+            $ problem = starter_cave_finding_problem(finding_id)
+            $ hazard = starter_cave_state.get("hazards", {}).get(finding_id) if player_talent("cat") == "cat_vision" else None
+            if hazard:
+                text (_("Замечена ловушка") if hazard == "trap" else _("В сундуке мимик")):
+                    id "starter_cave_hazard_detected"
+                    style "starter_cave_finding_status"
+                    color "#FFD891"
+
+            if starter_cave_finding_locked(finding_id):
+                $ key_id = finding["lock"].get("key")
+                $ has_key = bool(key_id and inventory_has(key_id))
+                $ has_picks = inventory_has("lockpick")
+                hbox:
+                    xalign 0.5
+                    spacing 16
+                    if key_id:
+                        use starter_cave_finding_tile("starter_cave_unlock_key", _("Открыть ключом"), "unlock_key",
+                            Return(("unlock_key", finding_id)), has_key, size)
+                    use starter_cave_finding_tile("starter_cave_lockpick", _("Взломать замок"), "lockpick",
+                        Return(("lockpick", finding_id)), has_picks, size)
+                if not has_key and not has_picks:
+                    text _("Нужны отмычки или подходящий ключ.") style "starter_cave_finding_status"
+            else:
+                use starter_cave_finding_tile("starter_cave_harvest", finding["action"], finding_id,
+                    Return(("harvest", finding_id)), not problem, size)
+            if problem:
+                text renpy.translate_string(problem) id "starter_cave_harvest_problem" style "starter_cave_finding_status"
+        elif status == "depleted":
+            text renpy.translate_string(finding["depleted_text"]) style "starter_cave_finding_status"
+        elif room_id not in starter_cave_state.get("empty_searched", ()):
+            use starter_cave_finding_tile("starter_cave_inspect", _("Осмотреться"), "inspect",
+                Return(("inspect", finding_id)), True, size)
+
+
+screen starter_cave_finding_tile(button_id, title, art_name, tile_action, enabled, size):
+    $ art_path = "images/ui/dungeon_findings/" + art_name + ".png"
+    $ has_art = renpy.loadable(art_path)
+    button:
+        id button_id
+        style "inventory_action_button"
+        xalign 0.5
+        xysize (size, size)
+        padding (10, 10)
+        alt renpy.translate_string(title)
+        action tile_action
+        sensitive enabled
+        fixed:
+            xysize (size - 20, size - 20)
+            if has_art:
+                add Transform(art_path, xysize=(size - 22, size - 78), fit="contain"):
+                    align (0.5, 0.0)
+            text renpy.translate_string(title):
+                style "starter_cave_finding_status"
+                align (0.5, 1.0 if has_art else 0.5)
+                xmaximum (size - 20)
+                text_align 0.5
+                color ("#FFF1C1" if enabled else "#B6A5BF")
+
+
+style starter_cave_finding_status:
+    xalign 0.5
+    size 28
+    color "#FFF1C1"
+    outlines [(2, "#15111C", 0, 0)]
+
 
 screen starter_cave_map():
     $ current_room = starter_cave_state["room"]
@@ -249,12 +284,12 @@ screen starter_cave_map():
     for room_id, room in starter_cave_rooms.items():
         if room.get("boss") and not starter_cave_state["completed"]:
             $ markers[room_id] = ("boss.png", "◆", "#E2C681", (10, 10), 1.0)
-        $ finding_id = room.get("finding")
+        $ finding_id = starter_cave_room_finding(room_id)
         $ status = starter_cave_state["findings"].get(finding_id)
         if status and room_id not in markers:
             $ finding_icon = starter_cave_findings[finding_id]["map_icon"]
             $ markers[room_id] = (finding_icon, "■", "#BFDCE5", (68, 68), 0.35 if status == "depleted" else 1.0)
-    use dungeon_room_map(starter_cave_rooms, current_room, "starter_cave", markers, starter_cave_room_enemy(current_room), starter_cave_room_enemy, starter_cave_route(current_room))
+    use dungeon_room_map(starter_cave_rooms, current_room, "starter_cave", markers, starter_cave_room_enemy(current_room), starter_cave_room_enemy, starter_cave_route(current_room), map_align=(0.025, 0.56))
 
 transform dungeon_room_enemy_position:
     xcenter 1650
@@ -262,15 +297,14 @@ transform dungeon_room_enemy_position:
     yoffset -76
     zoom 0.72
 
-screen dungeon_room_map(rooms, current_room, id_prefix, markers=None, enemy_id=None, enemy_at=None, route=()):
+screen dungeon_room_map(rooms, current_room, id_prefix, markers=None, enemy_id=None, enemy_at=None, route=(), map_align=(0.50, 0.36)):
     $ route_edges = set(zip(route, route[1:]))
     if enemy_id:
         add dungeon_enemy_sprite_tags[enemy_id] at dungeon_room_enemy_position:
             id "dungeon_room_enemy"
 
     frame:
-        xalign 0.50
-        yalign 0.36
+        align map_align
         padding (18, 18)
         background Solid("#121A22EB")
 

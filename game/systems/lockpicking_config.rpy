@@ -45,11 +45,11 @@ define lockpicking_geometry = {
     "panel": (1640, 1300),
     "touch_panel": (1840, 1300),
     "board": (1240, 790),
-    "center": (620, 445),
+    "center": (620, 465),
     "body": {"file": "lock_body.png", "size": 632, "pivot": (0.50, 0.50), "rotation": 0.0},
     "core": {"file": "lock_core.png", "size": 507, "pivot": (0.50, 0.50), "rotation": 0.0},
     "wrench": {"file": "tension_wrench.png", "size": 284, "pivot": (0.057, 0.613), "rotation": 0.0},
-    "pick": {"file": "lockpick.png", "size": 386, "pivot": (0.878, 0.127), "rotation": 135.0},
+    "pick": {"file": "lockpick.png", "size": 360, "pivot": (0.878, 0.127), "rotation": 135.0},
     "wrench_inset": 28.0,
 }
 

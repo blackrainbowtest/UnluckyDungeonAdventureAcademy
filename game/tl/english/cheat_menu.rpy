@@ -11,6 +11,15 @@ translate english strings:
     old "Количество"
     new "Amount"
 
+    old "Время: [clock]"
+    new "Time: [clock]"
+
+    old "На час назад"
+    new "Back one hour"
+
+    old "На час вперёд"
+    new "Forward one hour"
+
     old "Дать золото"
     new "Add gold"
 

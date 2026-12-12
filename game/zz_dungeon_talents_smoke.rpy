@@ -17,7 +17,7 @@ testcase dungeon_talents_world:
     assert id "starter_cave_heard_ore_corridor"
     assert id "starter_cave_heard_guardian_hall"
     run SetDict(player["talents"], "cat", "instinct")
-    assert eval starter_cave_route("entrance") == ("entrance", "ore_corridor", "guardian_hall")
+    assert eval starter_cave_route("entrance") == ("entrance", "ore_corridor", "inner_passage", "guardian_hall")
     click id "starter_cave_forward"
     click id "starter_cave_bypass"
     advance until id "starter_cave_forward"
@@ -28,6 +28,8 @@ testcase dungeon_talents_world:
     assert id "starter_cave_fight"
     assert not id "starter_cave_bypass"
     click id "starter_cave_forward"
+    assert id "starter_cave_map_current_inner_passage"
+    click id "starter_cave_forward"
     click id "starter_cave_bypass"
     advance until id "starter_cave_harvest"
     assert eval player["mp"] == 38 and not starter_cave_state["completed"]
@@ -35,7 +37,8 @@ testcase dungeon_talents_world:
     assert id "starter_cave_fight"
     click id "starter_cave_harvest"
     assert eval starter_cave_state["findings"]["guardian_chest"] == "depleted"
-    assert eval starter_cave_run["gold"] == 12 and inventory_has("mana_potion")
+    assert eval 14 <= starter_cave_run["gold"] <= 19
+    assert eval any(inventory_has(item_id) for item_id in chest_loot_profiles["guardian_chest"]["items"])
     assert id "dungeon_room_enemy"
     exit
 

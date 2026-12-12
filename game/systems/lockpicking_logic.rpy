@@ -52,7 +52,7 @@ init python:
         if not left and not right:
             return renpy.random.uniform(low, high)
         sample = renpy.random.uniform(0.0, left + right)
-        return low + sample if sample < left else right_start + sample - left
+        return low + sample if left and (not right or sample <= left) else right_start + sample - left
 
     class LockpickingSession(renpy.python.RevertableObject):
         def __init__(self, locks, chest_id, rarity):
@@ -60,6 +60,7 @@ init python:
                 "rarity": rarity, "completed_stages": 0, "is_locked": True, "target_angle": None,
             })
             self.rarity = self.record["rarity"]
+            self.record.setdefault("required_stages", self.difficulty["stages"])
             self.angle = 0.0
             self.phase = "searching" if inventory_has("lockpick") else "no_lockpicks"
             self.started = lockpicking_time.monotonic()
@@ -122,7 +123,7 @@ init python:
         def finish_attempt(self):
             if self.success:
                 self.record["completed_stages"] += 1
-                if self.record["completed_stages"] == self.difficulty["stages"]:
+                if self.record["completed_stages"] >= self.record["required_stages"]:
                     self.record["is_locked"] = False
                     self.record["target_angle"] = None
                     self.set_phase("completed")
