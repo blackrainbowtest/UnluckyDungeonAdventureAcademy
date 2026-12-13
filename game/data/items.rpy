@@ -21,6 +21,7 @@
 
 # Общий каталог предметов.
 define item_database = {
+    **dungeon_materials,
     "bread": {
         "name": _("Хлеб"),
         "description": _("Ломтик хлеба для завтрака."),

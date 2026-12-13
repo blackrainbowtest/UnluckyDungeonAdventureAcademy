@@ -25,7 +25,7 @@ init python:
         renpy.show_screen("dungeon_combat_number", amount, x, y, tag, _tag=tag, _layer="master", _zorder=100)
 
     def dungeon_inspect_enemy(monster_id):
-        bounds = renpy.get_image_bounds(dungeon_enemy_sprite_tags[monster_id])
+        bounds = renpy.get_image_bounds(dungeon_enemy_sprite_tag(monster_id))
         if bounds is not None:
             renpy.hide_screen("dungeon_enemy_hp_labels", layer="master")
             renpy.show_screen("dungeon_enemy_hp_labels", monster_id, bounds, _layer="master", _zorder=105)
@@ -170,7 +170,7 @@ screen dungeon_battle_controls(monster_id, feedback, mode="main"):
     $ spacing = 20 if touch else 16
     $ top = config.screen_height - size - (140 if touch else 108)
     $ enough_mana = player["mp"] >= training_spell_cost
-    $ enemy_tag = dungeon_enemy_sprite_tags[monster_id]
+    $ enemy_tag = dungeon_enemy_sprite_tag(monster_id)
     $ enemy_bounds = renpy.get_image_bounds(enemy_tag)
     if enemy_bounds:
         $ enemy_x, enemy_y, enemy_width, enemy_height = map(int, enemy_bounds)
@@ -189,11 +189,12 @@ screen dungeon_battle_controls(monster_id, feedback, mode="main"):
 
     if mode == "target":
         $ buttons = [
-            ("body", _("Корпус"), _("Нанести обычный урон по здоровью стража."), combat_icon_dir + "body.png", None, True, None),
+            ("body", _("Корпус"), _("Нанести урон по здоровью противника."), combat_icon_dir + "body.png", None, True, None),
             ("back", _("Назад"), _("Вернуться к действиям без расхода хода."), None, travel_arrows["exit"], True, None),
         ]
         if combat_arm_hp:
-            $ buttons.insert(1, ("arm", _("Рука"), _("Повредить руку. Поломка лишит стража тяжёлого удара."), combat_icon_dir + "arm.png", None, True, None))
+            $ part_icon = combat_icon_dir + ("leg.png" if combat_enemy.get("part") == "leg" else "arm.png")
+            $ buttons.insert(1, ("arm", dungeon_part_name(combat_enemy), _("Сломанная часть тела лишает противника тяжёлого удара."), part_icon, None, True, None))
     elif mode == "attack":
         $ buttons = [
             ("quick", _("Быстрая"), _("Меньше урона, выше точность. Скорость и уклонение усиливают удар, следующий ход наступит раньше."), None, None, True, None),
@@ -235,9 +236,12 @@ screen dungeon_battle_controls(monster_id, feedback, mode="main"):
         $ combat_enemy_name = combat_enemy["name"]
         $ messages.append(renpy.translate_string(_("[combat_enemy_name!t] · [combat_hp] HP. У Найры [player['hp']] HP и [player['mp']] MP.")))
     if combat_charging:
-        $ messages.append(renpy.translate_string(_("Страж готовит тяжёлый удар!")))
-    elif feedback:
+        $ warning = _("Страж готовит тяжёлый удар!") if monster_id == "stone_guardian" else _("Противник готовит тяжёлый удар!")
+        $ messages.append(renpy.translate_string(warning))
+    if feedback:
         $ messages.append(" ".join(renpy.translate_string(line) for line in feedback))
+    if combat_player_effects:
+        $ messages.append(" · ".join("{} ×{}".format(renpy.translate_string(dungeon_effect_specs[effect][0]), turns) for effect, turns in combat_player_effects.items()))
 
     if messages:
         frame:

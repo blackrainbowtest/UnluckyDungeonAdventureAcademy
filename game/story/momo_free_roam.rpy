@@ -148,6 +148,10 @@ label momo_free_roam_visit:
             call momo_bowls from momo_after_bowls
             $ momo_new_bond = _return
 
+        "Сыграть в «Камень, ножницы, бумага»" if momo_room == "dormitory_5_lounge" and momo_can_act("rps"):
+            call momo_rps_match(True) from momo_after_rps_match
+            $ momo_new_bond = momo_change_friendship("rps", 5 if _return > 0 else 3 if _return < 0 else 4)
+
         "Попрощаться":
             pass
 

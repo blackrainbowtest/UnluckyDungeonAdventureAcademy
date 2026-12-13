@@ -101,6 +101,10 @@ screen create_nyra():
     default open_category = None
     default editing_name = False
     $ touch_input = renpy.variant("touch")
+    $ name_width = 400 if touch_input else 540
+    $ name_text = player["name"].replace("{", "{{")
+    $ name_text_width = Text(name_text, font=gui.name_text_font, size=48, layout="nobreak", substitute=False).size()[0]
+    $ name_font_size = min(48, int(48 * (name_width - 20) / max(1, name_text_width)))
 
     add "gui/character_creation/backgrounds/character_creation_bg.png"
 
@@ -150,18 +154,22 @@ screen create_nyra():
 
     if not touch_input or editing_name:
         input:
-            pos (270, 758)
+            id "nyra_name_input"
+            pos (270, 748)
             value DictInputValue(player, "name")
             length nyra_name_max_length
-            xysize ((400 if touch_input else 540), 52)
-            size 30
+            xysize (name_width, 72)
+            font gui.name_text_font
+            size name_font_size
+            layout "nobreak"
             textalign 0.5
             action (SetScreenVariable("editing_name", False) if touch_input else None)
     else:
-        textbutton (player["name"].replace("{", "{{").replace("[", "[[") or _("Введите имя")):
+        textbutton (name_text.replace("[", "[[") or _("Введите имя")):
+            id "nyra_name_edit"
             pos (240, 744)
             xysize (600, 74)
-            text_size 30
+            text_size name_font_size
             text_align (0.5, 0.5)
             action SetScreenVariable("editing_name", True)
 

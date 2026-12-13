@@ -24,11 +24,49 @@ default combat_buff = None
 default combat_buff_turns = 0
 default combat_used_ability = False
 default combat_dash_day = None
+default combat_player_effects = {}
+
+define dungeon_part_names = {"arm": _("Рука"), "claw": _("Клешня"), "leg": _("Нога")}
+define dungeon_effect_specs = {
+    "poison": (_("Отравление"), 3, 3),
+    "burn": (_("Ожог"), 2, 5),
+    "slow": (_("Замедление"), 2, 0),
+}
 
 init python:
-    def dungeon_show_enemy(monster_id, placement):
-        tag = dungeon_enemy_sprite_tags[monster_id]
-        renpy.show((tag,) + (renpy.get_attributes(tag) or ()), at_list=[placement])
+    def dungeon_enemy_sprite_tag(monster_id):
+        return dungeon_enemy_sprite_tags.get(monster_id, "dungeon_enemy_" + monster_id)
+
+    def dungeon_enemy_image(monster_id):
+        tag = dungeon_enemy_sprite_tag(monster_id)
+        if monster_id == "cave_bat":
+            return tag + " flying"
+        if renpy.has_image((tag, "idle"), exact=True):
+            return tag + " idle"
+        return tag
+
+    def dungeon_enemy_placeholder():
+        return Fixed(
+            Transform(Solid("#AF7CC7"), align=(0.5, 0.72), xysize=(284, 284)),
+            Transform(Solid("#23172F"), align=(0.5, 0.72), xysize=(268, 268)),
+            Text("?", size=180, bold=True, color="#E9B2FF", align=(0.5, 0.68)),
+            xysize=(960, 1020),
+        )
+
+    def dungeon_show_enemy(monster_id, placement, guardian_attack=False):
+        tag = dungeon_enemy_sprite_tag(monster_id)
+        pose = "idle"
+        if guardian_attack:
+            pose = "heavy_attack"
+        elif combat_enemy and combat_enemy.get("arm_hp") and not combat_arm_hp:
+            pose = "arm_broken" if monster_id == "stone_guardian" else "part_broken"
+        elif monster_id == "stone_guardian":
+            pose = "neutral"
+        image = tag + " " + pose if renpy.has_image((tag, pose), exact=True) else dungeon_enemy_image(monster_id)
+        renpy.show(image, at_list=[placement])
+
+    def dungeon_part_name(enemy):
+        return dungeon_part_names[enemy.get("part", "arm")]
 
     def dungeon_combat_stat(stat):
         return player_stat_value(stat) + combat_talent_bonuses.get(combat_buff, {}).get(stat, 0)
@@ -39,6 +77,7 @@ init python:
     def dungeon_combat_start_timeline():
         global combat_timeline, combat_enemy_turns, combat_first_strike
         global combat_staggered, combat_stance, combat_buff, combat_buff_turns, combat_used_ability
+        global combat_player_effects
         combat_enemy_turns = 0
         combat_first_strike = player_talent("stealth") == "silent_step"
         nyra_time = dungeon_turn_gap(player_stat_value("spd"))
@@ -52,13 +91,15 @@ init python:
         combat_buff = None
         combat_buff_turns = 0
         combat_used_ability = False
+        combat_player_effects = {}
 
     def dungeon_next_actor(timeline):
         return "nyra" if timeline["nyra"] <= timeline["enemy"] else "enemy"
 
     def dungeon_advance_timeline(timeline, actor, action=None, brace=False):
         if actor == "nyra":
-            gap = dungeon_turn_gap(dungeon_combat_stat("spd"))
+            speed = dungeon_combat_stat("spd") - (2 if "slow" in combat_player_effects else 0)
+            gap = dungeon_turn_gap(speed)
             gap = gap * {"quick": 80, "heavy": 125}.get(action, 100) // 100
         else:
             gap = dungeon_turn_gap(combat_enemy.get("speed", 5))
@@ -108,6 +149,8 @@ init python:
 
     def dungeon_enemy_strike(charged):
         attack = combat_enemy["charged_attack"] if charged else combat_enemy["attack"]
+        if combat_hp * 2 <= combat_enemy["hp"]:
+            attack += combat_enemy.get("rage", 0)
         defense = dungeon_combat_stat("def")
         endurance = dungeon_combat_stat("vit")
         evasion = 5 + 3 * dungeon_combat_stat("eva") - combat_enemy.get("speed", 5)
@@ -119,6 +162,40 @@ init python:
         if combat_stance == "guard":
             mitigation += 0.9 * defense + 0.65 * endurance
         return max(1, int(attack - mitigation))
+
+    def dungeon_enemy_regenerate(monster_id):
+        global combat_hp, combat_feedback
+        restored = min(combat_enemy.get("regen", 0), combat_enemy["hp"] - combat_hp)
+        if restored:
+            combat_hp += restored
+            dungeon_show_combat_number(restored, monster_id)
+            combat_feedback += (dungeon_combat_note(_("Противник восстанавливает {hp} HP."), hp=restored),)
+
+    def dungeon_apply_enemy_effect():
+        global combat_feedback
+        effect = combat_enemy.get("effect")
+        if effect == "drain":
+            drained = min(4, player["mp"])
+            if drained:
+                change_player_mp(-drained)
+                combat_feedback += (dungeon_combat_note(_("Противник поглощает {mp} MP."), mp=drained),)
+        elif effect in dungeon_effect_specs:
+            combat_player_effects[effect] = dungeon_effect_specs[effect][1]
+
+    def dungeon_tick_player_effects():
+        global combat_feedback
+        for effect, turns in tuple(combat_player_effects.items()):
+            name, _duration, damage = dungeon_effect_specs[effect]
+            if damage:
+                applied = min(player["hp"], damage)
+                change_player_hp(-applied)
+                dungeon_show_combat_number(-applied)
+                combat_feedback += (dungeon_combat_note(_("{effect} наносит {damage} урона."),
+                                    effect=renpy.translate_string(name), damage=applied),)
+            if turns == 1:
+                del combat_player_effects[effect]
+            else:
+                combat_player_effects[effect] = turns - 1
 
     def dungeon_combat_regenerate():
         before = player["hp"]
@@ -137,3 +214,10 @@ init python:
         combat_dash_day = today
         change_player_hp(1 - player["hp"])
         return True
+
+init 1 python hide:
+    png_files = renpy.list_files()
+    for monster_id, enemy in deep_cave_enemies.items():
+        renpy.image(dungeon_enemy_sprite_tag(monster_id),
+                    day01_sprite(monster_id, "neutral", enemy["name"], png_files,
+                                 fallback=dungeon_enemy_placeholder()))

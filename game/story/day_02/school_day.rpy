@@ -8,6 +8,7 @@ define day_02_rps_beats = {"rock": "scissors", "scissors": "paper", "paper": "ro
 default day_02_short_break_done = False
 default day_02_lunch_bell_heard = False
 default day_02_after_classes_done = False
+default momo_rps_in_lounge = False
 
 init python:
     def day_02_short_break_pending():
@@ -36,6 +37,7 @@ label day_02_short_break:
     nyra "Понравилось. Карту поняла. Уверенно — через раз."
     day01_momo "А я уверенно держала карту вверх ногами. Давай до звонка три раунда в камень, ножницы, бумагу?"
 
+label momo_rps_match(momo_rps_in_lounge=False):
     $ rps_round = 1
     $ rps_nyra_score = 0
     $ rps_momo_score = 0
@@ -61,16 +63,19 @@ label day_02_short_break:
             $ rps_result = _("Раунд за Момо.")
         $ rps_nyra_choice = day_02_rps_moves[rps_nyra_move]
         $ rps_momo_choice = day_02_rps_moves[rps_momo_move]
-        "Найра — [rps_nyra_choice!t], Момо — [rps_momo_choice!t]. [rps_result!t] Счёт [rps_nyra_score]:[rps_momo_score]."
+        "Найра — [rps_nyra_choice!t], Момо — [rps_momo_choice!t]. [rps_result!t] Счёт [rps_nyra_score]:[rps_momo_score]." id day_02_short_break_88fbb09d
         $ rps_round += 1
 
-    "Итог матча · Найра [rps_nyra_score]:[rps_momo_score] Момо."
+    "Итог матча · Найра [rps_nyra_score]:[rps_momo_score] Момо." id day_02_short_break_d2dce26a
+    if momo_rps_in_lounge:
+        return rps_nyra_score - rps_momo_score
+
     if rps_nyra_score > rps_momo_score:
-        day01_momo "Победа твоя. В следующий раз нарисую карту твоих ходов."
+        day01_momo "Победа твоя. В следующий раз нарисую карту твоих ходов." id day_02_short_break_80e47962
     elif rps_nyra_score < rps_momo_score:
-        day01_momo "Я выиграла! Наконец-то победа, для которой не надо читать карту."
+        day01_momo "Я выиграла! Наконец-то победа, для которой не надо читать карту." id day_02_short_break_9f5e4fc8
     else:
-        day01_momo "Ничья. Тогда решающий раунд оставим на другую перемену."
+        day01_momo "Ничья. Тогда решающий раунд оставим на другую перемену." id day_02_short_break_716f26e0
 
     $ day_02_short_break_done = True
     $ calendar_set_hour(academy_lesson_hours[1][0])

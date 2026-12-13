@@ -8,6 +8,7 @@ define encyclopedia_fact_rarities = {
 }
 
 define encyclopedia_monsters = {
+    **deep_cave_encyclopedia,
     "slime": {
         "rarity": _("Обычный"),
         "rank": "E",

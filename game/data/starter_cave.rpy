@@ -1,5 +1,5 @@
 define starter_cave_entry_cost = training_entry_cost
-define starter_cave_difficulty = 1
+define starter_cave_difficulties = (1, 2, 3)
 define starter_cave_enemies = {
     "cave_bat": {
         "name": _("Пещерная летучая мышь"), "level": 2,
@@ -18,7 +18,7 @@ define starter_cave_enemies = {
         "loot": {"mana_potion": 1},
     },
 }
-define dungeon_enemies = {**training_enemies, **starter_cave_enemies}
+define dungeon_enemies = {**training_enemies, **starter_cave_enemies, **deep_cave_enemies}
 
 define dungeon_direction_names = {
     "forward": _("Вперёд"),
@@ -161,15 +161,68 @@ default starter_cave_waiting_loot = {}
 
 init python:
     from heapq import heappop, heappush
+    import re
 
     def starter_cave_initial_state():
         return {"room": "entrance", "defeated": (), "bypassed": (), "findings": {},
                 "hazards": {}, "locks": {}, "chests": {}, "completed": False}
 
-    def starter_cave_roll_findings(difficulty):
+    def starter_cave_room_count(difficulty, level):
+        return 4 * difficulty + 2 * min(8, (max(1, level) - 1) // 2)
+
+    def starter_cave_difficulty():
+        return starter_cave_state.get("difficulty", 1)
+
+    def starter_cave_current_rooms():
+        return starter_cave_state.get("rooms", starter_cave_rooms)
+
+    def starter_cave_generate_rooms(difficulty, level):
+        rooms = {
+            room_id: dict(room, links=room["links"].copy())
+            for room_id, room in starter_cave_rooms.items()
+        }
+        pairs = (starter_cave_room_count(difficulty, level) - len(rooms)) // 2
+        available = [enemy_id for enemy_id, enemy in deep_cave_enemies.items()
+                     if enemy["depth"] <= difficulty]
+        encounters = []
+        previous = "inner_passage"
+        for index in range(pairs):
+            row = 264 - (index + 1) * 138
+            corridor = "depth_{}".format(index)
+            side = "alcove_{}".format(index)
+            horizontal = "left" if index % 2 else "right"
+            opposite = "right" if horizontal == "left" else "left"
+            if len(encounters) < 2:
+                encounters = available[:]
+                renpy.random.shuffle(encounters)
+            rooms[previous]["links"]["forward"] = corridor
+            rooms[corridor] = {
+                "name": _("Глубокий проход"), "map_pos": (130, row),
+                "background": "images/locations/dungeons/plain_forward_{}.png".format(horizontal), "color": "#263740",
+                "links": {"back": previous, horizontal: side},
+                "enemy": encounters.pop(), "blocks": ("forward",), "searchable": True,
+            }
+            rooms[side] = {
+                "name": _("Боковая пещера"),
+                "map_pos": (130 + (-168 if horizontal == "left" else 168), row),
+                "background": "images/locations/dungeons/plain_{}.png".format(opposite), "color": "#252731",
+                "links": {opposite: corridor}, "enemy": encounters.pop(), "searchable": True,
+            }
+            previous = corridor
+        rooms[previous]["links"]["forward"] = "guardian_hall"
+        rooms["guardian_hall"]["links"]["back"] = previous
+        rooms["guardian_hall"]["map_pos"] = (130, 126 - pairs * 138)
+        return rooms
+
+    def starter_cave_roll_findings(difficulty, rooms=None):
         layout = {}
         pool = list(starter_cave_finding_weights)
-        for room_id, chance in (("ore_corridor", 72), ("inner_passage", 56)):
+        candidates = [("ore_corridor", 72), ("inner_passage", 56)]
+        if rooms:
+            candidates.extend((room_id, 58) for room_id, room in rooms.items() if room.get("searchable"))
+        for room_id, chance in candidates:
+            if not pool:
+                break
             if renpy.random.randrange(100) >= min(95, chance + 10 * (difficulty - 1)):
                 continue
             weights = [base + bonus * (difficulty - 1) for _, base, bonus in pool]
@@ -182,9 +235,10 @@ init python:
 
     def starter_cave_room_finding(room_id):
         layout = starter_cave_state.get("layout")
-        if layout is not None and room_id in ("ore_corridor", "inner_passage"):
+        room = starter_cave_current_rooms()[room_id]
+        if layout is not None and (room.get("searchable") or room_id in ("ore_corridor", "inner_passage")):
             return layout.get(room_id)
-        return starter_cave_rooms[room_id].get("finding")
+        return room.get("finding")
 
     def starter_cave_migrate_locks():
         if "locks" not in starter_cave_state:
@@ -211,31 +265,59 @@ init python:
         return True
 
     def starter_cave_room_enemy(room_id):
-        enemy_id = starter_cave_rooms[room_id].get("enemy")
-        if enemy_id in starter_cave_state["defeated"]:
+        enemy_id = starter_cave_current_rooms()[room_id].get("enemy")
+        if (room_id in starter_cave_state["defeated"]
+                or ("rooms" not in starter_cave_state and enemy_id in starter_cave_state["defeated"])):
             return None
         return enemy_id
 
     def starter_cave_room_blocker(room_id):
         enemy_id = starter_cave_room_enemy(room_id)
-        return None if enemy_id in starter_cave_state.get("bypassed", ()) else enemy_id
+        if starter_cave_enemy_aggressive(enemy_id):
+            return enemy_id
+        bypassed = starter_cave_state.get("bypassed", ())
+        return None if (room_id in bypassed or ("rooms" not in starter_cave_state and enemy_id in bypassed)) else enemy_id
 
-    def starter_cave_enter():
+    def starter_cave_enemy_aggressive(enemy_id):
+        return dungeon_enemies.get(enemy_id, {}).get("aggressive", False)
+
+    def starter_cave_can_move(room_id, direction):
+        room = starter_cave_current_rooms()[room_id]
+        if direction not in room["links"]:
+            return False
+        blocker = starter_cave_room_blocker(room_id)
+        if starter_cave_enemy_aggressive(blocker) and "back" in room["links"]:
+            return direction == "back"
+        return not (blocker and direction in room.get("blocks", ()))
+
+    def starter_cave_move(destination):
+        room_id = starter_cave_state["room"]
+        for direction, target in starter_cave_current_rooms()[room_id]["links"].items():
+            if target == destination and starter_cave_can_move(room_id, direction):
+                previous_background = starter_cave_background_path(room_id)
+                starter_cave_roll_room_background(destination, previous_background)
+                starter_cave_state["room"] = destination
+                break
+
+    def starter_cave_enter(difficulty=1):
         global starter_cave_run, starter_cave_state
-        if not dungeon_can_enter() or not energy_spend(starter_cave_entry_cost):
+        if difficulty not in starter_cave_difficulties or not dungeon_can_enter() or not energy_spend(starter_cave_entry_cost):
             return False
         starter_cave_run = {"period": game_calendar["time_of_day"], "gold": 0, "loot": {}}
         starter_cave_state = starter_cave_initial_state()
-        starter_cave_state["layout"] = starter_cave_roll_findings(starter_cave_difficulty)
+        rooms = starter_cave_generate_rooms(difficulty, player.get("level", 1))
+        starter_cave_state.update(difficulty=difficulty, rooms=rooms,
+                                  layout=starter_cave_roll_findings(difficulty, rooms))
+        starter_cave_roll_room_background(starter_cave_state["room"])
         return True
 
     def starter_cave_bypass(enemy_id):
         if player_talent("stealth") != "invisibility" or player["mp"] < training_invisibility_cost:
             return False
-        if not enemy_id or starter_cave_room_blocker(starter_cave_state["room"]) != enemy_id:
+        if not enemy_id or starter_cave_enemy_aggressive(enemy_id) or starter_cave_room_blocker(starter_cave_state["room"]) != enemy_id:
             return False
         change_player_mp(-training_invisibility_cost)
-        starter_cave_state["bypassed"] = starter_cave_state.get("bypassed", ()) + (enemy_id,)
+        starter_cave_state["bypassed"] = starter_cave_state.get("bypassed", ()) + (starter_cave_state["room"],)
         return True
 
     def starter_cave_route(current_room):
@@ -243,18 +325,18 @@ init python:
             return ()
         pending = [(0, (current_room,))]
         visited = set()
+        rooms = starter_cave_current_rooms()
         while pending:
             cost, path = heappop(pending)
             room_id = path[-1]
             if room_id in visited:
                 continue
             visited.add(room_id)
-            if starter_cave_rooms[room_id].get("boss"):
+            if rooms[room_id].get("boss"):
                 return path
-            for destination in starter_cave_rooms[room_id]["links"].values():
-                room = starter_cave_rooms[destination]
+            for destination in rooms[room_id]["links"].values():
                 enemy = starter_cave_room_blocker(destination)
-                threat = starter_cave_enemies[enemy]["level"] if enemy else 0
+                threat = dungeon_enemies[enemy]["level"] if enemy else 0
                 finding_id = starter_cave_room_finding(destination)
                 loot = 0
                 if finding_id and starter_cave_state["findings"].get(finding_id) != "depleted":
@@ -265,11 +347,11 @@ init python:
         return ()
 
     def starter_cave_win(room_id):
-        room = starter_cave_rooms[room_id]
-        enemy_id = room["enemy"]
-        if enemy_id in starter_cave_state["defeated"]:
+        room = starter_cave_current_rooms()[room_id]
+        enemy_id = starter_cave_room_enemy(room_id)
+        if not enemy_id:
             return
-        starter_cave_state["defeated"] += (enemy_id,)
+        starter_cave_state["defeated"] += (room_id,)
         if room.get("boss"):
             starter_cave_state["completed"] = True
             key = starter_cave_findings.get(room.get("finding"), {}).get("lock", {}).get("key")
@@ -278,12 +360,15 @@ init python:
         starter_cave_award_enemy(enemy_id)
 
     def starter_cave_award_enemy(enemy_id):
-        enemy = starter_cave_enemies[enemy_id]
+        enemy = dungeon_enemies[enemy_id]
+        difficulty = starter_cave_difficulty()
         starter_cave_run["gold"] += enemy["gold"]
         loot = starter_cave_run["loot"]
-        for item_id, amount in enemy["loot"].items():
+        spoils = enemy.get("loot", {}).copy()
+        spoils.update(dungeon_roll_material(enemy_id, difficulty))
+        for item_id, amount in spoils.items():
             loot[item_id] = loot.get(item_id, 0) + amount
-        dungeon_reward_victory(enemy_id, enemy["xp"], enemy["gold"], enemy["loot"])
+        dungeon_reward_victory(enemy_id, enemy["xp"], enemy["gold"], spoils)
 
     def starter_cave_collect_loot():
         collected = 0
@@ -383,11 +468,11 @@ init python:
     def starter_cave_open_chest(finding_id, finding):
         chests = starter_cave_state.setdefault("chests", {})
         if finding_id not in chests:
-            room = starter_cave_rooms[starter_cave_state["room"]]
-            guardian = starter_cave_enemies.get(room.get("enemy"), {})
+            room = starter_cave_current_rooms()[starter_cave_state["room"]]
+            guardian = dungeon_enemies.get(room.get("enemy"), {})
             chests[finding_id] = chest_loot_generate(
                 chest_loot_profiles[finding["loot_profile"]],
-                guardian.get("level", 0), player.get("level", 1), starter_cave_difficulty,
+                guardian.get("level", 0), player.get("level", 1), starter_cave_difficulty(),
                 finding.get("lock", {}).get("rarity"), calendar_elapsed_days(),
             )
 
@@ -409,10 +494,44 @@ init python:
         if messages:
             renpy.notify(" · ".join(messages))
 
-    def starter_cave_backdrop(room_id):
-        room = starter_cave_rooms[room_id]
-        background = room["background"]
+    def starter_cave_room_background(room_id, room):
         if starter_cave_room_finding(room_id) in ("ore_vein", "tin_vein"):
-            background = "images/locations/starter_cave_ore_corridor.png"
-        path = location_background_file(background, game_calendar["time_of_day"])
+            return "images/locations/starter_cave_ore_corridor.png"
+        return room["background"]
+
+    def starter_cave_background_variants(background, files):
+        stem, extension = background.rsplit(".", 1)
+        suffixes = {suffix for group in location_period_suffixes.values() for suffix in group if suffix}
+        period = "(?:" + "|".join(sorted(suffixes)) + ")?"
+        pattern = re.compile(re.escape(stem) + r"(_[0-9]+)?" + period + r"\." + re.escape(extension))
+        matches = {match.group(1) or "" for filename in files
+                   for match in (pattern.fullmatch(filename),) if match}
+        return tuple(stem + suffix + "." + extension for suffix in sorted(matches))
+
+    def starter_cave_choose_background(choices, previous, period):
+        alternatives = tuple(choice for choice in choices if location_background_file(choice, period) != previous)
+        candidates = alternatives or choices
+        return renpy.random.choice(candidates) if len(candidates) > 1 else candidates[0]
+
+    def starter_cave_roll_room_background(room_id, previous=None):
+        room = starter_cave_current_rooms()[room_id]
+        background = starter_cave_room_background(room_id, room)
+        choices = starter_cave_background_variants(background, renpy.list_files()) or (background,)
+        period = game_calendar["time_of_day"]
+        chosen = starter_cave_choose_background(choices, previous, period)
+        starter_cave_state.setdefault("backgrounds", {})[room_id] = chosen
+        return chosen
+
+    def starter_cave_background_path(room_id):
+        room = starter_cave_current_rooms()[room_id]
+        background = starter_cave_room_background(room_id, room)
+        chosen = starter_cave_state.get("backgrounds", {}).get(room_id)
+        if chosen is None:
+            chosen = starter_cave_roll_room_background(room_id)
+        period = game_calendar["time_of_day"]
+        return location_background_file(chosen, period) or location_background_file(background, period)
+
+    def starter_cave_backdrop(room_id):
+        room = starter_cave_current_rooms()[room_id]
+        path = starter_cave_background_path(room_id)
         return Transform(path, xysize=(config.screen_width, config.screen_height)) if path else Solid(room["color"])

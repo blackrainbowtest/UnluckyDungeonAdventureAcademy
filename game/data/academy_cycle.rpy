@@ -127,6 +127,10 @@ init python:
         collected = dungeon_deliver_item("slime", run["slime"])
         waiting = run["slime"] - collected
         training_waiting_slime += waiting
+        for item_id, amount in run.get("materials", {}).items():
+            waiting_amount = amount - dungeon_deliver_item(item_id, amount)
+            if waiting_amount:
+                starter_cave_waiting_loot[item_id] = starter_cave_waiting_loot.get(item_id, 0) + waiting_amount
         return (run["gold"], collected, waiting)
 
     def training_win(enemy_id):
@@ -134,17 +138,22 @@ init python:
         slime = training_enemies[enemy_id]["slime"]
         training_run["gold"] += gold
         training_run["slime"] += slime
-        dungeon_reward_victory(enemy_id, training_victory_xp, gold, {"slime": slime})
+        materials = dungeon_roll_material(enemy_id)
+        spoils = training_run.setdefault("materials", {})
+        for item_id, amount in materials.items():
+            spoils[item_id] = spoils.get(item_id, 0) + amount
+        dungeon_reward_victory(enemy_id, training_victory_xp, gold, {"slime": slime, **materials})
 
-    def dungeon_enemy_stats(enemy_id):
+    def dungeon_enemy_stats(enemy_id, difficulty=1):
         enemy = dungeon_enemies[enemy_id].copy()
         extra_levels = max(0, (player.get("level", 1) - enemy["level"]) // 2)
         enemy["level"] += extra_levels
-        enemy["hp"] += extra_levels * max(3, enemy["hp"] // 7)
-        enemy["attack"] += extra_levels
+        danger = difficulty - 1
+        enemy["hp"] += extra_levels * max(3, enemy["hp"] // 7) + danger * max(3, enemy["hp"] // 8)
+        enemy["attack"] += extra_levels + 2 * danger
         enemy["armor"] += extra_levels // 2
         if "charged_attack" in enemy:
-            enemy["charged_attack"] += 2 * extra_levels
+            enemy["charged_attack"] += 2 * (extra_levels + danger)
         return enemy
 
     def dungeon_enemy_damage(enemy, bypass=False, charged=False):

@@ -46,7 +46,7 @@ testcase dungeon_reveal_smoke:
     advance until id "starter_cave_entry"
 
     click id "starter_cave_entry"
-    click "Войти"
+    click "Обычная · 4 комн."
     assert not id "dungeon_room_enemy"
     click id "starter_cave_forward"
     assert id "dungeon_room_enemy"

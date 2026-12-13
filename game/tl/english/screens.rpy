@@ -22,6 +22,9 @@ translate english strings:
     old "Сохранить"
     new "Save"
 
+    old "Сохр."
+    new "Save"
+
     # game/screens.rpy:254
     old "Б.Сохр"
     new "Q.Save"

@@ -1,7 +1,14 @@
 image starter_cave_nyra = day01_sprite("nyra", "holding_map", "Найра", renpy.list_files())
-image starter_cave_bat = day01_sprite("cave_bat", "neutral", "Пещерная летучая мышь", renpy.list_files())
-image starter_cave_guardian = day01_sprite("stone_guardian", "neutral", "Каменный страж", renpy.list_files())
-image starter_cave_mimic = day01_sprite("cave_mimic", "neutral", "Мимик", renpy.list_files())
+image starter_cave_bat = day01_sprite("cave_bat", "neutral", "Пещерная летучая мышь", renpy.list_files(), fallback=dungeon_enemy_placeholder())
+image starter_cave_guardian = day01_sprite("stone_guardian", "neutral", "Каменный страж", renpy.list_files(), fallback=dungeon_enemy_placeholder())
+image starter_cave_guardian neutral = "starter_cave_guardian"
+image starter_cave_guardian arm_broken = day01_sprite("stone_guardian", "arm_broken", "Каменный страж", renpy.list_files(), fallback=dungeon_enemy_placeholder())
+image starter_cave_guardian heavy_attack = day01_sprite("stone_guardian", "heavy_attack", "Каменный страж", renpy.list_files())
+image starter_cave_mimic = day01_sprite("cave_mimic", "neutral", "Мимик", renpy.list_files(), fallback=dungeon_enemy_placeholder())
+
+define stone_guardian_heavy_attack_available = renpy.loadable(
+    "images/characters/stone_guardian/sprites/stone_guardian_heavy_attack.png"
+)
 
 define cave_bat_sprite_dir = "images/characters/cave_bat/sprites/"
 define cave_bat_idle_available = all(renpy.loadable(cave_bat_sprite_dir + "cave_bat_" + pose + ".png")
@@ -35,18 +42,28 @@ label starter_cave_entry:
         "Начальная пещера открыта днём и вечером."
         jump academy_location
 
+    $ cave_level = player.get("level", 1)
+    $ cave_normal_rooms = starter_cave_room_count(1, cave_level)
+    $ cave_hard_rooms = starter_cave_room_count(2, cave_level)
+    $ cave_dangerous_rooms = starter_cave_room_count(3, cave_level)
     menu:
         "Вход в Начальную пещеру стоит [starter_cave_entry_cost] ед. энергии."
 
-        "Войти":
-            if not starter_cave_enter():
-                if nyra_energy["locked"]:
-                    "Энергия заблокирована до следующего дня."
-                else:
-                    "Для входа не хватает энергии."
-                jump academy_location
+        "Обычная · [cave_normal_rooms] комн.":
+            $ cave_difficulty = 1
+        "Сложная · [cave_hard_rooms] комн.":
+            $ cave_difficulty = 2
+        "Опасная · [cave_dangerous_rooms] комн.":
+            $ cave_difficulty = 3
         "Остаться на площадке":
             jump academy_location
+
+    if not starter_cave_enter(cave_difficulty):
+        if nyra_energy["locked"]:
+            "Энергия заблокирована до следующего дня."
+        else:
+            "Для входа не хватает энергии."
+        jump academy_location
 
     show screen hud(story_mode=True, location_title=_("Начальная пещера"))
 
@@ -61,7 +78,7 @@ label starter_cave_explore:
     if cave_action == "flee":
         jump starter_cave_exit
     if cave_action == "move":
-        $ starter_cave_state["room"] = cave_target
+        $ starter_cave_move(cave_target)
     elif cave_action == "inspect":
         $ cave_description = starter_cave_discover(cave_target)
         show screen starter_cave_actions(interactive=False)
@@ -101,14 +118,8 @@ label starter_cave_explore:
 label starter_cave_fight:
     hide screen starter_cave_map
     hide starter_cave_nyra
-    if cave_target == "cave_bat":
-        show starter_cave_bat flying at day01_partner_position
-    elif cave_target == "cave_mimic":
-        show starter_cave_mimic at day01_partner_position
-    else:
-        show starter_cave_guardian at day01_partner_position
     window auto
-    call dungeon_combat(cave_target) from starter_cave_after_combat
+    call dungeon_combat(cave_target, difficulty=starter_cave_difficulty()) from starter_cave_after_combat
     if _return == "defeated":
         jump starter_cave_defeat
     if _return == "retreat":
@@ -118,10 +129,12 @@ label starter_cave_fight:
         "Мимик побеждён. Найра забирает добычу." id starter_cave_mimic_defeated
         jump starter_cave_explore
     $ starter_cave_win(starter_cave_state["room"])
-    if starter_cave_state["completed"]:
+    if starter_cave_current_rooms()[starter_cave_state["room"]].get("boss"):
         "Каменный страж рассыпается. Начальная пещера пройдена."
-    else:
+    elif cave_target == "cave_bat":
         "Летучая мышь побеждена. Теперь можно осмотреть коридор."
+    else:
+        "Противник побеждён. Найра может идти дальше." id starter_cave_depth_victory
     jump starter_cave_explore
 
 label starter_cave_exit:
@@ -146,16 +159,17 @@ label starter_cave_defeat:
 label starter_cave_claim_loot:
     window auto
     $ cave_claimed = starter_cave_collect_loot()
-    "Предметов из пещеры получено: [cave_claimed]."
+    "Предметов получено: [cave_claimed]." id starter_cave_claim_loot_4bc7b4d5
     if starter_cave_waiting_loot:
         "В сумке пока нет места для остальной добычи."
     jump academy_location
 
 screen starter_cave_actions(interactive=True):
     $ room_id = starter_cave_state["room"]
-    $ room = starter_cave_rooms[room_id]
+    $ room = starter_cave_current_rooms()[room_id]
     $ enemy_id = starter_cave_room_enemy(room_id)
     $ blocker = starter_cave_room_blocker(room_id)
+    $ aggressive = starter_cave_enemy_aggressive(enemy_id)
     $ finding_id = starter_cave_room_finding(room_id)
     $ finding_status = starter_cave_state["findings"].get(finding_id)
     $ panel_width = 710 if renpy.variant("touch") else 630
@@ -174,18 +188,20 @@ screen starter_cave_actions(interactive=True):
             add Solid("#A48F6B") xysize (travel_width, 2)
 
             for direction, destination in room["links"].items():
-                $ can_move = interactive and not (blocker and direction in room.get("blocks", ()))
+                $ can_move = interactive and starter_cave_can_move(room_id, direction)
                 use travel_button("starter_cave_" + direction, dungeon_direction_names[direction],
                                   Return(("move", destination)), travel_width, direction=direction, enabled=can_move)
 
             if enemy_id:
                 text encyclopedia_name(enemy_id) color "#E9DCEF" size 32
+                if aggressive:
+                    text _("Агрессивный противник. Победи его, чтобы пройти дальше.") id "starter_cave_aggressive" color "#FFD891" size 26
                 textbutton _("Сразиться"):
                     id "starter_cave_fight"
                     style "starter_cave_button"
                     sensitive interactive
                     action Return(("fight", enemy_id))
-                if blocker and player_talent("stealth") == "invisibility":
+                if blocker and not aggressive and player_talent("stealth") == "invisibility":
                     textbutton _("Невидимость ([training_invisibility_cost] MP)"):
                         id "starter_cave_bypass"
                         style "starter_cave_button"
@@ -199,7 +215,7 @@ screen starter_cave_actions(interactive=True):
                 text _("Пещера пройдена") id "starter_cave_completed" size 36 color "#A6E2B9"
 
 
-    if interactive and not blocker and (finding_id or room_id in ("ore_corridor", "inner_passage")):
+    if interactive and not blocker and (finding_id or room.get("searchable") or room_id in ("ore_corridor", "inner_passage")):
         use starter_cave_finding_actions(room_id, finding_id, finding_status)
 
 
@@ -280,8 +296,9 @@ style starter_cave_finding_status:
 
 screen starter_cave_map():
     $ current_room = starter_cave_state["room"]
+    $ rooms = starter_cave_current_rooms()
     $ markers = {}
-    for room_id, room in starter_cave_rooms.items():
+    for room_id, room in rooms.items():
         if room.get("boss") and not starter_cave_state["completed"]:
             $ markers[room_id] = ("boss.png", "◆", "#E2C681", (10, 10), 1.0)
         $ finding_id = starter_cave_room_finding(room_id)
@@ -289,7 +306,7 @@ screen starter_cave_map():
         if status and room_id not in markers:
             $ finding_icon = starter_cave_findings[finding_id]["map_icon"]
             $ markers[room_id] = (finding_icon, "■", "#BFDCE5", (68, 68), 0.35 if status == "depleted" else 1.0)
-    use dungeon_room_map(starter_cave_rooms, current_room, "starter_cave", markers, starter_cave_room_enemy(current_room), starter_cave_room_enemy, starter_cave_route(current_room), map_align=(0.025, 0.56))
+    use dungeon_room_map(rooms, current_room, "starter_cave", markers, starter_cave_room_enemy(current_room), starter_cave_room_enemy, starter_cave_route(current_room))
 
 transform dungeon_room_enemy_position:
     xcenter 1650
@@ -297,56 +314,85 @@ transform dungeon_room_enemy_position:
     yoffset -76
     zoom 0.72
 
-screen dungeon_room_map(rooms, current_room, id_prefix, markers=None, enemy_id=None, enemy_at=None, route=(), map_align=(0.50, 0.36)):
-    $ route_edges = set(zip(route, route[1:]))
+screen dungeon_room_map(rooms, current_room, id_prefix, markers=None, enemy_id=None, enemy_at=None, route=()):
+    default map_x = ui.adjustment()
+    default map_y = ui.adjustment()
+    $ pane_width, pane_height = 300, 534
+    $ min_x = min(room["map_pos"][0] for room in rooms.values())
+    $ min_y = min(room["map_pos"][1] for room in rooms.values())
+    $ width = max(room["map_pos"][0] for room in rooms.values()) - min_x
+    $ height = max(room["map_pos"][1] for room in rooms.values()) - min_y
+    $ focus_x, focus_y = rooms[current_room]["map_pos"]
+    $ focus_x, focus_y = focus_x - min_x, focus_y - min_y
+
     if enemy_id:
-        add dungeon_enemy_sprite_tags[enemy_id] at dungeon_room_enemy_position:
+        add dungeon_enemy_image(enemy_id) at dungeon_room_enemy_position:
             id "dungeon_room_enemy"
 
-    frame:
-        align map_align
-        padding (18, 18)
-        background Solid("#121A22EB")
+    vbox:
+        align (0.025, 0.56)
+        xsize pane_width
+        spacing 12
+        viewport:
+            id (id_prefix + "_map_viewport")
+            xysize (pane_width, pane_height)
+            child_size (pane_width + width, pane_height + height)
+            xadjustment map_x
+            yadjustment map_y
+            xinitial (width // 2 if width + 112 <= pane_width else focus_x)
+            yinitial (height // 2 if height + 112 <= pane_height else focus_y)
+            mousewheel True
+            draggable True
+            fixed:
+                xysize (pane_width + width, pane_height + height)
+                use dungeon_map_nodes(rooms, current_room, id_prefix, markers, enemy_at, route,
+                                      (pane_width // 2 - min_x, pane_height // 2 - min_y))
+        textbutton _("К Найре"):
+            id (id_prefix + "_map_center")
+            style "starter_cave_button"
+            xalign 0.5
+            xfill False
+            xpadding 24
+            action [Function(map_x.change, focus_x), Function(map_y.change, focus_y)]
 
-        fixed:
-            xysize (260, 610)
-            text _("Карта") xalign 0.5 ypos 2 size 36 color "#FFF1C1"
+screen dungeon_map_nodes(rooms, current_room, id_prefix, markers, enemy_at, route, origin):
+    $ route_edges = set(zip(route, route[1:]))
+    fixed:
+        for room_id, room in rooms.items():
+            $ x, y = room["map_pos"]
+            for destination in room["links"].values():
+                if room_id < destination:
+                    $ next_x, next_y = rooms[destination]["map_pos"]
+                    $ on_route = (room_id, destination) in route_edges or (destination, room_id) in route_edges
+                    add Solid("#78DF99A6" if on_route else "#87979D", xysize=(abs(next_x - x) or 6, abs(next_y - y) or 6)):
+                        xcenter ((x + next_x) // 2 + origin[0])
+                        ycenter ((y + next_y) // 2 + origin[1])
 
-            for room_id, room in rooms.items():
-                $ x, y = room["map_pos"]
-                for destination in room["links"].values():
-                    if room_id < destination:
-                        $ next_x, next_y = rooms[destination]["map_pos"]
-                        $ on_route = (room_id, destination) in route_edges or (destination, room_id) in route_edges
-                        add Solid("#78DF99A6" if on_route else "#87979D", xysize=(abs(next_x - x) or 6, abs(next_y - y) or 6)):
-                            xcenter ((x + next_x) // 2)
-                            ycenter ((y + next_y) // 2)
-
-            for room_id, room in rooms.items():
-                $ x, y = room["map_pos"]
-                $ active = room_id == current_room
-                fixed:
-                    xcenter x
-                    ycenter y
-                    xysize (112, 112)
-                    add Solid("#E2C681" if active else "#70848D")
-                    add Solid("#253740") align (0.5, 0.5) xysize (104, 104)
-                    if room_id in route:
-                        add Solid("#62D58955") align (0.5, 0.5) xysize (104, 104)
-                    if markers and room_id in markers:
-                        use starter_cave_map_icon(*markers[room_id])
-                    if active:
-                        text "●":
-                            id (id_prefix + "_map_current_" + room_id)
-                            align (0.5, 0.5)
-                            size 46
-                            color "#58EB78"
-                    if enemy_at and player_talent("cat") == "hearing" and not active:
-                        text ("1" if enemy_at(room_id) else "0"):
-                            id (id_prefix + "_heard_" + room_id)
-                            align (0.75, 0.25)
-                            size 28
-                            color "#FFD891"
+        for room_id, room in rooms.items():
+            $ x, y = room["map_pos"]
+            $ active = room_id == current_room
+            fixed:
+                xcenter (x + origin[0])
+                ycenter (y + origin[1])
+                xysize (112, 112)
+                add Solid("#E2C681" if active else "#70848D")
+                add Solid("#253740") align (0.5, 0.5) xysize (104, 104)
+                if room_id in route:
+                    add Solid("#62D58955") align (0.5, 0.5) xysize (104, 104)
+                if markers and room_id in markers:
+                    use starter_cave_map_icon(*markers[room_id])
+                if active:
+                    text "●":
+                        id (id_prefix + "_map_current_" + room_id)
+                        align (0.5, 0.5)
+                        size 46
+                        color "#58EB78"
+                if enemy_at and player_talent("cat") == "hearing" and not active:
+                    text ("1" if enemy_at(room_id) else "0"):
+                        id (id_prefix + "_heard_" + room_id)
+                        align (0.75, 0.25)
+                        size 28
+                        color "#FFD891"
 
 screen starter_cave_map_icon(filename, symbol, tint, offset, opacity=1.0):
     $ path = "images/ui/starter_cave/" + filename

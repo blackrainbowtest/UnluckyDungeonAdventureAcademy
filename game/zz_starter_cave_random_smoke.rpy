@@ -3,7 +3,7 @@ label starter_cave_random_smoke_start:
     $ calendar_start_day(3, 1)
     $ calendar_set_hour(12)
     $ starter_cave_enter()
-    $ starter_cave_state["defeated"] = ("cave_bat",)
+    $ starter_cave_state["defeated"] = ("ore_corridor",)
     $ inventory_add("lockpick")
     jump starter_cave_explore
 

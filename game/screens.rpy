@@ -97,7 +97,7 @@ style frame:
 screen say(who, what, is_nyra=False, portrait=None):
     if who is not None and not is_nyra and portrait is None:
         $ portrait = current_npc_dialogue_portrait()
-    use dialogue_panel(who, what, is_nyra, portrait)
+    use dialogue_panel(who, what, is_nyra, portrait, show_controls=quick_menu)
 
 
 ## Делает namebox доступным для стилизации через объект Character.
@@ -224,7 +224,7 @@ screen quick_menu():
     ## Гарантирует, что оно появляется поверх других экранов.
     zorder 100
 
-    if quick_menu:
+    if quick_menu and not renpy.get_screen("say"):
 
         hbox:
             style_prefix "quick"
@@ -470,11 +470,14 @@ init python:
         if current not in menu_music_tracks or not duration:
             return
         position = min(max(fraction, 0.0) * duration, max(duration - 0.05, 0.0))
+        was_paused = renpy.music.get_pause(channel="music")
         index = menu_music_tracks.index(current)
         following = menu_music_tracks[index + 1:] + menu_music_tracks[:index + 1]
         # Только первый проход начинается с выбранной позиции; следующие — целиком.
         renpy.music.play("<from {:.6f}>{}".format(position, current), channel="music", loop=False, fadeout=0)
         renpy.music.queue(following, channel="music", loop=True, clear_queue=False)
+        if was_paused:
+            renpy.music.set_pause(True, channel="music")
 
     class MenuMusicSeekValue(BarValue):
         def __init__(self):
@@ -487,9 +490,7 @@ init python:
             if not self.updating and not self.dragging:
                 if menu_music_current() not in menu_music_tracks:
                     return
-                self.was_paused = renpy.music.get_pause(channel="music")
                 self.dragging = True
-                renpy.music.set_pause(True, channel="music")
 
         def released(self):
             if self.dragging:
@@ -497,9 +498,7 @@ init python:
                 menu_music_seek(self.adjustment.value)
 
         def cancel(self):
-            if self.dragging:
-                self.dragging = False
-                renpy.music.set_pause(self.was_paused, channel="music")
+            self.dragging = False
 
         def get_adjustment(self):
             # Не сбрасываем позицию в ноль при обновлении экрана таймером.
@@ -538,7 +537,9 @@ init python:
             renpy.music.play(menu_music_tracks, channel="music", loop=True, fadeout=0)
 
     def menu_music_start():
-        renpy.music.play(menu_music_tracks, channel="music", loop=True, if_changed=True)
+        queued = renpy.music.get_loop(channel="music") or ()
+        if sorted(queued) != sorted(menu_music_tracks):
+            renpy.music.play(menu_music_tracks, channel="music", loop=True, if_changed=True)
 
     def menu_music_stop():
         queued = renpy.music.get_loop(channel="music") or []
@@ -561,8 +562,8 @@ screen main_menu():
     default music_seek_value = MenuMusicSeekValue()
     on "show" action Function(menu_music_start)
     on "replace" action Function(menu_music_start)
-    on "hide" action [Function(music_seek_value.cancel), Function(menu_music_stop)]
-    on "replaced" action [Function(music_seek_value.cancel), Function(menu_music_stop)]
+    on "hide" action Function(music_seek_value.cancel)
+    on "replaced" action Function(music_seek_value.cancel)
 
     # Над неизменёнными кнопками (их верхняя граница Y=1260).
     bar:
@@ -2160,7 +2161,7 @@ screen quick_menu():
 
     zorder 100
 
-    if quick_menu:
+    if quick_menu and not renpy.get_screen("say"):
 
         hbox:
             style "quick_menu"

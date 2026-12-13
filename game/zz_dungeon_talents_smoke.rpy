@@ -130,7 +130,7 @@ label dungeon_mimic_smoke_start:
     $ player["stats"]["matk"] = 100
     $ starter_cave_enter()
     $ starter_cave_state["room"] = "guardian_hall"
-    $ starter_cave_state["bypassed"] = ("stone_guardian",)
+    $ starter_cave_state["bypassed"] = ("guardian_hall",)
     $ starter_cave_state["findings"]["guardian_chest"] = "found"
     $ starter_cave_state["hazards"]["guardian_chest"] = "mimic"
     $ lockpicking_unlock(starter_cave_state["locks"], "guardian_chest")

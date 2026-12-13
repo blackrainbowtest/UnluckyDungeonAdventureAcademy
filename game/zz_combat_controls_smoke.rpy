@@ -80,6 +80,7 @@ testcase combat_controls_desktop:
         click id "combat_arm"
         advance until id "combat_attack"
         assert eval combat_turn == 4 and not combat_charging and combat_arm_hp == 0
+        assert eval renpy.showing("starter_cave_guardian arm_broken")
         assert id "combat_feedback"
         click id "combat_attack"
         click id "combat_normal"
@@ -130,8 +131,11 @@ testcase combat_controls_touch:
         assert eval combat_turn == 3 and combat_hp == 49
         assert not screen "say"
         click id "combat_guard"
+        if eval stone_guardian_heavy_attack_available:
+            pause until eval renpy.showing("starter_cave_guardian heavy_attack")
         advance until id "combat_attack"
         assert eval combat_turn == 4 and not combat_charging
+        assert eval renpy.showing("starter_cave_guardian neutral")
         move id "combat_attack"
         run Function(renpy.test.testmouse.press_mouse, 1)
         pause 0.6

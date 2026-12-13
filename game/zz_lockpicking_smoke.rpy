@@ -5,7 +5,7 @@ label lockpicking_smoke_start:
     $ calendar_set_hour(12)
     $ starter_cave_enter()
     $ starter_cave_state["room"] = "guardian_hall"
-    $ starter_cave_state["bypassed"] = ("stone_guardian",)
+    $ starter_cave_state["bypassed"] = ("guardian_hall",)
     $ starter_cave_state["findings"]["guardian_chest"] = "found"
     $ inventory_add("lockpick", 2)
     jump starter_cave_explore

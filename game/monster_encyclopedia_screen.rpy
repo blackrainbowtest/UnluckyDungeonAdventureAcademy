@@ -83,7 +83,10 @@ screen monster_encyclopedia():
                     hbox:
                         align (0.5, 0.5)
                         spacing 14
-                        use encyclopedia_glyph("search.png", "⌕", 45, "#F6E6B9")
+                        if renpy.loadable(encyclopedia_art + "search.png"):
+                            add Transform(encyclopedia_art + "search.png", xysize=(45, 45), fit="contain") yalign 0.5
+                        elif renpy.loadable("images/ui/dungeon_findings/inspect.png"):
+                            add Transform("images/ui/dungeon_findings/inspect.png", xysize=(45, 45), fit="contain") yalign 0.5
                         text _("Найти") style "encyclopedia_control_text" yalign 0.5
 
             viewport:

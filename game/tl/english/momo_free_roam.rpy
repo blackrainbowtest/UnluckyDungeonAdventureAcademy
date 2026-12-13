@@ -1,4 +1,7 @@
 translate english strings:
+    old "Сыграть в «Камень, ножницы, бумага»"
+    new "Play Rock, Paper, Scissors"
+
     old "Поговорить с Момо"
     new "Talk to Momo"
 

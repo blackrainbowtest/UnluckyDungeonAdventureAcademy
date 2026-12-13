@@ -44,10 +44,11 @@ init python:
 define npc_dialogue_portraits = collect_npc_dialogue_portraits()
 
 
-screen dialogue_panel(who, what, is_nyra=False, portrait=None, on_dismiss=None):
+screen dialogue_panel(who, what, is_nyra=False, portrait=None, on_dismiss=None, show_controls=False):
     $ speaker_on_right = who is not None and not is_nyra
     $ touch_layout = renpy.variant("touch")
     $ panel_zoom = (0.85 if touch_layout else 0.65) if on_dismiss else (1.16 if touch_layout else 1.0)
+    $ skip_clearance = 72 if show_controls else 0
     if is_nyra:
         $ portrait = nyra_avatars.get(player["avatar"])
     elif who is not None and portrait is None:
@@ -91,8 +92,8 @@ screen dialogue_panel(who, what, is_nyra=False, portrait=None, on_dismiss=None):
 
             viewport:
                 id "dialogue_scroll"
-                pos (115 if speaker_on_right or who is None else 390, 132)
-                xysize (1615 if who is not None else 1890, 254)
+                pos (115 + skip_clearance if speaker_on_right else (115 if who is None else 390), 132)
+                xysize ((1615 if who is not None else 1890) - skip_clearance, 254)
                 scrollbars "vertical"
                 mousewheel True
                 vscrollbar_xsize (36 if touch_layout else 24)
@@ -102,6 +103,67 @@ screen dialogue_panel(who, what, is_nyra=False, portrait=None, on_dismiss=None):
                     id "what"
                     xpos 0
                     ypos 0
-                    xsize (1555 if who is not None else 1830)
+                    xsize ((1555 if who is not None else 1830) - skip_clearance)
                     size (66 if on_dismiss else gui.text_size)
                     color "#FFF1C1"
+
+            if show_controls:
+                use dialogue_quick_controls(touch_layout, speaker_on_right)
+
+
+screen dialogue_quick_controls(touch, speaker_on_right):
+    $ auto_action = Preference("auto-forward", "toggle")
+    $ actions = (
+        ("back", _("Назад"), _("Назад"), Rollback()),
+        ("auto", _("Авто"), _("Авто"), auto_action),
+        ("options", _("Меню"), _("Меню"), ShowMenu()),
+    ) if touch else (
+        ("back", _("Назад"), _("Назад"), Rollback()),
+        ("history", _("История"), _("История"), ShowMenu("history")),
+        ("auto", _("Авто"), _("Авто"), auto_action),
+        ("save", _("Сохранить"), _("Сохр."), ShowMenu("save")),
+        ("quick_save", _("Б.Сохр"), _("Б.Сохр"), QuickSave()),
+        ("quick_load", _("Б.Загр"), _("Б.Загр"), QuickLoad()),
+        ("options", _("Опции"), _("Опции"), ShowMenu("preferences")),
+    )
+
+    hbox:
+        xalign 0.5
+        ycenter 57
+        spacing (14 if touch else 8)
+        for icon, title, short_title, button_action in actions:
+            use dialogue_quick_button(icon, title, short_title, button_action, 100 if touch else 78)
+
+    fixed:
+        xcenter (131 if speaker_on_right else 1990)
+        ycenter 354
+        xysize (104, 104)
+        use dialogue_quick_button("skip", _("Пропуск"), _("Пропуск"), Skip(), 104,
+            alternate_action=Skip(fast=True, confirm=True))
+
+
+screen dialogue_quick_button(icon, title, short_title, button_action, button_size, alternate_action=None):
+    $ path = "images/ui/dialogue/" + icon + ".png"
+    button:
+        id ("dialogue_quick_" + icon)
+        style "inventory_action_button"
+        xysize (button_size, button_size)
+        padding (4, 4)
+        alt title
+        action button_action
+        alternate alternate_action
+        if renpy.loadable(path):
+            add Transform(path, xysize=(button_size - 20, button_size - 20), fit="contain"):
+                align (0.5, 0.5)
+        else:
+            text short_title:
+                style "dialogue_quick_label"
+                size (22 if button_size >= 100 else 18)
+
+
+style dialogue_quick_label:
+    align (0.5, 0.5)
+    text_align 0.5
+    color "#FFF1C1"
+    hover_color "#FFF8E8"
+    insensitive_color "#B6A5BF"

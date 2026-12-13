@@ -1,6 +1,6 @@
 image training_dungeon_bg = day01_background("training_dungeon", "Учебное подземелье")
-image training_slime_sprite = day01_sprite("slime", "neutral", "Слизень", renpy.list_files())
-image training_beetle_sprite = day01_sprite("cave_beetle", "neutral", "Пещерный жук", renpy.list_files(), mirror=False)
+image training_slime_sprite = day01_sprite("slime", "neutral", "Слизень", renpy.list_files(), fallback=dungeon_enemy_placeholder())
+image training_beetle_sprite = day01_sprite("cave_beetle", "neutral", "Пещерный жук", renpy.list_files(), mirror=False, fallback=dungeon_enemy_placeholder())
 image dungeon_nyra = day01_sprite("nyra", "combat", "Найра", renpy.list_files(), mirror=False)
 
 transform dungeon_nyra_position:
@@ -265,8 +265,8 @@ label training_dungeon_combat:
     "[enemy_name!t] побеждён. Найра забирает добычу."
     return "passed"
 
-label dungeon_combat(monster_id, starting_hp=None):
-    $ combat_enemy = dungeon_enemy_stats(monster_id)
+label dungeon_combat(monster_id, starting_hp=None, difficulty=1):
+    $ combat_enemy = dungeon_enemy_stats(monster_id, difficulty)
     $ combat_hp = combat_enemy["hp"] if starting_hp is None else starting_hp
     $ combat_mp = combat_enemy.get("mp", 0)
     $ combat_arm_hp = combat_enemy.get("arm_hp", 0)
@@ -292,6 +292,8 @@ label dungeon_combat_round:
         hide day01_nyra_sprite
         show dungeon_nyra at dungeon_nyra_position
         $ dungeon_show_enemy(monster_id, dungeon_enemy_position)
+    elif monster_id == "stone_guardian" and not combat_arm_hp and not renpy.showing("starter_cave_guardian arm_broken"):
+        $ dungeon_show_enemy(monster_id, dungeon_enemy_position)
     if renpy.get_screen("combat_enemy_hud") is None:
         show screen combat_enemy_hud(monster_id)
     window hide None
@@ -315,7 +317,7 @@ label dungeon_combat_round:
         return "retreat"
 
     $ combat_attack_target = "body"
-    if combat_action in combat_physical_attacks and monster_id == "stone_guardian":
+    if combat_action in combat_physical_attacks and (monster_id == "stone_guardian" or (combat_enemy.get("arm_hp") and combat_arm_hp)):
         call screen dungeon_battle_controls(monster_id, combat_feedback, mode="target")
         if _return == "back":
             jump dungeon_combat_round
@@ -331,9 +333,9 @@ label dungeon_combat_round:
                 if combat_charging:
                     $ combat_charging = False
                     $ combat_staggered = True
-                    $ combat_feedback += (_("Каменная рука ломается. Тяжёлый удар сорван."),)
+                    $ combat_feedback += ((_("Каменная рука ломается. Тяжёлый удар сорван.") if monster_id == "stone_guardian" else _("Часть тела сломана. Тяжёлый удар сорван.")),)
                 else:
-                    $ combat_feedback += (_("Каменная рука сломана."),)
+                    $ combat_feedback += ((_("Каменная рука сломана.") if monster_id == "stone_guardian" else _("Часть тела сломана.")),)
         else:
             $ combat_hp = max(0, combat_hp - damage)
         if damage:
@@ -362,7 +364,7 @@ label dungeon_combat_round:
         hide screen dungeon_enemy_hp_labels onlayer master
         $ dungeon_show_enemy(monster_id, dungeon_enemy_departure)
         $ renpy.pause(0.30, hard=True)
-        $ renpy.hide(dungeon_enemy_sprite_tags[monster_id])
+        $ renpy.hide(dungeon_enemy_sprite_tag(monster_id))
         $ combat_timeline = None
         window auto
         return "victory"
@@ -370,6 +372,9 @@ label dungeon_combat_round:
     $ dungeon_advance_timeline(combat_timeline, "nyra", combat_action)
     $ combat_regenerated = dungeon_combat_regenerate()
     $ dungeon_show_combat_number(combat_healed + combat_regenerated)
+    $ dungeon_tick_player_effects()
+    if not player["hp"]:
+        jump dungeon_combat_defeat
     if combat_action != "talent" and combat_buff_turns:
         $ combat_buff_turns -= 1
     $ combat_turn += 1
@@ -377,7 +382,7 @@ label dungeon_combat_round:
 
 label dungeon_combat_enemy_turn:
     $ combat_enemy_turns += 1
-    $ combat_arm_broken = monster_id == "stone_guardian" and not combat_arm_hp
+    $ combat_arm_broken = combat_enemy.get("arm_hp") and not combat_arm_hp
     $ combat_bracing = False
     if combat_staggered:
         $ combat_staggered = False
@@ -385,6 +390,10 @@ label dungeon_combat_enemy_turn:
         $ combat_charging = True
         $ combat_bracing = True
     else:
+        $ dungeon_enemy_regenerate(monster_id)
+        $ combat_heavy_pose = monster_id == "stone_guardian" and combat_charging and stone_guardian_heavy_attack_available
+        if combat_heavy_pose:
+            $ dungeon_show_enemy(monster_id, dungeon_enemy_position, guardian_attack=True)
         $ retaliation = dungeon_enemy_strike(combat_charging)
         if combat_stance == "guard" and retaliation:
             $ combat_feedback += (_("Найра блокирует часть урона."),)
@@ -394,21 +403,29 @@ label dungeon_combat_enemy_turn:
             $ change_player_hp(-retaliation)
             $ dungeon_show_combat_number(-retaliation)
             $ combat_feedback += (dungeon_combat_note(_("Противник наносит {damage} урона."), damage=retaliation),)
+            if player["hp"]:
+                $ dungeon_apply_enemy_effect()
             show dungeon_nyra at dungeon_nyra_hit
-            $ renpy.pause(0.35)
-            if not player["hp"]:
-                hide screen combat_enemy_hud
-                hide screen dungeon_enemy_hp_labels onlayer master
-                $ combat_timeline = None
-                window auto
-                if dungeon_try_emergency_dash():
-                    "[dungeon_dash_message!t]"
-                    return "retreat"
-                return "defeated"
         else:
             $ combat_feedback += (_("Найра уклоняется от удара."),)
+        if retaliation or combat_heavy_pose:
+            $ renpy.pause(0.35)
+        if combat_heavy_pose:
+            $ dungeon_show_enemy(monster_id, dungeon_enemy_position)
+        if not player["hp"]:
+            jump dungeon_combat_defeat
     $ dungeon_advance_timeline(combat_timeline, "enemy", brace=combat_bracing)
     jump dungeon_combat_round
+
+label dungeon_combat_defeat:
+    hide screen combat_enemy_hud
+    hide screen dungeon_enemy_hp_labels onlayer master
+    $ combat_timeline = None
+    window auto
+    if dungeon_try_emergency_dash():
+        "[dungeon_dash_message!t]"
+        return "retreat"
+    return "defeated"
 
 label training_dungeon_exit:
     $ outing_gold, outing_slime, outing_waiting = training_finish()

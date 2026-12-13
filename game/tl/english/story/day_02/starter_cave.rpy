@@ -61,8 +61,11 @@ translate english starter_cave_defeat_grounds_aeaf149c:
 # game/story/day_02/starter_cave.rpy:96
 translate english starter_cave_claim_loot_4bc7b4d5:
 
-    # "Предметов из пещеры получено: [cave_claimed]."
-    "Cave items collected: [cave_claimed]."
+    # "Предметов получено: [cave_claimed]."
+    "Items collected: [cave_claimed]."
+
+translate english starter_cave_depth_victory:
+    "The enemy is defeated. Nyra can move on."
 
 # game/story/day_02/starter_cave.rpy:98
 translate english starter_cave_claim_loot_30398248:

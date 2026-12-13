@@ -12,7 +12,7 @@ init python:
         fallback_path = "images/locations/{}.png".format(fallback) if fallback else None
         return location_backdrop(path, title, period=period, fallback=fallback_path)
 
-    def day01_sprite(character_id, emotion, name, png_files, mirror=None):
+    def day01_sprite(character_id, emotion, name, png_files, mirror=None, fallback=None):
         path = "images/characters/" + character_id + "/sprites/"
         if mirror is None:
             mirror = character_id != "nyra"
@@ -37,6 +37,8 @@ init python:
                 xzoom=-1.0 if mirror else 1.0,
             )
 
+        if fallback is not None:
+            return fallback
         return Fixed(
             Text(name, size=44, color="#E9B2FF", align=(0.5, 0.35),
                  outlines=[(2, "#160D22", 0, 0)]),
