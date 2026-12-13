@@ -39,6 +39,7 @@ label day_01_arrival:
 label day_01_unknown_student:
     show day01_unknown_student_sprite neutral at day01_partner_position
     with dissolve
+    $ nyra_meet_character("unknown_student")
     day01_unknown_student "Привет! Тебе помочь?"
     show day01_nyra_sprite surprised
     nyra "А? Мне?"

@@ -85,8 +85,8 @@ translate english academy_practice_briefing_c8b837cc:
 # game/story/day_02/academy_activities.rpy:121
 translate english academy_trader_94d68ede:
 
-    # academy_merchant "Есть зелья, припасы и кирки. Если принесёшь из пещеры слизь или медную руду, выкуплю."
-    academy_merchant "I sell potions, supplies, and pickaxes. Bring me slime or copper ore from the cave and I’ll buy it."
+    # academy_merchant "Есть зелья, продукты и инструменты. Покажи, что лежит в сумке, и я скажу, что могу выкупить."
+    academy_merchant "I sell potions, food, and tools. Show me what’s in your bag and I’ll tell you what I can buy."
 
 # game/story/day_02/academy_activities.rpy:141
 translate english academy_slime_order_a7951f6d:

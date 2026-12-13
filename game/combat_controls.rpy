@@ -55,11 +55,11 @@ style combat_inspect_text is default:
     color "#FFE38E"
     outlines [(1, "#000000", 0, 0)]
 
-transform combat_number_rise:
+transform combat_number_rise(direction=-1):
     alpha 1.0
     yoffset 0
-    easeout 0.12 yoffset -28
-    linear 0.53 yoffset -164 alpha 0.0
+    easeout 0.12 yoffset (28 * direction)
+    linear 0.53 yoffset (164 * direction) alpha 0.0
 
 screen dungeon_combat_number(amount, x, y, tag):
     text "{:+d}".format(amount):

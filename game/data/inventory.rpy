@@ -19,12 +19,12 @@
 
 # game/data/inventory.rpy
 
-# None marks an empty slot. An occupied slot contains an immutable (ID, quantity) pair.
+# Slots contain None or (ID, quantity), with a third field for equipment serials or remaining tool uses.
 define inventory_resource_slots = 12
 
 init python:
     def inventory_resource_capacity():
-        return inventory_resource_slots + max(0, player_stat_value("vit") - 5)
+        return inventory_resource_slots + max(0, player_stat_value("vit") - 5) + equipment_bonus("slots")
 define inventory_tabs = (("resources", _("Ресурсы")), ("keys", _("Ключи")), ("quest", _("Квестовые предметы")))
 
 default inventory = {
@@ -33,6 +33,10 @@ default inventory = {
 }
 
 init python:
+    def inventory_spend_gold(amount):
+        inventory["gold"] -= amount
+        nyra_record_stat("gold_spent", amount)
+
     def inventory_category(item_id):
         kind = item_database.get(item_id, {}).get("type")
         if kind == "key":
@@ -78,8 +82,35 @@ init python:
         limit = inventory_resource_capacity() if category == "resources" and not allow_overflow else None
         if not _inventory_place(draft, item_id, amount, item_database[item_id]["max_stack"], limit):
             return False
+        if item_id in nyra_equipment_items:
+            for index, stack in enumerate(draft):
+                if stack == (item_id, 1):
+                    draft[index] = equipment_new_stack(item_id)
+        elif "uses" in item_database[item_id]:
+            for index, stack in enumerate(draft):
+                if stack == (item_id, 1):
+                    draft[index] = (item_id, 1, item_database[item_id]["uses"])
         current[:] = draft
         return True
+
+    def inventory_tool_uses(stack):
+        return stack[2] if len(stack) == 3 else item_database[stack[0]]["uses"]
+
+    def inventory_use_tool(tool_id, item_id=None, amount=0, slot_index=None):
+        slots = inventory["slots"]["resources"]
+        tools = [(inventory_tool_uses(stack), index) for index, stack in enumerate(slots)
+                 if stack and stack[0] == tool_id and (slot_index is None or index == slot_index)]
+        if not tools:
+            return None
+
+        uses, index = min(tools)
+        draft = slots[:]
+        draft[index] = (tool_id, 1, uses - 1) if uses > 1 else None
+        if item_id and not _inventory_place(draft, item_id, amount, item_database[item_id]["max_stack"],
+                                            inventory_resource_capacity()):
+            return None
+        slots[:] = draft
+        return uses - 1
 
     def inventory_count(item_id):
         return sum(
@@ -90,17 +121,29 @@ init python:
     def inventory_has(item_id, amount=1):
         return type(amount) is int and amount > 0 and inventory_count(item_id) >= amount
 
+    def inventory_remove_at(slots, index, amount=1):
+        stack = slots[index]
+        left = stack[1] - amount
+        if equipment_is_unit(stack):
+            equipment_condition.pop(stack[2], None)
+            equipment_max_condition.pop(stack[2], None)
+            equipment_craft_qualities.pop(stack[2], None)
+        slots[index] = (stack[0], left) if left else None
+
     def inventory_remove(item_id, amount=1):
         if not inventory_has(item_id, amount):
             return False
 
         slots = inventory["slots"][inventory_category(item_id)]
+        if item_id in nyra_equipment_items:
+            available = sum(1 for stack in slots if stack and stack[0] == item_id and not equipment_is_worn(stack))
+            if available < amount:
+                return False
         for index in range(len(slots) - 1, -1, -1):
             stack = slots[index]
-            if stack and stack[0] == item_id:
+            if stack and stack[0] == item_id and not equipment_is_worn(stack):
                 removed = min(amount, stack[1])
-                left = stack[1] - removed
-                slots[index] = (item_id, left) if left else None
+                inventory_remove_at(slots, index, removed)
                 amount -= removed
                 if not amount:
                     break
@@ -114,9 +157,20 @@ init python:
         cell_count = max(6, len(slots) + int(all(slots)))
         return ((cell_count + columns - 1) // columns) * columns
 
-    def inventory_consume_food(item_id):
+    def inventory_ingredient_portions(item_id):
+        if "uses" not in item_database[item_id]:
+            return inventory_count(item_id)
+        return sum(inventory_tool_uses(stack) for stack in inventory["slots"]["resources"]
+                   if stack and stack[0] == item_id)
+
+    def inventory_take_portion(item_id, slot_index=None):
+        if "uses" in item_database[item_id]:
+            return inventory_use_tool(item_id, slot_index=slot_index) is not None
+        return inventory_remove(item_id)
+
+    def inventory_consume_food(item_id, slot_index=None):
         item = item_database.get(item_id, {})
-        if not item.get("edible") or not inventory_remove(item_id):
+        if not item.get("edible") or not inventory_take_portion(item_id, slot_index):
             return False
         player_apply_food(item.get("food_bonus", {}))
         return True
@@ -148,3 +202,16 @@ init python:
         renpy.block_rollback()
 
     config.after_load_callbacks.append(_inventory_migrate_save)
+
+    def inventory_migrate_jam():
+        slots = inventory["slots"]["resources"]
+        maximum = item_database["jam"]["uses"]
+        for index, stack in enumerate(slots[:]):
+            if not stack or stack[0] != "jam" or len(stack) != 2:
+                continue
+            full, remainder = divmod(stack[1], maximum)
+            portions = [maximum] * full + ([remainder] if remainder else [])
+            slots[index] = ("jam", 1, portions[0])
+            slots.extend(("jam", 1, uses) for uses in portions[1:])
+
+    config.after_load_callbacks.append(inventory_migrate_jam)

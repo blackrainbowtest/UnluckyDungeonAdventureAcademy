@@ -51,9 +51,9 @@ label starter_cave_entry:
 
         "Обычная · [cave_normal_rooms] комн.":
             $ cave_difficulty = 1
-        "Сложная · [cave_hard_rooms] комн.":
+        "Средняя · [cave_hard_rooms] комн.":
             $ cave_difficulty = 2
-        "Опасная · [cave_dangerous_rooms] комн.":
+        "Сложная · [cave_dangerous_rooms] комн.":
             $ cave_difficulty = 3
         "Остаться на площадке":
             jump academy_location
@@ -119,7 +119,7 @@ label starter_cave_fight:
     hide screen starter_cave_map
     hide starter_cave_nyra
     window auto
-    call dungeon_combat(cave_target, difficulty=starter_cave_difficulty()) from starter_cave_after_combat
+    call dungeon_combat(cave_target, difficulty=starter_cave_difficulty(), route_risk=starter_cave_current_rooms()[starter_cave_state["room"]].get("route_risk"), support=squad_cave_pack(starter_cave_state["room"], cave_target, starter_cave_difficulty())) from starter_cave_after_combat
     if _return == "defeated":
         jump starter_cave_defeat
     if _return == "retreat":
@@ -129,8 +129,16 @@ label starter_cave_fight:
         "Мимик побеждён. Найра забирает добычу." id starter_cave_mimic_defeated
         jump starter_cave_explore
     $ starter_cave_win(starter_cave_state["room"])
+    python:
+        for support_enemy in squad_battle_rewards:
+            starter_cave_award_enemy(support_enemy)
     if starter_cave_current_rooms()[starter_cave_state["room"]].get("boss"):
-        "Каменный страж рассыпается. Начальная пещера пройдена."
+        if starter_cave_boss_progress()[1] == 1:
+            "Каменный страж рассыпается. Начальная пещера пройдена." id starter_cave_after_combat_dbdce210
+        elif starter_cave_state["completed"]:
+            "Оба босса побеждены. Начальная пещера пройдена." id starter_cave_both_bosses_defeated
+        else:
+            "Первый босс побеждён. На другой стороне пещеры остался второй." id starter_cave_first_boss_defeated
     elif cave_target == "cave_bat":
         "Летучая мышь побеждена. Теперь можно осмотреть коридор."
     else:
@@ -169,9 +177,10 @@ screen starter_cave_actions(interactive=True):
     $ room = starter_cave_current_rooms()[room_id]
     $ enemy_id = starter_cave_room_enemy(room_id)
     $ blocker = starter_cave_room_blocker(room_id)
-    $ aggressive = starter_cave_enemy_aggressive(enemy_id)
+    $ aggressive = starter_cave_enemy_aggressive(enemy_id, room_id)
     $ finding_id = starter_cave_room_finding(room_id)
     $ finding_status = starter_cave_state["findings"].get(finding_id)
+    $ defeated_bosses, total_bosses = starter_cave_boss_progress()
     $ panel_width = 710 if renpy.variant("touch") else 630
     $ travel_width = panel_width - 48
 
@@ -189,11 +198,21 @@ screen starter_cave_actions(interactive=True):
 
             for direction, destination in room["links"].items():
                 $ can_move = interactive and starter_cave_can_move(room_id, direction)
-                use travel_button("starter_cave_" + direction, dungeon_direction_names[direction],
+                $ direction_label = dungeon_direction_names[direction]
+                $ risk = room.get("route_risks", {}).get(direction)
+                if risk is not None and len(set(room["route_risks"].values())) > 1:
+                    $ route_label = _("короткий путь") if risk == max(room["route_risks"].values()) else (_("усиленные враги") if risk else _("длинный путь"))
+                    $ direction_label = "{} · {}".format(renpy.translate_string(direction_label), renpy.translate_string(route_label))
+                use travel_button("starter_cave_" + direction, direction_label,
                                   Return(("move", destination)), travel_width, direction=direction, enabled=can_move)
 
             if enemy_id:
-                text encyclopedia_name(enemy_id) color "#E9DCEF" size 32
+                $ enemy_level = dungeon_enemy_stats(enemy_id, starter_cave_difficulty(), room.get("route_risk"))["level"]
+                text renpy.translate_string(_("{name} · Ур. {level}")).format(name=encyclopedia_name(enemy_id), level=enemy_level) color "#E9DCEF" size 32
+                $ support_count = len(squad_cave_pack(room_id, enemy_id, starter_cave_difficulty()))
+                if support_count:
+                    $ group_size = support_count + 1
+                    text _("Противников в комнате: [group_size]") id "starter_cave_group_size" color "#FFD992" size 29
                 if aggressive:
                     text _("Агрессивный противник. Победи его, чтобы пройти дальше.") id "starter_cave_aggressive" color "#FFD891" size 26
                 textbutton _("Сразиться"):
@@ -213,6 +232,8 @@ screen starter_cave_actions(interactive=True):
                                   travel_width, direction="exit", enabled=interactive)
             if room.get("boss") and starter_cave_state["completed"]:
                 text _("Пещера пройдена") id "starter_cave_completed" size 36 color "#A6E2B9"
+            elif total_bosses > 1:
+                text _("Боссы побеждены · [defeated_bosses]/[total_bosses]") id "starter_cave_boss_progress" size 30 color "#FFD891"
 
 
     if interactive and not blocker and (finding_id or room.get("searchable") or room_id in ("ore_corridor", "inner_passage")):
@@ -251,7 +272,7 @@ screen starter_cave_finding_actions(room_id, finding_id, status):
                 if not has_key and not has_picks:
                     text _("Нужны отмычки или подходящий ключ.") style "starter_cave_finding_status"
             else:
-                use starter_cave_finding_tile("starter_cave_harvest", finding["action"], finding_id,
+                use starter_cave_finding_tile("starter_cave_harvest", finding["action"], finding.get("art_name", finding_id),
                     Return(("harvest", finding_id)), not problem, size)
             if problem:
                 text renpy.translate_string(problem) id "starter_cave_harvest_problem" style "starter_cave_finding_status"
@@ -299,7 +320,7 @@ screen starter_cave_map():
     $ rooms = starter_cave_current_rooms()
     $ markers = {}
     for room_id, room in rooms.items():
-        if room.get("boss") and not starter_cave_state["completed"]:
+        if room.get("boss") and starter_cave_room_enemy(room_id):
             $ markers[room_id] = ("boss.png", "◆", "#E2C681", (10, 10), 1.0)
         $ finding_id = starter_cave_room_finding(room_id)
         $ status = starter_cave_state["findings"].get(finding_id)
@@ -380,7 +401,7 @@ screen dungeon_map_nodes(rooms, current_room, id_prefix, markers, enemy_at, rout
                 if room_id in route:
                     add Solid("#62D58955") align (0.5, 0.5) xysize (104, 104)
                 if markers and room_id in markers:
-                    use starter_cave_map_icon(*markers[room_id])
+                    use starter_cave_map_icon(room_id, *markers[room_id])
                 if active:
                     text "●":
                         id (id_prefix + "_map_current_" + room_id)
@@ -394,10 +415,10 @@ screen dungeon_map_nodes(rooms, current_room, id_prefix, markers, enemy_at, rout
                         size 28
                         color "#FFD891"
 
-screen starter_cave_map_icon(filename, symbol, tint, offset, opacity=1.0):
+screen starter_cave_map_icon(room_id, filename, symbol, tint, offset, opacity=1.0):
     $ path = "images/ui/starter_cave/" + filename
     fixed:
-        id ("starter_cave_icon_" + filename)
+        id ("starter_cave_icon_" + room_id)
         pos offset
         xysize (34, 34)
         at Transform(alpha=opacity)

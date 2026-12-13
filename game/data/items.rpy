@@ -21,7 +21,9 @@
 
 # Общий каталог предметов.
 define item_database = {
-    **dungeon_materials,
+    **forge_material_items,
+    **nyra_equipment_items,
+    **expanded_food_items,
     "bread": {
         "name": _("Хлеб"),
         "description": _("Ломтик хлеба для завтрака."),
@@ -35,15 +37,16 @@ define item_database = {
         "icons": {"small": "images/items/small/bread.png"},
     },
     "jam": {
-        "name": _("Варенье"),
-        "description": _("Порция ягодного варенья."),
+        "name": _("Банка клубничного варенья"),
+        "description": _("Четыре порции клубничного варенья."),
         "type": "resource",
         "cooking_ingredient": True,
         "edible": True,
         "rarity": "common",
         "food_bonus": {"max_mp": 5},
         "effect": _("До конца дня: +5 к максимуму MP."),
-        "max_stack": 20,
+        "max_stack": 1,
+        "uses": 4,
         "icons": {"small": "images/items/small/strawberry_jam.png"},
     },
     "bread_with_jam": {
@@ -61,8 +64,8 @@ define item_database = {
         "description": _("Яблоко, запечённое до мягкости."),
         "type": "resource",
         "edible": True,
-        "food_bonus": {"max_mp": 5},
-        "effect": _("До конца дня: +5 к максимуму MP."),
+        "food_bonus": {"max_mp": 8},
+        "effect": _("До конца дня: +8 к максимуму MP."),
         "max_stack": 20,
         "icons": {"small": "images/items/small/baked_apple.png"},
     },
@@ -95,6 +98,7 @@ define item_database = {
         "name": _("Слизь"),
         "description": _("Ресурс из учебного подземелья. Его принимают торговец и академия."),
         "type": "resource",
+        "rarity": "common", "craft_material": True, "value": 8,
         "max_stack": 20,
         "icons": {"small": "images/items/small/slime.png"},
     },
@@ -113,17 +117,18 @@ define item_database = {
     },
 
     "pickaxe": {
-        "name": _("Кирка"),
-        "description": _("Инструмент для добычи руды. После работы остаётся в сумке."),
-        "type": "resource",
+        "name": _("Простая кирка"),
+        "description": _("Рассчитана на 8 использований. Обычно добывает 1–2 руды, изредка 2–3."),
+        "type": "tool",
         "max_stack": 1,
+        "uses": 8,
         "icons": {"small": "images/items/small/pickaxe.png"},
     },
     "lockpick": {
         "name": _("Отмычка"),
         "rarity": "common",
         "description": _("Инструмент для взлома замков. Ломается при неудачной попытке."),
-        "type": "resource",
+        "type": "consumable",
         "max_stack": 20,
         "icons": {"small": "images/ui/lockpicking/lockpick.png"},
     },
@@ -137,6 +142,7 @@ define item_database = {
     "copper_ore": {
         "name": _("Медная руда"),
         "rarity": "common",
+        "craft_material": True, "value": 12,
         "description": _("Кусок породы с прожилками меди из Начальной пещеры."),
         "type": "resource",
         "max_stack": 20,
@@ -146,6 +152,7 @@ define item_database = {
         "name": _("Оловянная руда"),
         "description": _("Светлая руда из Начальной пещеры."),
         "rarity": "common",
+        "craft_material": True, "value": 15,
         "type": "resource",
         "max_stack": 20,
         "icons": {"small": "images/items/small/tin_ore.png"},
@@ -172,4 +179,10 @@ define item_database = {
             "large": "images/items/large/mana_potion.png"
         }
     }
+}
+
+define forge_chest_materials = {
+    rarity: tuple(item_id for item_id, item in item_database.items()
+                  if item.get("craft_material") and item.get("rarity") == rarity)
+    for rarity in forge_material_values
 }

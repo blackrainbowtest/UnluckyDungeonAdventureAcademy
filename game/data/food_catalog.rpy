@@ -1,0 +1,102 @@
+define pantry_ingredients = {
+    "apple": (_("Яблоко"), 2, {"max_hp": 3}, 0),
+    "pear": (_("Груша"), 2, {"max_mp": 3}, 0),
+    "carrot": (_("Морковь"), 2, {"eva": 1}, 0),
+    "potato": (_("Картофель"), 2, {"max_hp": 3}, 0),
+    "onion": (_("Лук"), 2, {"def": 1}, 0),
+    "tomato": (_("Помидор"), 2, {"max_hp": 3}, 0),
+    "cucumber": (_("Огурец"), 2, {"max_mp": 3}, 0),
+    "cabbage": (_("Капуста"), 2, {"vit": 1}, 0),
+    "sweet_pepper": (_("Сладкий перец"), 3, {"mdef": 1}, 0),
+    "strawberries": (_("Клубника"), 3, {"friendship": 1}, 0),
+    "blueberries": (_("Черника"), 3, {"luck": 2}, 0),
+    "plum": (_("Слива"), 2, {"spd": 1}, 0),
+    "lemon": (_("Лимон"), 2, {"mdef": 1}, 0),
+    "peppermint": (_("Мята"), 2, {"max_mp": 2}, 0),
+    "rosemary": (_("Розмарин"), 2, {"loot": 2}, 0),
+    "walnuts": (_("Грецкие орехи"), 3, {"atk": 1}, 0),
+    "oats": (_("Овсяные хлопья"), 2, {"vit": 1}, 0),
+    "cooked_chickpeas": (_("Варёный нут"), 3, {"def": 1}, 0),
+    "smoked_fish": (_("Копчёная рыба"), 5, {"atk": 1}, 0),
+    "cooked_chicken": (_("Отварная курица"), 5, {"def": 1}, 0),
+    "dried_mushrooms": (_("Сушёные грибы"), 4, {"matk": 1}, 0),
+    "milk": (_("Бутылка молока"), 5, {"max_hp": 4}, 3),
+    "cheese": (_("Головка сыра"), 6, {"def": 1}, 4),
+    "butter": (_("Пачка масла"), 5, {"max_hp": 2}, 5),
+    "honey": (_("Банка мёда"), 6, {"max_mp": 4}, 5),
+    "berry_preserves": (_("Банка черничного варенья"), 6, {"luck": 2}, 4),
+    "tomato_paste": (_("Банка томатной пасты"), 5, {"vit": 1}, 4),
+    "pickled_cucumbers": (_("Банка солёных огурцов"), 6, {"loot": 2}, 4),
+    "salt": (_("Соль"), 4, {}, 8),
+    "black_pepper": (_("Молотый чёрный перец"), 4, {}, 8),
+    "cinnamon": (_("Корица"), 4, {}, 6),
+    "flour": (_("Мука"), 4, {}, 5),
+}
+
+define kitchen_dishes = {
+    "honey_apple": (_("Яблоко с мёдом"), ("apple", "honey", "cinnamon"), {"max_hp": 10, "max_mp": 8}, 4),
+    "spiced_pear": (_("Пряная груша"), ("pear", "butter", "cinnamon"), {"max_mp": 12, "mdef": 2}, 4),
+    "berry_oatmeal": (_("Овсянка с ягодами"), ("oats", "milk", "blueberries"), {"vit": 2, "luck": 6}, 7),
+    "honey_oatmeal": (_("Медовая овсянка"), ("oats", "milk", "honey"), {"vit": 2, "energy": 1}, 6),
+    "walnut_porridge": (_("Каша с орехами"), ("oats", "walnuts", "butter"), {"atk": 3, "max_hp": 10}, 7),
+    "mushroom_stew": (_("Грибное рагу"), ("dried_mushrooms", "potato", "onion", "salt"), {"matk": 3, "def": 2}, 8),
+    "chicken_broth": (_("Куриный бульон"), ("cooked_chicken", "carrot", "salt"), {"combat_hp_regen": 4, "max_hp": 12}, 9),
+    "fish_toast": (_("Тост с копчёной рыбой"), ("bread", "smoked_fish", "lemon"), {"atk": 3, "mdef": 2}, 8),
+    "cheese_toast": (_("Сырный тост"), ("bread", "cheese", "butter"), {"def": 3, "max_hp": 8}, 6),
+    "blueberry_toast": (_("Тост с черничным вареньем"), ("bread", "berry_preserves", "butter"), {"luck": 7, "max_mp": 7}, 6),
+    "garden_salad": (_("Огородный салат"), ("tomato", "cucumber", "sweet_pepper", "salt"), {"eva": 2, "mdef": 2}, 6),
+    "chickpea_salad": (_("Салат с нутом"), ("cooked_chickpeas", "tomato", "rosemary"), {"def": 2, "loot": 7}, 7),
+    "trail_sandwich": (_("Походный бутерброд"), ("bread", "cheese", "pickled_cucumbers"), {"loot": 6, "vit": 2}, 7),
+    "plum_compote": (_("Сливовый компот"), ("plum", "honey", "peppermint"), {"spd": 2, "energy": 1}, 6),
+    "mint_lemonade": (_("Мятный лимонад"), ("lemon", "peppermint", "honey"), {"energy": 2, "mdef": 1}, 7),
+    "berry_dessert": (_("Клубничный десерт"), ("strawberries", "milk", "honey"), {"friendship": 2, "max_mp": 8}, 7),
+    "strawberry_pancakes": (_("Блинчики с клубникой"), ("flour", "milk", "butter", "strawberries"), {"friendship": 2, "energy": 1}, 8),
+    "cabbage_stew": (_("Тушёная капуста"), ("cabbage", "carrot", "tomato_paste", "black_pepper"), {"vit": 3, "eva": 2}, 7),
+    "pepper_chicken": (_("Курица с перцем"), ("cooked_chicken", "sweet_pepper", "black_pepper", "onion"), {"atk": 3, "def": 2}, 9),
+    "rosemary_potatoes": (_("Картофель с розмарином"), ("potato", "butter", "rosemary", "salt"), {"loot": 8, "max_hp": 8}, 7),
+    "cheese_flatbread": (_("Сырная лепёшка"), ("flour", "cheese", "milk", "salt"), {"def": 3, "energy": 1}, 6),
+}
+
+define kitchen_recipes = {
+    "bread_with_jam": ("bread", "jam"),
+    "baked_apple": ("apple", "cinnamon"),
+    "vegetable_soup": ("potato", "carrot", "onion", "salt"),
+    **{item_id: row[1] for item_id, row in kitchen_dishes.items()},
+}
+
+define expanded_food_items = {
+    **{item_id: dict(name=row[0], type="resource", cooking_ingredient=True, edible=bool(row[2]),
+                     food_bonus=row[2], max_stack=1 if row[3] else 20, value=row[1],
+                     icons={"small": "images/items/small/" + item_id + ".png"},
+                     **({"uses": row[3]} if row[3] else {}))
+       for item_id, row in pantry_ingredients.items()},
+    **{item_id: dict(name=row[0], type="resource", edible=True, food_bonus=row[2], max_stack=20,
+                     value=row[3], icons={"small": "images/items/small/" + item_id + ".png"})
+       for item_id, row in kitchen_dishes.items()},
+    "spoiled_food": {
+        "name": _("Испорченные продукты"), "description": _("Неудачное блюдо. Его можно выбросить."),
+        "type": "resource", "max_stack": 20, "sellable": False,
+        "icons": {"small": "images/items/small/spoiled_food.png"},
+    },
+}
+
+define food_bonus_labels = (
+    ("max_hp", _("Макс. HP")), ("max_mp", _("Макс. MP")),
+    ("atk", _("Атака")), ("def", _("Защита")), ("matk", _("Магическая атака")),
+    ("mdef", _("Магическая защита")), ("spd", _("Скорость")), ("eva", _("Уклонение")),
+    ("vit", _("Выносливость")), ("luck", _("Шанс редкой добычи, п. п.")),
+    ("loot", _("Шанс дополнительной добычи, п. п.")), ("friendship", _("Прирост отношений")),
+    ("combat_hp_regen", _("HP за ход в бою")),
+)
+
+init python:
+    def food_bonus_text(item_id):
+        bonuses = item_database[item_id].get("food_bonus", {})
+        timed = ["{} +{}".format(renpy.translate_string(label), bonuses[key])
+                 for key, label in food_bonus_labels if key in bonuses]
+        lines = []
+        if timed:
+            lines.append(renpy.translate_string(_("До конца дня: {bonuses}")).format(bonuses=", ".join(timed)))
+        if bonuses.get("energy"):
+            lines.append(renpy.translate_string(_("Восстанавливает энергию: +{amount}.")).format(amount=bonuses["energy"]))
+        return "\n".join(lines)

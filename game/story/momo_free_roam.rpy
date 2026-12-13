@@ -49,42 +49,33 @@ define momo_conversations = {
 }
 
 define momo_bond_attack = 2
+define dormitory_guest_details = {
+    "momo": ("day01_momo_sprite", _("Поговорить с Момо"), "momo_free_roam_visit"),
+    "aurelia": ("aurelia_dormitory_sprite", _("Поговорить с Аурелией"), "aurelia_lounge_visit"),
+}
+
+image aurelia_dormitory_sprite neutral = day01_sprite("aurelia", "neutral", _("Аурелия Фоксблейд"), renpy.list_files())
+
 default momo_bond_earned = False
 default momo_action_dates = {}
 default momo_room_talks = {}
 default momo_personal_talks = ()
 
 init python:
-    def momo_meeting_slot():
-        hour = game_calendar["hour"]
-        for index, (start, end) in enumerate(momo_hours):
-            if start <= hour < end:
-                return index
-        return None
-
-    def momo_scheduled_room():
-        slot = momo_meeting_slot()
-        if slot is not None:
-            return momo_schedule[calendar_weekday()][slot]
-        return None
-
-    def momo_next_meeting():
-        weekday = calendar_weekday()
-        for index, (start, _end) in enumerate(momo_hours):
-            if game_calendar["hour"] < start:
-                return weekday, start, momo_schedule[weekday][index]
-
-        tomorrow = (weekday + 1) % len(momo_schedule)
-        return tomorrow, momo_hours[0][0], momo_schedule[tomorrow][0]
+    def dormitory_guests(location):
+        if not day_01_completed:
+            return ()
+        return tuple(guest for guest in dormitory_guest_details
+                     if character_current_room(guest) == location)
 
     def momo_is_present():
-        return day_01_completed and momo_scheduled_room() == world_state["current_location"]
+        return "momo" in dormitory_guests(world_state["current_location"])
 
     def momo_friendship():
-        return player_contacts.get("momo", {}).get("friendship", 40)
+        return character_friendship("momo")
 
     def momo_can_act(activity):
-        return momo_action_dates.get(activity) != (game_calendar["day"], game_calendar["month"])
+        return character_can_act("momo", activity)
 
     def momo_room_conversation(room, completed):
         scenes = (momo_conversations[room],) + momo_extra_conversations[room]
@@ -101,15 +92,8 @@ init python:
         if not momo_can_act(activity):
             return False
 
-        day01_add_momo_contact()
-        previous = momo_friendship()
-        current = max(0, min(100, previous + amount))
-        player_contacts["momo"]["friendship"] = current
-        momo_action_dates[activity] = (game_calendar["day"], game_calendar["month"])
-        if current != previous:
-            notice = renpy.translate_string(_("Отношения с Момо: {change:+d}%"))
-            renpy.notify(notice.format(change=current - previous))
-        if current == 100 and not momo_bond_earned:
+        character_change_friendship("momo", activity, amount)
+        if momo_friendship() == 100 and not momo_bond_earned:
             momo_bond_earned = True
             return True
         return False
@@ -126,6 +110,7 @@ label momo_free_roam_visit:
     show screen momo_relationship
     window auto
 
+label momo_free_roam_menu:
     menu:
         "Поговорить" if momo_can_act("talk"):
             $ momo_room_count = momo_room_talks.get(momo_room, 0)
@@ -138,11 +123,14 @@ label momo_free_roam_visit:
             $ momo_new_bond = _return
             $ momo_personal_talks += (momo_topic["id"],)
 
-        "Угостить хлебом с вареньем" if momo_can_act("gift") and inventory_has("bread_with_jam"):
-            if inventory_remove("bread_with_jam"):
-                $ momo_new_bond = momo_change_friendship("gift", 6)
-                show day01_momo_sprite excited
-                day01_momo "[momo_gift_reply!t]"
+        "О персонаже":
+            call screen character_profile("momo", in_visit=True)
+            if _return == "gift":
+                jump momo_free_roam_gift
+            jump momo_free_roam_menu
+
+        "Угостить едой" if momo_can_act("gift"):
+            jump momo_free_roam_gift
 
         "Сыграть в три миски" if world_state["current_location"] == "dormitory_5_lounge" and momo_can_act("bowls"):
             call momo_bowls from momo_after_bowls
@@ -153,15 +141,73 @@ label momo_free_roam_visit:
             $ momo_new_bond = momo_change_friendship("rps", 5 if _return > 0 else 3 if _return < 0 else 4)
 
         "Попрощаться":
-            pass
+            jump momo_free_roam_exit
 
+label momo_free_roam_finish:
     if momo_new_bond:
         show day01_momo_sprite explaining
         day01_momo "[momo_bond_reply!t]"
         $ renpy.notify(renpy.translate_string(_("Дружба с Момо · постоянно +{amount} к атаке")).format(amount=momo_bond_attack))
 
+    $ calendar_advance_hour()
+
+label momo_free_roam_exit:
     hide screen momo_relationship
     jump academy_location
+
+label momo_free_roam_gift:
+    call character_offer_food("momo") from momo_after_food_gift
+    if _return is None:
+        jump momo_free_roam_menu
+    $ momo_new_bond = _return
+    jump momo_free_roam_finish
+
+label aurelia_lounge_visit:
+    if "aurelia" not in dormitory_guests(world_state["current_location"]):
+        jump academy_location
+
+    show aurelia_dormitory_sprite neutral at day01_partner_position
+    show screen character_relationship("aurelia")
+    window auto
+
+label aurelia_lounge_menu:
+    menu:
+        "Поговорить" if character_can_act("aurelia", "talk"):
+            if not day_02_aurelia_met:
+                day_02_aurelia "Ты Найра, верно? Я Аурелия Фоксблейд. Просто Аурелия, если мы не на уроке." id aurelia_lounge_intro
+                nyra "Приятно познакомиться. Ты часто здесь бываешь?" id aurelia_lounge_intro_nyra
+                $ character_change_friendship("aurelia", "talk", 15)
+                $ day_02_aurelia_met = True
+            else:
+                $ character_change_friendship("aurelia", "talk", 5)
+            day_02_aurelia "По будням я прихожу сюда после занятий. Здесь тихо, и можно перечитать записи, пока они ещё понятны." id aurelia_lounge_schedule
+            nyra "Хорошее место. Я тоже буду заглядывать." id aurelia_lounge_reply
+
+        "О персонаже":
+            call screen character_profile("aurelia", in_visit=True)
+            if _return == "gift":
+                jump aurelia_lounge_gift
+            jump aurelia_lounge_menu
+
+        "Угостить едой" if character_can_act("aurelia", "gift"):
+            jump aurelia_lounge_gift
+
+        "Попрощаться":
+            jump aurelia_lounge_exit
+
+label aurelia_lounge_finish:
+    $ calendar_advance_hour()
+
+label aurelia_lounge_exit:
+    hide screen character_relationship
+    hide aurelia_dormitory_sprite
+    jump academy_location
+
+label aurelia_lounge_gift:
+    call character_offer_food("aurelia") from aurelia_after_food_gift
+    if _return is None:
+        jump aurelia_lounge_menu
+    jump aurelia_lounge_finish
 
 label momo_talk(momo_scene):
     day01_momo "[momo_scene[0]!t]"
@@ -176,7 +222,6 @@ label momo_talk(momo_scene):
             day01_momo "[momo_scene[4]!t]"
     return momo_new_bond
 
-define momo_gift_reply = _("О, с вареньем! Дай угадаю: у тебя тоже больше варенья оказалось на пальцах, чем на хлебе?")
 define momo_bond_reply = _("Если перед боем страшно, сожми рукоять и медленно выдохни. Меня это спасает, когда руки дрожат. А если забудешь, представь, что я рядом и напоминаю.")
 define momo_bowls_prompt = _("Одна из трёх мисок прячет печенье. Я уже всё перемешала. На какую ставишь?")
 define momo_bowls_win = _("Угадала! Забирай печенье. Я для тебя выбрала самое хрустящее.")
@@ -204,88 +249,4 @@ label momo_bowls:
     return momo_new_bond
 
 screen momo_relationship():
-    zorder 90
-    $ friendship = momo_friendship()
-    frame:
-        xalign 0.5
-        ypos 32
-        xsize 560
-        padding (24, 18)
-        background Solid("#21152BF5")
-        vbox:
-            spacing 10
-            text _("Отношения с Момо · [friendship]%"):
-                id "momo_relationship_value"
-                xalign 0.5
-                size 36
-                color "#FFF1C1"
-            bar:
-                value StaticValue(friendship, 100)
-                xfill True
-                ysize 18
-                left_bar Solid("#E9B2FF")
-                right_bar Solid("#543455")
-                thumb None
-
-screen momo_weekly_schedule():
-    modal True
-    zorder 150
-    $ today = calendar_weekday()
-    $ active_slot = momo_meeting_slot()
-    $ current_room = momo_scheduled_room()
-
-    if current_room:
-        $ room_name = renpy.translate_string(location_database[current_room]["name"])
-        $ status = renpy.translate_string(_("Момо сейчас здесь · {room}")).format(room=room_name)
-    else:
-        $ next_weekday, next_hour, next_room = momo_next_meeting()
-        $ next_day = renpy.translate_string(academy_weekdays[next_weekday])
-        $ room_name = renpy.translate_string(location_database[next_room]["name"])
-        $ status = renpy.translate_string(_("Момо занята. Следующая встреча · {day}, {hour:02d}:00 · {room}")).format(day=next_day, hour=next_hour, room=room_name)
-
-    use nyra_player_panel(_("Расписание Момо"), _("Закрыть"), Hide("momo_weekly_schedule"), (2070, 1120)):
-        vbox:
-            xalign 0.5
-            ypos 162
-            xsize 1910
-            spacing 10
-            hbox:
-                spacing 10
-                xoffset 10
-                null width 242
-                for slot, (start, end) in enumerate(momo_hours):
-                    fixed:
-                        xysize (400, 50)
-                        text "{:02d}:00–{:02d}:00".format(start, end):
-                            align (0.5, 0.5)
-                            size 34
-                            color ("#FFF1C1" if slot == active_slot else "#E9B2FF")
-
-            for weekday, rooms in enumerate(momo_schedule):
-                frame:
-                    xfill True
-                    background Solid("#482445" if weekday == today else "#25192D")
-                    padding (10, 6)
-                    hbox:
-                        spacing 10
-                        fixed:
-                            xysize (242, 82)
-                            text renpy.translate_string(academy_weekdays[weekday]) yalign 0.5 size 30 color "#FFF1C1"
-                        for slot, room in enumerate(rooms):
-                            fixed:
-                                xysize (400, 82)
-                                if weekday == today and slot == active_slot:
-                                    add Solid("#67365B")
-                                text renpy.translate_string(location_database[room]["name"]):
-                                    align (0.5, 0.5)
-                                    xmaximum 380
-                                    text_align 0.5
-                                    size 31
-                                    color "#FFF1C1"
-
-            text status:
-                id "momo_schedule_status"
-                xalign 0.5
-                size 34
-                color "#FFF1C1"
-                substitute False
+    use character_relationship("momo")

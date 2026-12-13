@@ -48,6 +48,7 @@ define academy_building_links = {
         (_("Правый корпус"), "academy_right_wing"),
         (_("Лазарет"), None),
         (_("Лестница на второй этаж (закрыто)"), None),
+        (_("Спуститься в холл мастерских"), "academy_workshop_hall"),
         (_("Выйти на площадь академии"), "academy_courtyard"),
     ),
     "academy_left_wing": (
@@ -65,6 +66,10 @@ define academy_building_links = {
     ),
     "academy_classroom": ((_("В левый корпус"), "academy_left_wing"),),
     "dining_hall": ((_("Выйти"), "academy_left_wing"),),
+    "academy_workshop_hall": ((_("В кузню"), "academy_forge"), (_("В алхимическую комнату"), "academy_alchemy"),
+                              (_("Подняться в главный корпус"), "academy_hall")),
+    "academy_forge": ((_("В холл мастерских"), "academy_workshop_hall"),),
+    "academy_alchemy": ((_("В холл мастерских"), "academy_workshop_hall"),),
 }
 
 define academy_courtyard_destinations = (
@@ -115,6 +120,18 @@ define location_database = {
     "academy_left_wing": {
         "name": _("Левый корпус"),
         "background": "images/locations/academy_left_wing.png",
+    },
+    "academy_workshop_hall": {
+        "name": _("Холл мастерских"), "background": "images/locations/academy_workshop_hall.png",
+        "fallback_background": "images/locations/academy_main_hall.png",
+    },
+    "academy_forge": {
+        "name": _("Кузня академии"), "background": "images/locations/academy_forge.png",
+        "fallback_background": "images/locations/academy_main_hall.png",
+    },
+    "academy_alchemy": {
+        "name": _("Алхимическая комната"), "background": "images/locations/academy_alchemy.png",
+        "fallback_background": "images/locations/academy_main_hall.png",
     },
     "academy_right_wing": {
         "name": _("Правый корпус"),

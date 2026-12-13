@@ -88,10 +88,11 @@ testcase dungeon_talent_combat:
     run Start("combat_controls_smoke_start")
     advance until id "combat_attack"
     run Show("nyra_skills")
-    click id "open_nyra_talents"
-    assert screen "nyra_talents"
-    keysym "K_ESCAPE"
-    assert not screen "nyra_talents"
+    click id "nyra_sheet_tab_talents"
+    assert id "nyra_talents_list"
+    click id "nyra_sheet_tab_skills"
+    assert not id "nyra_talents_list"
+    click id "nyra_sheet_tab_talents"
     keysym "K_ESCAPE"
     assert not screen "nyra_skills"
     run SetDict(player["stats"], "vit", 10)

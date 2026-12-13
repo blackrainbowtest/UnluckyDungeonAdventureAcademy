@@ -33,6 +33,28 @@ define nyra_stat_labels = [
     ("mana", _("Магический запас"))
 ]
 
+define nyra_creation_tutorial_pages = (
+    ((301, 577, 490, 151), (948, 366), 1060, _("Портрет"),
+     _("Три иконки под аватаром — варианты портрета Найры. Нажми на понравившийся. Выбор меняет портрет героини в интерфейсе.")),
+    ((218, 715, 644, 187), (948, 421), 1060, _("Имя и возраст"),
+     _("Имя может состоять из букв, пробелов и дефисов. Максимум [nyra_name_max_length] символов. Например, Анна-Мария. Если оставить поле пустым, героиню будут звать Найра. Возраст меняется стрелками под именем.")),
+    ((918, 188, 1430, 554), (415, 756), 1730, _("Характеристики"),
+     _("Распредели 6 очков. «+» повышает характеристику, «−» возвращает очко.")),
+    ((236, 928, 2110, 246), (726, 380), 1108, _("Таланты"),
+     _("Нажми на карточку «Скрытность», «Физические навыки» или «Кошачьи способности» внизу. Прочитай описания, выбери вариант и нажми «Готово». В каждой категории действует один талант.")),
+)
+
+define nyra_creation_stat_help = {
+    "atk": _("Повышает урон физических ударов."),
+    "def": _("Снижает урон от ударов врагов."),
+    "matk": _("Усиливает заклинания и лечение."),
+    "mdef": _("Снижает урон от вражеских заклинаний."),
+    "eva": _("Повышает шанс уклониться от удара."),
+    "spd": _("Сокращает ожидание следующего хода."),
+    "vit": _("Снижает урон, восстанавливает HP и расширяет сумку."),
+    "mana": _("Увеличивает запас MP и ускоряет его восстановление."),
+}
+
 
 init python:
 
@@ -113,6 +135,14 @@ screen create_nyra():
         anchor (0.5, 0.5)
         size 42
 
+    textbutton _("Обучение"):
+        id "create_nyra_tutorial_open"
+        pos (270, 1216)
+        xysize (300, 72)
+        style "inventory_action_button"
+        text_size 32
+        action Show("create_nyra_tutorial")
+
     $ selected_avatar = nyra_avatars.get(player["avatar"])
     fixed:
         pos (542, 384)
@@ -133,6 +163,7 @@ screen create_nyra():
 
         for avatar_id, avatar_path in nyra_avatars.items():
             button:
+                id ("create_avatar_" + avatar_id)
                 xysize (124, 124)
                 padding (0, 0)
                 background ("#77519CAA" if player["avatar"] == avatar_id else None)
@@ -271,6 +302,7 @@ screen create_nyra():
                     text get_talent_name(category, player_talent(category_key)) size 40 color "#FFF1DA" xalign 0.5
 
     textbutton _("Подтвердить персонажа"):
+        id "create_nyra_confirm"
         pos (1280, 1251)
         anchor (0.5, 0.5)
         xysize (660, 88)
@@ -320,8 +352,164 @@ screen create_nyra():
                 textbutton _("Готово") xalign 1.0 action SetScreenVariable("open_category", None)
 
 
+screen create_nyra_tutorial():
+    modal True
+    zorder 160
+    default step = None
+    $ close_tutorial = Hide("create_nyra_tutorial")
+    key ["game_menu", "K_AC_BACK"] action close_tutorial
+
+    if step is None:
+        add Solid("#130C22CC")
+        frame:
+            align (0.5, 0.5)
+            xsize 1140
+            padding (40, 36)
+            background Solid("#241732")
+            vbox:
+                spacing 26
+                text _("Настройка героини") size 56 color "#FFD891"
+                text _("Показать, как выбрать портрет и имя, распределить очки и настроить таланты?") size 41 color "#FFF1DA"
+                hbox:
+                    xalign 1.0
+                    spacing 20
+                    textbutton _("Пропустить обучение"):
+                        id "creation_tutorial_skip"
+                        style "inventory_action_button"
+                        yminimum 72
+                        text_size 34
+                        action close_tutorial
+                    textbutton _("Начать обучение"):
+                        id "creation_tutorial_begin"
+                        style "inventory_action_button"
+                        yminimum 72
+                        text_size 34
+                        action SetScreenVariable("step", 0)
+    else:
+        $ area, panel_position, panel_width, title, explanation = nyra_creation_tutorial_pages[step]
+        $ last_step = step == len(nyra_creation_tutorial_pages) - 1
+        use creation_tutorial_highlight(area)
+
+        frame:
+            pos panel_position
+            xsize panel_width
+            padding (34, 24)
+            background Solid("#241732")
+            vbox:
+                spacing 10
+                text title id "creation_tutorial_title" size 46 color "#FFD891"
+                text explanation size 35 color "#FFF1DA"
+
+                if step == 2:
+                    grid 2 4:
+                        transpose True
+                        xspacing 26
+                        yspacing 8
+                        for stat_key, stat_label in nyra_stat_labels:
+                            vbox:
+                                xsize 810
+                                spacing 3
+                                text stat_label size 28 bold True color "#FFD891"
+                                text nyra_creation_stat_help[stat_key] id ("creation_tutorial_stat_" + stat_key) size 27 color "#FFF1DA"
+
+                hbox:
+                    xalign 1.0
+                    spacing 16
+                    if step > 0:
+                        textbutton _("Назад"):
+                            id "creation_tutorial_back"
+                            style "inventory_action_button"
+                            yminimum 68
+                            text_size 32
+                            action SetScreenVariable("step", step - 1)
+                    textbutton _("Пропустить обучение"):
+                        id "creation_tutorial_skip"
+                        style "inventory_action_button"
+                        yminimum 68
+                        text_size 32
+                        action close_tutorial
+                    textbutton (_("Готово") if last_step else _("Далее")):
+                        id "creation_tutorial_next"
+                        style "inventory_action_button"
+                        yminimum 68
+                        text_size 32
+                        action (close_tutorial if last_step else SetScreenVariable("step", step + 1))
+
+
+screen creation_tutorial_highlight(area):
+    $ x, y, width, height = area
+    $ dim = "#130C22C9"
+    $ gold = "#FFDE71"
+    add Solid(dim, xysize=(config.screen_width, y))
+    add Solid(dim, xysize=(x, height)) pos (0, y)
+    add Solid(dim, xysize=(config.screen_width - x - width, height)) pos (x + width, y)
+    add Solid(dim, xysize=(config.screen_width, config.screen_height - y - height)) pos (0, y + height)
+    add Solid("#FFDE7130", xysize=(width, height)) pos (x, y)
+    add Solid(gold, xysize=(width, 5)) pos (x, y)
+    add Solid(gold, xysize=(width, 5)) pos (x, y + height - 5)
+    add Solid(gold, xysize=(5, height)) pos (x, y)
+    add Solid(gold, xysize=(5, height)) pos (x + width - 5, y)
+
+
 
 translate english strings:
+
+    old "Портрет"
+    new "Portrait"
+
+    old "Три иконки под аватаром — варианты портрета Найры. Нажми на понравившийся. Выбор меняет портрет героини в интерфейсе."
+    new "The three icons under Nyra’s avatar are alternative portraits. Select the one you like. It changes how she appears in the interface."
+
+    old "Имя и возраст"
+    new "Name and age"
+
+    old "Имя может состоять из букв, пробелов и дефисов. Максимум [nyra_name_max_length] символов. Например, Анна-Мария. Если оставить поле пустым, героиню будут звать Найра. Возраст меняется стрелками под именем."
+    new "Names can use up to [nyra_name_max_length] characters, including letters, spaces, and hyphens. For example, Anna-Marie. Leave it blank to use Nyra. Use the arrows below the name to change her age."
+
+    old "Распредели 6 очков. «+» повышает характеристику, «−» возвращает очко."
+    new "Assign 6 points. Select + to raise a stat or − to take back a point."
+
+    old "Нажми на карточку «Скрытность», «Физические навыки» или «Кошачьи способности» внизу. Прочитай описания, выбери вариант и нажми «Готово». В каждой категории действует один талант."
+    new "Select Stealth, Physical Skills, or Feline Abilities below. Read the descriptions, choose an option, and select Done. One talent is active in each category."
+
+    old "Повышает урон физических ударов."
+    new "Increases physical attack damage."
+
+    old "Снижает урон от ударов врагов."
+    new "Reduces damage from enemy strikes."
+
+    old "Усиливает заклинания и лечение."
+    new "Powers up spells and healing."
+
+    old "Снижает урон от вражеских заклинаний."
+    new "Reduces damage from enemy spells."
+
+    old "Повышает шанс уклониться от удара."
+    new "Raises the chance to dodge a strike."
+
+    old "Сокращает ожидание следующего хода."
+    new "Shortens the wait until the next turn."
+
+    old "Снижает урон, восстанавливает HP и расширяет сумку."
+    new "Reduces damage, helps recover HP, and adds bag space."
+
+    old "Увеличивает запас MP и ускоряет его восстановление."
+    new "Increases max MP and helps restore it faster."
+
+    old "Обучение"
+    new "Tutorial"
+
+    old "Настройка героини"
+    new "Set up your character"
+
+    old "Показать, как выбрать портрет и имя, распределить очки и настроить таланты?"
+    new "Want to see how to pick a portrait and name, assign points, and choose talents?"
+
+    old "Начать обучение"
+    new "Start tutorial"
+
+    old "Далее"
+    new "Next"
 
     old "Создание персонажа"
     new "Character Creation"

@@ -20,11 +20,9 @@ define academy_lockpick_price = 4
 define academy_mana_potion_price = 10
 define academy_energy_drink_price = 8
 define academy_bread_price = 2
-define academy_jam_price = 2
-define academy_slime_price = 3
-define academy_ore_price = 4
+define academy_jam_price = 6
 define academy_order_slime = 2
-define academy_order_gold = 8
+define academy_order_gold = 16
 define academy_daily_lesson_xp = 20
 
 default training_permit = False
@@ -95,6 +93,7 @@ init python:
         global training_run
         if not dungeon_can_enter() or not energy_spend(training_entry_cost):
             return False
+        squad_begin_expedition()
         training_run = {
             "period": game_calendar["time_of_day"], "gold": 0, "slime": 0,
             "room": "entrance", "resolved": (), "niche_checked": False,
@@ -144,23 +143,32 @@ init python:
             spoils[item_id] = spoils.get(item_id, 0) + amount
         dungeon_reward_victory(enemy_id, training_victory_xp, gold, {"slime": slime, **materials})
 
-    def dungeon_enemy_stats(enemy_id, difficulty=1):
+    def dungeon_enemy_stats(enemy_id, difficulty=1, route_risk=None):
         enemy = dungeon_enemies[enemy_id].copy()
-        extra_levels = max(0, (player.get("level", 1) - enemy["level"]) // 2)
-        enemy["level"] += extra_levels
+        base_level = enemy["level"]
+        level = player.get("level", 1)
+        enemy["level"] += max(0, (level - base_level) // 2)
+        if route_risk is not None:
+            enemy["level"] = max(base_level, level + difficulty - 2, difficulty + 1) + route_risk
+        elif difficulty == 3:
+            enemy["level"] = max(enemy["level"], level + 1)
+        extra_levels = enemy["level"] - base_level
+        risk = route_risk or 0
         danger = difficulty - 1
-        enemy["hp"] += extra_levels * max(3, enemy["hp"] // 7) + danger * max(3, enemy["hp"] // 8)
-        enemy["attack"] += extra_levels + 2 * danger
-        enemy["armor"] += extra_levels // 2
+        enemy["hp"] += extra_levels * max(3, enemy["hp"] // 7) + danger * max(3, enemy["hp"] // 8) + risk * 7
+        enemy["attack"] += extra_levels + 2 * danger + risk * 2
+        enemy["armor"] += extra_levels // 2 + risk
         if "charged_attack" in enemy:
-            enemy["charged_attack"] += 2 * (extra_levels + danger)
+            enemy["charged_attack"] += 2 * (extra_levels + danger + risk)
+        if difficulty == 3 and enemy_id in dungeon_hard_spellbooks:
+            enemy["mp"], enemy["spells"] = dungeon_hard_spellbooks[enemy_id]
         return enemy
 
     def dungeon_enemy_damage(enemy, bypass=False, charged=False):
         if bypass:
-            return max(1, enemy["attack"] // 2 - player["stats"]["eva"])
+            return max(1, enemy["attack"] // 2 - player_stat_value("eva"))
         attack = enemy["charged_attack"] if charged else enemy["attack"]
-        return max(1, attack - player["stats"]["def"])
+        return max(1, attack - player_stat_value("def"))
 
     def room_rest():
         global room_last_rest_date
@@ -180,18 +188,19 @@ init python:
         return message.format(amount=restored)
 
     def academy_buy_item(item_id, price):
-        if item_id == "pickaxe" and inventory_has(item_id):
-            return _("У Найры уже есть кирка.")
         if inventory["gold"] < price:
             return _("Не хватает золота.")
         if not inventory_add(item_id):
             return _("В сумке нет места для покупки.")
-        inventory["gold"] -= price
+        inventory_spend_gold(price)
         return _("Покупка добавлена в сумку.")
 
-    def academy_sell_item(item_id, price):
-        if not inventory_remove(item_id):
+    def academy_sell_item(item_id):
+        offer = academy_shop_sale_offer(item_id)
+        if not offer:
             return _("В сумке нет ресурса для продажи.")
+        index, price = offer
+        inventory_remove_at(inventory["slots"]["resources"], index)
         inventory["gold"] += price
         return renpy.translate_string(_("Получено золота: {price}.")).format(price=price)
 

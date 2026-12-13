@@ -224,7 +224,7 @@ screen quick_menu():
     ## Гарантирует, что оно появляется поверх других экранов.
     zorder 100
 
-    if quick_menu and not renpy.get_screen("say"):
+    if quick_menu and not renpy.get_screen("say") and not renpy.get_screen("create_nyra_tutorial"):
 
         hbox:
             style_prefix "quick"
@@ -233,12 +233,13 @@ screen quick_menu():
 
             textbutton _("Назад") action Rollback()
             textbutton _("История") action ShowMenu('history')
-            textbutton _("Пропуск") action Skip() alternate Skip(fast=True, confirm=True)
             textbutton _("Авто") action Preference("auto-forward", "toggle")
             textbutton _("Сохранить") action ShowMenu('save')
             textbutton _("Б.Сохр") action QuickSave()
             textbutton _("Б.Загр") action QuickLoad()
             textbutton _("Опции") action ShowMenu('preferences')
+
+        use dialogue_skip_button()
 
 
 ## Данный код гарантирует, что экран быстрого меню будет показан в игре в любое
@@ -2161,7 +2162,7 @@ screen quick_menu():
 
     zorder 100
 
-    if quick_menu and not renpy.get_screen("say"):
+    if quick_menu and not renpy.get_screen("say") and not renpy.get_screen("create_nyra_tutorial"):
 
         hbox:
             style "quick_menu"
@@ -2169,9 +2170,10 @@ screen quick_menu():
             spacing 65
 
             textbutton _("Назад") action Rollback()
-            textbutton _("Пропуск") action Skip() alternate Skip(fast=True, confirm=True)
             textbutton _("Авто") action Preference("auto-forward", "toggle")
             textbutton _("Меню") action ShowMenu()
+
+        use dialogue_skip_button()
 
 
 style window:

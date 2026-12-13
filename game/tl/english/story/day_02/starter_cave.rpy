@@ -34,6 +34,12 @@ translate english starter_cave_after_combat_dbdce210:
     # "Каменный страж рассыпается. Начальная пещера пройдена."
     "The Stone Guardian crumbles. The Starter Cave is cleared."
 
+translate english starter_cave_both_bosses_defeated:
+    "Both bosses are defeated. The Starter Cave is cleared."
+
+translate english starter_cave_first_boss_defeated:
+    "The first boss is defeated. A second waits on the other side of the cave."
+
 # game/story/day_02/starter_cave.rpy:71
 translate english starter_cave_after_combat_7e76330d:
 

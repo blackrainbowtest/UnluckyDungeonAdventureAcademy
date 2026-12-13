@@ -159,6 +159,7 @@ define dungeon_materials = {
         "name": name,
         "description": _("Материал для ремесла, добытый в подземелье."),
         "type": "resource", "rarity": "rare", "max_stack": 50,
+        "icons": {"small": "images/items/small/" + item_id + ".png"},
     }
     for group in dungeon_material_groups.values() for item_id, name in group.items()
 }
@@ -248,6 +249,9 @@ define deep_cave_encyclopedia = {
 init python:
     def dungeon_roll_material(enemy_id, difficulty=1):
         group = dungeon_material_groups[enemy_id]
-        if renpy.random.randrange(100) >= 6 + 4 * difficulty:
+        luck = daily_food_bonuses.get("luck", 0)
+        if renpy.random.randrange(100) >= 6 + 4 * difficulty + luck:
             return {}
-        return {renpy.random.choice(tuple(group)): 1}
+        loot_bonus = daily_food_bonuses.get("loot", 0)
+        extra = loot_bonus and renpy.random.randrange(100) < loot_bonus
+        return {renpy.random.choice(tuple(group)): 1 + int(extra)}

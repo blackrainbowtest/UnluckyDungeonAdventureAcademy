@@ -1,24 +1,54 @@
 init python:
+    def cave_paths_to_goal(rooms, current, goal, path=()):
+        path = path + (current,)
+        if current == goal:
+            return [path]
+        return [route for target in rooms[current]["links"].values() if target not in path
+                for route in cave_paths_to_goal(rooms, target, goal, path)]
+
     def cave_depth_check_layouts():
-        opposite = {"forward": "back", "back": "forward", "left": "right", "right": "left"}
         for level in (1, 5, 20):
             for difficulty in starter_cave_difficulties:
-                rooms = starter_cave_generate_rooms(difficulty, level)
-                assert len(rooms) == starter_cave_room_count(difficulty, level)
-                assert len({room["map_pos"] for room in rooms.values()}) == len(rooms)
-                seen = set()
-                pending = ["entrance"]
-                while pending:
-                    room_id = pending.pop()
-                    if room_id in seen:
-                        continue
-                    seen.add(room_id)
-                    for direction, target in rooms[room_id]["links"].items():
-                        assert rooms[target]["links"][opposite[direction]] == room_id
-                        pending.append(target)
-                assert seen == set(rooms)
-                findings = starter_cave_roll_findings(difficulty, rooms)
-                assert len(set(findings.values())) == len(findings)
+                for two_bosses in ((False, True) if difficulty > 1 else (False,)):
+                    rooms = starter_cave_generate_rooms(difficulty, level, two_bosses)
+                    assert len(rooms) == starter_cave_room_count(difficulty, level)
+                    assert len({room["map_pos"] for room in rooms.values()}) == len(rooms)
+                    seen = set()
+                    pending = ["entrance"]
+                    while pending:
+                        room_id = pending.pop()
+                        if room_id in seen:
+                            continue
+                        seen.add(room_id)
+                        x, y = rooms[room_id]["map_pos"]
+                        for direction, target in rooms[room_id]["links"].items():
+                            next_x, next_y = rooms[target]["map_pos"]
+                            assert x == next_x or y == next_y
+                            assert rooms[target]["links"][starter_cave_opposite[direction]] == room_id
+                            pending.append(target)
+                    assert seen == set(rooms)
+                    goal = "boss_junction" if two_bosses else "guardian_hall"
+                    paths = cave_paths_to_goal(rooms, "inner_passage", goal)
+                    assert len(paths) == difficulty
+                    assert len({room for path in paths for room in path[1:-1]}) == sum(len(path) - 2 for path in paths)
+                    bosses = [room for room in rooms.values() if room.get("boss")]
+                    assert len(bosses) == (2 if two_bosses else 1)
+                    if difficulty > 1:
+                        paths_to_boss = [path for boss_id, room in rooms.items() if room.get("boss")
+                                         for path in cave_paths_to_goal(rooms, "inner_passage", boss_id)]
+                        exits = rooms["inner_passage"]["links"]
+                        risks = rooms["inner_passage"]["route_risks"]
+                        shortest = {direction: min(len(path) - 1 for path in paths_to_boss if path[1] == exits[direction])
+                                    for direction in risks}
+                        assert risks == {direction: max(shortest.values()) - length
+                                         for direction, length in shortest.items()}
+                    if two_bosses:
+                        assert bosses[0]["map_pos"][0] < rooms[goal]["map_pos"][0] < bosses[1]["map_pos"][0]
+                        assert len({boss["enemy"] for boss in bosses}) == len({boss["finding"] for boss in bosses}) == 2
+                        for boss_id in ("guardian_hall", "basalt_hall"):
+                            assert len(cave_paths_to_goal(rooms, "inner_passage", boss_id)) == difficulty
+                    findings = starter_cave_roll_findings(difficulty, rooms)
+                    assert len(set(findings.values())) == len(findings)
         assert len(dungeon_materials) == 114
         assert set(dungeon_material_groups) == set(dungeon_enemies)
         assert all(item_database[item]["type"] == "resource" for item in dungeon_materials)
@@ -39,10 +69,12 @@ testcase cave_depth_smoke:
     run Start("dungeon_reveal_smoke_start")
     run SetDict(player, "level", 5)
     click id "starter_cave_entry"
-    click "Опасная · 16 комн."
+    click "Сложная · 16 комн."
     advance until id "starter_cave_forward"
     assert eval starter_cave_difficulty() == 3 and len(starter_cave_current_rooms()) == 16
+    assert eval all(dungeon_enemy_stats(room["enemy"], 3, room["route_risk"])["level"] > player["level"] for room in starter_cave_current_rooms().values() if "route_risk" in room)
     run SetDict(starter_cave_state, "layout", {})
+    run SetDict(starter_cave_current_rooms()["inner_passage"], "background", "images/locations/dungeons/plain_forward.png")
     assert id "starter_cave_map_current_entrance"
     run SetDict(renpy.session, "cave_map_initial_y", cave_depth_map_viewport().yadjustment.value)
     drag pos (185, 575) to pos (185, 815)
@@ -85,30 +117,72 @@ testcase cave_aggression_smoke:
     run Language(None)
     run Start("dungeon_reveal_smoke_start")
     click id "starter_cave_entry"
-    click "Сложная · 8 комн."
+    click "Средняя · 8 комн."
     advance until id "starter_cave_forward"
     run SetDict(player["talents"], "stealth", "invisibility")
     run SetDict(starter_cave_state, "defeated", ("ore_corridor",))
-    run SetDict(starter_cave_current_rooms()["depth_0"], "enemy", "venom_spider")
     click id "starter_cave_forward"
     click id "starter_cave_forward"
-    click id "starter_cave_forward"
+    run SetDict(renpy.session, "cave_side", next(direction for direction in ("left", "right") if direction in starter_cave_current_rooms()["inner_passage"]["links"]))
+    run SetDict(renpy.session, "cave_side_room", starter_cave_current_rooms()["inner_passage"]["links"][renpy.session["cave_side"]])
+    run SetDict(starter_cave_current_rooms()[renpy.session["cave_side_room"]], "enemy", "venom_spider")
+    click id ("starter_cave_" + renpy.session["cave_side"])
     assert id "starter_cave_aggressive"
     assert not id "starter_cave_bypass"
-    assert eval not starter_cave_can_move("depth_0", "forward")
-    assert eval not starter_cave_can_move("depth_0", "right")
-    assert eval starter_cave_can_move("depth_0", "back")
-    run Function(starter_cave_move, "alcove_0")
-    assert eval starter_cave_state["room"] == "depth_0"
+    assert eval not starter_cave_can_move(renpy.session["cave_side_room"], "forward")
+    assert eval starter_cave_can_move(renpy.session["cave_side_room"], starter_cave_opposite[renpy.session["cave_side"]])
+    run Function(starter_cave_move, starter_cave_current_rooms()[renpy.session["cave_side_room"]]["links"]["forward"])
+    assert eval starter_cave_state["room"] == renpy.session["cave_side_room"]
     assert eval not starter_cave_bypass("venom_spider")
     click id "starter_cave_fight"
     click id "combat_magic"
     click id "combat_spell"
-    advance until id "starter_cave_right"
+    advance until id "starter_cave_forward"
     assert not id "starter_cave_aggressive"
-    assert eval starter_cave_can_move("depth_0", "forward")
+    assert eval starter_cave_can_move(renpy.session["cave_side_room"], "forward")
+    click id "starter_cave_forward"
+    assert eval starter_cave_state["room"] != renpy.session["cave_side_room"]
+    exit
+
+label cave_two_bosses_smoke_start:
+    $ training_permit = True
+    $ dungeon_combat_taught = True
+    $ calendar_start_day(3, 1)
+    $ calendar_set_hour(12)
+    $ player["stats"].update(matk=100, spd=50)
+    $ player["talents"]["cat"] = "instinct"
+    $ renpy.random.pushback([0.0])
+    $ starter_cave_enter(3)
+    $ starter_cave_state["room"] = "guardian_hall"
+    jump starter_cave_explore
+
+testcase cave_two_bosses_smoke:
+    run Language(None)
+    run Start("cave_two_bosses_smoke_start")
+    assert id "starter_cave_boss_progress"
+    assert id "starter_cave_icon_guardian_hall"
+    assert id "starter_cave_icon_basalt_hall"
+    assert eval starter_cave_boss_progress() == (0, 2)
+    click id "starter_cave_fight"
+    click id "combat_magic"
+    click id "combat_spell"
+    advance until id "starter_cave_inspect"
+    assert eval starter_cave_boss_progress() == (1, 2) and not starter_cave_state["completed"]
+    assert not id "starter_cave_icon_guardian_hall"
+    assert id "starter_cave_icon_basalt_hall"
+    assert eval starter_cave_route("guardian_hall")[-1] == "basalt_hall"
+    assert eval starter_cave_room_finding("guardian_hall") == "guardian_chest"
     click id "starter_cave_right"
-    assert eval starter_cave_state["room"] == "alcove_0"
+    click id "starter_cave_right"
+    assert eval starter_cave_state["room"] == "basalt_hall"
+    click id "starter_cave_fight"
+    click id "combat_magic"
+    click id "combat_spell"
+    advance until id "starter_cave_completed"
+    assert eval starter_cave_boss_progress() == (2, 2) and starter_cave_state["completed"]
+    assert eval starter_cave_room_finding("basalt_hall") == "basalt_chest"
+    assert eval monster_victories("stone_guardian") == monster_victories("basalt_construct") == 1
+    assert eval nyra_boss_victories() == 2
     exit
 
 label cave_effect_smoke_start:

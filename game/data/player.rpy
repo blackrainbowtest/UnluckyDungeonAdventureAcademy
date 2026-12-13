@@ -59,6 +59,10 @@ default player = {
 
 default monster_victory_counts = {}
 default daily_food_bonuses = {}
+default nyra_adventure_stats = {}
+default nyra_met_characters = {}
+
+define nyra_discoverable_characters = ("unknown_student", "director", "momo", "aurelia", "ironclad")
 
 init python:
     def monster_victories(monster_id):
@@ -69,6 +73,24 @@ init python:
 
     def record_monster_victory(monster_id):
         monster_victory_counts[monster_id] = monster_victories(monster_id) + 1
+
+    def nyra_record_stat(stat, amount=1):
+        nyra_adventure_stats[stat] = nyra_adventure_stats.get(stat, 0) + amount
+
+    def nyra_boss_victories():
+        return monster_victories("stone_guardian") + nyra_adventure_stats.get("other_bosses", 0)
+
+    def nyra_meet_character(npc_id):
+        nyra_met_characters[npc_id] = True
+
+    def nyra_character_has_met(npc_id):
+        if npc_id in nyra_met_characters:
+            return True
+        if npc_id == "unknown_student" or npc_id == "director":
+            return player.get("academy_registered", False) or day_01_completed
+        if npc_id == "aurelia":
+            return day_02_aurelia_met
+        return npc_id in player_contacts
 
     def _restore_monster_victory_counts():
         global monster_victory_counts
@@ -90,14 +112,14 @@ init python:
 
     def player_stat_value(stat):
         bonus = momo_bond_attack if stat == "atk" and momo_bond_earned else 0
-        return player["stats"][stat] + bonus
+        return max(0, player["stats"][stat] + bonus + equipment_bonus(stat) + daily_food_bonuses.get(stat, 0))
 
     def player_talent(category):
         talent = player.get("talents", {}).get(category)
         return "endurance" if talent == "agility" else talent
 
     def player_sync_mana_capacity():
-        player["max_mp"] = (player_start_max_mp + 4 * max(0, player["stats"].get("mana", 5) - 5)
+        player["max_mp"] = (player_start_max_mp + 4 * (player_stat_value("mana") - 5)
                             + daily_food_bonuses.get("max_mp", 0))
         player["mp"] = min(player["mp"], player["max_mp"])
 
@@ -105,6 +127,9 @@ init python:
 
     def player_apply_food(bonuses):
         for stat, value in bonuses.items():
+            if stat == "energy":
+                energy_restore(value)
+                continue
             increase = value - daily_food_bonuses.get(stat, 0)
             if increase <= 0:
                 continue

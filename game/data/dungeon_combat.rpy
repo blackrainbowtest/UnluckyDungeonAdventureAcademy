@@ -31,7 +31,17 @@ define dungeon_effect_specs = {
     "poison": (_("Отравление"), 3, 3),
     "burn": (_("Ожог"), 2, 5),
     "slow": (_("Замедление"), 2, 0),
+    "shock": (_("Шок"), 2, 0),
 }
+define dungeon_hard_spellbooks = {
+    "mana_wisp": (20, ("heal", "shock")),
+    "frost_crawler": (12, ("shock",)),
+    "crystal_crab": (12, ("shock",)),
+    "rootling": (16, ("heal",)),
+    "sporecap": (16, ("heal",)),
+    "cave_moth": (12, ("shock",)),
+}
+define dungeon_enemy_spell_cost = {"heal": 8, "shock": 6}
 
 init python:
     def dungeon_enemy_sprite_tag(monster_id):
@@ -98,7 +108,8 @@ init python:
 
     def dungeon_advance_timeline(timeline, actor, action=None, brace=False):
         if actor == "nyra":
-            speed = dungeon_combat_stat("spd") - (2 if "slow" in combat_player_effects else 0)
+            speed_penalty = 3 if "shock" in combat_player_effects else (2 if "slow" in combat_player_effects else 0)
+            speed = dungeon_combat_stat("spd") - speed_penalty
             gap = dungeon_turn_gap(speed)
             gap = gap * {"quick": 80, "heavy": 125}.get(action, 100) // 100
         else:
@@ -170,6 +181,32 @@ init python:
             combat_hp += restored
             dungeon_show_combat_number(restored, monster_id)
             combat_feedback += (dungeon_combat_note(_("Противник восстанавливает {hp} HP."), hp=restored),)
+
+    def dungeon_enemy_choose_spell():
+        spells = combat_enemy.get("spells", ())
+        if "heal" in spells and combat_mp >= dungeon_enemy_spell_cost["heal"] and combat_hp * 2 <= combat_enemy["hp"]:
+            return "heal"
+        if "shock" in spells and combat_mp >= dungeon_enemy_spell_cost["shock"] and "shock" not in combat_player_effects:
+            return "shock"
+        return None
+
+    def dungeon_enemy_cast(spell, monster_id):
+        global combat_mp, combat_hp, combat_stance, combat_feedback
+        combat_mp -= dungeon_enemy_spell_cost[spell]
+        if spell == "heal":
+            restored = min(combat_enemy["hp"] - combat_hp, 7 + combat_enemy["level"] * 2)
+            combat_hp += restored
+            dungeon_show_combat_number(restored, monster_id)
+            combat_feedback += (dungeon_combat_note(_("Противник исцеляет себя на {hp} HP."), hp=restored),)
+            return
+
+        mitigation = dungeon_combat_stat("mdef") * (1.4 if combat_stance == "guard" else 0.9)
+        damage = max(1, int(12 + combat_enemy["level"] * 1.5 - mitigation))
+        combat_stance = None
+        change_player_hp(-damage)
+        combat_player_effects["shock"] = dungeon_effect_specs["shock"][1]
+        dungeon_show_combat_number(-damage)
+        combat_feedback += (dungeon_combat_note(_("Электрический удар наносит {damage} урона. Скорость Найры снижена на 3 на два хода."), damage=damage),)
 
     def dungeon_apply_enemy_effect():
         global combat_feedback

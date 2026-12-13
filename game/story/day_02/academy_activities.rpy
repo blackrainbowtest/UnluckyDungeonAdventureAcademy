@@ -133,7 +133,7 @@ default academy_trader_intro_seen = False
 label academy_trader:
     if not academy_trader_intro_seen:
         window auto
-        academy_merchant "Есть зелья, припасы и кирки. Если принесёшь из пещеры слизь или медную руду, выкуплю."
+        academy_merchant "Есть зелья, продукты и инструменты. Покажи, что лежит в сумке, и я скажу, что могу выкупить." id academy_trader_94d68ede
         $ academy_trader_intro_seen = True
 
 # Both labels are entry points in older saves.
@@ -141,6 +141,11 @@ label academy_trader_menu:
 label academy_trader_supplies:
     window hide
     call screen academy_shop
+    jump academy_location
+
+label expedition_trader:
+    window hide
+    call screen academy_shop(expedition=True)
     jump academy_location
 
 label academy_slime_order:

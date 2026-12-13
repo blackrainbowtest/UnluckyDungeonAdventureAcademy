@@ -57,9 +57,11 @@ label start:
 
     $ start_game_music(remember_start=True)
 
+    show screen create_nyra_tutorial
     call screen create_nyra
 
     if _return == "confirmed":
+        $ nyra_starting_strength = player["stats"]["atk"] + player["stats"]["vit"]
         jump day_01_start
 
     return

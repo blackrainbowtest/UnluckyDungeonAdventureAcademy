@@ -265,8 +265,12 @@ label training_dungeon_combat:
     "[enemy_name!t] побеждён. Найра забирает добычу."
     return "passed"
 
-label dungeon_combat(monster_id, starting_hp=None, difficulty=1):
-    $ combat_enemy = dungeon_enemy_stats(monster_id, difficulty)
+label dungeon_combat(monster_id, starting_hp=None, difficulty=1, route_risk=None, support=()):
+    $ squad_battle_rewards = ()
+    if any(squad_members) or support:
+        call dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, support) from dungeon_after_squad_combat
+        return _return
+    $ combat_enemy = dungeon_enemy_stats(monster_id, difficulty, route_risk)
     $ combat_hp = combat_enemy["hp"] if starting_hp is None else starting_hp
     $ combat_mp = combat_enemy.get("mp", 0)
     $ combat_arm_hp = combat_enemy.get("arm_hp", 0)
@@ -313,6 +317,7 @@ label dungeon_combat_round:
         hide screen combat_enemy_hud
         hide screen dungeon_enemy_hp_labels onlayer master
         $ combat_timeline = None
+        $ equipment_wear(1)
         window auto
         return "retreat"
 
@@ -366,6 +371,7 @@ label dungeon_combat_round:
         $ renpy.pause(0.30, hard=True)
         $ renpy.hide(dungeon_enemy_sprite_tag(monster_id))
         $ combat_timeline = None
+        $ equipment_wear(1)
         window auto
         return "victory"
 
@@ -384,8 +390,16 @@ label dungeon_combat_enemy_turn:
     $ combat_enemy_turns += 1
     $ combat_arm_broken = combat_enemy.get("arm_hp") and not combat_arm_hp
     $ combat_bracing = False
+    $ enemy_spell = None if combat_charging else dungeon_enemy_choose_spell()
     if combat_staggered:
         $ combat_staggered = False
+    elif enemy_spell:
+        $ dungeon_enemy_cast(enemy_spell, monster_id)
+        if enemy_spell == "shock":
+            show dungeon_nyra at dungeon_nyra_hit
+        $ renpy.pause(0.35)
+        if not player["hp"]:
+            jump dungeon_combat_defeat
     elif not combat_charging and not combat_arm_broken and combat_enemy.get("charged_attack") and combat_enemy_turns % 3 == 2:
         $ combat_charging = True
         $ combat_bracing = True
@@ -421,6 +435,7 @@ label dungeon_combat_defeat:
     hide screen combat_enemy_hud
     hide screen dungeon_enemy_hp_labels onlayer master
     $ combat_timeline = None
+    $ equipment_wear(5)
     window auto
     if dungeon_try_emergency_dash():
         "[dungeon_dash_message!t]"

@@ -26,18 +26,20 @@ screen hud(story_mode=False, location_title=None):
         $ dialogue_active = dialogue_visible or renpy.get_mode() in ("say", "menu", "nvl", "nvl_menu")
         $ eye_path = "images/ui/hud/eye_closed.png" if hud_collapsed else "images/ui/hud/eye_open.png"
         $ eye_size = (128, 128) if renpy.variant("touch") else (96, 96)
-        $ momo_here = not story_mode and momo_is_present()
+        $ guests = () if story_mode else dormitory_guests(world_state["current_location"])
 
-        if momo_here and not renpy.showing("day01_momo_sprite"):
-            imagebutton:
-                id "momo_in_room"
-                idle "day01_momo_sprite neutral"
-                xcenter 1530
-                yalign 1.0
-                focus_mask True
-                alt _("Поговорить с Момо")
-                action Jump("momo_free_roam_visit")
-                sensitive not dialogue_active
+        for index, guest in enumerate(guests):
+            $ sprite, title, visit = dormitory_guest_details[guest]
+            if not renpy.showing(sprite):
+                imagebutton:
+                    id (guest + "_in_room")
+                    idle (sprite + " neutral")
+                    xcenter (850 if len(guests) > 1 and index == 0 else 1530)
+                    yalign 1.0
+                    focus_mask True
+                    alt title
+                    action Jump(visit)
+                    sensitive not dialogue_active
 
         imagebutton:
             idle Transform(eye_path, xysize=eye_size)
@@ -77,7 +79,7 @@ screen hud(story_mode=False, location_title=None):
                     background None
                     hover_background Solid("#E9B2FF18")
                     alt _("Профиль Найры")
-                    action Show("nyra_profile")
+                    action Show("nyra_character_sheet", initial_tab="profile")
                     sensitive not dialogue_active
 
                 hbox:
@@ -111,13 +113,14 @@ screen hud(story_mode=False, location_title=None):
 
                 for icon, title, shortcut in (
                     ("hud_map.png", _("Карта"), Show("world_map", story_mode=story_mode)),
-                    ("hud_inventory.png", _("Инвентарь"), Show("nyra_inventory")),
-                    ("hud_skills.png", _("Навыки"), Show("nyra_skills")),
+                    ("hud_inventory.png", _("Инвентарь"), Show("nyra_character_sheet", initial_tab="inventory")),
+                    ("hud_skills.png", _("Навыки"), Show("nyra_character_sheet", initial_tab="skills")),
                     ("hud_courtyard.png", _("Главный двор"), None),
                 ):
                     $ icon_path = "images/ui/hud/" + icon
                     $ icon_image = Transform(icon_path, xysize=shortcut_size)
                     imagebutton:
+                        id icon.removesuffix(".png")
                         idle icon_image
                         hover Transform(icon_path.removesuffix(".png") + "_hover.png", xysize=shortcut_size)
                         insensitive icon_image
@@ -126,10 +129,10 @@ screen hud(story_mode=False, location_title=None):
                         sensitive (shortcut is not None and not dialogue_active)
 
         if day_01_completed and not story_mode and not dialogue_active:
-            use academy_activity_buttons(momo_here)
+            use academy_activity_buttons(guests)
 
 
-screen academy_activity_buttons(momo_here):
+screen academy_activity_buttons(guests):
     $ location = world_state["current_location"]
     $ period = game_calendar["time_of_day"]
     $ in_room = location == "dormitory_5" and player.get("room_access")
@@ -143,14 +146,21 @@ screen academy_activity_buttons(momo_here):
         xsize travel_width
         spacing (13 if touch else 10)
 
-        if momo_here:
-            textbutton _("Поговорить с Момо"):
-                id "momo_visit"
+        for guest in guests:
+            $ _sprite, title, visit = dormitory_guest_details[guest]
+            textbutton title:
+                id (guest + "_visit")
                 style "location_activity_button"
-                action Jump("momo_free_roam_visit")
+                action Jump(visit)
 
         if location in ("academy_courtyard", "training_grounds"):
             use travel_button("academy_routes", _("Маршруты по академии"), Show("world_map"), travel_width)
+
+        if location == "academy_courtyard":
+            textbutton _("Лавка экспедиций"):
+                id "expedition_trade"
+                style "location_activity_button"
+                action Jump("expedition_trader")
 
         if location == "academy_hall":
             textbutton _("Магазин академии"):
@@ -162,6 +172,16 @@ screen academy_activity_buttons(momo_here):
                 style "location_activity_button"
                 sensitive academy_location_available("quest_board")
                 action Jump("academy_slime_order")
+        elif location == "academy_forge":
+            textbutton _("Поговорить с Айронклад"):
+                id "ironclad_visit"
+                style "location_activity_button"
+                action Jump("ironclad_visit")
+        elif location == "academy_alchemy":
+            textbutton _("Алхимический стол"):
+                id "academy_use_alchemy"
+                style "location_activity_button"
+                action Jump("academy_use_alchemy")
         elif location == "academy_classroom":
             $ lesson = academy_current_lesson()
             $ lesson_scene = academy_lesson_scenes.get(lesson[2]) if lesson else None
@@ -213,10 +233,6 @@ screen academy_activity_buttons(momo_here):
                     style "location_activity_button"
                     action Jump("starter_cave_claim_loot")
         elif location == "dormitory_5_corridor":
-            textbutton _("Расписание Момо"):
-                id "momo_schedule"
-                style "location_activity_button"
-                action Show("momo_weekly_schedule")
             use travel_button("corridor_nyra_room", _("Комната Найры"),
                               [SetDict(world_state, "current_location", "dormitory_5"), Jump("academy_location")],
                               travel_width, enabled=bool(player.get("room_access")))
@@ -622,6 +638,8 @@ screen combat_enemy_hud(monster_id):
             use hud_resource_bar("hp", 250, combat_hp, enemy["hp"], mirrored=True)
             $ arm_max_hp = dungeon_enemies[monster_id].get("arm_hp")
             if arm_max_hp:
+                if enemy.get("mp"):
+                    use hud_resource_bar("mp", 386, combat_mp, enemy["mp"], mirrored=True)
                 if monster_id == "stone_guardian":
                     $ arm_status = _("Каменная рука · [combat_arm_hp]/[arm_max_hp]") if combat_arm_hp else _("Каменная рука сломана")
                 else:
@@ -629,9 +647,9 @@ screen combat_enemy_hud(monster_id):
                 text arm_status:
                     id "enemy_hud_arm_status"
                     xpos 223
-                    ycenter 411
+                    ycenter (507 if enemy.get("mp") else 411)
                     font gui.name_text_font
-                    size 60
+                    size (44 if enemy.get("mp") else 60)
                     color "#FFF1C1"
             else:
                 use hud_resource_bar("mp", 386, combat_mp, enemy.get("mp", 0), mirrored=True)

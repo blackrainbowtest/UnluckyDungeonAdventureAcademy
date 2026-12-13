@@ -1,0 +1,195 @@
+define nyra_equipment_portrait = "images/characters/nyra/sprites/special/nyra_equipment.png"
+define equipment_stat_labels = (("slots", _("Места в сумке")),)
+
+init python:
+    import math
+
+    def equipment_slot_center(index):
+        angle = math.tau * index / len(nyra_equipment_slots) - math.pi / 2
+        return round(585 + 462 * math.cos(angle)), round(450 + 364 * math.sin(angle))
+
+    def equipment_connection(x, y, active):
+        dx, dy = x - 585, y - 450
+        line = Solid("#FFE4A3" if active else "#775922", xysize=(round(math.hypot(dx, dy)), 6 if active else 4))
+        return Transform(line, rotate=math.degrees(math.atan2(dy, dx)), rotate_pad=False, subpixel=True)
+
+    def equipment_icon(item_id):
+        return next((path for path in item_database[item_id].get("icons", {}).values() if renpy.loadable(path)), None)
+
+transform equipment_connection_glow:
+    alpha 0.75
+    ease 0.8 alpha 1.0
+    ease 0.8 alpha 0.75
+    repeat
+
+screen nyra_equipment_contents(sheet, panel_width, panel_height, owner="nyra"):
+    $ loadout = equipment_loadout(owner)
+    fixed:
+        pos (42, 218)
+        xysize (1140, 924)
+
+        for index, (slot_id, slot_name) in enumerate(nyra_equipment_slots):
+            $ x, y = equipment_slot_center(index)
+            $ stack = equipment_stack(loadout.get(slot_id))
+            if equipment_durability(stack):
+                add equipment_connection(x, y, True) at equipment_connection_glow:
+                    pos ((x + 585) // 2, (y + 450) // 2)
+                    anchor (0.5, 0.5)
+            else:
+                add equipment_connection(x, y, False):
+                    pos ((x + 585) // 2, (y + 450) // 2)
+                    anchor (0.5, 0.5)
+
+        fixed:
+            pos (585, 450)
+            anchor (0.5, 0.5)
+            xysize (400, 510)
+            add Frame(inventory_art + "slot_idle.png", 22, 22)
+            $ portrait = nyra_equipment_portrait if renpy.loadable(nyra_equipment_portrait) else "day01_nyra_sprite neutral"
+            if owner != "nyra":
+                $ portrait = squad_sprite(owner)
+            add Transform(portrait, xysize=(372, 482), fit="contain") align (0.5, 0.5)
+
+        for index, (slot_id, slot_name) in enumerate(nyra_equipment_slots):
+            $ x, y = equipment_slot_center(index)
+            $ stack = equipment_stack(loadout.get(slot_id))
+            $ icon = equipment_icon(stack[0]) if stack else None
+            button:
+                id ("equipment_slot_" + slot_id)
+                style "inventory_action_button"
+                pos (x, y)
+                anchor (0.5, 0.5)
+                xysize (136, 136)
+                padding (6, 6)
+                selected (sheet["equipment_slot"] == slot_id)
+                selected_background Frame(inventory_art + "slot_hover.png", 22, 22)
+                alt slot_name
+                action [SetDict(sheet, "equipment_slot", slot_id), SetDict(sheet, "equipment_selected", None)]
+                fixed:
+                    if stack:
+                        if icon:
+                            add Transform(icon, xysize=(78, 72), fit="contain") align (0.5, 0.0)
+                        else:
+                            $ item_name = renpy.translate_string(item_database[stack[0]]["name"])
+                            text item_name align (0.5, 0.0) xmaximum 118 text_align 0.5 size 18 color "#FFF1D3"
+                        bar:
+                            value StaticValue(equipment_durability(stack), equipment_max_durability(stack))
+                            xysize (104, 7)
+                            xalign 0.5
+                            ypos 74
+                            left_bar Solid("#FFE4A3")
+                            right_bar Solid("#60493D")
+                            thumb None
+                    text slot_name:
+                        align (0.5, 1.0 if stack else 0.5)
+                        xmaximum 120
+                        text_align 0.5
+                        size (18 if stack else 23)
+                        color "#FFD992"
+
+    $ width, height = panel_width - 1258, panel_height - 282
+    frame:
+        pos (1196, 229)
+        xysize (width, height)
+        padding (25, 22)
+        background Solid("#21152B")
+        if sheet["equipment_slot"]:
+            use equipment_slot_choice(sheet, width - 50, height - 44, owner)
+        else:
+            text _("Выбери слот, чтобы сравнить вещи из инвентаря.") xmaximum (width - 50) size 36 color "#FFF1D3"
+
+screen equipment_slot_choice(sheet, width, height, owner="nyra"):
+    $ slot = sheet["equipment_slot"]
+    $ equipped = equipment_stack(equipment_loadout(owner).get(slot))
+    $ selected = equipment_stack(sheet["equipment_selected"])
+    $ choices = equipment_choices(slot)
+    $ worn_name = renpy.translate_string(item_database[equipped[0]]["name"]) if equipped else renpy.translate_string(_("Пусто"))
+    vbox:
+        xysize (width, height)
+        spacing 13
+        text dict(nyra_equipment_slots)[slot] size 46 color "#FFD992"
+        text renpy.translate_string(_("Сейчас · {item}")).format(item=worn_name) size 33 color "#FFF1D3"
+        if equipped:
+            use equipment_item_attributes(equipped, show_stats=False)
+        if choices:
+            viewport:
+                id "equipment_eligible_items"
+                xysize (width, min(196, len(choices) * 66))
+                mousewheel True
+                draggable True
+                vbox:
+                    spacing 8
+                    for stack in choices:
+                        $ serial = stack[2]
+                        $ name = renpy.translate_string(item_database[stack[0]]["name"])
+                        $ condition = equipment_durability(stack)
+                        $ wearer = equipment_wearer(stack)
+                        $ status = " · " + squad_display_name(wearer) if wearer else ""
+                        $ title = "{} · {}/{}{}".format(name, condition, equipment_max_durability(stack), status)
+                        textbutton title:
+                            id ("equipment_candidate_" + str(serial))
+                            style "inventory_tab_button"
+                            xfill True
+                            ysize 58
+                            text_size 28
+                            selected (sheet["equipment_selected"] == serial)
+                            action SetDict(sheet, "equipment_selected", serial)
+        else:
+            text _("В инвентаре нет вещей для этого слота.") size 32 color "#E0C9EB"
+
+        if selected:
+            viewport:
+                xysize (width, 315)
+                mousewheel True
+                draggable True
+                vbox:
+                    spacing 9
+                    use inventory_item_details(selected[0], 36, 28)
+                    use equipment_item_attributes(selected, show_stats=False)
+                    $ current_stats = equipment_modifiers(equipped)
+                    $ next_stats = equipment_modifiers(selected)
+                    for key, label in tuple(nyra_stat_labels) + equipment_stat_labels:
+                        if key in current_stats or key in next_stats:
+                            $ before, after = current_stats.get(key, 0), next_stats.get(key, 0)
+                            hbox:
+                                spacing 16
+                                text renpy.translate_string(label) xsize 350 size 28 color "#FFF1D3"
+                                text "{:+d} → {:+d}".format(before, after) size 28 color "#E0C9EB"
+                                text "{:+d}".format(after - before) id ("equipment_delta_" + key) size 28 color ("#83F2AE" if after > before else ("#FF929D" if after < before else "#E0C9EB"))
+        hbox:
+            spacing 14
+            if selected:
+                textbutton _("Экипировать"):
+                    id "equipment_apply"
+                    style "inventory_action_button"
+                    text_size 38
+                    sensitive (equipment_durability(selected) > 0 and selected != equipped and equipment_wearer(selected) in (None, owner) and (owner == "nyra" or squad_editable()))
+                    action Function(equipment_set, slot, selected[2], owner)
+            if equipped:
+                textbutton _("Снять"):
+                    id "equipment_remove"
+                    style "inventory_action_button"
+                    text_size 38
+                    sensitive (owner == "nyra" or squad_editable())
+                    action Function(equipment_set, slot, None, owner)
+
+screen equipment_item_attributes(stack, show_stats=True):
+    $ stats = equipment_item_stats(stack)
+    $ quality = equipment_craft_quality(stack)
+    $ condition = equipment_durability(stack)
+    vbox:
+        spacing 5
+        text renpy.translate_string(_("Прочность · {now}/{maximum}")).format(now=condition, maximum=equipment_max_durability(stack)):
+            size 30
+            color ("#FFD992" if condition else "#FF929D")
+        if quality is not None:
+            text _("Качество ковки: [quality]%") size 28 color "#FFD992"
+        if not condition:
+            text _("Сломано") size 28 color "#FF929D"
+        if equipment_is_worn(stack):
+            text _("Экипировано") size 28 color "#FFE4A3"
+        if show_stats:
+            for key, label in tuple(nyra_stat_labels) + equipment_stat_labels:
+                if key in stats:
+                    $ value = stats[key]
+                    text "{} {:+d}".format(renpy.translate_string(label), value) size 29 color ("#83F2AE" if value > 0 else "#FF929D" if value < 0 else "#E0C9EB")

@@ -4,38 +4,81 @@ define academy_shop_buy_stock = (
     ("bread", academy_bread_price),
     ("jam", academy_jam_price),
     *academy_lunch_menu.items(),
+    *((item_id, row[1]) for item_id, row in pantry_ingredients.items()),
+    *((item_id, kitchen_dishes[item_id][3]) for item_id in (
+        "honey_apple", "cheese_toast", "garden_salad", "chicken_broth", "plum_compote",
+    )),
     ("health_potion", academy_potion_price),
     ("mana_potion", academy_mana_potion_price),
     ("energy_drink", academy_energy_drink_price),
     ("pickaxe", academy_pickaxe_price),
     ("lockpick", academy_lockpick_price),
+    *nyra_equipment_prices.items(),
 )
-define academy_shop_sell_stock = (("slime", academy_slime_price), ("copper_ore", academy_ore_price))
+define expedition_shop_buy_stock = tuple((item_id, item_database[item_id]["value"]) for item_id in (
+    "gear_bronze_helm", "gear_ranger_boots", "gear_silver_buckler", "gear_azure_rapier", "gear_sapphire_ring",
+    "blue_steel_ingot", "silver_wire", "lapis_lazuli",
+))
+define academy_shop_base_prices = dict(academy_shop_buy_stock)
 define academy_shop_categories = (
     ("all", _("Всё")),
     ("food", _("Еда")),
     ("resource", _("Ресурсы")),
     ("consumable", _("Расходники")),
-    ("weapon", _("Оружие")),
+    ("tool", _("Инструменты")),
+    ("equipment", _("Экипировка")),
 )
 define academy_shop_buy_icon = inventory_art + "shop_buy.png"
 
 init python:
+    def shop_retail_price(value):
+        return (value * 135 + 99) // 100
+
     def academy_shop_category(item_id):
         item = item_database[item_id]
         if item.get("edible") or item.get("cooking_ingredient"):
             return "food"
         return item["type"]
 
+    def academy_shop_sale_offer(item_id):
+        item = item_database[item_id]
+        if item["type"] in ("key", "quest") or not item.get("sellable", True):
+            return None
+        values_by_rarity = {"common": 3, "uncommon": 4, "rare": 6, "epic": 10, "legendary": 16}
+        value = academy_shop_base_prices.get(item_id, item.get("value", values_by_rarity.get(item.get("rarity", "common"), 3)))
+        offers = []
+        for index, stack in enumerate(inventory["slots"]["resources"]):
+            if not stack or stack[0] != item_id or equipment_is_worn(stack):
+                continue
+            if equipment_is_unit(stack):
+                condition, maximum = equipment_durability(stack), item["durability"]
+            elif item.get("uses"):
+                condition, maximum = inventory_tool_uses(stack), item["uses"]
+            else:
+                condition, maximum = 1, 1
+            price = max(1, value * 4 * condition // (5 * maximum))
+            offers.append((price, index))
+        if offers:
+            price, index = min(offers)
+            return index, price
+
+    def academy_shop_owned_stock():
+        ids = dict.fromkeys(stack[0] for stack in inventory["slots"]["resources"] if stack)
+        result = []
+        for item_id in ids:
+            offer = academy_shop_sale_offer(item_id)
+            if offer:
+                result.append((item_id, offer[1]))
+        return result
+
     def academy_shop_trade(buying, item_id, price):
         gold_before = inventory["gold"]
-        trade = academy_buy_item if buying else academy_sell_item
-        feedback = trade(item_id, price)
+        feedback = academy_buy_item(item_id, price) if buying else academy_sell_item(item_id)
         if inventory["gold"] != gold_before:
             renpy.retain_after_load()
         renpy.set_screen_variable("feedback", feedback, screen="academy_shop")
 
-screen academy_shop():
+screen academy_shop(expedition=False):
     modal True
     zorder 150
     key "game_menu" action Return()
@@ -51,7 +94,9 @@ screen academy_shop():
     $ list_y = 342 if touch else 304
     $ list_width = panel_width - 2 * inset - 53
     $ list_height = panel_height - list_y - 152
-    $ stock = academy_shop_buy_stock if buying else academy_shop_sell_stock
+    $ shop_title = _("Лавка экспедиций") if expedition else _("Магазин академии")
+    $ buy_stock = expedition_shop_buy_stock if expedition else academy_shop_buy_stock
+    $ stock = [(item_id, shop_retail_price(value)) for item_id, value in buy_stock] if buying else academy_shop_owned_stock()
     $ visible_stock = [(item_id, price) for item_id, price in stock if category == "all" or academy_shop_category(item_id) == category]
 
     add "gui/overlay/confirm.png"
@@ -61,7 +106,7 @@ screen academy_shop():
         xysize (panel_width, panel_height)
         add Frame(inventory_art + "inventory_panel.png", 85, 85)
 
-        text _("Магазин академии") xalign 0.5 ypos 44 size (64 if touch else 56) color "#FFF1C1"
+        text shop_title xalign 0.5 ypos 44 size (64 if touch else 56) color "#FFF1C1"
         textbutton "×":
             id "academy_shop_close"
             style "inventory_action_button"
@@ -146,6 +191,10 @@ screen academy_shop_row(item_id, price, buying, row_width, touch):
     $ details_width = row_width - icon_size - price_width - button_size - 108
     $ trade_label = _("Купить: {item}") if buying else _("Продать: {item}")
     $ item_name = renpy.translate_string(item_database[item_id]["name"])
+    $ amount = inventory_count(item_id)
+    $ maximum = item_database[item_id].get("uses")
+    $ sale_offer = academy_shop_sale_offer(item_id) if not buying else None
+    $ sale_stack = inventory["slots"]["resources"][sale_offer[0]] if sale_offer else None
 
     frame:
         xsize row_width
@@ -165,9 +214,15 @@ screen academy_shop_row(item_id, price, buying, row_width, touch):
                 xsize details_width
                 spacing 8
                 use inventory_item_details(item_id, 46 if touch else 38, 34 if touch else 29)
-                if not buying:
-                    $ amount = inventory_count(item_id)
-                    text _("В сумке: [amount]") size (32 if touch else 27) color "#E9B2FF"
+                hbox:
+                    spacing 24
+                    text _("В сумке: [amount]") id ("academy_shop_owned_" + item_id) size (32 if touch else 27) color "#E9B2FF"
+                    if maximum:
+                        $ uses = inventory_tool_uses(sale_stack) if sale_stack else maximum
+                        text _("Использований: [uses]/[maximum]") id ("academy_shop_uses_" + item_id) size (32 if touch else 27) color "#FFD992"
+                    elif equipment_is_unit(sale_stack):
+                        $ condition_text = renpy.translate_string(_("Прочность · {now}/{maximum}")).format(now=equipment_durability(sale_stack), maximum=equipment_max_durability(sale_stack))
+                        text condition_text size (32 if touch else 27) color "#FFD992"
 
             fixed:
                 xysize (price_width, button_size)
@@ -185,7 +240,7 @@ screen academy_shop_row(item_id, price, buying, row_width, touch):
                 padding (0, 0)
                 alt renpy.translate_string(trade_label).format(item=item_name)
                 action Function(academy_shop_trade, buying, item_id, price)
-                sensitive (buying or inventory_has(item_id))
+                sensitive (buying or sale_offer is not None)
 
                 if buying and renpy.loadable(academy_shop_buy_icon):
                     $ symbol_size = button_size * 2 // 3

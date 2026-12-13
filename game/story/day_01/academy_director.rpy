@@ -39,6 +39,7 @@ label day_01_director_office:
     $ renpy.pause(1.25, hard=True)
     "Директор изучает документы."
     show day01_director_sprite neutral
+    $ nyra_meet_character("director")
     day01_director "Доброе утро. Проходи."
     show day01_nyra_sprite smile
     nyra "Доброе утро!"

@@ -1,5 +1,20 @@
 translate english strings:
 
+    old "Развилка у залов боссов"
+    new "Fork by the boss halls"
+
+    old "Зал базальтового голема"
+    new "Basalt Golem’s Hall"
+
+    old "Сундук голема"
+    new "Golem’s Chest"
+
+    old "У дальней стены стоит сундук базальтового голема."
+    new "The basalt golem’s chest stands against the far wall."
+
+    old "Боссы побеждены · [defeated_bosses]/[total_bosses]"
+    new "Bosses defeated · [defeated_bosses]/[total_bosses]"
+
     old "Агрессивный противник. Победи его, чтобы пройти дальше."
     new "Aggressive enemy. Defeat it to continue."
 
@@ -423,11 +438,11 @@ translate english strings:
     old "Обычная · [cave_normal_rooms] комн."
     new "Normal · [cave_normal_rooms] rooms"
 
-    old "Сложная · [cave_hard_rooms] комн."
-    new "Hard · [cave_hard_rooms] rooms"
+    old "Средняя · [cave_hard_rooms] комн."
+    new "Medium · [cave_hard_rooms] rooms"
 
-    old "Опасная · [cave_dangerous_rooms] комн."
-    new "Dangerous · [cave_dangerous_rooms] rooms"
+    old "Сложная · [cave_dangerous_rooms] комн."
+    new "Hard · [cave_dangerous_rooms] rooms"
 
     old "Глубокий проход"
     new "Deep passage"

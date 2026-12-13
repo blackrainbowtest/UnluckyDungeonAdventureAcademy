@@ -48,7 +48,7 @@ screen dialogue_panel(who, what, is_nyra=False, portrait=None, on_dismiss=None, 
     $ speaker_on_right = who is not None and not is_nyra
     $ touch_layout = renpy.variant("touch")
     $ panel_zoom = (0.85 if touch_layout else 0.65) if on_dismiss else (1.16 if touch_layout else 1.0)
-    $ skip_clearance = 72 if show_controls else 0
+    $ skip_clearance = 64 if show_controls and touch_layout and not speaker_on_right else 0
     if is_nyra:
         $ portrait = nyra_avatars.get(player["avatar"])
     elif who is not None and portrait is None:
@@ -92,7 +92,7 @@ screen dialogue_panel(who, what, is_nyra=False, portrait=None, on_dismiss=None, 
 
             viewport:
                 id "dialogue_scroll"
-                pos (115 + skip_clearance if speaker_on_right else (115 if who is None else 390), 132)
+                pos (115 if speaker_on_right or who is None else 390, 132)
                 xysize ((1615 if who is not None else 1890) - skip_clearance, 254)
                 scrollbars "vertical"
                 mousewheel True
@@ -108,10 +108,13 @@ screen dialogue_panel(who, what, is_nyra=False, portrait=None, on_dismiss=None, 
                     color "#FFF1C1"
 
             if show_controls:
-                use dialogue_quick_controls(touch_layout, speaker_on_right)
+                use dialogue_quick_controls(touch_layout)
+
+    if show_controls:
+        use dialogue_skip_button()
 
 
-screen dialogue_quick_controls(touch, speaker_on_right):
+screen dialogue_quick_controls(touch):
     $ auto_action = Preference("auto-forward", "toggle")
     $ actions = (
         ("back", _("Назад"), _("Назад"), Rollback()),
@@ -134,11 +137,16 @@ screen dialogue_quick_controls(touch, speaker_on_right):
         for icon, title, short_title, button_action in actions:
             use dialogue_quick_button(icon, title, short_title, button_action, 100 if touch else 78)
 
+
+screen dialogue_skip_button():
+    $ touch = renpy.variant("touch")
+    $ button_size = 128 if touch else 104
     fixed:
-        xcenter (131 if speaker_on_right else 1990)
-        ycenter 354
-        xysize (104, 104)
-        use dialogue_quick_button("skip", _("Пропуск"), _("Пропуск"), Skip(), 104,
+        id "dialogue_skip_position"
+        align (1.0, 1.0)
+        offset ((-96, -80) if touch else (-56, -52))
+        xysize (button_size, button_size)
+        use dialogue_quick_button("skip", _("Пропуск"), _("Пропуск"), Skip(), button_size,
             alternate_action=Skip(fast=True, confirm=True))
 
 

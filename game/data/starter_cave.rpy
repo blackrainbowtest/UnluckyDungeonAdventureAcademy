@@ -1,5 +1,7 @@
 define starter_cave_entry_cost = training_entry_cost
 define starter_cave_difficulties = (1, 2, 3)
+define starter_cave_two_boss_chance = 20
+define starter_cave_opposite = {"forward": "back", "back": "forward", "left": "right", "right": "left"}
 define starter_cave_enemies = {
     "cave_bat": {
         "name": _("Пещерная летучая мышь"), "level": 2,
@@ -153,6 +155,17 @@ define starter_cave_findings = {
         "danger": "mimic", "chance": 20,
         "lock": {"rarity": "uncommon", "key": "guardian_chest_key"},
     },
+    "basalt_chest": {
+        "name": _("Сундук голема"),
+        "notice": _("Найден сундук"),
+        "description": _("У дальней стены стоит сундук базальтового голема."),
+        "depleted_text": _("Сундук осмотрен."),
+        "action": _("Открыть сундук"),
+        "loot_profile": "guardian_chest", "energy": 0, "map_icon": "chest.png",
+        "art_name": "guardian_chest",
+        "danger": "mimic", "chance": 20,
+        "lock": {"rarity": "uncommon", "key": "guardian_chest_key"},
+    },
 }
 
 default starter_cave_state = starter_cave_initial_state()
@@ -176,12 +189,15 @@ init python:
     def starter_cave_current_rooms():
         return starter_cave_state.get("rooms", starter_cave_rooms)
 
-    def starter_cave_generate_rooms(difficulty, level):
+    def starter_cave_generate_rooms(difficulty, level, two_bosses=False):
         rooms = {
             room_id: dict(room, links=room["links"].copy())
             for room_id, room in starter_cave_rooms.items()
         }
-        pairs = (starter_cave_room_count(difficulty, level) - len(rooms)) // 2
+        extra_rooms = starter_cave_room_count(difficulty, level) - len(rooms)
+        if difficulty > 1:
+            return starter_cave_add_routes(rooms, difficulty, extra_rooms, two_bosses)
+        pairs = extra_rooms // 2
         available = [enemy_id for enemy_id, enemy in deep_cave_enemies.items()
                      if enemy["depth"] <= difficulty]
         encounters = []
@@ -212,6 +228,94 @@ init python:
         rooms[previous]["links"]["forward"] = "guardian_hall"
         rooms["guardian_hall"]["links"]["back"] = previous
         rooms["guardian_hall"]["map_pos"] = (130, 126 - pairs * 138)
+        return rooms
+
+    def starter_cave_link_rooms(rooms, source, destination):
+        x, y = rooms[source]["map_pos"]
+        next_x, next_y = rooms[destination]["map_pos"]
+        if x == next_x:
+            direction = "forward" if next_y < y else "back"
+        else:
+            direction = "left" if next_x < x else "right"
+        reverse = starter_cave_opposite[direction]
+        rooms[source]["links"][direction] = destination
+        rooms[destination]["links"][reverse] = source
+        rooms[destination].setdefault("retreat", reverse)
+        if rooms[source].get("searchable"):
+            rooms[source]["blocks"] = (direction,)
+
+    def starter_cave_add_routes(rooms, difficulty, extra_rooms, two_bosses):
+        sides = ("left", "right") if difficulty == 3 or two_bosses else (renpy.random.choice(("left", "right")),)
+        if difficulty == 2 and two_bosses:
+            lengths = {"left": 2, "right": 2}
+            if extra_rooms > 4:
+                lengths[renpy.random.choice(sides)] += 2
+        elif difficulty == 2:
+            lengths = {"forward": 1, sides[0]: 3}
+        else:
+            short_side, long_side = renpy.random.sample(sides, 2)
+            lengths = ({"forward": 3, short_side: 2, long_side: 3} if two_bosses
+                       else {"forward": 1, short_side: 3, long_side: 4})
+        directions = tuple(lengths)
+        remaining = extra_rooms - sum(lengths.values())
+        for index in range(remaining):
+            lengths[directions[index % len(directions)]] += 1
+
+        split = "inner_passage"
+        x, y = rooms[split]["map_pos"]
+        # Each lane ends on the same map row. Leave space for the largest lane.
+        rows = max(length + 1 if direction == "forward" else length - 1
+                   for direction, length in lengths.items())
+        depth = rows * 138
+        guardian = rooms.pop("guardian_hall")
+        rooms[split]["links"].pop("forward")
+        junction = "boss_junction" if two_bosses else "guardian_hall"
+        junction_room = {"name": _("Развилка у залов боссов"), "color": "#263740"} if two_bosses else guardian
+        rooms[junction] = dict(junction_room, map_pos=(x, y - depth), links={})
+
+        side_rooms = {"left": "guardian_hall", "right": "basalt_hall"}
+        if two_bosses:
+            for side, boss_id in side_rooms.items():
+                wing_x = x + (-168 if side == "left" else 168)
+                rooms[boss_id] = dict(guardian, map_pos=(wing_x, y - depth), links={})
+            rooms["basalt_hall"].update(name=_("Зал базальтового голема"),
+                                        enemy="basalt_construct", finding="basalt_chest")
+
+        available = [enemy_id for enemy_id, enemy in deep_cave_enemies.items()
+                     if enemy["depth"] <= difficulty and (not two_bosses or enemy_id != "basalt_construct")]
+        encounters = []
+        # Side lanes in a two-boss cave reach a boss before the junction.
+        distances = {direction: length + (2 if two_bosses and direction == "forward"
+                                             else 0 if two_bosses else 1)
+                     for direction, length in lengths.items()}
+        longest = max(distances.values())
+        rooms[split]["route_risks"] = {direction: longest - distance for direction, distance in distances.items()}
+        for direction, length in lengths.items():
+            previous = split
+            for index in range(length):
+                if direction != "forward" and two_bosses and index == length - 1:
+                    room_id = side_rooms[direction]
+                else:
+                    if not encounters:
+                        encounters = available[:]
+                        renpy.random.shuffle(encounters)
+                    center = direction == "forward"
+                    lane_x = x if center else x + (-168 if direction == "left" else 168)
+                    lane_y = y - depth * (index + 1) // (length + 1) if center else y - depth * index // (length - 1)
+                    prefix = "depth" if center else direction + "_passage"
+                    room_id = "{}_{}".format(prefix, index)
+                    rooms[room_id] = {
+                        "name": _("Глубокий проход"), "map_pos": (lane_x, lane_y),
+                        "color": "#263740", "links": {}, "enemy": encounters.pop(), "searchable": True,
+                        "route_risk": rooms[split]["route_risks"][direction],
+                    }
+                starter_cave_link_rooms(rooms, previous, room_id)
+                previous = room_id
+            starter_cave_link_rooms(rooms, previous, junction)
+        for room_id, room in rooms.items():
+            if room.get("searchable") or room_id in (split, "boss_junction"):
+                exits = "_".join(direction for direction in ("forward", "left", "right") if direction in room["links"])
+                room["background"] = "images/locations/dungeons/plain_{}.png".format(exits or "dead_end")
         return rooms
 
     def starter_cave_roll_findings(difficulty, rooms=None):
@@ -273,21 +377,29 @@ init python:
 
     def starter_cave_room_blocker(room_id):
         enemy_id = starter_cave_room_enemy(room_id)
-        if starter_cave_enemy_aggressive(enemy_id):
+        if starter_cave_enemy_aggressive(enemy_id, room_id):
             return enemy_id
         bypassed = starter_cave_state.get("bypassed", ())
         return None if (room_id in bypassed or ("rooms" not in starter_cave_state and enemy_id in bypassed)) else enemy_id
 
-    def starter_cave_enemy_aggressive(enemy_id):
-        return dungeon_enemies.get(enemy_id, {}).get("aggressive", False)
+    def starter_cave_enemy_aggressive(enemy_id, room_id=None):
+        if not enemy_id:
+            return False
+        support = starter_cave_current_rooms()[room_id].get("group_support", ()) if room_id is not None else ()
+        return any(dungeon_enemies[member].get("aggressive", False) for member in (enemy_id,) + support)
 
     def starter_cave_can_move(room_id, direction):
         room = starter_cave_current_rooms()[room_id]
         if direction not in room["links"]:
             return False
         blocker = starter_cave_room_blocker(room_id)
-        if starter_cave_enemy_aggressive(blocker) and "back" in room["links"]:
-            return direction == "back"
+        if starter_cave_enemy_aggressive(blocker, room_id):
+            previous = starter_cave_state.get("entry_from") if starter_cave_state["room"] == room_id else None
+            if previous in room["links"].values():
+                return room["links"][direction] == previous
+            retreat = room.get("retreat", "back")
+            if retreat in room["links"]:
+                return direction == retreat
         return not (blocker and direction in room.get("blocks", ()))
 
     def starter_cave_move(destination):
@@ -296,6 +408,7 @@ init python:
             if target == destination and starter_cave_can_move(room_id, direction):
                 previous_background = starter_cave_background_path(room_id)
                 starter_cave_roll_room_background(destination, previous_background)
+                starter_cave_state["entry_from"] = room_id
                 starter_cave_state["room"] = destination
                 break
 
@@ -303,18 +416,22 @@ init python:
         global starter_cave_run, starter_cave_state
         if difficulty not in starter_cave_difficulties or not dungeon_can_enter() or not energy_spend(starter_cave_entry_cost):
             return False
+        squad_begin_expedition()
         starter_cave_run = {"period": game_calendar["time_of_day"], "gold": 0, "loot": {}}
         starter_cave_state = starter_cave_initial_state()
-        rooms = starter_cave_generate_rooms(difficulty, player.get("level", 1))
+        two_bosses = difficulty > 1 and renpy.random.randrange(100) < starter_cave_two_boss_chance
+        rooms = starter_cave_generate_rooms(difficulty, player.get("level", 1), two_bosses)
         starter_cave_state.update(difficulty=difficulty, rooms=rooms,
                                   layout=starter_cave_roll_findings(difficulty, rooms))
+        squad_generate_cave_packs(rooms, difficulty)
         starter_cave_roll_room_background(starter_cave_state["room"])
         return True
 
     def starter_cave_bypass(enemy_id):
         if player_talent("stealth") != "invisibility" or player["mp"] < training_invisibility_cost:
             return False
-        if not enemy_id or starter_cave_enemy_aggressive(enemy_id) or starter_cave_room_blocker(starter_cave_state["room"]) != enemy_id:
+        room_id = starter_cave_state["room"]
+        if not enemy_id or starter_cave_enemy_aggressive(enemy_id, room_id) or starter_cave_room_blocker(room_id) != enemy_id:
             return False
         change_player_mp(-training_invisibility_cost)
         starter_cave_state["bypassed"] = starter_cave_state.get("bypassed", ()) + (starter_cave_state["room"],)
@@ -332,11 +449,13 @@ init python:
             if room_id in visited:
                 continue
             visited.add(room_id)
-            if rooms[room_id].get("boss"):
+            if rooms[room_id].get("boss") and starter_cave_room_enemy(room_id):
                 return path
             for destination in rooms[room_id]["links"].values():
                 enemy = starter_cave_room_blocker(destination)
-                threat = dungeon_enemies[enemy]["level"] if enemy else 0
+                risk = rooms[destination].get("route_risk")
+                members = (enemy,) + rooms[destination].get("group_support", ()) if enemy else ()
+                threat = sum(dungeon_enemy_stats(member, starter_cave_difficulty(), risk)["level"] for member in members)
                 finding_id = starter_cave_room_finding(destination)
                 loot = 0
                 if finding_id and starter_cave_state["findings"].get(finding_id) != "depleted":
@@ -346,6 +465,10 @@ init python:
                 heappush(pending, (cost + max(1, 4 + threat * 2 - loot), path + (destination,)))
         return ()
 
+    def starter_cave_boss_progress():
+        bosses = [room_id for room_id, room in starter_cave_current_rooms().items() if room.get("boss")]
+        return sum(starter_cave_room_enemy(room_id) is None for room_id in bosses), len(bosses)
+
     def starter_cave_win(room_id):
         room = starter_cave_current_rooms()[room_id]
         enemy_id = starter_cave_room_enemy(room_id)
@@ -353,22 +476,36 @@ init python:
             return
         starter_cave_state["defeated"] += (room_id,)
         if room.get("boss"):
-            starter_cave_state["completed"] = True
+            if enemy_id != "stone_guardian":
+                nyra_record_stat("other_bosses")
+            defeated_bosses, total_bosses = starter_cave_boss_progress()
+            starter_cave_state["completed"] = defeated_bosses == total_bosses
             key = starter_cave_findings.get(room.get("finding"), {}).get("lock", {}).get("key")
             if key and not inventory_has(key):
                 inventory_add(key)
-        starter_cave_award_enemy(enemy_id)
+        starter_cave_award_enemy(enemy_id, room.get("boss", False))
 
-    def starter_cave_award_enemy(enemy_id):
+    def starter_cave_reserved_gear():
+        reserved = {**starter_cave_waiting_loot, **starter_cave_run["loot"]}
+        for chest in starter_cave_state.get("chests", {}).values():
+            reserved.update(chest["items"])
+        return reserved
+
+    def starter_cave_award_enemy(enemy_id, boss=False):
         enemy = dungeon_enemies[enemy_id]
         difficulty = starter_cave_difficulty()
-        starter_cave_run["gold"] += enemy["gold"]
+        gold = enemy.get("gold", training_gold_range[0])
+        xp = enemy.get("xp", training_victory_xp)
+        starter_cave_run["gold"] += gold
         loot = starter_cave_run["loot"]
         spoils = enemy.get("loot", {}).copy()
         spoils.update(dungeon_roll_material(enemy_id, difficulty))
+        if boss:
+            level = dungeon_enemy_stats(enemy_id, difficulty)["level"]
+            spoils.update(dungeon_roll_equipment(difficulty, level, boss=True, reserved=starter_cave_reserved_gear()))
         for item_id, amount in spoils.items():
             loot[item_id] = loot.get(item_id, 0) + amount
-        dungeon_reward_victory(enemy_id, enemy["xp"], enemy["gold"], spoils)
+        dungeon_reward_victory(enemy_id, xp, gold, spoils)
 
     def starter_cave_collect_loot():
         collected = 0
@@ -434,12 +571,15 @@ init python:
         if problem:
             renpy.notify(problem)
             return
+        tool = finding.get("tool")
         hazard = starter_cave_state.get("hazards", {}).get(finding_id)
         if hazard:
             starter_cave_state["findings"][finding_id] = "depleted"
             if finding["energy"]:
                 energy_spend(finding["energy"])
             if hazard == "trap":
+                if tool and inventory_use_tool(tool) == 0:
+                    renpy.notify(_("Кирка сломалась."))
                 change_player_hp(-12)
                 return "trap"
             return "mimic"
@@ -447,7 +587,22 @@ init python:
             starter_cave_open_chest(finding_id, finding)
             return
         item_id = finding.get("item")
-        if item_id and not inventory_add(item_id, finding["amount"]):
+        amount = finding.get("amount", 0)
+        uses_left = None
+        if tool:
+            yields = starter_cave_state.setdefault("mining_yields", {})
+            if finding_id not in yields:
+                bonus = int(renpy.random.random() < 0.1)
+                loot_bonus = daily_food_bonuses.get("loot", 0)
+                extra = int(bool(loot_bonus) and renpy.random.randrange(100) < loot_bonus)
+                yields[finding_id] = renpy.random.randint(1, 2) + bonus + extra
+            amount = yields[finding_id]
+            uses_left = inventory_use_tool(tool, item_id, amount)
+            if uses_left is None:
+                renpy.notify(_("В сумке нет места для находки."))
+                return
+            nyra_record_stat("ore_mined", amount)
+        elif item_id and not inventory_add(item_id, amount):
             renpy.notify(_("В сумке нет места для находки."))
             return
         if finding["energy"]:
@@ -459,7 +614,9 @@ init python:
         if item_id:
             message = renpy.translate_string(_("Получено: {item} ×{amount}."))
             name = renpy.translate_string(item_database[item_id]["name"])
-            messages.append(message.format(item=name, amount=finding["amount"]))
+            messages.append(message.format(item=name, amount=amount))
+        if uses_left == 0:
+            messages.append(renpy.translate_string(_("Кирка сломалась.")))
         if gold:
             messages.append(renpy.translate_string(_("Золото: {amount}")).format(amount=gold))
         if messages:
@@ -470,11 +627,22 @@ init python:
         if finding_id not in chests:
             room = starter_cave_current_rooms()[starter_cave_state["room"]]
             guardian = dungeon_enemies.get(room.get("enemy"), {})
-            chests[finding_id] = chest_loot_generate(
+            contents = chest_loot_generate(
                 chest_loot_profiles[finding["loot_profile"]],
                 guardian.get("level", 0), player.get("level", 1), starter_cave_difficulty(),
                 finding.get("lock", {}).get("rarity"), calendar_elapsed_days(),
             )
+            difficulty = starter_cave_difficulty()
+            level = max(guardian.get("level", 0), player.get("level", 1) + difficulty - 1)
+            contents["items"].update(dungeon_roll_equipment(difficulty, level, reserved=starter_cave_reserved_gear()))
+            if renpy.random.randrange(100) < 30 + daily_food_bonuses.get("loot", 0):
+                ingredient = renpy.random.choice(("blueberries", "walnuts", "dried_mushrooms", "honey", "bread"))
+                contents["items"][ingredient] = contents["items"].get(ingredient, 0) + 1
+            for material_roll in range(2 if guardian else 1):
+                material, amount = dungeon_roll_forge_material(difficulty)
+                contents["items"][material] = contents["items"].get(material, 0) + amount
+            chests[finding_id] = contents
+            nyra_record_stat("chests_opened")
 
         contents = chests[finding_id]
         gold, items = chest_loot_take(contents)
@@ -493,6 +661,15 @@ init python:
             starter_cave_state["findings"][finding_id] = "depleted"
         if messages:
             renpy.notify(" · ".join(messages))
+
+    def starter_cave_restore_profile_counts():
+        nyra_adventure_stats.setdefault("chests_opened", len(starter_cave_state.get("chests", {})))
+        defeated = starter_cave_state.get("defeated", ())
+        other_bosses = sum(room.get("boss", False) and room.get("enemy") != "stone_guardian" and room_id in defeated
+                           for room_id, room in starter_cave_current_rooms().items())
+        nyra_adventure_stats.setdefault("other_bosses", other_bosses)
+
+    config.after_load_callbacks.append(starter_cave_restore_profile_counts)
 
     def starter_cave_room_background(room_id, room):
         if starter_cave_room_finding(room_id) in ("ore_vein", "tin_vein"):

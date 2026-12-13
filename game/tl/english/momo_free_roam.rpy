@@ -1,24 +1,24 @@
+translate english aurelia_lounge_intro:
+    day_02_aurelia "You’re Nyra, right? I’m Aurelia Foxblade. Just Aurelia outside class."
+
+translate english aurelia_lounge_intro_nyra:
+    nyra "Nice to meet you. Do you come here often?"
+
+translate english aurelia_lounge_schedule:
+    day_02_aurelia "I come here after class on weekdays. It’s quiet, and I can read my notes while they still make sense."
+
+translate english aurelia_lounge_reply:
+    nyra "This is a good spot. I’ll come by more often."
+
 translate english strings:
+    old "Поговорить с Аурелией"
+    new "Talk to Aurelia"
+
     old "Сыграть в «Камень, ножницы, бумага»"
     new "Play Rock, Paper, Scissors"
 
     old "Поговорить с Момо"
     new "Talk to Momo"
-
-    old "Расписание Момо"
-    new "Momo's schedule"
-
-    old "Момо сейчас здесь · {room}"
-    new "Momo is here now · {room}"
-
-    old "Момо занята. Следующая встреча · {day}, {hour:02d}:00 · {room}"
-    new "Momo is busy. Next meeting · {day}, {hour:02d}:00 · {room}"
-
-    old "Отношения с Момо · [friendship]%"
-    new "Friendship with Momo · [friendship]%"
-
-    old "Отношения с Момо: {change:+d}%"
-    new "Friendship with Momo: {change:+d}%"
 
     old "Дружба с Момо · постоянно +{amount} к атаке"
     new "Friendship with Momo · Permanent Attack +{amount}"
@@ -28,9 +28,6 @@ translate english strings:
 
     old "{name} · Ур. {level}"
     new "{name} · Lv. {level}"
-
-    old "Угостить хлебом с вареньем"
-    new "Share bread and jam"
 
     old "Сыграть в три миски"
     new "Play the three-bowl game"
