@@ -3,6 +3,7 @@ define day_02_breakfast_ingredients = ("bread", "jam")
 default day_02_breakfast_given = False
 default day_02_breakfast_cooked = False
 default day_02_breakfast_slots = (None, None, None, None)
+default kitchen_active_recipe = None
 
 init python:
     def day_02_give_breakfast_ingredients(amount=2):
@@ -40,28 +41,44 @@ init python:
                     "spoiled_food")
 
     def kitchen_select_recipe(dish):
-        global day_02_breakfast_slots
+        global day_02_breakfast_slots, kitchen_active_recipe
+        if not kitchen_knows_recipe(dish):
+            return
+        kitchen_active_recipe = dish
         ingredients = kitchen_recipes[dish]
-        if kitchen_has_ingredients(ingredients):
-            day_02_breakfast_slots = ingredients + (None,) * (4 - len(ingredients))
-            renpy.retain_after_load()
+        remaining = {item_id: inventory_ingredient_portions(item_id) for item_id in set(ingredients)}
+        slots = []
+        for item_id in ingredients:
+            if remaining[item_id] > 0:
+                slots.append(item_id)
+                remaining[item_id] -= 1
+            else:
+                slots.append(None)
+        day_02_breakfast_slots = tuple(slots) + (None,) * (4 - len(slots))
+        renpy.retain_after_load()
 
-    def day_02_cook_breakfast(tutorial=False):
+    def day_02_cook_breakfast(tutorial=False, quality=100):
         global day_02_breakfast_slots
         dish = kitchen_selected_dish(tutorial)
         if not dish:
             return False
 
+        if quality <= 30:
+            if tutorial:
+                return False
+            dish = "spoiled_food"
         resource_slots = inventory["slots"]["resources"]
         previous_slots = resource_slots[:]
         for item_id in day_02_breakfast_slots:
             if item_id is not None:
                 inventory_take_portion(item_id)
-        if not inventory_add(dish, allow_overflow=tutorial):
+        if not inventory_add(dish, allow_overflow=tutorial, food_quality=quality):
             resource_slots[:] = previous_slots
             return False
         day_02_breakfast_slots = (None,) * len(day_02_breakfast_slots)
         if dish != "spoiled_food":
+            if not kitchen_knows_recipe(dish):
+                kitchen_learned_recipes[dish] = True
             craft_gain("cooking")
         return dish
 
@@ -107,7 +124,12 @@ label day_02_breakfast_at_counter:
             call screen day_02_breakfast_cooking
             window auto
 
-    if _return != "cook" or not day_02_cook_breakfast(tutorial=True):
+    if _return != "cook":
+        jump day_02_breakfast_at_counter
+    $ kitchen_timing_session = KitchenTiming(tutorial=True)
+    call screen kitchen_timing(kitchen_timing_session)
+    if not day_02_cook_breakfast(tutorial=True, quality=_return):
+        $ renpy.notify(_("Для завтрака нужно больше 30%. Попробуй ещё раз."))
         jump day_02_breakfast_at_counter
     $ day_02_breakfast_cooked = True
 
@@ -155,10 +177,17 @@ label dormitory_5_cook:
         call screen day_02_breakfast_cooking(tutorial=False)
         if _return != "cook":
             jump academy_location
-        $ prepared_dish = day_02_cook_breakfast()
-        if prepared_dish:
+        $ kitchen_result_quality = 0
+        if kitchen_selected_dish() not in (None, "spoiled_food"):
+            $ kitchen_timing_session = KitchenTiming()
+            call screen kitchen_timing(kitchen_timing_session)
+            $ kitchen_result_quality = _return
+        $ prepared_dish = day_02_cook_breakfast(quality=kitchen_result_quality)
+        if prepared_dish == "spoiled_food":
+            $ renpy.notify(_("Блюдо испортилось."))
+        elif prepared_dish:
             $ prepared_name = renpy.translate_string(item_database[prepared_dish]["name"])
-            $ renpy.notify(renpy.translate_string(_("Приготовлено: {dish}.")).format(dish=prepared_name))
+            $ renpy.notify(renpy.translate_string(_("Приготовлено: {dish} · {quality}%")).format(dish=prepared_name, quality=kitchen_result_quality))
         else:
             $ renpy.notify(_("В сумке нет места для готового блюда."))
 
@@ -222,16 +251,38 @@ screen day_02_breakfast_counter(wrong_recipe, tutorial):
                         else:
                             text _("Пусто") align (0.5, 0.5) size 34 color "#CBB3CF"
 
-            fixed:
-                xysize (1360, 60)
-                $ dish = kitchen_selected_dish(tutorial)
-                if wrong_recipe or (not tutorial and dish):
+            $ dish = kitchen_selected_dish(tutorial)
+            if wrong_recipe or (not tutorial and dish and dish != kitchen_active_recipe):
+                fixed:
+                    xysize (1360, 60)
                     $ preview = _("Момо: Один хлеб, одно варенье. Два других слота оставь пустыми.") if tutorial else item_database[dish]["name"] if dish else _("Добавь ингредиенты из сумки.")
                     text preview:
                         align (0.5, 0.5)
                         text_align 0.5
                         size 35
                         color "#FFC1CF"
+
+            if not tutorial and kitchen_active_recipe:
+                $ active_dish = renpy.translate_string(item_database[kitchen_active_recipe]["name"])
+                $ purchasable, unavailable, cost = kitchen_missing_purchase(kitchen_active_recipe)
+                text _("Рецепт · [active_dish]") xalign 0.5 size 35 color "#FFD992"
+                if unavailable:
+                    $ missing_line = renpy.translate_string(_("Нет в продаже · {items}")).format(items=forge_ingredient_text(unavailable.items()))
+                    text missing_line xalign 0.5 size 28 color "#FFC1CF"
+                hbox:
+                    xalign 0.5
+                    spacing 18
+                    textbutton _("Автозаполнение"):
+                        id "kitchen_quick_fill"
+                        style "cooking_button"
+                        action Function(kitchen_select_recipe, kitchen_active_recipe)
+                    if purchasable:
+                        $ price_text = renpy.translate_string(_("Докупить за {cost} зол.")).format(cost=cost)
+                        textbutton price_text:
+                            id "kitchen_purchase_missing"
+                            style "cooking_button"
+                            sensitive (inventory["gold"] >= cost)
+                            action Function(kitchen_purchase_missing, kitchen_active_recipe)
 
             hbox:
                 xalign 0.5
@@ -319,13 +370,14 @@ screen day_02_breakfast_ingredient_picker(slot_index):
 
 
 screen kitchen_recipe_book():
-    $ recipes = [(dish, ingredients, kitchen_has_ingredients(ingredients)) for dish, ingredients in kitchen_recipes.items()]
+    $ recipes = [(dish, ingredients, kitchen_has_ingredients(ingredients)) for dish, ingredients in kitchen_recipes.items() if kitchen_knows_recipe(dish)]
     add "gui/overlay/confirm.png"
     fixed:
         align (0.5, 0.5)
         xysize (1740, 1160)
         add Frame(inventory_art + "inventory_panel.png", 85, 85)
         text _("Рецепты") xalign 0.5 ypos 48 size 56 color "#FFF1C1"
+        text _("Свитки из подземелий можно изучить в сумке.") xalign 0.5 ypos 111 size 26 color "#E0C9EB"
         viewport:
             pos (76, 150)
             xysize (1588, 800)
@@ -335,7 +387,7 @@ screen kitchen_recipe_book():
             vbox:
                 spacing 14
                 for dish, ingredients, available in sorted(recipes, key=lambda recipe: not recipe[2]):
-                    $ ingredients_text = ", ".join(renpy.translate_string(item_database[item_id]["name"]) for item_id in ingredients)
+                    $ ingredients_text = forge_ingredient_text(kitchen_recipe_amounts(dish).items())
                     frame:
                         xfill True
                         padding (18, 12)
@@ -352,7 +404,6 @@ screen kitchen_recipe_book():
                                 id ("kitchen_recipe_" + dish)
                                 style "cooking_button"
                                 yalign 0.5
-                                sensitive available
                                 action [Function(kitchen_select_recipe, dish), SetScreenVariable("recipe_book", False), SetScreenVariable("wrong_recipe", False)]
         textbutton _("Назад"):
             id "kitchen_recipes_back"

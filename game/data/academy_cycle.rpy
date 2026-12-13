@@ -139,6 +139,7 @@ init python:
         training_run["slime"] += slime
         materials = dungeon_roll_material(enemy_id)
         spoils = training_run.setdefault("materials", {})
+        materials.update(kitchen_roll_scroll(8, {**starter_cave_waiting_loot, **spoils}))
         for item_id, amount in materials.items():
             spoils[item_id] = spoils.get(item_id, 0) + amount
         dungeon_reward_victory(enemy_id, training_victory_xp, gold, {"slime": slime, **materials})

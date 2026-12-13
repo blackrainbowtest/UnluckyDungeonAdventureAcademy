@@ -24,6 +24,7 @@ define item_database = {
     **forge_material_items,
     **nyra_equipment_items,
     **expanded_food_items,
+    **kitchen_scroll_items,
     "bread": {
         "name": _("Хлеб"),
         "description": _("Ломтик хлеба для завтрака."),

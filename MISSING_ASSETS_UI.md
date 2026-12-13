@@ -139,6 +139,22 @@
 | `images/items/small/rosemary_potatoes.png` | Румяные картофельные дольки с розмарином. |
 | `images/items/small/cheese_flatbread.png` | Круглая лепёшка с подрумяненным сыром. |
 
+### Новые блюда и свитки
+
+| Путь от `game/` | Внешний вид |
+| --- | --- |
+| `images/items/small/kitchen_recipe_scroll.png` | Свёрнутый кухонный рецепт с бечёвкой и маленьким знаком ложки на печати. |
+| `images/items/small/apple_oat_crumble.png` | Печёные яблоки под румяной овсяной крошкой в керамической форме. |
+| `images/items/small/pear_walnut_salad.png` | Ломтики груши, сыр и грецкие орехи на светлой тарелке. |
+| `images/items/small/forest_cream_soup.png` | Миска сливочного супа с грибами и каплями сливок. |
+| `images/items/small/chickpea_chowder.png` | Густая томатная похлёбка с нутом, картофелем и розмарином. |
+| `images/items/small/hunter_pita.png` | Сложенная лепёшка с курицей, огурцом и перцем. |
+| `images/items/small/lemon_fish_salad.png` | Копчёная рыба, свежий огурец и лимон на тарелке. |
+| `images/items/small/blueberry_curd.png` | Крем с черникой в стеклянном стаканчике. |
+| `images/items/small/plum_cheese_toast.png` | Тост с сыром, ломтиками сливы и струйкой мёда. |
+| `images/items/small/tomato_flatbread.png` | Круглая лепёшка с томатной пастой, сыром и розмарином. |
+| `images/items/small/berry_herbal_tea.png` | Чашка ягодного чая с лимоном и веточкой мяты. |
+
 ## Игра с Момо в три миски
 
 В игре уже есть текстовый выбор из трёх мисок и результат. Для показа самих мисок предлагаются следующие файлы.

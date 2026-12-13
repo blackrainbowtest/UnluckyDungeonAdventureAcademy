@@ -162,7 +162,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                 spacing (20 if touch else 16)
                 if selected_stack:
                     $ item_id = selected_stack[0]
-                    use inventory_item_details(item_id, 48 if touch else 38, 36 if touch else 30)
+                    use inventory_item_details(item_id, 48 if touch else 38, 36 if touch else 30, inventory_food_quality(selected_stack))
                     if equipment_is_unit(selected_stack):
                         use equipment_item_attributes(selected_stack)
                     elif item.get("uses"):
@@ -185,6 +185,13 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                     elif item.get("edible"):
                         $ use_label = _("Употребить")
                         $ use_item = Function(inventory_eat_food, item_id, item_id == tutorial_food, selected)
+                    elif item.get("unlocks_recipe"):
+                        if kitchen_knows_recipe(item["unlocks_recipe"]):
+                            $ use_label = _("Выбросить")
+                            $ use_item = [Function(inventory_remove, item_id), Function(renpy.retain_after_load)]
+                        else:
+                            $ use_label = _("Изучить рецепт")
+                            $ use_item = Function(kitchen_read_scroll, item_id)
                     elif item_id == "spoiled_food":
                         $ use_label = _("Выбросить")
                         $ use_item = [Function(inventory_remove, item_id), Function(renpy.retain_after_load)]
@@ -208,7 +215,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                     else:
                         text _("Потяните список для прокрутки, а предмет — за значок в углу.") size 29 color "#E0C9EB"
 
-screen inventory_item_details(item_id, name_size, body_size):
+screen inventory_item_details(item_id, name_size, body_size, food_quality=100):
     $ item = item_database.get(item_id, {})
     vbox:
         spacing 8
@@ -218,7 +225,10 @@ screen inventory_item_details(item_id, name_size, body_size):
             text rank size body_size color rank_color
         if item.get("description"):
             text renpy.translate_string(item["description"]) size body_size color "#E0C9EB"
-        if item.get("effect"):
+        if food_quality < 100:
+            text _("Качество блюда: [food_quality]%") size body_size color "#FFD992"
+            text food_bonus_text(item_id, food_quality) size body_size color "#E9B2FF"
+        elif item.get("effect"):
             text renpy.translate_string(item["effect"]) size body_size color "#E9B2FF"
         elif item.get("food_bonus"):
             text food_bonus_text(item_id) size body_size color "#E9B2FF"
@@ -248,6 +258,9 @@ screen inventory_slot(stack, show_drag_handle=True, show_amount=True, slot_size=
                 size (slot_size // 6)
                 color "#FFF1C1"
                 outlines [(2, "#21152B", 0, 0)]
+            $ quality = inventory_food_quality(stack)
+            if quality < 100:
+                text "{}%".format(quality) align (1.0, 0.0) offset (-12, 10) size (slot_size // 9) color "#FFD992" outlines [(2, "#21152B", 0, 0)]
 
         if show_drag_handle:
             $ drag_icon = inventory_art + "drag_handle.png"

@@ -45,11 +45,11 @@ init python:
             return "quest"
         return "resources"
 
-    def _inventory_place(slots, item_id, amount, stack_size, limit):
+    def _inventory_place(slots, item_id, amount, stack_size, limit, metadata=()):
         for index, stack in enumerate(slots):
-            if stack and stack[0] == item_id and stack[1] < stack_size:
+            if stack and stack[0] == item_id and stack[1] < stack_size and stack[2:] == metadata:
                 added = min(amount, stack_size - stack[1])
-                slots[index] = (item_id, stack[1] + added)
+                slots[index] = (item_id, stack[1] + added) + metadata
                 amount -= added
             if not amount:
                 return True
@@ -61,18 +61,18 @@ init python:
         for index, stack in enumerate(slots):
             if stack is None:
                 added = min(amount, stack_size)
-                slots[index] = (item_id, added)
+                slots[index] = (item_id, added) + metadata
                 amount -= added
             if not amount:
                 return True
 
         while amount:
             added = min(amount, stack_size)
-            slots.append((item_id, added))
+            slots.append((item_id, added) + metadata)
             amount -= added
         return True
 
-    def inventory_add(item_id, amount=1, allow_overflow=False):
+    def inventory_add(item_id, amount=1, allow_overflow=False, food_quality=100):
         if item_id not in item_database or type(amount) is not int or amount <= 0:
             return False
 
@@ -80,7 +80,8 @@ init python:
         current = inventory["slots"][category]
         draft = current[:]
         limit = inventory_resource_capacity() if category == "resources" and not allow_overflow else None
-        if not _inventory_place(draft, item_id, amount, item_database[item_id]["max_stack"], limit):
+        metadata = (food_quality,) if food_quality < 100 and item_id in kitchen_recipes else ()
+        if not _inventory_place(draft, item_id, amount, item_database[item_id]["max_stack"], limit, metadata):
             return False
         if item_id in nyra_equipment_items:
             for index, stack in enumerate(draft):
@@ -128,7 +129,7 @@ init python:
             equipment_condition.pop(stack[2], None)
             equipment_max_condition.pop(stack[2], None)
             equipment_craft_qualities.pop(stack[2], None)
-        slots[index] = (stack[0], left) if left else None
+        slots[index] = (stack[0], left) + stack[2:] if left else None
 
     def inventory_remove(item_id, amount=1):
         if not inventory_has(item_id, amount):
@@ -170,10 +171,25 @@ init python:
 
     def inventory_consume_food(item_id, slot_index=None):
         item = item_database.get(item_id, {})
-        if not item.get("edible") or not inventory_take_portion(item_id, slot_index):
+        if not item.get("edible"):
             return False
-        player_apply_food(item.get("food_bonus", {}))
+        slots = inventory["slots"]["resources"]
+        quality = 100
+        if item_id in kitchen_recipes:
+            if slot_index is None:
+                slot_index = next((index for index in reversed(range(len(slots)))
+                                   if slots[index] and slots[index][0] == item_id), None)
+            if slot_index is None or not 0 <= slot_index < len(slots) or not slots[slot_index] or slots[slot_index][0] != item_id:
+                return False
+            quality = inventory_food_quality(slots[slot_index])
+            inventory_remove_at(slots, slot_index)
+        elif not inventory_take_portion(item_id, slot_index):
+            return False
+        player_apply_food(food_bonuses(item_id, quality))
         return True
+
+    def inventory_food_quality(stack):
+        return stack[2] if stack[0] in kitchen_recipes and len(stack) == 3 else 100
 
     def inventory_move(category, source, target, columns=2):
         slots = inventory["slots"].get(category)

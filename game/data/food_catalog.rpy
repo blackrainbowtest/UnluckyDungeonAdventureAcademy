@@ -55,6 +55,16 @@ define kitchen_dishes = {
     "pepper_chicken": (_("Курица с перцем"), ("cooked_chicken", "sweet_pepper", "black_pepper", "onion"), {"atk": 3, "def": 2}, 9),
     "rosemary_potatoes": (_("Картофель с розмарином"), ("potato", "butter", "rosemary", "salt"), {"loot": 8, "max_hp": 8}, 7),
     "cheese_flatbread": (_("Сырная лепёшка"), ("flour", "cheese", "milk", "salt"), {"def": 3, "energy": 1}, 6),
+    "apple_oat_crumble": (_("Яблочная крошка с овсянкой"), ("apple", "oats", "butter", "cinnamon"), {"max_hp": 12, "vit": 2}, 7),
+    "pear_walnut_salad": (_("Салат с грушей и орехами"), ("pear", "walnuts", "cheese"), {"atk": 3, "mdef": 2}, 8),
+    "forest_cream_soup": (_("Сливочный лесной суп"), ("dried_mushrooms", "milk", "butter", "onion"), {"matk": 4, "combat_hp_regen": 3}, 9),
+    "chickpea_chowder": (_("Похлёбка из нута"), ("cooked_chickpeas", "potato", "tomato_paste", "rosemary"), {"vit": 3, "loot": 8}, 9),
+    "hunter_pita": (_("Лепёшка охотника"), ("bread", "cooked_chicken", "pickled_cucumbers", "black_pepper"), {"atk": 4, "spd": 2}, 10),
+    "lemon_fish_salad": (_("Рыбный салат с лимоном"), ("smoked_fish", "cucumber", "lemon", "peppermint"), {"eva": 3, "mdef": 3}, 9),
+    "blueberry_curd": (_("Черничный крем"), ("blueberries", "milk", "lemon", "honey"), {"luck": 8, "max_mp": 9}, 9),
+    "plum_cheese_toast": (_("Тост с сыром и сливой"), ("bread", "plum", "cheese", "honey"), {"friendship": 3, "max_hp": 8}, 9),
+    "tomato_flatbread": (_("Томатная лепёшка"), ("flour", "tomato_paste", "rosemary", "cheese"), {"def": 4, "energy": 2}, 8),
+    "berry_herbal_tea": (_("Ягодный чай с мятой"), ("berry_preserves", "peppermint", "lemon"), {"luck": 5, "energy": 2}, 6),
 }
 
 define kitchen_recipes = {
@@ -62,6 +72,19 @@ define kitchen_recipes = {
     "baked_apple": ("apple", "cinnamon"),
     "vegetable_soup": ("potato", "carrot", "onion", "salt"),
     **{item_id: row[1] for item_id, row in kitchen_dishes.items()},
+}
+
+define kitchen_starter_recipes = ("bread_with_jam", "baked_apple", "vegetable_soup", "honey_oatmeal")
+
+define kitchen_scroll_items = {
+    "recipe_scroll_" + dish: {
+        "name": _("Свиток рецепта") + " · " + name,
+        "description": _("Прочитай свиток, чтобы добавить рецепт блюда в кухонную книгу."),
+        "type": "recipe", "max_stack": 20, "sellable": False, "unlocks_recipe": dish,
+        "icons": {"small": "images/items/small/kitchen_recipe_scroll.png"},
+    }
+    for dish, name in tuple((item_id, row[0]) for item_id, row in kitchen_dishes.items())
+    if dish not in kitchen_starter_recipes
 }
 
 define expanded_food_items = {
@@ -90,8 +113,13 @@ define food_bonus_labels = (
 )
 
 init python:
-    def food_bonus_text(item_id):
-        bonuses = item_database[item_id].get("food_bonus", {})
+    def food_bonuses(item_id, quality=100):
+        base = item_database[item_id].get("food_bonus", {})
+        return {key: value * quality // 100 for key, value in base.items()
+                if value * quality // 100 > 0}
+
+    def food_bonus_text(item_id, quality=100):
+        bonuses = food_bonuses(item_id, quality)
         timed = ["{} +{}".format(renpy.translate_string(label), bonuses[key])
                  for key, label in food_bonus_labels if key in bonuses]
         lines = []
@@ -99,4 +127,6 @@ init python:
             lines.append(renpy.translate_string(_("До конца дня: {bonuses}")).format(bonuses=", ".join(timed)))
         if bonuses.get("energy"):
             lines.append(renpy.translate_string(_("Восстанавливает энергию: +{amount}.")).format(amount=bonuses["energy"]))
+        if not lines and quality < 100:
+            lines.append(renpy.translate_string(_("У этой порции нет бонусов.")))
         return "\n".join(lines)

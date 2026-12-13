@@ -503,6 +503,7 @@ init python:
         if boss:
             level = dungeon_enemy_stats(enemy_id, difficulty)["level"]
             spoils.update(dungeon_roll_equipment(difficulty, level, boss=True, reserved=starter_cave_reserved_gear()))
+        spoils.update(kitchen_roll_scroll((25 + 5 * difficulty) if boss else (10 + 4 * difficulty), starter_cave_reserved_gear()))
         for item_id, amount in spoils.items():
             loot[item_id] = loot.get(item_id, 0) + amount
         dungeon_reward_victory(enemy_id, xp, gold, spoils)
@@ -641,6 +642,7 @@ init python:
             for material_roll in range(2 if guardian else 1):
                 material, amount = dungeon_roll_forge_material(difficulty)
                 contents["items"][material] = contents["items"].get(material, 0) + amount
+            contents["items"].update(kitchen_roll_scroll(20 + 6 * difficulty, starter_cave_reserved_gear()))
             chests[finding_id] = contents
             nyra_record_stat("chests_opened")
 
