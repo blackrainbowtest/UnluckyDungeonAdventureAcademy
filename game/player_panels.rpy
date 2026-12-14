@@ -1,4 +1,4 @@
-screen nyra_player_panel(title, close_label, close_action, panel_size):
+screen nyra_player_panel(title, close_label, close_action, panel_size, close_id="player_panel_close"):
     key "game_menu" action close_action
     add "gui/overlay/confirm.png"
 
@@ -14,7 +14,7 @@ screen nyra_player_panel(title, close_label, close_action, panel_size):
             color "#FFF1C1"
 
         textbutton "×":
-            id "player_panel_close"
+            id close_id
             pos (panel_size[0] - 122, 36)
             xysize (86, 86)
             text_size 52
@@ -187,6 +187,12 @@ screen nyra_talents_content(panel_height):
             spacing 12
             for category in talent_categories:
                 text category["name"] size 39 color "#DDBBFA"
+                if category["key"] == "passive":
+                    textbutton _("Выбрать пассивную способность"):
+                        id "nyra_passive_settings"
+                        style "inventory_action_button"
+                        text_size 31
+                        action Show("squad_passive_picker", npc_id="nyra")
                 for talent_id, title in category["options"]:
                     $ chosen = player_talent(category["key"]) == talent_id
                     frame:
@@ -248,7 +254,7 @@ screen nyra_skills_content():
 
 screen nyra_contacts_content(panel_width, panel_height):
     $ known = tuple(npc_id for npc_id in character_profiles
-                    if npc_id in player_contacts or (npc_id == "aurelia" and day_02_aurelia_met))
+                    if npc_id in player_contacts or nyra_character_has_met(npc_id))
     viewport:
         pos (118, 246)
         xysize (panel_width - 236, panel_height - 300)
@@ -262,11 +268,14 @@ screen nyra_contacts_content(panel_width, panel_height):
             for npc_id in known:
                 $ contact = character_profiles[npc_id]
                 $ portrait = character_profile_portrait(npc_id)
-                frame:
+                button:
                     id ("nyra_contact_" + npc_id)
                     xfill True
                     padding (28, 22)
                     background Solid("#302039")
+                    hover_background Solid("#503454")
+                    alt renpy.translate_string(contact["name"])
+                    action Show("character_profile", npc_id=npc_id, from_contacts=True)
                     hbox:
                         spacing 24
                         fixed:

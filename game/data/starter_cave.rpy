@@ -173,7 +173,6 @@ default starter_cave_run = None
 default starter_cave_waiting_loot = {}
 
 init python:
-    from heapq import heappop, heappush
     import re
 
     def starter_cave_initial_state():
@@ -437,34 +436,6 @@ init python:
         starter_cave_state["bypassed"] = starter_cave_state.get("bypassed", ()) + (starter_cave_state["room"],)
         return True
 
-    def starter_cave_route(current_room):
-        if player_talent("cat") != "instinct" or starter_cave_state["completed"]:
-            return ()
-        pending = [(0, (current_room,))]
-        visited = set()
-        rooms = starter_cave_current_rooms()
-        while pending:
-            cost, path = heappop(pending)
-            room_id = path[-1]
-            if room_id in visited:
-                continue
-            visited.add(room_id)
-            if rooms[room_id].get("boss") and starter_cave_room_enemy(room_id):
-                return path
-            for destination in rooms[room_id]["links"].values():
-                enemy = starter_cave_room_blocker(destination)
-                risk = rooms[destination].get("route_risk")
-                members = (enemy,) + rooms[destination].get("group_support", ()) if enemy else ()
-                threat = sum(dungeon_enemy_stats(member, starter_cave_difficulty(), risk)["level"] for member in members)
-                finding_id = starter_cave_room_finding(destination)
-                loot = 0
-                if finding_id and starter_cave_state["findings"].get(finding_id) != "depleted":
-                    finding = starter_cave_findings[finding_id]
-                    profile_id = finding.get("loot_profile")
-                    loot = chest_loot_profiles[profile_id]["item_budget"][0] // 4 if profile_id else finding.get("amount", 0) + finding.get("gold", 0)
-                heappush(pending, (cost + max(1, 4 + threat * 2 - loot), path + (destination,)))
-        return ()
-
     def starter_cave_boss_progress():
         bosses = [room_id for room_id, room in starter_cave_current_rooms().items() if room.get("boss")]
         return sum(starter_cave_room_enemy(room_id) is None for room_id in bosses), len(bosses)
@@ -546,12 +517,6 @@ init python:
             if renpy.random.randrange(100) < finding.get("chance", 0):
                 starter_cave_state.setdefault("hazards", {})[finding_id] = finding["danger"]
             renpy.notify(finding["notice"])
-        if player_talent("cat") == "cat_vision":
-            hazard = starter_cave_state.get("hazards", {}).get(finding_id)
-            if hazard == "trap":
-                return _("Кошачий взгляд замечает ловушку.")
-            if hazard == "mimic":
-                return _("Кошачий взгляд выдаёт мимика, притворившегося сундуком.")
         return finding["description"]
 
     def starter_cave_finding_problem(finding_id):

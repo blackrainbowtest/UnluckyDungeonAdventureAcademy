@@ -31,6 +31,12 @@ testcase squad_management_battle_smoke:
     click id "squad_roster_2"
     click id "squad_invite_aurelia"
     assert eval squad_members == ("momo", "aurelia", None, None)
+    assert eval squad_formation[0] == (1, 1)
+    click id "squad_passive_settings"
+    click id "squad_passive_aurelia_mend"
+    assert eval combat_passive_selected("aurelia") == "aurelia_mend"
+    click id "squad_passive_close"
+    assert not screen "squad_passive_picker"
     click id "squad_preset_wedge"
     click id "squad_cell_2_1"
     assert eval squad_formation[2] == (2, 1) and len(set(squad_formation)) == 5
@@ -48,9 +54,11 @@ testcase squad_management_battle_smoke:
     assert id "squad_hp_momo"
     assert id "squad_hp_enemy_1"
     click id "squad_unit_aurelia"
-    assert eval squad_battle.inspected == "aurelia" and squad_battle.actor == "nyra"
-    click id "squad_inspect_next"
-    assert eval squad_battle.inspected == "enemy_0" and squad_battle.actor == "nyra"
+    assert eval squad_battle.inspected_unit("ally")["key"] == "aurelia" and squad_battle.actor == "nyra"
+    click id "squad_unit_enemy_1"
+    assert eval squad_battle.inspected_unit("ally")["key"] == "aurelia"
+    assert eval squad_battle.inspected_unit("enemy")["key"] == "enemy_1" and squad_battle.actor == "nyra"
+    assert not id "squad_inspect_next"
     click id "squad_menu_items"
     click id "squad_action_potion_hp"
     click id "squad_target_momo"

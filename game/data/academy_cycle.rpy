@@ -115,7 +115,7 @@ init python:
 
         run = training_run
         training_run = None
-        for key in ("resolved", "niche_checked", "side_open", "side_collected"):
+        for key in ("resolved", "niche_checked", "side_open", "side_collected", "pickpocketed"):
             if key in run:
                 training_daily_progress[key] = run[key]
         dungeon_return_to_grounds(run["period"], defeated)

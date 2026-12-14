@@ -4,7 +4,6 @@ label dungeon_talents_world_start:
     $ calendar_start_day(3, 1)
     $ calendar_set_hour(12)
     $ player["talents"]["stealth"] = "invisibility"
-    $ player["talents"]["cat"] = "hearing"
     $ player["stats"]["matk"] = 100
     $ starter_cave_enter()
     $ starter_cave_state["findings"]["guardian_chest"] = "found"
@@ -14,10 +13,7 @@ label dungeon_talents_world_start:
 testcase dungeon_talents_world:
     run Language(None)
     run Start("dungeon_talents_world_start")
-    assert id "starter_cave_heard_ore_corridor"
-    assert id "starter_cave_heard_guardian_hall"
-    run SetDict(player["talents"], "cat", "instinct")
-    assert eval starter_cave_route("entrance") == ("entrance", "ore_corridor", "inner_passage", "guardian_hall")
+    assert not id "starter_cave_heard_ore_corridor"
     click id "starter_cave_forward"
     click id "starter_cave_bypass"
     advance until id "starter_cave_forward"
@@ -127,7 +123,6 @@ label dungeon_mimic_smoke_start:
     $ dungeon_combat_taught = True
     $ calendar_start_day(3, 1)
     $ calendar_set_hour(12)
-    $ player["talents"]["cat"] = "cat_vision"
     $ player["stats"]["matk"] = 100
     $ starter_cave_enter()
     $ starter_cave_state["room"] = "guardian_hall"
@@ -140,7 +135,7 @@ label dungeon_mimic_smoke_start:
 testcase dungeon_mimic_smoke:
     run Language(None)
     run Start("dungeon_mimic_smoke_start")
-    assert id "starter_cave_hazard_detected"
+    assert not id "starter_cave_hazard_detected"
     click id "starter_cave_harvest"
     advance until id "combat_magic"
     assert eval renpy.showing("starter_cave_mimic")

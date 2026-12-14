@@ -44,8 +44,8 @@ translate english strings:
     old "Правая миска"
     new "Right bowl"
 
-    old "Пытаюсь повесить указатель к прачечной. Вчера кто-то по старой стрелке пришёл с бельём в душевую. Кто-то — это я."
-    new "I'm putting up a sign for the laundry room. Yesterday someone followed the old arrow and took their laundry into the showers. That someone was me."
+    old "Помнишь, как я вызвалась показать тебе общежитие? Сегодня сама пришла с бельём в душевую. Теперь вешаю стрелку к прачечной ровно там, где свернула."
+    new "Remember when I volunteered to show you around the dorm? Today I took my own laundry to the showers. Now I’m putting up a sign to the laundry room right where I turned."
 
     old "Давай я подержу указатель, пока ты его клеишь."
     new "I'll hold the sign while you tape it up."
@@ -59,8 +59,8 @@ translate english strings:
     old "Возможно. Но я сейчас правда стараюсь, знаешь?"
     new "Maybe. But I'm really trying here, you know?"
 
-    old "Хочу устроить вечер игр. Только в прошлый раз пришла одна я. Печенье, правда, не пропало."
-    new "I'm thinking of hosting a game night. Last time I was the only one who showed up. The cookies didn't go to waste, though."
+    old "Я опять испекла печенье для вечера игр. В прошлый раз сидела тут одна и съела половину, пока ждала. Как думаешь, лучше раздать приглашения лично?"
+    new "I baked cookies for game night again. Last time I sat here by myself and ate half of them while I waited. Do you think I should hand out the invites in person?"
 
     old "Позови меня, когда определишься с днём. Я приду."
     new "Tell me when you pick a day. I'll come."

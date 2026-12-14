@@ -135,6 +135,15 @@ screen squad_formation_editor(squad_view, roster, locked):
                 for key, label in nyra_stat_labels:
                     $ line = "{} · {}".format(renpy.translate_string(label), stats[key])
                     text line size 25 color "#FFF1DA" xsize 323
+            if active_id in combat_passives:
+                $ passive_id = combat_passive_selected(active_id)
+                $ passive_title = renpy.translate_string(combat_passives[active_id][passive_id][0])
+                textbutton passive_title:
+                    id "squad_passive_settings"
+                    style "inventory_action_button"
+                    text_size 31
+                    yminimum 70
+                    action Show("squad_passive_picker", npc_id=active_id)
             if active_id != "nyra":
                 textbutton _("Экипировка"):
                     id "squad_member_gear"
@@ -147,3 +156,35 @@ screen squad_formation_editor(squad_view, roster, locked):
                         spacing 12
                         textbutton _("Заменить") style "inventory_tab_button" text_size 28 action SetDict(squad_view, "picker", active_index)
                         textbutton _("Убрать") style "inventory_tab_button" text_size 28 action Function(squad_assign, active_index - 1, None)
+
+screen squad_passive_picker(npc_id):
+    modal True
+    zorder 155
+    $ title_template = renpy.translate_string(_("Пассивные способности · {name}"))
+    $ title = title_template.format(name=squad_display_name(npc_id))
+    $ chosen = combat_passive_selected(npc_id)
+    $ touch = renpy.variant("touch")
+    key "game_menu" action Hide("squad_passive_picker")
+    use nyra_player_panel(title, _("Закрыть"), Hide("squad_passive_picker"), (1460, 950), close_id="squad_passive_close"):
+        vbox:
+            pos (64, 155)
+            xsize 1332
+            spacing 12
+            for passive, (name, description, _base, _effect) in combat_passives[npc_id].items():
+                $ rank = combat_passive_rank(passive)
+                $ chance = combat_passive_chance(npc_id, passive)
+                $ summary = renpy.translate_string(_("Уровень {rank} · шанс {chance}%")).format(rank=rank, chance=chance)
+                button:
+                    id ("squad_passive_" + passive)
+                    style "inventory_tab_button"
+                    xfill True
+                    yminimum (162 if touch else 145)
+                    selected (passive == chosen)
+                    sensitive squad_editable()
+                    action Function(combat_passive_select, npc_id, passive)
+                    vbox:
+                        spacing 6
+                        text renpy.translate_string(name) size 36 color ("#FFE2A3" if passive == chosen else "#FFF1DA")
+                        text summary size 29 color "#DDBBFA" substitute False
+                        text renpy.translate_string(description) size 29 color "#E9DCEF"
+            text _("Талант растёт от подходящих попаданий. За уровень его шанс повышается на 2 процентных пункта.") size 28 color "#E9DCEF"

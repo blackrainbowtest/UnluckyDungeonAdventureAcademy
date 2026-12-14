@@ -32,6 +32,11 @@ define dungeon_effect_specs = {
     "burn": (_("Ожог"), 2, 5),
     "slow": (_("Замедление"), 2, 0),
     "shock": (_("Шок"), 2, 0),
+    "armor_break": (_("Пробитая броня · −20% защиты"), 3, 0),
+    "stun": (_("Оглушение"), 1, 0),
+    "blind": (_("Ослепление"), 1, 0),
+    "fear": (_("Страх · −25% урона"), 2, 0),
+    "rally": (_("Боевой задор · +3 атаки"), 2, 0),
 }
 define dungeon_hard_spellbooks = {
     "mana_wisp": (20, ("heal", "shock")),
@@ -150,6 +155,8 @@ init python:
             if not critical and renpy.random.randrange(100) < max(0, min(85, miss)):
                 return 0, False
         damage = max(1, int(power - mitigation))
+        if combat_passive_selected("nyra") == "critical_hit":
+            critical = combat_passive_roll("nyra", "critical_hit") or critical
         return (damage * 3 // 2 + 1 if critical else damage), critical
 
     def dungeon_player_heal():

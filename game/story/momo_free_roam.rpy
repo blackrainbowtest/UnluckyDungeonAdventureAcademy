@@ -12,14 +12,14 @@ define momo_schedule = (
 # Each scene has a prompt, two answers and Momo's response to each answer.
 define momo_conversations = {
     "dormitory_5_corridor": (
-        _("Пытаюсь повесить указатель к прачечной. Вчера кто-то по старой стрелке пришёл с бельём в душевую. Кто-то — это я."),
+        _("Помнишь, как я вызвалась показать тебе общежитие? Сегодня сама пришла с бельём в душевую. Теперь вешаю стрелку к прачечной ровно там, где свернула."),
         _("Давай я подержу указатель, пока ты его клеишь."),
         _("Ты и с новой стрелкой умудришься заблудиться."),
         _("Тогда держи повыше. А если стрелка будет кривой, скажем, что так лучше видно."),
         _("Возможно. Но я сейчас правда стараюсь, знаешь?"),
     ),
     "dormitory_5_lounge": (
-        _("Хочу устроить вечер игр. Только в прошлый раз пришла одна я. Печенье, правда, не пропало."),
+        _("Я опять испекла печенье для вечера игр. В прошлый раз сидела тут одна и съела половину, пока ждала. Как думаешь, лучше раздать приглашения лично?"),
         _("Позови меня, когда определишься с днём. Я приду."),
         _("Может, им просто скучно с тобой играть?"),
         _("Договорились. И первую партию начнём без ожидания остальных."),
@@ -60,6 +60,7 @@ default momo_bond_earned = False
 default momo_action_dates = {}
 default momo_room_talks = {}
 default momo_personal_talks = ()
+default momo_lounge_followup_seen = False
 
 init python:
     def dormitory_guests(location):
@@ -113,6 +114,9 @@ label momo_free_roam_visit:
 label momo_free_roam_menu:
     menu:
         "Поговорить" if momo_can_act("talk"):
+            if momo_room == "dormitory_5_lounge" and not momo_lounge_followup_seen and "lounge_dispute" in alive_event_progress:
+                call momo_lounge_followup(alive_event_progress["lounge_dispute"]) from momo_after_lounge_followup
+                $ momo_lounge_followup_seen = True
             $ momo_room_count = momo_room_talks.get(momo_room, 0)
             call momo_talk(momo_room_conversation(momo_room, momo_room_count)) from momo_after_room_talk
             $ momo_new_bond = _return
@@ -172,16 +176,11 @@ label aurelia_lounge_visit:
 
 label aurelia_lounge_menu:
     menu:
-        "Поговорить" if character_can_act("aurelia", "talk"):
-            if not day_02_aurelia_met:
-                day_02_aurelia "Ты Найра, верно? Я Аурелия Фоксблейд. Просто Аурелия, если мы не на уроке." id aurelia_lounge_intro
-                nyra "Приятно познакомиться. Ты часто здесь бываешь?" id aurelia_lounge_intro_nyra
-                $ character_change_friendship("aurelia", "talk", 15)
-                $ day_02_aurelia_met = True
-            else:
-                $ character_change_friendship("aurelia", "talk", 5)
-            day_02_aurelia "По будням я прихожу сюда после занятий. Здесь тихо, и можно перечитать записи, пока они ещё понятны." id aurelia_lounge_schedule
-            nyra "Хорошее место. Я тоже буду заглядывать." id aurelia_lounge_reply
+        "Поговорить" if not aurelia_dark_aspect() and character_can_act("aurelia", "talk"):
+            call aurelia_day_talk from aurelia_after_day_talk
+
+        "Поговорить после заката" if aurelia_dark_aspect() and character_can_act("aurelia", "night_talk"):
+            call aurelia_night_talk from aurelia_after_night_talk
 
         "О персонаже":
             call screen character_profile("aurelia", in_visit=True)
@@ -221,6 +220,15 @@ label momo_talk(momo_scene):
             show day01_momo_sprite neutral
             day01_momo "[momo_scene[4]!t]"
     return momo_new_bond
+
+label momo_lounge_followup(outcome):
+    if outcome == "sofa":
+        day01_momo "Мы теперь начинаем у дивана, если кто-то занят за столом. Аурелия пришла на второй раунд и обыграла меня с первой попытки."
+    elif outcome == "later":
+        day01_momo "Представляешь, Аурелия оставила мне место рядом с собой. Пока ждали остальных, она успела выучить все правила."
+    else:
+        day01_momo "Мы с Аурелией потом ещё сыграли. Она попросила в следующий раз объяснять правила обычным голосом. Мой шёпот, говорит, слышно через всю комнату."
+    return
 
 define momo_bond_reply = _("Если перед боем страшно, сожми рукоять и медленно выдохни. Меня это спасает, когда руки дрожат. А если забудешь, представь, что я рядом и напоминаю.")
 define momo_bowls_prompt = _("Одна из трёх мисок прячет печенье. Я уже всё перемешала. На какую ставишь?")

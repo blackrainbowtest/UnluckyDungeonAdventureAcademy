@@ -250,13 +250,6 @@ screen starter_cave_finding_actions(room_id, finding_id, status):
 
         if status == "found":
             $ problem = starter_cave_finding_problem(finding_id)
-            $ hazard = starter_cave_state.get("hazards", {}).get(finding_id) if player_talent("cat") == "cat_vision" else None
-            if hazard:
-                text (_("Замечена ловушка") if hazard == "trap" else _("В сундуке мимик")):
-                    id "starter_cave_hazard_detected"
-                    style "starter_cave_finding_status"
-                    color "#FFD891"
-
             if starter_cave_finding_locked(finding_id):
                 $ key_id = finding["lock"].get("key")
                 $ has_key = bool(key_id and inventory_has(key_id))
@@ -327,7 +320,7 @@ screen starter_cave_map():
         if status and room_id not in markers:
             $ finding_icon = starter_cave_findings[finding_id]["map_icon"]
             $ markers[room_id] = (finding_icon, "■", "#BFDCE5", (68, 68), 0.35 if status == "depleted" else 1.0)
-    use dungeon_room_map(rooms, current_room, "starter_cave", markers, starter_cave_room_enemy(current_room), starter_cave_room_enemy, starter_cave_route(current_room))
+    use dungeon_room_map(rooms, current_room, "starter_cave", markers, starter_cave_room_enemy(current_room))
 
 transform dungeon_room_enemy_position:
     xcenter 1650
@@ -335,7 +328,7 @@ transform dungeon_room_enemy_position:
     yoffset -76
     zoom 0.72
 
-screen dungeon_room_map(rooms, current_room, id_prefix, markers=None, enemy_id=None, enemy_at=None, route=()):
+screen dungeon_room_map(rooms, current_room, id_prefix, markers=None, enemy_id=None):
     default map_x = ui.adjustment()
     default map_y = ui.adjustment()
     $ pane_width, pane_height = 300, 534
@@ -366,7 +359,7 @@ screen dungeon_room_map(rooms, current_room, id_prefix, markers=None, enemy_id=N
             draggable True
             fixed:
                 xysize (pane_width + width, pane_height + height)
-                use dungeon_map_nodes(rooms, current_room, id_prefix, markers, enemy_at, route,
+                use dungeon_map_nodes(rooms, current_room, id_prefix, markers,
                                       (pane_width // 2 - min_x, pane_height // 2 - min_y))
         textbutton _("К Найре"):
             id (id_prefix + "_map_center")
@@ -376,16 +369,14 @@ screen dungeon_room_map(rooms, current_room, id_prefix, markers=None, enemy_id=N
             xpadding 24
             action [Function(map_x.change, focus_x), Function(map_y.change, focus_y)]
 
-screen dungeon_map_nodes(rooms, current_room, id_prefix, markers, enemy_at, route, origin):
-    $ route_edges = set(zip(route, route[1:]))
+screen dungeon_map_nodes(rooms, current_room, id_prefix, markers, origin):
     fixed:
         for room_id, room in rooms.items():
             $ x, y = room["map_pos"]
             for destination in room["links"].values():
                 if room_id < destination:
                     $ next_x, next_y = rooms[destination]["map_pos"]
-                    $ on_route = (room_id, destination) in route_edges or (destination, room_id) in route_edges
-                    add Solid("#78DF99A6" if on_route else "#87979D", xysize=(abs(next_x - x) or 6, abs(next_y - y) or 6)):
+                    add Solid("#87979D", xysize=(abs(next_x - x) or 6, abs(next_y - y) or 6)):
                         xcenter ((x + next_x) // 2 + origin[0])
                         ycenter ((y + next_y) // 2 + origin[1])
 
@@ -398,8 +389,6 @@ screen dungeon_map_nodes(rooms, current_room, id_prefix, markers, enemy_at, rout
                 xysize (112, 112)
                 add Solid("#E2C681" if active else "#70848D")
                 add Solid("#253740") align (0.5, 0.5) xysize (104, 104)
-                if room_id in route:
-                    add Solid("#62D58955") align (0.5, 0.5) xysize (104, 104)
                 if markers and room_id in markers:
                     use starter_cave_map_icon(room_id, *markers[room_id])
                 if active:
@@ -408,12 +397,6 @@ screen dungeon_map_nodes(rooms, current_room, id_prefix, markers, enemy_at, rout
                         align (0.5, 0.5)
                         size 46
                         color "#58EB78"
-                if enemy_at and player_talent("cat") == "hearing" and not active:
-                    text ("1" if enemy_at(room_id) else "0"):
-                        id (id_prefix + "_heard_" + room_id)
-                        align (0.75, 0.25)
-                        size 28
-                        color "#FFD891"
 
 screen starter_cave_map_icon(room_id, filename, symbol, tint, offset, opacity=1.0):
     $ path = "images/ui/starter_cave/" + filename

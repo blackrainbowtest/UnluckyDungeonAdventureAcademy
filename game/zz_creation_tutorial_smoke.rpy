@@ -29,6 +29,10 @@ testcase creation_tutorial_smoke:
     click id "create_select_damage"
     click "Готово"
     assert eval player_talent("physical") == "damage"
+    click id "create_talent_passive"
+    click id "create_select_pickpocket"
+    click "Готово"
+    assert eval player_talent("passive") == "pickpocket" and "cat" not in player["talents"]
     assert eval valid_nyra_name("Анна-Мария") and not valid_nyra_name("Найра2")
     run SetDict(player, "free_points", 1)
     click id "stat_plus_atk"

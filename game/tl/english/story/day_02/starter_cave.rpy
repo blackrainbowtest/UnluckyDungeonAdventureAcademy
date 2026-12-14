@@ -119,18 +119,6 @@ translate english strings:
     old "Открыть сундук"
     new "Open chest"
 
-    old "Кошачий взгляд замечает ловушку у рудной жилы."
-    new "Cat Vision spots a trap by the ore vein."
-
-    old "Кошачий взгляд выдаёт мимика, притворившегося сундуком."
-    new "Cat Vision reveals the mimic disguised as a chest."
-
-    old "Замечена ловушка"
-    new "Trap spotted"
-
-    old "В сундуке мимик"
-    new "Mimic detected"
-
     old "В сумке нет места для находки."
     new "There is no room in the bag for this find."
 
@@ -211,6 +199,3 @@ translate english strings:
 
     old "Здесь ничего нет."
     new "There's nothing here."
-
-    old "Кошачий взгляд замечает ловушку."
-    new "Cat Vision spots a trap."

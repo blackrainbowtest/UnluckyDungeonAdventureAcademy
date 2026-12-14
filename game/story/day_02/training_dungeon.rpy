@@ -190,7 +190,7 @@ label training_dungeon_fork:
 
 screen training_dungeon_map():
     $ current_room = training_run.get("room", "entrance")
-    use dungeon_room_map(training_dungeon_rooms, current_room, "training", enemy_id=training_room_enemy(current_room), enemy_at=training_room_enemy)
+    use dungeon_room_map(training_dungeon_rooms, current_room, "training", enemy_id=training_room_enemy(current_room))
 
 screen training_dungeon_actions():
     $ room_id = training_run["room"]
@@ -267,6 +267,7 @@ label training_dungeon_combat:
 
 label dungeon_combat(monster_id, starting_hp=None, difficulty=1, route_risk=None, support=()):
     $ squad_battle_rewards = ()
+    $ combat_pickpockets = ()
     if any(squad_members) or support:
         call dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, support) from dungeon_after_squad_combat
         return _return
@@ -332,6 +333,10 @@ label dungeon_combat_round:
     $ combat_healed = 0
     if combat_action in combat_physical_attacks or combat_action == "spell":
         $ damage, combat_critical = dungeon_player_damage(combat_action)
+        if damage and combat_passive_selected("nyra") == "pickpocket" and combat_can_pickpocket("enemy_0"):
+            if combat_passive_roll("nyra", "pickpocket"):
+                $ stolen_gold = combat_pickpocket("enemy_0", combat_enemy["level"], difficulty)
+                $ combat_feedback += (dungeon_combat_note(_("Найра добывает {gold} золота ловким ударом."), gold=stolen_gold),)
         if combat_attack_target == "arm":
             $ combat_arm_hp = max(0, combat_arm_hp - damage)
             if not combat_arm_hp:

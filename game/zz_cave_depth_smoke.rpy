@@ -150,7 +150,6 @@ label cave_two_bosses_smoke_start:
     $ calendar_start_day(3, 1)
     $ calendar_set_hour(12)
     $ player["stats"].update(matk=100, spd=50)
-    $ player["talents"]["cat"] = "instinct"
     $ renpy.random.pushback([0.0])
     $ starter_cave_enter(3)
     $ starter_cave_state["room"] = "guardian_hall"
@@ -170,7 +169,6 @@ testcase cave_two_bosses_smoke:
     assert eval starter_cave_boss_progress() == (1, 2) and not starter_cave_state["completed"]
     assert not id "starter_cave_icon_guardian_hall"
     assert id "starter_cave_icon_basalt_hall"
-    assert eval starter_cave_route("guardian_hall")[-1] == "basalt_hall"
     assert eval starter_cave_room_finding("guardian_hall") == "guardian_chest"
     click id "starter_cave_right"
     click id "starter_cave_right"

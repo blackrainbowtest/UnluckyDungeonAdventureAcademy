@@ -41,7 +41,7 @@ define nyra_creation_tutorial_pages = (
     ((918, 188, 1430, 554), (415, 756), 1730, _("Характеристики"),
      _("Распредели 6 очков. «+» повышает характеристику, «−» возвращает очко.")),
     ((236, 928, 2110, 246), (726, 380), 1108, _("Таланты"),
-     _("Нажми на карточку «Скрытность», «Физические навыки» или «Кошачьи способности» внизу. Прочитай описания, выбери вариант и нажми «Готово». В каждой категории действует один талант.")),
+     _("Нажми на карточку «Скрытность», «Физические навыки» или «Пассивные способности». В каждой категории действует один выбранный талант.")),
 )
 
 define nyra_creation_stat_help = {
@@ -349,6 +349,9 @@ screen create_nyra():
                             spacing 6
                             text talent_name size (40 if touch_input else 36) color ("#FFE2A3" if chosen else "#FFF1DA")
                             text talent_descriptions[talent_id] size (34 if touch_input else 30) color "#E9DCEF"
+                            if open_category["key"] == "passive":
+                                $ chance_label = renpy.translate_string(_("Шанс срабатывания: {chance}%")).format(chance=combat_passive_chance("nyra", talent_id))
+                                text chance_label size (32 if touch_input else 27) color "#FFDB93" substitute False
                 textbutton _("Готово") xalign 1.0 action SetScreenVariable("open_category", None)
 
 
@@ -469,8 +472,8 @@ translate english strings:
     old "Распредели 6 очков. «+» повышает характеристику, «−» возвращает очко."
     new "Assign 6 points. Select + to raise a stat or − to take back a point."
 
-    old "Нажми на карточку «Скрытность», «Физические навыки» или «Кошачьи способности» внизу. Прочитай описания, выбери вариант и нажми «Готово». В каждой категории действует один талант."
-    new "Select Stealth, Physical Skills, or Feline Abilities below. Read the descriptions, choose an option, and select Done. One talent is active in each category."
+    old "Нажми на карточку «Скрытность», «Физические навыки» или «Пассивные способности». В каждой категории действует один выбранный талант."
+    new "Select Stealth, Physical Skills, or Passive Abilities. You can equip one talent in each category."
 
     old "Повышает урон физических ударов."
     new "Increases physical attack damage."
@@ -600,27 +603,6 @@ translate english strings:
 
     old "Один раз за бой. На следующие два хода +4 к защите и +4 к выносливости."
     new "Once per fight. Gain 4 Defense and 4 Endurance for the next two turns."
-
-    old "При осмотре сразу распознаёт ловушки и мимиков, прежде чем Найра коснётся находки."
-    new "Spot traps and mimics while inspecting a find, before Nyra touches it."
-
-    old "Карта заранее показывает количество врагов в других комнатах."
-    new "See enemy counts in other rooms on the map."
-
-    old "Карта выделяет путь к боссу, учитывая силу врагов и количество доступной добычи."
-    new "The map highlights a route to the boss based on enemy strength and available loot."
-
-    old "Кошачьи способности"
-    new "Feline Abilities"
-
-    old "Кошачий взгляд"
-    new "Cat Vision"
-
-    old "Острый слух"
-    new "Keen Hearing"
-
-    old "Кошачье чутьё"
-    new "Feline Instinct"
 
     old "Подтвердить персонажа"
     new "Confirm Character"

@@ -42,7 +42,7 @@ default player = {
     "talents": {
         "stealth": "silent_step",
         "physical": "endurance",
-        "cat": "cat_vision"
+        "passive": "critical_hit"
     },
 
     "stats": {
@@ -116,6 +116,8 @@ init python:
 
     def player_talent(category):
         talent = player.get("talents", {}).get(category)
+        if category == "passive" and talent not in combat_passives["nyra"]:
+            return "critical_hit"
         return "endurance" if talent == "agility" else talent
 
     def player_sync_mana_capacity():

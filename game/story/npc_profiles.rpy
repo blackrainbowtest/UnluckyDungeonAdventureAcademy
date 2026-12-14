@@ -1,8 +1,8 @@
 define character_profiles = {
     "momo": {
         "name": _("Момо"),
-        "description": _("Первая подруга Найры в академии. Любит настольные игры и старается сделать общежитие уютнее."),
-        "details": _("Обычно затевает игры в комнате отдыха. Особенно радуется, когда кто-то приходит составить ей компанию."),
+        "description": _("Первая подруга Найры в академии и её самоназначенный экскурсовод. Знает, где в общежитии взять кружку, кого позвать играть и у какой двери лучше постучать дважды."),
+        "details": _("Момо любит собирать соседей за одним столом, хотя волнуется, что снова придёт одна. Бережёт синюю заколку от сестры и заваривает чай по памяти. Если делает себе хлеб с вареньем, часто готовит второй ломоть для кого-нибудь ещё."),
         "likes": ("bread_with_jam",),
         "dislikes": ("vegetable_soup",),
         "replies": {
@@ -13,8 +13,9 @@ define character_profiles = {
     },
     "aurelia": {
         "name": _("Аурелия Фоксблейд"),
-        "description": _("Студентка академии в белом плаще. После занятий любит тишину и приводит в порядок конспекты."),
-        "details": _("Ей нравится, когда её зовут просто Аурелией. В тихой комнате отдыха ей проще сосредоточиться."),
+        "description": _("Лиса-зверолюд из рода Фоксблейд, святая рыцарь Священного Света. Помогает раненым и остаётся после занятий, если кому-то нужна практика."),
+        "details": _("Дома Аурелию учили молитвам, магии Света и владению клинком Foxblade. В академии она просит звать её по имени и любит перечитывать конспекты в тишине."),
+        "revealed_details": _("С 18:00 до рассвета в Аурелии пробуждается Тёмная Аурелия. Она говорит прямо, ищет острых ощущений и открыто спорит с тем, чего от неё ждут. В академии Аурелия надеется понять, как жить с этой частью себя."),
         "likes": ("vegetable_soup",),
         "dislikes": ("jam",),
         "replies": {
@@ -22,19 +23,33 @@ define character_profiles = {
             "neutral": _("Спасибо, Найра. Это очень мило с твоей стороны."),
             "disliked": _("Спасибо, но варенье для меня слишком сладкое."),
         },
+        "night_replies": {
+            "liked": _("Горячий суп? Вот это я понимаю. Садись рядом, пока я в хорошем настроении."),
+            "neutral": _("Так просто отдаёшь? А я уже придумала, как тебя уговорить."),
+            "disliked": _("Слишком сладко. Забери себе, пока я не придумала, кого этим угостить."),
+        },
     },
     "ironclad": {
         "name": _("Айронклад"),
-        "description": _("Мускулистая кенгуру, преподаватель кузнечного дела в академии."),
-        "details": _("Уважает силу, выносливость и точную работу. Предпочитает руду и кузнечные материалы."),
-        "likes": ("iron_ore", "mithril_ore", "iron_ingot", "dragon_claw", "fire_slime"),
+        "description": _("Мастер оружия и доспехов из Гильдии свободных ремесленников. Начинает знакомство с проверки хвата и держит слово, даже когда это обходится ей дорого."),
+        "details": _("Выросла в семье кузнецов и сама выковала двуручный молот Roofbreaker. Мечтает сделать оружие, которое войдёт в историю. Сильными руками её легко впечатлить, а заработать её доверие можно честной работой."),
+        "materials": ("iron_ore", "mithril_ore", "iron_ingot", "dragon_claw", "fire_slime"),
+        "likes": ("vegetable_soup", "mushroom_stew"),
         "dislikes": (),
+        "replies": {
+            "liked": _("Вот это еда! После такой миски можно до вечера махать молотом. Спасибо, Найра."),
+            "neutral": _("Спасибо. Поставлю подальше от горна и съем, когда остынет заготовка."),
+        },
     },
 }
 
 define character_schedules = {
     "momo": (momo_hours, momo_schedule),
-    "aurelia": (((16, 19),), (("dormitory_5_lounge",),) * 5 + ((None,),) * 2),
+    "aurelia": (
+        ((0, 6), (16, 19), (19, 22), (22, 24)),
+        (("academy_courtyard", "dormitory_5_lounge", "dormitory_5_corridor", "academy_courtyard"),) * 5
+        + (("academy_courtyard", None, "dormitory_5_corridor", "academy_courtyard"),) * 2,
+    ),
     "ironclad": (((0, 24),), (("academy_forge",),) * 7),
 }
 
@@ -115,7 +130,9 @@ label character_offer_food(npc_id):
 
     $ gift_affinity = character_food_affinity(npc_id, gift_item)
     $ gift_points = character_gift_points[gift_affinity]
-    $ gift_line = character_profiles[npc_id]["replies"][gift_affinity]
+    $ gift_profile = character_profiles[npc_id]
+    $ gift_replies = gift_profile["night_replies"] if npc_id == "aurelia" and aurelia_dark_aspect() else gift_profile["replies"]
+    $ gift_line = gift_replies[gift_affinity]
     if npc_id == "momo":
         $ gift_new_bond = momo_change_friendship("gift", gift_points)
         if gift_affinity == "liked":
@@ -124,7 +141,10 @@ label character_offer_food(npc_id):
         return gift_new_bond
 
     $ character_change_friendship(npc_id, "gift", gift_points)
-    day_02_aurelia "[gift_line!t]"
+    if npc_id == "ironclad":
+        ironclad "[gift_line!t]"
+    else:
+        day_02_aurelia "[gift_line!t]"
     return False
 
 screen character_relationship_meter(npc_id, compact=False):
@@ -164,7 +184,7 @@ screen character_relationship(npc_id):
                 size 35
                 color "#FFF1C1"
             use character_relationship_meter(npc_id, compact=True)
-            text (_("Разговор, угощение и игра занимают по 1 ч.") if npc_id == "momo" else _("Разговор и угощение занимают по 1 ч.")):
+            text (_("Разговор, угощение и игра занимают по 1 ч.") if npc_id in ("momo", "ironclad") else _("Разговор и угощение занимают по 1 ч.")):
                 size 25
                 color "#E9B2FF"
 
@@ -182,18 +202,20 @@ screen character_relationship_change(amount):
         at combat_number_rise(-1 if amount > 0 else 1)
     timer 0.65 action Hide("character_relationship_change")
 
-screen character_profile(npc_id, in_visit=False):
+screen character_profile(npc_id, in_visit=False, from_contacts=False):
     modal True
-    zorder 150
+    zorder 151
     default tab = "profile"
     $ profile = character_profiles[npc_id]
-    $ close = Return() if in_visit else Hide("character_profile")
+    $ can_interact = in_visit and not from_contacts
+    $ close = Return() if can_interact else Hide("character_profile")
+    $ close_id = "character_contact_profile_close" if from_contacts else "player_panel_close"
 
     # Close profiles restored from old saves that opened them from the corridor.
-    if not in_visit:
+    if not in_visit and not from_contacts:
         timer 0.01 action close
 
-    use nyra_player_panel(renpy.translate_string(profile["name"]), _("Закрыть профиль"), close, (1640, 1090)):
+    use nyra_player_panel(renpy.translate_string(profile["name"]), _("Закрыть профиль"), close, (1640, 1090), close_id=close_id):
         hbox:
             xalign 0.5
             ypos 136
@@ -227,26 +249,38 @@ screen character_profile(npc_id, in_visit=False):
                     spacing 38
                     text renpy.translate_string(profile["description"]) size 43 color "#FFF1C1"
                     use character_relationship_meter(npc_id)
-                    if in_visit and character_can_act(npc_id, "gift"):
+                    if can_interact and character_can_act(npc_id, "gift"):
                         textbutton _("Угостить едой"):
                             id "character_profile_gift"
                             style "inventory_action_button"
                             text_size 38
                             action Return("gift")
             elif tab == "schedule":
-                use character_profile_schedule(npc_id)
+                if npc_id in character_schedules:
+                    use character_profile_schedule(npc_id)
+                else:
+                    text _("Местоположение неизвестно.") align (0.5, 0.1) size 36 color "#FFF1C1"
             else:
                 vbox:
                     pos (46, 54)
                     xsize 1410
                     spacing 32
                     text renpy.translate_string(profile["details"]) size 42 color "#FFF1C1"
+                    if npc_id == "aurelia" and aurelia_night_seen:
+                        text renpy.translate_string(profile["revealed_details"]) size 38 color "#E9B2FF"
                     text _("Любимая еда") id "character_favorite_food" size 42 color "#FFB2D9" bold True
                     for item_id in profile["likes"]:
                         text renpy.translate_string(item_database[item_id]["name"]) size 39 color "#FFF1C1"
-                    text _("Нелюбимая еда") size 42 color "#9BDFFF" bold True
-                    for item_id in profile["dislikes"]:
-                        text renpy.translate_string(item_database[item_id]["name"]) size 39 color "#FFF1C1"
+                    if profile["dislikes"]:
+                        text _("Нелюбимая еда") size 42 color "#9BDFFF" bold True
+                        for item_id in profile["dislikes"]:
+                            text renpy.translate_string(item_database[item_id]["name"]) size 39 color "#FFF1C1"
+                    if profile.get("materials"):
+                        text _("Любимые материалы") size 42 color "#9BDFFF" bold True
+                        text ", ".join(renpy.translate_string(item_database[item_id]["name"]) for item_id in profile["materials"]):
+                            size 39
+                            color "#FFF1C1"
+                            substitute False
 
 screen character_profile_schedule(npc_id):
     $ hours, rooms = character_schedules[npc_id]
@@ -260,10 +294,14 @@ screen character_profile_schedule(npc_id):
         $ place = renpy.translate_string(location_database[current_room]["name"])
         $ status = renpy.translate_string(_("Сейчас · {room}")).format(room=place)
     else:
-        $ day, hour, room = character_next_meeting(npc_id)
-        $ day_name = renpy.translate_string(academy_weekdays[day])
-        $ place = renpy.translate_string(location_database[room]["name"])
-        $ status = renpy.translate_string(_("Следующая встреча · {day}, {hour:02d}:00 · {room}")).format(day=day_name, hour=hour, room=place)
+        $ next_meeting = character_next_meeting(npc_id)
+        if next_meeting:
+            $ day, hour, room = next_meeting
+            $ day_name = renpy.translate_string(academy_weekdays[day])
+            $ place = renpy.translate_string(location_database[room]["name"])
+            $ status = renpy.translate_string(_("Следующая встреча · {day}, {hour:02d}:00 · {room}")).format(day=day_name, hour=hour, room=place)
+        else:
+            $ status = renpy.translate_string(_("Местоположение неизвестно."))
 
     vbox:
         xalign 0.5

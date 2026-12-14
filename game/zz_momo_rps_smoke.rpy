@@ -46,6 +46,39 @@ label dormitory_guests_smoke_start:
     $ world_state["current_location"] = "dormitory_5_corridor"
     jump academy_location
 
+testcase contact_profile_smoke:
+    run Language(None)
+    run Start("dormitory_guests_smoke_start")
+    run Function(day01_add_momo_contact)
+    run SetVariable("day_02_aurelia_met", True)
+    click id "corridor_dormitory_5_lounge"
+    assert id "momo_visit"
+    click id "hud_inventory"
+    click id "nyra_sheet_tab_contacts"
+    click id "nyra_contact_momo"
+    assert screen "character_profile"
+    assert not id "character_profile_gift"
+    click id "character_profile_details"
+    assert id "character_favorite_food"
+    click id "character_profile_schedule"
+    pause until id "character_schedule_status"
+    assert eval "Сейчас · Комната отдыха" in str(renpy.get_widget("character_profile", "character_schedule_status").text)
+    run Function(calendar_set_hour, 14)
+    assert eval "Следующая встреча" in str(renpy.get_widget("character_profile", "character_schedule_status").text)
+    click id "character_contact_profile_close"
+    assert not screen "character_profile"
+    assert id "nyra_contact_momo"
+    run Function(calendar_set_hour, 12)
+    click id "nyra_contact_aurelia"
+    assert not id "character_profile_gift"
+    click id "character_profile_schedule"
+    pause until id "character_schedule_status"
+    assert eval "Сейчас · Столовая" in str(renpy.get_widget("character_profile", "character_schedule_status").text)
+    click id "character_contact_profile_close"
+    assert id "nyra_contact_aurelia"
+    assert eval inventory_has("bread_with_jam") and momo_can_act("gift")
+    exit
+
 testcase dormitory_guests_smoke:
     run Language(None)
     run Start("dormitory_guests_smoke_start")

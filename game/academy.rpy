@@ -144,6 +144,10 @@ label academy_location:
     if day_02_lunch_bell_pending():
         call day_02_lunch_bell from academy_after_day_02_lunch_bell
 
+    $ alive_scene = alive_pick_event(location_id)
+    if alive_scene:
+        call expression alive_scene from academy_after_alive_event
+
     window hide
     call screen hud(location_title=location_title)
     return

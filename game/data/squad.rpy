@@ -1,7 +1,7 @@
 define squad_roles = {
-    "momo": (_("Разведчица"), "day01_momo_sprite neutral", ("spd", "eva", "atk", "vit")),
-    "aurelia": (_("Маг"), "aurelia_dormitory_sprite neutral", ("matk", "mana", "mdef", "spd")),
-    "ironclad": (_("Защитница"), "ironclad neutral", ("def", "vit", "atk", "mdef")),
+    "momo": (_("Боец ближнего боя"), "day01_momo_sprite neutral", ("spd", "eva", "atk", "vit")),
+    "aurelia": (_("Паладин"), "aurelia_dormitory_sprite neutral", ("matk", "mana", "mdef", "spd")),
+    "ironclad": (_("Воин-кузнец"), "ironclad neutral", ("def", "vit", "atk", "mdef")),
 }
 define squad_lines = (_("Передний ряд"), _("Средний ряд"), _("Задний ряд"))
 define squad_line_bonuses = ({"def": 3, "mdef": 1}, {"atk": 2, "matk": 2}, {"eva": 2, "spd": 2})
