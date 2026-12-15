@@ -67,10 +67,14 @@ testcase ironclad_forgebreaker_smoke:
     run Start("ironclad_forgebreaker_smoke_start")
     click id "squad_menu_attack"
     click id "squad_action_forgebreaker"
-    click id "squad_target_enemy_0"
+    click id "squad_unit_enemy_0"
+    assert eval squad_battle_forecast(squad_battle, "forgebreaker", ironclad_test_main) == (21, 100, 0)
+    assert eval ironclad_test_main["hp"] == 100 and ironclad_test_side["hp"] == 100
+    click id "squad_confirm"
     pause until id "squad_menu_attack"
     assert eval ironclad_test_main["hp"] == 79 and ironclad_test_side["hp"] == 94 and ironclad_test_diagonal["hp"] == 100
     assert eval squad_battle.stat(ironclad_test_side, "def") == 8 and ironclad_test_side["effects"]["armor_break"] == 3
+    assert eval squad_battle_forecast(squad_battle, "normal", ironclad_test_side)[0] > squad_battle_forecast(squad_battle, "normal", ironclad_test_diagonal)[0]
     assert eval not ironclad_test_diagonal["effects"] and not squad_battle.available("forgebreaker")
     run SetVariable("ironclad_crushing_chance", 100)
     run Function(squad_battle.ally_turn, "quick", "enemy_2")

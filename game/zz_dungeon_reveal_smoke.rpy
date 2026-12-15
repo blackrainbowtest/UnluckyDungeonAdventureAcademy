@@ -32,8 +32,9 @@ testcase dungeon_reveal_smoke:
     assert not id "dungeon_room_enemy"
     assert eval renpy.showing("training_slime_sprite")
     click "Сразиться"
-    click id "combat_attack"
-    click id "combat_normal"
+    click id "squad_menu_attack"
+    click id "squad_action_normal"
+    click id "squad_confirm"
     advance until id "training_move_forward"
     assert not id "dungeon_room_enemy"
     click id "training_move_forward"
@@ -53,15 +54,16 @@ testcase dungeon_reveal_smoke:
     assert eval starter_cave_room_enemy("ore_corridor") == "cave_bat"
     run Function(dungeon_reveal_capture, "bat")
     click id "starter_cave_fight"
-    assert eval renpy.showing("starter_cave_bat flying")
-    assert eval renpy.showing("dungeon_nyra")
+    assert eval squad_battle_sprite(squad_battle, squad_battle.units["enemy_0"]) == "starter_cave_bat flying"
+    assert eval squad_battle.units["nyra"]["hp"] > 0
     assert not screen "say"
-    assert id "combat_attack"
+    assert id "squad_menu_attack"
     assert not id "dungeon_room_enemy"
-    click id "combat_magic"
-    click id "combat_spell"
+    click id "squad_menu_magic"
+    click id "squad_action_spell"
+    click id "squad_confirm"
     advance until screen "say"
-    assert eval not renpy.showing("starter_cave_bat")
+    assert eval squad_battle is None
     advance until id "starter_cave_inspect"
     assert not id "dungeon_room_enemy"
     click id "starter_cave_forward"
@@ -72,8 +74,9 @@ testcase dungeon_reveal_smoke:
     assert eval starter_cave_room_enemy("guardian_hall") == "stone_guardian"
     run Function(dungeon_reveal_capture, "guardian")
     click id "starter_cave_fight"
-    click id "combat_magic"
-    click id "combat_spell"
+    click id "squad_menu_magic"
+    click id "squad_action_spell"
+    click id "squad_confirm"
     advance until id "starter_cave_completed"
     assert not id "dungeon_room_enemy"
     click id "starter_cave_back"

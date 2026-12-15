@@ -1,318 +1,193 @@
-define combat_icon_dir = "images/ui/combat/"
-define combat_hold_duration = 0.45
-define combat_nyra_xcenter = 655
-define combat_enemy_xcenter = 1870
-define combat_number_enemy_y = {"slime": 1000, "beetle": 940}
-define combat_enemy_head_y = {
-    "slime": 0.17, "beetle": 0.10, "cave_bat": 0.28, "stone_guardian": 0.12, "cave_mimic": 0.34,
+define combat_nyra_zoom = 0.80
+
+define combat_panel_fill = "#191423EB"
+define combat_gold = "#F7D79D"
+define combat_ink = "#FFF1DC"
+define combat_muted = "#DBCBDF"
+define combat_edge = 48
+define combat_actions_y = 1246
+define combat_touch_actions_y = 1204
+define combat_action_icons = {
+    "attack": "images/ui/combat/attack.png",
+    "defense": "images/ui/combat/guard.png",
+    "magic": "images/ui/hud/hud_skills.png",
+    "items": "images/ui/hud/hud_inventory.png",
+    "inspect": "images/ui/dungeon_findings/inspect.png",
 }
 
-default combat_number_serial = 0
+style combat_command is button:
+    background Solid("#282131EC")
+    hover_background Solid("#4B3A45F8")
+    selected_background Solid("#705538")
+    selected_hover_background Solid("#846441")
+    insensitive_background Solid("#25202CB8")
+    padding (18, 12)
+
+style combat_command_text is button_text:
+    size 33
+    color combat_ink
+    selected_color "#FFF4D7"
+    hover_color "#FFFFFF"
+    insensitive_color "#C9B9CB"
+    xalign 0.5
+    textalign 0.5
 
 init python:
-    def dungeon_show_combat_number(amount, enemy_id=None):
-        global combat_number_serial
-        if not amount:
-            return
-        combat_number_serial += 1
-        tag = "combat_number_{}".format(combat_number_serial)
-        if enemy_id is None:
-            x = combat_nyra_xcenter + (52 if amount > 0 else -52)
-            y = 785
+    def combat_portrait(side, entity):
+        if side == "enemy":
+            path = encyclopedia_art + entity + ".png"
+            return path if renpy.loadable(path) else None
+        if entity == "nyra":
+            return nyra_avatars.get(player["avatar"])
+        return character_profile_portrait(entity)
+
+    def combat_forecast_text(forecast):
+        if forecast is None:
+            return ""
+        damage, hit, critical = forecast
+        return renpy.translate_string(_("Обычный урон {damage} · Попадание {hit}% · Крит. {critical}%")).format(
+            damage=damage, hit=hit, critical=critical)
+
+screen combat_portrait_tile(portrait, name, size, active=False):
+    fixed:
+        xysize (size, size)
+        add Solid(combat_gold if active else "#796580")
+        add Solid("#21182B") pos (3, 3) xysize (size - 6, size - 6)
+        if portrait:
+            add Transform(portrait, xysize=(size - 8, size - 8), fit="contain") align (0.5, 0.5)
         else:
-            x = combat_enemy_xcenter
-            y = combat_number_enemy_y.get(enemy_id, 800)
-        renpy.show_screen("dungeon_combat_number", amount, x, y, tag, _tag=tag, _layer="master", _zorder=100)
+            text name[:2].upper() size (size // 3) color combat_gold align (0.5, 0.5) substitute False
 
-    def dungeon_inspect_enemy(monster_id):
-        bounds = renpy.get_image_bounds(dungeon_enemy_sprite_tag(monster_id))
-        if bounds is not None:
-            renpy.hide_screen("dungeon_enemy_hp_labels", layer="master")
-            renpy.show_screen("dungeon_enemy_hp_labels", monster_id, bounds, _layer="master", _zorder=105)
-
-screen dungeon_enemy_hp_labels(monster_id, bounds):
-    $ x, y, width, height = bounds
-    $ arm_max_hp = combat_enemy.get("arm_hp", dungeon_enemies[monster_id].get("arm_hp", 0))
-    text "{}/{}".format(combat_hp, combat_enemy["hp"]):
-        id "combat_inspect_hp"
-        style "combat_inspect_text"
-        xcenter int(x + width * 0.5)
-        ypos int(y + height * combat_enemy_head_y.get(monster_id, 0.05) - 10)
-        yanchor 1.0
-    if arm_max_hp:
-        text "{}/{}".format(combat_arm_hp, arm_max_hp):
-            id "combat_inspect_arm"
-            style "combat_inspect_text"
-            xcenter int(x + width * 0.84)
-            ypos int(y + height * 0.43)
-            yanchor 1.0
-    timer 1.0 action Hide("dungeon_enemy_hp_labels", _layer="master")
-
-style combat_inspect_text is default:
-    font gui.interface_text_font
-    size 48
-    bold True
-    color "#FFE38E"
-    outlines [(1, "#000000", 0, 0)]
-
-transform combat_number_rise(direction=-1):
-    alpha 1.0
-    yoffset 0
-    easeout 0.12 yoffset (28 * direction)
-    linear 0.53 yoffset (164 * direction) alpha 0.0
-
-screen dungeon_combat_number(amount, x, y, tag):
-    text "{:+d}".format(amount):
-        id "combat_number_text"
-        xcenter x
-        ycenter y
-        size 78
-        font gui.interface_text_font
-        bold True
-        color ("#62F591" if amount > 0 else "#FF4B55")
-        outlines [(1, "#000000", 0, 0)]
-        at combat_number_rise
-    timer 0.65 action Hide(tag, _layer="master")
-
-init python:
-    from time import monotonic as combat_input_time
-    import renpy.pygame as combat_input_events
-
-    class CombatPointerInput(renpy.Displayable):
-        def __init__(self, state, buttons, left, top, size, spacing, touch):
-            super(CombatPointerInput, self).__init__()
-            self.state = state
-            self.buttons = buttons
-            self.left = left
-            self.top = top
-            self.size = size
-            self.spacing = spacing
-            self.touch = touch
-
-        def render(self, width, height, st, at):
-            return renpy.Render(width, height)
-
-        def button_at(self, x, y):
-            if not self.top <= y < self.top + self.size or x < self.left:
-                return None
-            index, offset = divmod(int(x - self.left), self.size + self.spacing)
-            if index < len(self.buttons) and offset < self.size:
-                return index
-            return None
-
-        def show_tip(self, index):
-            if self.state["tip"] != index:
-                self.state["tip"] = index
-                renpy.restart_interaction()
-
-        def event(self, ev, x, y, st):
-            events = combat_input_events
-            down = ev.type == events.MOUSEBUTTONDOWN and ev.button == 1
-            up = ev.type == events.MOUSEBUTTONUP and ev.button == 1
-            motion = ev.type == events.MOUSEMOTION
-            index = self.button_at(x, y) if down or up or motion else None
-            if not self.touch:
-                # Enabled buttons use Ren'Py focus. Insensitive buttons need
-                # a passive hover target so they can explain why they are locked.
-                if motion:
-                    self.show_tip(index if index is not None and not self.buttons[index][1] else None)
-                elif ev.type == events.ACTIVEEVENT and (ev.state & 1) and not ev.gain:
-                    self.show_tip(None)
-                return None
-
-            if down:
-                if index is None and self.state["tip"] is None:
-                    return None
-                deadline = combat_input_time() + combat_hold_duration
-                self.state["press"] = (index, deadline)
-                if index != self.state["tip"]:
-                    self.show_tip(None)
-                if index is not None:
-                    renpy.timeout(combat_hold_duration)
-                raise renpy.IgnoreEvent()
-
-            if self.state["press"] is None:
-                return None
-
-            pressed, deadline = self.state["press"]
-            if pressed is not None and (up or motion) and index != pressed:
-                # Leaving the original button cancels this whole gesture.
-                pressed = None
-                self.state["press"] = (None, None)
-                self.show_tip(None)
-
-            if pressed is not None and deadline is not None:
-                remaining = deadline - combat_input_time()
-                if remaining <= 0:
-                    self.state["press"] = (pressed, None)
-                    self.show_tip(pressed)
-                    deadline = None
-                elif not up:
-                    renpy.timeout(remaining)
-
-            if up:
-                self.state["press"] = None
-                if pressed is not None and deadline is not None:
-                    self.show_tip(None)
-                    button_id, enabled = self.buttons[pressed]
-                    if enabled:
-                        return button_id
-                raise renpy.IgnoreEvent()
-            if motion:
-                raise renpy.IgnoreEvent()
-            return None
-
-
-screen dungeon_battle_controls(monster_id, feedback, mode="main"):
-    default pointer_state = {"press": None, "tip": None}
-    $ touch = renpy.variant("touch")
-    $ size = 244 if touch else 184
-    $ spacing = 20 if touch else 16
-    $ top = config.screen_height - size - (140 if touch else 108)
-    $ enough_mana = player["mp"] >= training_spell_cost
-    $ enemy_tag = dungeon_enemy_sprite_tag(monster_id)
-    $ enemy_bounds = renpy.get_image_bounds(enemy_tag)
-    if enemy_bounds:
-        $ enemy_x, enemy_y, enemy_width, enemy_height = map(int, enemy_bounds)
-        $ enemy_sprite = " ".join((enemy_tag,) + (renpy.get_attributes(enemy_tag) or ()))
-        button:
-            id "combat_inspect_enemy"
-            xpos enemy_x
-            ypos enemy_y
-            xysize (enemy_width, enemy_height)
-            padding (0, 0)
-            background None
-            hover_background None
-            focus_mask Transform(enemy_sprite, xysize=(enemy_width, enemy_height), fit="fill")
-            alt _("Показать здоровье противника")
-            action Function(dungeon_inspect_enemy, monster_id)
-
-    if mode == "target":
-        $ buttons = [
-            ("body", _("Корпус"), _("Нанести урон по здоровью противника."), combat_icon_dir + "body.png", None, True, None),
-            ("back", _("Назад"), _("Вернуться к действиям без расхода хода."), None, travel_arrows["exit"], True, None),
-        ]
-        if combat_arm_hp:
-            $ part_icon = combat_icon_dir + ("leg.png" if combat_enemy.get("part") == "leg" else "arm.png")
-            $ buttons.insert(1, ("arm", dungeon_part_name(combat_enemy), _("Сломанная часть тела лишает противника тяжёлого удара."), part_icon, None, True, None))
-    elif mode == "attack":
-        $ buttons = [
-            ("quick", _("Быстрая"), _("Меньше урона, выше точность. Скорость и уклонение усиливают удар, следующий ход наступит раньше."), None, None, True, None),
-            ("normal", _("Обычная"), _("Надёжный удар. Урон зависит от атаки Найры."), combat_icon_dir + "attack.png", None, True, None),
-            ("heavy", _("Тяжёлая"), _("Высокий урон от атаки и выносливости. Ниже точность, следующий ход наступит позже."), None, None, True, None),
-        ]
-    elif mode == "magic":
-        $ can_heal = player["mp"] >= combat_heal_cost and player["hp"] < player["max_hp"]
-        $ buttons = [
-            ("spell", _("Тьма"), _("Тёмная магия. Урон зависит от магической атаки. Цена: [training_spell_cost] MP."), "dark", None, enough_mana, _("Мало маны")),
-            ("heal", _("Исцелить"), _("Восстановить здоровье с учётом магической атаки. Цена: [combat_heal_cost] MP."), "images/ui/hud/hud_hp_icon.png", None, can_heal, _("Мало маны") if player["mp"] < combat_heal_cost else _("Полное HP")),
-            ("fire", _("Огонь"), _("Огненная магия пока недоступна."), None, None, False, _("Закрыто")),
-            ("ice", _("Лёд"), _("Ледяная магия пока недоступна."), None, None, False, _("Закрыто")),
-            ("lightning", _("Молния"), _("Электрическая магия пока недоступна."), None, None, False, _("Закрыто")),
-        ]
-    elif mode == "abilities":
-        $ buttons = []
-        for talent_id, title in talent_categories[1]["options"]:
-            $ available = player_talent("physical") == talent_id and not combat_used_ability
-            $ reason = _("Уже применён") if player_talent("physical") == talent_id else _("Не выбран")
-            $ buttons.append(("talent" if available else talent_id, title, talent_descriptions[talent_id], None, None, available, reason))
-    else:
-        $ buttons = [
-            ("attack", _("Атака"), _("Выбрать физическую атаку."), combat_icon_dir + "attack.png", None, True, None),
-            ("magic", _("Магия"), _("Открыть список заклинаний."), "images/ui/hud/hud_mp_icon.png", None, True, None),
-            ("guard", _("Защита{#combat}"), _("Блок снижает урон следующего удара. Эффект зависит от защиты и выносливости."), combat_icon_dir + "guard.png", None, True, None),
-            ("evade", _("Уворот"), _("Повысить шанс уклониться от следующего удара."), None, None, True, None),
-            ("abilities", _("Навыки"), _("Выбранные при создании боевые способности."), None, None, True, None),
-            ("retreat", _("Уйти"), _("Выйти из боя с добычей."), None, travel_arrows["exit"], True, None),
-        ]
-    if mode in ("attack", "magic", "abilities"):
-        $ buttons.append(("back", _("Назад"), _("Вернуться к действиям без расхода хода."), None, travel_arrows["exit"], True, None))
-
-    $ left = (config.screen_width - (len(buttons) * size + (len(buttons) - 1) * spacing)) // 2
-    $ hovered = None if touch else GetTooltip("dungeon_battle_controls")
-    $ tip = hovered if hovered is not None else pointer_state["tip"]
-    $ messages = []
-    if hud_collapsed:
-        $ combat_enemy_name = combat_enemy["name"]
-        $ messages.append(renpy.translate_string(_("[combat_enemy_name!t] · [combat_hp] HP. У Найры [player['hp']] HP и [player['mp']] MP.")))
-    if combat_charging:
-        $ warning = _("Страж готовит тяжёлый удар!") if monster_id == "stone_guardian" else _("Противник готовит тяжёлый удар!")
-        $ messages.append(renpy.translate_string(warning))
-    if feedback:
-        $ messages.append(" ".join(renpy.translate_string(line) for line in feedback))
-    if combat_player_effects:
-        $ messages.append(" · ".join("{} ×{}".format(renpy.translate_string(dungeon_effect_specs[effect][0]), turns) for effect, turns in combat_player_effects.items()))
-
-    if messages:
+screen combat_header(order, turn, combat_log, menu_action):
+    hbox:
+        pos (combat_edge, combat_edge)
+        spacing 10
         frame:
-            id ("combat_warning" if combat_charging else "combat_feedback")
-            xalign 0.5
-            ypos (top - 122)
-            yanchor 1.0
-            xmaximum 1120
-            padding (24, 12)
-            background Solid("#211229F2")
-            text "\n".join(messages):
-                size (38 if touch else 33)
-                color ("#FFD891" if combat_charging else "#FFF1C1")
-                text_align 0.5
-                xalign 0.5
+            background Solid(combat_panel_fill)
+            padding (16, 13)
+            text "{} {}".format(renpy.translate_string(_("Ход")), turn) size 34 color combat_gold
+        textbutton _("Журнал"):
+            style "combat_command"
+            id "combat_log"
+            yminimum 76
+            action combat_log
+    hbox:
+        id "combat_turn_order"
+        xalign 0.5
+        ypos 28
+        spacing 10
+        for index, (portrait, name) in enumerate(order):
+            use combat_portrait_tile(portrait, name, 92, active=index == 0)
+        text "…" size 40 yalign 0.5 color combat_muted
+    textbutton _("Меню"):
+        style "combat_command"
+        xalign 1.0
+        ypos combat_edge
+        xoffset -combat_edge
+        yminimum 76
+        action menu_action
 
-    if mode == "target":
-        text _("Выбери цель."):
-            xalign 0.5
-            ypos (top + size + 8)
-            size (36 if touch else 30)
-            color "#FFF1C1"
-            outlines [(2, "#211229", 0, 0)]
+screen combat_vitals(hp, maximum, mp=0, max_mp=0, damage=0, ally=False, width=168):
+    $ hp_fill = max(0, min(width, width * hp // max(1, maximum)))
+    $ safe_hp = max(0, hp - damage)
+    $ after_fill = max(0, min(width, width * safe_hp // max(1, maximum)))
+    vbox:
+        spacing 5
+        fixed:
+            xysize (width, 14)
+            add Solid("#221A2A")
+            if hp_fill:
+                add Solid("#77C99E" if ally else "#DB737D") xysize (hp_fill, 14)
+            if after_fill < hp_fill:
+                add Solid("#FFD48C") xpos after_fill xysize (hp_fill - after_fill, 14)
+        if max_mp:
+            fixed:
+                xysize (width, 8)
+                add Solid("#221A2A")
+                if mp:
+                    add Solid("#82BDF2") xysize (max(1, width * mp // max_mp), 8)
 
-    for index, (button_id, title, description, icon, arrow, enabled, unavailable) in enumerate(buttons):
-        $ icon_ready = icon and renpy.loadable(icon)
-        button:
-            id ("combat_" + button_id)
-            style "inventory_action_button"
-            padding (12, 8)
-            xpos (left + index * (size + spacing))
-            ypos top
-            xysize (size, size)
-            alt renpy.translate_string(title)
-            sensitive enabled
-            tooltip (index if not touch else None)
-            action Return(button_id)
-
+screen combat_actor_card(name, level, portrait, hp, max_hp, mp, max_mp):
+    frame:
+        pos (combat_edge, 1246)
+        xysize (765, 146)
+        background Solid(combat_panel_fill)
+        padding (16, 12)
+        hbox:
+            spacing 20
+            use combat_portrait_tile(portrait, name, 122, active=True)
             vbox:
-                align (0.5, 0.5)
-                spacing 4
-                if icon == "dark" and enabled:
-                    text "●" size (80 if touch else 60) color "#050407" outlines [(3, "#D1A4ED", 0, 0)] xalign 0.5
-                elif icon_ready and enabled:
-                    add Transform(icon, xysize=(size // 3, size // 3), fit="contain") xalign 0.5
-                elif arrow:
-                    text arrow size (52 if touch else 38) color "#FFD891" xalign 0.5
-                elif not enabled:
-                    add Transform("images/ui/hud/ui_lock.png", xysize=(size // 6, size // 6), fit="contain") xalign 0.5
+                spacing 6
+                yalign 0.5
+                text renpy.translate_string(_("{name} · ур. {level}")).format(name=name, level=level):
+                    size 34
+                    color combat_gold
+                    substitute False
+                    xmaximum 595
+                use combat_vitals(hp, max_hp, mp, max_mp, ally=True, width=440)
+                text "{}/{} HP  ·  {}/{} MP".format(hp, max_hp, mp, max_mp) size 27 color combat_ink
 
-                add Transform(
-                    Text(title, size=(46 if touch else 31), color=("#FFF1C1" if enabled else "#DBCDDF"), layout="nobreak"),
-                    xysize=(size - 24, 58 if touch else 40), fit="scale-down",
-                ):
-                    xalign 0.5
-                if not enabled:
-                    text unavailable size (34 if touch else 22) color "#DBCDDF" xalign 0.5
+screen combat_command_button(group, caption, button_action, widget_id, selected=False, enabled=True):
+    $ touch = renpy.variant("touch")
+    button:
+        id widget_id
+        style "combat_command"
+        xysize ((190, 188) if touch else (180, 146))
+        action button_action
+        selected selected
+        sensitive enabled
+        alt caption
+        vbox:
+            align (0.5, 0.5)
+            spacing 7
+            add Transform(combat_action_icons[group], xysize=((84, 84) if touch else (68, 68)), fit="contain") xalign 0.5
+            text caption size (33 if touch else 31) color (combat_gold if selected else combat_ink if enabled else combat_muted) xalign 0.5
+            if selected:
+                add Solid(combat_gold, xysize=(42, 3)) xalign 0.5
 
-    if tip is not None and 0 <= tip < len(buttons):
-        frame:
-            id "combat_tooltip"
-            xcenter (left + tip * (size + spacing) + size // 2)
-            ypos (top - 12)
-            yanchor 1.0
-            xmaximum 610
-            padding (20, 12)
-            background Solid("#211229FA")
-            text buttons[tip][2]:
-                size (35 if touch else 30)
-                color "#FFF1C1"
-                text_align 0.5
-                xalign 0.5
+screen combat_item_row(item_id, amount, button_action, widget_id, available):
+    $ item = item_database[item_id]
+    button:
+        id widget_id
+        style "combat_command"
+        action button_action
+        sensitive available
+        xfill True
+        yminimum 88
+        hbox:
+            spacing 16
+            add Transform(item["icons"]["small"], xysize=(60, 60), fit="contain") yalign 0.5
+            vbox:
+                spacing 2
+                text "{}  ×{}".format(renpy.translate_string(item["name"]), amount) size 30 color combat_ink substitute False
+                if available:
+                    text item["effect"] size 24 color combat_muted
+                else:
+                    text _("Нет подходящей цели") size 24 color combat_muted
 
-    add CombatPointerInput(pointer_state, [(button[0], button[5]) for button in buttons], left, top, size, spacing, touch)
+screen combat_log_lines(lines):
+    viewport:
+        ymaximum 350
+        mousewheel True
+        draggable True
+        scrollbars "vertical"
+        vbox:
+            spacing 9
+            for entry in reversed(lines):
+                text entry size 30 color combat_ink substitute False
+            if not lines:
+                text _("Журнал пуст") size 30 color combat_muted
+
+screen combat_known_monster_facts(monster_id):
+    $ facts = encyclopedia_monsters.get(monster_id, {}).get("facts", {})
+    $ revealed = [key for key in encyclopedia_knowledge.get(monster_id, ()) if key in facts and facts[key][1]]
+    if revealed:
+        viewport:
+            ysize min(185, 66 * len(revealed))
+            mousewheel True
+            draggable True
+            scrollbars "vertical"
+            vbox:
+                spacing 6
+                for fact in revealed:
+                    text encyclopedia_fact_text(monster_id, fact) size 26 color combat_muted substitute False

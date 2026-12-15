@@ -117,15 +117,19 @@ label hard_enemy_magic_smoke_start:
 testcase hard_enemy_magic_smoke:
     run Language(None)
     run Start("hard_enemy_magic_smoke_start")
-    advance until id "combat_attack"
-    assert eval combat_enemy["level"] > player["level"] and combat_mp == 20
-    click id "combat_guard"
-    advance until eval combat_hp > 20
-    advance until eval "shock" in combat_player_effects
-    advance until id "combat_attack"
-    assert eval combat_mp == 6 and combat_player_effects["shock"] == 2
-    assert eval player["hp"] < 100 and player["hp"] >= 98
-    click id "combat_retreat"
+    advance until id "squad_menu_attack"
+    assert eval squad_battle.units["enemy_0"]["level"] > player["level"] and squad_battle.units["enemy_0"]["mp"] == 20
+    click id "squad_menu_defense"
+    click id "squad_action_guard"
+    click id "squad_confirm"
+    advance until eval squad_battle.units["enemy_0"]["hp"] > 20
+    advance until eval "shock" in squad_battle.units["nyra"]["effects"]
+    advance until id "squad_menu_attack"
+    assert eval squad_battle.units["enemy_0"]["mp"] == 6 and squad_battle.units["nyra"]["effects"]["shock"] == 2
+    assert eval 98 <= squad_battle.units["nyra"]["hp"] < 100
+    click id "squad_menu_defense"
+    click id "squad_action_retreat"
+    click id "squad_confirm"
     advance until id "hud_inventory"
     assert eval hard_enemy_magic_result == "retreat" and equipment_condition[1] == 29
     exit
@@ -142,7 +146,9 @@ label equipment_defeat_smoke_start:
 testcase equipment_defeat_smoke:
     run Language(None)
     run Start("equipment_defeat_smoke_start")
-    click id "combat_guard"
+    click id "squad_menu_defense"
+    click id "squad_action_guard"
+    click id "squad_confirm"
     advance until id "hud_inventory"
     assert eval equipment_defeat_result == "defeated" and equipment_condition[1] == 23
     exit

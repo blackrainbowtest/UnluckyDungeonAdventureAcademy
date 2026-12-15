@@ -59,11 +59,13 @@ label combat_passives_smoke_start:
         assert combat_passive_rank("pickpocket") == 2 and combat_passive_practice["pickpocket"] == 12
         assert combat_passive_chance("nyra", "pickpocket") == 16
 
-        combat_enemy = dungeon_enemy_stats("beetle")
-        combat_first_strike = False
+        duel = SquadCombat("beetle", None, 1, None, (), roster=())
+        hero, target = duel.units["nyra"], duel.units["enemy_0"]
+        hero["first_strike"] = False
+        base_damage = duel.ally_attack_values(hero, target, "spell")[0]
         renpy.random.pushback([0.0])
-        damage, critical = dungeon_player_damage("spell")
-        assert damage > 0 and critical
+        duel.ally_attack(hero, target, "spell")
+        assert target["max_hp"] - target["hp"] == min(target["max_hp"], base_damage * 3 // 2 + 1)
     jump academy_location
 
 testcase combat_passives_smoke:

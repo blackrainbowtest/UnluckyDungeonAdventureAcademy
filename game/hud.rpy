@@ -18,12 +18,18 @@
 
 default hud_collapsed = False
 
+init python:
+    def dialogue_ui_active():
+        return (any(renpy.get_screen(name) is not None for name in ("say", "choice", "nvl"))
+                or renpy.get_mode() in ("say", "menu", "nvl", "nvl_menu"))
+
+    def exploration_ui_active():
+        return (not main_menu and not _menu
+                and squad_battle is None and not dialogue_ui_active())
+
 
 screen hud(story_mode=False, location_title=None):
-    if not main_menu and not _menu:
-        # The dialogue window can already be visible during its opening transition.
-        $ dialogue_visible = any(renpy.get_screen(name) is not None for name in ("say", "choice", "nvl"))
-        $ dialogue_active = dialogue_visible or renpy.get_mode() in ("say", "menu", "nvl", "nvl_menu")
+    if exploration_ui_active():
         $ eye_path = "images/ui/hud/eye_closed.png" if hud_collapsed else "images/ui/hud/eye_open.png"
         $ eye_size = (128, 128) if renpy.variant("touch") else (96, 96)
         $ guests = () if story_mode else dormitory_guests(world_state["current_location"])
@@ -39,7 +45,6 @@ screen hud(story_mode=False, location_title=None):
                     focus_mask True
                     alt title
                     action Jump(visit)
-                    sensitive not dialogue_active
 
         imagebutton:
             idle Transform(eye_path, xysize=eye_size)
@@ -49,10 +54,9 @@ screen hud(story_mode=False, location_title=None):
             offset (-32, 32)
             alt (_("Показать HUD") if hud_collapsed else _("Скрыть HUD"))
             action ToggleVariable("hud_collapsed")
-            sensitive not dialogue_active
 
         if not hud_collapsed:
-            use hud_calendar(location_title, show_location=renpy.get_screen("combat_enemy_hud") is None)
+            use hud_calendar(location_title)
 
             $ avatar_path = nyra_avatars.get(player["avatar"])
             $ max_hp = player.get("max_hp", player_start_max_hp)
@@ -80,7 +84,6 @@ screen hud(story_mode=False, location_title=None):
                     hover_background Solid("#E9B2FF18")
                     alt _("Профиль Найры")
                     action Show("nyra_character_sheet", initial_tab="profile")
-                    sensitive not dialogue_active
 
                 hbox:
                     pos (625, 120)
@@ -126,9 +129,9 @@ screen hud(story_mode=False, location_title=None):
                         insensitive icon_image
                         alt title
                         action shortcut
-                        sensitive (shortcut is not None and not dialogue_active)
+                        sensitive (shortcut is not None)
 
-        if day_01_completed and not story_mode and not dialogue_active:
+        if day_01_completed and not story_mode:
             use academy_activity_buttons(guests)
 
 
@@ -581,78 +584,6 @@ screen hud_calendar(location_title=None, show_location=True):
                 text_align 0.5
                 size (46 if touch_layout else 38)
                 color "#FFF1C1"
-
-
-screen combat_enemy_hud(monster_id):
-    $ enemy = combat_enemy or dungeon_enemies[monster_id]
-    $ short_name = combat_enemy_short_names.get(monster_id, enemy.get("short_name", enemy["name"]))
-    if combat_timeline is not None:
-        frame:
-            id "combat_turn_order"
-            xalign 0.5
-            ypos 178
-            padding (16, 10)
-            background Solid("#211229EF")
-            hbox:
-                spacing 12
-                for index, actor in enumerate(dungeon_turn_preview()):
-                    if index:
-                        text "›" size 31 color "#E3C3E8" yalign 0.5
-                    text renpy.translate_string(_("Найра") if actor == "nyra" else short_name):
-                        size (33 if renpy.variant("touch") else 28)
-                        color ("#FFD891" if index == 0 else "#FFF1C1")
-                        bold (index == 0)
-                        yalign 0.5
-
-    if not main_menu and not _menu and not hud_collapsed:
-        $ label = renpy.translate_string(_("{name} · Ур. {level}"))
-        $ name = label.format(name=encyclopedia_name(monster_id), level=enemy.get("level", dungeon_enemies[monster_id]["level"]))
-        $ portrait = encyclopedia_art + monster_id + ".png"
-
-        fixed:
-            xysize (2059, 573)
-            at Transform(xalign=1.0, xoffset=-160, ypos=32, zoom=0.4)
-
-            add Transform("images/ui/hud/hud_panel_avatar_bg.png", xysize=(488, 488), xzoom=-1.0) pos (1516, 45)
-            if renpy.loadable(portrait):
-                add Transform(portrait, xysize=(488, 488), fit="contain") pos (1516, 45)
-            else:
-                text name[:1]:
-                    id "enemy_hud_portrait_placeholder"
-                    xcenter 1760
-                    ycenter 289
-                    font gui.name_text_font
-                    size 230
-                    bold True
-                    color "#E9B2FF"
-            add Transform("images/ui/hud/hud_panel.png", xzoom=-1.0)
-
-            add Transform(
-                Text(name, font=gui.name_text_font, size=56, bold=True,
-                     color="#E9B2FF", substitute=False, layout="nobreak"),
-                xysize=(1200, 76), fit="scale-down",
-            ):
-                pos (223, 120)
-                yanchor 0.5
-
-            use hud_resource_bar("hp", 250, combat_hp, enemy["hp"], mirrored=True)
-            $ arm_max_hp = dungeon_enemies[monster_id].get("arm_hp")
-            if arm_max_hp:
-                if enemy.get("mp"):
-                    use hud_resource_bar("mp", 386, combat_mp, enemy["mp"], mirrored=True)
-                if monster_id == "stone_guardian":
-                    $ arm_status = _("Каменная рука · [combat_arm_hp]/[arm_max_hp]") if combat_arm_hp else _("Каменная рука сломана")
-                else:
-                    $ arm_status = "{} · {}/{}".format(renpy.translate_string(dungeon_part_name(enemy)), combat_arm_hp, arm_max_hp)
-                text arm_status:
-                    id "enemy_hud_arm_status"
-                    xpos 223
-                    ycenter (507 if enemy.get("mp") else 411)
-                    font gui.name_text_font
-                    size (44 if enemy.get("mp") else 60)
-                    color "#FFF1C1"
-            else:
-                use hud_resource_bar("mp", 386, combat_mp, enemy.get("mp", 0), mirrored=True)
 
 
 screen hud_resource_bar(resource, y, current, maximum, mirrored=False):

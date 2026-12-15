@@ -82,7 +82,7 @@ testcase dungeon_talent_creation:
 testcase dungeon_talent_combat:
     run Language(None)
     run Start("combat_controls_smoke_start")
-    advance until id "combat_attack"
+    advance until id "squad_menu_attack"
     run Show("nyra_skills")
     click id "nyra_sheet_tab_talents"
     assert id "nyra_talents_list"
@@ -91,31 +91,37 @@ testcase dungeon_talent_combat:
     click id "nyra_sheet_tab_talents"
     keysym "K_ESCAPE"
     assert not screen "nyra_skills"
+    run Function(squad_battle.open_inventory)
     run SetDict(player["stats"], "vit", 10)
     run SetDict(player["stats"], "mana", 11)
     run SetDict(player["stats"], "matk", 14)
     run Function(player_sync_mana_capacity)
     run SetDict(player, "mp", 40)
+    run Function(squad_battle.close_inventory)
     assert eval inventory_resource_capacity() == 17 and player["max_mp"] == 74
-    click id "combat_abilities"
-    assert id "combat_talent"
-    assert eval not renpy.get_widget("dungeon_battle_controls", "combat_damage").is_sensitive()
-    click id "combat_talent"
-    advance until id "combat_attack"
-    assert eval combat_turn == 2 and combat_buff_turns == 2 and dungeon_combat_stat("vit") == 14
-    assert eval player["mp"] == 43
-    click id "combat_guard"
-    advance until id "combat_attack"
-    assert eval combat_buff_turns == 1
-    click id "combat_evade"
-    advance until id "combat_attack"
-    assert eval combat_buff is None and dungeon_combat_stat("vit") == 10
-    run SetDict(player, "hp", 40)
-    click id "combat_magic"
-    assert eval not renpy.get_widget("dungeon_battle_controls", "combat_fire").is_sensitive()
-    click id "combat_heal"
-    advance until id "combat_attack"
-    assert eval player["hp"] > 40 and player["mp"] == 42
+    click id "squad_menu_magic"
+    assert id "squad_action_talent"
+    click id "squad_action_talent"
+    click id "squad_confirm"
+    advance until id "squad_menu_attack"
+    assert eval squad_battle.units["nyra"]["used_talent"] and squad_battle.units["nyra"]["buff_turns"] == 2 and squad_battle.stat(squad_battle.units["nyra"], "vit") == 14
+    assert eval squad_battle.units["nyra"]["mp"] == 43
+    click id "squad_menu_defense"
+    click id "squad_action_guard"
+    click id "squad_confirm"
+    advance until id "squad_menu_attack"
+    assert eval squad_battle.units["nyra"]["buff_turns"] == 1
+    click id "squad_menu_defense"
+    click id "squad_action_evade"
+    click id "squad_confirm"
+    advance until id "squad_menu_attack"
+    assert eval squad_battle.units["nyra"]["buff"] is None and squad_battle.stat(squad_battle.units["nyra"], "vit") == 10
+    run SetDict(squad_battle.units["nyra"], "hp", 40)
+    click id "squad_menu_magic"
+    click id "squad_action_heal"
+    click id "squad_confirm"
+    advance until id "squad_menu_attack"
+    assert eval squad_battle.units["nyra"]["hp"] > 40 and squad_battle.units["nyra"]["mp"] == 42
     exit
 
 label dungeon_mimic_smoke_start:
@@ -137,25 +143,28 @@ testcase dungeon_mimic_smoke:
     run Start("dungeon_mimic_smoke_start")
     assert not id "starter_cave_hazard_detected"
     click id "starter_cave_harvest"
-    advance until id "combat_magic"
-    assert eval renpy.showing("starter_cave_mimic")
-    click id "combat_magic"
-    click id "combat_spell"
+    advance until id "squad_menu_magic"
+    assert eval squad_battle.units["enemy_0"]["entity"] == "cave_mimic"
+    click id "squad_menu_magic"
+    click id "squad_action_spell"
+    click id "squad_confirm"
     advance until screen "say"
-    assert eval not renpy.showing("starter_cave_mimic")
+    assert eval squad_battle is None
     assert eval monster_victories("cave_mimic") == 1 and not starter_cave_state["completed"]
     exit
 
 testcase dungeon_quick_dash_smoke:
     run Language(None)
     run Start("combat_controls_smoke_start")
-    advance until id "combat_attack"
+    advance until id "squad_menu_attack"
     run SetDict(player["talents"], "stealth", "quick_dash")
-    run SetDict(player["stats"], "eva", 0)
-    run SetDict(player, "hp", 1)
+    run SetDict(squad_battle.units["nyra"]["stats"], "eva", 0)
+    run SetDict(squad_battle.units["nyra"], "hp", 1)
     run Function(renpy.random.seed, 0)
-    click id "combat_guard"
+    click id "squad_menu_defense"
+    click id "squad_action_guard"
+    click id "squad_confirm"
     advance until screen "say"
     assert eval player["hp"] == 1 and combat_dash_day == (1, 3)
-    assert eval not dungeon_try_emergency_dash() and combat_hp == 60
+    assert eval not dungeon_try_emergency_dash() and squad_battle is None
     exit

@@ -85,16 +85,18 @@ testcase cave_depth_smoke:
     run SetDict(starter_cave_current_rooms()["ore_corridor"], "enemy", "crystal_crab")
     run SetDict(player["stats"], "spd", 50)
     click id "starter_cave_fight"
-    assert eval renpy.showing("dungeon_enemy_crystal_crab")
-    assert eval combat_enemy["hp"] > deep_cave_enemies["crystal_crab"]["hp"]
-    click id "combat_attack"
-    click id "combat_quick"
-    click id "combat_arm"
-    advance until id "combat_attack"
-    assert eval combat_arm_hp == 0
-    click id "combat_magic"
+    assert eval squad_battle.units["enemy_0"]["entity"] == "crystal_crab"
+    assert eval squad_battle.units["enemy_0"]["hp"] > deep_cave_enemies["crystal_crab"]["hp"]
+    click id "squad_menu_attack"
+    click id "squad_action_quick"
+    click id "squad_aim_part"
+    click id "squad_confirm"
+    advance until id "squad_menu_attack"
+    assert eval squad_battle.units["enemy_0"]["arm"] == 0
+    click id "squad_menu_magic"
     run Function(renpy.random.pushback, [0.0, 0.0])
-    click id "combat_spell"
+    click id "squad_action_spell"
+    click id "squad_confirm"
     advance until screen "say"
     assert eval monster_victories("crystal_crab") == 1
     assert eval "ore_corridor" in starter_cave_state["defeated"]
@@ -135,8 +137,9 @@ testcase cave_aggression_smoke:
     assert eval starter_cave_state["room"] == renpy.session["cave_side_room"]
     assert eval not starter_cave_bypass("venom_spider")
     click id "starter_cave_fight"
-    click id "combat_magic"
-    click id "combat_spell"
+    click id "squad_menu_magic"
+    click id "squad_action_spell"
+    click id "squad_confirm"
     advance until id "starter_cave_forward"
     assert not id "starter_cave_aggressive"
     assert eval starter_cave_can_move(renpy.session["cave_side_room"], "forward")
@@ -163,8 +166,9 @@ testcase cave_two_bosses_smoke:
     assert id "starter_cave_icon_basalt_hall"
     assert eval starter_cave_boss_progress() == (0, 2)
     click id "starter_cave_fight"
-    click id "combat_magic"
-    click id "combat_spell"
+    click id "squad_menu_magic"
+    click id "squad_action_spell"
+    click id "squad_confirm"
     advance until id "starter_cave_inspect"
     assert eval starter_cave_boss_progress() == (1, 2) and not starter_cave_state["completed"]
     assert not id "starter_cave_icon_guardian_hall"
@@ -174,8 +178,9 @@ testcase cave_two_bosses_smoke:
     click id "starter_cave_right"
     assert eval starter_cave_state["room"] == "basalt_hall"
     click id "starter_cave_fight"
-    click id "combat_magic"
-    click id "combat_spell"
+    click id "squad_menu_magic"
+    click id "squad_action_spell"
+    click id "squad_confirm"
     advance until id "starter_cave_completed"
     assert eval starter_cave_boss_progress() == (2, 2) and starter_cave_state["completed"]
     assert eval starter_cave_room_finding("basalt_hall") == "basalt_chest"
@@ -193,11 +198,14 @@ label cave_effect_smoke_start:
 testcase cave_effect_smoke:
     run Language(None)
     run Start("cave_effect_smoke_start")
-    click id "combat_guard"
-    advance until eval combat_player_effects.get("poison") == 3
-    advance until id "combat_attack"
-    run SetDict(renpy.session, "cave_hp_before_poison", player["hp"])
-    run Function(dungeon_tick_player_effects)
-    assert eval player["hp"] == renpy.session["cave_hp_before_poison"] - 3
-    assert eval combat_player_effects["poison"] == 2
+    click id "squad_menu_defense"
+    click id "squad_action_guard"
+    click id "squad_confirm"
+    advance until eval squad_battle.units["nyra"]["effects"].get("poison") == 3
+    advance until id "squad_menu_attack"
+    run SetDict(renpy.session, "cave_hp_before_poison", squad_battle.units["nyra"]["hp"])
+    run SetDict(squad_battle.units["nyra"]["stats"], "vit", 0)
+    run Function(squad_battle.advance, squad_battle.units["nyra"], "guard")
+    assert eval squad_battle.units["nyra"]["hp"] == renpy.session["cave_hp_before_poison"] - 3
+    assert eval squad_battle.units["nyra"]["effects"]["poison"] == 2
     exit

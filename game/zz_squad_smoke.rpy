@@ -53,6 +53,7 @@ testcase squad_management_battle_smoke:
     pause until id "squad_menu_items"
     assert id "squad_hp_momo"
     assert id "squad_hp_enemy_1"
+    click id "squad_menu_inspect"
     click id "squad_unit_aurelia"
     assert eval squad_battle.inspected_unit("ally")["key"] == "aurelia" and squad_battle.actor == "nyra"
     click id "squad_unit_enemy_1"
@@ -61,18 +62,22 @@ testcase squad_management_battle_smoke:
     assert not id "squad_inspect_next"
     click id "squad_menu_items"
     click id "squad_action_potion_hp"
-    click id "squad_target_momo"
+    click id "squad_unit_momo"
+    click id "squad_confirm"
     pause until id "squad_menu_attack"
     assert eval squad_battle.units["momo"]["hp"] == 72 and not inventory_has("health_potion")
     click id "squad_menu_attack"
     click id "squad_action_normal"
     click id "squad_unit_enemy_1"
+    click id "squad_confirm"
     pause until id "squad_menu_attack"
     assert eval squad_battle.units["enemy_1"]["hp"] == 0 and squad_battle.units["enemy_0"]["hp"] == squad_battle.units["enemy_0"]["max_hp"]
+    assert not id "squad_unit_enemy_1"
     run SetDict(squad_battle.units["enemy_0"], "hp", 1)
     click id "squad_menu_attack"
     click id "squad_action_normal"
-    click id "squad_target_enemy_0"
+    click id "squad_unit_enemy_0"
+    click id "squad_confirm"
     pause until id "hud_inventory"
     assert eval squad_smoke_result == "victory" and squad_battle_rewards == ("cave_bat",)
     assert eval equipment_condition[1] == 29 and squad_expedition_vitals["momo"][0] >= 72
@@ -111,11 +116,96 @@ testcase squad_cave_group_smoke:
     run SetDict(squad_battle.units["enemy_1"]["stats"], "eva", 0)
     click id "squad_menu_attack"
     click id "squad_action_normal"
-    click id "squad_target_enemy_0"
+    click id "squad_unit_enemy_0"
+    click id "squad_confirm"
     pause until id "squad_menu_attack"
     click id "squad_menu_attack"
     click id "squad_action_normal"
-    click id "squad_target_enemy_1"
+    click id "squad_unit_enemy_1"
+    click id "squad_confirm"
     advance until id "starter_cave_inspect"
     assert eval monster_victories(squad_smoke_cave_support) == 1 and squad_battle is None
+    exit
+label ui13_compositions_start:
+    $ dungeon_combat_taught = True
+    $ player["stats"]["spd"] = 100
+    $ ui13_compositions = (
+        ((None,) * 4, ()),
+        ((None,) * 4, ("cave_bat", "beetle")),
+        (("momo", "aurelia", None, None), ()),
+        (("momo", "aurelia", None, None), ("cave_bat", "beetle")),
+        (("momo", "aurelia", "ironclad", None), ("cave_bat", "beetle", "cave_rat", "rootling", "moss_slug", "crystal_crab", "sporecap", "mana_wisp")),
+    )
+    $ ui13_case = 0
+    while ui13_case < len(ui13_compositions):
+        $ squad_members, ui13_support = ui13_compositions[ui13_case]
+        scene training_dungeon_bg
+        call dungeon_combat("slime", support=ui13_support) from ui13_compositions_return
+        $ assert _return == "retreat"
+        $ ui13_case += 1
+    jump academy_location
+
+testcase ui13_compositions_smoke:
+    run Language(None)
+    run Start("ui13_compositions_start")
+    pause until id "squad_menu_attack"
+    assert eval len(squad_battle.living("ally")) == 1 and len(squad_battle.living("enemy")) == 1
+    assert eval squad_battle.units["nyra"]["cell"] == squad_battle.units["enemy_0"]["cell"] == (1, 1)
+    run SetDict(renpy.session, "ui13_nyra_size", squad_battle_sprite_size(squad_battle.units["nyra"]))
+    click id "squad_menu_defense"
+    click id "squad_action_retreat"
+    click id "squad_confirm"
+    pause until eval ui13_case == 1 and renpy.get_screen("squad_battle_controls") is not None
+    assert eval len(squad_battle.living("ally")) == 1 and len(squad_battle.living("enemy")) == 3
+    click id "squad_unit_enemy_2"
+    assert eval squad_battle_target(squad_battle)["key"] == "enemy_2"
+    click id "squad_menu_defense"
+    click id "squad_action_retreat"
+    click id "squad_confirm"
+    pause until eval ui13_case == 2 and renpy.get_screen("squad_battle_controls") is not None
+    assert eval len(squad_battle.living("ally")) == 3 and len(squad_battle.living("enemy")) == 1
+    assert eval squad_battle.units["enemy_0"]["cell"] == (1, 1)
+    click id "squad_menu_defense"
+    click id "squad_action_retreat"
+    click id "squad_confirm"
+    pause until eval ui13_case == 3 and renpy.get_screen("squad_battle_controls") is not None
+    assert eval len(squad_battle.living("ally")) == 3 and len(squad_battle.living("enemy")) == 3
+    click id "squad_menu_defense"
+    click id "squad_action_retreat"
+    click id "squad_confirm"
+    pause until eval ui13_case == 4 and renpy.get_screen("squad_battle_controls") is not None
+    assert eval len(squad_battle.living("ally")) == 4 and len(squad_battle.living("enemy")) == 9
+    assert eval squad_battle_sprite_size(squad_battle.units["nyra"]) == renpy.session["ui13_nyra_size"]
+    assert eval len({unit["cell"] for unit in squad_battle.living("enemy")}) == 9
+    click id "squad_menu_defense"
+    click id "squad_action_retreat"
+    click id "squad_confirm"
+    pause until id "hud_inventory"
+    assert eval squad_battle is None and ui13_case == 5
+    exit
+
+label ui13_downed_ally_start:
+    $ dungeon_combat_taught = True
+    $ player["stats"]["spd"] = 100
+    $ squad_members = ("momo", None, None, None)
+    $ inventory_add("health_potion")
+    scene training_dungeon_bg
+    call dungeon_combat("slime") from ui13_downed_ally_return
+    return
+
+testcase ui13_downed_ally_smoke:
+    run Language(None)
+    run Start("ui13_downed_ally_start")
+    pause until id "squad_menu_items"
+    run SetDict(squad_battle.units["momo"], "hp", 1)
+    run SetDict(squad_battle.units["momo"]["stats"], "vit", 0)
+    run SetDict(squad_battle.units["momo"]["effects"], "poison", 2)
+    run Function(squad_battle.advance, squad_battle.units["momo"], "guard")
+    assert eval squad_battle.units["momo"]["hp"] == 0 and len(squad_battle.living("ally")) == 1
+    click id "squad_menu_items"
+    click id "squad_action_potion_hp"
+    assert eval squad_battle_target(squad_battle)["key"] == "momo"
+    click id "squad_confirm"
+    pause until id "squad_menu_items"
+    assert eval squad_battle.units["momo"]["hp"] > 0 and inventory_count("health_potion") == 0
     exit

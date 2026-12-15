@@ -1,30 +1,43 @@
 label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, support):
-    $ squad_battle = SquadCombat(monster_id, starting_hp, difficulty, route_risk, support)
+    $ squad_battle = SquadCombat(monster_id, starting_hp, difficulty, route_risk, support, roster=squad_members)
     hide day01_nyra_sprite
     hide starter_cave_nyra
+    hide screen starter_cave_map
     hide training_slime_sprite
     hide training_beetle_sprite
     hide screen training_dungeon_map
     if not dungeon_combat_taught:
-        "Бойцы ходят по очереди. Посмотри на очередь вверху и выбери действие для бойца, чей сейчас ход."
+        "Очередь вверху показывает, кто ходит следующим. Скорость и выбранная атака влияют на время до следующего хода." id dungeon_combat_f022f939
+        "Физические атаки не расходуют ману. Тёмная магия наносит урон, а исцеление восстанавливает здоровье." id dungeon_combat_64bb839c
+        "Если здоровье на исходе, можно отступить с добычей. Следи за предупреждениями противника: перед тяжёлым ударом доступна «Защита»." id dungeon_combat_136a09eb
         "Нажми на бойца, чтобы увидеть его характеристики. После выбора атаки или зелья нажми на нужную цель."
         $ dungeon_combat_taught = True
     $ squad_previous_quick_menu = quick_menu
-    $ quick_menu = False
+label dungeon_squad_resume:
     show screen squad_battle_scene(squad_battle)
     window hide None
     while not squad_battle.result():
         if squad_battle.units[squad_battle.actor]["side"] == "ally":
-            call screen squad_battle_controls(squad_battle)
+            $ squad_battle.prepare_actor()
+            if squad_battle.pending_command is None:
+                call screen squad_battle_controls(squad_battle)
+            else:
+                $ _return = squad_battle.pending_command
+                $ squad_battle.pending_command = None
             $ squad_battle.target_mode = None
+            $ squad_battle.aim_part = False
             $ squad_battle.menu_group = None
-            $ squad_battle.ally_turn(*_return)
+            $ squad_turn_used = squad_battle.ally_turn(*_return) and squad_battle.inventory_uses_turn(_return[0])
         else:
-            call screen squad_battle_delay(0.30)
+            $ squad_turn_used = True
+            $ renpy.pause(0.30, hard=True, checkpoint=False)
             $ squad_battle.enemy_turn()
+        if squad_battle.feedback:
+            $ squad_battle.journal = (getattr(squad_battle, "journal", ()) + (squad_battle.feedback,))[-30:]
         if not squad_battle.retreat:
-            call screen squad_battle_delay(0.36)
+            $ renpy.pause(0.36, hard=True, checkpoint=False)
         $ squad_battle.update_actor()
+        $ squad_battle.turn_number = getattr(squad_battle, "turn_number", 1) + int(squad_turn_used)
     $ squad_outcome = squad_battle.result()
     $ squad_defeated_support = squad_battle.finish(squad_outcome)
     $ squad_battle_rewards = squad_defeated_support if squad_outcome == "victory" else ()

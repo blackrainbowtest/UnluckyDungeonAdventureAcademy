@@ -30,9 +30,11 @@ define nyra_sheet_tabs = (
     ("talents", _("Таланты")), ("contacts", _("Контакты")),
 )
 
-screen nyra_character_sheet(initial_tab="profile"):
+screen nyra_character_sheet(initial_tab="profile", battle=None):
     modal True
     zorder 150
+    if battle is not None:
+        on "hide" action Function(battle.close_inventory)
     use nyra_character_sheet_content(initial_tab, "nyra_character_sheet")
 
 screen nyra_profile():

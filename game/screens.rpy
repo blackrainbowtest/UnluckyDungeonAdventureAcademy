@@ -189,30 +189,57 @@ style input:
 ## https://www.renpy.org/doc/html/screen_special.html#choice
 
 screen choice(items):
-    style_prefix "choice"
+    $ touch = renpy.variant("touch")
+    $ width = 918 if touch else 864
+    $ speaker_on_right = any(tag in npc_dialogue_portraits or (tag.startswith(("day01_", "aurelia_")) and "nyra" not in tag) for tag in renpy.get_showing_tags())
+    frame:
+        xalign (0.0 if speaker_on_right else 1.0)
+        xoffset (60 if speaker_on_right else -60)
+        ypos 112
+        xsize width
+        padding (3, 3)
+        background Solid("#AE895A")
+        frame:
+            xfill True
+            padding (22, 20)
+            background Solid("#1B1524F7")
+            vbox:
+                spacing 14
+                text _("Выбери ответ") size (39 if touch else 35) color "#F7D79D"
+                viewport:
+                    id "choice_scroll"
+                    xfill True
+                    ysize min(745, sum(max(110 if touch else 86, 42 * (1 + len(item.caption) // 42) + 34) + 8 for item in items))
+                    mousewheel True
+                    draggable True
+                    scrollbars "vertical"
+                    vscrollbar_unscrollable "hide"
+                    vscrollbar_xsize (26 if touch else 18)
+                    vbox:
+                        xfill True
+                        spacing 8
+                        for index, item in enumerate(items):
+                            textbutton item.caption:
+                                id ("choice_option_" + str(index))
+                                style "choice_button"
+                                action item.action
+                                xfill True
+                                yminimum (110 if touch else 86)
+                                text_size (43 if touch else 38)
 
-    vbox:
-        for i in items:
-            textbutton i.caption action i.action
+style choice_button is button:
+    padding (24, 17)
+    background Solid("#302537")
+    hover_background Solid("#614B3D")
+    insensitive_background Solid("#282231")
 
-
-style choice_vbox is vbox
-style choice_button is button
-style choice_button_text is button_text
-
-style choice_vbox:
-    xalign 0.5
-    ypos 540
-    yanchor 0.5
-
-    spacing gui.choice_spacing
-
-style choice_button is default:
-    properties gui.button_properties("choice_button")
-
-style choice_button_text is default:
-    properties gui.text_properties("choice_button")
-
+style choice_button_text is button_text:
+    color "#FFF1DC"
+    hover_color "#FFF5C9"
+    insensitive_color "#BBACBF"
+    xalign 0.0
+    textalign 0.0
+    layout "greedy"
 
 ## Экран быстрого меню #########################################################
 ##
@@ -224,7 +251,7 @@ screen quick_menu():
     ## Гарантирует, что оно появляется поверх других экранов.
     zorder 100
 
-    if quick_menu and not renpy.get_screen("say") and not renpy.get_screen("create_nyra_tutorial"):
+    if quick_menu and (dialogue_ui_active() or squad_battle is None) and not renpy.get_screen("say") and not renpy.get_screen("create_nyra_tutorial"):
 
         hbox:
             style_prefix "quick"
@@ -2162,7 +2189,7 @@ screen quick_menu():
 
     zorder 100
 
-    if quick_menu and not renpy.get_screen("say") and not renpy.get_screen("create_nyra_tutorial"):
+    if quick_menu and (dialogue_ui_active() or squad_battle is None) and not renpy.get_screen("say") and not renpy.get_screen("create_nyra_tutorial"):
 
         hbox:
             style "quick_menu"
