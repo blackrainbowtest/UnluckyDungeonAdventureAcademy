@@ -40,14 +40,18 @@ init python:
             return "food"
         return item["type"]
 
+    def academy_item_value(item_id):
+        item = item_database.get(item_id, {})
+        values = {"common": 3, "uncommon": 4, "rare": 6, "epic": 10, "legendary": 16}
+        return academy_shop_base_prices.get(item_id, item.get("value", values.get(item.get("rarity"), 3)))
+
     def academy_shop_sale_offer(item_id):
         item = item_database[item_id]
         if item["type"] in ("key", "quest") or not item.get("sellable", True):
             return None
-        values_by_rarity = {"common": 3, "uncommon": 4, "rare": 6, "epic": 10, "legendary": 16}
-        value = academy_shop_base_prices.get(item_id, item.get("value", values_by_rarity.get(item.get("rarity", "common"), 3)))
+        value = academy_item_value(item_id)
         offers = []
-        for index, stack in enumerate(inventory["slots"]["resources"]):
+        for index, stack in enumerate(inventory["slots"][inventory_category(item_id)]):
             if not stack or stack[0] != item_id or equipment_is_worn(stack):
                 continue
             if equipment_is_unit(stack):
@@ -63,7 +67,7 @@ init python:
             return index, price
 
     def academy_shop_owned_stock():
-        ids = dict.fromkeys(stack[0] for stack in inventory["slots"]["resources"] if stack)
+        ids = dict.fromkeys(stack[0] for category in ("resources", "equipment") for stack in inventory["slots"][category] if stack)
         result = []
         for item_id in ids:
             offer = academy_shop_sale_offer(item_id)
@@ -194,7 +198,7 @@ screen academy_shop_row(item_id, price, buying, row_width, touch):
     $ amount = inventory_count(item_id)
     $ maximum = item_database[item_id].get("uses")
     $ sale_offer = academy_shop_sale_offer(item_id) if not buying else None
-    $ sale_stack = inventory["slots"]["resources"][sale_offer[0]] if sale_offer else None
+    $ sale_stack = inventory["slots"][inventory_category(item_id)][sale_offer[0]] if sale_offer else None
 
     frame:
         xsize row_width

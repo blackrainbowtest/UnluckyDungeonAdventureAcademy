@@ -208,7 +208,7 @@ testcase forge_purchase_smoke:
     click id "forge_purchase_missing"
     assert eval inventory["gold"] == 419 and inventory_count("fire_slime") == 3 and not inventory_has("dragon_claw")
     assert eval shop_retail_price(item_database["dragon_claw"]["value"]) == 2970
-    run Function(inventory_add, "bread", 240, True)
+    run Function(inventory_add, "bread", 640, True)
     run SetDict(forge_known, "gear_copper_ring", True)
     click id "forge_work_gear_copper_ring"
     click id "forge_purchase_missing"

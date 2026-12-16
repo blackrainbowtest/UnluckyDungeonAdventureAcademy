@@ -1,6 +1,7 @@
 define starter_cave_entry_cost = training_entry_cost
 define starter_cave_difficulties = (1, 2, 3)
 define starter_cave_two_boss_chance = 20
+define starter_cave_boss_key_drop_chance = 50
 define starter_cave_opposite = {"forward": "back", "back": "forward", "left": "right", "right": "left"}
 define starter_cave_enemies = {
     "cave_bat": {
@@ -362,7 +363,7 @@ init python:
 
     def starter_cave_use_chest_key(finding_id):
         key = starter_cave_findings[finding_id].get("lock", {}).get("key")
-        if not key or not inventory_has(key):
+        if not key or not starter_cave_finding_locked(finding_id) or not inventory_remove(key):
             return False
         lockpicking_unlock(starter_cave_state["locks"], finding_id)
         return True
@@ -447,12 +448,15 @@ init python:
             return
         starter_cave_state["defeated"] += (room_id,)
         if room.get("boss"):
+            quest_event("boss", enemy_id)
             if enemy_id != "stone_guardian":
                 nyra_record_stat("other_bosses")
             defeated_bosses, total_bosses = starter_cave_boss_progress()
             starter_cave_state["completed"] = defeated_bosses == total_bosses
+            if starter_cave_state["completed"]:
+                quest_event("dungeon", "starter_cave")
             key = starter_cave_findings.get(room.get("finding"), {}).get("lock", {}).get("key")
-            if key and not inventory_has(key):
+            if key and renpy.random.randrange(100) < starter_cave_boss_key_drop_chance:
                 inventory_add(key)
         starter_cave_award_enemy(enemy_id, room.get("boss", False))
 
@@ -568,6 +572,7 @@ init python:
                 renpy.notify(_("В сумке нет места для находки."))
                 return
             nyra_record_stat("ore_mined", amount)
+            quest_event("gather", item_id, amount)
         elif item_id and not inventory_add(item_id, amount):
             renpy.notify(_("В сумке нет места для находки."))
             return
@@ -610,6 +615,7 @@ init python:
             contents["items"].update(kitchen_roll_scroll(20 + 6 * difficulty, starter_cave_reserved_gear()))
             chests[finding_id] = contents
             nyra_record_stat("chests_opened")
+            quest_event("chest", finding_id)
 
         contents = chests[finding_id]
         gold, items = chest_loot_take(contents)

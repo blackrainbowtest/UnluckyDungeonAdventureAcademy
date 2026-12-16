@@ -89,6 +89,9 @@ init python:
                 return
         slots[:] = draft
         inventory_spend_gold(cost)
+        for item_id, amount in available.items():
+            quest_event("buy", item_id, amount)
+            quest_event("obtain", item_id, amount)
         forge_quick_fill(bench)
         renpy.retain_after_load()
 
@@ -103,7 +106,7 @@ init python:
     def forge_available_base(base):
         if base is None:
             return None
-        candidates = [stack for stack in inventory["slots"]["resources"]
+        candidates = [stack for stack in inventory["slots"]["equipment"]
                       if equipment_is_unit(stack) and stack[0] == base]
         return min(candidates, key=lambda stack: (equipment_is_worn(stack), equipment_durability(stack)))[2] if candidates else None
 
@@ -112,6 +115,8 @@ init python:
         if item_id not in forge_recipes or (not repair and item_id not in forge_known):
             return _("Сначала спроси Айронклад о рецепте.")
         base, ingredients, fuel, minimum, tools, _points = forge_required(item_id, repair)
+        if not repair and base is None and inventory_occupied("equipment") >= inventory_capacity("equipment"):
+            return _("В сумке нет места для готового предмета.")
         if not all(tool in forge_owned_tools for tool in tools):
             return _("Не хватает инструментов.")
         if Counter(dict(ingredients)) != Counter(dict((key, amount) for key, amount in materials if key)):
@@ -162,7 +167,7 @@ init python:
             result = renpy.translate_string(message).format(value=target)
         elif success:
             if job.base_serial is not None:
-                slots = inventory["slots"]["resources"]
+                slots = inventory["slots"]["equipment"]
                 old = equipment_stack(job.base_serial)
                 if old is None:
                     return _("Основа для улучшения исчезла из сумки.")
@@ -171,7 +176,8 @@ init python:
                 equipment_max_condition.pop(job.base_serial, None)
                 serial = job.base_serial
             else:
-                inventory_add(job.item_id, allow_overflow=True)
+                if not inventory_add(job.item_id):
+                    return _("В сумке нет места для готового предмета.")
                 serial = equipment_serial
             equipment_craft_qualities[serial] = chance
             if job.base_serial is not None:

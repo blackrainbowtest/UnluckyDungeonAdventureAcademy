@@ -27,7 +27,7 @@ testcase equipment_smoke:
     click id "equipment_slot_bag"
     click id "equipment_candidate_4"
     click id "equipment_apply"
-    assert eval inventory_resource_capacity() == 16
+    assert eval inventory_resource_capacity() == 38
     click id "equipment_slot_ring_left"
     click id "equipment_candidate_5"
     click id "equipment_apply"
@@ -36,15 +36,16 @@ testcase equipment_smoke:
     click id "equipment_apply"
     assert eval nyra_equipped["ring_left"] == 5 and nyra_equipped["ring_right"] == 6 and player["max_mp"] == 66
     click id "nyra_sheet_tab_inventory"
+    click id "inventory_tab_equipment"
     assert id "inventory_equipped_3"
     assert not id "inventory_equipped_1"
-    run Function(inventory_move, "resources", 2, 9)
+    run Function(inventory_move, "equipment", 2, 0)
     assert id "inventory_equipped_3"
     run Function(equipment_wear, 5)
     assert eval equipment_condition[3] == 19 and equipment_condition[1] == 30
     run SetDict(equipment_condition, 4, 1)
     run Function(equipment_wear, 1)
-    assert eval inventory_has("gear_canvas_bag") and inventory_resource_capacity() == 12 and equipment_condition[4] == 0
+    assert eval inventory_has("gear_canvas_bag") and inventory_resource_capacity() == 38 and equipment_condition[4] == 0
     click id "nyra_sheet_tab_contacts"
     assert id "nyra_contact_momo"
     click id "player_panel_close"
@@ -62,6 +63,32 @@ testcase equipment_smoke:
     assert not id "skills_free_points"
     click id "nyra_sheet_tab_skills"
     assert id "skills_free_points"
+    exit
+
+label equipment_speed_smoke_start:
+    $ day_01_completed = True
+    $ player["stats"]["spd"] = 5
+    $ player["talents"]["stealth"] = None
+    $ inventory_add("gear_iron_sword")
+    $ inventory_add("gear_soft_boots")
+    $ equipment_set("main_hand", equipment_choices("main_hand")[0][2])
+    $ heavy_loadout_battle = SquadCombat("stone_guardian", None, 1, None, (), roster=())
+    $ boots_serial = equipment_choices("feet")[0][2]
+    $ equipment_set("feet", boots_serial)
+    $ light_loadout_battle = SquadCombat("stone_guardian", None, 1, None, (), roster=())
+    $ equipment_condition[boots_serial] = 0
+    $ broken_boots_battle = SquadCombat("stone_guardian", None, 1, None, (), roster=())
+    jump academy_location
+
+testcase equipment_speed_smoke:
+    run Language(None)
+    run Start("equipment_speed_smoke_start")
+    assert eval all("spd" in gear["stats"] for gear in nyra_equipment_items.values() if gear["slot"] in ("main_hand", "off_hand", "head", "shoulders", "hands", "body", "legs", "feet", "cloak"))
+    assert eval heavy_loadout_battle.units["nyra"]["stats"]["spd"] == 4 and heavy_loadout_battle.preview()[0] == "enemy_0"
+    assert eval light_loadout_battle.units["nyra"]["stats"]["spd"] == 6 and light_loadout_battle.preview()[0] == "nyra"
+    assert eval light_loadout_battle.actor == "nyra" and heavy_loadout_battle.actor == "enemy_0"
+    assert eval light_loadout_battle.gap(light_loadout_battle.units["nyra"]) < heavy_loadout_battle.gap(heavy_loadout_battle.units["nyra"])
+    assert eval broken_boots_battle.units["nyra"]["stats"]["spd"] == 4 and broken_boots_battle.preview()[0] == "enemy_0"
     exit
 
 label equipment_shop_smoke_start:
@@ -102,7 +129,7 @@ testcase equipment_shop_smoke:
     run Function(inventory_use_tool, "pickaxe")
     run Function(inventory_use_tool, "pickaxe")
     run Function(inventory_use_tool, "pickaxe", "copper_ore", 2)
-    assert eval inventory_count("pickaxe") == 1 and inventory_count("copper_ore") == 2 and inventory_tool_uses(inventory["slots"]["resources"][2]) == 8
+    assert eval inventory_count("pickaxe") == 1 and inventory_count("copper_ore") == 2 and inventory_tool_uses(inventory["slots"]["resources"][1]) == 8
     exit
 
 label hard_enemy_magic_smoke_start:
@@ -122,6 +149,7 @@ testcase hard_enemy_magic_smoke:
     click id "squad_menu_defense"
     click id "squad_action_guard"
     click id "squad_confirm"
+    click id "squad_end_turn"
     advance until eval squad_battle.units["enemy_0"]["hp"] > 20
     advance until eval "shock" in squad_battle.units["nyra"]["effects"]
     advance until id "squad_menu_attack"
@@ -149,6 +177,7 @@ testcase equipment_defeat_smoke:
     click id "squad_menu_defense"
     click id "squad_action_guard"
     click id "squad_confirm"
+    click id "squad_end_turn"
     advance until id "hud_inventory"
     assert eval equipment_defeat_result == "defeated" and equipment_condition[1] == 23
     exit

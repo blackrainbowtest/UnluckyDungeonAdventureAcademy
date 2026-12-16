@@ -7,7 +7,7 @@ define travel_arrows = {
     "exit": "←",
 }
 
-screen travel_button(button_id, title, travel_action, width, direction="enter", enabled=True):
+screen travel_button(button_id, title, travel_action, width, direction="enter", enabled=True, guided=False):
     $ label = renpy.translate_string(title)
     $ touch = renpy.variant("touch")
     $ badge_size = 52 if touch else 44
@@ -16,9 +16,11 @@ screen travel_button(button_id, title, travel_action, width, direction="enter", 
         id button_id
         style "travel_button"
         xsize width
-        yminimum (102 if touch else 82)
         alt label
         sensitive enabled
+        if guided:
+            background Solid("#376451")
+            hover_background Solid("#4F856E")
         action travel_action
 
         hbox:
@@ -27,7 +29,7 @@ screen travel_button(button_id, title, travel_action, width, direction="enter", 
             fixed:
                 xysize (badge_size, badge_size)
                 yalign 0.5
-                add Solid("#211229")
+                add Solid("#274638" if guided else "#211229")
                 if enabled:
                     text travel_arrows[direction]:
                         align (0.5, 0.5)
@@ -46,3 +48,8 @@ screen travel_button(button_id, title, travel_action, width, direction="enter", 
 style travel_button is inventory_action_button:
     xalign 1.0
     padding (24, 12)
+    yminimum 82
+
+style travel_button:
+    variant "touch"
+    yminimum 102

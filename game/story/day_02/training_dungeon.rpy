@@ -226,7 +226,7 @@ label training_dungeon_encounter(enemy_id):
             return "retreat"
 
 label training_dungeon_combat:
-    call dungeon_combat(enemy_id, starting_hp=enemy_hp) from training_after_combat
+    call dungeon_combat(enemy_id, starting_hp=enemy_hp, background_kind="stone_dungeon") from training_after_combat
     if _return != "victory":
         return _return
     $ training_win(enemy_id)
@@ -234,10 +234,10 @@ label training_dungeon_combat:
     "[enemy_name!t] побеждён. Найра забирает добычу."
     return "passed"
 
-label dungeon_combat(monster_id, starting_hp=None, difficulty=1, route_risk=None, support=()):
+label dungeon_combat(monster_id, starting_hp=None, difficulty=1, route_risk=None, support=(), background_kind=None):
     $ squad_battle_rewards = ()
     $ combat_pickpockets = ()
-    call dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, support) from dungeon_after_squad_combat
+    call dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, support, background_kind) from dungeon_after_squad_combat
     return _return
 
 # Statement anchors for saves paused in either version of the original duel UI.

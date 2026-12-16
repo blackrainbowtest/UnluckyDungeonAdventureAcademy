@@ -36,6 +36,7 @@ init python:
             energy_reset_day()
             dungeon_reset_day()
             player_reset_food()
+        quest_refresh_clock()
 
     def _calendar_next_date():
         day = game_calendar["day"] + 1

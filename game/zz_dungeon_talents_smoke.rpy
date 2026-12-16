@@ -98,28 +98,32 @@ testcase dungeon_talent_combat:
     run Function(player_sync_mana_capacity)
     run SetDict(player, "mp", 40)
     run Function(squad_battle.close_inventory)
-    assert eval inventory_resource_capacity() == 17 and player["max_mp"] == 74
+    assert eval inventory_resource_capacity() == 32 and player["max_mp"] == 74
     click id "squad_menu_magic"
     assert id "squad_action_talent"
     click id "squad_action_talent"
     click id "squad_confirm"
+    click id "squad_end_turn"
     advance until id "squad_menu_attack"
     assert eval squad_battle.units["nyra"]["used_talent"] and squad_battle.units["nyra"]["buff_turns"] == 2 and squad_battle.stat(squad_battle.units["nyra"], "vit") == 14
     assert eval squad_battle.units["nyra"]["mp"] == 43
     click id "squad_menu_defense"
     click id "squad_action_guard"
     click id "squad_confirm"
+    click id "squad_end_turn"
     advance until id "squad_menu_attack"
     assert eval squad_battle.units["nyra"]["buff_turns"] == 1
     click id "squad_menu_defense"
     click id "squad_action_evade"
     click id "squad_confirm"
+    click id "squad_end_turn"
     advance until id "squad_menu_attack"
     assert eval squad_battle.units["nyra"]["buff"] is None and squad_battle.stat(squad_battle.units["nyra"], "vit") == 10
     run SetDict(squad_battle.units["nyra"], "hp", 40)
     click id "squad_menu_magic"
     click id "squad_action_heal"
     click id "squad_confirm"
+    click id "squad_end_turn"
     advance until id "squad_menu_attack"
     assert eval squad_battle.units["nyra"]["hp"] > 40 and squad_battle.units["nyra"]["mp"] == 42
     exit
@@ -164,6 +168,7 @@ testcase dungeon_quick_dash_smoke:
     click id "squad_menu_defense"
     click id "squad_action_guard"
     click id "squad_confirm"
+    click id "squad_end_turn"
     advance until screen "say"
     assert eval player["hp"] == 1 and combat_dash_day == (1, 3)
     assert eval not dungeon_try_emergency_dash() and squad_battle is None

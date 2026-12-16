@@ -102,6 +102,8 @@ init python:
         player_contacts.setdefault(npc_id, {})["friendship"] = current
         dates = momo_action_dates if npc_id == "momo" else npc_action_dates.setdefault(npc_id, {})
         dates[activity] = (game_calendar["day"], game_calendar["month"])
+        if activity == "talk":
+            quest_event("talk", npc_id)
         if current != previous:
             renpy.show_screen("character_relationship_change", current - previous)
 
@@ -199,7 +201,7 @@ screen character_relationship_change(amount):
         bold True
         color ("#FF88C9" if amount > 0 else "#83D8FF")
         outlines [(3, "#211229", 0, 0)]
-        at combat_number_rise(-1 if amount > 0 else 1)
+        at squad_battle_number_motion
     timer 0.65 action Hide("character_relationship_change")
 
 screen character_profile(npc_id, in_visit=False, from_contacts=False):

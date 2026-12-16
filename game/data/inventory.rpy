@@ -20,15 +20,29 @@
 # game/data/inventory.rpy
 
 # Slots contain None or (ID, quantity), with a third field for equipment serials or remaining tool uses.
-define inventory_resource_slots = 12
+define inventory_resource_slots = 32
+define inventory_category_limit = 200
+define inventory_bag_bonuses = (0, 6, 8, 12, 24, 32, 36, 42, 48, 52)
 
 init python:
     def inventory_resource_capacity():
-        return inventory_resource_slots + max(0, player_stat_value("vit") - 5) + equipment_bonus("slots")
-define inventory_tabs = (("resources", _("Ресурсы")), ("keys", _("Ключи")), ("quest", _("Квестовые предметы")))
+        return inventory_capacity_with_bag(equipment_stack(nyra_equipped.get("bag")))
+
+    def inventory_capacity_with_bag(stack):
+        level = item_database[stack[0]].get("bag_level", 1) if stack else 0
+        return inventory_resource_slots + inventory_bag_bonuses[level]
+
+    def inventory_capacity(category):
+        return inventory_resource_capacity() if category == "resources" else inventory_category_limit
+
+    def inventory_occupied(category):
+        return sum(stack is not None for stack in inventory["slots"][category])
+
+define inventory_tabs = (("resources", _("Основной")), ("equipment", _("Экипировка")),
+                         ("quest", _("Квестовые предметы")), ("keys", _("Ключи")))
 
 default inventory = {
-    "slots": {"resources": [], "keys": [], "quest": []},
+    "slots": {"resources": [], "equipment": [], "keys": [], "quest": []},
     "gold": 0
 }
 
@@ -39,6 +53,8 @@ init python:
 
     def inventory_category(item_id):
         kind = item_database.get(item_id, {}).get("type")
+        if kind == "equipment":
+            return "equipment"
         if kind == "key":
             return "keys"
         if kind == "quest" or kind is None:
@@ -79,7 +95,9 @@ init python:
         category = inventory_category(item_id)
         current = inventory["slots"][category]
         draft = current[:]
-        limit = inventory_resource_capacity() if category == "resources" and not allow_overflow else None
+        limit = None if category == "resources" and allow_overflow else inventory_capacity(category)
+        if limit is not None and inventory_occupied(category) > limit:
+            return False
         metadata = (food_quality,) if food_quality < 100 and item_id in kitchen_recipes else ()
         if not _inventory_place(draft, item_id, amount, item_database[item_id]["max_stack"], limit, metadata):
             return False
@@ -92,6 +110,38 @@ init python:
                 if stack == (item_id, 1):
                     draft[index] = (item_id, 1, item_database[item_id]["uses"])
         current[:] = draft
+        quest_event("obtain", item_id, amount)
+        return True
+
+    def inventory_transferable_count(item_id):
+        slots = inventory["slots"][inventory_category(item_id)]
+        return sum(stack[1] for stack in slots if stack and stack[0] == item_id and not equipment_is_worn(stack))
+
+    def inventory_can_exchange(removals, additions):
+        drafts = {category: slots[:] for category, slots in inventory["slots"].items()}
+        for item_id, amount in removals.items():
+            slots = drafts[inventory_category(item_id)]
+            for index in range(len(slots) - 1, -1, -1):
+                stack = slots[index]
+                if stack and stack[0] == item_id and not equipment_is_worn(stack):
+                    removed = min(stack[1], amount)
+                    left = stack[1] - removed
+                    slots[index] = (item_id, left) + stack[2:] if left else None
+                    amount -= removed
+                if amount == 0:
+                    break
+            if amount:
+                return False
+        for item_id, amount in additions.items():
+            if item_id not in item_database or type(amount) is not int or amount <= 0:
+                return False
+            category = inventory_category(item_id)
+            slots = drafts[category]
+            limit = inventory_capacity(category)
+            if sum(stack is not None for stack in slots) > limit:
+                return False
+            if not _inventory_place(slots, item_id, amount, item_database[item_id]["max_stack"], limit):
+                return False
         return True
 
     def inventory_tool_uses(stack):
@@ -111,6 +161,8 @@ init python:
                                             inventory_resource_capacity()):
             return None
         slots[:] = draft
+        if item_id:
+            quest_event("obtain", item_id, amount)
         return uses - 1
 
     def inventory_count(item_id):
@@ -154,9 +206,20 @@ init python:
         slots = inventory["slots"][category]
         if category == "resources":
             return max(inventory_resource_capacity(), len(slots))
-        # Keep one free destination when the grid is otherwise full.
-        cell_count = max(6, len(slots) + int(all(slots)))
-        return ((cell_count + columns - 1) // columns) * columns
+        occupied = inventory_occupied(category)
+        last = max((index + 1 for index, stack in enumerate(slots) if stack), default=0)
+        cells = max(columns, occupied + 1, last)
+        return min(max(inventory_capacity(category), last), ((cells + columns - 1) // columns) * columns)
+
+    def inventory_sort(category, field, descending):
+        slots = inventory["slots"][category]
+        def key(stack):
+            name = renpy.translate_string(item_database.get(stack[0], {}).get("name", stack[0])).casefold()
+            name = name.replace("ё", "е\uffff")
+            value = {"name": name, "price": academy_item_value(stack[0]), "quantity": stack[1]}[field]
+            return value, name, stack[0]
+        slots[:] = sorted((stack for stack in slots if stack), key=key, reverse=descending)
+        renpy.retain_after_load()
 
     def inventory_ingredient_portions(item_id):
         if "uses" not in item_database[item_id]:
@@ -207,14 +270,33 @@ init python:
 
     def _inventory_migrate_save():
         if "slots" in inventory:
+            slots = inventory["slots"]
+            migrated = "equipment" not in slots
+            for category, stacks in tuple(slots.items()):
+                for index, stack in enumerate(stacks):
+                    if stack and inventory_category(stack[0]) != category:
+                        destination = inventory_category(stack[0])
+                        target = slots.setdefault(destination, [])
+                        if destination == "equipment" and not equipment_is_unit(stack):
+                            target.extend(equipment_new_stack(stack[0]) for unused in range(stack[1]))
+                        else:
+                            target.append(stack)
+                        stacks[index] = None
+                        migrated = True
+            slots.setdefault("equipment", [])
+            if migrated:
+                renpy.block_rollback()
             return
 
-        inventory["slots"] = {"resources": [], "keys": [], "quest": []}
+        inventory["slots"] = {"resources": [], "equipment": [], "keys": [], "quest": []}
         for item_id in inventory.pop("items", []):
             category = inventory_category(item_id)
             stack_size = item_database.get(item_id, {}).get("max_stack", 1)
             # Retain every old item even if a legacy save exceeds the new limit.
-            _inventory_place(inventory["slots"][category], item_id, 1, stack_size, None)
+            if category == "equipment":
+                inventory["slots"][category].append(equipment_new_stack(item_id))
+            else:
+                _inventory_place(inventory["slots"][category], item_id, 1, stack_size, None)
         renpy.block_rollback()
 
     config.after_load_callbacks.append(_inventory_migrate_save)

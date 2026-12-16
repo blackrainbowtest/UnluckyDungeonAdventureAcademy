@@ -25,7 +25,7 @@ init python:
     def forge_work_list(repair):
         if not repair:
             return [(item_id, None) for item_id in forge_recipes if item_id in forge_known]
-        return [(stack[0], stack[2]) for stack in inventory["slots"]["resources"]
+        return [(stack[0], stack[2]) for stack in inventory["slots"]["equipment"]
                 if equipment_is_unit(stack) and stack[0] in forge_recipes
                 and equipment_durability(stack) < equipment_max_durability(stack)]
 

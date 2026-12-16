@@ -40,7 +40,7 @@ init python:
         return next((dish for dish, recipe in kitchen_recipes.items() if sorted(ingredients) == sorted(recipe)),
                     "spoiled_food")
 
-    def kitchen_select_recipe(dish):
+    def kitchen_select_recipe(dish, retain=True):
         global day_02_breakfast_slots, kitchen_active_recipe
         if not kitchen_knows_recipe(dish):
             return
@@ -55,7 +55,8 @@ init python:
             else:
                 slots.append(None)
         day_02_breakfast_slots = tuple(slots) + (None,) * (4 - len(slots))
-        renpy.retain_after_load()
+        if retain:
+            renpy.retain_after_load()
 
     def day_02_cook_breakfast(tutorial=False, quality=100):
         global day_02_breakfast_slots
@@ -80,6 +81,8 @@ init python:
             if not kitchen_knows_recipe(dish):
                 kitchen_learned_recipes[dish] = True
             craft_gain("cooking")
+            kitchen_recipe_successes[dish] = kitchen_recipe_successes.get(dish, 0) + 1
+            quest_event("cook", dish)
         return dish
 
 
@@ -88,35 +91,27 @@ label day_02_morning:
     scene day01_bg_nyra_room_day
     show screen hud(story_mode=True)
     show day01_nyra_sprite yawning at nyra_courtyard_position
-    show day01_momo_sprite curious at day01_partner_position
     with dissolve
     window auto
 
+    $ day01_play_sound("audio/sfx/door_knock.ogg")
+    "Момо дважды постучала в дверь."
+    show day01_momo_sprite curious at day01_partner_position
     day01_momo "Найра, подъём! Если поторопимся, ещё успеем позавтракать до занятий."
     nyra "Уже утро? Я только на минутку закрыла глаза."
     day01_momo "Это было вчера вечером."
     show day01_nyra_sprite surprised
     nyra "Я знала, что кровать слишком удобная. Так, где тут умыться?"
-    day01_momo "За мной. Я покажу короткий путь."
+    day01_momo "Сначала выйди в коридор. Я отмечу дверь, а дальше покажу, куда свернуть."
+    $ momo_morning_stage = "wash"
+    $ momo_morning_mistakes = 0
+    $ energy_spend(3)
+    $ quest_begin_story("momo_morning_wash")
+    hide screen hud
+    jump academy_location
 
-    $ world_state["current_location"] = "dormitory_5_bathroom"
-    scene day01_bg_dormitory_05_bathroom
-    with dissolve
-    "Найра плеснула на лицо холодной водой и сразу перестала зевать."
-    nyra "Вот теперь я проснулась. А теперь где тут завтрак?"
-    day01_momo "На кухне. Пойдём, пока чайник ещё горячий."
 
-    $ world_state["current_location"] = "dormitory_5_kitchen"
-    scene day01_bg_dormitory_05_kitchen
-    show day01_nyra_sprite thinking at nyra_courtyard_position
-    show day01_momo_sprite curious at day01_partner_position
-    with dissolve
-
-    nyra "Стоп. Кажется, мой завтрак всё ещё в магазине."
-    day01_momo "Возьми хлеб и варенье. Хватит на завтрак и ещё на одну порцию, когда захочешь приготовить сама."
-    $ day_02_give_breakfast_ingredients()
-    day01_momo "Нажми на слот столика, и откроется сумка. Выбери из неё хлеб для одного слота и варенье для другого. Остальные оставь пустыми и нажми «Приготовить»."
-
+# Keep the original scene labels as return points for older saves.
 label day_02_breakfast_at_counter:
     menu:
         "Открыть кухонный столик":
@@ -172,27 +167,47 @@ label day_02_breakfast_eating:
 
 
 label dormitory_5_cook:
-    $ day_02_breakfast_slots = (None,) * len(day_02_breakfast_slots)
+    if momo_morning_stage == "cook":
+        jump momo_morning_cook
+    $ kitchen_open = True
+    $ kitchen_dish = kitchen_active_recipe if kitchen_knows_recipe(kitchen_active_recipe) else kitchen_starter_recipes[0]
     while True:
-        call screen day_02_breakfast_cooking(tutorial=False)
-        if _return != "cook":
+        call screen kitchen_workspace(kitchen_dish)
+        $ kitchen_command, kitchen_dish = _return
+        if kitchen_command == "close":
+            $ kitchen_open = False
             jump academy_location
+        if kitchen_command == "experiment":
+            $ day_02_breakfast_slots = (None,) * len(day_02_breakfast_slots)
+            call screen day_02_breakfast_cooking(tutorial=False, freeform=True)
+            if _return == "cook" and kitchen_selected_dish():
+                call kitchen_finish_attempt(kitchen_selected_dish(), use_recipe=False) from kitchen_after_experiment
+            $ day_02_breakfast_slots = (None,) * len(day_02_breakfast_slots)
+        elif kitchen_knows_recipe(kitchen_dish) and kitchen_has_ingredients(kitchen_recipes[kitchen_dish]):
+            call kitchen_finish_attempt(kitchen_dish, automatic=(kitchen_command == "auto")) from kitchen_after_recipe_attempt
+
+label kitchen_finish_attempt(dish, automatic=False, use_recipe=True):
+    $ kitchen_preparation = KitchenPreparation(dish, use_recipe)
+    if dish == "spoiled_food":
         $ kitchen_result_quality = 0
-        if kitchen_selected_dish() not in (None, "spoiled_food"):
-            $ kitchen_timing_session = KitchenTiming()
-            call screen kitchen_timing(kitchen_timing_session)
-            $ kitchen_result_quality = _return
-        $ prepared_dish = day_02_cook_breakfast(quality=kitchen_result_quality)
-        if prepared_dish == "spoiled_food":
-            $ renpy.notify(_("Блюдо испортилось."))
-        elif prepared_dish:
-            $ prepared_name = renpy.translate_string(item_database[prepared_dish]["name"])
-            $ renpy.notify(renpy.translate_string(_("Приготовлено: {dish} · {quality}%")).format(dish=prepared_name, quality=kitchen_result_quality))
-        else:
-            $ renpy.notify(_("В сумке нет места для готового блюда."))
+    elif automatic and kitchen_mastery(dish) == 3:
+        $ kitchen_result_quality = 100
+    else:
+        $ kitchen_timing_session = KitchenTiming()
+        call screen kitchen_timing(kitchen_timing_session)
+        $ kitchen_result_quality = _return
+    $ prepared_dish = kitchen_preparation.finish(kitchen_result_quality)
+    if prepared_dish == "spoiled_food":
+        $ renpy.notify(_("Блюдо испортилось."))
+    elif prepared_dish:
+        $ prepared_name = renpy.translate_string(item_database[prepared_dish]["name"])
+        $ renpy.notify(renpy.translate_string(_("Приготовлено: {dish} · {quality}%")).format(dish=prepared_name, quality=kitchen_result_quality))
+    else:
+        $ renpy.notify(_("В сумке нет места для готового блюда."))
+    return
 
 
-screen day_02_breakfast_cooking(tutorial=True):
+screen day_02_breakfast_cooking(tutorial=True, freeform=False):
     modal True
     zorder 150
     default wrong_recipe = False
@@ -204,13 +219,13 @@ screen day_02_breakfast_cooking(tutorial=True):
         use kitchen_recipe_book
     elif ingredient_slot is None:
         key "game_menu" action Return("close")
-        use day_02_breakfast_counter(wrong_recipe, tutorial)
+        use day_02_breakfast_counter(wrong_recipe, tutorial, freeform)
     else:
         key "game_menu" action SetScreenVariable("ingredient_slot", None)
         use day_02_breakfast_ingredient_picker(ingredient_slot)
 
 
-screen day_02_breakfast_counter(wrong_recipe, tutorial):
+screen day_02_breakfast_counter(wrong_recipe, tutorial, freeform=False):
     add "gui/overlay/confirm.png"
 
     frame:
@@ -262,7 +277,7 @@ screen day_02_breakfast_counter(wrong_recipe, tutorial):
                         size 35
                         color "#FFC1CF"
 
-            if not tutorial and kitchen_active_recipe:
+            if not tutorial and not freeform and kitchen_active_recipe:
                 $ active_dish = renpy.translate_string(item_database[kitchen_active_recipe]["name"])
                 $ purchasable, unavailable, cost = kitchen_missing_purchase(kitchen_active_recipe)
                 text _("Рецепт · [active_dish]") xalign 0.5 size 35 color "#FFD992"
@@ -292,7 +307,7 @@ screen day_02_breakfast_counter(wrong_recipe, tutorial):
                     id "breakfast_cook"
                     style "cooking_button"
                     action If(dish, Return("cook"), SetScreenVariable("wrong_recipe", True))
-                if not tutorial:
+                if not tutorial and not freeform:
                     textbutton _("Рецепты"):
                         id "kitchen_recipes"
                         style "cooking_button"

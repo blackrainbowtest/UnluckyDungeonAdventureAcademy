@@ -27,15 +27,13 @@ screen nyra_player_panel(title, close_label, close_action, panel_size, close_id=
 define nyra_sheet_tabs = (
     ("profile", _("Профиль")), ("squad", _("Отряд")), ("equipment", _("Экипировка")),
     ("inventory", _("Инвентарь")), ("skills", _("Навыки")),
-    ("talents", _("Таланты")), ("contacts", _("Контакты")),
+    ("talents", _("Таланты")), ("contacts", _("Контакты")), ("quests", _("Задания")),
 )
 
 screen nyra_character_sheet(initial_tab="profile", battle=None):
     modal True
     zorder 150
-    if battle is not None:
-        on "hide" action Function(battle.close_inventory)
-    use nyra_character_sheet_content(initial_tab, "nyra_character_sheet")
+    use nyra_character_sheet_content(initial_tab, "nyra_character_sheet", battle=battle)
 
 screen nyra_profile():
     modal True
@@ -52,7 +50,7 @@ screen nyra_talents():
     zorder 150
     use nyra_character_sheet_content("talents", "nyra_talents")
 
-screen nyra_character_sheet_content(initial_tab, owner, tutorial_food=None):
+screen nyra_character_sheet_content(initial_tab, owner, tutorial_food=None, battle=None):
     default sheet = {"tab": initial_tab, "inventory_category": "resources",
                      "inventory_selected": None, "equipment_slot": None, "equipment_selected": None}
     $ tab = sheet["tab"]
@@ -101,11 +99,11 @@ screen nyra_character_sheet_content(initial_tab, owner, tutorial_food=None):
                     xysize (240, 72)
                     text_size 34
                     selected (tab == tab_id)
-                    sensitive (not tutorial_food or tab_id == "inventory")
-                    action SetDict(sheet, "tab", tab_id)
+                    sensitive (not (tutorial_food or battle) or tab_id == "inventory") and (tab_id != "quests" or squad_battle is None)
+                    action (Show("academy_quests", journal=True) if tab_id == "quests" else SetDict(sheet, "tab", tab_id))
 
         if tab == "inventory":
-            use nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_height)
+            use nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_height, battle=battle)
         elif tab == "squad":
             use nyra_squad_contents(panel_width, panel_height)
         elif tab == "equipment":

@@ -4,19 +4,32 @@ define squad_control_groups = {
     "defense": (("guard", _("Защита")), ("evade", _("Уклонение")), ("retreat", _("Отступить"))),
 }
 
+define squad_battle_backgrounds = {
+    "stone_dungeon": "images/locations/battle/stone_dungeon.png",
+    "cave": "images/locations/battle/cave.png",
+    "forest": "images/locations/battle/forest.png",
+    "academy_arena": "images/locations/battle/academy_arena.png",
+    "boss_room": "images/locations/battle/boss_room.png",
+}
+
 init python:
+    def squad_combat_art(character_id):
+        path = "images/characters/{0}/sprites/combat/{0}_combat.png".format(character_id)
+        return path if renpy.loadable(path) else None
+
     def squad_battle_position(unit):
         depth, lane = unit["cell"]
         x = 1055 - 351 * depth if unit["side"] == "ally" else 1505 + 351 * depth
         return x + (96, 0, -82)[lane], 805 + 186 * lane - 40 * depth
 
     def squad_battle_sprite_size(unit):
-        if unit["key"] == "nyra":
-            return int(960 * combat_nyra_zoom), int(1020 * combat_nyra_zoom)
         return 515, 590
 
     def squad_battle_sprite(battle, unit):
         if unit["side"] == "ally":
+            art = squad_combat_art(unit["entity"])
+            if art:
+                return art
             if unit["entity"] != "nyra":
                 npc_id = unit["entity"]
                 path = "images/characters/{0}/sprites/special/{0}_combat.png".format(npc_id)
@@ -33,6 +46,9 @@ init python:
             pose = "arm_broken" if monster_id == "stone_guardian" else "part_broken"
             if renpy.has_image((tag, pose), exact=True):
                 return tag + " " + pose
+        art = squad_combat_art(monster_id)
+        if art and monster_id != "cave_bat":
+            return Transform(art, xzoom=-1)
         return dungeon_enemy_image(monster_id)
 
     def squad_battle_target(battle):
@@ -68,6 +84,8 @@ init python:
         return renpy.translate_string(title)
 
     def squad_battle_action_note(battle, actor, action):
+        if not battle.actions_left(battle.action_pool(action)):
+            return _("Действие потрачено")
         if action == "spell" and actor["mp"] < training_spell_cost:
             return _("Мало маны")
         if action == "heal":
@@ -83,6 +101,12 @@ transform squad_battle_number_motion:
     alpha 1.0
     yoffset 8
     easeout 0.34 yoffset -24
+
+screen squad_battle_backdrop(battle):
+    zorder -10
+    $ backdrop = squad_battle_backgrounds.get(getattr(battle, "background_kind", None))
+    if backdrop and renpy.loadable(backdrop):
+        add Transform(backdrop, xysize=(config.screen_width, config.screen_height), fit="contain") id "squad_battle_background"
 
 screen squad_battle_scene(battle):
     zorder 145
@@ -234,6 +258,28 @@ screen squad_battle_unit_status(battle, unit, selected, targetable, affected, da
             color ("#9FE5FF" if resource == "mp" else "#9FE9B9" if amount > 0 else "#FFC5C6")
             outlines [(3, "#21152B", 0, 0)]
 
+screen squad_action_budget(battle):
+    frame:
+        id "squad_action_budget"
+        xpos combat_edge
+        ypos ((combat_touch_actions_y if renpy.variant("touch") else combat_actions_y) - 40)
+        background Solid(combat_panel_fill)
+        padding (23, 15)
+        hbox:
+            spacing 26
+            for pool, symbol, title in (("main", "●", _("Основное")), ("bonus", "■", _("Дополнительное"))):
+                $ remaining = battle.actions_left(pool)
+                $ total = battle.actions_total(pool)
+                hbox:
+                    spacing 10
+                    text symbol size 34 color (combat_gold if remaining else combat_muted)
+                    text "{} {}/{}".format(renpy.translate_string(title), remaining, total):
+                        id ("squad_actions_" + pool)
+                        size 32
+                        color (combat_ink if remaining else combat_muted)
+                        substitute False
+
+
 screen squad_battle_controls(battle):
     zorder 146
 
@@ -248,6 +294,8 @@ screen squad_battle_controls(battle):
         $ back = reset_action if selected_action else close_panel
         key "game_menu" action (back if menu_group else ShowMenu())
 
+        use squad_action_budget(battle)
+
         hbox:
             xalign 1.0
             xoffset -combat_edge
@@ -255,8 +303,15 @@ screen squad_battle_controls(battle):
             spacing 10
             for group, title in (("attack", _("Атака")), ("defense", _("Защита")), ("magic", _("Навыки")),
                                  ("items", _("Вещи")), ("inspect", _("Осмотр"))):
+                $ pool = "main" if group in ("attack", "defense") else "bonus" if group in ("magic", "items") else None
                 use combat_command_button(group, title, reset_action + [SetField(battle, "menu_group", group)],
-                                          "squad_menu_" + group, selected=group == menu_group)
+                                          "squad_menu_" + group, selected=group == menu_group,
+                                          enabled=(pool is None or battle.actions_left(pool) > 0))
+            textbutton _("Закончить\nход"):
+                id "squad_end_turn"
+                style "combat_command"
+                xysize ((190, 188) if touch else (180, 146))
+                action Return(("end_turn", None, False))
 
         if menu_group:
             $ panel_width = 776 if menu_group in ("inspect", "log") else 1110
@@ -292,15 +347,16 @@ screen squad_battle_controls(battle):
                                 textbutton _("Инвентарь"):
                                     id "squad_full_inventory"
                                     style "combat_command"
-                                    action [Function(battle.open_inventory), Show("nyra_character_sheet", initial_tab="inventory", battle=battle)]
+                                    action Show("nyra_character_sheet", initial_tab="inventory", battle=battle)
+                                    sensitive battle.available("inventory_use")
                     else:
                         $ actions = squad_control_groups[menu_group]
                         if menu_group == "attack" and not battle.formation_rules:
                             $ actions = tuple((key, title) for key, title in actions if key != "part")
-                        if menu_group == "attack" and actor["key"] == "ironclad":
-                            $ actions += (("forgebreaker", _("Сокрушитель наковален")),)
                         if menu_group == "magic":
                             $ actions = tuple((key, title) for key, title in actions if actor["key"] == "nyra" or (actor["key"] == "aurelia" and key != "talent"))
+                            if actor["key"] == "ironclad":
+                                $ actions = (("forgebreaker", _("Сокрушитель наковален")),)
                             if not actions:
                                 text _("У бойца нет доступных навыков") size 32 color combat_muted
                         if actions:

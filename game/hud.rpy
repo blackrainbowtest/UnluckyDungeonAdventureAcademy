@@ -25,14 +25,70 @@ init python:
 
     def exploration_ui_active():
         return (not main_menu and not _menu
+                and not kitchen_open and not any(renpy.get_screen(name) for name in ("academy_quests", "academy_timetable_panel", "nyra_inventory", "nyra_character_sheet", "world_map"))
                 and squad_battle is None and not dialogue_ui_active())
+
+
+    def academy_room_interactions(location, period, guests):
+        if momo_morning_stage:
+            if momo_morning_stage == "cook" and location == "dormitory_5_kitchen":
+                return [("kitchen_counter", _("Кухонный столик"), Jump("dormitory_5_cook"))]
+            return []
+        activities = [(guest + "_visit", dormitory_guest_details[guest][1], Jump(dormitory_guest_details[guest][2]))
+                      for guest in guests]
+        if location == "dormitory_5" and player.get("room_access"):
+            activities.extend((
+                ("room_bed", _("Кровать"), Jump("academy_room_rest")),
+                ("room_computer", _("Компьютер"), Show("monster_encyclopedia")),
+                ("room_bookshelf", _("Книжная полка"), None),
+            ))
+        elif location == "dormitory_5_kitchen" and day_02_breakfast_cooked:
+            activities.append(("kitchen_counter", _("Кухонный столик"), Jump("dormitory_5_cook")))
+        elif location == "academy_courtyard":
+            activities.append(("expedition_trade", _("Лавка экспедиций"), Jump("expedition_trader")))
+        elif location == "academy_hall":
+            activities.extend((
+                ("academy_trade", _("Магазин академии"), Jump("academy_trader")),
+                ("academy_order", _("Доска заданий"), Show("academy_quests") if academy_location_available("quest_board") else None),
+            ))
+        elif location == "academy_forge":
+            activities.append(("ironclad_visit", _("Поговорить с Айронклад"), Jump("ironclad_visit")))
+        elif location == "academy_alchemy":
+            activities.append(("academy_use_alchemy", _("Алхимический стол"), Jump("academy_use_alchemy")))
+        elif location == "academy_classroom":
+            activities.append(("academy_timetable_open", _("Расписание"), Show("academy_timetable_panel")))
+            lesson = academy_current_lesson()
+            lesson_scene = academy_lesson_scenes.get(lesson[2]) if lesson else None
+            if lesson_scene:
+                activities.append(("academy_visit_lesson", _("Посетить урок"), Jump(lesson_scene)))
+            elif day_02_short_break_pending():
+                activities.append(("academy_short_break", _("Перемена с Момо"), Jump("day_02_short_break")))
+        elif location == "dining_hall":
+            activities.extend((
+                ("academy_lunch_buy", _("Купить обед"), Jump("academy_cafeteria_buy")),
+                ("academy_lunch_sit", _("Сесть за стол"), Jump("academy_cafeteria_sit")),
+            ))
+            if academy_lunch_is_open():
+                activities.append(("academy_lunch_wait", _("Дождаться занятия"), Jump("academy_cafeteria_wait")))
+        elif location == "quest_board":
+            activities.append(("academy_route_order", _("Доска заданий"), Show("academy_quests")))
+        elif location == "training_grounds":
+            if training_permit and period == "morning":
+                activities.append(("academy_wait_until_noon", _("Дождаться 12:00"), Jump("academy_wait_until_noon")))
+            elif not training_permit:
+                activities.append(("training_briefing", _("Инструктаж"), Jump("academy_practice_briefing")))
+            if training_waiting_slime:
+                activities.append(("training_claim", _("Забрать добычу"), Jump("training_claim_loot")))
+            if starter_cave_waiting_loot:
+                activities.append(("starter_cave_claim", _("Забрать предметы"), Jump("starter_cave_claim_loot")))
+        return activities
 
 
 screen hud(story_mode=False, location_title=None):
     if exploration_ui_active():
         $ eye_path = "images/ui/hud/eye_closed.png" if hud_collapsed else "images/ui/hud/eye_open.png"
         $ eye_size = (128, 128) if renpy.variant("touch") else (96, 96)
-        $ guests = () if story_mode else dormitory_guests(world_state["current_location"])
+        $ guests = () if story_mode or momo_morning_stage else dormitory_guests(world_state["current_location"])
 
         for index, guest in enumerate(guests):
             $ sprite, title, visit = dormitory_guest_details[guest]
@@ -54,8 +110,9 @@ screen hud(story_mode=False, location_title=None):
             offset (-32, 32)
             alt (_("Показать HUD") if hud_collapsed else _("Скрыть HUD"))
             action ToggleVariable("hud_collapsed")
+            sensitive (not momo_morning_stage)
 
-        if not hud_collapsed:
+        if not hud_collapsed or momo_morning_stage:
             use hud_calendar(location_title)
 
             $ avatar_path = nyra_avatars.get(player["avatar"])
@@ -84,6 +141,7 @@ screen hud(story_mode=False, location_title=None):
                     hover_background Solid("#E9B2FF18")
                     alt _("Профиль Найры")
                     action Show("nyra_character_sheet", initial_tab="profile")
+                    sensitive (not momo_morning_stage)
 
                 hbox:
                     pos (625, 120)
@@ -118,29 +176,54 @@ screen hud(story_mode=False, location_title=None):
                     ("hud_map.png", _("Карта"), Show("world_map", story_mode=story_mode)),
                     ("hud_inventory.png", _("Инвентарь"), Show("nyra_character_sheet", initial_tab="inventory")),
                     ("hud_skills.png", _("Навыки"), Show("nyra_character_sheet", initial_tab="skills")),
-                    ("hud_courtyard.png", _("Главный двор"), None),
+                    ("hud_quests.png", _("Задания"), Show("academy_quests", journal=True)),
                 ):
+                    $ tutorial_inventory = icon == "hud_inventory.png" and momo_morning_stage in ("drink", "eat")
+                    $ shortcut_action = Jump("momo_morning_inventory") if tutorial_inventory else shortcut
                     $ icon_path = "images/ui/hud/" + icon
-                    $ icon_image = Transform(icon_path, xysize=shortcut_size)
-                    imagebutton:
-                        id icon.removesuffix(".png")
-                        idle icon_image
-                        hover Transform(icon_path.removesuffix(".png") + "_hover.png", xysize=shortcut_size)
-                        insensitive icon_image
-                        alt title
-                        action shortcut
-                        sensitive (shortcut is not None)
+                    $ hover_path = icon_path.removesuffix(".png") + "_hover.png"
+                    if renpy.loadable(icon_path):
+                        imagebutton:
+                            id icon.removesuffix(".png")
+                            idle Transform(icon_path, xysize=shortcut_size)
+                            hover Transform(hover_path if renpy.loadable(hover_path) else icon_path, xysize=shortcut_size)
+                            at Transform(alpha=1.0 if tutorial_inventory else 0.9)
+                            alt title
+                            action shortcut_action
+                            sensitive (not momo_morning_stage or tutorial_inventory)
+                    else:
+                        textbutton title:
+                            id icon.removesuffix(".png")
+                            style "inventory_action_button"
+                            text_size 26
+                            xysize shortcut_size
+                            at Transform(alpha=0.9)
+                            action shortcut_action
+                            sensitive (not momo_morning_stage)
+
+            if not story_mode and quest_tracked:
+                use quest_tracker()
+
+            if momo_morning_stage in ("drink", "eat"):
+                text _("Момо · Открой сумку ↑"):
+                    pos (184, 421)
+                    size 30
+                    color "#FFE29A"
+                    outlines [(2, "#21152B")]
 
         if day_01_completed and not story_mode:
-            use academy_activity_buttons(guests)
+            use academy_activity_buttons(guests if not momo_morning_stage else ())
 
 
 screen academy_activity_buttons(guests):
     $ location = world_state["current_location"]
     $ period = game_calendar["time_of_day"]
-    $ in_room = location == "dormitory_5" and player.get("room_access")
     $ touch = renpy.variant("touch")
     $ travel_width = 710 if touch else 620
+    $ next_location = momo_morning_next_location() if momo_morning_stage else quest_next_step(location)
+    $ travel_options = academy_travel_options(location)
+    $ activities = academy_room_interactions(location, period, guests)
+    $ suggested_action = quest_local_action(location) if not momo_morning_stage else "kitchen_counter" if momo_morning_stage == "cook" else None
 
     vbox:
         xalign 1.0
@@ -148,137 +231,82 @@ screen academy_activity_buttons(guests):
         ycenter 0.5
         xsize travel_width
         spacing (13 if touch else 10)
+        at Transform(alpha=0.9)
 
-        for guest in guests:
-            $ _sprite, title, visit = dormitory_guest_details[guest]
-            textbutton title:
-                id (guest + "_visit")
-                style "location_activity_button"
-                action Jump(visit)
+        if not momo_morning_stage and location in ("academy_courtyard", "training_grounds"):
+            $ map_guided = next_location is not None and not any(destination == next_location and enabled
+                                                               for _, _, destination, enabled, _ in travel_options)
+            use travel_button("academy_routes", _("Маршруты по академии"), Show("world_map"), travel_width, guided=map_guided)
 
-        if location in ("academy_courtyard", "training_grounds"):
-            use travel_button("academy_routes", _("Маршруты по академии"), Show("world_map"), travel_width)
+        for button_id, title, destination, enabled, direction in travel_options:
+            $ guided = destination == next_location and next_location is not None
+            $ travel_action = None
+            if enabled:
+                if momo_morning_stage in momo_morning_travel_reminders:
+                    $ travel_action = Jump("momo_morning_remind_before_leaving")
+                elif momo_morning_stage and next_location is not None and destination != next_location:
+                    $ travel_action = Jump("momo_morning_wrong_way")
+                else:
+                    $ travel_action = [SetDict(world_state, "current_location", destination), Jump("academy_location")]
+            use travel_button(button_id, title, travel_action, travel_width, direction=direction, enabled=enabled, guided=guided)
 
-        if location == "academy_courtyard":
-            textbutton _("Лавка экспедиций"):
-                id "expedition_trade"
-                style "location_activity_button"
-                action Jump("expedition_trader")
+    if activities or (not momo_morning_stage and location == "training_grounds"):
+        vbox:
+            xalign 0.49
+            ycenter 0.69
+            spacing 16
+            at Transform(alpha=0.9)
 
-        if location == "academy_hall":
-            textbutton _("Магазин академии"):
-                id "academy_trade"
-                style "location_activity_button"
-                action Jump("academy_trader")
-            textbutton _("Доска заданий"):
-                id "academy_order"
-                style "location_activity_button"
-                sensitive academy_location_available("quest_board")
-                action Jump("academy_slime_order")
-        elif location == "academy_forge":
-            textbutton _("Поговорить с Айронклад"):
-                id "ironclad_visit"
-                style "location_activity_button"
-                action Jump("ironclad_visit")
-        elif location == "academy_alchemy":
-            textbutton _("Алхимический стол"):
-                id "academy_use_alchemy"
-                style "location_activity_button"
-                action Jump("academy_use_alchemy")
-        elif location == "academy_classroom":
-            $ lesson = academy_current_lesson()
-            $ lesson_scene = academy_lesson_scenes.get(lesson[2]) if lesson else None
-            if lesson_scene:
-                textbutton _("Посетить урок"):
-                    id "academy_visit_lesson"
-                    style "location_activity_button"
-                    action Jump(lesson_scene)
-            elif day_02_short_break_pending():
-                textbutton _("Перемена с Момо"):
-                    style "location_activity_button"
-                    action Jump("day_02_short_break")
-        elif location == "dining_hall":
-            textbutton _("Купить обед"):
-                id "academy_lunch_buy"
-                style "location_activity_button"
-                action Jump("academy_cafeteria_buy")
-            textbutton _("Сесть за стол"):
-                id "academy_lunch_sit"
-                style "location_activity_button"
-                action Jump("academy_cafeteria_sit")
-            if academy_lunch_is_open():
-                use academy_lunch_wait_button(Jump("academy_cafeteria_wait"))
-        elif location == "quest_board":
-            textbutton _("Посмотреть заказ"):
-                id "academy_route_order"
-                style "location_activity_button"
-                action Jump("academy_slime_order")
-        elif location == "training_grounds":
-            use academy_dungeon_tiles(training_permit and period in ("day", "evening"), touch)
-            if training_permit and period == "morning":
-                fixed:
-                    xysize (travel_width, 180 if touch else 154)
-                    use academy_dungeon_tile("academy_wait_until_noon", _("Дождаться 12:00"),
-                        Jump("academy_wait_until_noon"), 122 if touch else 108, touch, symbol="12:00")
-            elif not training_permit:
-                textbutton _("Инструктаж"):
-                    id "training_briefing"
-                    style "location_activity_button"
-                    action Jump("academy_practice_briefing")
-            if training_waiting_slime:
-                textbutton _("Забрать добычу"):
-                    id "training_claim"
-                    style "location_activity_button"
-                    action Jump("training_claim_loot")
-            if starter_cave_waiting_loot:
-                textbutton _("Забрать предметы у инструктора"):
-                    id "starter_cave_claim"
-                    style "location_activity_button"
-                    action Jump("starter_cave_claim_loot")
-        elif location == "dormitory_5_corridor":
-            use travel_button("corridor_nyra_room", _("Комната Найры"),
-                              [SetDict(world_state, "current_location", "dormitory_5"), Jump("academy_location")],
-                              travel_width, enabled=bool(player.get("room_access")))
-            for room_id, room in dormitory_5_shared_rooms.items():
-                use travel_button("corridor_" + room_id, room["name"],
-                                  [SetDict(world_state, "current_location", room_id), Jump("academy_location")], travel_width)
-            use travel_button("corridor_courtyard", _("Выйти на площадь академии"),
-                              [SetDict(world_state, "current_location", "academy_courtyard"), Jump("academy_location")],
-                              travel_width, direction="exit")
-        elif location in dormitory_5_shared_rooms:
-            if location == "dormitory_5_kitchen" and day_02_breakfast_cooked:
-                textbutton _("Кухонный столик"):
-                    id "kitchen_counter"
-                    style "location_activity_button"
-                    action Jump("dormitory_5_cook")
-            use travel_button("shared_room_to_corridor", _("Выйти в коридор"),
-                              [SetDict(world_state, "current_location", "dormitory_5_corridor"), Jump("academy_location")],
-                              travel_width, direction="exit")
-        elif in_room:
-            if period == "morning" and "training_grounds" not in world_state["unlocked_locations"]:
-                use travel_button("room_to_class", _("В главный корпус"),
-                                  [SetDict(world_state, "current_location", "academy_hall"), Jump("academy_location")], travel_width)
-        for title, destination in academy_building_links.get(location, ()):
-            $ available = destination is not None and (destination not in academy_lesson_unlocks or academy_location_available(destination))
-            $ travel_action = [SetDict(world_state, "current_location", destination), Jump("academy_location")] if available else None
-            $ direction = "exit" if destination == "academy_courtyard" or (destination == "academy_hall" and location != "academy_courtyard") else "enter"
-            if location == "academy_hall" and destination == "academy_left_wing":
-                $ direction = "left"
-            use travel_button("academy_to_" + destination if destination else None, title, travel_action,
-                              travel_width, direction=direction, enabled=available)
-
-        if academy_courtyard_return_available(location):
-            use travel_button("academy_route_return", _("Выйти на площадь академии"),
-                              [SetDict(world_state, "current_location", "academy_courtyard"), Jump("academy_location")],
-                              travel_width, direction="exit")
-
-    if in_room:
-        use nyra_room_actions()
-    elif location == "academy_classroom":
-        use academy_timetable(lesson)
+            if location == "training_grounds":
+                use academy_dungeon_tiles(training_permit and period in ("day", "evening"), touch, suggested_action)
+            if activities:
+                $ tile_size = 170 if touch else 154
+                for start in range(0, len(activities), 3):
+                    hbox:
+                        xalign 0.5
+                        spacing 26
+                        for button_id, title, activity in activities[start:start + 3]:
+                            use academy_interaction_tile(button_id, title, activity, tile_size,
+                                                         guided=(button_id == suggested_action))
 
 
-screen academy_dungeon_tiles(open_now, touch):
+screen academy_interaction_tile(button_id, title, activity, size, guided=False):
+    $ art_id = "academy_order" if button_id == "academy_route_order" else button_id
+    $ path = "images/ui/dungeons/wait_until_noon.png" if art_id == "academy_wait_until_noon" else "images/ui/academy/" + art_id + ".png"
+    $ label = renpy.translate_string(title)
+    vbox:
+        xsize (size + 28)
+        spacing 8
+        button:
+            id button_id
+            style "inventory_action_button"
+            xalign 0.5
+            xysize (size, size)
+            if guided:
+                background Solid("#3D6754")
+                hover_background Solid("#50896E")
+            action activity
+            alt label
+            if renpy.loadable(path):
+                add Transform(path, xysize=(size - 20, size - 20), fit="contain") align (0.5, 0.5)
+            else:
+                text label:
+                    align (0.5, 0.5)
+                    text_align 0.5
+                    xmaximum (size - 18)
+                    size 25
+                    color ("#FFF1C1" if activity is not None else "#C6B6CC")
+                    substitute False
+        text label:
+            xalign 0.5
+            text_align 0.5
+            size 25
+            color "#FFF1C1"
+            outlines [(2, "#21152B")]
+            substitute False
+
+
+screen academy_dungeon_tiles(open_now, touch, suggested_action=None):
     $ tile_size = 232 if touch else 212
 
     grid 2 2:
@@ -287,10 +315,10 @@ screen academy_dungeon_tiles(open_now, touch):
 
         use academy_dungeon_tile("training_entry", _("Учебное подземелье"),
             Jump("training_dungeon_entry") if open_now else None, tile_size, touch,
-            picture="images/locations/training_dungeon.png")
+            picture="images/locations/training_dungeon.png", guided=(suggested_action == "training_entry"))
         use academy_dungeon_tile("starter_cave_entry", _("Начальная пещера"),
             Jump("starter_cave_entry") if open_now else None, tile_size, touch,
-            picture="images/locations/starter_cave_entrance.png")
+            picture="images/locations/starter_cave_entrance.png", guided=(suggested_action == "starter_cave_entry"))
         use academy_dungeon_tile("toxic_dungeon", _("Токсичное подземелье"),
             None, tile_size, touch, tint="#263B2B")
         use academy_dungeon_tile("lava_dungeon", _("Лавовое подземелье"),
@@ -298,7 +326,7 @@ screen academy_dungeon_tiles(open_now, touch):
 
 
 screen academy_dungeon_tile(tile_id, title, tile_action, tile_size, touch,
-                           picture=None, symbol=None, tint="#382A49"):
+                           picture=None, symbol=None, tint="#382A49", guided=False):
     $ available = tile_action is not None
     $ inner_size = tile_size - 12
     $ caption_width = (360 if symbol else tile_size)
@@ -310,6 +338,9 @@ screen academy_dungeon_tile(tile_id, title, tile_action, tile_size, touch,
         button:
             id tile_id
             style "inventory_action_button"
+            if guided:
+                background Solid("#376451")
+                hover_background Solid("#4F856E")
             xalign 0.5
             xysize (tile_size, tile_size)
             padding (6, 6)
@@ -385,6 +416,19 @@ screen academy_routes():
             use travel_button("academy_routes_back", _("Назад"), close_routes, 304, direction="exit")
 
 
+screen academy_timetable_panel():
+    modal True
+    zorder 150
+    key "game_menu" action Hide("academy_timetable_panel")
+    add "gui/overlay/confirm.png"
+    use academy_timetable(academy_current_lesson())
+    textbutton _("Закрыть"):
+        style "inventory_action_button"
+        xalign 0.5
+        yalign 0.93
+        action Hide("academy_timetable_panel")
+
+
 screen academy_timetable(lesson):
     $ today = calendar_weekday()
     $ next_day, next_start, next_end, next_subject = academy_next_lesson()
@@ -442,54 +486,6 @@ screen academy_timetable_row(cells, text_color, current_day=False):
                     bold (current_day and index == 0)
 
 
-screen nyra_room_actions():
-    $ touch_layout = renpy.variant("touch")
-    if touch_layout:
-        $ positions = ((700, 1000), (1860, 1000), (700, 1212), (1860, 1212))
-    else:
-        # Stagger the labels for the two objects that sit close together.
-        $ positions = ((245, 1130), (590, 1234), (1190, 1130), (2180, 1130))
-
-    $ door_width = 1072 if touch_layout else 438
-    fixed:
-        xcenter positions[0][0]
-        ypos positions[0][1]
-        xysize (door_width, 106)
-        use travel_button("room_door", _("Выйти в коридор"),
-                          [SetDict(world_state, "current_location", "dormitory_5_corridor"), Jump("academy_location")],
-                          door_width, direction="exit")
-
-    for index, (button_id, title, room_action) in enumerate((
-        ("room_bookshelf", _("Книжная полка"), None),
-        ("room_bed", _("Кровать"), Jump("academy_room_rest")),
-        ("room_computer", _("Компьютер"), Show("monster_encyclopedia")),
-    ), start=1):
-        textbutton title:
-            id button_id
-            style "dormitory_action_button"
-            xcenter positions[index][0]
-            ypos positions[index][1]
-            xsize (1072 if touch_layout else None)
-            action room_action
-            sensitive (room_action is not None)
-
-
-style dormitory_action_button is academy_activity_button:
-    insensitive_background Solid("#21152BE8")
-
-style dormitory_action_button:
-    variant "touch"
-    yminimum 180
-
-style dormitory_action_button_text is academy_activity_button_text:
-    insensitive_color "#B6A5BF"
-    align (0.5, 0.5)
-
-style dormitory_action_button_text:
-    variant "touch"
-    size 58
-
-
 style academy_activity_button is button:
     xalign 1.0
     yminimum 76
@@ -503,21 +499,16 @@ style academy_activity_button_text is button_text:
     color "#FFF1C1"
     insensitive_color "#B6A5BF"
 
-style location_activity_button is academy_activity_button:
+style location_activity_button is travel_button:
     xfill True
-    yminimum 78
-    padding (24, 12)
 
-style location_activity_button_text is academy_activity_button_text:
-    size 34
-
-style location_activity_button:
-    variant "touch"
-    yminimum 100
+style location_activity_button_text is inventory_action_button_text:
+    align (0.0, 0.5)
+    size 32
 
 style location_activity_button_text:
     variant "touch"
-    size 38
+    size 37
 
 
 screen hud_calendar(location_title=None, show_location=True):

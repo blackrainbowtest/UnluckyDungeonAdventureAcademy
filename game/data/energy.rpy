@@ -64,6 +64,7 @@ init python:
             nyra_energy["locked"] = True
         else:
             energy_add_bonus()
+        quest_event("use", "energy_drink")
         return True
 
     def energy_capsules():

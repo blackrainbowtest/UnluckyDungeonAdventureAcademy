@@ -57,6 +57,7 @@ label aurelia_aspect_combat_smoke_start:
     $ assert aurelia_test_fight.ally_turn("spell", "enemy_0")
     $ assert aurelia_test_target["max_hp"] - aurelia_test_target["hp"] == aurelia_test_light_damage + 5
     $ assert aurelia_test_target["effects"]["slow"] == 2
+    $ assert aurelia_test_fight.ally_turn("end_turn")
     $ calendar_set_hour(6)
     $ assert aurelia_test_fight.available("heal")
     jump academy_location

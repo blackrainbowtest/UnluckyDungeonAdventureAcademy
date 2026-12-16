@@ -73,6 +73,7 @@ init python:
 
     def record_monster_victory(monster_id):
         monster_victory_counts[monster_id] = monster_victories(monster_id) + 1
+        quest_event("kill", monster_id)
 
     def nyra_record_stat(stat, amount=1):
         nyra_adventure_stats[stat] = nyra_adventure_stats.get(stat, 0) + amount

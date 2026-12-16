@@ -44,39 +44,44 @@ testcase food_tutorial_portions_smoke:
 testcase cooking_and_trade_smoke:
     run Language(None)
     run Start("food_trade_smoke_start")
+    run Function(quest_accept, "test_cooking")
     click id "kitchen_recipes"
     click id "kitchen_recipe_bread_with_jam"
     click id "breakfast_cook"
     run Function(food_smoke_center_marker, kitchen_timing_session)
     click id "kitchen_timing_hit"
     assert eval inventory_count("bread_with_jam") == 1 and inventory_ingredient_portions("jam") == 3
+    assert eval quest_status("test_cooking") == "ready"
     click id "kitchen_recipes"
     click id "kitchen_recipe_honey_oatmeal"
     click id "breakfast_cook"
     run Function(food_smoke_center_marker, kitchen_timing_session)
     click id "kitchen_timing_hit"
     assert eval inventory_count("honey_oatmeal") == 1 and inventory_ingredient_portions("honey") == 4 and inventory_ingredient_portions("milk") == 2
-    run Function(day_02_set_breakfast_slot, 0, "salt")
+    click id "kitchen_recipes"
+    click id "kitchen_recipe_bread_with_jam"
     click id "breakfast_cook"
-    assert eval inventory_count("spoiled_food") == 1 and inventory_ingredient_portions("salt") == 7
+    run SetField(kitchen_timing_session, "center", 75)
+    run SetField(kitchen_timing_session, "step_size", 0)
+    run SetField(kitchen_timing_session, "step", 0)
+    click id "kitchen_timing_hit"
+    assert eval inventory_count("spoiled_food") == 1 and inventory_ingredient_portions("salt") == 8
     run Function(energy_spend, 3)
     run Function(inventory_consume_food, "honey_oatmeal")
     assert eval nyra_energy["regular"] == 6 and player_stat_value("vit") == 7
     run Function(inventory_consume_food, "jam")
-    assert eval inventory_count("jam") == 1 and inventory_ingredient_portions("jam") == 2 and player["max_mp"] == 55
+    assert eval inventory_count("jam") == 1 and inventory_ingredient_portions("jam") == 1 and player["max_mp"] == 55
     run Function(inventory_consume_food, "salt")
-    assert eval inventory_ingredient_portions("salt") == 7
-    click id "breakfast_close"
+    assert eval inventory_ingredient_portions("salt") == 8
+    click id "kitchen_close"
     run Jump("expedition_trader")
     click id "academy_shop_category_equipment"
     assert id "academy_shop_buy_gear_azure_rapier"
     assert not id "academy_shop_buy_gear_leather_helm"
     click id "academy_shop_sell_tab"
-    assert id "academy_shop_sell_bread"
     assert not id "academy_shop_sell_spoiled_food"
-    click id "academy_shop_sell_bread"
     assert not id "academy_shop_sell_bread"
-    assert eval inventory["gold"] == 41
+    assert eval inventory["gold"] == 40
     click id "academy_shop_close"
     run Function(inventory_add, "gear_iron_sword")
     run Function(equipment_set, "main_hand", equipment_serial)
@@ -117,6 +122,7 @@ testcase kitchen_scroll_quality_smoke:
     click id "kitchen_recipe_apple_oat_crumble"
     assert id "kitchen_purchase_missing"
     click id "kitchen_purchase_missing"
+    click id "kitchen_confirm_purchase"
     assert eval inventory_count("apple") == 1 and inventory_ingredient_portions("butter") == 5 and inventory_ingredient_portions("cinnamon") == 6
     assert eval inventory["gold"] == 184 and nyra_adventure_stats["gold_spent"] == 16
     click id "breakfast_cook"

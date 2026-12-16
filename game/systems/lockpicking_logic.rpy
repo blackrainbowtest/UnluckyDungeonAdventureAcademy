@@ -171,4 +171,6 @@ label start_lockpicking(chest_id, rarity, chest_name, locks):
     $ lockpicking_session = LockpickingSession(locks, chest_id, rarity)
     call screen lockpicking_screen(lockpicking_session, chest_name)
     $ lockpicking_stop_audio()
+    if _return and not lockpicking_is_locked(locks, chest_id):
+        $ quest_event("lockpick", chest_id)
     return _return

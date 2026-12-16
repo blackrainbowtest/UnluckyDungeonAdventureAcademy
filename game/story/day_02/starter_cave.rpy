@@ -119,7 +119,8 @@ label starter_cave_fight:
     hide screen starter_cave_map
     hide starter_cave_nyra
     window auto
-    call dungeon_combat(cave_target, difficulty=starter_cave_difficulty(), route_risk=starter_cave_current_rooms()[starter_cave_state["room"]].get("route_risk"), support=squad_cave_pack(starter_cave_state["room"], cave_target, starter_cave_difficulty())) from starter_cave_after_combat
+    $ cave_battle_room = starter_cave_current_rooms()[starter_cave_state["room"]]
+    call dungeon_combat(cave_target, difficulty=starter_cave_difficulty(), route_risk=cave_battle_room.get("route_risk"), support=squad_cave_pack(starter_cave_state["room"], cave_target, starter_cave_difficulty()), background_kind="boss_room" if cave_battle_room.get("boss") else "cave") from starter_cave_after_combat
     if _return == "defeated":
         jump starter_cave_defeat
     if _return == "retreat":

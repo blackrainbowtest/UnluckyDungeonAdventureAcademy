@@ -124,6 +124,7 @@ label academy_intro:
 
 label academy_location:
     $ location_id = world_state["current_location"]
+    $ quest_visit(location_id)
     $ destination = location_database[location_id]
     $ location_background = destination.get("background", "images/locations/{}.png".format(location_id))
     $ location_title = destination["name"]
@@ -138,6 +139,14 @@ label academy_location:
     if renpy.get_screen("academy_time_cover"):
         hide screen academy_time_cover
         $ renpy.transition(Dissolve(0.45))
+
+    if momo_morning_stage:
+        $ morning_arrival = momo_morning_arrival(location_id)
+        if morning_arrival:
+            jump expression morning_arrival
+        window hide
+        call screen hud(location_title=location_title)
+        return
 
     if location_id == "academy_classroom" and day_02_short_break_pending():
         jump day_02_short_break

@@ -251,7 +251,7 @@ screen quick_menu():
     ## Гарантирует, что оно появляется поверх других экранов.
     zorder 100
 
-    if quick_menu and (dialogue_ui_active() or squad_battle is None) and not renpy.get_screen("say") and not renpy.get_screen("create_nyra_tutorial"):
+    if quick_menu and not momo_morning_stage and not kitchen_open and not renpy.get_screen("academy_quests") and (dialogue_ui_active() or squad_battle is None) and not renpy.get_screen("say") and not renpy.get_screen("create_nyra_tutorial"):
 
         hbox:
             style_prefix "quick"
@@ -1338,6 +1338,14 @@ screen preferences():
                     textbutton _("После выборов") action Preference("after choices", "toggle")
                     textbutton _("Переходов") action InvertSelected(Preference("transitions", "toggle"))
 
+                if not main_menu:
+                    vbox:
+                        style_prefix "check"
+                        label _("Чтение")
+                        textbutton _("Авточтение"):
+                            id "preferences_auto_forward"
+                            action Preference("auto-forward", "toggle")
+
                 vbox:
                     style_prefix "radio"
                     label _("Язык")
@@ -2189,7 +2197,7 @@ screen quick_menu():
 
     zorder 100
 
-    if quick_menu and (dialogue_ui_active() or squad_battle is None) and not renpy.get_screen("say") and not renpy.get_screen("create_nyra_tutorial"):
+    if quick_menu and not momo_morning_stage and not kitchen_open and not renpy.get_screen("academy_quests") and (dialogue_ui_active() or squad_battle is None) and not renpy.get_screen("say") and not renpy.get_screen("create_nyra_tutorial"):
 
         hbox:
             style "quick_menu"

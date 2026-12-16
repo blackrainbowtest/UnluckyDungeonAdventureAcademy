@@ -92,10 +92,10 @@ label academy_cafeteria_wait:
         call academy_time_skip(calendar_set_hour, academy_lesson_hours[2][0]) from academy_after_cafeteria_wait
     jump academy_location
 
-screen academy_lunch_wait_button(wait_action):
+screen academy_lunch_wait_button(wait_action, location_panel=False):
     textbutton _("Дождаться следующего занятия"):
         id "academy_lunch_wait"
-        style "academy_activity_button"
+        style ("location_activity_button" if location_panel else "academy_activity_button")
         action wait_action
 
 screen academy_cafeteria_shop(feedback):

@@ -65,7 +65,7 @@ label ironclad_forgebreaker_smoke_start:
 testcase ironclad_forgebreaker_smoke:
     run Language(None)
     run Start("ironclad_forgebreaker_smoke_start")
-    click id "squad_menu_attack"
+    click id "squad_menu_magic"
     click id "squad_action_forgebreaker"
     click id "squad_unit_enemy_0"
     assert eval squad_battle_forecast(squad_battle, "forgebreaker", ironclad_test_main) == (21, 100, 0)

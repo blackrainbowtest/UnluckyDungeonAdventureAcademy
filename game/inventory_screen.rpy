@@ -32,9 +32,11 @@ init python:
             sheet["inventory_selected"] = target_index
             renpy.restart_interaction()
 
-    def inventory_drink_action():
+    def inventory_drink_action(finish_tutorial=False):
         # Screen actions must leave the current dialogue or HUD interaction open.
         if energy_use_drink():
+            if finish_tutorial:
+                return True
             renpy.retain_after_load()
 
     def inventory_health_potion_action():
@@ -47,6 +49,7 @@ init python:
 
     def inventory_eat_food(item_id, finish_tutorial=False, slot_index=None):
         if inventory_consume_food(item_id, slot_index):
+            quest_event("use", item_id)
             if finish_tutorial:
                 return True
             renpy.retain_after_load()
@@ -57,7 +60,9 @@ screen nyra_inventory(tutorial_food=None):
     zorder 150
     use nyra_character_sheet_content("inventory", "nyra_inventory", tutorial_food)
 
-screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_height):
+screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_height, battle=None):
+    default sort_field = "name"
+    default sort_descending = False
     $ tab = sheet["inventory_category"]
     $ selected = sheet["inventory_selected"]
     $ touch = renpy.variant("touch")
@@ -67,7 +72,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
     $ slot_step = (slot_size + gap, slot_size + gap)
     $ grid_x, grid_y = (78, 320) if touch else (68, 300)
     $ grid_width = columns * slot_step[0] - gap
-    $ grid_height = panel_height - grid_y - 76
+    $ grid_height = panel_height - grid_y - 157
     $ grid_size = (grid_width, grid_height)
     $ details_x = grid_x + grid_width + 92
     $ details_width = panel_width - details_x - grid_x
@@ -83,15 +88,46 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
         spacing (16 if touch else 12)
 
         for category, title in inventory_tabs:
-            textbutton renpy.translate_string(title):
+            button:
+                id ("inventory_tab_" + category)
                 style "inventory_tab_button"
                 ysize (82 if touch else 68)
-                text_size (36 if touch else 31)
                 selected (tab == category)
+                sensitive (not tutorial_food or category == "resources")
                 action [
                     SetDict(sheet, "inventory_category", category),
                     SetDict(sheet, "inventory_selected", None),
                 ]
+                use inventory_control_caption("tab_" + category, title, 31 if touch else 28, "inventory_tab_button_text")
+
+    hbox:
+        pos (grid_x, panel_height - 139)
+        spacing 12
+        for field, title in (("name", _("По имени")), ("price", _("По цене")), ("quantity", _("По количеству"))):
+            button:
+                id ("inventory_sort_" + field)
+                style "inventory_action_button"
+                selected_background Frame(inventory_art + "slot_hover.png", 22, 22)
+                selected sort_field == field
+                action [SetLocalVariable("sort_field", field), SetDict(sheet, "inventory_selected", None),
+                        Function(inventory_sort, tab, field, sort_descending)]
+                use inventory_control_caption("sort_" + field, title, 30 if touch else 26)
+        button:
+            id "inventory_sort_direction"
+            style "inventory_action_button"
+            alt (_("По убыванию") if sort_descending else _("По возрастанию"))
+            action [SetLocalVariable("sort_descending", not sort_descending), SetDict(sheet, "inventory_selected", None),
+                    Function(inventory_sort, tab, sort_field, not sort_descending)]
+            use inventory_control_caption(("sort_descending" if sort_descending else "sort_ascending"),
+                ("↓" if sort_descending else "↑"), 30 if touch else 26)
+
+    text "{}/{}".format(inventory_occupied(tab), inventory_capacity(tab)):
+        id "inventory_capacity"
+        xpos (panel_width - grid_x)
+        xanchor 1.0
+        ypos (panel_height - 129)
+        size (40 if touch else 34)
+        color "#FFF1C1"
 
     viewport:
         id ("inventory_grid_" + tab)
@@ -104,11 +140,12 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
         draggroup:
             for index in range(cell_count):
                 $ stack = slots[index] if index < len(slots) else None
+                $ tutorial_target = bool(tutorial_food and stack and stack[0] == tutorial_food)
 
                 drag:
                     drag_name (tab, index)
                     pos inventory_slot_position(index, columns, slot_step, left=0)
-                    draggable (stack is not None)
+                    draggable (stack is not None and not tutorial_food)
                     droppable True
                     drag_offscreen True
                     drag_handle ((0, 0, handle_size, handle_size) if stack else (0.0, 0.0, 1.0, 1.0))
@@ -119,7 +156,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                     window:
                         xysize (slot_size, slot_size)
                         padding (0, 0)
-                        background Transform(inventory_art + ("slot_hover.png" if index == selected else "slot_idle.png"), xysize=(slot_size, slot_size))
+                        background Transform(inventory_art + ("slot_hover.png" if index == selected or tutorial_target else "slot_idle.png"), xysize=(slot_size, slot_size))
                         hover_background Transform(inventory_art + "slot_hover.png", xysize=(slot_size, slot_size))
 
                         fixed:
@@ -129,7 +166,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                             # of the slot lets the viewport claim a swipe.
                             if stack:
                                 button:
-                                    id ("inventory_select_%s_%d" % (tab, index))
+                                    id ("inventory_select_tutorial" if tutorial_target else "inventory_select_%s_%d" % (tab, index))
                                     ypos handle_size
                                     xysize (slot_size, slot_size - handle_size)
                                     background None
@@ -174,7 +211,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                     $ usable = True
                     if item_id == "energy_drink":
                         text _("Использовано за день: [nyra_energy['drinks']]/[energy_drink_daily_limit]") size (36 if touch else 30) color "#E0C9EB"
-                        $ use_item = Function(inventory_drink_action)
+                        $ use_item = Function(inventory_drink_action, item_id == tutorial_food)
                         $ usable = energy_can_use_drink()
                     elif item_id == "health_potion":
                         $ use_item = Function(inventory_health_potion_action)
@@ -196,7 +233,18 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                         $ use_label = _("Выбросить")
                         $ use_item = [Function(inventory_remove, item_id), Function(renpy.retain_after_load)]
 
-                    if use_item is not None:
+                    if battle is not None:
+                        $ potion = next((key for key, spec in squad_potion_actions.items() if spec[0] == item_id), None)
+                        if potion:
+                            $ usable = battle.available(potion) and battle.units["nyra"] in battle.targets(potion)
+                            $ use_item = [Hide(owner), Return((potion, "nyra", False))]
+                        elif item.get("edible") or item_id == "energy_drink":
+                            $ usable = battle.available("inventory_use") and usable
+                            $ use_item = [Hide(owner), Return(("inventory_use", (item_id, selected), False))]
+                        else:
+                            $ use_item = None
+
+                    if use_item is not None and (not tutorial_food or item_id == tutorial_food):
                         textbutton renpy.translate_string(use_label):
                             id "inventory_consume"
                             style "inventory_action_button"
@@ -206,14 +254,19 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                             action use_item
                             sensitive usable
                 else:
-                    if tab == "resources":
-                        $ occupied = sum(stack is not None for stack in slots)
-                        $ resource_capacity = inventory_resource_capacity()
-                        text _("Занято слотов: [occupied]/[resource_capacity]") size (38 if touch else 32) color "#FFF1C1"
                     if touch:
                         text _("Смахните список для прокрутки. Перетаскивайте за значок в углу.") size 34 color "#E0C9EB"
                     else:
                         text _("Потяните список для прокрутки, а предмет — за значок в углу.") size 29 color "#E0C9EB"
+
+screen inventory_control_caption(icon, title, font_size, text_style="inventory_action_button_text"):
+    $ path = inventory_art + icon + ".png"
+    hbox:
+        align (0.5, 0.5)
+        spacing 7
+        if renpy.loadable(path):
+            add Transform(path, xysize=(32, 32), fit="contain") yalign 0.5
+        text renpy.translate_string(title) style text_style size font_size yalign 0.5
 
 screen inventory_item_details(item_id, name_size, body_size, food_quality=100):
     $ item = item_database.get(item_id, {})

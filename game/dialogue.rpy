@@ -115,19 +115,10 @@ screen dialogue_panel(who, what, is_nyra=False, portrait=None, on_dismiss=None, 
 
 
 screen dialogue_quick_controls(touch):
-    $ auto_action = Preference("auto-forward", "toggle")
     $ actions = (
         ("back", _("Назад"), _("Назад"), Rollback()),
-        ("auto", _("Авто"), _("Авто"), auto_action),
-        ("options", _("Меню"), _("Меню"), ShowMenu()),
-    ) if touch else (
-        ("back", _("Назад"), _("Назад"), Rollback()),
-        ("history", _("История"), _("История"), ShowMenu("history")),
-        ("auto", _("Авто"), _("Авто"), auto_action),
         ("save", _("Сохранить"), _("Сохр."), ShowMenu("save")),
-        ("quick_save", _("Б.Сохр"), _("Б.Сохр"), QuickSave()),
-        ("quick_load", _("Б.Загр"), _("Б.Загр"), QuickLoad()),
-        ("options", _("Опции"), _("Опции"), ShowMenu("preferences")),
+        ("quick_save", _("Быстро сохранить"), _("Б.Сохр"), QuickSave(message=_("Сохранено"))),
     )
 
     hbox:

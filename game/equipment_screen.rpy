@@ -1,5 +1,9 @@
 define nyra_equipment_portrait = "images/characters/nyra/sprites/special/nyra_equipment.png"
-define equipment_stat_labels = (("slots", _("Места в сумке")),)
+define equipment_stat_labels = (
+    ("slots", _("Места в сумке")),
+    ("main_actions", _("Основные действия")),
+    ("bonus_actions", _("Дополнительные действия")),
+)
 
 init python:
     import math

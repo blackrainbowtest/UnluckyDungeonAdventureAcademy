@@ -20,6 +20,7 @@ label dungeon_reveal_smoke_start:
 testcase dungeon_reveal_smoke:
     run Language(None)
     run Start("dungeon_reveal_smoke_start")
+    run Function(quest_accept, "test_slimes")
     click id "training_entry"
     click "Войти"
     assert not id "dungeon_room_enemy"
@@ -36,6 +37,7 @@ testcase dungeon_reveal_smoke:
     click id "squad_action_normal"
     click id "squad_confirm"
     advance until id "training_move_forward"
+    assert eval quest_status("test_slimes") == "ready"
     assert not id "dungeon_room_enemy"
     click id "training_move_forward"
     assert id "dungeon_room_enemy"

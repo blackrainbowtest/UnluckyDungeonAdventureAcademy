@@ -60,6 +60,7 @@ init python:
             xp, points = academy_finish_daily_lesson()
         elif subject not in academy_completed_subjects:
             academy_completed_subjects += (subject,)
+        quest_event("lesson", subject, unique=(calendar_elapsed_days(), subject))
         calendar_set_hour(end)
 
         name = renpy.translate_string(academy_subject_names[subject])

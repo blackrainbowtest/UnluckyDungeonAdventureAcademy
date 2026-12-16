@@ -133,6 +133,8 @@ init python:
         return (run["gold"], collected, waiting)
 
     def training_win(enemy_id):
+        if enemy_id == "beetle":
+            quest_event("dungeon", "training_dungeon")
         gold = renpy.random.randint(*training_gold_range)
         slime = training_enemies[enemy_id]["slime"]
         training_run["gold"] += gold
@@ -194,6 +196,7 @@ init python:
         if not inventory_add(item_id):
             return _("В сумке нет места для покупки.")
         inventory_spend_gold(price)
+        quest_event("buy", item_id)
         return _("Покупка добавлена в сумку.")
 
     def academy_sell_item(item_id):
@@ -201,8 +204,9 @@ init python:
         if not offer:
             return _("В сумке нет ресурса для продажи.")
         index, price = offer
-        inventory_remove_at(inventory["slots"]["resources"], index)
+        inventory_remove_at(inventory["slots"][inventory_category(item_id)], index)
         inventory["gold"] += price
+        quest_event("sell", item_id)
         return renpy.translate_string(_("Получено золота: {price}.")).format(price=price)
 
     def academy_turn_in_slime_order():
@@ -213,4 +217,6 @@ init python:
             return _("Для сдачи заказа не хватает слизи.")
         inventory["gold"] += academy_order_gold
         academy_slime_order_done = True
+        quest_restore()
+        quest_event("quest", "academy_slime_order")
         return _("Заказ выполнен. Академия выдала награду.")

@@ -49,18 +49,21 @@ testcase combat_controls_desktop:
         click id "combat_log"
         assert eval squad_battle.menu_group == "log" and bool(squad_battle.journal)
         keysym "K_ESCAPE"
+        click id "squad_end_turn"
         click id "squad_menu_attack"
         click id "squad_action_normal"
         click id "squad_aim_part"
         click id "squad_confirm"
         pause until id "squad_menu_attack"
         assert eval squad_battle.units["enemy_0"]["arm"] == 4
+        click id "squad_end_turn"
         click id "squad_menu_attack"
         click id "squad_action_normal"
         click id "squad_aim_part"
         click id "squad_confirm"
         pause until id "squad_menu_attack"
         assert eval squad_battle.units["enemy_0"]["arm"] == 0 and not squad_battle.units["enemy_0"]["charging"]
+        click id "squad_end_turn"
         click id "squad_menu_attack"
         click id "squad_action_heavy"
         assert not id "squad_aim_part"
@@ -87,14 +90,18 @@ testcase combat_controls_touch:
         pause until id "squad_menu_attack"
         assert eval inventory_count("health_potion") == 0 and squad_battle.units["nyra"]["hp"] == 90
         assert eval squad_battle.units["nyra"]["time"] == renpy.session["ui13_potion_turn"]
+        assert eval squad_battle.actions_left("bonus") == 0 and squad_battle.actions_left("main") == 1
         run Function(inventory_add, "bread")
+        click id "squad_end_turn"
+        pause until id "squad_menu_items"
         click id "squad_menu_items"
         click id "squad_full_inventory"
         assert screen "nyra_character_sheet"
         click id ("inventory_select_resources_{}".format(next(index for index, stack in enumerate(inventory["slots"]["resources"]) if stack and stack[0] == "bread")))
         click id "inventory_consume"
-        click id "inventory_close"
+        pause until id "squad_end_turn"
         assert not screen "nyra_character_sheet"
+        assert eval squad_battle.actions_left("bonus") == 0 and squad_battle.actions_left("main") == 1
         assert eval squad_battle.units["nyra"]["max_hp"] == 105 and not inventory_has("bread")
         exit
 

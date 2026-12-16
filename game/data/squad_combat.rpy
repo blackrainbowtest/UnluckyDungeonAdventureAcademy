@@ -1,4 +1,8 @@
 define squad_attack_actions = ("quick", "normal", "heavy", "spell", "part", "forgebreaker")
+define squad_main_actions = ("quick", "normal", "heavy", "part", "guard", "evade", "retreat")
+define squad_skill_actions = ("spell", "heal", "talent", "forgebreaker")
+define squad_action_base = {"main": 1, "bonus": 1}
+define squad_action_equipment_stats = {"main": "main_actions", "bonus": "bonus_actions"}
 define ironclad_crushing_chance = 15
 define squad_potion_actions = {"potion_hp": ("health_potion", "hp", health_potion_healing),
                                "potion_mp": ("mana_potion", "mp", mana_potion_healing)}
@@ -20,6 +24,9 @@ init python:
         heavy_pose = None
         pending_command = None
         formation_rules = True
+        action_budget = None
+        turn_delay_action = None
+        turn_used_talent = False
 
         def __init__(self, monster_id, starting_hp, difficulty, route_risk, support, roster=None):
             self.units = {}
@@ -96,7 +103,8 @@ init python:
                     break
                 key = min(times, key=times.get)
                 result.append(key)
-                times[key] += self.gap(self.units[key])
+                action = self.turn_delay_action if index == 0 and key == self.actor else None
+                times[key] += self.gap(self.units[key], action)
             return result
 
         def inspect(self, key):
@@ -136,8 +144,33 @@ init python:
         def dark_aspect(self, actor):
             return actor["key"] == "aurelia" and aurelia_dark_aspect()
 
+        def action_limit(self, pool):
+            return max(0, squad_action_base[pool] + equipment_bonus(squad_action_equipment_stats[pool], self.actor))
+
+        def actions_left(self, pool):
+            return self.action_limit(pool) if self.action_budget is None else self.action_budget[pool][0]
+
+        def actions_total(self, pool):
+            return self.action_limit(pool) if self.action_budget is None else self.action_budget[pool][1]
+
+        def action_pool(self, action):
+            if action in squad_main_actions:
+                return "main"
+            if action in squad_skill_actions or action in squad_potion_actions or action == "inventory_use":
+                return "bonus"
+            return None
+
         def available(self, action):
             actor = self.units[self.actor]
+            if actor["side"] != "ally" or not actor["hp"]:
+                return False
+            if action == "end_turn":
+                return True
+            pool = self.action_pool(action)
+            if pool is None or not self.actions_left(pool):
+                return False
+            if action == "inventory_use":
+                return actor["key"] == "nyra" and not self.formation_rules
             if action == "spell":
                 return actor["key"] in ("nyra", "aurelia") and actor["mp"] >= training_spell_cost
             if action == "heal":
@@ -152,9 +185,6 @@ init python:
             if action == "part":
                 return bool(self.targets(action))
             return True
-
-        def inventory_uses_turn(self, action):
-            return action not in squad_potion_actions or self.formation_rules
 
         def can_aim_part(self, action, target):
             return (not self.formation_rules and action in combat_physical_attacks
@@ -310,11 +340,43 @@ init python:
             self.note(_("Сокрушитель наковален поражает целей: {count}."), count=len(struck))
             self.attack_passive(actor, target, dealt, combat_passive_selected(actor["key"]))
 
+        def use_inventory_item(self, selection):
+            if not selection:
+                return False
+            item_id, slot = selection
+            resources = inventory["slots"]["resources"]
+            if not 0 <= slot < len(resources) or not resources[slot] or resources[slot][0] != item_id:
+                return False
+            self.open_inventory()
+            if item_id == "energy_drink":
+                used = energy_use_drink()
+            else:
+                used = inventory_consume_food(item_id, slot)
+                if used:
+                    quest_event("use", item_id)
+            if used:
+                self.close_inventory()
+                self.note(_("Использовано: {item}."), item=renpy.translate_string(item_database[item_id]["name"]))
+            return used
+
+        def end_ally_turn(self, actor):
+            if not self.retreat and (self.formation_rules or self.living("enemy")):
+                self.advance(actor, self.turn_delay_action, skip_talent_tick=self.turn_used_talent)
+            self.action_budget = None
+            self.turn_delay_action = None
+            self.turn_used_talent = False
+
         def ally_turn(self, action, target_key=None, aim_part=False):
             actor = self.units[self.actor]
-            if actor["side"] != "ally" or not self.available(action):
+            if not self.available(action):
                 return False
-            target = self.units.get(target_key)
+            self.prepare_actor()
+            if action == "end_turn":
+                self.mark = None
+                self.feedback = ""
+                self.end_ally_turn(actor)
+                return True
+            target = None if action == "inventory_use" else self.units.get(target_key)
             if (action in squad_attack_actions or action == "heal" or action in squad_potion_actions) and target not in self.targets(action):
                 return False
             if aim_part and not self.can_aim_part(action, target):
@@ -326,8 +388,10 @@ init python:
             self.feedback = ""
             if action == "retreat":
                 self.retreat = True
-                return True
-            if action == "forgebreaker":
+            elif action == "inventory_use":
+                if not self.use_inventory_item(target_key):
+                    return False
+            elif action == "forgebreaker":
                 self.forgebreaker(actor, target)
             elif action in squad_attack_actions:
                 self.ally_attack(actor, target, action, aim_part)
@@ -342,16 +406,21 @@ init python:
                     return False
                 restored = self.change(target, stat, amount)
                 self.note(_("{target}: зелье восстановило {amount} {resource}."), target=target["name"], amount=restored, resource=stat.upper())
-                if not self.inventory_uses_turn(action):
-                    renpy.retain_after_load()
             elif action in ("guard", "evade"):
                 actor["guard"] = action
                 self.note(_("{actor} готовится к ответному удару."), actor=actor["name"])
             elif action == "talent":
                 actor.update(buff=player_talent("physical"), buff_turns=2, used_talent=True)
                 self.note(_("Талант Найры действует два следующих хода."))
-            if self.inventory_uses_turn(action) and (self.formation_rules or self.living("enemy")):
-                self.advance(actor, action)
+            pool = self.action_pool(action)
+            remaining, total = self.action_budget[pool]
+            self.action_budget[pool] = (remaining - 1, total)
+            if pool == "main" or (action == "forgebreaker" and self.turn_delay_action is None):
+                self.turn_delay_action = action
+            if action == "talent":
+                self.turn_used_talent = True
+            if self.result() or not any(remaining for remaining, _ in self.action_budget.values()):
+                self.end_ally_turn(actor)
             return True
 
         def enemy_target(self):
@@ -441,7 +510,7 @@ init python:
                 target["effects"][effect] = dungeon_effect_specs[effect][1]
             self.note(_("{actor} → {target}: {damage} урона."), actor=actor["name"], target=target["name"], damage=damage)
 
-        def advance(self, actor, action):
+        def advance(self, actor, action, skip_talent_tick=False):
             actor["time"] += self.gap(actor, action)
             if action == "charge":
                 actor["time"] = max(actor["time"], min(unit["time"] for unit in self.living("ally")) + int(self.formation_rules))
@@ -450,7 +519,7 @@ init python:
                 regen = daily_food_bonuses.get("combat_hp_regen", 0) if actor["key"] == "nyra" else 0
                 self.change(actor, "hp", back + self.stat(actor, "vit") // 4 + regen, False)
                 self.change(actor, "mp", back + self.stat(actor, "mana") // 3, False)
-                if action != "talent" and actor["buff_turns"]:
+                if not skip_talent_tick and actor["buff_turns"]:
                     actor["buff_turns"] -= 1
                     if not actor["buff_turns"] and self.formation_rules:
                         actor["buff"] = None
@@ -472,6 +541,9 @@ init python:
                 self.inspect(self.actor)
 
         def prepare_actor(self):
+            if self.action_budget is None:
+                self.action_budget = {pool: (limit, limit) for pool in squad_action_base
+                                      for limit in (self.action_limit(pool),)}
             if not self.formation_rules and self.actor == "nyra":
                 hero = self.units["nyra"]
                 if not hero["buff_turns"]:

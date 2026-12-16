@@ -90,6 +90,35 @@ init python:
             return True
         return academy_lesson_unlocks.get(location_id) in academy_completed_subjects
 
+    def academy_travel_options(location):
+        options = []
+
+        def add(button_id, title, destination, enabled=True, direction="enter"):
+            options.append((button_id, title, destination, enabled, direction))
+
+        if location == "dormitory_5":
+            add("room_door", _("Выйти в коридор"), "dormitory_5_corridor", direction="exit")
+            if player.get("room_access") and game_calendar["time_of_day"] == "morning" and "training_grounds" not in world_state["unlocked_locations"]:
+                add("room_to_class", _("В главный корпус"), "academy_hall")
+        elif location == "dormitory_5_corridor":
+            add("corridor_nyra_room", _("Комната Найры"), "dormitory_5", bool(player.get("room_access")))
+            for room_id, room in dormitory_5_shared_rooms.items():
+                add("corridor_" + room_id, room["name"], room_id)
+            add("corridor_courtyard", _("Выйти на площадь академии"), "academy_courtyard", direction="exit")
+        elif location in dormitory_5_shared_rooms:
+            add("shared_room_to_corridor", _("Выйти в коридор"), "dormitory_5_corridor", direction="exit")
+
+        for title, destination in academy_building_links.get(location, ()):
+            enabled = destination is not None and (destination not in academy_lesson_unlocks or academy_location_available(destination))
+            direction = "exit" if destination == "academy_courtyard" or (destination == "academy_hall" and location != "academy_courtyard") else "enter"
+            if location == "academy_hall" and destination == "academy_left_wing":
+                direction = "left"
+            add("academy_to_" + destination if destination else None, title, destination, enabled, direction)
+
+        if academy_courtyard_return_available(location):
+            add("academy_route_return", _("Выйти на площадь академии"), "academy_courtyard", direction="exit")
+        return options
+
     def academy_courtyard_return_available(location_id):
         return (
             location_id in academy_courtyard_destinations

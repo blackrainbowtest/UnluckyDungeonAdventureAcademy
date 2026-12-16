@@ -14,6 +14,7 @@ screen world_map(story_mode=False):
         add "images/maps/academy_map.png"
 
         $ mapped_locations = [(key, info) for key, info in location_database.items() if "map_plaque" in info]
+        $ guided_location = quest_next_step(world_state["current_location"])
         for location_id, location in mapped_locations:
             $ x, y, width, height, icon_inset = location["map_plaque"]
             $ available = academy_location_available(location_id)
@@ -26,7 +27,7 @@ screen world_map(story_mode=False):
                 pos (x, y)
                 xysize (width, height)
                 padding (0, 0)
-                background None
+                background (Solid("#52967677") if available and target_id == guided_location else None)
                 hover_background Solid("#E9B2FF30")
                 alt (location_name if available else renpy.translate_string(_("{name} (закрыто)")).format(name=location_name))
                 if target_id == world_state["current_location"]:

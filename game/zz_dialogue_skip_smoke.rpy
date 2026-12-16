@@ -18,11 +18,23 @@ testcase dialogue_skip_smoke:
     assert eval renpy.session["dialogue_skip_test_placement"] == ((1.0, 1.0, 1.0, 1.0, -96, -80) if renpy.variant("touch") else (1.0, 1.0, 1.0, 1.0, -56, -52))
     advance
     assert eval dialogue_skip_test_position("say") == renpy.session["dialogue_skip_test_placement"]
-    if eval not renpy.variant("touch"):
-        click id "dialogue_quick_history"
-        assert screen "history"
-        keysym "K_ESCAPE"
-        assert screen "say"
+    assert id "dialogue_quick_back"
+    assert id "dialogue_quick_save"
+    assert id "dialogue_quick_quick_save"
+    assert not id "dialogue_quick_history"
+    assert not id "dialogue_quick_auto"
+    assert not id "dialogue_quick_quick_load"
+    assert not id "dialogue_quick_options"
+    click id "dialogue_quick_quick_save"
+    assert eval renpy.can_load("quick-1")
+    click id "dialogue_quick_save"
+    assert screen "save"
+    click "История"
+    assert screen "history"
+    click "Настройки"
+    assert id "preferences_auto_forward"
+    keysym "K_ESCAPE"
+    assert screen "say"
     advance
     assert eval dialogue_skip_test_position("say") == renpy.session["dialogue_skip_test_placement"]
     advance until eval renpy.get_widget("quick_menu", "dialogue_quick_skip") is not None

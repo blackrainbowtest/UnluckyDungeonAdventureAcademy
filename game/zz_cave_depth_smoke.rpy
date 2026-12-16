@@ -201,6 +201,7 @@ testcase cave_effect_smoke:
     click id "squad_menu_defense"
     click id "squad_action_guard"
     click id "squad_confirm"
+    click id "squad_end_turn"
     advance until eval squad_battle.units["nyra"]["effects"].get("poison") == 3
     advance until id "squad_menu_attack"
     run SetDict(renpy.session, "cave_hp_before_poison", squad_battle.units["nyra"]["hp"])

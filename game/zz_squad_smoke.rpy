@@ -118,6 +118,7 @@ testcase squad_cave_group_smoke:
     click id "squad_action_normal"
     click id "squad_unit_enemy_0"
     click id "squad_confirm"
+    click id "squad_end_turn"
     pause until id "squad_menu_attack"
     click id "squad_menu_attack"
     click id "squad_action_normal"

@@ -183,5 +183,5 @@ translate english strings:
     old "Холщовая сумка"
     new "Canvas bag"
 
-    old "Даёт четыре дополнительных места для предметов и немного замедляет шаг."
-    new "Adds four inventory slots and slightly slows movement."
+    old "Даёт шесть дополнительных мест для предметов и немного замедляет шаг."
+    new "Adds six inventory slots and slightly slows movement."
