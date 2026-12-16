@@ -273,14 +273,6 @@ PNG на прозрачном фоне. Для вариантов сохраня
 | `game/images/characters/director/sprites/director_strict.png` | Строгое выражение при предупреждении. |
 | `game/images/characters/director/sprites/director_warm_smile.png` | Тёплая прощальная улыбка. |
 
-#### Момо
-
-| Путь от корня проекта | Поза или выражение |
-| --- | --- |
-| `game/images/characters/momo/sprites/momo_very_happy.png` | Очень радостное выражение для первой встречи в холле. |
-| `game/images/characters/momo/sprites/momo_waving.png` | Машет рукой при встрече или на прощание. |
-| `game/images/characters/momo/sprites/momo_worried.png` | Встревоженное выражение. |
-
 #### Аурелия, инструктор и торговец
 
 | Путь от корня проекта | Поза и требование |
