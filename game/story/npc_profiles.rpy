@@ -53,8 +53,9 @@ define character_schedules = {
     "ironclad": (((0, 24),), (("academy_forge",),) * 7),
 }
 
+define character_friend_threshold = 60
 define character_relationship_levels = (
-    (85, _("Лучшие друзья")), (60, _("Друзья")), (30, _("Приятели")),
+    (85, _("Лучшие друзья")), (character_friend_threshold, _("Друзья")), (30, _("Приятели")),
     (10, _("Знакомые")), (0, _("Незнакомые")),
 )
 define character_gift_points = {"liked": 6, "neutral": 2, "disliked": -4}
@@ -105,6 +106,7 @@ init python:
         if activity == "talk":
             quest_event("talk", npc_id)
         if current != previous:
+            achievement_event("friendship", npc_id)
             renpy.show_screen("character_relationship_change", current - previous)
 
     def character_food_affinity(npc_id, item_id):

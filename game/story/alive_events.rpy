@@ -81,7 +81,7 @@ label alive_ironclad_deliver_ore:
         return
 
     $ alive_event_progress["ironclad_ore"] = "complete"
-    $ inventory["gold"] += 8
+    $ inventory_gain_gold(8)
     $ renpy.notify(renpy.translate_string(_("Просьба Айронклад выполнена. Получено 8 золота.")))
     ironclad "Вот этот срез покажу первокурсникам. Оставлю образец у двери, чтобы рука по привычке не кинула его в плавку. Держи свои восемь."
     return

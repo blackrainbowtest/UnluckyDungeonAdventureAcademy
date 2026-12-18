@@ -122,7 +122,7 @@ init python:
         if defeated:
             return (0, 0, 0)
 
-        inventory["gold"] += run["gold"]
+        inventory_gain_gold(run["gold"])
         collected = dungeon_deliver_item("slime", run["slime"])
         waiting = run["slime"] - collected
         training_waiting_slime += waiting
@@ -205,7 +205,7 @@ init python:
             return _("В сумке нет ресурса для продажи.")
         index, price = offer
         inventory_remove_at(inventory["slots"][inventory_category(item_id)], index)
-        inventory["gold"] += price
+        inventory_gain_gold(price)
         quest_event("sell", item_id)
         return renpy.translate_string(_("Получено золота: {price}.")).format(price=price)
 
@@ -215,7 +215,7 @@ init python:
             return _("Этот заказ уже выполнен.")
         if not inventory_remove("slime", academy_order_slime):
             return _("Для сдачи заказа не хватает слизи.")
-        inventory["gold"] += academy_order_gold
+        inventory_gain_gold(academy_order_gold)
         academy_slime_order_done = True
         quest_restore()
         quest_event("quest", "academy_slime_order")

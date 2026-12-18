@@ -107,7 +107,9 @@ screen combat_vitals(hp, maximum, mp=0, max_mp=0, damage=0, ally=False, width=16
                 if mp:
                     add Solid("#82BDF2") xysize (max(1, width * mp // max_mp), 8)
 
-screen combat_actor_card(name, level, portrait, hp, max_hp, mp, max_mp):
+screen combat_actor_card(name, level, portrait, hp, max_hp, mp, max_mp, before=None):
+    $ before = before or (hp, mp)
+    $ display_name = name if len(name) <= 25 else name[:24].rstrip() + "…"
     frame:
         pos (combat_edge, 1246)
         xysize (765, 146)
@@ -117,15 +119,16 @@ screen combat_actor_card(name, level, portrait, hp, max_hp, mp, max_mp):
             spacing 20
             use combat_portrait_tile(portrait, name, 122, active=True)
             vbox:
-                spacing 6
+                spacing 9
                 yalign 0.5
-                text renpy.translate_string(_("{name} · ур. {level}")).format(name=name, level=level):
-                    size 34
+                text renpy.translate_string(_("{name} · ур. {level}")).format(name=display_name, level=level):
+                    size 32
                     color combat_gold
                     substitute False
-                    xmaximum 595
-                use combat_vitals(hp, max_hp, mp, max_mp, ally=True, width=440)
-                text "{}/{} HP  ·  {}/{} MP".format(hp, max_hp, mp, max_mp) size 27 color combat_ink
+                    layout "nobreak"
+                use squad_resource_row("HP", hp, max_hp, before[0], "#77C99E", 24, bar_width=286, text_width=179)
+                if max_mp:
+                    use squad_resource_row("MP", mp, max_mp, before[1], "#82BDF2", 20, bar_width=286, text_width=179)
 
 screen combat_command_button(group, caption, button_action, widget_id, selected=False, enabled=True):
     $ touch = renpy.variant("touch")

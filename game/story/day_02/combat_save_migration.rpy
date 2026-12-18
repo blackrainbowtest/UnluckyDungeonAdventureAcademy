@@ -62,6 +62,8 @@ init python:
         renpy.block_rollback()
 
 label after_load:
+    if squad_battle is not None:
+        $ squad_battle.selection = None
     if combat_timeline is not None and squad_battle is None:
         $ dungeon_migrating_command = dungeon_legacy_command(_return)
         $ renpy.pop_call()

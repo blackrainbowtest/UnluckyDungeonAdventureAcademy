@@ -232,6 +232,7 @@ init python:
             if event_id in quest_seen_events:
                 return
             quest_seen_events[event_id] = True
+        achievement_event(kind, subject, amount)
         if not quest_runs or amount <= 0:
             return
         for quest_id, runs in quest_runs.items():
@@ -271,7 +272,7 @@ init python:
             inventory_remove(item, count)
         for item, amount in items.items():
             inventory_add(item, amount)
-        inventory["gold"] += rewards.get("gold", 0)
+        inventory_gain_gold(rewards.get("gold", 0))
         earned_xp, points = gain_player_exp(rewards.get("xp", 0))
         notify_player_level(points)
         for dish in rewards.get("recipes", ()):

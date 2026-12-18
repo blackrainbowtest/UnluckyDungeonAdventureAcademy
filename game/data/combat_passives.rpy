@@ -59,7 +59,7 @@ init python:
         gold = max(1, level) * difficulty
         if run is None:
             combat_pickpockets += (key,)
-            inventory["gold"] += gold
+            inventory_gain_gold(gold)
         else:
             run["pickpocketed"] = run.get("pickpocketed", ()) + (key,)
             run["gold"] += gold

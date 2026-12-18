@@ -35,23 +35,26 @@ label dungeon_squad_resume:
             $ squad_battle.target_mode = None
             $ squad_battle.aim_part = False
             $ squad_battle.menu_group = None
-            $ squad_command_used = squad_battle.ally_turn(*_return)
+            $ squad_command_used = squad_resolve_visual(squad_battle, _return)
             $ squad_turn_used = squad_command_used and squad_battle.action_budget is None
         else:
             $ squad_command_used = True
             $ squad_turn_used = True
-            $ renpy.pause(0.30, hard=True, checkpoint=False)
-            $ squad_battle.enemy_turn()
+            $ renpy.pause(battle_visual_timing["enemy_ready"], hard=True, checkpoint=False)
+            $ squad_resolve_visual(squad_battle)
         if squad_command_used and squad_battle.feedback:
             $ squad_battle.journal = (getattr(squad_battle, "journal", ()) + (squad_battle.feedback,))[-30:]
-        if squad_command_used and not squad_battle.retreat:
-            $ renpy.pause(0.36, hard=True, checkpoint=False)
+        if squad_command_used and not squad_battle.retreat and squad_battle.visual:
+            if squad_battle.visual["approach"]:
+                $ renpy.pause(squad_battle.visual["approach"], hard=True, checkpoint=False)
+            $ squad_battle.visual["impact"] = True
+            $ renpy.pause(squad_battle.visual["hold"], hard=True, checkpoint=False)
+        $ squad_battle.visual = None
         if squad_turn_used:
             $ squad_battle.update_actor()
             $ squad_battle.turn_number = getattr(squad_battle, "turn_number", 1) + 1
-        elif squad_command_used:
-            $ squad_battle.mark = None
     $ squad_outcome = squad_battle.result()
+    $ achievement_unfinished_battle(squad_battle, squad_outcome)
     $ squad_defeated_support = squad_battle.finish(squad_outcome)
     $ squad_battle_rewards = squad_defeated_support if squad_outcome == "victory" else ()
     hide screen squad_battle_scene

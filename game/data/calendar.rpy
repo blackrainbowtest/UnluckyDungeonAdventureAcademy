@@ -37,6 +37,8 @@ init python:
             dungeon_reset_day()
             player_reset_food()
         quest_refresh_clock()
+        if changed:
+            achievement_event("calendar")
 
     def _calendar_next_date():
         day = game_calendar["day"] + 1

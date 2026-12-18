@@ -46,6 +46,7 @@ testcase cib_kitchen_progress:
     run Function(renpy.load, "cib-kitchen")
     pause until id "kitchen_auto"
     assert eval kitchen_recipe_successes["bread_with_jam"] == 11
+    assert eval achievement_rank("ACH-07") == 2 and achievement_rank("ACH-08") == 1
     click id "kitchen_close"
     assert eval not kitchen_open and hud_collapsed and game_calendar["hour"] == 12
     exit

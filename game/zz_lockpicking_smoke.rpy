@@ -67,6 +67,7 @@ testcase lockpicking_rules_smoke:
     assert not id "starter_cave_lockpick"
     assert not id "starter_cave_harvest"
     assert eval not starter_cave_finding_locked("guardian_chest")
+    assert eval nyra_adventure_stats.get("locks_picked") == nyra_adventure_stats.get("chests_opened") == 1
     exit
 
 testcase lockpicking_key_smoke:
@@ -97,6 +98,7 @@ testcase lockpicking_key_smoke:
     assert eval not inventory_has("guardian_chest_key") and inventory_has("academy_key")
     run Function(inventory_add, "guardian_chest_key")
     assert eval not starter_cave_use_chest_key("guardian_chest") and inventory_count("guardian_chest_key") == 1
+    assert eval not nyra_adventure_stats.get("locks_picked") and nyra_adventure_stats.get("chests_opened") == 1
     exit
 
 testcase boss_key_drop_smoke:

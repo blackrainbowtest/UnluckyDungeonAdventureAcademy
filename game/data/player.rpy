@@ -77,6 +77,8 @@ init python:
 
     def nyra_record_stat(stat, amount=1):
         nyra_adventure_stats[stat] = nyra_adventure_stats.get(stat, 0) + amount
+        if stat == "ore_mined":
+            achievement_event(stat)
 
     def nyra_boss_victories():
         return monster_victories("stone_guardian") + nyra_adventure_stats.get("other_bosses", 0)
@@ -175,7 +177,10 @@ init python:
             return 0, 0
 
         player["exp"] = player.get("exp", 0) + amount
-        return amount, _apply_player_levels()
+        points = _apply_player_levels()
+        if points:
+            achievement_event("level")
+        return amount, points
 
     def _restore_player_levels():
         if _apply_player_levels():

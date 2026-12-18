@@ -182,7 +182,9 @@ init python:
             equipment_craft_qualities[serial] = chance
             if job.base_serial is not None:
                 player_sync_mana_capacity()
+            nyra_adventure_stats["equipment_forged"] = achievement_forged() + 1
             forge_completed[job.item_id] = True
+            achievement_event("forge")
             message = _("Выковано: {item}.")
             result = renpy.translate_string(message).format(item=forge_item_name(job.item_id))
         else:

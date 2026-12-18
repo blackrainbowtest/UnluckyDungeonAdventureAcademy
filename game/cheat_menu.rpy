@@ -23,7 +23,9 @@ init python:
         energy_restore(energy_capacity)
 
     def cheat_change_gold(amount):
+        achievement_observe_gold()
         inventory["gold"] = max(0, inventory["gold"] + amount)
+        achievement_observe_gold()
 
     def cheat_change_xp(amount):
         if amount > 0:

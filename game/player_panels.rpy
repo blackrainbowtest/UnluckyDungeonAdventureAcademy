@@ -28,6 +28,7 @@ define nyra_sheet_tabs = (
     ("profile", _("Профиль")), ("squad", _("Отряд")), ("equipment", _("Экипировка")),
     ("inventory", _("Инвентарь")), ("skills", _("Навыки")),
     ("talents", _("Таланты")), ("contacts", _("Контакты")), ("quests", _("Задания")),
+    ("achievements", _("Достижения")),
 )
 
 screen nyra_character_sheet(initial_tab="profile", battle=None):
@@ -96,8 +97,9 @@ screen nyra_character_sheet_content(initial_tab, owner, tutorial_food=None, batt
                 textbutton title:
                     id ("nyra_sheet_tab_" + tab_id)
                     style "inventory_tab_button"
-                    xysize (240, 72)
-                    text_size 34
+                    xysize (216, 72)
+                    text_size 26
+                    text_xalign 0.5
                     selected (tab == tab_id)
                     sensitive (not (tutorial_food or battle) or tab_id == "inventory") and (tab_id != "quests" or squad_battle is None)
                     action (Show("academy_quests", journal=True) if tab_id == "quests" else SetDict(sheet, "tab", tab_id))
@@ -112,6 +114,8 @@ screen nyra_character_sheet_content(initial_tab, owner, tutorial_food=None, batt
             use nyra_skills_content()
         elif tab == "talents":
             use nyra_talents_content(panel_height)
+        elif tab == "achievements":
+            use achievement_journal(panel_width, panel_height)
         elif tab == "contacts":
             use nyra_contacts_content(panel_width, panel_height)
         else:

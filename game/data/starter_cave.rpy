@@ -501,7 +501,7 @@ init python:
         dungeon_return_to_grounds(run["period"], defeated)
         if defeated:
             return 0, 0
-        inventory["gold"] += run["gold"]
+        inventory_gain_gold(run["gold"])
         for chest in starter_cave_state.get("chests", {}).values():
             for item_id, amount in chest["items"].items():
                 run["loot"][item_id] = run["loot"].get(item_id, 0) + amount

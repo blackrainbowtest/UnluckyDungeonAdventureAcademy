@@ -1918,10 +1918,18 @@ init python:
     def _show_next_notification():
         renpy.hide_screen("notify", immediately=True)
         pending = renpy.session.get("udaa_pending_notifications")
-        if pending:
-            renpy.display_notify(renpy.translate_string(pending.pop(0)))
-        else:
-            renpy.restart_interaction()
+        while pending:
+            message = pending.pop(0)
+            if isinstance(message, tuple):
+                achievement_id, rank = message
+                if achievement_rank(achievement_id) < rank:
+                    continue
+                renpy.show_screen("notify", message)
+                renpy.restart_interaction()
+            else:
+                renpy.display_notify(renpy.translate_string(message))
+            return
+        renpy.restart_interaction()
 
     def _queue_notification(message):
         # Pending messages belong to the running UI, not to the save.
@@ -1942,13 +1950,20 @@ screen notify(message):
     zorder 160
     style_prefix "notify"
 
-    frame at notify_appear:
-        xalign 0.5
-        ypos 190
-        xmaximum (config.screen_width * 3 // 4)
-        text "[message!q]" xalign 0.5 text_align 0.5
+    if isinstance(message, tuple):
+        if squad_battle is None and achievement_rank(message[0]) >= message[1]:
+            use achievement_toast(*message)
+            timer 3.2 action Function(_show_next_notification, _update_screens=False) modal False
+        elif squad_battle is None:
+            timer 0.01 action Function(_show_next_notification, _update_screens=False) modal False
+    else:
+        frame at notify_appear:
+            xalign 0.5
+            ypos 190
+            xmaximum (config.screen_width * 3 // 4)
+            text "[message!q]" xalign 0.5 text_align 0.5
 
-    timer 3.75 action Function(_show_next_notification, _update_screens=False) modal False
+        timer 3.75 action Function(_show_next_notification, _update_screens=False) modal False
 
 
 transform notify_appear:

@@ -20,7 +20,7 @@ init python:
     def squad_battle_position(unit):
         depth, lane = unit["cell"]
         x = 1055 - 351 * depth if unit["side"] == "ally" else 1505 + 351 * depth
-        return x + (96, 0, -82)[lane], 805 + 186 * lane - 40 * depth
+        return x + (96, 0, -82)[lane], 790 + 147 * lane - 40 * depth
 
     def squad_battle_sprite_size(unit):
         return 515, 590
@@ -97,10 +97,14 @@ init python:
             return _("Нет подходящей цели")
         return _("Уже применён")
 
-transform squad_battle_number_motion:
+transform squad_battle_number_motion(duration=0.65):
     alpha 1.0
-    yoffset 8
-    easeout 0.34 yoffset -24
+    yoffset 0
+    parallel:
+        easeout duration yoffset (-battle_visual_style["rise"])
+    parallel:
+        pause (duration * 0.40)
+        easein (duration * 0.60) alpha 0.0
 
 screen squad_battle_backdrop(battle):
     zorder -10
@@ -116,33 +120,45 @@ screen squad_battle_scene(battle):
         $ acting = battle.units.get(battle.actor) or battle.inspected_unit("ally")
         $ idle_ally = battle.inspected_unit("ally")
         $ hero = acting if acting["side"] == "ally" else idle_ally
-        $ controlling = renpy.get_screen("squad_battle_controls") is not None and acting["side"] == "ally"
+        $ visual = battle.visual
+        $ controlling = visual is None and renpy.get_screen("squad_battle_controls") is not None and acting["side"] == "ally"
         $ ordered_units = sorted(battle.units.values(), key=lambda unit: squad_battle_position(unit)[1])
+        $ moving = visual["actor"] if visual and visual["approach"] else None
+        $ sprite_order = [unit for unit in ordered_units if unit["key"] != moving]
+        if moving:
+            $ sprite_order.append(battle.units[moving])
         $ selected = squad_battle_target(battle) if controlling else None
         $ action = battle.target_mode if controlling else None
         $ legal = battle.targets(action or "normal") if controlling else []
         $ forecast = squad_battle_forecast(battle, action, selected)
         $ affected = battle.adjacent_enemies(selected) if selected and action == "forgebreaker" else []
 
-        for unit in ordered_units:
-            use squad_battle_unit(battle, unit, unit is selected, unit in legal, unit in affected)
+        for unit in sprite_order:
+            use squad_battle_unit(battle, unit, unit is selected, unit in legal, unit in affected, controlling)
         for unit in ordered_units:
             $ aiming_at_part = action == "part" or (battle.aim_part and battle.can_aim_part(action, unit))
             $ damage = (forecast[0] if forecast and not aiming_at_part else 0) if unit is selected else 0
             if unit in affected:
                 $ damage = battle.forgebreaker_damage(acting, unit, False)
             use squad_battle_unit_status(battle, unit, unit is selected, unit in legal, unit in affected, damage)
+        if visual and visual["impact"]:
+            for unit in ordered_units:
+                use squad_battle_numbers(unit, visual)
 
         $ order = [(combat_portrait(unit["side"], unit["entity"]), unit["name"]) for unit in (battle.units[key] for key in battle.preview(5))]
         use combat_header(order, getattr(battle, "turn_number", 1),
                           [SetField(battle, "target_mode", None), SetField(battle, "menu_group", "log")] if controlling else None, ShowMenu())
+        $ hero_before = visual["before"][hero["key"]] if visual else (hero["hp"], hero["mp"])
+        $ hero_hp, hero_mp = hero_before if visual and not visual["impact"] else (hero["hp"], hero["mp"])
         use combat_actor_card(hero["name"], hero["level"], combat_portrait("ally", hero["entity"]),
-                              hero["hp"], hero["max_hp"], hero["mp"], hero["max_mp"])
+                              hero_hp, hero["max_hp"], hero_mp, hero["max_mp"], hero_before)
 
-        if battle.feedback:
+        if battle.feedback and (not visual or visual["impact"]) and not (controlling and battle.menu_group):
             text battle.feedback:
-                pos (combat_edge, 1163)
-                xmaximum 1120
+                xalign 0.5
+                ypos 135
+                textalign 0.5
+                xmaximum 1440
                 size 29
                 color combat_ink
                 substitute False
@@ -152,7 +168,10 @@ screen squad_battle_details(battle, display):
     vbox:
         spacing 9
         text display["name"] size 38 color combat_gold substitute False
-        text "{}/{} HP  ·  {}/{} MP".format(display["hp"], display["max_hp"], display["mp"], display["max_mp"]) size 30 color combat_ink
+        $ vitals = "{}/{} HP".format(display["hp"], display["max_hp"])
+        if display["max_mp"]:
+            $ vitals += "  ·  {}/{} MP".format(display["mp"], display["max_mp"])
+        text vitals size 30 color combat_ink
         grid 2 3:
             spacing 8
             for stat, title in (("atk", _("Атака")), ("def", _("Защита")), ("spd", _("Скорость")),
@@ -168,41 +187,61 @@ screen squad_battle_details(battle, display):
         if display["side"] == "enemy":
             use combat_known_monster_facts(display["entity"])
 
-screen squad_battle_unit(battle, unit, selected, targetable, affected):
+screen squad_battle_unit(battle, unit, selected, targetable, affected, controlling):
     $ key = unit["key"]
     $ x, y = squad_battle_position(unit)
     $ sprite = squad_battle_sprite(battle, unit)
-    $ ally = unit["side"] == "ally"
-    $ active = key == battle.actor
-    $ living = unit["hp"] > 0
-    $ focus_height = 182
-    $ is_nyra = key == "nyra"
     $ sprite_size = squad_battle_sprite_size(unit)
-    $ sprite_y = max(y, 124 + sprite_size[1]) if is_nyra else y
+    $ visual = battle.visual
+    $ impact = visual and visual["impact"]
+    $ before_hp = visual["before"][key][0] if visual else unit["hp"]
+    $ living = bool(unit["hp"] if impact else before_hp)
+    $ active = key == battle.actor
+    $ moving = visual and visual["actor"] == key and visual["approach"]
+    $ select_pulse = controlling and battle.selection and battle.selection[0] == key
+    $ shade = 1.0 if (living or impact and before_hp) else battle_visual_style["fallen_alpha"]
+    $ art = Transform(sprite, xysize=sprite_size, fit="contain", alpha=shade) if sprite else Text(unit["name"][:2].upper(), size=52, color=combat_gold, outlines=[(4, "#21152B", 0, 0)], substitute=False)
 
-    if living and (active or selected or affected):
-        text ("◆" if active else "◇") xcenter x ycenter sprite_y size 43 color ("#AEE7EC" if active else combat_gold) outlines [(2, "#21152B", 0, 0)]
-
-    if sprite:
-        add Transform(sprite, xysize=sprite_size, fit="contain", alpha=(1.0 if living else 0.24)):
+    if moving:
+        if impact:
+            fixed at battle_lunge_return(visual["hold"], visual["dx"], visual["dy"]):
+                xcenter x
+                ypos y
+                yanchor 1.0
+                xysize sprite_size
+                use squad_battle_sprite_layer(art, visual, key, living, before_hp)
+        else:
+            fixed at battle_lunge(visual["approach"], visual["windup"], visual["back_x"], visual["back_y"], visual["dx"], visual["dy"]):
+                xcenter x
+                ypos y
+                yanchor 1.0
+                xysize sprite_size
+                add art align (0.5, 1.0)
+    else:
+        fixed:
             xcenter x
-            ypos sprite_y
+            ypos y
             yanchor 1.0
-    elif living:
-        frame:
-            xcenter x
-            ypos (y - 188)
-            padding (18, 14)
-            background Solid(combat_panel_fill)
-            text unit["name"][:2].upper() size 52 color combat_gold substitute False
+            xysize sprite_size
+            if impact and (living or before_hp):
+                use squad_battle_sprite_layer(art, visual, key, living, before_hp)
+            elif select_pulse:
+                add art at battle_selection_pulse(battle_visual_timing["selection"], battle_visual_style["selection_zoom"]):
+                    id ("squad_pulse_{}_{}".format(key, battle.selection[1]))
+                    align (0.5, 1.0)
+            else:
+                add art align (0.5, 1.0)
 
-    if targetable or (living and battle.menu_group == "inspect"):
-        $ select_unit = ([Function(battle.inspect, key), SetField(battle, "inspection_side", unit["side"])]
-                    + ([SetField(battle, "selected_enemy", key), SetField(battle, "aim_part", False)] if targetable and not ally and battle.selected_enemy != key else []))
+    if living and (active or selected or targetable or affected):
+        $ marker, color = ("▼", combat_gold) if selected else ("◆", "#AEE7EC") if active else ("◇", "#F3AE79") if affected else ("·", combat_muted)
+        text marker xcenter (x - 111) ycenter (y - 13) size 37 color color outlines [(2, "#21152B", 0, 0)]
+
+    if controlling and living and (targetable or battle.menu_group == "inspect"):
+        $ select_unit = Function(squad_select_on_field, battle, key, targetable)
         if sprite:
             button:
                 xcenter x
-                ypos sprite_y
+                ypos y
                 yanchor 1.0
                 xysize sprite_size
                 padding (0, 0)
@@ -213,56 +252,117 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected):
         button:
             id ("squad_unit_" + key)
             xcenter x
-            ypos (y - focus_height)
-            xysize (340, focus_height)
+            ypos (y - 98)
+            xysize (228, 100)
             padding (0, 0)
             background None
             hover_background Solid("#EFD8AB19")
             alt unit["name"]
             action select_unit
 
+screen squad_battle_sprite_layer(art, visual, key, living, before_hp):
+    $ reaction = squad_sprite_reaction(visual, key, living or not before_hp)
+    add art at reaction align (0.5, 1.0)
+    if visual["reactions"].get(key) in ("block", "ready"):
+        $ shield = Transform("images/ui/combat/guard.png", xysize=(82, 82), fit="contain")
+        add shield at squad_battle_number_motion(visual["hold"]) xalign 0.5 yalign 0.74
+
 screen squad_battle_unit_status(battle, unit, selected, targetable, affected, damage):
     $ key = unit["key"]
     $ x, y = squad_battle_position(unit)
-    $ ally = unit["side"] == "ally"
-    if unit["hp"] or targetable:
-        vbox:
+    $ visual = battle.visual
+    $ vitals = (unit["hp"], unit["mp"])
+    $ before = visual["before"][key] if visual else vitals
+    $ hp, mp = before if visual and not visual["impact"] else vitals
+    $ active = key == battle.actor
+    if hp or before[0] or targetable:
+        fixed:
             xcenter x
-            ypos (y - 79)
-            spacing 3
-            if selected or affected:
-                text ("▼" if selected else "◇") xalign 0.5 size 35 color combat_gold outlines [(2, "#21152B", 0, 0)]
-            frame:
-                xalign 0.5
-                padding (8, 4)
-                background Solid("#21182BDC")
-                text unit["name"]:
-                    size 24
-                    color (combat_gold if selected or affected else combat_ink)
-                    xmaximum 320
-                    substitute False
-            fixed:
-                xalign 0.5
-                xysize (212, 30)
-                use combat_vitals(unit["hp"], unit["max_hp"], unit["mp"], unit["max_mp"], damage, ally, width=212)
-                text str(unit["hp"]) id ("squad_hp_" + key) xalign 1.0 ypos 12 size 19 color combat_ink outlines [(2, "#21152B", 0, 0)]
-
+            ypos (y + 3)
+            xysize (252, 100)
+            use squad_vitals_card(unit, hp, mp, before, damage, active, selected, targetable, affected)
     if unit.get("charging"):
-        text "!" pos (x + 120, y - 138) size 47 color "#FFD36C" outlines [(3, "#21152B", 0, 0)]
-    if battle.mark and battle.mark[0] == key:
-        $ mark_key, amount, resource = battle.mark
-        text "{:+d}{}".format(amount, " MP" if resource == "mp" else "") at squad_battle_number_motion:
-            pos (x + 102, y - 183)
-            xanchor 0.5
-            size 52
-            color ("#9FE5FF" if resource == "mp" else "#9FE9B9" if amount > 0 else "#FFC5C6")
+        text "!" pos (x + 104, y - 102) size 47 color "#FFD36C" outlines [(3, "#21152B", 0, 0)]
+
+screen squad_vitals_card(unit, hp, mp, before, damage, active, selected, targetable, affected):
+    $ key = unit["key"]
+    $ border = combat_gold if selected else "#AEE7EC" if active else "#F3AE79" if affected else "#8F829C" if targetable else "#433750"
+    $ name = unit["name"]
+    $ name = name if len(name) <= 12 else name[:11].rstrip() + "…"
+    frame:
+        id ("squad_vitals_" + key)
+        xfill True
+        padding (8, 5)
+        background Solid(combat_panel_fill)
+        add Solid(border, xysize=(236, 2))
+        vbox:
+            spacing 4
+            fixed:
+                xysize (236, 25)
+                add Transform(Text(name, size=22, color=combat_ink, layout="nobreak", substitute=False), crop=(0, 0, 165, 26))
+                text "Lv. {}".format(unit["level"]):
+                    size 18
+                    color (border if active or selected or affected else combat_muted)
+                    xalign 1.0
+                    yalign 1.0
+                    layout "nobreak"
+            use squad_resource_row("HP", hp, unit["max_hp"], before[0], "#77C99E" if unit["side"] == "ally" else "#DB737D", 23, damage, "squad_hp_" + key)
+            if unit["max_mp"]:
+                use squad_resource_row("MP", mp, unit["max_mp"], before[1], "#82BDF2", 20, 0, "squad_mp_" + key)
+            if unit["effects"] or unit.get("buff") or unit.get("guard"):
+                $ effect_count = len(unit["effects"]) + bool(unit.get("buff")) + bool(unit.get("guard"))
+                text "✦ {}".format(effect_count) size 17 color combat_gold
+
+screen squad_resource_row(label, current, maximum, previous, fill, height, damage=0, text_id=None, bar_width=70, text_width=120):
+    $ value = "{}/{}".format(current, maximum)
+    $ end = bar_width * current // max(1, maximum)
+    $ after = bar_width * max(0, current - damage) // max(1, maximum)
+    hbox:
+        spacing 6
+        text label size 19 color combat_muted xsize 33 yalign 0.5
+        fixed:
+            xysize (bar_width, height)
+            bar:
+                xysize (bar_width, height)
+                value AnimatedValue(current, max(1, maximum), delay=battle_visual_timing["resource"], old_value=previous)
+                left_bar Solid(fill)
+                right_bar Solid("#382D47")
+                thumb None
+                left_gutter 0
+                right_gutter 0
+                bar_resizing True
+            if end > after:
+                add Solid("#FFD48C") xpos after xysize (end - after, height)
+        text value:
+            id text_id
+            xsize text_width
+            yalign 0.5
+            textalign 1.0
+            layout "nobreak"
+            size min(22, (text_width * 7 // 4) // len(value))
+            color combat_ink
+
+screen squad_battle_numbers(unit, visual):
+    $ entries = visual["numbers"].get(unit["key"], ())
+    $ x, y = squad_battle_position(unit)
+    for index, (kind, amount, resource) in enumerate(entries):
+        $ label = renpy.translate_string(battle_result_labels[kind]) if amount is None else "{:+d}{}".format(amount, " MP" if resource == "mp" else "")
+        if amount is not None and kind == "critical":
+            $ label = "{} {}".format(renpy.translate_string(battle_result_labels[kind]), label)
+        $ color = battle_visual_style.get(kind + "_color", battle_visual_style.get(kind, combat_muted))
+        text label at squad_battle_number_motion(visual["hold"]):
+            xcenter (x + 46 + 30 * index)
+            ypos (y - 100 - 41 * index)
+            size (40 if kind == "critical" else 34)
+            color color
             outlines [(3, "#21152B", 0, 0)]
+            substitute False
 
 screen squad_action_budget(battle):
     frame:
         id "squad_action_budget"
         xpos combat_edge
-        ypos ((combat_touch_actions_y if renpy.variant("touch") else combat_actions_y) - 40)
+        ypos 1178
         background Solid(combat_panel_fill)
         padding (23, 15)
         hbox:
@@ -317,8 +417,7 @@ screen squad_battle_controls(battle):
             $ panel_width = 776 if menu_group in ("inspect", "log") else 1110
             frame:
                 xpos (config.screen_width - combat_edge - panel_width if selected_action in squad_potion_actions or selected_action == "heal" else combat_edge)
-                ypos 1138
-                yanchor 1.0
+                ypos 190
                 xsize panel_width
                 padding (22, 18)
                 background Solid(combat_panel_fill)
