@@ -1,6 +1,6 @@
 ﻿# AGENTS.md
 
-Архитектура UDAA утверждена в ARCHITECTURE_REFACTOR_PLAN.md. Целевые пути применяются по мере завершения этапов. Фактический статус миграции указан в REFACTOR_REPORT.md.
+Фактические пути описаны в ARCHITECTURE.md и PROJECT_TREE.md. Владельцы состояния и зависимости перечислены в MODULE_DEPENDENCIES.md.
 
 ## Размещение кода
 
