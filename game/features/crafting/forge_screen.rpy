@@ -1,34 +1,4 @@
 init python:
-    def forge_select_work(bench, item_id, serial=None):
-        bench.update(item=item_id, serial=serial, picker=None, fuel=0, materials=[(None, 0)] * 3)
-        if serial is not None:
-            forge_quick_fill(bench)
-
-    def forge_quick_fill(bench):
-        item_id, serial = bench["item"], bench["serial"]
-        _base, ingredients, fuel, minimum, _tools, _points = forge_required(item_id, serial is not None)
-        supplied = [(key, amount) if inventory_has(key, amount) else (None, 0) for key, amount in ingredients]
-        bench["materials"] = supplied + [(None, 0)] * (3 - len(supplied))
-        bench["fuel"] = min(max(minimum, bench["fuel"]), forge_fuel_stock(fuel, supplied))
-        bench["picker"] = None
-
-    def forge_fuel_stock(fuel, materials):
-        reserved = sum(amount for item_id, amount in materials if item_id == fuel)
-        return max(0, inventory_count(fuel) - reserved)
-
-    def forge_set_ingredient(bench, index, item_id, amount):
-        bench["materials"][index] = (item_id, amount)
-        fuel = forge_required(bench["item"], bench["serial"] is not None)[2]
-        bench["fuel"] = min(bench["fuel"], forge_fuel_stock(fuel, bench["materials"]))
-        bench["picker"] = None
-
-    def forge_work_list(repair):
-        if not repair:
-            return [(item_id, None) for item_id in forge_recipes if item_id in forge_known]
-        return [(stack[0], stack[2]) for stack in inventory["slots"]["equipment"]
-                if equipment_is_unit(stack) and stack[0] in forge_recipes
-                and equipment_durability(stack) < equipment_max_durability(stack)]
-
     class ForgeCircle(renpy.Displayable):
         def __init__(self, diameter, color, **properties):
             super(ForgeCircle, self).__init__(**properties)

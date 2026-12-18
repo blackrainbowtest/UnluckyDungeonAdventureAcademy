@@ -19,3 +19,17 @@ init python:
                        / item_database[item_id]["value"] for item_id in candidates]
             return {rng.choices(candidates, weights=weights)[0]: 1}
         return {}
+
+init python:
+    def dungeon_roll_forge_material(difficulty, rng=None):
+        rng = renpy.random if rng is None else rng
+        odds = {
+            "common": 54 + 4 * difficulty, "uncommon": 26 + 4 * difficulty,
+            "rare": 10 + 4 * difficulty, "epic": 2 + 2 * difficulty, "legendary": 1,
+        }
+        luck = daily_food_bonuses.get("luck", 0)
+        ranks = tuple(odds)[:3 + min(2, max(0, difficulty - 1))]
+        weights = [odds[rank] + (luck / 2 if rank in ("rare", "epic", "legendary") else 0) for rank in ranks]
+        rank = rng.choices(ranks, weights=weights)[0]
+        item_id = rng.choice(forge_chest_materials[rank])
+        return item_id, rng.randint(1, 3) if rank == "common" else rng.randint(1, 2) if rank == "uncommon" else 1

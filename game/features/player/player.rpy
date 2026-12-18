@@ -212,3 +212,5 @@ init python:
             return False
         change_player_mp(mana_potion_healing)
         return True
+
+default nyra_starting_strength = None

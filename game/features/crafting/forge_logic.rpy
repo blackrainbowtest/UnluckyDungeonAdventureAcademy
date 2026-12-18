@@ -2,33 +2,8 @@ default forge_known = {}
 default forge_completed = {}
 default forge_owned_tools = {}
 default forge_job = None
-default craft_mastery = {}
-default nyra_starting_strength = None
-
-define craft_mastery_labels = (
-    ("forge", _("Кузнечное дело")), ("alchemy", _("Алхимия")), ("cooking", _("Кулинария")),
-)
-
 init python:
     from collections import Counter
-
-    def craft_gain(skill, points=1):
-        craft_mastery[skill] = craft_mastery.get(skill, 0) + points
-
-    def craft_mastery_level(skill):
-        return 1 + craft_mastery.get(skill, 0) // 5
-
-    def forge_initial_friendship():
-        strength = nyra_starting_strength
-        if strength is None:
-            strength = player["stats"]["atk"] + player["stats"]["vit"]
-        return min(25, 5 + 4 * max(0, strength - 10))
-
-    def forge_item_name(item_id):
-        return renpy.translate_string(item_database[item_id]["name"])
-
-    def forge_ingredient_text(ingredients):
-        return ", ".join("{} ×{}".format(forge_item_name(item_id), amount) for item_id, amount in ingredients)
 
     def forge_buy_tool(tool_id):
         if tool_id in forge_owned_tools:
@@ -252,18 +227,36 @@ init python:
         renpy.retain_after_load()
         renpy.notify(renpy.translate_string(_("Приготовлено: {dish}.")).format(dish=forge_item_name(item_id)))
 
-    def dungeon_roll_forge_material(difficulty, rng=None):
-        rng = renpy.random if rng is None else rng
-        odds = {
-            "common": 54 + 4 * difficulty, "uncommon": 26 + 4 * difficulty,
-            "rare": 10 + 4 * difficulty, "epic": 2 + 2 * difficulty, "legendary": 1,
-        }
-        luck = daily_food_bonuses.get("luck", 0)
-        ranks = tuple(odds)[:3 + min(2, max(0, difficulty - 1))]
-        weights = [odds[rank] + (luck / 2 if rank in ("rare", "epic", "legendary") else 0) for rank in ranks]
-        rank = rng.choices(ranks, weights=weights)[0]
-        item_id = rng.choice(forge_chest_materials[rank])
-        return item_id, rng.randint(1, 3) if rank == "common" else rng.randint(1, 2) if rank == "uncommon" else 1
-
 define forge_strike_positions = ((366, 390), (774, 338), (1160, 430), (1570, 325),
                                 (1900, 532), (1530, 800), (1100, 690), (770, 800), (405, 718))
+
+init python:
+    def forge_select_work(bench, item_id, serial=None):
+        bench.update(item=item_id, serial=serial, picker=None, fuel=0, materials=[(None, 0)] * 3)
+        if serial is not None:
+            forge_quick_fill(bench)
+
+    def forge_quick_fill(bench):
+        item_id, serial = bench["item"], bench["serial"]
+        _base, ingredients, fuel, minimum, _tools, _points = forge_required(item_id, serial is not None)
+        supplied = [(key, amount) if inventory_has(key, amount) else (None, 0) for key, amount in ingredients]
+        bench["materials"] = supplied + [(None, 0)] * (3 - len(supplied))
+        bench["fuel"] = min(max(minimum, bench["fuel"]), forge_fuel_stock(fuel, supplied))
+        bench["picker"] = None
+
+    def forge_fuel_stock(fuel, materials):
+        reserved = sum(amount for item_id, amount in materials if item_id == fuel)
+        return max(0, inventory_count(fuel) - reserved)
+
+    def forge_set_ingredient(bench, index, item_id, amount):
+        bench["materials"][index] = (item_id, amount)
+        fuel = forge_required(bench["item"], bench["serial"] is not None)[2]
+        bench["fuel"] = min(bench["fuel"], forge_fuel_stock(fuel, bench["materials"]))
+        bench["picker"] = None
+
+    def forge_work_list(repair):
+        if not repair:
+            return [(item_id, None) for item_id in forge_recipes if item_id in forge_known]
+        return [(stack[0], stack[2]) for stack in inventory["slots"]["equipment"]
+                if equipment_is_unit(stack) and stack[0] in forge_recipes
+                and equipment_durability(stack) < equipment_max_durability(stack)]

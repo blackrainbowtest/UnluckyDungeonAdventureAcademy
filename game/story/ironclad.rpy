@@ -4,12 +4,6 @@ image ironclad neutral = day01_sprite("ironclad", "neutral", _("Айронкла
 default ironclad_talk_count = 0
 default ironclad_respect_seen = False
 
-init python:
-    def ironclad_repair_candidate():
-        stack = equipment_stack(equipment_loadout().get("main_hand"))
-        if stack and equipment_durability(stack) * 2 <= equipment_max_durability(stack):
-            return stack
-
 label ironclad_visit:
     window auto
     show ironclad neutral at day01_partner_position
@@ -139,23 +133,3 @@ label ironclad_arm_wrestle:
     $ character_change_friendship("ironclad", "arm_wrestle", 5 if ironclad_match_won else 3)
     $ calendar_advance_hour()
     return
-
-label ironclad_workshop:
-    $ forge_last_repair = False
-    while True:
-        call screen forge_workshop(forge_last_repair)
-        if not _return:
-            return
-        $ forge_last_repair = _return[1] is not None
-        $ forge_job = forge_begin(*_return)
-        if forge_job:
-            call screen forge_minigame(forge_job)
-            $ work_chance = forge_job.chance()
-            $ work_result = forge_resolve(forge_job)
-            $ forge_job = None
-            call screen forge_result(work_result, work_chance, forge_last_repair)
-
-label academy_use_alchemy:
-    window hide
-    call screen academy_alchemy_bench
-    jump academy_location

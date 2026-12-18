@@ -111,22 +111,3 @@ define food_bonus_labels = (
     ("loot", _("Шанс дополнительной добычи, п. п.")), ("friendship", _("Прирост отношений")),
     ("combat_hp_regen", _("HP за ход в бою")),
 )
-
-init python:
-    def food_bonuses(item_id, quality=100):
-        base = item_database[item_id].get("food_bonus", {})
-        return {key: value * quality // 100 for key, value in base.items()
-                if value * quality // 100 > 0}
-
-    def food_bonus_text(item_id, quality=100):
-        bonuses = food_bonuses(item_id, quality)
-        timed = ["{} +{}".format(renpy.translate_string(label), bonuses[key])
-                 for key, label in food_bonus_labels if key in bonuses]
-        lines = []
-        if timed:
-            lines.append(renpy.translate_string(_("До конца дня: {bonuses}")).format(bonuses=", ".join(timed)))
-        if bonuses.get("energy"):
-            lines.append(renpy.translate_string(_("Восстанавливает энергию: +{amount}.")).format(amount=bonuses["energy"]))
-        if not lines and quality < 100:
-            lines.append(renpy.translate_string(_("У этой порции нет бонусов.")))
-        return "\n".join(lines)

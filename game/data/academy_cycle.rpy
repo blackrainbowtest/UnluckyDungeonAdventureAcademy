@@ -14,13 +14,6 @@ define training_enemies = {
 define room_rest_energy = 2
 define health_potion_healing = 50
 define mana_potion_healing = 30
-define academy_potion_price = 12
-define academy_pickaxe_price = 10
-define academy_lockpick_price = 4
-define academy_mana_potion_price = 10
-define academy_energy_drink_price = 8
-define academy_bread_price = 2
-define academy_jam_price = 6
 define academy_order_slime = 2
 define academy_order_gold = 16
 define academy_daily_lesson_xp = 20
@@ -189,25 +182,6 @@ init python:
         calendar_set_period("evening")
         message = renpy.translate_string(_("Восстановлено энергии: {amount}."))
         return message.format(amount=restored)
-
-    def academy_buy_item(item_id, price):
-        if inventory["gold"] < price:
-            return _("Не хватает золота.")
-        if not inventory_add(item_id):
-            return _("В сумке нет места для покупки.")
-        inventory_spend_gold(price)
-        quest_event("buy", item_id)
-        return _("Покупка добавлена в сумку.")
-
-    def academy_sell_item(item_id):
-        offer = academy_shop_sale_offer(item_id)
-        if not offer:
-            return _("В сумке нет ресурса для продажи.")
-        index, price = offer
-        inventory_remove_at(inventory["slots"][inventory_category(item_id)], index)
-        inventory_gain_gold(price)
-        quest_event("sell", item_id)
-        return renpy.translate_string(_("Получено золота: {price}.")).format(price=price)
 
     def academy_turn_in_slime_order():
         global academy_slime_order_done

@@ -117,3 +117,9 @@ init python:
             player_sync_mana_capacity()
             notice = renpy.translate_string(_("Экипировка сломалась · {items}"))
             renpy.notify(notice.format(items=", ".join(broken)))
+
+init python:
+    def ironclad_repair_candidate():
+        stack = equipment_stack(equipment_loadout().get("main_hand"))
+        if stack and equipment_durability(stack) * 2 <= equipment_max_durability(stack):
+            return stack

@@ -116,3 +116,96 @@ init python:
         def rating(self):
             distance = max(0, abs(self.position() - self.center) - self.radius)
             return max(0, 100 - 2 * distance)
+
+define day_02_breakfast_ingredients = ("bread", "jam")
+default day_02_breakfast_slots = (None, None, None, None)
+default kitchen_active_recipe = None
+
+init python:
+    def day_02_breakfast_available_amount(index, item_id):
+        reserved = day_02_breakfast_slots.count(item_id) - (day_02_breakfast_slots[index] == item_id)
+        return max(0, inventory_ingredient_portions(item_id) - reserved)
+
+    def day_02_set_breakfast_slot(index, item_id):
+        global day_02_breakfast_slots
+        if item_id is not None and not day_02_breakfast_available_amount(index, item_id):
+            return
+        day_02_breakfast_slots = day_02_breakfast_slots[:index] + (item_id,) + day_02_breakfast_slots[index + 1:]
+        renpy.retain_after_load()
+
+    def kitchen_has_ingredients(ingredients):
+        return all(inventory_ingredient_portions(item_id) >= ingredients.count(item_id)
+                   for item_id in set(ingredients))
+
+    def kitchen_selected_dish(tutorial=False):
+        ingredients = tuple(item_id for item_id in day_02_breakfast_slots if item_id)
+        if not ingredients or not kitchen_has_ingredients(ingredients):
+            return None
+        if tutorial:
+            return "bread_with_jam" if tuple(sorted(ingredients)) == day_02_breakfast_ingredients else None
+        return next((dish for dish, recipe in kitchen_recipes.items() if sorted(ingredients) == sorted(recipe)),
+                    "spoiled_food")
+
+    def kitchen_select_recipe(dish, retain=True):
+        global day_02_breakfast_slots, kitchen_active_recipe
+        if not kitchen_knows_recipe(dish):
+            return
+        kitchen_active_recipe = dish
+        ingredients = kitchen_recipes[dish]
+        remaining = {item_id: inventory_ingredient_portions(item_id) for item_id in set(ingredients)}
+        slots = []
+        for item_id in ingredients:
+            if remaining[item_id] > 0:
+                slots.append(item_id)
+                remaining[item_id] -= 1
+            else:
+                slots.append(None)
+        day_02_breakfast_slots = tuple(slots) + (None,) * (4 - len(slots))
+        if retain:
+            renpy.retain_after_load()
+
+    def day_02_cook_breakfast(tutorial=False, quality=100):
+        global day_02_breakfast_slots
+        dish = kitchen_selected_dish(tutorial)
+        if not dish:
+            return False
+
+        if quality <= 30:
+            if tutorial:
+                return False
+            dish = "spoiled_food"
+        resource_slots = inventory["slots"]["resources"]
+        previous_slots = resource_slots[:]
+        for item_id in day_02_breakfast_slots:
+            if item_id is not None:
+                inventory_take_portion(item_id)
+        if not inventory_add(dish, allow_overflow=tutorial, food_quality=quality):
+            resource_slots[:] = previous_slots
+            return False
+        day_02_breakfast_slots = (None,) * len(day_02_breakfast_slots)
+        if dish != "spoiled_food":
+            if not kitchen_knows_recipe(dish):
+                kitchen_learned_recipes[dish] = True
+            craft_gain("cooking")
+            kitchen_recipe_successes[dish] = kitchen_recipe_successes.get(dish, 0) + 1
+            quest_event("cook", dish)
+        return dish
+
+init python:
+    def food_bonuses(item_id, quality=100):
+        base = item_database[item_id].get("food_bonus", {})
+        return {key: value * quality // 100 for key, value in base.items()
+                if value * quality // 100 > 0}
+
+    def food_bonus_text(item_id, quality=100):
+        bonuses = food_bonuses(item_id, quality)
+        timed = ["{} +{}".format(renpy.translate_string(label), bonuses[key])
+                 for key, label in food_bonus_labels if key in bonuses]
+        lines = []
+        if timed:
+            lines.append(renpy.translate_string(_("До конца дня: {bonuses}")).format(bonuses=", ".join(timed)))
+        if bonuses.get("energy"):
+            lines.append(renpy.translate_string(_("Восстанавливает энергию: +{amount}.")).format(amount=bonuses["energy"]))
+        if not lines and quality < 100:
+            lines.append(renpy.translate_string(_("У этой порции нет бонусов.")))
+        return "\n".join(lines)
