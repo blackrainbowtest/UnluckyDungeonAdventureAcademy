@@ -88,40 +88,6 @@ transform nyra_enter_courtyard:
     easeout 1.25 xpos 710
 
 
-label academy_intro:
-    $ exit_scene_sprites()
-    scene expression location_backdrop(location_database["academy_courtyard"]["background"], location_database["academy_courtyard"]["name"])
-    window hide
-
-    with None
-    show nyra neutral at nyra_enter_courtyard
-    $ renpy.pause(1.25, hard=True)
-
-    show nyra neutral at nyra_courtyard_position
-    nyra "Ну вот... наконец-то добралась."
-
-    show nyra curious
-    nyra "Значит, это и есть знаменитая Академия приключений?"
-
-    show nyra excited
-    nyra "Ого... А она гораздо больше, чем я представляла!"
-
-    show nyra confident
-    nyra "Хм! Для профессиональной ассасинки найти нужное здание — пустяковое дело."
-
-    show nyra thinking
-    nyra "Так... учебный корпус должен быть где-то..."
-
-    show nyra waiting
-    nyra "..."
-    nyra "Кажется, я заблудилась."
-
-    show nyra confused
-    nyra "И это спустя две минуты после прибытия?!"
-
-    return
-
-
 label academy_location:
     $ location_id = world_state["current_location"]
     $ quest_visit(location_id)
@@ -140,23 +106,9 @@ label academy_location:
         hide screen academy_time_cover
         $ renpy.transition(Dissolve(0.45))
 
-    if momo_morning_stage:
-        $ morning_arrival = momo_morning_arrival(location_id)
-        if morning_arrival:
-            jump expression morning_arrival
-        window hide
-        call screen hud(location_title=location_title)
-        return
+    jump academy_location_story_events
 
-    if location_id == "academy_classroom" and day_02_short_break_pending():
-        jump day_02_short_break
-    if day_02_lunch_bell_pending():
-        call day_02_lunch_bell from academy_after_day_02_lunch_bell
-
-    $ alive_scene = alive_pick_event(location_id)
-    if alive_scene:
-        call expression alive_scene from academy_after_alive_event
-
+label academy_location_hud:
     window hide
     call screen hud(location_title=location_title)
     return

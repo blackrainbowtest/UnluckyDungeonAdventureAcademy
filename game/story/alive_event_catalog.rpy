@@ -40,3 +40,12 @@ define alive_events = {
             and ironclad_repair_candidate() is not None,
     },
 }
+
+init python:
+    def alive_pick_event(location):
+        if not day_01_completed or location not in alive_events_by_location:
+            return None
+        day = calendar_elapsed_days()
+        if day < 2 and not day_02_after_classes_done:
+            return None
+        return alive_roll_event(location, day)

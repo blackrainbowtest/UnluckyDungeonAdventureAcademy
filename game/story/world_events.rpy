@@ -1,0 +1,27 @@
+label academy_location_story_events:
+    if momo_morning_stage:
+        $ morning_arrival = momo_morning_arrival(location_id)
+        if morning_arrival:
+            jump expression morning_arrival
+        jump academy_location_hud
+
+    if location_id == "academy_classroom" and day_02_short_break_pending():
+        jump day_02_short_break
+    if day_02_lunch_bell_pending():
+        call day_02_lunch_bell from academy_after_day_02_lunch_bell
+
+    $ alive_scene = alive_pick_event(location_id)
+    if alive_scene:
+        call expression alive_scene from academy_after_alive_event
+
+    jump academy_location_hud
+
+init python:
+    def dormitory_guests(location):
+        if not day_01_completed:
+            return ()
+        return tuple(guest for guest in dormitory_guest_details
+                     if character_current_room(guest) == location)
+
+    def momo_is_present():
+        return "momo" in dormitory_guests(world_state["current_location"])

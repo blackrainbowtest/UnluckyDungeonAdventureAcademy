@@ -1,8 +1,3 @@
-default aurelia_night_seen = False
-default aurelia_day_followup_seen = False
-default aurelia_night_talk_count = 0
-default aurelia_day_talk_count = 0
-
 define aurelia_day_lines = (
     _("Одна первокурсница вчера растерялась на тренировке. Я обещала прийти пораньше и ещё раз показать ей стойку. Хочешь присоединиться? Вдвоём проще заметить, когда она переносит вес."),
     _("У нас дома в роду Фоксблейд молитву Свету учили раньше, чем держать меч. Я до сих пор шепчу её, пока перевязываю чужие раны. Некоторым помогает просто слышать рядом чей-то голос."),
@@ -14,11 +9,6 @@ define aurelia_night_lines = (
     _("Скажи, Найра, если никто не узнает, ты всё равно сделаешь то, что от тебя ждут? Можешь не отвечать. Пауза мне уже нравится."),
     _("Мне предложили провести ещё одно торжественное благословение. Днём я наверняка соглашусь. Сейчас я бы взяла Foxblade и ушла встречать рассвет за воротами."),
 )
-
-init python:
-    def aurelia_dark_aspect():
-        hour = game_calendar["hour"]
-        return hour >= calendar_period_start_hours["evening"] or hour < calendar_period_start_hours["morning"]
 
 label aurelia_day_talk:
     if not day_02_aurelia_met:

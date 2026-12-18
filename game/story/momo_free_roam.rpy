@@ -1,15 +1,3 @@
-define momo_hours = ((6, 9), (12, 14), (16, 19), (19, 22))
-define momo_schedule = (
-    ("dormitory_5_kitchen", "dormitory_5_corridor", "dormitory_5_lounge", "dormitory_5_lounge"),       # Monday
-    ("dormitory_5_bathroom", "dormitory_5_kitchen", "dormitory_5_laundry", "dormitory_5_lounge"),        # Tuesday
-    ("dormitory_5_corridor", "dormitory_5_lounge", "dormitory_5_kitchen", "dormitory_5_bathroom"),       # Wednesday
-    ("dormitory_5_kitchen", "dormitory_5_corridor", "dormitory_5_laundry", "dormitory_5_lounge"),        # Thursday
-    ("dormitory_5_bathroom", "dormitory_5_kitchen", "dormitory_5_lounge", "dormitory_5_corridor"),        # Friday
-    ("dormitory_5_laundry", "dormitory_5_lounge", "dormitory_5_bathroom", "dormitory_5_lounge"),         # Saturday
-    ("dormitory_5_kitchen", "dormitory_5_lounge", "dormitory_5_corridor", "dormitory_5_kitchen"),        # Sunday
-)
-
-# Each scene has a prompt, two answers and Momo's response to each answer.
 define momo_conversations = {
     "dormitory_5_corridor": (
         _("Помнишь, как я вызвалась показать тебе общежитие? Сегодня сама пришла с бельём в душевую. Теперь вешаю стрелку к прачечной ровно там, где свернула."),
@@ -48,36 +36,13 @@ define momo_conversations = {
     ),
 }
 
-define momo_bond_attack = 2
-define dormitory_guest_details = {
-    "momo": ("day01_momo_sprite", _("Поговорить с Момо"), "momo_free_roam_visit"),
-    "aurelia": ("aurelia_dormitory_sprite", _("Поговорить с Аурелией"), "aurelia_lounge_visit"),
-}
-
 image aurelia_dormitory_sprite neutral = day01_sprite("aurelia", "neutral", _("Аурелия Фоксблейд"), renpy.list_files())
 
-default momo_bond_earned = False
-default momo_action_dates = {}
 default momo_room_talks = {}
 default momo_personal_talks = ()
 default momo_lounge_followup_seen = False
 
 init python:
-    def dormitory_guests(location):
-        if not day_01_completed:
-            return ()
-        return tuple(guest for guest in dormitory_guest_details
-                     if character_current_room(guest) == location)
-
-    def momo_is_present():
-        return "momo" in dormitory_guests(world_state["current_location"])
-
-    def momo_friendship():
-        return character_friendship("momo")
-
-    def momo_can_act(activity):
-        return character_can_act("momo", activity)
-
     def momo_room_conversation(room, completed):
         scenes = (momo_conversations[room],) + momo_extra_conversations[room]
         return scenes[completed % len(scenes)]
@@ -87,17 +52,6 @@ init python:
         return next((topic for topic in momo_personal_topics
                      if topic["room"] == room and friendship >= topic["friendship"]
                      and topic["id"] not in momo_personal_talks), None)
-
-    def momo_change_friendship(activity, amount):
-        global momo_bond_earned
-        if not momo_can_act(activity):
-            return False
-
-        character_change_friendship("momo", activity, amount)
-        if momo_friendship() == 100 and not momo_bond_earned:
-            momo_bond_earned = True
-            return True
-        return False
 
 label momo_free_roam_visit:
     if not momo_is_present():
@@ -255,6 +209,3 @@ label momo_bowls:
         show day01_momo_sprite giggling
         day01_momo "[momo_bowls_miss!t]"
     return momo_new_bond
-
-screen momo_relationship():
-    use character_relationship("momo")

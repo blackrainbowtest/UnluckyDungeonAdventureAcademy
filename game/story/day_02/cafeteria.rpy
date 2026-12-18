@@ -1,6 +1,5 @@
 define day_02_aurelia = Character(_("Аурелия Фоксблейд"), image="aurelia")
 
-default day_02_aurelia_met = False
 default day_02_aurelia_talked = False
 
 init python:

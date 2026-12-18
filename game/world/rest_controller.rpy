@@ -1,0 +1,81 @@
+label academy_after_breakfast:
+label academy_wait_until_noon:
+    call academy_time_skip(calendar_set_period, "day") from academy_after_wait_until_noon
+    jump academy_location
+
+label academy_room_rest:
+    call screen nyra_bed_menu
+    if _return == "nap":
+        call academy_time_skip(calendar_advance_hour) from academy_after_room_nap
+    elif _return == "sleep":
+        jump academy_room_sleep
+    jump academy_location
+
+label academy_room_sleep:
+    window auto
+    menu:
+        "Лечь спать до следующего утра?"
+
+        "Спать" if calendar_can_sleep():
+            call academy_time_skip(calendar_sleep_next_day) from academy_after_room_sleep
+        "Остаться в комнате":
+            pass
+    jump academy_location
+
+label academy_time_skip(advance_time, *args):
+    window hide None
+    show screen academy_time_cover
+    with Dissolve(0.35)
+    $ renpy.pause(0.25, modal=False)
+    $ advance_time(*args)
+    return
+
+screen academy_time_cover():
+    modal True
+    zorder 1000
+    add Solid("#000")
+
+screen nyra_bed_menu():
+    modal True
+    zorder 150
+    key "game_menu" action Return("back")
+
+    add "gui/overlay/confirm.png"
+
+    frame:
+        align (0.5, 0.5)
+        padding (28, 28)
+        background Solid("#21152B")
+
+        vbox:
+            xsize 500
+            spacing 14
+
+            textbutton _("Вздремнуть"):
+                id "bed_nap"
+                style "nyra_bed_button"
+                action Return("nap")
+
+            textbutton _("Спать"):
+                id "bed_sleep"
+                style "nyra_bed_button"
+                action Return("sleep")
+                sensitive calendar_can_sleep()
+
+            textbutton _("Действие"):
+                id "bed_action"
+                style "nyra_bed_button"
+                action NullAction()
+                sensitive False
+
+            textbutton _("Назад"):
+                id "bed_back"
+                style "nyra_bed_button"
+                action Return("back")
+
+style nyra_bed_button is academy_activity_button:
+    xfill True
+    insensitive_background Solid("#31243A")
+
+style nyra_bed_button_text is academy_activity_button_text:
+    insensitive_color "#B6A5BF"

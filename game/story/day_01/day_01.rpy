@@ -1,4 +1,3 @@
-default player_contacts = {}
 default day_01_completed = False
 
 define day01_unknown_student = Character("Незнакомка", image="unknown_student")
@@ -16,15 +15,6 @@ init python:
             inventory_add("academy_key")
         if "dormitory_5" not in world_state["unlocked_locations"]:
             world_state["unlocked_locations"].append("dormitory_5")
-
-    def day01_add_momo_contact():
-        player_contacts.setdefault("momo", {
-            "name": "Момо",
-            "residence": "Общежитие №5",
-            "status": "подруга",
-            "friendship": 40,
-            "description": "Очень дружелюбная и общительная девушка. Первая подруга Найры в академии.",
-        })
 
 label day_01_start:
     show screen hud(story_mode=True)

@@ -28,12 +28,9 @@ init python:
                 available.append(event_id)
         return available
 
-    def alive_pick_event(location):
+    def alive_roll_event(location, day):
         global alive_roll_day, alive_event_day
-        if not day_01_completed or location not in alive_events_by_location:
-            return None
-        day = calendar_elapsed_days()
-        if day <= alive_event_day or (day < 2 and not day_02_after_classes_done):
+        if day <= alive_event_day:
             return None
         # Keep a single day's checks and avoid fresh rolls if the clock moves backward.
         if day < alive_roll_day:

@@ -1,29 +1,3 @@
-screen nyra_player_panel(title, close_label, close_action, panel_size, close_id="player_panel_close"):
-    key "game_menu" action close_action
-    add "gui/overlay/confirm.png"
-
-    fixed:
-        align (0.5, 0.5)
-        xysize panel_size
-        add Frame(inventory_art + "inventory_panel.png", 85, 85)
-
-        text title:
-            xalign 0.5
-            ypos 48
-            size 56
-            color "#FFF1C1"
-
-        textbutton "×":
-            id close_id
-            pos (panel_size[0] - 122, 36)
-            xysize (86, 86)
-            text_size 52
-            alt close_label
-            action close_action
-
-        transclude
-
-
 define nyra_sheet_tabs = (
     ("profile", _("Профиль")), ("squad", _("Отряд")), ("equipment", _("Экипировка")),
     ("inventory", _("Инвентарь")), ("skills", _("Навыки")),
@@ -255,45 +229,3 @@ screen nyra_skills_content():
                 id ("craft_mastery_" + skill)
                 size 29
                 color "#E9B2FF"
-
-screen nyra_contacts_content(panel_width, panel_height):
-    $ known = tuple(npc_id for npc_id in character_profiles
-                    if npc_id in player_contacts or nyra_character_has_met(npc_id))
-    viewport:
-        pos (118, 246)
-        xysize (panel_width - 236, panel_height - 300)
-        draggable True
-        mousewheel True
-        vbox:
-            xfill True
-            spacing 18
-            if not known:
-                text _("Здесь появятся знакомые Найры.") size 38 color "#E9DCEF"
-            for npc_id in known:
-                $ contact = character_profiles[npc_id]
-                $ portrait = character_profile_portrait(npc_id)
-                button:
-                    id ("nyra_contact_" + npc_id)
-                    xfill True
-                    padding (28, 22)
-                    background Solid("#302039")
-                    hover_background Solid("#503454")
-                    alt renpy.translate_string(contact["name"])
-                    action Show("character_profile", npc_id=npc_id, from_contacts=True)
-                    hbox:
-                        spacing 24
-                        fixed:
-                            xysize (146, 146)
-                            add Solid("#503454")
-                            if portrait:
-                                add Transform(portrait, xysize=(146, 146), fit="contain") align (0.5, 0.5)
-                            else:
-                                text renpy.translate_string(contact["name"])[0] align (0.5, 0.5) size 72 color "#E9B2FF"
-                        vbox:
-                            xsize 990
-                            spacing 8
-                            text renpy.translate_string(contact["name"]) size 42 color "#FFF1DA"
-                            text renpy.translate_string(contact["description"]) size 32 color "#E9DCEF"
-                        fixed:
-                            xysize (370, 146)
-                            use character_relationship_meter(npc_id, compact=True)
