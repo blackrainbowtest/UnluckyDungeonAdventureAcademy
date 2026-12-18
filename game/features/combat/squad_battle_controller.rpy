@@ -1,21 +1,13 @@
+default squad_battle = None
+default squad_battle_rewards = ()
+
 default squad_command_used = False
 
 label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, support, background_kind=None):
     $ squad_battle = SquadCombat(monster_id, starting_hp, difficulty, route_risk, support, roster=squad_members)
     $ squad_battle.background_kind = background_kind
-    hide day01_nyra_sprite
-    hide starter_cave_nyra
-    hide screen starter_cave_map
-    hide training_slime_sprite
-    hide training_beetle_sprite
-    hide screen training_dungeon_map
-    if not dungeon_combat_taught:
-        "Очередь вверху показывает, кто ходит следующим. Скорость и выбранная атака влияют на время до следующего хода." id dungeon_combat_f022f939
-        "Физические атаки не расходуют ману. Тёмная магия наносит урон, а исцеление восстанавливает здоровье." id dungeon_combat_64bb839c
-        "Если здоровье на исходе, можно отступить с добычей. Следи за предупреждениями противника: перед тяжёлым ударом доступна «Защита»." id dungeon_combat_136a09eb
-        "Нажми на бойца, чтобы увидеть его характеристики. После выбора атаки или зелья нажми на нужную цель."
-        "У тебя есть основное и дополнительное действие. Навыки и предметы расходуют дополнительное. Можно закончить ход в любой момент."
-        $ dungeon_combat_taught = True
+    call dungeon_hide_expedition_scene from dungeon_after_hiding_expedition_scene
+    call combat_intro from dungeon_after_combat_intro
     $ squad_previous_quick_menu = quick_menu
 label dungeon_squad_resume:
     show screen squad_battle_backdrop(squad_battle)
@@ -66,3 +58,27 @@ label dungeon_squad_resume:
         "[dungeon_dash_message!t]"
         return "retreat"
     return squad_outcome
+
+label dungeon_combat(monster_id, starting_hp=None, difficulty=1, route_risk=None, support=(), background_kind=None):
+    $ squad_battle_rewards = ()
+    $ combat_pickpockets = ()
+    call dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, support, background_kind) from dungeon_after_squad_combat
+    return _return
+
+# Statement anchors for saves paused in either version of the original duel UI.
+label dungeon_combat_round:
+    call screen dungeon_battle_controls(monster_id, combat_feedback)
+label dungeon_legacy_action_return:
+    $ combat_action = _return
+    if combat_action in ("attack", "magic", "abilities"):
+        call screen dungeon_battle_controls(monster_id, combat_feedback, mode=combat_action)
+        $ combat_action = _return
+    if combat_attack_target == "arm":
+        call screen dungeon_battle_controls(monster_id, combat_feedback, mode="target")
+label dungeon_legacy_target_return:
+    $ combat_attack_target = _return
+    jump dungeon_restore_legacy_combat
+
+label dungeon_combat_enemy_turn:
+label dungeon_combat_defeat:
+    jump dungeon_restore_legacy_combat

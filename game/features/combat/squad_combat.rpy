@@ -4,7 +4,7 @@ define squad_skill_actions = ("spell", "heal", "talent", "forgebreaker")
 define squad_action_base = {"main": 1, "bonus": 1}
 define squad_action_equipment_stats = {"main": "main_actions", "bonus": "bonus_actions"}
 define ironclad_crushing_chance = 15
-define squad_potion_actions = {"potion_hp": ("health_potion", "hp", health_potion_healing),
+define 1 squad_potion_actions = {"potion_hp": ("health_potion", "hp", health_potion_healing),
                                "potion_mp": ("mana_potion", "mp", mana_potion_healing)}
 
 init python:

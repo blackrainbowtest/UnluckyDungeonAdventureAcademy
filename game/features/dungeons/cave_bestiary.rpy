@@ -1,5 +1,5 @@
 # Each enemy can yield one of its six crafting materials on a rare drop.
-define dungeon_material_groups = {
+define -1 dungeon_material_groups = {
     "slime": {
         "slime_gel": _("Слизистый гель"),
         "acid_salt": _("Кислотная соль"),
@@ -154,7 +154,7 @@ define dungeon_material_groups = {
     },
 }
 
-define dungeon_materials = {
+define -1 dungeon_materials = {
     item_id: {
         "name": name,
         "description": _("Материал для ремесла, добытый в подземелье."),
@@ -245,13 +245,3 @@ define deep_cave_encyclopedia = {
     }
     for enemy_id, enemy in deep_cave_enemies.items()
 }
-
-init python:
-    def dungeon_roll_material(enemy_id, difficulty=1):
-        group = dungeon_material_groups[enemy_id]
-        luck = daily_food_bonuses.get("luck", 0)
-        if renpy.random.randrange(100) >= 6 + 4 * difficulty + luck:
-            return {}
-        loot_bonus = daily_food_bonuses.get("loot", 0)
-        extra = loot_bonus and renpy.random.randrange(100) < loot_bonus
-        return {renpy.random.choice(tuple(group)): 1 + int(extra)}

@@ -33,3 +33,13 @@ init python:
         rank = rng.choices(ranks, weights=weights)[0]
         item_id = rng.choice(forge_chest_materials[rank])
         return item_id, rng.randint(1, 3) if rank == "common" else rng.randint(1, 2) if rank == "uncommon" else 1
+
+init python:
+    def dungeon_roll_material(enemy_id, difficulty=1):
+        group = dungeon_material_groups[enemy_id]
+        luck = daily_food_bonuses.get("luck", 0)
+        if renpy.random.randrange(100) >= 6 + 4 * difficulty + luck:
+            return {}
+        loot_bonus = daily_food_bonuses.get("loot", 0)
+        extra = loot_bonus and renpy.random.randrange(100) < loot_bonus
+        return {renpy.random.choice(tuple(group)): 1 + int(extra)}

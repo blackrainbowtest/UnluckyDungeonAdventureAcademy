@@ -214,3 +214,27 @@ init python:
         return True
 
 default nyra_starting_strength = None
+
+define room_rest_energy = 2
+define health_potion_healing = 50
+define mana_potion_healing = 30
+
+default room_last_rest_date = None
+
+init python:
+    def room_rest():
+        global room_last_rest_date
+        date = (game_calendar["day"], game_calendar["month"])
+        if game_calendar["time_of_day"] != "day":
+            return _("Отдохнуть можно днём.")
+        if room_last_rest_date == date:
+            return _("Найра уже отдыхала сегодня.")
+        if nyra_energy["locked"]:
+            return _("Энергия заблокирована до следующего дня.")
+        restored = energy_restore(room_rest_energy)
+        if not restored:
+            return _("Все капсулы энергии уже заполнены.")
+        room_last_rest_date = date
+        calendar_set_period("evening")
+        message = renpy.translate_string(_("Восстановлено энергии: {amount}."))
+        return message.format(amount=restored)

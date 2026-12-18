@@ -94,3 +94,39 @@ init 1 python hide:
         renpy.image(dungeon_enemy_sprite_tag(monster_id),
                     day01_sprite(monster_id, "neutral", enemy["name"], png_files,
                                  fallback=dungeon_enemy_placeholder()))
+
+init python:
+    def dungeon_enemy_stats(enemy_id, difficulty=1, route_risk=None):
+        enemy = dungeon_enemies[enemy_id].copy()
+        base_level = enemy["level"]
+        level = player.get("level", 1)
+        enemy["level"] += max(0, (level - base_level) // 2)
+        if route_risk is not None:
+            enemy["level"] = max(base_level, level + difficulty - 2, difficulty + 1) + route_risk
+        elif difficulty == 3:
+            enemy["level"] = max(enemy["level"], level + 1)
+        extra_levels = enemy["level"] - base_level
+        risk = route_risk or 0
+        danger = difficulty - 1
+        enemy["hp"] += extra_levels * max(3, enemy["hp"] // 7) + danger * max(3, enemy["hp"] // 8) + risk * 7
+        enemy["attack"] += extra_levels + 2 * danger + risk * 2
+        enemy["armor"] += extra_levels // 2 + risk
+        if "charged_attack" in enemy:
+            enemy["charged_attack"] += 2 * (extra_levels + danger + risk)
+        if difficulty == 3 and enemy_id in dungeon_hard_spellbooks:
+            enemy["mp"], enemy["spells"] = dungeon_hard_spellbooks[enemy_id]
+        return enemy
+
+    def dungeon_enemy_damage(enemy, bypass=False, charged=False):
+        if bypass:
+            return max(1, enemy["attack"] // 2 - player_stat_value("eva"))
+        attack = enemy["charged_attack"] if charged else enemy["attack"]
+        return max(1, attack - player_stat_value("def"))
+
+define dungeon_enemy_sprite_tags = {
+    "slime": "training_slime_sprite",
+    "beetle": "training_beetle_sprite",
+    "cave_bat": "starter_cave_bat",
+    "stone_guardian": "starter_cave_guardian",
+    "cave_mimic": "starter_cave_mimic",
+}
