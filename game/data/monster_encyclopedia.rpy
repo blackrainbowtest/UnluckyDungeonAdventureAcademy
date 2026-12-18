@@ -89,5 +89,3 @@ init python:
             changed = encyclopedia_learn("slime", "lightning") or changed
         if changed:
             renpy.block_rollback()
-
-    config.after_load_callbacks.append(_encyclopedia_restore_lesson_facts)

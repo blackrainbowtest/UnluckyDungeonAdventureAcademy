@@ -101,7 +101,6 @@ init python:
             monster_victory_counts = {}
             renpy.block_rollback()
 
-    config.after_load_callbacks.append(_restore_monster_victory_counts)
 
     def player_exp_for_level(level):
         steps = level - 1
@@ -128,7 +127,6 @@ init python:
                             + daily_food_bonuses.get("max_mp", 0))
         player["mp"] = min(player["mp"], player["max_mp"])
 
-    config.after_load_callbacks.append(player_sync_mana_capacity)
 
     def player_apply_food(bonuses):
         for stat, value in bonuses.items():
@@ -186,7 +184,6 @@ init python:
         if _apply_player_levels():
             renpy.block_rollback()
 
-    config.after_load_callbacks.append(_restore_player_levels)
 
     def change_player_hp(amount):
         maximum = player.get("max_hp", player_start_max_hp)

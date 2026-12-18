@@ -1,0 +1,20 @@
+init python:
+    def _calendar_set_datetime(day, month, hour):
+        changed = (game_calendar["day"], game_calendar["month"]) != (day, month)
+        game_calendar.update(day=day, month=month, hour=hour, time_of_day=_calendar_period_for_hour(hour))
+        if changed:
+            energy_reset_day()
+            dungeon_reset_day()
+            player_reset_food()
+        quest_refresh_clock()
+        if changed:
+            achievement_event("calendar")
+
+    def calendar_sleep_until(day, month):
+        calendar_start_day(day, month)
+        energy_restore(energy_capacity)
+        change_player_hp(player.get("max_hp", player_start_max_hp))
+        change_player_mp(player.get("max_mp", player_start_max_mp))
+
+    def calendar_sleep_next_day():
+        calendar_sleep_until(*_calendar_next_date())

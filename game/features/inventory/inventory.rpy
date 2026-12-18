@@ -47,15 +47,6 @@ default inventory = {
 }
 
 init python:
-    def inventory_gain_gold(amount):
-        inventory["gold"] += amount
-        achievement_observe_gold()
-
-    def inventory_spend_gold(amount):
-        achievement_observe_gold()
-        inventory["gold"] -= amount
-        nyra_record_stat("gold_spent", amount)
-
     def inventory_category(item_id):
         kind = item_database.get(item_id, {}).get("type")
         if kind == "equipment":
@@ -304,7 +295,6 @@ init python:
                 _inventory_place(inventory["slots"][category], item_id, 1, stack_size, None)
         renpy.block_rollback()
 
-    config.after_load_callbacks.append(_inventory_migrate_save)
 
     def inventory_migrate_jam():
         slots = inventory["slots"]["resources"]
@@ -316,5 +306,3 @@ init python:
             portions = [maximum] * full + ([remainder] if remainder else [])
             slots[index] = ("jam", 1, portions[0])
             slots.extend(("jam", 1, uses) for uses in portions[1:])
-
-    config.after_load_callbacks.append(inventory_migrate_jam)

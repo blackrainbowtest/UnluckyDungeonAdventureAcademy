@@ -355,7 +355,6 @@ init python:
             if starter_cave_state["completed"]:
                 lockpicking_unlock(starter_cave_state["locks"], "guardian_chest")
 
-    config.after_load_callbacks.append(starter_cave_migrate_locks)
 
     def starter_cave_finding_locked(finding_id):
         return bool(starter_cave_findings[finding_id].get("lock")
@@ -642,7 +641,6 @@ init python:
                            for room_id, room in starter_cave_current_rooms().items())
         nyra_adventure_stats.setdefault("other_bosses", other_bosses)
 
-    config.after_load_callbacks.append(starter_cave_restore_profile_counts)
 
     def starter_cave_room_background(room_id, room):
         if starter_cave_room_finding(room_id) in ("ore_vein", "tin_vein"):

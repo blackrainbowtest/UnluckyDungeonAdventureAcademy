@@ -13,7 +13,6 @@ init python:
             nyra_energy = _energy_initial_state()
             renpy.block_rollback()
 
-    config.after_load_callbacks.append(_energy_migrate_save)
 
     def energy_can_spend(amount=1):
         return (

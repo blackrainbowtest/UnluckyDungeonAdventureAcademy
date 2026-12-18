@@ -14,7 +14,6 @@ init python:
         renpy.music.stop(channel="lockpicking_hint")
         renpy.music.stop(channel="lockpicking_fx")
 
-    config.after_load_callbacks.append(lockpicking_stop_audio)
 
     def lockpicking_is_locked(locks, chest_id):
         return locks.get(chest_id, {}).get("is_locked", True)

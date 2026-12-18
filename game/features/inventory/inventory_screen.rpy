@@ -32,29 +32,6 @@ init python:
             sheet["inventory_selected"] = target_index
             renpy.restart_interaction()
 
-    def inventory_drink_action(finish_tutorial=False):
-        # Screen actions must leave the current dialogue or HUD interaction open.
-        if energy_use_drink():
-            if finish_tutorial:
-                return True
-            renpy.retain_after_load()
-
-    def inventory_health_potion_action():
-        if health_potion_use():
-            renpy.retain_after_load()
-
-    def inventory_mana_potion_action():
-        if mana_potion_use():
-            renpy.retain_after_load()
-
-    def inventory_eat_food(item_id, finish_tutorial=False, slot_index=None):
-        if inventory_consume_food(item_id, slot_index):
-            quest_event("use", item_id)
-            if finish_tutorial:
-                return True
-            renpy.retain_after_load()
-            renpy.notify(_("Еда употреблена."))
-
 screen nyra_inventory(tutorial_food=None):
     modal True
     zorder 150

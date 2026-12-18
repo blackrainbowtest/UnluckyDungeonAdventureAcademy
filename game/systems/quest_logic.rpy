@@ -292,5 +292,3 @@ init python:
                 "state": "claimed", "period": 0, "progress": {0: academy_order_slime}, "deadline": None,
             }]
         quest_refresh_clock()
-
-    config.after_load_callbacks.append(quest_restore)
