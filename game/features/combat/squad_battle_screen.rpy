@@ -226,9 +226,11 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
             if impact and (living or before_hp):
                 use squad_battle_sprite_layer(art, visual, key, living, before_hp)
             elif select_pulse:
-                add art at battle_selection_pulse(battle_visual_timing["selection"], battle_visual_style["selection_zoom"]):
-                    id ("squad_pulse_{}_{}".format(key, battle.selection[1]))
-                    align (0.5, 1.0)
+                # Key the transform cache by click so the pulse replays on the same unit.
+                for serial index serial in (battle.selection[1],):
+                    add art at battle_selection_pulse(battle_visual_timing["selection"], battle_visual_style["selection_zoom"]):
+                        id ("squad_pulse_{}_{}".format(key, serial))
+                        align (0.5, 1.0)
             else:
                 add art align (0.5, 1.0)
 
