@@ -161,7 +161,13 @@ init python:
             return None
         definition = quest_definitions[quest_tracked]
         if quest_status(quest_tracked) == "ready":
+            if quest_tracked in (aurelia_toy_quest, aurelia_search_quest):
+                return character_current_room("aurelia") if not aurelia_dark_aspect() else None
             return definition.get("location") or ("quest_board" if definition["source"] == "academy_board" else None)
+        if world_state["current_location"] == "bus_stop" and definition.get("stop_button"):
+            return "bus_stop"
+        if world_state["current_location"] == "beginner_forest" and definition.get("forest_button"):
+            return "beginner_forest"
         for index, (kind, subject, amount) in enumerate(definition["objectives"]):
             if quest_progress(quest_tracked, index) >= amount:
                 continue
@@ -181,6 +187,14 @@ init python:
             return {"academy_hall": "academy_order", "quest_board": "academy_route_order"}.get(location)
         if waypoint != location:
             return None
+        if location == "bus_stop" and definition.get("stop_button"):
+            return definition["stop_button"]
+        if location == "beginner_forest" and definition.get("forest_button"):
+            return definition["forest_button"]
+        if quest_status(quest_tracked) == "ready" and definition.get("ready_button"):
+            return definition["ready_button"]
+        if quest_status(quest_tracked) == "ready" and quest_tracked in (aurelia_toy_quest, aurelia_search_quest):
+            return "academy_lunch_sit" if location == "dining_hall" else "aurelia_visit"
         for index, (kind, subject, amount) in enumerate(definition["objectives"]):
             if quest_progress(quest_tracked, index) < amount:
                 return subject + "_visit" if kind == "talk" and subject else definition.get("waypoint_button")

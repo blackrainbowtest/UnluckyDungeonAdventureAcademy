@@ -14,8 +14,8 @@ init python:
         if mana_potion_use():
             renpy.retain_after_load()
 
-    def inventory_eat_food(item_id, finish_tutorial=False, slot_index=None):
-        if inventory_consume_food(item_id, slot_index):
+    def inventory_eat_food(item_id, finish_tutorial=False, slot_index=None, eater="nyra"):
+        if inventory_consume_food(item_id, slot_index, eater):
             quest_event("use", item_id)
             if finish_tutorial:
                 return True

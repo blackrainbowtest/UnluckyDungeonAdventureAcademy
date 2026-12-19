@@ -26,7 +26,7 @@ define dungeon_equipment_catalog = {
     "gear_ranger_boots": (_("Сапоги следопыта"), _("Цепкая подошва помогает держаться на скользком камне."), "feet", "uncommon", 30, 24, {"spd": 3, "eva": 2}),
     "gear_silver_buckler": (_("Серебряный баклер"), _("Тонкий щит с серебряной накладкой отражает магические удары."), "off_hand", "uncommon", 30, 25, {"def": 3, "mdef": 3, "spd": -1}),
     "gear_hunters_gloves": (_("Перчатки охотника"), _("Мягкая кожа помогает удержать рукоять в быстром выпаде."), "hands", "uncommon", 28, 21, {"atk": 3, "eva": 1, "spd": 1}),
-    "gear_azure_rapier": (_("Лазурная рапира"), _("Лёгкий клинок с синей эмалью на гарде."), "main_hand", "rare", 36, 38, {"atk": 6, "spd": 2}),
+    "gear_azure_rapier": (_("Лазурная рапира"), _("Лёгкий клинок с синей эмалью на гарде."), "main_hand", "rare", 36, 38, {"atk": 6, "spd": 2, "accuracy": 8}),
     "gear_sapphire_ring": (_("Сапфировое кольцо"), _("Небольшой сапфир усиливает поток маны."), "ring", "rare", 32, 34, {"mana": 4, "mdef": 2}),
     "gear_watch_cloak": (_("Плащ дозорного"), _("Двойная подкладка приглушает движение ткани."), "cloak", "rare", 38, 36, {"eva": 4, "mdef": 2, "spd": 2}),
     "gear_prospectors_pack": (_("Рюкзак старателя"), _("Восемь дополнительных мест и мягкие ремни."), "bag", "rare", 38, 42, {"slots": 8, "spd": -1}),
@@ -58,6 +58,13 @@ define nyra_equipment_items = {
                      icons={"small": "images/items/small/" + item_id + ".png"},
                      **({"bag_level": dungeon_bag_levels[item_id]} if item_id in dungeon_bag_levels else {}))
        for item_id, row in dungeon_equipment_catalog.items()},
+    "gear_quiet_prayer": {
+        "name": _("Венец тихой молитвы"),
+        "description": _("Один раз за бой снимает первое опутывание."),
+        "type": "equipment", "slot": "head", "max_stack": 1, "durability": 60, "rarity": "unique",
+        "stats": {"combat_hp_regen": 3, "luck_percent": 25, "web_ward": 1},
+        "icons": {"small": "images/items/small/gear_quiet_prayer.png"},
+    },
     "gear_leather_helm": {
         "name": _("Кожаный шлем"),
         "description": _("Мягкая подкладка защищает голову, но глушит магический отклик."),

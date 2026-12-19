@@ -10,6 +10,8 @@ define squad_battle_backgrounds = {
     "forest": "images/locations/battle/forest.png",
     "academy_arena": "images/locations/battle/academy_arena.png",
     "boss_room": "images/locations/battle/boss_room.png",
+    "sewer_corridor": "images/locations/sewer_corridor.png",
+    "sewer_weaver_nest": "images/locations/sewer_weaver_nest.png",
 }
 
 init python:

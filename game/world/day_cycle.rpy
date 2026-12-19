@@ -1,8 +1,12 @@
 init python:
     def _calendar_set_datetime(day, month, hour):
+        previous_day = calendar_elapsed_days()
         changed = (game_calendar["day"], game_calendar["month"]) != (day, month)
         game_calendar.update(day=day, month=month, hour=hour, time_of_day=_calendar_period_for_hour(hour))
         if changed:
+            days_passed = calendar_elapsed_days() - previous_day
+            if days_passed > 0:
+                satiety_advance_days(days_passed, training_run is not None or starter_cave_run is not None)
             energy_reset_day()
             dungeon_reset_day()
             player_reset_food()

@@ -117,6 +117,25 @@ define item_database = {
         }
     },
 
+    "guild_exit_permit": {
+        "name": _("Пропуск гильдии"),
+        "description": _("Именной пропуск для выхода через главные ворота академии на гильдейские вылазки."),
+        "type": "key",
+        "max_stack": 1,
+    },
+    "momo_magic_compass": {
+        "name": _("Магический компас Момо"),
+        "description": _("Стрелка ищет то, о чём думает владелица. Момо уже проверила на печенье."),
+        "type": "quest",
+        "max_stack": 1,
+        "icons": {"small": "images/items/small/momo_magic_compass.png"},
+    },
+    "silverleaf": {
+        "name": _("Серебролист"),
+        "description": _("Трава с парными листьями, серебристыми снизу. Заказ для перевязочной приюта."),
+        "type": "quest",
+        "max_stack": 20,
+    },
     "pickaxe": {
         "name": _("Простая кирка"),
         "description": _("Рассчитана на 8 использований. Обычно добывает 1–2 руды, изредка 2–3."),

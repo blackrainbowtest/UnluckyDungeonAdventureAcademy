@@ -103,6 +103,28 @@ define expanded_food_items = {
     },
 }
 
+define food_satiety = {
+    "peppermint": 2, "rosemary": 2, "lemon": 4, "jam": 4, "honey": 4, "butter": 4,
+    "berry_preserves": 4, "tomato_paste": 4, "onion": 5, "pickled_cucumbers": 6,
+    "strawberries": 6, "blueberries": 6, "plum": 7, "cucumber": 7,
+    "tomato": 8, "sweet_pepper": 8, "cabbage": 8, "carrot": 8,
+    "apple": 10, "pear": 10, "milk": 10, "dried_mushrooms": 10,
+    "walnuts": 12, "cheese": 12, "bread": 12, "oats": 14, "potato": 14,
+    "cooked_chickpeas": 16, "smoked_fish": 18, "cooked_chicken": 20,
+    "berry_herbal_tea": 5, "mint_lemonade": 8, "plum_compote": 10,
+    "baked_apple": 16, "honey_apple": 18, "spiced_pear": 18,
+    "berry_dessert": 20, "blueberry_curd": 22, "garden_salad": 22,
+    "bread_with_jam": 24, "blueberry_toast": 24, "pear_walnut_salad": 28,
+    "cheese_toast": 28, "plum_cheese_toast": 28, "rosemary_potatoes": 28,
+    "vegetable_soup": 30, "chicken_broth": 30, "cheese_flatbread": 30,
+    "apple_oat_crumble": 30, "strawberry_pancakes": 32, "fish_toast": 32,
+    "honey_oatmeal": 32, "berry_oatmeal": 32, "trail_sandwich": 34,
+    "walnut_porridge": 34, "chickpea_salad": 34, "lemon_fish_salad": 34,
+    "tomato_flatbread": 34, "cabbage_stew": 36, "mushroom_stew": 38,
+    "forest_cream_soup": 40, "chickpea_chowder": 42, "pepper_chicken": 45,
+    "hunter_pita": 48,
+}
+
 define food_bonus_labels = (
     ("max_hp", _("Макс. HP")), ("max_mp", _("Макс. MP")),
     ("atk", _("Атака")), ("def", _("Защита")), ("matk", _("Магическая атака")),

@@ -59,6 +59,8 @@
 │   │   │   ├── forge_logic.rpy
 │   │   │   └── forge_screen.rpy
 │   │   ├── dungeons/
+│   │   │   ├── aurelia_sewer.rpy
+│   │   │   ├── beginner_forest.rpy
 │   │   │   ├── cave_bestiary.rpy
 │   │   │   ├── cave_packs.rpy
 │   │   │   ├── dungeon_map.rpy
@@ -106,13 +108,17 @@
 │   │   │   ├── energy.rpy
 │   │   │   ├── personality.rpy
 │   │   │   ├── player.rpy
-│   │   │   └── player_panels.rpy
+│   │   │   ├── player_panels.rpy
+│   │   │   └── satiety.rpy
 │   │   ├── quests/
+│   │   │   ├── aurelia_quest.rpy
+│   │   │   ├── guild_progress.rpy
 │   │   │   ├── legacy_order.rpy
 │   │   │   ├── quest_board.rpy
 │   │   │   ├── quest_catalog.rpy
 │   │   │   └── quest_logic.rpy
 │   │   ├── relationships/
+│   │   │   ├── aurelia_food_screen.rpy
 │   │   │   ├── aurelia_state.rpy
 │   │   │   ├── contacts.rpy
 │   │   │   ├── contacts_screen.rpy
@@ -137,13 +143,19 @@
 │   │   ├── day_02/
 │   │   │   ├── academy_activities.rpy
 │   │   │   ├── cafeteria.rpy
+│   │   │   ├── guild_registration.rpy
 │   │   │   ├── momo_morning_guide.rpy
 │   │   │   ├── morning.rpy
 │   │   │   ├── school_day.rpy
 │   │   │   └── training_dungeon.rpy
+│   │   ├── day_03/
+│   │   │   ├── beginner_forest_route.rpy
+│   │   │   └── guild_lessons.rpy
 │   │   ├── alive_event_catalog.rpy
 │   │   ├── alive_events.rpy
 │   │   ├── aurelia_aspect.rpy
+│   │   ├── aurelia_holy.rpy
+│   │   ├── aurelia_sewer.rpy
 │   │   ├── combat_intro.rpy
 │   │   ├── ironclad.rpy
 │   │   ├── kitchen_entry.rpy
@@ -155,6 +167,7 @@
 │   ├── tests/
 │   │   ├── zz_alive_smoke.rpy
 │   │   ├── zz_aurelia_aspect_smoke.rpy
+│   │   ├── zz_aurelia_holy_smoke.rpy
 │   │   ├── zz_cave_depth_smoke.rpy
 │   │   ├── zz_cheat_items_smoke.rpy
 │   │   ├── zz_combat_achievements_smoke.rpy
@@ -169,11 +182,14 @@
 │   │   ├── zz_equipment_smoke.rpy
 │   │   ├── zz_food_trade_smoke.rpy
 │   │   ├── zz_forge_smoke.rpy
+│   │   ├── zz_guild_story_smoke.rpy
+│   │   ├── zz_guild_followup_smoke.rpy
 │   │   ├── zz_ironclad_character_smoke.rpy
 │   │   ├── zz_lockpicking_smoke.rpy
 │   │   ├── zz_momo_morning_smoke.rpy
 │   │   ├── zz_momo_rps_smoke.rpy
 │   │   ├── zz_quest_system_smoke.rpy
+│   │   ├── zz_satiety_smoke.rpy
 │   │   ├── zz_squad_smoke.rpy
 │   │   └── zz_starter_cave_random_smoke.rpy
 │   ├── tl/
@@ -188,6 +204,7 @@
 │   │   │   ├── academy_day.rpy
 │   │   │   ├── alive_events.rpy
 │   │   │   ├── aurelia_aspect.rpy
+│   │   │   ├── aurelia_holy.rpy
 │   │   │   ├── calendar.rpy
 │   │   │   ├── cave_bestiary.rpy
 │   │   │   ├── cheat_menu.rpy
@@ -206,6 +223,7 @@
 │   │   │   ├── npc_profiles.rpy
 │   │   │   ├── options.rpy
 │   │   │   ├── profile_and_tools.rpy
+│   │   │   ├── satiety.rpy
 │   │   │   ├── quests.rpy
 │   │   │   ├── screens.rpy
 │   │   │   ├── script.rpy
@@ -218,6 +236,7 @@
 │   │   ├── hud.rpy
 │   │   ├── player_panel.rpy
 │   │   ├── scene_assets.rpy
+│   │   ├── story_media.rpy
 │   │   └── sprite_animations.rpy
 │   ├── world/
 │   │   ├── academy.rpy
@@ -419,8 +438,19 @@
         ├── characters/
         │   ├── aurelia/
         │   │   └── sprites/
+        │   │       ├── combat/
+        │   │       │   └── aurelia_combat.png
+        │   │       ├── aurelia_confused.png
+        │   │       ├── aurelia_curious.png
+        │   │       ├── aurelia_explaining.png
+        │   │       ├── aurelia_farewell.png
+        │   │       ├── aurelia_greeting.png
+        │   │       ├── aurelia_listening.png
         │   │       ├── aurelia_neutral.png
-        │   │       └── aurelia_seated.png
+        │   │       ├── aurelia_talking.png
+        │   │       ├── aurelia_thinking.png
+        │   │       ├── aurelia_warm_smile.png
+        │   │       └── aurelia_worried.png
         │   ├── cave_bat/
         │   │   └── sprites/
         │   │       ├── cave_bat_neutral.png
@@ -884,6 +914,8 @@
 | `features/dungeons/starter_cave.rpy` | Состояние, генерация, навигация, находки и выдача стартовой пещеры. |
 | `features/dungeons/starter_cave_catalog.rpy` | Шаблоны комнат, враги, направления и данные находок. |
 | `features/dungeons/starter_cave_controller.rpy` | Сценарный цикл стартовой пещеры и обработка итогов вылазки. |
+| `features/dungeons/aurelia_sewer.rpy` | Прогресс канализации, параметры Ткачихи и награды за бои. |
+| `features/dungeons/beginner_forest.rpy` | Допуск в лес, места сбора трав и результат встречи у ручья. |
 | `features/dungeons/starter_cave_screen.rpy` | Действия комнаты, находок и представление карты. |
 | `features/dungeons/starter_cave_view.rpy` | Варианты фонов комнат и их выбор. |
 | `features/dungeons/training_run.rpy` | Состояние учебной вылазки, данные комнат и операции лабиринта. |
@@ -916,11 +948,15 @@
 | `features/player/personality.rpy` | Характеристики личности и история сюжетных выборов. |
 | `features/player/player.rpy` | Параметры Найры, HP/MP, опыт, отдых, эффекты еды и статистика. |
 | `features/player/player_panels.rpy` | Сборка листа персонажа, профиль, умения и таланты. |
+| `features/player/satiety.rpy` | Сытость Найры и союзников, бонусы к характеристикам и предупреждение о голоде. |
 | `features/quests/legacy_order.rpy` | Сохранённый контракт заказа на слизь. |
 | `features/quests/quest_board.rpy` | Доска, журнал, трекер и отображение статусов задач. |
 | `features/quests/quest_catalog.rpy` | Категории, цели и награды заданий. |
 | `features/quests/quest_logic.rpy` | Приём, сроки, состояние, события, выдача наград и восстановление. |
-| `features/relationships/aurelia_state.rpy` | Флаги знакомства и разговоров, расчёт ночного аспекта. |
+| `features/quests/aurelia_quest.rpy` | Допуск к заданию, повторные просьбы и выдача награды Аурелии. |
+| `features/quests/guild_progress.rpy` | Регистрация в гильдии, ранг и допуск к сложностям. |
+| `features/relationships/aurelia_state.rpy` | Знакомство, разговоры, ночной аспект, дневное лечение и пожертвования. |
+| `features/relationships/aurelia_food_screen.rpy` | Выбор порций еды для приюта. |
 | `features/relationships/contacts.rpy` | Список контактов и операции дружбы с Момо. |
 | `features/relationships/contacts_screen.rpy` | Содержимое вкладки контактов в листе персонажа. |
 | `features/relationships/npc_profiles.rpy` | Профили НПС, дружба, подарки и учёт действий. |
@@ -935,6 +971,8 @@
 | `story/alive_event_catalog.rpy` | Сценарные условия, каталог и допуск случайных событий. |
 | `story/alive_events.rpy` | Реплики и действия сцен случайных событий. |
 | `story/aurelia_aspect.rpy` | Дневной и ночной разговоры с Аурелией. |
+| `story/aurelia_holy.rpy` | Кадры, дневные темы, просьба об игрушке и разговор после вылазки. |
+| `story/aurelia_sewer.rpy` | Маршрут по канализации, бои и постановка обеих развилок. |
 | `story/combat_intro.rpy` | Постановка первого боя и реплики обучения. |
 | `story/day_01/academy_arrival.rpy` | Прибытие, встреча у академии и проход в здание. |
 | `story/day_01/academy_director.rpy` | Разговор с директором и регистрация Найры. |
@@ -946,6 +984,9 @@
 | `story/day_01/nyra_room.rpy` | Комната Найры, телевидение и сон. |
 | `story/day_02/academy_activities.rpy` | Сцены урока, инструктажа, торговца и заказа. |
 | `story/day_02/cafeteria.rpy` | Сценарные действия в столовой и разговор с Аурелией. |
+| `story/day_02/guild_registration.rpy` | Знакомство с Лириэль, регистрация, контракты и сдача трав. |
+| `story/day_03/beginner_forest_route.rpy` | Выход с Аурелией, сбор, бой у ручья и лесная сторожка. |
+| `story/day_03/guild_lessons.rpy` | Алхимия, боевая подготовка и история академии. |
 | `story/day_02/momo_morning_guide.rpy` | Учебный маршрут с Момо, ошибки игрока и реакции. |
 | `story/day_02/morning.rpy` | Утренние реплики, выдача ингредиентов и обучение завтраку. |
 | `story/day_02/school_day.rpy` | Первая перемена, уроки, обеденный звонок и завершение дня. |
@@ -959,6 +1000,7 @@
 | `story/world_events.rpy` | Сюжетные события на входе в локацию и показ гостей. |
 | `tests/zz_alive_smoke.rpy` | Проверки `alive_snack_smoke`, `alive_dispute_smoke`, `alive_ore_smoke`. |
 | `tests/zz_aurelia_aspect_smoke.rpy` | Проверки `aurelia_aspect_smoke`, `aurelia_aspect_combat_smoke`, `aurelia_alive_smoke`. |
+| `tests/zz_aurelia_holy_smoke.rpy` | Дневная встреча, пожертвования, сохранение, откат и прохождение канализации. |
 | `tests/zz_cave_depth_smoke.rpy` | Проверки `cave_depth_smoke`, `cave_aggression_smoke`, `cave_two_bosses_smoke`, `cave_effect_smoke`. |
 | `tests/zz_cheat_items_smoke.rpy` | Проверки `cheat_items_smoke`. |
 | `tests/zz_combat_achievements_smoke.rpy` | Проверки `cpa_achievements_rollback`, `cpa_achievements_journal`, `cpa_achievement_migration`, `cpa_asset_paths`, `cpa_visual_results`, `cpa_combat_input`. |
@@ -973,17 +1015,21 @@
 | `tests/zz_equipment_smoke.rpy` | Проверки `equipment_smoke`, `equipment_speed_smoke`, `equipment_shop_smoke`, `hard_enemy_magic_smoke`, `equipment_defeat_smoke`. |
 | `tests/zz_food_trade_smoke.rpy` | Проверки `food_tutorial_portions_smoke`, `cooking_and_trade_smoke`, `kitchen_scroll_quality_smoke`, `equipment_drop_ranks_smoke`. |
 | `tests/zz_forge_smoke.rpy` | Проверки `forge_workshop_smoke`, `forge_rules_smoke`, `forge_quality_smoke`, `forge_purchase_smoke`. |
+| `tests/zz_guild_story_smoke.rpy` | Регистрация, уроки, сбор трав, сохранение, временный отряд и ранги. |
+| `tests/zz_guild_followup_smoke.rpy` | Ветки контракта о табличках и вечерняя переписка Момо. |
 | `tests/zz_ironclad_character_smoke.rpy` | Проверки `ironclad_character_smoke`, `ironclad_forgebreaker_smoke`. |
 | `tests/zz_lockpicking_smoke.rpy` | Проверки `lockpicking_rules_smoke`, `lockpicking_key_smoke`, `boss_key_drop_smoke`, `chest_loot_full_bag`, `lockpicking_save_smoke`. |
 | `tests/zz_momo_morning_smoke.rpy` | Проверки `momo_morning_guide_smoke`. |
 | `tests/zz_momo_rps_smoke.rpy` | Проверки `momo_rps_smoke`, `contact_profile_smoke`, `dormitory_guests_smoke`, `momo_monday_kitchen_smoke`, `cafeteria_aurelia_profile_smoke`. |
 | `tests/zz_quest_system_smoke.rpy` | Проверки `quest_board_smoke`, `quest_inventory_period_smoke`, `quest_save_deadline_smoke`, `quest_reward_types_smoke`, `quest_legacy_order_smoke`, `quest_rollback_smoke`, `quest_copper_source_smoke`. |
+| `tests/zz_satiety_smoke.rpy` | Проверки сытости, кормления союзников, смены дня, сохранения и rollback. |
 | `tests/zz_squad_smoke.rpy` | Проверки `squad_management_battle_smoke`, `squad_timeline_smoke`, `squad_cave_group_smoke`, `ui13_compositions_smoke`, `ui13_downed_ally_smoke`. |
 | `tests/zz_starter_cave_random_smoke.rpy` | Проверки `starter_cave_random_smoke`, `starter_cave_trap_ore_smoke`, `daily_food_smoke`. |
 | `tl/None/common.rpym` | Строки движка для языка по умолчанию |
 | `tl/english/academy_day.rpy` | Расписание, интерфейс и учебные действия |
 | `tl/english/alive_events.rpy` | Случайные события и общие надписи |
 | `tl/english/aurelia_aspect.rpy` | Реплики и аспекты Аурелии |
+| `tl/english/aurelia_holy.rpy` | Дневные встречи, канализация, награда и новые таланты. |
 | `tl/english/calendar.rpy` | Названия времени суток |
 | `tl/english/cave_bestiary.rpy` | Бестиарий и факты |
 | `tl/english/cheat_menu.rpy` | Инструменты разработчика |
@@ -1002,6 +1048,7 @@
 | `tl/english/npc_profiles.rpy` | Профили и отношения |
 | `tl/english/options.rpy` | Отображаемое имя и сведения об игре |
 | `tl/english/profile_and_tools.rpy` | Профиль и инструменты |
+| `tl/english/satiety.rpy` | Сытость, кормление и предупреждение о голоде. |
 | `tl/english/quests.rpy` | Задания и журнал |
 | `tl/english/screens.rpy` | Общие экраны и меню |
 | `tl/english/script.rpy` | Текст главного сценария и общие строки |
@@ -1016,6 +1063,7 @@
 | `ui/hud.rpy` | Общий HUD, календарь, панель ресурсов и видимость слоёв. |
 | `ui/player_panel.rpy` | Переиспользуемая рамка экранов листа персонажа. |
 | `ui/scene_assets.rpy` | Общий поиск звука, фонов и спрайтов. |
+| `ui/story_media.rpy` | Переписка на телефоне и полноэкранная постановка телевизора. |
 | `ui/sprite_animations.rpy` | Переиспользуемые движения и выходы спрайтов. |
 | `ui_helpers.rpy` | Файл содержит заголовок из комментариев. |
 | `world/academy.rpy` | Вход в локацию, фон, презентация и продолжение HUD. |

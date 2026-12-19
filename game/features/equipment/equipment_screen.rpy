@@ -3,6 +3,10 @@ define equipment_stat_labels = (
     ("slots", _("Места в сумке")),
     ("main_actions", _("Основные действия")),
     ("bonus_actions", _("Дополнительные действия")),
+    ("accuracy", _("Точность")),
+    ("combat_hp_regen", _("HP за ход")),
+    ("luck_percent", _("Удача, %")),
+    ("web_ward", _("Защита от паутины")),
 )
 
 init python:

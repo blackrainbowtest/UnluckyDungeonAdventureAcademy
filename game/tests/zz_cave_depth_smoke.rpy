@@ -50,7 +50,7 @@ init python:
                     findings = starter_cave_roll_findings(difficulty, rooms)
                     assert len(set(findings.values())) == len(findings)
         assert len(dungeon_materials) == 114
-        assert set(dungeon_material_groups) == set(dungeon_enemies)
+        assert set(dungeon_material_groups) == set(dungeon_enemies) - {"sewer_weaver"}
         assert all(item_database[item]["type"] == "resource" for item in dungeon_materials)
         base = "images/locations/dungeons/plain_forward"
         files = [base + suffix + ".png" for suffix in
@@ -67,6 +67,7 @@ testcase cave_depth_smoke:
     run Language(None)
     run Function(cave_depth_check_layouts)
     run Start("dungeon_reveal_smoke_start")
+    run Function(guild_test_unlock, "C")
     run SetDict(player, "level", 5)
     click id "starter_cave_entry"
     click "Сложная · 16 комн."
@@ -83,6 +84,7 @@ testcase cave_depth_smoke:
     assert eval cave_depth_map_viewport().yadjustment.value == renpy.session["cave_map_initial_y"]
     click id "starter_cave_forward"
     run SetDict(starter_cave_current_rooms()["ore_corridor"], "enemy", "crystal_crab")
+    run SetDict(starter_cave_current_rooms()["ore_corridor"], "group_support", ())
     run SetDict(player["stats"], "spd", 50)
     click id "starter_cave_fight"
     assert eval squad_battle.units["enemy_0"]["entity"] == "crystal_crab"
@@ -118,6 +120,7 @@ testcase cave_depth_smoke:
 testcase cave_aggression_smoke:
     run Language(None)
     run Start("dungeon_reveal_smoke_start")
+    run Function(guild_test_unlock, "D")
     click id "starter_cave_entry"
     click "Средняя · 8 комн."
     advance until id "starter_cave_forward"
@@ -128,6 +131,7 @@ testcase cave_aggression_smoke:
     run SetDict(renpy.session, "cave_side", next(direction for direction in ("left", "right") if direction in starter_cave_current_rooms()["inner_passage"]["links"]))
     run SetDict(renpy.session, "cave_side_room", starter_cave_current_rooms()["inner_passage"]["links"][renpy.session["cave_side"]])
     run SetDict(starter_cave_current_rooms()[renpy.session["cave_side_room"]], "enemy", "venom_spider")
+    run SetDict(starter_cave_current_rooms()[renpy.session["cave_side_room"]], "group_support", ())
     click id ("starter_cave_" + renpy.session["cave_side"])
     assert id "starter_cave_aggressive"
     assert not id "starter_cave_bypass"
@@ -153,6 +157,7 @@ label cave_two_bosses_smoke_start:
     $ calendar_start_day(3, 1)
     $ calendar_set_hour(12)
     $ player["stats"].update(matk=100, spd=50)
+    $ guild_test_unlock("C")
     $ renpy.random.pushback([0.0])
     $ starter_cave_enter(3)
     $ starter_cave_state["room"] = "guardian_hall"

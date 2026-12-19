@@ -127,6 +127,8 @@ label aurelia_lounge_visit:
     show aurelia_dormitory_sprite neutral at day01_partner_position
     show screen character_relationship("aurelia")
     window auto
+    if not aurelia_dark_aspect():
+        call aurelia_holy_arrival from aurelia_after_holy_arrival
 
 label aurelia_lounge_menu:
     menu:

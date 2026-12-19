@@ -3,8 +3,8 @@ default squad_battle_rewards = ()
 
 default squad_command_used = False
 
-label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, support, background_kind=None):
-    $ squad_battle = SquadCombat(monster_id, starting_hp, difficulty, route_risk, support, roster=squad_members)
+label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, support, background_kind=None, roster=None):
+    $ squad_battle = SquadCombat(monster_id, starting_hp, difficulty, route_risk, support, roster=roster)
     $ squad_battle.background_kind = background_kind
     call dungeon_hide_expedition_scene from dungeon_after_hiding_expedition_scene
     call combat_intro from dungeon_after_combat_intro
@@ -59,10 +59,10 @@ label dungeon_squad_resume:
         return "retreat"
     return squad_outcome
 
-label dungeon_combat(monster_id, starting_hp=None, difficulty=1, route_risk=None, support=(), background_kind=None):
+label dungeon_combat(monster_id, starting_hp=None, difficulty=1, route_risk=None, support=(), background_kind=None, roster=None):
     $ squad_battle_rewards = ()
     $ combat_pickpockets = ()
-    call dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, support, background_kind) from dungeon_after_squad_combat
+    call dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, support, background_kind, roster) from dungeon_after_squad_combat
     return _return
 
 # Statement anchors for saves paused in either version of the original duel UI.

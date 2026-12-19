@@ -28,8 +28,7 @@ label aurelia_day_talk:
         nyra "Если захочешь рассказать больше, я выслушаю."
         $ aurelia_day_followup_seen = True
     else:
-        $ aurelia_line = aurelia_day_lines[aurelia_day_talk_count % len(aurelia_day_lines)]
-        day_02_aurelia "[aurelia_line!t]"
+        call aurelia_holy_topics from aurelia_after_holy_topics
         $ aurelia_day_talk_count += 1
     return
 

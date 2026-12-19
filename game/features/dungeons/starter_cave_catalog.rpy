@@ -21,7 +21,9 @@ define starter_cave_enemies = {
         "loot": {"mana_potion": 1},
     },
 }
-define 1 dungeon_enemies = {**training_enemies, **starter_cave_enemies, **deep_cave_enemies}
+default starter_cave_medium_cleared = False
+
+define 1 dungeon_enemies = {**training_enemies, **starter_cave_enemies, **deep_cave_enemies, "sewer_weaver": sewer_weaver_enemy}
 
 define dungeon_direction_names = {
     "forward": _("Вперёд"),
@@ -121,6 +123,7 @@ define starter_cave_findings = {
         "depleted_text": _("Ниша пуста."),
         "action": _("Взять зелье"),
         "item": "health_potion", "amount": 1, "energy": 0, "map_icon": "potion.png",
+        "danger": "trap", "chance": 15, "trap_kind": "potion",
     },
     "mana_stash": {
         "notice": _("Найдено зелье маны"),
@@ -134,7 +137,7 @@ define starter_cave_findings = {
         "description": _("В углу кто-то оставил свёрток."),
         "depleted_text": _("Ловушка обезврежена."),
         "action": _("Развернуть свёрток"),
-        "energy": 0, "map_icon": "bundle.png", "danger": "trap", "chance": 100,
+        "energy": 0, "map_icon": "bundle.png", "danger": "trap", "chance": 100, "trap_kind": "rope",
     },
     "common_chest": {
         "name": _("Обычный сундук"),

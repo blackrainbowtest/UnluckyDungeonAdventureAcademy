@@ -242,7 +242,8 @@ init python:
 
     def starter_cave_enter(difficulty=1):
         global starter_cave_run, starter_cave_state
-        if difficulty not in starter_cave_difficulties or not dungeon_can_enter() or not energy_spend(starter_cave_entry_cost):
+        if (difficulty not in starter_cave_difficulties or not guild_cave_difficulty_allowed(difficulty)
+                or not dungeon_can_enter() or not energy_spend(starter_cave_entry_cost)):
             return False
         squad_begin_expedition()
         starter_cave_run = {"period": game_calendar["time_of_day"], "gold": 0, "loot": {}}
@@ -270,6 +271,7 @@ init python:
         return sum(starter_cave_room_enemy(room_id) is None for room_id in bosses), len(bosses)
 
     def starter_cave_win(room_id):
+        global starter_cave_medium_cleared
         room = starter_cave_current_rooms()[room_id]
         enemy_id = starter_cave_room_enemy(room_id)
         if not enemy_id:
@@ -282,6 +284,8 @@ init python:
             defeated_bosses, total_bosses = starter_cave_boss_progress()
             starter_cave_state["completed"] = defeated_bosses == total_bosses
             if starter_cave_state["completed"]:
+                if starter_cave_difficulty() == 2:
+                    starter_cave_medium_cleared = True
                 quest_event("dungeon", "starter_cave")
             key = starter_cave_findings.get(room.get("finding"), {}).get("lock", {}).get("key")
             if key and renpy.random.randrange(100) < starter_cave_boss_key_drop_chance:
@@ -360,6 +364,12 @@ init python:
         if finding["energy"] and not energy_can_spend(finding["energy"]):
             return _("Не хватает энергии.")
         return None
+
+    def starter_cave_noticed_trap(finding_id):
+        return (player_talent("stealth") == "observation"
+                and starter_cave_state["findings"].get(finding_id) == "found"
+                and starter_cave_state.get("hazards", {}).get(finding_id) == "trap"
+                and not starter_cave_finding_problem(finding_id))
 
     def starter_cave_harvest(finding_id):
         if starter_cave_state["findings"].get(finding_id) != "found" or starter_cave_finding_locked(finding_id):

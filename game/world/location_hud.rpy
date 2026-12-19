@@ -16,6 +16,8 @@ init python:
             activities.append(("kitchen_counter", _("Кухонный столик"), Jump("dormitory_5_cook")))
         elif location == "academy_courtyard":
             activities.append(("expedition_trade", _("Лавка экспедиций"), Jump("expedition_trader")))
+            if aurelia_sewer_available():
+                activities.append(("aurelia_sewer", _("Люк в канализацию"), Jump("aurelia_sewer_entry")))
         elif location == "academy_hall":
             activities.extend((
                 ("academy_trade", _("Магазин академии"), Jump("academy_trader")),
@@ -40,6 +42,34 @@ init python:
             ))
             if academy_lunch_is_open():
                 activities.append(("academy_lunch_wait", _("Дождаться занятия"), Jump("academy_cafeteria_wait")))
+        elif location == "academy_guild":
+            activities.extend((
+                ("guild_liriel", _("Поговорить с Лириэль"), Jump("guild_liriel_visit")),
+                ("guild_board", _("Контракты гильдии"), Jump("guild_board_visit")),
+                ("guild_routes", _("Карта вылазок"), Jump("guild_routes_visit")),
+            ))
+            if quest_completed(guild_herb_order) and guild_herb_report:
+                activities.append(("guild_herb_report", _("Отчёт о первой вылазке"), Jump("guild_read_herb_report")))
+        elif location == "main_gate":
+            if guild_registered:
+                activities.append(("guild_forest_entry", _("Показать пропуск гильдии"), Jump("guild_gate_departure")))
+        elif location == "bus_stop":
+            if beginner_forest_can_travel():
+                title = renpy.translate_string(_("Лес новичков · {gold} золота")).format(gold=beginner_forest_fare)
+                activities.append(("guild_stop_forest", title, Jump("beginner_forest_bus")))
+        elif location == "beginner_forest":
+            if quest_current(guild_herb_order) and quest_status(guild_herb_order) in ("accepted", "progress"):
+                action = Jump("beginner_forest_entry") if beginner_forest_can_leave() else None
+                activities.append(("guild_forest_trail", _("Тропа к ручью"), action))
+                if beginner_forest_stream_passed and "edge" in beginner_forest_herb_sites:
+                    clearing = Jump("beginner_forest_clearing_entry") if action else None
+                    activities.append(("guild_forest_clearing", _("Поляна серебролиста"), clearing))
+            if quest_current(guild_beetle_order) and quest_status(guild_beetle_order) == "accepted":
+                action = Jump("beginner_watchpost_visit") if guild_watchpost_can_leave() else None
+                activities.append(("guild_watchpost", _("К лесной сторожке"), action))
+            if quest_current(guild_spider_order) and quest_status(guild_spider_order) == "accepted":
+                action = Jump("beginner_spider_hollow_visit") if guild_forest_contract_can_leave(guild_spider_order) else None
+                activities.append(("guild_spider_hollow", _("Паучья ложбина"), action))
         elif location == "quest_board":
             activities.append(("academy_route_order", _("Доска заданий"), Show("academy_quests")))
         elif location == "training_grounds":
@@ -51,6 +81,8 @@ init python:
                 activities.append(("training_claim", _("Забрать добычу"), Jump("training_claim_loot")))
             if starter_cave_waiting_loot:
                 activities.append(("starter_cave_claim", _("Забрать предметы"), Jump("starter_cave_claim_loot")))
+        if location in ("academy_hall", "dining_hall") and guild_can_register():
+            activities.append(("guild_first_invitation", _("Пойти с Аурелией в гильдию"), Jump("guild_late_registration")))
         return activities
 
 screen academy_activity_buttons(guests):

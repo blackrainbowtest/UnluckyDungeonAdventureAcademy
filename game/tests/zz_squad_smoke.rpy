@@ -101,9 +101,11 @@ label squad_cave_group_smoke_start:
     $ calendar_start_day(3, 1)
     $ calendar_set_hour(12)
     $ player["stats"].update(atk=100, spd=100)
+    $ guild_test_unlock("D")
     $ starter_cave_enter(2)
     $ starter_cave_state["room"] = next(key for key, room in starter_cave_current_rooms().items() if room.get("group_support"))
     $ squad_smoke_cave_support = starter_cave_current_rooms()[starter_cave_state["room"]]["group_support"][0]
+    $ squad_smoke_support_wins_before = monster_victories(squad_smoke_cave_support)
     jump starter_cave_explore
 
 testcase squad_cave_group_smoke:
@@ -125,7 +127,7 @@ testcase squad_cave_group_smoke:
     click id "squad_unit_enemy_1"
     click id "squad_confirm"
     advance until id "starter_cave_inspect"
-    assert eval monster_victories(squad_smoke_cave_support) == 1 and squad_battle is None
+    assert eval monster_victories(squad_smoke_cave_support) == squad_smoke_support_wins_before + 1 and squad_battle is None
     exit
 label ui13_compositions_start:
     $ dungeon_combat_taught = True

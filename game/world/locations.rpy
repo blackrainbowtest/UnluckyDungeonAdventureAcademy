@@ -65,6 +65,9 @@ define academy_building_links = {
         (_("В главный коридор"), "academy_hall"),
     ),
     "academy_classroom": ((_("В левый корпус"), "academy_left_wing"),),
+    "academy_guild": ((_("В главный коридор"), "academy_hall"),),
+    "bus_stop": ((_("Вернуться к главным воротам"), "main_gate"),),
+    "beginner_forest": ((_("Автобус обратно к академии"), "bus_stop"),),
     "dining_hall": ((_("Выйти"), "academy_left_wing"),),
     "academy_workshop_hall": ((_("В кузню"), "academy_forge"), (_("В алхимическую комнату"), "academy_alchemy"),
                               (_("Подняться в главный корпус"), "academy_hall")),
@@ -108,6 +111,9 @@ init python:
         elif location in dormitory_5_shared_rooms:
             add("shared_room_to_corridor", _("Выйти в коридор"), "dormitory_5_corridor", direction="exit")
 
+        if location == "academy_hall" and guild_registered:
+            add("academy_to_academy_guild", _("В гильдию экспедиций"), "academy_guild")
+
         for title, destination in academy_building_links.get(location, ()):
             enabled = destination is not None and (destination not in academy_lesson_unlocks or academy_location_available(destination))
             direction = "exit" if destination == "academy_courtyard" or (destination == "academy_hall" and location != "academy_courtyard") else "enter"
@@ -145,6 +151,16 @@ define location_database = {
         "name": _("Главный корпус академии"),
         "map_plaque": (693, 79, 262, 62, 77),
         "background": "images/locations/academy_main_hall.png",
+    },
+    "academy_guild": {
+        "name": _("Гильдия экспедиций"),
+        "background": "images/locations/academy_guild.png",
+        "fallback_background": "images/locations/academy_main_hall.png",
+    },
+    "beginner_forest": {
+        "name": _("Лес новичков"),
+        "background": "images/locations/beginner_forest.png",
+        "fallback_background": "images/locations/academy_garden.png",
     },
     "academy_left_wing": {
         "name": _("Левый корпус"),
@@ -249,6 +265,7 @@ define location_database = {
     },
     "bus_stop": {
         "name": _("Автобусная остановка"),
+        "background": "images/locations/bus_stop.png",
         "map_plaque": (115, 642, 159, 53, 50),
     },
 }

@@ -8,17 +8,9 @@ label day_01_director_door:
     $ renpy.pause(1.25, hard=True)
     show day01_nyra_sprite serious
     nyra "Так, спокойно. Нужно произвести хорошее первое впечатление."
-    show day01_nyra_sprite thinking
-    nyra "Как правильно представляться директору?"
     show day01_nyra_sprite confident
     nyra "Добрый день! Я будущая легенда мира приключений!"
-    show day01_nyra_sprite confused
-    nyra "Нет, слишком самоуверенно."
-    show day01_nyra_sprite smile
-    nyra "Здравствуйте! Я ваша новая любимая студентка!"
     show day01_nyra_sprite facepalm
-    nyra "Ещё хуже."
-    show day01_nyra_sprite neutral
     nyra "Просто поздороваюсь."
     $ day01_play_sound("audio/sfx/door_knock.ogg")
     "Найра стучит в дверь."
@@ -91,68 +83,30 @@ label day_01_director_office:
             day01_director "Впервые слышу, чтобы кто-то выбирал академию по качеству общежитий."
             nyra "Сон — важная часть профессиональной подготовки!"
     show day01_director_sprite explaining
-    day01_director "Наша академия готовит специалистов самых разных направлений."
-    day01_director "Здесь обучаются маги, воины, целители, лучники, ассасины и многие другие."
     day01_director "Ты будешь посещать занятия, сдавать экзамены и выполнять практические задания."
     show day01_nyra_sprite excited
     nyra "Практические задания? Настоящие приключения?"
     day01_director "Со временем."
-    nyra "Подземелья?"
-    day01_director "Со временем."
-    nyra "Сокровища?"
-    day01_director "Со временем."
     show day01_nyra_sprite curious
     nyra "А когда наступит это загадочное «со временем»?"
     day01_director "После того, как ты научишься приходить на занятия вовремя."
-    show day01_nyra_sprite deadpan
-    nyra "Вот оно как..."
     show day01_director_sprite serious
-    day01_director "Кроме того, у нас существуют правила."
     show day01_nyra_sprite listening
-    nyra "Я внимательно слушаю."
-    day01_director "Не опаздывать на занятия."
-    day01_director "Уважать преподавателей и других студентов."
-    day01_director "Не использовать опасные способности в жилых помещениях."
-    day01_director "Не проникать в закрытые зоны без разрешения."
+    day01_director "Ещё два правила. Опасные способности держи при себе в жилых помещениях. В закрытые зоны вход только с разрешения."
     show day01_nyra_sprite thinking
     nyra "А если случайно?"
     show day01_director_sprite strict
     day01_director "Особенно если случайно."
-    nyra "Понятно..."
     day01_director "И последнее. Не пытайся проверять навыки скрытности в преподавательской."
     show day01_nyra_sprite shocked
     nyra "Но я даже не успела об этом подумать!"
     day01_director "У меня большой опыт общения с ассасинами."
-    show day01_nyra_sprite awkward
-    nyra "Это многое объясняет."
     show day01_director_sprite reading
-    day01_director "Теперь поговорим о твоём проживании."
-    day01_director "Ты будешь жить в общежитии номер пять."
+    day01_director "Тебе выделили отдельную комнату в пятом общежитии. Оно немного в стороне от остальных."
     show day01_nyra_sprite curious
-    nyra "Номер пять?"
-    day01_director "Да. Оно находится немного в стороне от остальных общежитий."
-    nyra "А почему именно там?"
-    day01_director "В данный момент там проживает сравнительно мало студентов. Поэтому есть свободные комнаты."
-    nyra "И сколько у меня будет соседок?"
-    day01_director "Ни одной."
-    show day01_nyra_sprite surprised
-    nyra "Что?"
-    day01_director "Ты получишь отдельную комнату."
-    show day01_nyra_sprite shocked
-    nyra "Целую комнату?!"
-    day01_director "Да."
-    show day01_nyra_sprite excited
-    nyra "С собственной кроватью?!"
-    day01_director "Разумеется."
-    nyra "И мне не придётся делиться одеялом?!"
+    nyra "Отдельную? То есть мне даже одеялом делиться не придётся?"
     show day01_director_sprite deadpan
     day01_director "...Нет."
-    show day01_nyra_sprite victory
-    nyra "Это лучший день в моей жизни!"
-    show day01_director_sprite amused
-    day01_director "Ты довольно легко радуешься."
-    show day01_nyra_sprite happy
-    nyra "Вы просто не знаете, какие у меня раньше были соседки."
     show day01_director_sprite giving_key
     day01_director "Вот ключ от твоей комнаты."
     day01_director "Сегодня у тебя свободный день. Осмотрись, познакомься с другими студентами и отдохни после дороги."

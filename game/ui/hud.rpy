@@ -111,6 +111,12 @@ screen hud(story_mode=False, location_title=None):
 
                 use hud_resource_bar("hp", 250, player.get("hp", max_hp), max_hp)
                 use hud_resource_bar("mp", 386, player.get("mp", max_mp), max_mp)
+                $ satiety = satiety_value()
+                text renpy.translate_string(_("Сытость: {value}%")).format(value=satiety):
+                    id "hud_satiety"
+                    pos (755, 483)
+                    size 60
+                    color ("#FFA28F" if satiety < satiety_hungry else "#FFD992")
 
             $ shortcut_size = (128, 128) if renpy.variant("touch") else (120, 120)
             hbox:

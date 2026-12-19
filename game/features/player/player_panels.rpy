@@ -192,13 +192,13 @@ screen nyra_skills_content():
         ypos 241
         size 44
         color "#E9B2FF"
-    grid 2 4:
+    grid 2 5:
         xalign 0.5
         ypos 322
         spacing 18
         for stat_key, stat_label in nyra_stat_labels:
             fixed:
-                xysize (680, 158)
+                xysize (680, 126)
                 add Solid("#422547")
                 text renpy.translate_string(stat_label):
                     xpos 24
@@ -213,7 +213,8 @@ screen nyra_skills_content():
                     yalign 0.5
                     size 49
                     color "#FFF1C1"
-                use nyra_stat_plus(stat_key, stat_label, (518, 6), (146, 146), label_size=58, retain_on_load=True)
+                use nyra_stat_plus(stat_key, stat_label, (518, 6), (146, 114), label_size=58, retain_on_load=True)
+        null
     if momo_bond_earned:
         text _("Дружба с Момо · +[momo_bond_attack] к атаке"):
             xalign 0.5

@@ -80,7 +80,16 @@ translate english starter_cave_claim_loot_30398248:
     "There’s still no room in your bag for the rest of the loot."
 
 translate english starter_cave_trap_triggered:
-    "The trap springs. Nyra loses 12 HP."
+    "Nyra loses 12 HP."
+
+translate english starter_cave_rope_trap_nyra:
+    nyra "The ropes tightened! How am I supposed to reach my knife now?"
+
+translate english starter_cave_potion_trap_nyra:
+    nyra "That's definitely no healing potion… This pink smoke is making my cheeks burn."
+
+translate english starter_cave_plain_trap_nyra:
+    nyra "Ow! Next time I'm checking what's hidden in there first."
 
 translate english starter_cave_mimic_reveal:
     "The chest opens a mouth. It’s a mimic!"

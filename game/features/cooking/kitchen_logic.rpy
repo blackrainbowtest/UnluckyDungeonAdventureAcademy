@@ -197,6 +197,9 @@ init python:
         return {key: value * quality // 100 for key, value in base.items()
                 if value * quality // 100 > 0}
 
+    def food_satiety_points(item_id):
+        return food_satiety.get(item_id, 8) if item_database[item_id].get("edible") else 0
+
     def food_bonus_text(item_id, quality=100):
         bonuses = food_bonuses(item_id, quality)
         timed = ["{} +{}".format(renpy.translate_string(label), bonuses[key])

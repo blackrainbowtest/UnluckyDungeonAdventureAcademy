@@ -14,6 +14,7 @@ define dungeon_effect_specs = {
     "poison": (_("Отравление"), 3, 3),
     "burn": (_("Ожог"), 2, 5),
     "slow": (_("Замедление"), 2, 0),
+    "web": (_("Опутывание · −3 к скорости"), 2, 0),
     "shock": (_("Шок"), 2, 0),
     "armor_break": (_("Пробитая броня · −20% защиты"), 3, 0),
     "stun": (_("Оглушение"), 1, 0),
@@ -57,7 +58,7 @@ init python:
     def dungeon_turn_gap(speed):
         return max(40, 1000 // max(1, speed))
 
-    def dungeon_attack_values(action, stat, armor, endurance, evasion, magic_defense, spell_bonus=0):
+    def dungeon_attack_values(action, stat, armor, endurance, evasion, magic_defense, spell_bonus=0, accuracy=0):
         if action == "spell":
             return max(1, int(8 + 1.6 * stat("matk") + spell_bonus - 0.8 * magic_defense)), 0
         attack = stat("atk")
@@ -68,7 +69,7 @@ init python:
         else:
             power = 2.2 * attack
         mitigation = 0.8 * armor + 0.3 * endurance
-        miss = evasion + {"quick": -12, "normal": 0, "heavy": 25}[action]
+        miss = evasion + {"quick": -12, "normal": 0, "heavy": 25}[action] - accuracy
         return max(1, int(power - mitigation)), max(0, min(85, miss))
 
     def combat_attack_forecast(damage, miss, first_strike, actor_key):

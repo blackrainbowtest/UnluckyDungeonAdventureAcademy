@@ -28,6 +28,9 @@ define academy_lesson_scenes = {
     "orientation": "academy_daily_lesson",
     "magic": "academy_magic_lesson",
     "monsters": "academy_monsters_lesson",
+    "alchemy": "academy_guild_alchemy_lesson",
+    "combat": "academy_guild_combat_lesson",
+    "history": "academy_guild_history_lesson",
 }
 
 default academy_orientation_completed = False

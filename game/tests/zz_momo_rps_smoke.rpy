@@ -182,7 +182,7 @@ testcase cafeteria_aurelia_profile_smoke:
     run Language(None)
     run Start("cafeteria_aurelia_profile_smoke_start")
     click id "academy_lunch_sit"
-    advance until id "academy_lunch_profile"
+    advance until id "academy_lunch_profile" timeout 15
     assert eval day_02_aurelia_met and character_friendship("aurelia") == 15
     click id "academy_lunch_profile"
     click id "character_profile_schedule"

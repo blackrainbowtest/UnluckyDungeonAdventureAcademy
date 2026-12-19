@@ -129,6 +129,16 @@ screen squad_formation_editor(squad_view, roster, locked):
             text squad_display_name(active_id) size 41 color "#FFF1DA" substitute False
             if active_id != "nyra":
                 text squad_roles[active_id][0] size 29 color "#DDBBFA"
+            hbox:
+                spacing 18
+                text renpy.translate_string(_("Сытость: {value}%")).format(value=satiety_value(active_id)) size 28 color "#FFD992" yalign 0.5
+                if active_id != "nyra":
+                    textbutton _("Покормить"):
+                        id "squad_feed_member"
+                        style "inventory_tab_button"
+                        text_size 26
+                        sensitive (squad_battle is None)
+                        action Show("squad_feed_picker", npc_id=active_id)
             text _("Выбери клетку, чтобы переставить бойца.") size 28 color "#E9DCEF"
             grid 2 4:
                 spacing 12
@@ -156,6 +166,38 @@ screen squad_formation_editor(squad_view, roster, locked):
                         spacing 12
                         textbutton _("Заменить") style "inventory_tab_button" text_size 28 action SetDict(squad_view, "picker", active_index)
                         textbutton _("Убрать") style "inventory_tab_button" text_size 28 action Function(squad_assign, active_index - 1, None)
+
+screen squad_feed_picker(npc_id):
+    modal True
+    zorder 155
+    $ title = renpy.translate_string(_("Покормить · {name}")).format(name=squad_display_name(npc_id))
+    $ portions = [(item_id, inventory_ingredient_portions(item_id)) for item_id, item in item_database.items() if item.get("edible") and inventory_has(item_id)]
+    use nyra_player_panel(title, _("Закрыть"), Hide("squad_feed_picker"), (1160, 950), close_id="squad_feed_close"):
+        vbox:
+            pos (78, 150)
+            xsize 1004
+            spacing 16
+            text renpy.translate_string(_("Сытость: {value}%")).format(value=satiety_value(npc_id)) size 36 color "#FFD992"
+            if portions:
+                viewport:
+                    xysize (1004, 625)
+                    mousewheel True
+                    draggable True
+                    scrollbars "vertical"
+                    vbox:
+                        spacing 8
+                        for item_id, amount in portions:
+                            $ food_name = renpy.translate_string(item_database[item_id]["name"])
+                            $ caption = renpy.translate_string(_("{food} ×{amount} · +{points} сытости")).format(food=food_name, amount=amount, points=food_satiety_points(item_id))
+                            button:
+                                id ("squad_feed_" + item_id)
+                                style "inventory_tab_button"
+                                xsize 940
+                                yminimum 76
+                                action Function(inventory_eat_food, item_id, eater=npc_id)
+                                text caption size 31 substitute False yalign 0.5
+            else:
+                text _("В сумке нет еды.") size 34 color "#E9DCEF"
 
 screen squad_passive_picker(npc_id):
     modal True

@@ -129,7 +129,7 @@ init python:
 
         def effective_speed(self, unit):
             effects = unit["effects"]
-            penalty = 3 if "shock" in effects else 2 if "slow" in effects else 0
+            penalty = 3 if "shock" in effects or "web" in effects else 2 if "slow" in effects else 0
             return max(0, self.stat(unit, "spd") - penalty)
 
         def gap(self, unit, action=None):
@@ -201,7 +201,7 @@ init python:
             if squad_battle is self:
                 hero = self.units["nyra"]
                 hero.update(hp=player["hp"], mp=player["mp"], max_hp=player["max_hp"], max_mp=player["max_mp"])
-                hero["stats"] = squad_allied_stats("nyra")
+                hero["stats"] = squad_allied_stats("nyra", hero["cell"] if self.formation_rules else None)
 
         def note(self, phrase, **kwargs):
             self.feedback = renpy.translate_string(phrase).format(**kwargs)
@@ -280,6 +280,7 @@ init python:
                 "normal" if action == "part" else action, lambda stat: self.stat(actor, stat),
                 self.stat(target, "def"), self.stat(target, "vit"), self.stat(target, "eva"), self.stat(target, "mdef"),
                 spell_bonus=5 if action == "spell" and self.dark_aspect(actor) else 0,
+                accuracy=equipment_bonus("accuracy", actor["key"]),
             )
 
         def ally_attack(self, actor, target, action, aim_part=False):
@@ -423,8 +424,17 @@ init python:
                 self.note(_("{actor} готовится к ответному удару."), actor=actor["name"])
             elif action == "talent":
                 self.outcome = ("talent", actor["key"], None)
-                actor.update(buff=player_talent("physical"), buff_turns=2, used_talent=True)
-                self.note(_("Талант Найры действует два следующих хода."))
+                talent = player_talent("physical")
+                if talent == "medicine":
+                    actor["used_talent"] = True
+                    restored = self.change(actor, "hp", 12)
+                    effect = next((key for key in ("poison", "burn", "web") if key in actor["effects"]), None)
+                    if effect:
+                        del actor["effects"][effect]
+                    self.note(_("Найра перевязывает раны и восстанавливает {hp} HP."), hp=restored)
+                else:
+                    actor.update(buff=talent, buff_turns=2, used_talent=True)
+                    self.note(_("Талант Найры действует два следующих хода."))
             pool = self.action_pool(action)
             remaining, total = self.action_budget[pool]
             self.action_budget[pool] = (remaining - 1, total)
@@ -523,11 +533,19 @@ init python:
             damage = self.enemy_damage(actor, attack - mitigation)
             self.change(target, "hp", -damage)
             effect = data.get("effect")
+            ward = False
             if target["hp"] and effect == "drain":
                 self.change(target, "mp", -4)
             elif target["hp"] and effect in dungeon_effect_specs:
-                target["effects"][effect] = dungeon_effect_specs[effect][1]
+                ward = (effect == "web" and not target.get("web_ward_used")
+                        and equipment_bonus("web_ward", target["key"]) > 0)
+                if ward:
+                    target["web_ward_used"] = True
+                else:
+                    target["effects"][effect] = dungeon_effect_specs[effect][1]
             self.note(_("{actor} → {target}: {damage} урона."), actor=actor["name"], target=target["name"], damage=damage)
+            if ward:
+                self.feedback += " " + renpy.translate_string(_("Венец рассеивает паутину."))
 
         def advance(self, actor, action, skip_talent_tick=False):
             actor["time"] += self.gap(actor, action)
@@ -536,6 +554,7 @@ init python:
             back = 3 if self.formation_rules and actor.get("line", actor["cell"][0]) == 2 else 0
             if actor["side"] == "ally":
                 regen = daily_food_bonuses.get("combat_hp_regen", 0) if actor["key"] == "nyra" else 0
+                regen += equipment_bonus("combat_hp_regen", actor["key"])
                 self.change(actor, "hp", back + self.stat(actor, "vit") // 4 + regen)
                 self.change(actor, "mp", back + self.stat(actor, "mana") // 3)
                 if not skip_talent_tick and actor["buff_turns"]:

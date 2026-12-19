@@ -1957,11 +1957,15 @@ screen notify(message):
         elif squad_battle is None:
             timer 0.01 action Function(_show_next_notification, _update_screens=False) modal False
     else:
-        frame at notify_appear:
-            xalign 0.5
-            ypos 190
-            xmaximum (config.screen_width * 3 // 4)
-            text "[message!q]" xalign 0.5 text_align 0.5
+        if message == renpy.translate_string(hunger_notification):
+            if satiety_value() < satiety_hungry:
+                use hunger_toast
+        else:
+            frame at notify_appear:
+                xalign 0.5
+                ypos 190
+                xmaximum (config.screen_width * 3 // 4)
+                text "[message!q]" xalign 0.5 text_align 0.5
 
         timer 3.75 action Function(_show_next_notification, _update_screens=False) modal False
 

@@ -75,7 +75,7 @@ init python:
             cycle = (primary[0], primary[1], primary[0], primary[2], primary[1], primary[3])
             for index in range(points):
                 stats[cycle[index % len(cycle)]] += 1
-            stats = {key: max(0, value + equipment_bonus(key, npc_id)) for key, value in stats.items()}
+            stats = {key: max(0, value + equipment_bonus(key, npc_id) + satiety_bonus(npc_id, key)) for key, value in stats.items()}
         if position is not None:
             for key, amount in squad_line_bonuses[position[0]].items():
                 stats[key] += amount
@@ -83,3 +83,13 @@ init python:
 
     def squad_begin_expedition():
         squad_expedition_vitals.clear()
+
+    def squad_guest_roster(guest, replacement=None):
+        if guest in squad_members:
+            return squad_members
+        slots = list(squad_members)
+        index = slots.index(None) if None in slots else replacement
+        if index is None:
+            return None
+        slots[index] = guest
+        return tuple(slots)

@@ -110,4 +110,6 @@ label day_02_after_classes:
     day01_momo "Если хочешь заработать монет в учебном подземелье, загляни на доску заданий в главном коридоре. Там ищут, кто принесёт слизь."
     nyra "Спасибо. Сначала решу, куда мне хочется пойти."
     $ day_02_after_classes_done = True
+    if guild_can_register():
+        call guild_first_registration from academy_after_guild_registration
     return

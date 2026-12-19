@@ -262,6 +262,8 @@ screen inventory_item_details(item_id, name_size, body_size, food_quality=100):
             text renpy.translate_string(item["effect"]) size body_size color "#E9B2FF"
         elif item.get("food_bonus"):
             text food_bonus_text(item_id) size body_size color "#E9B2FF"
+        if item.get("edible"):
+            text renpy.translate_string(_("Сытость: +{points}")).format(points=food_satiety_points(item_id)) size body_size color "#FFD992"
 
 screen inventory_slot(stack, show_drag_handle=True, show_amount=True, slot_size=inventory_slot_size, handle_size=inventory_drag_handle_size, amount_label=None):
     if stack:

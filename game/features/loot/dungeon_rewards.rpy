@@ -2,7 +2,7 @@ init python:
     def dungeon_roll_equipment(difficulty, level, boss=False, reserved=None, rng=None):
         rng = renpy.random if rng is None else rng
         chance_scale = 1.0 if boss else 0.55
-        luck = daily_food_bonuses.get("luck", 0)
+        luck = player_loot_luck()
         reserved = reserved or {}
         roll = rng.random() * 100
         cumulative = 0
@@ -27,7 +27,7 @@ init python:
             "common": 54 + 4 * difficulty, "uncommon": 26 + 4 * difficulty,
             "rare": 10 + 4 * difficulty, "epic": 2 + 2 * difficulty, "legendary": 1,
         }
-        luck = daily_food_bonuses.get("luck", 0)
+        luck = player_loot_luck()
         ranks = tuple(odds)[:3 + min(2, max(0, difficulty - 1))]
         weights = [odds[rank] + (luck / 2 if rank in ("rare", "epic", "legendary") else 0) for rank in ranks]
         rank = rng.choices(ranks, weights=weights)[0]
@@ -37,7 +37,7 @@ init python:
 init python:
     def dungeon_roll_material(enemy_id, difficulty=1):
         group = dungeon_material_groups[enemy_id]
-        luck = daily_food_bonuses.get("luck", 0)
+        luck = player_loot_luck()
         if renpy.random.randrange(100) >= 6 + 4 * difficulty + luck:
             return {}
         loot_bonus = daily_food_bonuses.get("loot", 0)

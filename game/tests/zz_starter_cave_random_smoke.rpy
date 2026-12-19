@@ -53,11 +53,47 @@ testcase starter_cave_trap_ore_smoke:
     assert eval nyra_adventure_stats["ore_mined"] == inventory_count("tin_ore") and inventory_tool_uses(inventory["slots"]["resources"][1]) == 7
     click id "starter_cave_forward"
     click id "starter_cave_inspect"
-    advance until id "starter_cave_hazard_detected"
+    advance until id "starter_cave_harvest"
     click id "starter_cave_harvest"
-    advance until id "starter_cave_map_current_inner_passage"
+    pause until eval renpy.get_screen("say") and "Верёвки затянулись" in renpy.get_screen_variable("what", "say")
+    assert eval "trapped" in (renpy.get_attributes("starter_cave_nyra") or ())
     assert eval player["hp"] == 88
     assert eval starter_cave_state["findings"]["trapped_bundle"] == "depleted"
+    advance until id "starter_cave_forward"
+    assert eval "trapped" not in (renpy.get_attributes("starter_cave_nyra") or ())
+    exit
+
+testcase starter_cave_potion_trap_smoke:
+    run Language("english")
+    run Start("starter_cave_random_smoke_start")
+    run SetDict(starter_cave_state, "layout", {"ore_corridor": "health_stash"})
+    run SetDict(starter_cave_state, "findings", {"health_stash": "found"})
+    run SetDict(starter_cave_state, "hazards", {"health_stash": "trap"})
+    click id "starter_cave_forward"
+    click id "starter_cave_harvest"
+    pause until eval renpy.get_screen("say") and "pink smoke" in renpy.get_screen_variable("what", "say")
+    assert eval "potion_trap" in (renpy.get_attributes("starter_cave_nyra") or ())
+    assert eval player["hp"] == 88 and not inventory_has("health_potion")
+    advance until id "starter_cave_forward"
+    assert eval "potion_trap" not in (renpy.get_attributes("starter_cave_nyra") or ())
+    exit
+
+testcase starter_cave_observation_smoke:
+    run Language("english")
+    run Start("starter_cave_random_smoke_start")
+    run SetDict(player["talents"], "stealth", "observation")
+    run SetDict(starter_cave_state, "layout", {"ore_corridor": "health_stash"})
+    run SetDict(starter_cave_state, "findings", {"health_stash": "found"})
+    run SetDict(starter_cave_state, "hazards", {"health_stash": "trap"})
+    click id "starter_cave_forward"
+    click id "starter_cave_harvest"
+    advance until "Leave the trap alone" timeout 15
+    click "Leave the trap alone"
+    assert eval player["hp"] == 100 and starter_cave_state["findings"]["health_stash"] == "found"
+    click id "starter_cave_harvest"
+    advance until "Inspect the find anyway" timeout 15
+    click "Inspect the find anyway"
+    assert eval player["hp"] == 88 and not inventory_has("health_potion")
     exit
 
 testcase daily_food_smoke:

@@ -1,4 +1,15 @@
 image starter_cave_nyra = day01_sprite("nyra", "holding_map", "Найра", renpy.list_files())
+define starter_cave_nyra_trap_art = "images/characters/nyra/sprites/Special/nyra_trapped.png"
+image starter_cave_nyra trapped = (
+    day01_sprite("nyra", "trapped", "Найра", (starter_cave_nyra_trap_art,))
+    if renpy.loadable(starter_cave_nyra_trap_art) else "day01_nyra_sprite shocked"
+)
+define starter_cave_nyra_potion_trap_art = "images/characters/nyra/sprites/Special/nyra_love_potion.png"
+image starter_cave_nyra potion_trap = (
+    day01_sprite("nyra", "love_potion", "Найра", (starter_cave_nyra_potion_trap_art,))
+    if renpy.loadable(starter_cave_nyra_potion_trap_art) else "day01_nyra_sprite shocked"
+)
+image starter_cave_nyra startled = "day01_nyra_sprite shocked"
 image starter_cave_bat = day01_sprite("cave_bat", "neutral", "Пещерная летучая мышь", renpy.list_files(), fallback=dungeon_enemy_placeholder())
 image starter_cave_guardian = day01_sprite("stone_guardian", "neutral", "Каменный страж", renpy.list_files(), fallback=dungeon_enemy_placeholder())
 image starter_cave_guardian neutral = "starter_cave_guardian"
@@ -51,10 +62,16 @@ label starter_cave_entry:
 
         "Обычная · [cave_normal_rooms] комн.":
             $ cave_difficulty = 1
-        "Средняя · [cave_hard_rooms] комн.":
+        "Средняя · [cave_hard_rooms] комн." if guild_cave_difficulty_allowed(2):
             $ cave_difficulty = 2
-        "Сложная · [cave_dangerous_rooms] комн.":
+        "Средняя · требуется ранг D" if not guild_cave_difficulty_allowed(2):
+            "Лириэль открывает этот маршрут с рангом D."
+            jump starter_cave_entry
+        "Сложная · [cave_dangerous_rooms] комн." if guild_cave_difficulty_allowed(3):
             $ cave_difficulty = 3
+        "Сложная · требуется ранг C" if not guild_cave_difficulty_allowed(3):
+            "Лириэль открывает этот маршрут с рангом C."
+            jump starter_cave_entry
         "Остаться на площадке":
             jump academy_location
 
@@ -86,6 +103,20 @@ label starter_cave_explore:
         "[cave_description!t]"
         hide screen starter_cave_actions
     elif cave_action in ("harvest", "unlock_key", "lockpick"):
+        if starter_cave_noticed_trap(cave_target):
+            window auto
+            $ cave_trap_hint = starter_cave_findings[cave_target].get("trap_kind")
+            if cave_trap_hint == "rope":
+                nyra "Под свёртком натянута леска. Если потянуть, что-то сорвётся сверху."
+            elif cave_trap_hint == "potion":
+                nyra "Под пробкой торчит тонкая нить. Стоит поднять флакон, и пробка вылетит."
+            else:
+                nyra "Погоди. Здесь есть нажимная пластина."
+            menu:
+                "Оставить ловушку в покое":
+                    jump starter_cave_explore
+                "Всё равно проверить находку":
+                    pass
         if cave_action == "unlock_key" and not starter_cave_use_chest_key(cave_target):
             jump starter_cave_explore
         if cave_action == "lockpick":
@@ -96,7 +127,17 @@ label starter_cave_explore:
         $ cave_hazard = starter_cave_harvest(cave_target)
         if cave_hazard == "trap":
             window auto
-            "Ловушка срабатывает. Найра теряет 12 HP." id starter_cave_trap_triggered
+            $ cave_trap_kind = starter_cave_findings[cave_target].get("trap_kind")
+            if cave_trap_kind == "rope":
+                show starter_cave_nyra trapped
+                nyra "Верёвки затянулись! И как я теперь до ножа дотянусь?" id starter_cave_rope_trap_nyra
+            elif cave_trap_kind == "potion":
+                show starter_cave_nyra potion_trap
+                nyra "Это точно не лечебное зелье… От розового дыма даже щёки горят." id starter_cave_potion_trap_nyra
+            else:
+                show starter_cave_nyra startled
+                nyra "Ай! В следующий раз сперва проверю, что там спрятано." id starter_cave_plain_trap_nyra
+            "Найра теряет 12 HP." id starter_cave_trap_triggered
             if not player["hp"]:
                 if dungeon_try_emergency_dash():
                     "[dungeon_dash_message!t]"

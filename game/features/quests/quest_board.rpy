@@ -20,7 +20,8 @@ init python:
         if kind == "lesson":
             return renpy.translate_string(academy_subject_names.get(subject, subject))
         if kind == "dungeon":
-            names = {"starter_cave": _("Начальная пещера"), "training_dungeon": _("Учебное подземелье")}
+            names = {"starter_cave": _("Начальная пещера"), "training_dungeon": _("Учебное подземелье"),
+                     "beginner_watchpost": _("Лесная сторожка"), "beginner_spider_hollow": _("Паучья ложбина")}
             return renpy.translate_string(names.get(subject, subject))
         if kind in ("chest", "lockpick"):
             return renpy.translate_string(starter_cave_findings.get(subject, {}).get("name", subject))

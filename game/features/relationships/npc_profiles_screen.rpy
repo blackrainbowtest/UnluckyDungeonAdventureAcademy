@@ -163,7 +163,7 @@ screen character_profile_schedule(npc_id):
             for start, end in hours:
                 fixed:
                     xysize (cell_width, 46)
-                    text "{:02d}:00–{:02d}:00".format(start, end) align (0.5, 0.5) size 31 color "#FFF1C1"
+                    text "{:02d}:00–{:02d}:00".format(start, end) align (0.5, 0.5) size (24 if len(hours) > 4 else 31) color "#FFF1C1"
         for weekday, day_rooms in enumerate(rooms):
             fixed:
                 xysize (1480, 62)
@@ -181,7 +181,7 @@ screen character_profile_schedule(npc_id):
                                 align (0.5, 0.5)
                                 text_align 0.5
                                 xmaximum (cell_width - 16)
-                                size 30
+                                size (24 if len(hours) > 4 else 30)
                                 color "#FFF1C1"
         text "{:02d}:00 · {}".format(game_calendar["hour"], status):
             id "character_schedule_status"

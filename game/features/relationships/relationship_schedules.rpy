@@ -19,9 +19,9 @@ define dormitory_guest_details = {
 define character_schedules = {
     "momo": (momo_hours, momo_schedule),
     "aurelia": (
-        ((0, 6), (16, 19), (19, 22), (22, 24)),
-        (("academy_courtyard", "dormitory_5_lounge", "dormitory_5_corridor", "academy_courtyard"),) * 5
-        + (("academy_courtyard", None, "dormitory_5_corridor", "academy_courtyard"),) * 2,
+        ((0, 6), (9, 12), (12, 14), (14, 16), (16, 19), (19, 22), (22, 24)),
+        (("academy_courtyard", "library", "dining_hall", "dormitory_5_laundry",
+          "dormitory_5_lounge", "dormitory_5_corridor", "academy_courtyard"),) * 7,
     ),
     "ironclad": (((0, 24),), (("academy_forge",),) * 7),
 }

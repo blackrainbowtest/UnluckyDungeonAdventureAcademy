@@ -53,7 +53,8 @@ default player = {
         "eva": 5, # Уклонение
         "spd": 5, # Скорость
         "vit": 5, # Выносливость
-        "mana": 5 # Магический запас
+        "mana": 5, # Магический запас
+        "luck": 5
     }
 }
 
@@ -112,9 +113,18 @@ init python:
         progress = player.get("exp", 0) - level_start
         return progress, player_exp_for_level(level + 1) - level_start
 
+    def player_base_stat(stat):
+        return player["stats"].get(stat, 5)
+
     def player_stat_value(stat):
         bonus = momo_bond_attack if stat == "atk" and momo_bond_earned else 0
-        return max(0, player["stats"][stat] + bonus + equipment_bonus(stat) + daily_food_bonuses.get(stat, 0))
+        value = player_base_stat(stat) + bonus + equipment_bonus(stat) + daily_food_bonuses.get(stat, 0) + satiety_bonus("nyra", stat)
+        if stat == "luck":
+            value = value * (100 + equipment_bonus("luck_percent")) // 100
+        return max(0, value)
+
+    def player_loot_luck():
+        return max(0, player_stat_value("luck") - 5)
 
     def player_talent(category):
         talent = player.get("talents", {}).get(category)

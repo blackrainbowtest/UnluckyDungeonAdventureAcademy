@@ -30,7 +30,8 @@ define nyra_stat_labels = [
     ("eva", _("Уклонение")),
     ("spd", _("Скорость")),
     ("vit", _("Выносливость")),
-    ("mana", _("Магический запас"))
+    ("mana", _("Магический запас")),
+    ("luck", _("Удача")),
 ]
 
 define nyra_creation_tutorial_pages = (
@@ -53,6 +54,7 @@ define nyra_creation_stat_help = {
     "spd": _("Сокращает ожидание следующего хода."),
     "vit": _("Снижает урон, восстанавливает HP и расширяет сумку."),
     "mana": _("Увеличивает запас MP и ускоряет его восстановление."),
+    "luck": _("Повышает шанс найти редкие материалы и снаряжение в подземельях."),
 }
 
 
@@ -60,10 +62,10 @@ init python:
 
     def change_nyra_stat(stat, amount, retain_on_load=False):
 
-        if stat not in player["stats"]:
+        if stat not in dict(nyra_stat_labels):
             return
 
-        current = player["stats"][stat]
+        current = player_base_stat(stat)
         points = player["free_points"]
 
         if amount == 1:
@@ -77,7 +79,7 @@ init python:
         else:
             return
 
-        player["stats"][stat] += amount
+        player["stats"][stat] = current + amount
         player["free_points"] -= amount
         if stat == "mana":
             had_full_mana = player["mp"] >= player.get("max_mp", player_start_max_mp)
@@ -249,11 +251,11 @@ screen create_nyra():
         anchor (0.5, 0.5)
         size 34
 
-    grid 2 4:
+    grid 2 5:
         pos (960, 295)
         transpose True
         xspacing 132
-        yspacing 35
+        yspacing 24
 
         for stat_key, stat_label in nyra_stat_labels:
             fixed:
@@ -271,16 +273,17 @@ screen create_nyra():
                     text_size 38
                     text_align (0.5, 0.5)
                     text_color "#FFF1DA"
-                    sensitive player["stats"][stat_key] > 5
+                    sensitive player_base_stat(stat_key) > 5
                     action Function(change_nyra_stat, stat_key, -1)
 
-                text str(player["stats"][stat_key]):
+                text str(player_base_stat(stat_key)):
                     xpos 455
                     xanchor 0.5
                     size 36
                     yalign 0.5
 
                 use nyra_stat_plus(stat_key, stat_label, (522, 0), (72, 82))
+        null
 
     hbox:
         pos (270, 992)
@@ -404,7 +407,7 @@ screen create_nyra_tutorial():
                 text explanation size 35 color "#FFF1DA"
 
                 if step == 2:
-                    grid 2 4:
+                    grid 2 5:
                         transpose True
                         xspacing 26
                         yspacing 8
@@ -414,6 +417,7 @@ screen create_nyra_tutorial():
                                 spacing 3
                                 text stat_label size 28 bold True color "#FFD891"
                                 text nyra_creation_stat_help[stat_key] id ("creation_tutorial_stat_" + stat_key) size 27 color "#FFF1DA"
+                        null
 
                 hbox:
                     xalign 1.0

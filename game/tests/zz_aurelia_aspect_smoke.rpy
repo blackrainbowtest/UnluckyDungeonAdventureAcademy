@@ -13,6 +13,7 @@ testcase aurelia_aspect_smoke:
     assert "Поговорить"
     assert not "Поговорить после заката"
     click "Поговорить"
+    click "Почему монстры злые?"
     advance until id "aurelia_visit"
     assert eval game_calendar["hour"] == 18 and not aurelia_night_seen
     click id "aurelia_visit"
