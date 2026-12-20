@@ -11,11 +11,11 @@ label ironclad_visit:
     if "ironclad" not in player_contacts:
         $ player_contacts["ironclad"] = {"friendship": forge_initial_friendship()}
         $ nyra_meet_character("ironclad")
-        ironclad "Зови меня Айронклад! Ну-ка, возьми эту заготовку обеими руками. Хочу увидеть, как ты держишь вес."
+        ironclad "Зови меня Айронклад! Ну-ка, возьми эту заготовку обеими руками. Хочу увидеть, как ты держишь вес." id ironclad_visit_2a632fa9
         if character_friendship("ironclad") >= 20:
-            ironclad "Ха! Вот это хват. Ставь на наковальню. Я покажу, как не спустить всю силу на первый удар."
+            ironclad "Ха! Вот это хват. Ставь на наковальню. Я покажу, как не спустить всю силу на первый удар." id ironclad_visit_d89e3420
         else:
-            ironclad "Руки у тебя тонкие. Ноги поставь шире и опусти плечи. Давай ещё раз, я подержу дальний край."
+            ironclad "Руки у тебя тонкие. Ноги поставь шире и опусти плечи. Давай ещё раз, я подержу дальний край." id ironclad_visit_949c4efc
 
 label ironclad_menu:
     hide screen character_relationship
@@ -44,6 +44,9 @@ label ironclad_menu:
             call ironclad_workshop from ironclad_workshop_return
             window auto
         "Поговорить" if character_can_act("ironclad", "talk"):
+            if character_visit_is_busy("ironclad"):
+                call character_visit_busy("ironclad") from ironclad_after_busy_visit
+                jump ironclad_menu
             show screen character_relationship("ironclad")
             call ironclad_talk from ironclad_after_talk
             $ character_change_friendship("ironclad", "talk", 3)
@@ -69,13 +72,14 @@ label ironclad_menu:
             jump ironclad_food_gift
         "О персонаже":
             window hide
-            call screen character_profile("ironclad", in_visit=True)
+            call character_visit_profile("ironclad") from ironclad_after_visit_profile
             window auto
             if _return == "gift":
                 jump ironclad_food_gift
         "Медная руда для урока" if alive_event_progress.get("ironclad_ore") == "active":
             call alive_ironclad_deliver_ore from ironclad_after_alive_ore
         "Уйти":
+            $ character_visit_farewell("ironclad")
             jump academy_location
     jump ironclad_menu
 

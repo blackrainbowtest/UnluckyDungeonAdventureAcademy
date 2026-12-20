@@ -12,14 +12,17 @@ testcase momo_morning_guide_smoke:
     assert id "quest_tracker_goal_0"
     assert eval all(any(option[2] == "dormitory_5_corridor" and option[3] for option in academy_travel_options(room)) for room in ("dormitory_5", *dormitory_5_shared_rooms))
     assert eval all(any(option[2] == room and option[3] for option in academy_travel_options("dormitory_5_corridor")) for room in ("dormitory_5", *dormitory_5_shared_rooms))
-    click id "quest_tracker_toggle"
-    assert not id "quest_tracker_goal_0"
-    click id "quest_tracker_toggle"
     click id "room_to_class"
-    advance until id "room_door"
-    assert eval world_state["current_location"] == "dormitory_5" and momo_morning_mistakes == 1
+    click pos (1250, 385)
+    assert id "tutorial_spotlight_message"
+    assert eval world_state["current_location"] == "dormitory_5"
+
     click id "room_door"
     click id "corridor_dormitory_5_laundry"
+    click id "corridor_dormitory_5_laundry"
+    assert id "tutorial_spotlight_message"
+    assert eval world_state["current_location"] == "dormitory_5_corridor"
+    click id "corridor_dormitory_5_bathroom"
     advance until eval momo_morning_stage == "drink"
     advance until id "hud_inventory"
     assert eval world_state["current_location"] == "dormitory_5_bathroom"
@@ -62,12 +65,10 @@ testcase momo_morning_guide_smoke:
     click id "academy_to_academy_left_wing"
     click id "academy_to_academy_classroom"
     advance until id "academy_visit_lesson"
-    assert eval quest_completed("momo_morning_class") and momo_morning_stage is None
+    assert eval quest_completed("momo_morning_class") and momo_morning_stage == "first_lesson" and quest_tracked == "academy_story_orientation"
     assert not id "academy_timetable"
-    click id "academy_timetable_open"
-    assert id "academy_timetable"
-    keysym "K_ESCAPE"
     click id "academy_visit_lesson"
     assert not id "academy_timetable"
     assert not id "quest_tracker"
+    assert eval game_calendar["hour"] == 9
     exit

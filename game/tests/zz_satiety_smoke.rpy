@@ -9,7 +9,8 @@ testcase satiety_smoke:
     run Language(None)
     run Start("satiety_smoke_start")
     advance until id "hud_satiety"
-    assert eval satiety_value() == 50 and player_stat_value("atk") == player["stats"]["atk"]
+    assert eval satiety_value() == 100 and player_stat_value("atk") == player["stats"]["atk"] + 2
+    run Function(satiety_change, "nyra", -50)
     assert eval food_satiety_points("bread") < food_satiety_points("hunter_pita")
     click id "hud_inventory"
     click id "nyra_sheet_tab_squad"
@@ -59,8 +60,8 @@ testcase satiety_rollback_smoke:
     advance until screen "choice"
     click "Съесть хлеб"
     advance until screen "say"
-    assert eval satiety_value() == 62 and not inventory_has("bread")
+    assert eval satiety_value() == 112 and not inventory_has("bread")
     keysym "K_PAGEUP"
     pause until screen "choice"
-    assert eval satiety_value() == 50 and inventory_has("bread")
+    assert eval satiety_value() == 100 and inventory_has("bread")
     exit

@@ -33,6 +33,8 @@ define academy_lesson_scenes = {
     "history": "academy_guild_history_lesson",
 }
 
+default academy_lesson_credit = ()
+
 default academy_orientation_completed = False
 default academy_completed_subjects = ()
 
@@ -47,6 +49,14 @@ init python:
                 return (start, end, subject)
         return None
 
+    def academy_attendable_slot():
+        hour = game_calendar["hour"]
+        today = calendar_elapsed_days()
+        for (start, end), subject in zip(academy_lesson_hours, academy_weekly_schedule[calendar_weekday()]):
+            if hour < end and (today, subject) not in academy_lesson_credit:
+                return (start, end, subject)
+        return None
+
     def academy_classroom_lesson(subject):
         if world_state["current_location"] == "academy_classroom":
             lesson = academy_current_lesson()
@@ -55,13 +65,17 @@ init python:
         return None
 
     def academy_finish_lesson(lesson):
-        global academy_orientation_completed, academy_completed_subjects
+        global academy_orientation_completed, academy_completed_subjects, academy_lesson_credit
         _start, end, subject = lesson
         xp, points = 0, 0
+        today = calendar_elapsed_days()
+        credit = (today, subject)
+        if credit not in academy_lesson_credit:
+            academy_lesson_credit = tuple(entry for entry in academy_lesson_credit if entry[0] == today) + (credit,)
+            xp, points = gain_player_exp(academy_daily_lesson_xp)
         if subject == "orientation":
             academy_orientation_completed = True
-            xp, points = academy_finish_daily_lesson()
-        elif subject not in academy_completed_subjects:
+        if subject not in academy_completed_subjects:
             academy_completed_subjects += (subject,)
         quest_event("lesson", subject, unique=(calendar_elapsed_days(), subject))
         calendar_set_hour(end)
@@ -70,9 +84,15 @@ init python:
         message = renpy.translate_string(_("Урок завершён: {subject}")).format(subject=name)
         if xp:
             message += " · " + renpy.translate_string(_("+{amount} XP")).format(amount=xp)
-        elif subject == "orientation":
+        else:
             message += " · " + renpy.translate_string(_("Опыт за этот урок сегодня уже получен."))
+        next_slot = academy_attendable_slot()
+        if next_slot:
+            message += " · " + renpy.translate_string(_("Звонок! До следующего урока: {hours} ч.")).format(hours=next_slot[0] - end)
+        else:
+            message += " · " + renpy.translate_string(_("Звонок! Уроки на сегодня закончились."))
         renpy.notify(message)
+        academy_update_lesson_quest(subject)
         notify_player_level(points)
 
     def academy_lunch_is_open():
@@ -105,3 +125,24 @@ init python:
         if hour < academy_lesson_hours[2][0]:
             return _("Обеденная перемена")
         return _("Свободное время")
+
+
+label academy_attend_lesson:
+    $ upcoming_lesson = academy_attendable_slot()
+    if world_state["current_location"] != "academy_classroom" or upcoming_lesson is None:
+        jump academy_location
+    $ calendar_set_hour(upcoming_lesson[0])
+    jump expression academy_lesson_scenes[upcoming_lesson[2]]
+
+init python:
+    def academy_update_lesson_quest(subject):
+        key = "academy_story_" + subject
+        if not quest_current(key) or quest_status(key) != "ready":
+            return
+        tracked = quest_tracked == key
+        quest_complete_story(key)
+        next_slot = academy_attendable_slot()
+        if next_slot and not (subject == "magic" and momo_morning_stage == "magic_lesson"):
+            quest_begin_story("academy_story_" + next_slot[2], track=tracked)
+        elif subject == "history" and tracked:
+            quest_track(guild_herb_order)

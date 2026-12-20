@@ -64,7 +64,7 @@ label day_01_director_office:
     day01_director "Надеюсь."
     day01_director "Итак, почему ты решила поступить именно в нашу академию?"
 
-    menu:
+    menu (keep_question=True):
         "Хочу стать лучшей ассасинкой.":
             $ register_story_choice("day01_academy_motivation", "A", ambition=2, confidence=1)
             nyra "Хочу стать лучшей ассасинкой."

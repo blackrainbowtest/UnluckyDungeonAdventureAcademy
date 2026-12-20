@@ -3,13 +3,18 @@ init python:
         if momo_morning_stage:
             if momo_morning_stage == "cook" and location == "dormitory_5_kitchen":
                 return [("kitchen_counter", _("Кухонный столик"), Jump("dormitory_5_cook"))]
+            if momo_morning_stage == "cafeteria_lunch" and location == "dining_hall":
+                return [("academy_lunch_buy", _("Купить обед"), Jump("academy_first_cafeteria_lunch"))]
+            if momo_morning_stage in ("first_lesson", "magic_lesson", "monsters_lesson") and location == "academy_classroom":
+                return [("academy_timetable_open", _("Расписание"), Show("academy_timetable_panel")),
+                        ("academy_visit_lesson", _("Посетить урок"), Jump("academy_attend_lesson"))]
             return []
         activities = [(guest + "_visit", dormitory_guest_details[guest][1], Jump(dormitory_guest_details[guest][2]))
                       for guest in guests]
         if location == "dormitory_5" and player.get("room_access"):
             activities.extend((
                 ("room_bed", _("Кровать"), Jump("academy_room_rest")),
-                ("room_computer", _("Компьютер"), Show("monster_encyclopedia")),
+                ("room_computer", _("Компьютер"), Show("nyra_computer_desktop")),
                 ("room_bookshelf", _("Книжная полка"), None),
             ))
         elif location == "dormitory_5_kitchen" and day_02_breakfast_cooked:
@@ -29,11 +34,11 @@ init python:
             activities.append(("academy_use_alchemy", _("Алхимический стол"), Jump("academy_use_alchemy")))
         elif location == "academy_classroom":
             activities.append(("academy_timetable_open", _("Расписание"), Show("academy_timetable_panel")))
-            lesson = academy_current_lesson()
-            lesson_scene = academy_lesson_scenes.get(lesson[2]) if lesson else None
-            if lesson_scene:
-                activities.append(("academy_visit_lesson", _("Посетить урок"), Jump(lesson_scene)))
-            elif day_02_short_break_pending():
+            if quest_status("academy_library_dust") == "ready":
+                activities.append(("academy_ivar_quests", _("Сдать поручение Ивару"), Jump("academy_ivar_quests")))
+            lesson = academy_attendable_slot()
+            activities.append(("academy_visit_lesson", _("Посетить урок"), Jump("academy_attend_lesson") if lesson else None))
+            if day_02_short_break_pending():
                 activities.append(("academy_short_break", _("Перемена с Момо"), Jump("day_02_short_break")))
         elif location == "dining_hall":
             activities.extend((
@@ -42,11 +47,15 @@ init python:
             ))
             if academy_lunch_is_open():
                 activities.append(("academy_lunch_wait", _("Дождаться занятия"), Jump("academy_cafeteria_wait")))
+        elif location == "library":
+            if quest_status("academy_library_dust") == "accepted":
+                activities.append(("library_dust", _("Протереть полки"), Jump("academy_library_clean")))
         elif location == "academy_guild":
             activities.extend((
                 ("guild_liriel", _("Поговорить с Лириэль"), Jump("guild_liriel_visit")),
-                ("guild_board", _("Контракты гильдии"), Jump("guild_board_visit")),
+                ("guild_board", _("Контракты гильдии"), Show("academy_quests", board="guild_board")),
                 ("guild_routes", _("Карта вылазок"), Jump("guild_routes_visit")),
+                ("guild_card", _("Гильдейская карточка"), Show("nyra_guild_card")),
             ))
             if quest_completed(guild_herb_order) and guild_herb_report:
                 activities.append(("guild_herb_report", _("Отчёт о первой вылазке"), Jump("guild_read_herb_report")))
@@ -58,9 +67,13 @@ init python:
                 title = renpy.translate_string(_("Лес новичков · {gold} золота")).format(gold=beginner_forest_fare)
                 activities.append(("guild_stop_forest", title, Jump("beginner_forest_bus")))
         elif location == "beginner_forest":
+            if quest_completed(guild_herb_order):
+                activities.append(("guild_forest_gather", _("Поляна · сбор ресурсов"), Jump("beginner_forest_free_gather")))
+            if guild_rank() in ("F", "E"):
+                activities.append(("guild_forest_edge", _("Окраина леса · лёгкая"), Jump("beginner_forest_edge_visit") if beginner_forest_can_return() else None))
             if quest_current(guild_herb_order) and quest_status(guild_herb_order) in ("accepted", "progress"):
                 action = Jump("beginner_forest_entry") if beginner_forest_can_leave() else None
-                activities.append(("guild_forest_trail", _("Тропа к ручью"), action))
+                activities.append(("guild_forest_trail", _("К поляне через ручей"), action))
                 if beginner_forest_stream_passed and "edge" in beginner_forest_herb_sites:
                     clearing = Jump("beginner_forest_clearing_entry") if action else None
                     activities.append(("guild_forest_clearing", _("Поляна серебролиста"), clearing))
@@ -93,7 +106,7 @@ screen academy_activity_buttons(guests):
     $ next_location = momo_morning_next_location() if momo_morning_stage else quest_next_step(location)
     $ travel_options = academy_travel_options(location)
     $ activities = academy_room_interactions(location, period, guests)
-    $ suggested_action = quest_local_action(location) if not momo_morning_stage else "kitchen_counter" if momo_morning_stage == "cook" else None
+    $ suggested_action = momo_morning_hud_target() if momo_morning_stage else quest_local_action(location)
 
     vbox:
         xalign 1.0
@@ -106,7 +119,7 @@ screen academy_activity_buttons(guests):
         if not momo_morning_stage and location in ("academy_courtyard", "training_grounds"):
             $ map_guided = next_location is not None and not any(destination == next_location and enabled
                                                                for _, _, destination, enabled, _ in travel_options)
-            use travel_button("academy_routes", _("Маршруты по академии"), Show("world_map"), travel_width, guided=map_guided)
+            use travel_button("academy_routes", _("Маршруты по академии"), Show("world_map"), travel_width, guided=(map_guided or guild_gate_tutorial))
 
         for button_id, title, destination, enabled, direction in travel_options:
             $ guided = destination == next_location and next_location is not None
@@ -130,7 +143,7 @@ screen academy_activity_buttons(guests):
             if location == "training_grounds":
                 use academy_dungeon_tiles(training_permit and period in ("day", "evening"), touch, suggested_action)
             if activities:
-                $ tile_size = 170 if touch else 154
+                $ tile_size = 213 if touch else 193
                 for start in range(0, len(activities), 3):
                     hbox:
                         xalign 0.5
@@ -157,16 +170,19 @@ screen academy_interaction_tile(button_id, title, activity, size, guided=False):
                 hover_background Solid("#50896E")
             action activity
             alt label
-            if renpy.loadable(path):
-                add Transform(path, xysize=(size - 20, size - 20), fit="contain") align (0.5, 0.5)
-            else:
-                text label:
-                    align (0.5, 0.5)
-                    text_align 0.5
-                    xmaximum (size - 18)
-                    size 25
-                    color ("#FFF1C1" if activity is not None else "#C6B6CC")
-                    substitute False
+            fixed:
+                if renpy.loadable(path):
+                    add Transform(path, xysize=(size - 20, size - 20), fit="contain") align (0.5, 0.5)
+                else:
+                    text label:
+                        align (0.5, 0.5)
+                        text_align 0.5
+                        xmaximum (size - 18)
+                        size 25
+                        color ("#FFF1C1" if activity is not None else "#C6B6CC")
+                        substitute False
+                if guided and (momo_morning_stage or guild_gate_tutorial):
+                    use tutorial_marker(size // 2, 24)
         text label:
             xalign 0.5
             text_align 0.5
@@ -177,7 +193,7 @@ screen academy_interaction_tile(button_id, title, activity, size, guided=False):
 
 
 screen academy_dungeon_tiles(open_now, touch, suggested_action=None):
-    $ tile_size = 232 if touch else 212
+    $ tile_size = 290 if touch else 265
 
     grid 2 2:
         xalign 0.5

@@ -62,6 +62,9 @@ label momo_free_roam_visit:
     $ momo_topic_title = momo_topic["title"] if momo_topic else ""
     $ momo_new_bond = False
     show day01_momo_sprite happy at day01_partner_position
+    if character_visit_is_busy("momo"):
+        call character_visit_busy("momo") from momo_after_busy_visit
+        jump momo_free_roam_exit
     show screen momo_relationship
     window auto
 
@@ -82,7 +85,7 @@ label momo_free_roam_menu:
             $ momo_personal_talks += (momo_topic["id"],)
 
         "О персонаже":
-            call screen character_profile("momo", in_visit=True)
+            call character_visit_profile("momo") from momo_after_visit_profile
             if _return == "gift":
                 jump momo_free_roam_gift
             jump momo_free_roam_menu
@@ -99,6 +102,7 @@ label momo_free_roam_menu:
             $ momo_new_bond = momo_change_friendship("rps", 5 if _return > 0 else 3 if _return < 0 else 4)
 
         "Попрощаться":
+            $ character_visit_farewell("momo")
             jump momo_free_roam_exit
 
 label momo_free_roam_finish:
@@ -125,6 +129,9 @@ label aurelia_lounge_visit:
         jump academy_location
 
     show aurelia_dormitory_sprite neutral at day01_partner_position
+    if character_visit_is_busy("aurelia"):
+        call character_visit_busy("aurelia") from aurelia_after_busy_visit
+        jump aurelia_lounge_exit
     show screen character_relationship("aurelia")
     window auto
     if not aurelia_dark_aspect():
@@ -139,7 +146,7 @@ label aurelia_lounge_menu:
             call aurelia_night_talk from aurelia_after_night_talk
 
         "О персонаже":
-            call screen character_profile("aurelia", in_visit=True)
+            call character_visit_profile("aurelia") from aurelia_after_lounge_profile
             if _return == "gift":
                 jump aurelia_lounge_gift
             jump aurelia_lounge_menu
@@ -148,6 +155,7 @@ label aurelia_lounge_menu:
             jump aurelia_lounge_gift
 
         "Попрощаться":
+            $ character_visit_farewell("aurelia")
             jump aurelia_lounge_exit
 
 label aurelia_lounge_finish:
@@ -166,7 +174,7 @@ label aurelia_lounge_gift:
 
 label momo_talk(momo_scene):
     day01_momo "[momo_scene[0]!t]"
-    menu:
+    menu (question=renpy.translate_string(momo_scene[0]), question_speaker=_("Момо"), question_portrait=character_profile_portrait("momo")):
         "[momo_scene[1]!t]":
             $ momo_new_bond = momo_change_friendship("talk", 8)
             show day01_momo_sprite happy
@@ -194,7 +202,7 @@ define momo_bowls_miss = _("Пусто! Но у меня припасено ещ
 label momo_bowls:
     $ momo_hidden_bowl = renpy.random.randint(1, 3)
     day01_momo "[momo_bowls_prompt!t]"
-    menu:
+    menu (question=renpy.translate_string(momo_bowls_prompt), question_speaker=_("Момо"), question_portrait=character_profile_portrait("momo")):
         "Левая миска":
             $ momo_bowl_choice = 1
         "Средняя миска":

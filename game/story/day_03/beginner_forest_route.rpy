@@ -2,9 +2,10 @@ image beginner_forest_bg = day01_background("beginner_forest", _("Лес нов�
 image beginner_stream_bg = day01_background("beginner_forest_stream", _("Ручей"), fallback="academy_garden")
 image beginner_clearing_bg = day01_background("beginner_forest_clearing", _("Поляна серебролиста"), fallback="academy_garden")
 image beginner_spider_hollow_bg = day01_background("beginner_spider_hollow", _("Паучья ложбина"), fallback="academy_garden")
-image forest_bus_interior = day01_background("forest_bus_interior", _("Автобус"), fallback="bus_stop")
+image forest_bus_interior = day01_background("forest_bus_interior", _("Автобус"))
 
 default momo_forest_compass_seen = False
+default guild_gate_tutorial = False
 
 screen forest_replacement():
     modal True
@@ -27,7 +28,7 @@ label guild_gate_departure:
         "Найре нужно освободить место в отделении для ключей, чтобы получить пропуск."
         jump academy_location
     if not beginner_forest_can_travel():
-        "Дежурный проверяет пропуск. По лесным поручениям выпускают с 12:00 до 18:00, когда в журнале есть действующий заказ."
+        "Дежурный проверяет пропуск. На первую вылазку с Аурелией выйдете после уроков, с 15:00 до 18:00."
         jump academy_location
     show day01_nyra_sprite neutral at nyra_courtyard_position
     if beginner_forest_can_leave():
@@ -43,6 +44,7 @@ label guild_gate_departure:
 label beginner_forest_bus:
     if world_state["current_location"] != "bus_stop" or not beginner_forest_can_travel():
         jump academy_location
+    show day01_nyra_sprite curious at nyra_courtyard_position
     window auto
     $ forest_aurelia_pays = beginner_forest_can_leave() and not aurelia_forest_fare_given
     if inventory["gold"] < beginner_forest_fare and not forest_aurelia_pays:
@@ -56,6 +58,9 @@ label beginner_forest_bus:
             if beginner_forest_buy_ride():
                 if not momo_forest_compass_seen:
                     call forest_bus_with_momo(forest_aurelia_pays) from guild_after_forest_bus_with_momo
+                else:
+                    scene forest_bus_interior
+                    show day01_nyra_sprite neutral at nyra_courtyard_position
                 "Автобус высаживает Найру на опушке. У столба видны указатели к тропам."
         "Остаться на остановке":
             pass
@@ -63,10 +68,13 @@ label beginner_forest_bus:
 
 label forest_bus_with_momo(aurelia_travels):
     $ momo_forest_compass_seen = True
+    if aurelia_travels:
+        show aurelia_dormitory_sprite thinking at guild_companion_slide
+
     if renpy.loadable("images/characters/momo/sprites/momo_showing_compass.png"):
-        show day01_momo_sprite showing_compass at guild_companion_position
+        show day01_momo_sprite showing_compass at day01_partner_enter
     else:
-        show day01_momo_sprite presenting at guild_companion_position
+        show day01_momo_sprite presenting at day01_partner_enter, sprite_happy
     day01_momo "Смотри, я купила тот самый компас из рекламы. Стрелка показывает туда, о чём думаешь."
     if renpy.loadable("images/ui/story/momo_compass_closeup.png"):
         show expression Transform("images/ui/story/momo_compass_closeup.png", xysize=(480, 480), fit="contain") as forest_compass at truecenter
@@ -77,9 +85,10 @@ label forest_bus_with_momo(aurelia_travels):
     if inventory_has("momo_magic_compass") or inventory_add("momo_magic_compass"):
         day01_momo "Возьми на вылазку. Тут мелким шрифтом написано, что лучше думать о предмете, который уже видела."
     scene forest_bus_interior
-    show day01_momo_sprite worried at guild_companion_position
+    show day01_nyra_sprite curious at nyra_courtyard_position
+    show day01_momo_sprite worried at day01_partner_position
     if aurelia_travels:
-        show aurelia_dormitory_sprite thinking at day01_partner_position
+        show aurelia_dormitory_sprite thinking at guild_companion_position
         day01_momo "Аурелия, благословишь меня, чтобы опять не укачало?"
         "Аурелия пересаживает Момо вперёд и приоткрывает окно."
         day01_momo "А благословение?"
@@ -140,10 +149,7 @@ label beginner_forest_route(roster, shortcut=False):
             "Спросить Аурелию":
                 show aurelia_dormitory_sprite explaining
                 day_02_aurelia "Вот этот. Смотри, листочки парами. Проведи пальцем с обратной стороны, там мелкий ворс."
-        if beginner_forest_gather("edge"):
-            "Найра срезает первый пучок и складывает его в сумку."
-        else:
-            "В сумке нет места для трав."
+        $ beginner_forest_herb_sites += ("edge",)
 
     scene beginner_stream_bg
     show aurelia_dormitory_sprite worried at day01_partner_position
@@ -162,7 +168,7 @@ label beginner_forest_route(roster, shortcut=False):
             "Сразиться со слизнем вместе с Аурелией":
                 nyra "Давай расчистим берег. Он уже уходит с мокрых камней. Я зайду сбоку, а ты оставь нам проход назад."
                 day_02_aurelia "Хорошо. Если он юркнет под корни, за ним в воду не лезем. Скажешь «пора» — отходим вместе."
-                call dungeon_combat("slime", background_kind="forest", roster=roster) from guild_after_forest_slime
+                call dungeon_combat("slime", background_kind="beginner_forest_stream", roster=roster) from guild_after_forest_slime
                 if _return != "victory":
                     jump beginner_forest_return
                 $ beginner_forest_stream_fought = True
@@ -187,20 +193,15 @@ label beginner_forest_clearing:
     nyra "Серебролист здесь, на нашей стороне. Дальше сегодня незачем."
     show aurelia_dormitory_sprite warm_smile
     day_02_aurelia "Свету спасибо и за то, что нужное растёт совсем близко. Давай срежем листья и оставим корни."
-    while "sunny" not in beginner_forest_herb_sites or "shade" not in beginner_forest_herb_sites:
-        menu:
-            "Собрать серебролист на солнце" if "sunny" not in beginner_forest_herb_sites:
-                if not beginner_forest_gather("sunny"):
-                    "В сумке нет места для трав."
-                    jump beginner_forest_return
-                "Найра собирает пучок у плоского камня."
-            "Собрать серебролист у дерева" if "shade" not in beginner_forest_herb_sites:
-                if not beginner_forest_gather("shade"):
-                    "В сумке нет места для трав."
-                    jump beginner_forest_return
-                "Аурелия придерживает ветку, пока Найра собирает пучок в тени."
-            "Вернуться на опушку":
-                jump beginner_forest_return
+    $ forest_gather_target = max(1, 3 - inventory_transferable_count("silverleaf"))
+    window hide
+    call forest_gathering_run(forest_gather_target) from forest_after_first_gathering
+    if not _return:
+        window auto
+        day_02_aurelia "Листья ещё остались. Давай попробуем снова."
+        jump beginner_forest_return
+    $ forest_gathering_store_loot(_return)
+    window auto
     if quest_status(guild_herb_order) == "ready":
         day_02_aurelia "Все три. Не прижимай их к крышке сумки. В приюте стараются высушить листья целыми."
         nyra "Принято. И ни разу не пришлось сушить носки."
@@ -211,6 +212,7 @@ label beginner_forest_return:
         $ change_player_hp(1)
         scene beginner_forest_bg
         show aurelia_dormitory_sprite worried at day01_partner_position
+        show day01_nyra_sprite exhausted at nyra_courtyard_position
         day_02_aurelia "Не вставай сразу. Я помогу тебе добраться до автобусной стоянки на опушке. Травы подождут."
     $ squad_begin_expedition()
     $ world_state["current_location"] = "beginner_forest"
@@ -224,7 +226,7 @@ label beginner_watchpost_visit:
     window auto
     "Одна из подпорок сторожки покрыта свежими зарубками. Найра касается балки, и из-под настила выдвигаются челюсти пещерного жука."
     $ squad_begin_expedition()
-    call dungeon_combat("beetle", background_kind="forest") from guild_after_watchpost_battle
+    call dungeon_combat("beetle", background_kind="beginner_watchpost") from guild_after_watchpost_battle
     if _return == "victory":
         $ dungeon_reward_victory("beetle", 5, 0, {})
         $ quest_event("dungeon", "beginner_watchpost")
@@ -253,7 +255,7 @@ label beginner_spider_hollow_visit:
     menu:
         "Забрать таблички и сразиться с пауком":
             $ squad_begin_expedition()
-            call dungeon_combat("venom_spider", background_kind="forest") from guild_after_spider_hollow_battle
+            call dungeon_combat("venom_spider", background_kind="beginner_spider_hollow") from guild_after_spider_hollow_battle
             if _return == "victory":
                 $ dungeon_reward_victory("venom_spider", 10, 0, {})
                 $ beginner_spider_signs_outcome = "recovered"
@@ -271,4 +273,42 @@ label beginner_spider_hollow_visit:
     if beginner_spider_signs_outcome:
         $ quest_event("dungeon", "beginner_spider_hollow")
     $ calendar_advance_hour()
+    jump academy_location
+
+
+transform guild_companion_slide:
+    day01_partner_position
+    ease 0.45 xpos 1255
+
+
+label beginner_forest_free_gather:
+    if world_state["current_location"] != "beginner_forest" or not quest_completed(guild_herb_order):
+        jump academy_location
+    scene beginner_clearing_bg
+    window hide
+    call forest_gathering_run from forest_after_free_gathering
+    if _return:
+        $ forest_gathering_store_loot(_return)
+    jump academy_location
+
+
+label beginner_forest_edge_visit:
+    if guild_rank() not in ("F", "E") or not beginner_forest_can_return():
+        jump academy_location
+    scene beginner_forest_bg
+    window auto
+    show day01_nyra_sprite thinking at nyra_courtyard_position
+    "На окраине леса тропа выходит к старой сторожке. Здесь можно потренироваться на слизнях."
+    menu:
+        "Осмотреть следы у тропы":
+            $ squad_begin_expedition()
+            call dungeon_combat("slime", background_kind="beginner_forest_edge") from forest_after_edge_battle
+            if _return == "victory":
+                $ dungeon_reward_victory("slime", 5, 0, {})
+                $ quest_event("dungeon", "beginner_forest_edge")
+            elif not player["hp"]:
+                $ change_player_hp(1)
+            $ calendar_advance_hour()
+        "Вернуться к указателям":
+            pass
     jump academy_location

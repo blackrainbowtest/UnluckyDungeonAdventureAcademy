@@ -33,6 +33,7 @@ testcase ironclad_character_smoke:
     click "О персонаже"
     click id "character_profile_gift"
     click id "character_food_vegetable_soup"
+    click id "character_food_confirm"
     advance until screen "choice"
     assert eval character_friendship("ironclad") == 54 and not inventory_has("vegetable_soup")
     assert not "Подарить материал"

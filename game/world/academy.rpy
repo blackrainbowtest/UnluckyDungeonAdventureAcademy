@@ -19,6 +19,8 @@
 
 # game/academy.rpy
 
+define aurelia_cafeteria_seated_art = "images/characters/aurelia/sprites/aurelia_cafeteria_seated.png"
+
 define location_period_suffixes = {
     "morning": ("_morning", "_day"),
     "day": ("_noon", "_day"),
@@ -90,6 +92,8 @@ transform nyra_enter_courtyard:
 
 label academy_location:
     $ location_id = world_state["current_location"]
+    if location_id == "main_gate":
+        $ guild_gate_tutorial = False
     $ quest_visit(location_id)
     $ destination = location_database[location_id]
     $ location_background = destination.get("background", "images/locations/{}.png".format(location_id))
@@ -101,6 +105,12 @@ label academy_location:
 
     $ exit_scene_sprites()
     scene expression location_backdrop(location_background, location_title, fallback=destination.get("fallback_background"))
+
+    if location_id == "academy_guild":
+        show expression guild_passer() as guild_hall_passer
+
+    if location_id == "dining_hall" and academy_aurelia_at_table() and renpy.loadable(aurelia_cafeteria_seated_art):
+        show expression Transform(aurelia_cafeteria_seated_art, xysize=(config.screen_width, config.screen_height)) as aurelia_seated
 
     if renpy.get_screen("academy_time_cover"):
         hide screen academy_time_cover

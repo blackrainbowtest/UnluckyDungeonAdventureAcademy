@@ -58,7 +58,7 @@ label day_01_dormitory_lounge:
     show day01_momo_sprite curious
     day01_momo "А чем ты обычно занимаешься в свободное время?"
 
-    menu:
+    menu (keep_question=True):
         "Смотреть фильмы и сериалы.":
             $ register_story_choice("day01_free_time_preference", "A", sociability=1, laziness=1)
             nyra "Смотреть фильмы и сериалы."
@@ -103,7 +103,7 @@ label day_01_dormitory_kitchen:
     nyra "Впечатляющее кулинарное мастерство."
     day01_momo "А ты умеешь готовить?"
 
-    menu:
+    menu (keep_question=True):
         "Да, я довольно хорошо готовлю.":
             $ register_story_choice("day01_cooking_preference", "A", confidence=1, responsibility=1)
             nyra "Да, я довольно хорошо готовлю."

@@ -31,6 +31,7 @@ label day_02_morning:
     $ momo_morning_stage = "wash"
     $ momo_morning_mistakes = 0
     $ energy_spend(3)
+    $ satiety_notice_hunger()
     $ quest_begin_story("momo_morning_wash")
     hide screen hud
     jump academy_location

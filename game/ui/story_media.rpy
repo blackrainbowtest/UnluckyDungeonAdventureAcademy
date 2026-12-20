@@ -1,4 +1,4 @@
-define story_monitor_art = "images/ui/encyclopedia/monitor.png"
+﻿define story_monitor_art = "images/ui/computer/monitor.png"
 define story_phone_frame_art = "images/ui/phone/frame.png"
 
 screen story_television(channel):

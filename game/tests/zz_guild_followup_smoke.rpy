@@ -16,8 +16,9 @@ testcase guild_spider_reroute_smoke:
     run Language(None)
     run Start("guild_followup_smoke_start")
     click id "guild_board"
-    click pos (1280, 650) until "Взять контракт «Кто ворует таблички?»" timeout 15
-    click "Взять контракт «Кто ворует таблички?»"
+    click id "quest_row_guild_missing_signs"
+    click id "quest_accept"
+    click id "quest_board_close"
     assert eval quest_status(guild_spider_order) == "accepted"
     run SetDict(world_state, "current_location", "main_gate")
     run Jump("academy_location")

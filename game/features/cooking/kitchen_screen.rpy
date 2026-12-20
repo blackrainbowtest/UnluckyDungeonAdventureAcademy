@@ -162,7 +162,7 @@ screen kitchen_mastery_stars(dish):
     hbox:
         spacing 8
         for index in range(3):
-            add Transform("images/ui/encyclopedia/star_" + ("filled" if index < rank else "empty") + ".png", xysize=(42, 42))
+            add Transform("images/ui/encyclopedia/star_" + ("filled" if index < rank else "empty") + ".webp", xysize=(42, 42))
         text renpy.translate_string(_("Мастерство {rank}/3")).format(rank=rank) size 28 yalign 0.5
 
 screen kitchen_action(button_id, title, icon, action, enabled=True):

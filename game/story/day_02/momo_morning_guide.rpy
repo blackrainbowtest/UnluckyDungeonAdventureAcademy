@@ -4,6 +4,8 @@ default momo_morning_mistakes = 0
 define momo_morning_paths = {
     "wash": ("dormitory_5", "dormitory_5_corridor", "dormitory_5_bathroom"),
     "kitchen": ("dormitory_5_bathroom", "dormitory_5_corridor", "dormitory_5_kitchen"),
+    "cafeteria": ("academy_classroom", "academy_left_wing", "dining_hall"),
+    "monsters_route": ("dining_hall", "academy_left_wing", "academy_classroom"),
     "class": ("dormitory_5_kitchen", "dormitory_5_corridor", "academy_courtyard",
               "academy_hall", "academy_left_wing", "academy_classroom"),
 }
@@ -12,6 +14,11 @@ define momo_morning_travel_reminders = {
     "drink": _("Прежде чем уйдём, открой сумку и выпей энергетик."),
     "cook": _("Сначала приготовь завтрак. Нажми на кухонный столик."),
     "eat": _("Перед выходом открой сумку и съешь хлеб с вареньем."),
+    "first_lesson": _("Мы уже пришли. Нажми «Посетить урок», когда будешь готова."),
+    "magic_lesson": _("Нажми «Посетить урок». Дальше по расписанию основы магии."),
+    "cafeteria_lunch": _("Подойди к раздаче за бесплатным обедом."),
+    "monsters_lesson": _("Осталось монстроведение. Нажми «Посетить урок»."),
+
 }
 
 init python:
@@ -20,6 +27,9 @@ init python:
             ("wash", "dormitory_5_bathroom"): "momo_morning_bathroom",
             ("kitchen", "dormitory_5_kitchen"): "momo_morning_kitchen",
             ("class", "academy_classroom"): "momo_morning_classroom",
+            ("cafeteria", "dining_hall"): "day_02_first_cafeteria",
+            ("monsters_route", "academy_classroom"): "day_02_return_to_lesson",
+
         }.get((momo_morning_stage, location))
 
     def momo_morning_next_location():
@@ -28,6 +38,24 @@ init python:
         if location in path and location != path[-1]:
             return path[path.index(location) + 1]
         return None
+
+    def momo_morning_hud_target():
+        fixed = {
+            "first_drink": "hud_inventory", "drink": "hud_inventory", "eat": "hud_inventory",
+            "cook": "kitchen_counter", "first_lesson": "academy_visit_lesson",
+            "magic_lesson": "academy_visit_lesson", "monsters_lesson": "academy_visit_lesson",
+            "cafeteria_lunch": "academy_lunch_buy",
+        }.get(momo_morning_stage)
+        if fixed:
+            return fixed
+        if momo_morning_stage:
+            next_location = momo_morning_next_location()
+            return next((key for key, _, destination, enabled, _ in academy_travel_options(world_state["current_location"])
+                         if next_location and destination == next_location and enabled), None)
+        if guild_quest_tutorial:
+            return "hud_quests"
+        if guild_gate_tutorial:
+            return "hud_map"
 
 label momo_morning_remind_before_leaving:
     show day01_momo_sprite curious at day01_partner_position
@@ -40,13 +68,7 @@ label momo_morning_wrong_way:
     $ momo_morning_mistakes += 1
     show day01_momo_sprite worried at day01_partner_position
     window auto
-    if momo_morning_mistakes < 2:
-        day01_momo "Найра, внимательнее! Я отметила нужный переход."
-    else:
-        show day01_momo_sprite confident at day01_partner_position
-        day01_momo "Ты безнадёжна! Давай за мной, иначе мы опоздаем."
-        $ world_state["current_location"] = momo_morning_paths[momo_morning_stage][-1]
-        $ momo_morning_mistakes = 0
+    day01_momo "Найра, внимательнее! Я отметила нужный переход."
     jump academy_location
 
 label momo_morning_bathroom:
@@ -105,6 +127,7 @@ label momo_morning_cook:
         $ renpy.notify(_("Для завтрака нужно больше 30%. Попробуй ещё раз."))
         jump academy_location
     $ day_02_breakfast_cooked = True
+    $ calendar_advance_hour()
     $ momo_morning_stage = "eat"
     show day01_momo_sprite happy at day01_partner_position
     window auto
@@ -112,9 +135,10 @@ label momo_morning_cook:
     jump academy_location
 
 label momo_morning_classroom:
+    $ keep_lesson_tracking = quest_tracked == "momo_morning_class"
     $ quest_complete_story("momo_morning_class")
-    $ momo_morning_stage = None
-    $ calendar_set_hour(academy_lesson_hours[0][0])
+    $ quest_begin_story("academy_story_orientation", track=keep_lesson_tracking)
+    $ momo_morning_stage = "first_lesson"
     show day01_momo_sprite happy at day01_partner_position
     window auto
     day01_momo "Вот и класс. Успели! Выбирай «Посетить урок», когда будешь готова."

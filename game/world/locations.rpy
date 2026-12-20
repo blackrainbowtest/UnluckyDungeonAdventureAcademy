@@ -83,12 +83,14 @@ define academy_courtyard_destinations = (
 )
 
 define academy_lesson_unlocks = {
-    "dining_hall": "magic",
+    "dining_hall": "orientation",
     "quest_board": "monsters",
 }
 
 init python:
     def academy_location_available(location_id):
+        if location_id == "library" and quest_status("academy_library_dust") in ("accepted", "progress", "ready"):
+            return True
         if location_id in world_state["unlocked_locations"]:
             return True
         return academy_lesson_unlocks.get(location_id) in academy_completed_subjects
@@ -116,6 +118,8 @@ init python:
 
         for title, destination in academy_building_links.get(location, ()):
             enabled = destination is not None and (destination not in academy_lesson_unlocks or academy_location_available(destination))
+            if location == "beginner_forest" and destination == "bus_stop":
+                enabled = beginner_forest_can_return()
             direction = "exit" if destination == "academy_courtyard" or (destination == "academy_hall" and location != "academy_courtyard") else "enter"
             if location == "academy_hall" and destination == "academy_left_wing":
                 direction = "left"

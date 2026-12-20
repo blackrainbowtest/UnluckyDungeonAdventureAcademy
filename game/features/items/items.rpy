@@ -70,6 +70,14 @@ define item_database = {
         "max_stack": 20,
         "icons": {"small": "images/items/small/baked_apple.png"},
     },
+    "student_lunch": {
+        "name": _("Стандартный обед студента"),
+        "description": _("Горячий обед, который выдают студентам в большую перемену."),
+        "type": "resource",
+        "edible": True,
+        "max_stack": 5,
+        "icons": {"small": "images/items/small/vegetable_soup.png"},
+    },
     "vegetable_soup": {
         "name": _("Овощной суп"),
         "description": _("Порция густого овощного супа."),
@@ -130,6 +138,11 @@ define item_database = {
         "max_stack": 1,
         "icons": {"small": "images/items/small/momo_magic_compass.png"},
     },
+    "forest_pebble": {"name": _("Камешек"), "type": "resource", "rarity": "common", "max_stack": 5},
+    "forest_twig": {"name": _("Сухая ветка"), "type": "resource", "rarity": "common", "max_stack": 5},
+    "forest_dry_leaf": {"name": _("Сухой лист"), "type": "resource", "rarity": "common", "max_stack": 5},
+    "forest_mushroom": {"name": _("Сумеречный гриб"), "type": "resource", "rarity": "uncommon", "max_stack": 5},
+    "forest_amber": {"name": _("Лесной янтарь"), "type": "resource", "rarity": "rare", "max_stack": 5},
     "silverleaf": {
         "name": _("Серебролист"),
         "description": _("Трава с парными листьями, серебристыми снизу. Заказ для перевязочной приюта."),

@@ -140,7 +140,8 @@ screen squad_formation_editor(squad_view, roster, locked):
                         sensitive (squad_battle is None)
                         action Show("squad_feed_picker", npc_id=active_id)
             text _("Выбери клетку, чтобы переставить бойца.") size 28 color "#E9DCEF"
-            grid 2 4:
+            grid 2 5:
+                allow_underfull True
                 spacing 12
                 for key, label in nyra_stat_labels:
                     $ line = "{} · {}".format(renpy.translate_string(label), stats[key])

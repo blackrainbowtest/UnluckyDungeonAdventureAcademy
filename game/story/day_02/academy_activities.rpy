@@ -10,6 +10,7 @@ label academy_daily_lesson:
 
     $ classroom = location_database["academy_classroom"]
     scene expression location_backdrop(classroom["background"], classroom["name"], fallback=classroom["fallback_background"])
+    show expression academy_instructor_art["orientation"] as lesson_instructor at day01_partner_position
     show day01_nyra_sprite thinking at nyra_courtyard_position
     window auto
     if academy_orientation_completed:
@@ -18,7 +19,7 @@ label academy_daily_lesson:
     else:
         academy_instructor "На карте подземелья белые кружки с номерами обозначают метки на стенах. По ним можно понять, где вы находитесь."
         academy_instructor "Представь, что стоишь у развилки. Рядом белая метка, а на карте таких развилок две. Как понять, какая из них твоя?"
-        menu:
+        menu (keep_question=True):
             "Сверить номер метки и число проходов с картой.":
                 academy_instructor "Верно."
             "Выбрать развилку, которая на карте ближе к выходу.":
@@ -34,6 +35,8 @@ label academy_daily_lesson:
         $ training_open_practice()
 
     $ academy_finish_lesson(orientation_slot)
+    if momo_morning_stage == "first_lesson":
+        $ momo_morning_stage = "magic_lesson"
     jump academy_location
 
 label academy_practice_briefing:
@@ -78,4 +81,21 @@ label academy_slime_order:
             "[order_result!t]"
         "Уйти":
             pass
+    jump academy_location
+
+
+label academy_library_clean:
+    window auto
+    show day01_nyra_sprite thinking at nyra_courtyard_position
+    "Найра протирает полки и раскладывает возвращённые книги по меткам на корешках."
+    $ calendar_advance_hour()
+    $ quest_event("tidy")
+    jump academy_location
+
+label academy_ivar_quests:
+    window auto
+    show day01_nyra_sprite neutral at nyra_courtyard_position
+    show expression academy_instructor_art["orientation"] as lesson_instructor at day01_partner_position
+    academy_instructor "Полки в порядке. Теперь можешь заходить в библиотеку сама."
+    $ quest_claim("academy_library_dust")
     jump academy_location

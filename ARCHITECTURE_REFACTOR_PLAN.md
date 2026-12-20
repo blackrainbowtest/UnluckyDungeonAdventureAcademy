@@ -555,7 +555,7 @@ flowchart TD
     │   │   └── slot_idle_background.png
     │   ├── character_creation/
     │   │   └── backgrounds/
-    │   │       └── character_creation_bg.png
+    │   │       └── character_creation_bg.webp
     │   ├── confirm/
     │   │   ├── button_hover.png
     │   │   ├── button_idle.png

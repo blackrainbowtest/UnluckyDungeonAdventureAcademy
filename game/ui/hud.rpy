@@ -57,7 +57,7 @@ screen hud(story_mode=False, location_title=None):
             action ToggleVariable("hud_collapsed")
             sensitive (not momo_morning_stage)
 
-        if not hud_collapsed or momo_morning_stage:
+        if not hud_collapsed or momo_morning_stage or guild_gate_tutorial or guild_quest_tutorial:
             use hud_calendar(location_title)
 
             $ avatar_path = nyra_avatars.get(player["avatar"])
@@ -88,6 +88,7 @@ screen hud(story_mode=False, location_title=None):
                     action Show("nyra_character_sheet", initial_tab="profile")
                     sensitive (not momo_morning_stage)
 
+                $ satiety = satiety_value()
                 hbox:
                     pos (625, 120)
                     yanchor 0.5
@@ -96,7 +97,7 @@ screen hud(story_mode=False, location_title=None):
                     add Transform(
                         Text(player["name"], font=gui.name_text_font, size=56,
                              bold=True, color="#E9B2FF", substitute=False, layout="nobreak"),
-                        xysize=(840, 76), fit="scale-down",
+                        xysize=(420, 76), fit="scale-down",
                     ) yalign 0.5
 
                     hbox:
@@ -109,53 +110,52 @@ screen hud(story_mode=False, location_title=None):
                                 xysize=(34, 76),
                             )
 
+                    text renpy.translate_string(_("Сытость: {value}%")).format(value=satiety):
+                        id "hud_satiety"
+                        yalign 0.5
+                        at Transform(xysize=(340, 76), fit="scale-down")
+                        layout "nobreak"
+                        size 51
+                        color ("#FFA28F" if satiety < satiety_hungry else "#FFD992")
+
                 use hud_resource_bar("hp", 250, player.get("hp", max_hp), max_hp)
                 use hud_resource_bar("mp", 386, player.get("mp", max_mp), max_mp)
-                $ satiety = satiety_value()
-                text renpy.translate_string(_("Сытость: {value}%")).format(value=satiety):
-                    id "hud_satiety"
-                    pos (755, 483)
-                    size 60
-                    color ("#FFA28F" if satiety < satiety_hungry else "#FFD992")
-
             $ shortcut_size = (128, 128) if renpy.variant("touch") else (120, 120)
             hbox:
                 pos (32, 288)
                 spacing 32
 
-                for icon, title, shortcut in (
-                    ("hud_map.png", _("Карта"), Show("world_map", story_mode=story_mode)),
-                    ("hud_inventory.png", _("Инвентарь"), Show("nyra_character_sheet", initial_tab="inventory")),
-                    ("hud_skills.png", _("Навыки"), Show("nyra_character_sheet", initial_tab="skills")),
-                    ("hud_quests.png", _("Задания"), Show("academy_quests", journal=True)),
+                for button_id, icon, title, shortcut in (
+                    ("hud_map", "world_map", _("Карта"), Show("world_map", story_mode=story_mode)),
+                    ("hud_inventory", "inventory", _("Инвентарь"), Show("nyra_character_sheet", initial_tab="inventory")),
+                    ("hud_skills", "skills", _("Навыки"), Show("nyra_character_sheet", initial_tab="skills")),
+                    ("hud_contacts", "contacts", _("Контакты"), Show("nyra_character_sheet", initial_tab="contacts")),
+                    ("hud_quests", "quests", _("Задания"), Show("nyra_character_sheet", initial_tab="quests")),
+                    ("hud_settings", "settings", _("Игровое меню"), ShowMenu()),
                 ):
-                    $ tutorial_inventory = icon == "hud_inventory.png" and momo_morning_stage in ("drink", "eat")
-                    $ shortcut_action = Jump("momo_morning_inventory") if tutorial_inventory else shortcut
-                    $ icon_path = "images/ui/hud/" + icon
-                    $ hover_path = icon_path.removesuffix(".png") + "_hover.png"
-                    if renpy.loadable(icon_path):
-                        imagebutton:
-                            id icon.removesuffix(".png")
-                            idle Transform(icon_path, xysize=shortcut_size)
-                            hover Transform(hover_path if renpy.loadable(hover_path) else icon_path, xysize=shortcut_size)
-                            at Transform(alpha=1.0 if tutorial_inventory else 0.9)
+                    $ tutorial_inventory = button_id == "hud_inventory" and momo_morning_stage in ("drink", "eat", "first_drink")
+                    $ shortcut_action = Return(True) if tutorial_inventory and momo_morning_stage == "first_drink" else Jump("momo_morning_inventory") if tutorial_inventory else shortcut
+                    $ guided = tutorial_inventory or (button_id == "hud_map" and guild_gate_tutorial) or (button_id == "hud_quests" and guild_quest_tutorial) or (button_id == "hud_skills" and player_points_tutorial and not momo_morning_stage)
+                    fixed:
+                        xysize shortcut_size
+                        button:
+                            id button_id
+                            xysize shortcut_size
+                            padding (0, 0)
+                            background Transform("images/ui/hud/hud_button_idle.webp", xysize=shortcut_size)
+                            hover_background Transform("images/ui/hud/hud_button_selected.webp", xysize=shortcut_size)
                             alt title
                             action shortcut_action
                             sensitive (not momo_morning_stage or tutorial_inventory)
-                    else:
-                        textbutton title:
-                            id icon.removesuffix(".png")
-                            style "inventory_action_button"
-                            text_size 26
-                            xysize shortcut_size
-                            at Transform(alpha=0.9)
-                            action shortcut_action
-                            sensitive (not momo_morning_stage)
+                            add Transform("images/ui/hud/hud_icon_" + icon + ".webp",
+                                          xysize=(shortcut_size[0] * 3 // 4, shortcut_size[1] * 3 // 4), fit="contain") align (0.5, 0.5)
+                        if guided:
+                            use tutorial_marker(shortcut_size[0] // 2, color=("#D8B7F9" if button_id == "hud_skills" else "#FFDC56"))
 
-            if not story_mode and quest_tracked:
+            if quest_tracked and (not story_mode or momo_morning_stage):
                 use quest_tracker()
 
-            if momo_morning_stage in ("drink", "eat"):
+            if momo_morning_stage in ("drink", "eat", "first_drink"):
                 text _("Момо · Открой сумку ↑"):
                     pos (184, 421)
                     size 30
@@ -164,6 +164,8 @@ screen hud(story_mode=False, location_title=None):
 
         if day_01_completed and not story_mode:
             use academy_activity_buttons(guests if not momo_morning_stage else ())
+
+        use tutorial_focus("hud", momo_morning_hud_target(), "aurelia" if guild_gate_tutorial else "momo")
 
 
 screen hud_calendar(location_title=None, show_location=True):

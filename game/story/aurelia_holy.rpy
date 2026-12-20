@@ -101,7 +101,7 @@ label aurelia_offer_toy:
     else:
         day_02_aurelia "У девочки из приюта игрушка упала в решётку во дворе. Тряпичный заяц с одним ухом. Она говорит, что второе ухо он потерял, пока сторожил её сон."
         day_02_aurelia "Ты умеешь искать дорогу под землёй. Сходишь за зайцем?"
-    menu:
+    menu (keep_question=True):
         "Я поищу игрушку":
             $ quest_begin_story(aurelia_toy_quest)
             show aurelia_dormitory_sprite warm_smile

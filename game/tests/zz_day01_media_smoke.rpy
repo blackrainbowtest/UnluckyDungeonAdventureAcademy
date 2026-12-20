@@ -47,7 +47,16 @@ testcase day01_story_flow_smoke:
     click "Читать книги."
     click pos (1280, 720) until "Знаю несколько простых рецептов." timeout 35
     click "Знаю несколько простых рецептов."
+    click pos (1280, 720) until eval momo_morning_stage == "first_drink" and renpy.get_widget("hud", "hud_inventory") is not None timeout 45
+    click pos (1300, 350)
+    click pos (1300, 350)
+    assert id "tutorial_spotlight_message"
+    assert eval quest_tracked == "momo_first_drink"
+    click id "hud_inventory"
+    click id "inventory_select_tutorial"
+    click id "inventory_consume"
     click pos (1280, 720) until id "story_phone_next" timeout 35
+    assert eval quest_completed("momo_first_drink")
     assert eval inventory_has("academy_key") and player["room_access"] and nyra_character_has_met("momo")
     assert eval player_choice_history["day01_student_response"] == "A" and player_choice_history["day01_academy_motivation"] == "C"
     assert eval player_choice_history["day01_free_time_preference"] == "C" and player_choice_history["day01_cooking_preference"] == "B"

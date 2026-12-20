@@ -4,39 +4,10 @@ screen academy_lunch_wait_button(wait_action, location_panel=False):
         style ("location_activity_button" if location_panel else "academy_activity_button")
         action wait_action
 
-screen academy_cafeteria_shop(feedback):
+screen academy_cafeteria_shop(feedback=None):
     modal True
     zorder 150
-    key "game_menu" action Return(False)
-    add "gui/overlay/confirm.png"
-
-    frame:
-        align (0.5, 0.5)
-        padding (36, 28)
-        background Solid("#21152BF5")
-        vbox:
-            xsize 760
-            spacing 18
-            text _("Купить обед") size 46 color "#FFF1C1"
-            text renpy.translate_string(_("Монеты: {gold}")).format(gold=inventory["gold"]) size 36 color "#E9DCEF"
-            for item_id, value in academy_lunch_menu.items():
-                $ price = shop_retail_price(value)
-                $ dish = renpy.translate_string(item_database[item_id]["name"])
-                textbutton renpy.translate_string(_("{dish} · {price} мон.")).format(dish=dish, price=price):
-                    id ("academy_buy_" + item_id)
-                    style "academy_activity_button"
-                    action Return(item_id)
-                $ amount = inventory_count(item_id)
-                text _("В сумке: [amount]") size 27 color "#E9B2FF"
-            if feedback:
-                text renpy.translate_string(feedback):
-                    id "academy_lunch_feedback"
-                    size 32
-                    color "#E9DCEF"
-            textbutton _("Назад"):
-                id "academy_lunch_shop_back"
-                style "academy_activity_button"
-                action Return(False)
+    use academy_shop(cafeteria=True, initial_feedback=feedback)
 
 screen academy_cafeteria_table():
     modal True

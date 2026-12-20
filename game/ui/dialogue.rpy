@@ -96,6 +96,7 @@ screen dialogue_panel(who, what, is_nyra=False, portrait=None, on_dismiss=None, 
                 xysize ((1615 if who is not None else 1890) - skip_clearance, 254)
                 scrollbars "vertical"
                 mousewheel True
+                draggable True
                 vscrollbar_xsize (36 if touch_layout else 24)
                 vscrollbar_unscrollable "hide"
 

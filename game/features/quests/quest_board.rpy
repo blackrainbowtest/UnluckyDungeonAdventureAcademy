@@ -9,12 +9,14 @@ init python:
         return renpy.translate_string(quest_definitions[quest_id]["title"])
 
     def quest_subject_name(kind, subject):
-        if subject is None:
+        if subject is None or kind == "minigame":
             return ""
         catalog = {
             "kill": dungeon_enemies, "boss": dungeon_enemies, "visit": location_database,
             "talk": character_profiles, "friendship": character_profiles,
         }.get(kind, item_database)
+        if kind == "talk" and subject == "liriel":
+            return renpy.translate_string(_("Лириэль"))
         if kind == "quest":
             return quest_name(subject)
         if kind == "lesson":
@@ -27,10 +29,12 @@ init python:
             return renpy.translate_string(starter_cave_findings.get(subject, {}).get("name", subject))
         return renpy.translate_string(catalog.get(subject, {}).get("name", subject))
 
-    def quest_rows(tab, journal):
+    def quest_rows(tab, journal, board="academy_board", claim_at=None):
         rows = []
         for key, definition in quest_definitions.items():
-            if not journal and definition["source"] != "academy_board":
+            if definition.get("test") and not config.developer:
+                continue
+            if not journal and (definition["source"] != board or (claim_at and definition.get("location") != claim_at)):
                 continue
             run = quest_archived(key) if tab == "archive" else quest_current(key)
             status = quest_status(key, run)
@@ -45,154 +49,171 @@ init python:
                     rows.append((key, None, "locked"))
         return rows
 
-screen academy_quests(journal=False):
+screen academy_quests(journal=False, board="academy_board", claim_at=None):
     modal True
     zorder 156
-    default tab = "active" if journal else "available"
-    default selected = None
-    $ rows = quest_rows(tab, journal)
-    $ chosen = next((row for row in rows if row[0] == selected), rows[0] if rows else None)
-    $ touch = renpy.variant("touch")
-    $ panel_size = (2180, 1250) if touch else (2020, 1170)
-    $ tabs = (("active", _("Активные")), ("archive", _("Завершённые")))
-    $ tabs = tabs if journal else (("available", _("Доступные")),) + tabs
-
-    use nyra_player_panel(_("Журнал заданий") if journal else _("Доска заданий"),
+    $ panel_size = (2180, 1250) if renpy.variant("touch") else (2020, 1170)
+    $ title = _("Журнал заданий") if journal else _("Контракты гильдии") if board == "guild_board" else _("Доска заданий академии")
+    use nyra_player_panel(title,
         _("Закрыть"), Hide("academy_quests"), panel_size, close_id="quest_board_close"):
-        hbox:
-            pos (90, 136)
-            spacing 18
-            for tab_id, title in tabs:
-                textbutton title:
-                    id ("quest_tab_" + tab_id)
-                    style "inventory_tab_button"
-                    text_size (37 if touch else 32)
-                    selected tab_id == tab
-                    action [SetScreenVariable("tab", tab_id), SetScreenVariable("selected", None)]
+        use academy_quest_contents(panel_size, journal, board=board, claim_at=claim_at)
 
+
+screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_board", claim_at=None):
+    if journal and guild_quest_tutorial:
+        timer 0.1 action SetVariable("guild_quest_tutorial", False)
+    default view = {"tab": "active" if journal or claim_at else "available", "selected": None}
+    $ tab = view["tab"]
+    $ selected = view["selected"]
+    $ rows = quest_rows(tab, journal, board, claim_at)
+    $ preferred = selected or (quest_tracked if journal and tab == "active" else None)
+    $ chosen = next((row for row in rows if row[0] == preferred), rows[0] if rows else None)
+    $ touch = renpy.variant("touch")
+    $ tabs = (("active", _("Активные")), ("archive", _("Завершённые")))
+    $ tabs = tabs if journal or claim_at else (("available", _("Доступные")),) + tabs
+
+    hbox:
+        pos (90, 136 + top)
+        spacing 18
+        for tab_id, title in tabs:
+            textbutton title:
+                id ("quest_tab_" + tab_id)
+                style "inventory_tab_button"
+                text_size (37 if touch else 32)
+                selected tab_id == tab
+                action [SetDict(view, "tab", tab_id), SetDict(view, "selected", None)]
+
+    viewport:
+        id "quest_list"
+        pos (90, 250 + top)
+        xysize (760, panel_size[1] - 340)
+        scrollbars "vertical"
+        mousewheel True
+        draggable True
+        vbox:
+            spacing 12
+            for quest_id, run, status in rows:
+                button:
+                    id ("quest_row_" + quest_id)
+                    style "inventory_tab_button"
+                    xsize 708
+                    yminimum (116 if touch else 104)
+                    selected bool(chosen and chosen[0] == quest_id)
+                    action SetDict(view, "selected", quest_id)
+                    vbox:
+                        spacing 6
+                        hbox:
+                            spacing 10
+                            if quest_tracked == quest_id and tab == "active" and renpy.loadable("images/ui/quests/tracked.png"):
+                                add Transform("images/ui/quests/tracked.png", xysize=(34, 34), fit="contain") yalign 0.5
+                            text quest_name(quest_id) size (35 if touch else 30) color "#FFF1C1"
+                        $ category = renpy.translate_string(quest_categories[quest_definitions[quest_id]["category"]])
+                        $ badge = renpy.translate_string(_("Тест")) + " · " if quest_definitions[quest_id].get("test") else ""
+                        if quest_tracked == quest_id and tab == "active":
+                            $ badge += renpy.translate_string(_("Отслеживается")) + " · "
+                        $ source = quest_definitions[quest_id]["source"]
+                        $ rank = quest_definitions[quest_id].get("guild_rank")
+                        $ issuer = _("Гильдия") if source == "guild_board" else _("Академия") if source == "academy_board" else None
+                        $ issuer_label = " · " + renpy.translate_string(issuer) + (" " + rank if rank else "") if issuer else ""
+                        text "{}{} · {}{}".format(badge, category, renpy.translate_string(quest_status_labels[status]), issuer_label) size 26 color "#E0C9EB"
+            if not rows:
+                text _("Здесь пока нет заданий.") size 32 color "#E0C9EB"
+
+    if chosen:
+        $ quest_id, run, status = chosen
+        $ definition = quest_definitions[quest_id]
         viewport:
-            id "quest_list"
-            pos (90, 250)
-            xysize (760, panel_size[1] - 340)
+            pos (900, 242 + top)
+            xysize (panel_size[0] - 1000, panel_size[1] - 409)
             scrollbars "vertical"
             mousewheel True
             draggable True
             vbox:
-                spacing 12
-                for quest_id, run, status in rows:
-                    button:
-                        id ("quest_row_" + quest_id)
-                        style "inventory_tab_button"
-                        xsize 708
-                        yminimum (116 if touch else 104)
-                        selected bool(chosen and chosen[0] == quest_id)
-                        action SetScreenVariable("selected", quest_id)
-                        vbox:
-                            spacing 6
-                            hbox:
-                                spacing 10
-                                if quest_tracked == quest_id and tab == "active" and renpy.loadable("images/ui/quests/tracked.png"):
-                                    add Transform("images/ui/quests/tracked.png", xysize=(34, 34), fit="contain") yalign 0.5
-                                text quest_name(quest_id) size (35 if touch else 30) color "#FFF1C1"
-                            $ category = renpy.translate_string(quest_categories[quest_definitions[quest_id]["category"]])
-                            $ badge = renpy.translate_string(_("Тест")) + " · " if quest_definitions[quest_id].get("test") else ""
-                            if quest_tracked == quest_id and tab == "active":
-                                $ badge += renpy.translate_string(_("Отслеживается")) + " · "
-                            text "{}{} · {}".format(badge, category, renpy.translate_string(quest_status_labels[status])) size 26 color "#E0C9EB"
-                if not rows:
-                    text _("Здесь пока нет заданий.") size 32 color "#E0C9EB"
+                spacing 19
+                hbox:
+                    spacing 15
+                    if not journal and renpy.loadable("images/ui/quests/board.png"):
+                        add Transform("images/ui/quests/board.png", xysize=(56, 56), fit="contain") yalign 0.5
+                    text quest_name(quest_id) size (53 if touch else 47) color "#FFF1C1"
+                if definition.get("test"):
+                    text _("Тестовое задание") size 27 color "#FFC891"
+                text renpy.translate_string(definition["description"]) size (37 if touch else 33) color "#F1E3F3"
+                if quest_waiting_for_departure(quest_id):
+                    text _("Выход после уроков, с 15:00 до 18:00.") size 32 color "#FFD992"
+                if definition.get("npc"):
+                    text quest_subject_name("talk", definition["npc"]) size 30 color "#E0C9EB"
+                if definition.get("location"):
+                    text quest_subject_name("visit", definition["location"]) size 30 color "#E0C9EB"
+                if status == "locked" and definition.get("requires"):
+                    text renpy.translate_string(_("Сначала выполни: {quests}")).format(
+                        quests=", ".join(quest_name(key) for key in definition["requires"])) size 30 color "#FFC891"
+                if status == "locked" and definition.get("availability_text"):
+                    text renpy.translate_string(definition["availability_text"]) size 30 color "#FFC891"
+                if definition.get("related"):
+                    text renpy.translate_string(_("Связанные задания: {quests}")).format(
+                        quests=", ".join(quest_name(key) for key in definition["related"])) size 28 color "#E0C9EB"
+                text _("Цели") size 34 color "#E9B2FF"
+                for index, (kind, subject, amount) in enumerate(definition["objectives"]):
+                    $ count = quest_progress(quest_id, index, run) if run else 0
+                    $ caption = renpy.translate_string(quest_objective_labels[kind])
+                    $ target = quest_subject_name(kind, subject)
+                    text "{}{}   {}/{}".format(caption, " · " + target if target else "", count, amount):
+                        id ("quest_objective_" + str(index))
+                        size (33 if touch else 29)
+                        color ("#B4EAA8" if count >= amount else "#FFF1C1")
+                $ hours = quest_hours_left(quest_id, run) if run and status not in quest_terminal_states else None
+                if hours is not None:
+                    text renpy.translate_string(_("Осталось часов: {hours}")).format(
+                        hours=hours) size 29 color "#FFC891"
+                elif definition.get("time_limit_hours"):
+                    text renpy.translate_string(_("Срок в игровых часах: {hours}")).format(
+                        hours=definition["time_limit_hours"]) size 29 color "#FFC891"
+                text _("Награды") size 34 color "#E9B2FF"
+                $ reward = definition["rewards"]
+                if reward.get("gold"):
+                    text renpy.translate_string(_("Золото: {amount}")).format(amount=reward["gold"]) size 31
+                if reward.get("xp"):
+                    text "+{} XP".format(reward["xp"]) size 31
+                for item, amount in reward.get("items", {}).items():
+                    text "{} ×{}".format(quest_subject_name("obtain", item), amount) size 31
+                for dish in reward.get("recipes", ()):
+                    text renpy.translate_string(_("Рецепт · {name}")).format(name=quest_subject_name("cook", dish)) size 31
+                for npc, amount in reward.get("friendship", {}).items():
+                    text "{} {:+d}".format(quest_subject_name("talk", npc), amount) size 31
+                for unlock in reward.get("unlock", ()):
+                    text renpy.translate_string(_("Открывает · {quest}")).format(quest=quest_name(unlock)) size 31
 
-        if chosen:
-            $ quest_id, run, status = chosen
-            $ definition = quest_definitions[quest_id]
-            viewport:
-                pos (900, 242)
-                xysize (panel_size[0] - 1000, panel_size[1] - 409)
-                scrollbars "vertical"
-                mousewheel True
-                draggable True
-                vbox:
-                    spacing 19
-                    hbox:
-                        spacing 15
-                        if not journal and renpy.loadable("images/ui/quests/board.png"):
-                            add Transform("images/ui/quests/board.png", xysize=(56, 56), fit="contain") yalign 0.5
-                        text quest_name(quest_id) size (53 if touch else 47) color "#FFF1C1"
-                    if definition.get("test"):
-                        text _("Тестовое задание") size 27 color "#FFC891"
-                    text renpy.translate_string(definition["description"]) size (37 if touch else 33) color "#F1E3F3"
-                    if definition.get("npc"):
-                        text quest_subject_name("talk", definition["npc"]) size 30 color "#E0C9EB"
-                    if definition.get("location"):
-                        text quest_subject_name("visit", definition["location"]) size 30 color "#E0C9EB"
-                    if status == "locked" and definition.get("requires"):
-                        text renpy.translate_string(_("Сначала выполни: {quests}")).format(
-                            quests=", ".join(quest_name(key) for key in definition["requires"])) size 30 color "#FFC891"
-                    if status == "locked" and definition.get("availability_text"):
-                        text renpy.translate_string(definition["availability_text"]) size 30 color "#FFC891"
-                    if definition.get("related"):
-                        text renpy.translate_string(_("Связанные задания: {quests}")).format(
-                            quests=", ".join(quest_name(key) for key in definition["related"])) size 28 color "#E0C9EB"
-                    text _("Цели") size 34 color "#E9B2FF"
-                    for index, (kind, subject, amount) in enumerate(definition["objectives"]):
-                        $ count = quest_progress(quest_id, index, run) if run else 0
-                        $ caption = renpy.translate_string(quest_objective_labels[kind])
-                        $ target = quest_subject_name(kind, subject)
-                        text "{}{}   {}/{}".format(caption, " · " + target if target else "", count, amount):
-                            id ("quest_objective_" + str(index))
-                            size (33 if touch else 29)
-                            color ("#B4EAA8" if count >= amount else "#FFF1C1")
-                    $ hours = quest_hours_left(quest_id, run) if run and status not in quest_terminal_states else None
-                    if hours is not None:
-                        text renpy.translate_string(_("Осталось часов: {hours}")).format(
-                            hours=hours) size 29 color "#FFC891"
-                    elif definition.get("time_limit_hours"):
-                        text renpy.translate_string(_("Срок в игровых часах: {hours}")).format(
-                            hours=definition["time_limit_hours"]) size 29 color "#FFC891"
-                    text _("Награды") size 34 color "#E9B2FF"
-                    $ reward = definition["rewards"]
-                    if reward.get("gold"):
-                        text renpy.translate_string(_("Золото: {amount}")).format(amount=reward["gold"]) size 31
-                    if reward.get("xp"):
-                        text "+{} XP".format(reward["xp"]) size 31
-                    for item, amount in reward.get("items", {}).items():
-                        text "{} ×{}".format(quest_subject_name("obtain", item), amount) size 31
-                    for dish in reward.get("recipes", ()):
-                        text renpy.translate_string(_("Рецепт · {name}")).format(name=quest_subject_name("cook", dish)) size 31
-                    for npc, amount in reward.get("friendship", {}).items():
-                        text "{} {:+d}".format(quest_subject_name("talk", npc), amount) size 31
-                    for unlock in reward.get("unlock", ()):
-                        text renpy.translate_string(_("Открывает · {quest}")).format(quest=quest_name(unlock)) size 31
-
-            hbox:
-                xpos 900
-                ypos (panel_size[1] - 137)
-                spacing 14
-                if tab == "available" and status == "available":
-                    textbutton _("Принять"):
-                        id "quest_accept"
+        hbox:
+            xpos 900
+            ypos (panel_size[1] - 137 + top)
+            spacing 14
+            if tab == "available" and status == "available":
+                textbutton _("Принять"):
+                    id "quest_accept"
+                    style "inventory_action_button"
+                    yminimum 75
+                    action [Function(quest_accept, quest_id), SetDict(view, "selected", quest_id), SetDict(view, "tab", "active")]
+            elif tab == "active":
+                $ handoff = definition.get("location")
+                $ can_claim_here = (board == "academy_board" and handoff in (None, "quest_board") or (claim_at is not None and claim_at == handoff))
+                if status == "ready" and not journal and can_claim_here and not definition.get("story_turn_in"):
+                    textbutton _("Получить награду"):
+                        id "quest_claim"
                         style "inventory_action_button"
                         yminimum 75
-                        action [Function(quest_accept, quest_id), SetScreenVariable("selected", quest_id), SetScreenVariable("tab", "active")]
-                elif tab == "active":
-                    if status == "ready" and not journal:
-                        textbutton _("Получить награду"):
-                            id "quest_claim"
-                            style "inventory_action_button"
-                            yminimum 75
-                            action (Confirm(_("Передать предметы и получить награду?"), Function(quest_claim, quest_id))
-                                if quest_delivery(definition) else Function(quest_claim, quest_id))
-                    textbutton (_("Не отслеживать") if quest_tracked == quest_id else _("Отслеживать")):
-                        id "quest_track"
+                        action (Confirm(_("Передать предметы и получить награду?"), Function(quest_claim, quest_id))
+                            if quest_delivery(definition) else Function(quest_claim, quest_id))
+                textbutton (_("Не отслеживать") if quest_tracked == quest_id else _("Отслеживать")):
+                    id "quest_track"
+                    style "inventory_action_button"
+                    yminimum 75
+                    action Function(quest_track, None if quest_tracked == quest_id else quest_id)
+                if definition.get("cancel") and not journal:
+                    textbutton _("Отменить задание"):
+                        id "quest_cancel"
                         style "inventory_action_button"
                         yminimum 75
-                        action Function(quest_track, None if quest_tracked == quest_id else quest_id)
-                    if definition.get("cancel") and not journal:
-                        textbutton _("Отменить задание"):
-                            id "quest_cancel"
-                            style "inventory_action_button"
-                            yminimum 75
-                            action Confirm(_("Отменить задание и сбросить прогресс?"), Function(quest_cancel, quest_id))
+                        action Confirm(_("Отменить задание и сбросить прогресс?"), Function(quest_cancel, quest_id))
 
 
 default quest_tracker_collapsed = False
@@ -226,7 +247,9 @@ screen quest_tracker():
                         size 29
                         color ("#B4EAA8" if progress >= required else "#FFF1C1")
                         substitute False
-                if waypoint and not momo_morning_stage:
+                if quest_waiting_for_departure(tracked_id):
+                    text _("Выход после уроков, с 15:00 до 18:00.") size 26 color "#FFD992"
+                elif waypoint and not momo_morning_stage:
                     text _("Путь: [location_database[waypoint]['name']!t]"):
                         size 26
                         color "#B4EAA8"

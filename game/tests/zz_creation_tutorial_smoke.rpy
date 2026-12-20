@@ -13,12 +13,23 @@ testcase creation_tutorial_smoke:
     assert eval player["avatar"] == "nyra_01"
     click id "creation_tutorial_next"
     click id "creation_tutorial_next"
+    assert id "creation_tutorial_explanation"
+    click id "creation_tutorial_next"
     assert id "creation_tutorial_stat_atk"
-    assert id "creation_tutorial_stat_mdef"
-    assert id "creation_tutorial_stat_mana"
+    assert not id "creation_tutorial_stat_mdef"
     click id "creation_tutorial_back"
     assert not id "creation_tutorial_stat_atk"
     click id "creation_tutorial_next"
+    click id "creation_tutorial_next"
+    click id "creation_tutorial_next"
+    click id "creation_tutorial_next"
+    click id "creation_tutorial_next"
+    click id "creation_tutorial_next"
+    click id "creation_tutorial_next"
+    click id "creation_tutorial_next"
+    assert id "creation_tutorial_stat_mana"
+    click id "creation_tutorial_next"
+    assert id "creation_tutorial_stat_luck"
     click id "creation_tutorial_next"
     click id "creation_tutorial_next"
     assert not screen "create_nyra_tutorial"
@@ -39,4 +50,31 @@ testcase creation_tutorial_smoke:
     assert eval player["free_points"] == 0 and player["stats"]["atk"] == 6
     click id "create_nyra_confirm"
     assert eval player["name"] == "Найра"
+    exit
+
+label skills_allocation_smoke_start:
+    $ day_01_completed = True
+    $ player["free_points"] = 2
+    jump academy_location
+
+testcase skills_allocation_smoke:
+    run Language(None)
+    run Start("skills_allocation_smoke_start")
+    click id "hud_skills"
+    click id "stat_plus_atk"
+    assert eval player["free_points"] == 2 and player_base_stat("atk") == 5
+    click id "stat_minus_atk"
+    click id "stat_plus_mana"
+    click id "player_panel_close"
+    assert eval player["free_points"] == 2 and player_base_stat("mana") == 5
+    click id "hud_skills"
+    click id "stat_plus_atk"
+    click id "stat_plus_mana"
+    click id "skills_save_allocation"
+    assert eval player["free_points"] == 0 and player_base_stat("atk") == 6 and player_base_stat("mana") == 6
+    assert eval player["max_mp"] == player_start_max_mp + 4
+    run Function(renpy.save, "skills-allocation")
+    run Function(renpy.load, "skills-allocation")
+    pause until id "hud_skills"
+    assert eval player["free_points"] == 0 and player_base_stat("atk") == 6 and player_base_stat("mana") == 6
     exit

@@ -12,13 +12,7 @@ screen monster_encyclopedia():
     $ search_input = ScreenVariableInputValue("query", default=False)
     $ submit_search = [SetScreenVariable("applied_query", query), Function(catalog_scroll.change, 0), search_input.Disable()]
 
-    add "gui/overlay/confirm.png"
-    if renpy.loadable(encyclopedia_art + "monitor.png"):
-        add Transform(encyclopedia_art + "monitor.png", xysize=(2560, 1440))
-
-    fixed:
-        align (0.5, 0.5)
-        xysize (1980, 1120)
+    use computer_monitor:
         add Solid("#17182B")
 
         text _("Энциклопедия монстров"):
@@ -83,8 +77,8 @@ screen monster_encyclopedia():
                     hbox:
                         align (0.5, 0.5)
                         spacing 14
-                        if renpy.loadable(encyclopedia_art + "search.png"):
-                            add Transform(encyclopedia_art + "search.png", xysize=(45, 45), fit="contain") yalign 0.5
+                        if renpy.loadable(encyclopedia_art + "search.webp"):
+                            add Transform(encyclopedia_art + "search.webp", xysize=(45, 45), fit="contain") yalign 0.5
                         elif renpy.loadable("images/ui/dungeon_findings/inspect.png"):
                             add Transform("images/ui/dungeon_findings/inspect.png", xysize=(45, 45), fit="contain") yalign 0.5
                         text _("Найти") style "encyclopedia_control_text" yalign 0.5
@@ -164,7 +158,7 @@ screen encyclopedia_monster_summary(monster_id, portrait_size):
         fixed:
             xysize (portrait_size, portrait_size)
             add Solid("#302B49")
-            use encyclopedia_glyph(monster_id + ".png", "?", portrait_size, "#BBA6D9")
+            use encyclopedia_glyph(monster_id + ".webp", "?", portrait_size, "#BBA6D9")
 
         vbox:
             yalign 0.5
@@ -177,9 +171,9 @@ screen encyclopedia_monster_summary(monster_id, portrait_size):
                 spacing 7
                 for star_index in range(encyclopedia_max_stars):
                     if star_index < star_count:
-                        use encyclopedia_glyph("star_filled.png", "★", 40, "#FFD27F")
+                        use encyclopedia_glyph("star_filled.webp", "★", 40, "#FFD27F")
                     else:
-                        use encyclopedia_glyph("star_empty.png", "☆", 40, "#B0A0C6")
+                        use encyclopedia_glyph("star_empty.webp", "☆", 40, "#B0A0C6")
 
 
 screen encyclopedia_glyph(filename, symbol, side, tint):

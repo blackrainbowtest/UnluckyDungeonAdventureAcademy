@@ -109,8 +109,8 @@ translate english academy_magic_lesson_aabf9dcd:
 # game/story/day_02/school_day.rpy:107
 translate english academy_magic_lesson_e71afbef:
 
-    # "Момо проводила Найру в столовую."
-    "Momo walked Nyra to the cafeteria."
+    # "Момо отметила дорогу к столовой."
+    "Momo marked the way to the cafeteria."
 
 # game/story/day_02/school_day.rpy:121
 translate english academy_monsters_lesson_09171df2:

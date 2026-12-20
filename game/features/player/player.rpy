@@ -65,6 +65,9 @@ default nyra_met_characters = {}
 
 define nyra_discoverable_characters = ("unknown_student", "director", "momo", "aurelia", "ironclad")
 
+default player_points_tutorial = False
+default player_points_tutorial_seen = False
+
 init python:
     def monster_victories(monster_id):
         return monster_victory_counts.get(monster_id, 0)
@@ -116,12 +119,23 @@ init python:
     def player_base_stat(stat):
         return player["stats"].get(stat, 5)
 
-    def player_stat_value(stat):
+    def player_stat_value(stat, pending_points=0):
         bonus = momo_bond_attack if stat == "atk" and momo_bond_earned else 0
-        value = player_base_stat(stat) + bonus + equipment_bonus(stat) + daily_food_bonuses.get(stat, 0) + satiety_bonus("nyra", stat)
+        value = player_base_stat(stat) + pending_points + bonus + equipment_bonus(stat) + daily_food_bonuses.get(stat, 0) + satiety_bonus("nyra", stat)
         if stat == "luck":
             value = value * (100 + equipment_bonus("luck_percent")) // 100
         return max(0, value)
+
+    def player_save_stat_allocation(draft):
+        changes = [(stat, draft.get(stat, 0)) for stat, _ in nyra_stat_labels]
+        total = sum(count for _, count in changes)
+        if not 0 < total <= player["free_points"] or any(count < 0 for _, count in changes):
+            return
+        for stat, count in changes:
+            for _ in range(count):
+                change_nyra_stat(stat, 1)
+        draft.clear()
+        renpy.retain_after_load()
 
     def player_loot_luck():
         return max(0, player_stat_value("luck") - 5)
@@ -176,6 +190,10 @@ init python:
         return points
 
     def notify_player_level(points):
+        global player_points_tutorial, player_points_tutorial_seen
+        if points and not player_points_tutorial_seen:
+            player_points_tutorial = True
+            player_points_tutorial_seen = True
         if points:
             message = renpy.translate_string(_("Уровень {level} · +{points} очк. характеристик"))
             renpy.notify(message.format(level=player["level"], points=points))

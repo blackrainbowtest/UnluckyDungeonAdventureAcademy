@@ -138,7 +138,7 @@ screen academy_cheat_menu():
     default selected_item = None
     default item_scroll = ui.adjustment()
     $ touch = renpy.variant("touch")
-    $ amount_value = ScreenVariableInputValue("amount")
+    $ amount_value = ScreenVariableInputValue("amount", default=False)
     $ quantity = int(amount or "0")
     $ close_cheats = Hide("academy_cheat_menu")
     $ energy = nyra_energy["regular"] + nyra_energy["bonus"]

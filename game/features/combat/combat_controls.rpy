@@ -10,8 +10,8 @@ define combat_touch_actions_y = 1204
 define combat_action_icons = {
     "attack": "images/ui/combat/attack.png",
     "defense": "images/ui/combat/guard.png",
-    "magic": "images/ui/hud/hud_skills.png",
-    "items": "images/ui/hud/hud_inventory.png",
+    "magic": "images/ui/hud/hud_icon_skills.webp",
+    "items": "images/ui/hud/hud_icon_inventory.webp",
     "inspect": "images/ui/dungeon_findings/inspect.png",
 }
 
@@ -35,7 +35,7 @@ style combat_command_text is button_text:
 init python:
     def combat_portrait(side, entity):
         if side == "enemy":
-            path = encyclopedia_art + entity + ".png"
+            path = encyclopedia_art + entity + ".webp"
             return path if renpy.loadable(path) else None
         if entity == "nyra":
             return nyra_avatars.get(player["avatar"])

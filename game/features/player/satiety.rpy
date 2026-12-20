@@ -13,7 +13,7 @@ define satiety_stats = {
 define hunger_notification = _("Уф, опять урчит в животе. Надо что-нибудь съесть.")
 define nyra_hungry_portrait = "images/characters/nyra/sprites/Special/nyra_hungry.png"
 
-default character_satiety = {}
+default character_satiety = {"nyra": satiety_full}
 default nyra_hunger_notice_day = None
 
 init python:
@@ -30,12 +30,15 @@ init python:
         return 4 if value == satiety_max else 2 if value >= satiety_full else 0
 
     def satiety_advance_days(days, in_expedition):
-        global nyra_hunger_notice_day
         loss = satiety_expedition_day_loss if in_expedition else satiety_day_loss
         for character in dict.fromkeys(("nyra",) + tuple(character_satiety) + tuple(squad_members)):
             if character is not None:
                 satiety_change(character, -loss * days)
 
+        satiety_notice_hunger()
+
+    def satiety_notice_hunger():
+        global nyra_hunger_notice_day
         day = calendar_elapsed_days()
         if satiety_value() < satiety_hungry and (nyra_hunger_notice_day is None or day - nyra_hunger_notice_day >= 2):
             nyra_hunger_notice_day = day
@@ -51,5 +54,5 @@ screen hunger_toast():
         background Solid("#21152BF5")
         hbox:
             spacing 24
-            add Transform(portrait, xysize=(120, 132), fit="contain") yalign 0.5
-            text renpy.translate_string(hunger_notification) size 36 color "#FFF1C1" yalign 0.5 xmaximum 1150
+            add Transform(portrait, xysize=(152, 166), fit="contain") yalign 0.5
+            text renpy.translate_string(hunger_notification) size 42 color "#FFF1C1" yalign 0.5 xmaximum 1150

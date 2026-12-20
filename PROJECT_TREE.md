@@ -307,7 +307,7 @@
     │   │   └── slot_idle_background.png
     │   ├── character_creation/
     │   │   └── backgrounds/
-    │   │       └── character_creation_bg.png
+    │   │       └── character_creation_bg.webp
     │   ├── confirm/
     │   │   ├── button_hover.png
     │   │   ├── button_idle.png
@@ -798,11 +798,12 @@
             │   ├── trapped_bundle.png
             │   ├── travelers_skeleton.png
             │   └── unlock_key.png
+            ├── computer/
+            │   └── monitor.png
             ├── encyclopedia/
-            │   ├── monitor.png
-            │   ├── search.png
-            │   ├── star_empty.png
-            │   └── star_filled.png
+            │   ├── search.webp
+            │   ├── star_empty.webp
+            │   └── star_filled.webp
             ├── forge/
             │   ├── basic_hammer.png
             │   ├── basic_tongs.png
@@ -885,6 +886,7 @@
 | `debug/cheat_menu.rpy` | Экран и действия разработчика. |
 | `features/academy/academy_cycle.rpy` | Допуск к практике и однократное получение опыта за урок. |
 | `features/academy/academy_schedule.rpy` | Расписание, окна занятий и обеда, завершение предметов. |
+| `features/academy/instructors.rpy` | Имена инструкторов и подключение спрайтов для уроков. |
 | `features/academy/cafeteria_screen.rpy` | Экраны столовой, ожидания и выбора еды. |
 | `features/achievements/achievement_screen.rpy` | Журнал, карточки и уведомления достижений. |
 | `features/achievements/achievements.rpy` | Каталог, ранги, прогресс и восстановление достижений. |
@@ -954,6 +956,9 @@
 | `features/quests/quest_catalog.rpy` | Категории, цели и награды заданий. |
 | `features/quests/quest_logic.rpy` | Приём, сроки, состояние, события, выдача наград и восстановление. |
 | `features/quests/aurelia_quest.rpy` | Допуск к заданию, повторные просьбы и выдача награды Аурелии. |
+| `features/gathering/gathering.rpy` | Попытка сбора, корзина, выпадение ресурсов и выдача добычи. |
+| `features/gathering/gathering_screen.rpy` | Экран сбора и управление корзиной. |
+| `features/quests/guild_card.rpy` | Гильдейская карточка и действие повышения ранга. |
 | `features/quests/guild_progress.rpy` | Регистрация в гильдии, ранг и допуск к сложностям. |
 | `features/relationships/aurelia_state.rpy` | Знакомство, разговоры, ночной аспект, дневное лечение и пожертвования. |
 | `features/relationships/aurelia_food_screen.rpy` | Выбор порций еды для приюта. |
@@ -986,6 +991,7 @@
 | `story/day_02/cafeteria.rpy` | Сценарные действия в столовой и разговор с Аурелией. |
 | `story/day_02/guild_registration.rpy` | Знакомство с Лириэль, регистрация, контракты и сдача трав. |
 | `story/day_03/beginner_forest_route.rpy` | Выход с Аурелией, сбор, бой у ручья и лесная сторожка. |
+| `story/day_03/morning.rpy` | Завтрак после регистрации в гильдии и обучение отслеживанию. |
 | `story/day_03/guild_lessons.rpy` | Алхимия, боевая подготовка и история академии. |
 | `story/day_02/momo_morning_guide.rpy` | Учебный маршрут с Момо, ошибки игрока и реакции. |
 | `story/day_02/morning.rpy` | Утренние реплики, выдача ингредиентов и обучение завтраку. |
@@ -997,6 +1003,7 @@
 | `story/momo_free_roam.rpy` | Посещения, разговоры и игра с мисками. |
 | `story/momo_rps.rpy` | Повторяемый сценарий игры в камень, ножницы, бумагу. |
 | `story/npc_food_gifts.rpy` | Сценарии вручения еды и реакция персонажа. |
+| `story/npc_visit_reactions.rpy` | Реплики при повторном открытии профиля и после прощаний. |
 | `story/world_events.rpy` | Сюжетные события на входе в локацию и показ гостей. |
 | `tests/zz_alive_smoke.rpy` | Проверки `alive_snack_smoke`, `alive_dispute_smoke`, `alive_ore_smoke`. |
 | `tests/zz_aurelia_aspect_smoke.rpy` | Проверки `aurelia_aspect_smoke`, `aurelia_aspect_combat_smoke`, `aurelia_alive_smoke`. |
@@ -1062,8 +1069,10 @@
 | `ui/dialogue.rpy` | Панель реплик, портреты и быстрые действия диалога. |
 | `ui/hud.rpy` | Общий HUD, календарь, панель ресурсов и видимость слоёв. |
 | `ui/player_panel.rpy` | Переиспользуемая рамка экранов листа персонажа. |
+| `ui/tutorial_focus.rpy` | Подсказка после промахов и прямоугольное выделение обязательного действия. |
 | `ui/scene_assets.rpy` | Общий поиск звука, фонов и спрайтов. |
 | `ui/story_media.rpy` | Переписка на телефоне и полноэкранная постановка телевизора. |
+| `ui/room_computer.rpy` | Рабочий стол компьютера Найры и вход в энциклопедию. |
 | `ui/sprite_animations.rpy` | Переиспользуемые движения и выходы спрайтов. |
 | `ui_helpers.rpy` | Файл содержит заголовок из комментариев. |
 | `world/academy.rpy` | Вход в локацию, фон, презентация и продолжение HUD. |

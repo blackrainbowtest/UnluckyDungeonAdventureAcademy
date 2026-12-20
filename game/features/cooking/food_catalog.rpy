@@ -114,7 +114,7 @@ define food_satiety = {
     "berry_herbal_tea": 5, "mint_lemonade": 8, "plum_compote": 10,
     "baked_apple": 16, "honey_apple": 18, "spiced_pear": 18,
     "berry_dessert": 20, "blueberry_curd": 22, "garden_salad": 22,
-    "bread_with_jam": 24, "blueberry_toast": 24, "pear_walnut_salad": 28,
+    "student_lunch": 52, "bread_with_jam": 24, "blueberry_toast": 24, "pear_walnut_salad": 28,
     "cheese_toast": 28, "plum_cheese_toast": 28, "rosemary_potatoes": 28,
     "vegetable_soup": 30, "chicken_broth": 30, "cheese_flatbread": 30,
     "apple_oat_crumble": 30, "strawberry_pancakes": 32, "fish_toast": 32,

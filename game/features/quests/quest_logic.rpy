@@ -120,11 +120,12 @@ init python:
         })
         renpy.retain_after_load()
 
-    def quest_begin_story(quest_id):
+    def quest_begin_story(quest_id, track=True):
         if quest_can_accept(quest_id, story=True):
             quest_accept(quest_id, story=True)
             renpy.notify(renpy.translate_string(_("Новое задание: {name}")).format(name=quest_name(quest_id)))
-        quest_track(quest_id)
+        if track:
+            quest_track(quest_id)
 
     def quest_complete_story(quest_id):
         if quest_status(quest_id) != "ready":
@@ -156,8 +157,12 @@ init python:
             quest_tracked = quest_id
             renpy.retain_after_load()
 
+    def quest_waiting_for_departure(quest_id):
+        return (quest_id == guild_herb_order and quest_status(quest_id) in ("accepted", "progress")
+                and not beginner_forest_can_leave())
+
     def quest_waypoint():
-        if not quest_tracked:
+        if not quest_tracked or quest_waiting_for_departure(quest_tracked):
             return None
         definition = quest_definitions[quest_tracked]
         if quest_status(quest_tracked) == "ready":
@@ -183,7 +188,7 @@ init python:
         if waypoint is None:
             return None
         definition = quest_definitions[quest_tracked]
-        if quest_status(quest_tracked) == "ready" and definition["source"] == "academy_board":
+        if quest_status(quest_tracked) == "ready" and definition["source"] == "academy_board" and not definition.get("ready_button"):
             return {"academy_hall": "academy_order", "quest_board": "academy_route_order"}.get(location)
         if waypoint != location:
             return None
@@ -294,6 +299,8 @@ init python:
         for npc, amount in rewards.get("friendship", {}).items():
             activity = "quest:{}:{}".format(quest_id, len(quest_runs[quest_id]))
             character_change_friendship(npc, activity, amount)
+        if quest_id == "academy_library_dust" and "library" not in world_state["unlocked_locations"]:
+            world_state["unlocked_locations"].append("library")
         if quest_id == "academy_slime_order":
             academy_slime_order_done = True
         quest_event("quest", quest_id)

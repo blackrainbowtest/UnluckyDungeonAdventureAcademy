@@ -56,12 +56,12 @@ screen achievement_card(key, spec, width):
                             padding (9, 5)
                             hbox:
                                 spacing 6
-                                add Transform("images/ui/encyclopedia/star_filled.png" if unlocked else "images/ui/encyclopedia/star_empty.png", xysize=(26, 26), fit="contain") yalign 0.5
+                                add Transform("images/ui/encyclopedia/star_filled.webp" if unlocked else "images/ui/encyclopedia/star_empty.webp", xysize=(26, 26), fit="contain") yalign 0.5
                                 text "{} · {}".format(achievement_rank_label(rank), threshold) size 23 color (combat_gold if unlocked else combat_muted)
 
 screen achievement_icon(spec, edge):
     $ icon = "images/" + spec["icon"]
-    add Transform(icon if renpy.loadable(icon) else "images/ui/encyclopedia/star_filled.png", xysize=(edge, edge), fit="contain")
+    add Transform(icon if renpy.loadable(icon) else "images/ui/encyclopedia/star_filled.webp", xysize=(edge, edge), fit="contain")
 
 transform achievement_toast_motion:
     alpha 0.0

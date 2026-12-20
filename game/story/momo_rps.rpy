@@ -47,6 +47,9 @@ label momo_rps_match(momo_rps_in_lounge=False):
     else:
         day01_momo "Ничья. Тогда решающий раунд оставим на другую перемену." id day_02_short_break_716f26e0
 
+    $ quest_event("minigame", "momo_rps")
+    $ quest_complete_story("momo_school_break")
+    $ quest_begin_story("academy_story_magic")
     $ day_02_short_break_done = True
     $ calendar_set_hour(academy_lesson_hours[1][0])
     hide screen hud

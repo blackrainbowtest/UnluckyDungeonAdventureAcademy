@@ -20,6 +20,24 @@ define battle_result_labels = {
 }
 
 init python:
+    import re
+
+    def battle_location_background(kind):
+        if not kind:
+            return None
+        prefix = "images/locations/battle/{}/".format(kind)
+        files = [path for path in renpy.list_files()
+                 if path.startswith(prefix) and "/" not in path[len(prefix):]
+                 and path.lower().endswith((".png", ".webp", ".jpg", ".jpeg"))]
+        variations = sorted(path for path in files if re.search(r"_\d+\.[^.]+$", path))
+        if variations:
+            return renpy.random.choice(variations)
+        if files:
+            return min(files)
+        if kind.startswith("beginner_"):
+            return battle_location_background("forest")
+        return None
+
     def squad_select_on_field(battle, key, targetable):
         unit = battle.units[key]
         battle.inspect(key)
@@ -150,5 +168,5 @@ transform battle_glow(duration, color, peak):
 transform battle_selection_pulse(duration, peak):
     transform_anchor True
     zoom 1.0
-    easeout (duration / 2) zoom peak
-    easein (duration / 2) zoom 1.0
+    easeout (duration / 2) zoom peak yoffset -30
+    easein (duration / 2) zoom 1.0 yoffset 0

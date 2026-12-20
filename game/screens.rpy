@@ -188,31 +188,41 @@ style input:
 ##
 ## https://www.renpy.org/doc/html/screen_special.html#choice
 
-screen choice(items):
+define dialogue_choice_art = "gui/choice/"
+
+screen choice(items, question=None, question_speaker=None, question_portrait=None, keep_question=False):
+    if keep_question:
+        $ previous_line = renpy.last_say()
+        $ question = previous_line.what
+        $ question_speaker = getattr(previous_line.who, "name", None)
+        $ question_portrait = current_npc_dialogue_portrait()
     $ touch = renpy.variant("touch")
-    $ width = 918 if touch else 864
+    $ width = 1080 if touch else 960
     $ speaker_on_right = any(tag in npc_dialogue_portraits or (tag.startswith(("day01_", "aurelia_")) and "nyra" not in tag) for tag in renpy.get_showing_tags())
     frame:
         xalign (0.0 if speaker_on_right else 1.0)
         xoffset (60 if speaker_on_right else -60)
         ypos 112
         xsize width
-        padding (3, 3)
-        background Solid("#AE895A")
+        padding (52, 110, 52, 92)
+        background Frame(Transform(dialogue_choice_art + "choice_panel_bg.webp", xysize=(750, 565)), 84, 104)
         frame:
             xfill True
-            padding (22, 20)
-            background Solid("#1B1524F7")
+            padding (0, 0)
+            background None
             vbox:
                 spacing 14
-                text _("Выбери ответ") size (39 if touch else 35) color "#F7D79D"
+                text _("Выбери ответ") xalign 0.5 size (39 if touch else 35) color "#F7D79D"
+                add Transform(dialogue_choice_art + "choice_header_divider.webp", xysize=(490, 28), fit="contain") xalign 0.5
                 viewport:
                     id "choice_scroll"
                     xfill True
-                    ysize min(745, sum(max(110 if touch else 86, 42 * (1 + len(item.caption) // 42) + 34) + 8 for item in items))
+                    ysize min((410 if touch else 455) if question else 745, sum(max(130 if touch else 100, 42 * (1 + len(item.caption) // 42) + 34) + 8 for item in items))
                     mousewheel True
                     draggable True
                     scrollbars "vertical"
+                    vscrollbar_base_bar Frame(dialogue_choice_art + "scrollbar_track.webp", 0, 18)
+                    vscrollbar_thumb Frame(dialogue_choice_art + "scrollbar_thumb.webp", 0, 30)
                     vscrollbar_unscrollable "hide"
                     vscrollbar_xsize (26 if touch else 18)
                     vbox:
@@ -224,14 +234,17 @@ screen choice(items):
                                 style "choice_button"
                                 action item.action
                                 xfill True
-                                yminimum (110 if touch else 86)
-                                text_size (43 if touch else 38)
+                                yminimum (130 if touch else 100)
+                                text_size (46 if touch else 40)
+
+    if question:
+        use dialogue_panel(question_speaker, question, portrait=question_portrait)
 
 style choice_button is button:
-    padding (24, 17)
-    background Solid("#302537")
-    hover_background Solid("#614B3D")
-    insensitive_background Solid("#282231")
+    padding (54, 23)
+    background Frame(Transform(dialogue_choice_art + "choice_button_idle.webp", xysize=(600, 104)), 48, 25)
+    hover_background Frame(Transform(dialogue_choice_art + "choice_button_hover.webp", xysize=(600, 104)), 48, 25)
+    insensitive_background Frame(Transform(dialogue_choice_art + "choice_button_idle.webp", xysize=(600, 104), alpha=0.62), 48, 25)
 
 style choice_button_text is button_text:
     color "#FFF1DC"
@@ -266,6 +279,7 @@ screen quick_menu():
             textbutton _("Б.Загр") action QuickLoad()
             textbutton _("Опции") action ShowMenu('preferences')
 
+    if quick_menu and not renpy.get_screen("say"):
         use dialogue_skip_button()
 
 
@@ -307,8 +321,8 @@ screen navigation():
     $ phone_layout = renpy.variant("small")
     $ button_size = (384, 128) if phone_layout else (300, 100)
     $ button_x = 62 if phone_layout else 104
-    $ button_idle = "gui/game_menu/nav_button_idle.png"
-    $ button_hover = "gui/game_menu/nav_button_hover.png"
+    $ button_idle = "gui/game_menu/nav_button_idle.webp"
+    $ button_hover = "gui/game_menu/nav_button_hover.webp"
 
     if phone_layout:
         $ button_idle = Transform(button_idle, xysize=button_size)
@@ -801,7 +815,7 @@ screen game_menu(title, scroll=None, yinitial=0.0, spacing=0, viewport_size=None
 
     style_prefix "game_menu"
 
-    add "gui/game_menu/background.png"
+    add "gui/game_menu/background.webp"
 
     frame:
         style "game_menu_outer_frame"
@@ -868,8 +882,8 @@ screen game_menu(title, scroll=None, yinitial=0.0, spacing=0, viewport_size=None
         xsize 300
         ysize 300
 
-        background "gui/game_menu/nav_return_button_idle.png"
-        hover_background "gui/game_menu/nav_return_button_hover.png"
+        background "gui/game_menu/nav_return_button_idle.webp"
+        hover_background "gui/game_menu/nav_return_button_hover.webp"
 
         action Return()
 
@@ -883,7 +897,7 @@ screen game_menu(title, scroll=None, yinitial=0.0, spacing=0, viewport_size=None
         xsize 800
         ysize 250
 
-        add "gui/game_menu/menu_title_frame.png":
+        add "gui/game_menu/menu_title_frame.webp":
             xsize 800
             ysize 250
 
@@ -1781,25 +1795,28 @@ screen confirm(message, yes_action, no_action):
         xsize 1200
         ysize 540
 
-        add "gui/confirm/confirm_panel.png"
+        add Frame(Transform(dialogue_choice_art + "choice_panel_bg.webp", xysize=(750, 565)), 84, 104):
+            xysize (1200, 540)
 
-        ## Текст вопроса.
-        text _(message):
-            xcenter 600
-            ypos 185  # Было 125
-            xsize 1050
-            text_align 0.5
-            size 42
-            color "#FFFFFF"
+        $ prompt_text = Text(_(message), style="confirm_prompt_text", xsize=1000, size=42, color="#FFFFFF", text_align=0.5)
+        $ prompt_height = max(220, prompt_text.size(width=1000)[1])
+        viewport:
+            pos (100, 108)
+            xysize (1000, 220)
+            mousewheel True
+            draggable True
+            fixed:
+                xysize (1000, prompt_height)
+                add prompt_text align (0.5, 0.5)
 
         ## Кнопка "Да".
         button:
+            style "choice_button"
             xpos 131
             ypos 351
             xsize 424
             ysize 140
-            background "gui/confirm/button_idle.png"
-            hover_background "gui/confirm/button_hover.png"
+            padding (0, 0)
             action yes_action
 
             text _("Да"):
@@ -1810,12 +1827,12 @@ screen confirm(message, yes_action, no_action):
 
         ## Кнопка "Нет".
         button:
+            style "choice_button"
             xpos 644
             ypos 351
             xsize 424
             ysize 140
-            background "gui/confirm/button_idle.png"
-            hover_background "gui/confirm/button_hover.png"
+            padding (0, 0)
             action no_action
 
             text _("Нет"):
@@ -2227,6 +2244,7 @@ screen quick_menu():
             textbutton _("Авто") action Preference("auto-forward", "toggle")
             textbutton _("Меню") action ShowMenu()
 
+    if quick_menu and not renpy.get_screen("say"):
         use dialogue_skip_button()
 
 

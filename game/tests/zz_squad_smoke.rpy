@@ -46,7 +46,7 @@ testcase squad_management_battle_smoke:
     click id "equipment_slot_main_hand"
     click id "equipment_candidate_1"
     click id "equipment_apply"
-    assert eval equipment_loadout("momo")["main_hand"] == 1 and player_stat_value("atk") == 100
+    assert eval equipment_loadout("momo")["main_hand"] == 1 and player_stat_value("atk") == 102
     click id "squad_gear_back"
     click id "player_panel_close"
     run Jump("squad_smoke_fight")

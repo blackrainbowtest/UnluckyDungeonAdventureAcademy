@@ -26,10 +26,10 @@ define achievement_catalog = {
     "ACH-10": dict(title=_("Богач"), description=_("Накопите указанное количество золота одновременно."), category="trade", icon="items/small/gold_ingot.png", event="gold", source=lambda: achievement_gold_peak, thresholds=(100, 500, 1000, 5000, 10000)),
     "ACH-11": dict(title=_("Прилежный ученик"), description=_("Посещайте занятия в академии."), category="academy", icon="items/small/academy_key.png", event="lesson", source=achievement_lessons, thresholds=(5, 10, 25, 50, 100)),
     "ACH-12": dict(title=_("Авантюрист"), description=_("Завершайте задания и сдавайте их заказчикам."), category="academy", icon="ui/starter_cave/bundle.png", event="quest", source=achievement_quests, thresholds=(5, 10, 25, 50, 100)),
-    "ACH-13": dict(title=_("Исследователь"), description=_("Посещайте разные локации мира."), category="exploration", icon="ui/hud/hud_map.png", event="visit", source=lambda: len(achievement_locations), thresholds=(5, 10, 15, 20, 30)),
+    "ACH-13": dict(title=_("Исследователь"), description=_("Посещайте разные локации мира."), category="exploration", icon="ui/hud/hud_icon_world_map.webp", event="visit", source=lambda: len(achievement_locations), thresholds=(5, 10, 15, 20, 30)),
     "ACH-14": dict(title=_("Кузнец"), description=_("Успешно выковывайте или улучшайте экипировку."), category="craft", icon="ui/forge/basic_hammer.png", event="forge", source=achievement_forged, thresholds=(5, 10, 25, 50, 100)),
-    "ACH-15": dict(title=_("Ветеран академии"), description=_("Проведите дни в академии по игровому календарю."), category="academy", icon="ui/hud/hud_courtyard.png", event="calendar", source=achievement_days, thresholds=(7, 14, 30, 60, 100)),
-    "ACH-16": dict(title=_("Путь к совершенству"), description=_("Повышайте уровень Найры."), category="academy", icon="ui/hud/hud_skills.png", event="level", source=lambda: player["level"], thresholds=(5, 10, 20, 30, 50)),
+    "ACH-15": dict(title=_("Ветеран академии"), description=_("Проведите дни в академии по игровому календарю."), category="academy", icon="ui/hud/hud_icon_world_map.webp", event="calendar", source=achievement_days, thresholds=(7, 14, 30, 60, 100)),
+    "ACH-16": dict(title=_("Путь к совершенству"), description=_("Повышайте уровень Найры."), category="academy", icon="ui/hud/hud_icon_skills.webp", event="level", source=lambda: player["level"], thresholds=(5, 10, 20, 30, 50)),
 }
 
 init -1 python:

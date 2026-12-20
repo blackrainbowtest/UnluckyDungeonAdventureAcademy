@@ -3,7 +3,7 @@ screen world_map(story_mode=False):
     zorder 150
 
     default blocked_location = False
-    key "game_menu" action Hide("world_map")
+    key "game_menu" action (Function(tutorial_focus_miss, "world_map", "map_main_gate") if guild_gate_tutorial else Hide("world_map"))
 
     add "gui/overlay/confirm.png"
 
@@ -30,7 +30,9 @@ screen world_map(story_mode=False):
                 background (Solid("#52967677") if available and target_id == guided_location else None)
                 hover_background Solid("#E9B2FF30")
                 alt (location_name if available else renpy.translate_string(_("{name} (закрыто)")).format(name=location_name))
-                if target_id == world_state["current_location"]:
+                if guild_gate_tutorial and target_id != "main_gate":
+                    action Function(tutorial_focus_miss, "world_map", "map_main_gate")
+                elif target_id == world_state["current_location"]:
                     action Hide("world_map")
                 elif available and story_mode:
                     # Travel must not interrupt the scripted sequence.
@@ -39,6 +41,7 @@ screen world_map(story_mode=False):
                     action [
                         Hide("world_map"),
                         SetDict(world_state, "current_location", target_id),
+                        SetVariable("guild_gate_tutorial", False) if target_id == "main_gate" else NullAction(),
                         Jump("academy_location")
                     ]
                 else:
@@ -52,6 +55,12 @@ screen world_map(story_mode=False):
                     size (19 if location_id == "academy_hall" else 14 if width - icon_inset < 125 else 16)
                     color ("#FFF1C1" if available else "#E0C9EB")
                     outlines [(1, "#140A21", 0, 0)]
+
+            if available and guild_gate_tutorial and target_id == "main_gate":
+                fixed:
+                    pos (x, y)
+                    xysize (width, height)
+                    use tutorial_marker(icon_inset // 2, height // 2)
 
             if not available:
                 add Transform("images/ui/hud/ui_lock.png", xysize=(36, 36)):
@@ -69,7 +78,10 @@ screen world_map(story_mode=False):
             hover_background Transform("gui/file_slots/page_button_hover.png", xysize=(56, 56))
             text_size 30
             alt _("Закрыть карту")
-            action Hide("world_map")
+            action (Function(tutorial_focus_miss, "world_map", "map_main_gate") if guild_gate_tutorial else Hide("world_map"))
+
+    if guild_gate_tutorial:
+        use tutorial_focus("world_map", "map_main_gate", "aurelia")
 
     if blocked_location:
         use dialogue_panel(

@@ -18,17 +18,6 @@ transform guild_companion_position:
 
 image guild_hall_bg = day01_background("academy_guild", _("Гильдия экспедиций"), fallback="academy_main_hall")
 
-screen guild_tour_focus(title, description):
-    frame:
-        xalign 0.5
-        ypos 100
-        padding (30, 20)
-        background Solid("#241732F0")
-        vbox:
-            spacing 6
-            text title size 36 color "#FFD891"
-            text description size 28 color "#FFF1DA"
-
 label guild_late_registration:
     if guild_can_register():
         call guild_first_registration from guild_after_late_registration
@@ -57,6 +46,7 @@ label guild_first_registration:
 
     $ world_state["current_location"] = "academy_guild"
     scene guild_hall_bg
+    show expression guild_passer() as guild_hall_passer
     show day01_nyra_sprite listening at nyra_courtyard_position
     show aurelia_dormitory_sprite talking at guild_companion_position
     show guild_liriel_sprite greeting at day01_partner_position
@@ -71,72 +61,28 @@ label guild_first_registration:
     nyra "И что делать, когда у зверя буква повыше?"
     liriel "Прийти сюда и рассказать, откуда вы на него наткнулись. Я изменю карту. Вторая группа хотя бы не повторит ваш маршрут вслепую."
 
-    show screen guild_tour_focus(_("Доска гильдии"), _("Здесь можно принять контракт."))
-    show guild_liriel_sprite explaining
-    liriel "На доске есть три вещи, которые стоит прочитать: что принести, куда идти и сколько тебе должны. Один мой знакомый прочитал только последнее. Принёс лопату вместо лопуха."
-    show aurelia_dormitory_sprite confused
-    day_02_aurelia "Это была хорошая лопата."
-    liriel "Очень. Поэтому она теперь стоит у меня за шкафом."
-    show screen guild_tour_focus(_("Карта вылазок"), _("На карте отмечены входы и допуски."))
-    liriel "Здесь входы. Ранг D открывает среднюю сложность, C — сложную. Пока ищи зелёную отметку у ворот. Лес новичков начинается там, где кончается ограда."
-    show screen guild_tour_focus(_("Лоток Лириэль"), _("Сюда сдают собранные материалы."))
-    liriel "А сюда клади добычу. По одной вещи, пожалуйста. Если снизу живой слизень, он сожрёт всё остальное, пока я считаю."
-    hide screen guild_tour_focus
     show guild_liriel_sprite presenting_contract
-    liriel "Вот ваше поручение. Три пучка серебролиста. Его часто путают с круглолистом. У серебролиста листья растут парами, а снизу они светлее."
-    show aurelia_dormitory_sprite explaining
-    day_02_aurelia "Нам нужны листья. Корень оставим. Я пообещала детям, что как-нибудь покажу им эту поляну."
-    show day01_nyra_sprite smile
-    nyra "Хорошо. Беру поручение. А варенья мне, если вернусь без разбитой коленки, полагается?"
-    show aurelia_dormitory_sprite warm_smile
-    day_02_aurelia "Если вернёшься со всеми тремя пучками, я отдам свою порцию."
+    liriel "Вот первое поручение. Три пучка серебролиста. Листья растут парами, а снизу они светлее. Отчёт и травы принесёшь мне."
     $ guild_registered = True
     $ guild_issue_exit_permit()
-    liriel "И пропуск через ворота. Покажешь дежурному, а за воротами свернёшь к автобусной остановке. Оттуда начинается дорога к лесу."
     $ quest_begin_story(guild_herb_order)
+    $ calendar_set_hour(18)
+    liriel "Уже шесть вечера. На сегодня всё, к воротам не спеши. Завтра после уроков покажешь дежурному пропуск. За калиткой будет автобусная остановка."
 
-    "Лириэль уже потянулась за печатью, когда под дверью прошуршала записка. На бумаге расплылись две строчки, но последние слова ещё можно было разобрать: «Мост закрыт. Нижнюю тропу залило»."
-    show guild_liriel_sprite serious
-    liriel "Это ваша переправа. Наконец-то отметили. Вчера по этой карте ещё водили первокурсников."
-    show aurelia_dormitory_sprite thinking
-    day_02_aurelia "Там есть верхняя тропа. Мы с воспитательницей ходили по ней до ручья. Вход за старым корнем, от дороги его не видно."
-    show day01_nyra_sprite thinking
-    nyra "Если просто провести новую линию, кто-нибудь всё равно пойдёт по старой памяти. Можно взять наш лист и заменить тот, что висит у ворот?"
-    show guild_liriel_sprite explaining
-    liriel "Можно, когда дозор подтвердит верхнюю тропу. А пока снимем старый лист. Найра, оставайся у карты. Аурелия, покажи ей, где тропа поворачивает от воды."
-    "Аурелия рисовала обход по памяти. Найра предложила подписать старые зарубки на дереве, чтобы поворот можно было найти с обеих сторон. Пока Лириэль отзывала старые пропуска, зал опустел."
-    show aurelia_dormitory_sprite worried
-    day_02_aurelia "Из-за меня ты тут весь вечер. Я просила минутку."
-    show day01_nyra_sprite smile
-    nyra "Если бы мы ушли после первой минуты, завтра я бы пришла к мосту, которого нет. Покажи лучше, где поставить ноги, если верхняя тропа тоже размыта."
-    "Дозорный вернулся к самому закрытию. Верхняя тропа оказалась проходимой. Лириэль сверила его записку с рисунком Аурелии и вывесила новый лист. Часы над стойкой пробили десять."
-    $ calendar_set_hour(22)
-    show guild_liriel_sprite warm_smile
-    liriel "Ворота уже закрыли. Утром сходите на уроки, после боевой подготовки встретитесь у ворот. Подземелье никуда не денется. Трава, надеюсь, тоже."
-    day_02_aurelia "Найра, пойдём в пятое общежитие вместе. На дорожке гаснет третий фонарь. Нужно помнить, где начинается лестница."
-    scene expression day01_background("academy_courtyard", _("Площадь академии"), period="night")
-    show day01_nyra_sprite curious at nyra_courtyard_position
-    show aurelia_dormitory_sprite talking at day01_partner_position
-    nyra "Ты каждый вечер считаешь фонари?"
-    day_02_aurelia "С тех пор, как уверенно помолилась Свету и уверенно споткнулась о третью ступеньку."
-    show aurelia_dormitory_sprite warm_smile
-    day_02_aurelia "Сегодня держусь за перила. На всякий случай."
     scene expression day01_background("dormitory_05_corridor", _("Общежитие № 5"))
+    show day01_nyra_sprite relieved at nyra_courtyard_position
     show aurelia_dormitory_sprite farewell at day01_partner_position
-    "Аурелия достала ключ от своей комнаты."
-    day_02_aurelia "Завтра после второго урока у ворот. Я возьму сумку и бинты. Спокойной ночи, Найра."
+    day_02_aurelia "Завтра после уроков пойдём к воротам вместе. А сегодня нам надо хорошенько отдохнуть."
     hide aurelia_dormitory_sprite
-    "Щёлкнул замок. В соседней двери показалась Момо."
-    show day01_momo_sprite curious at day01_partner_position
-    day01_momo "Нашла тебя! Ну, как выглядит первый гильдейский жетон?"
-    show day01_nyra_sprite deadpan at nyra_courtyard_position
-    nyra "Как медная буква F. Я уже проверила. Если приложить его к домашнему заданию, оно не исчезает."
-    show day01_momo_sprite happy
-    day01_momo "Жаль. Покажешь утром? А теперь я уйду, пока кто-нибудь не выяснил, как выглядит мой жетон за разговоры после отбоя."
+    show day01_momo_sprite presenting at day01_partner_position, sprite_happy
+    $ inventory_add("energy_drink", allow_overflow=True)
+    $ inventory_add("bread_with_jam", allow_overflow=True)
+    day01_momo "Держи энергетик на завтра и хлеб с вареньем на завтрак. Бонусные ячейки энергии трать в тот же день: утром они сгорают."
     $ world_state["current_location"] = "dormitory_5"
     return
 
 label guild_liriel_visit:
+    show day01_nyra_sprite neutral at nyra_courtyard_position
     show guild_liriel_sprite greeting at day01_partner_position
     window auto
     if quest_status(guild_herb_order) == "ready":
@@ -167,7 +113,7 @@ label guild_liriel_visit:
         nyra "И ещё. За поляной паутина. Я отметила место."
         day_02_aurelia "Я обещала прикрывать её. В итоге она первой заметила, где мы обе могли вляпаться."
         show guild_liriel_sprite warm_smile
-        liriel "Снимаю отметку F, ставлю E. За травы держи плату. За пометку про паутину тебе скажет спасибо тот, кто пойдёт следом."
+        liriel "Первое поручение закрыто. За травы держи плату. После четырёх поручений сможешь подать на ранг E."
         $ quest_claim(guild_herb_order)
         show aurelia_dormitory_sprite warm_smile
         day_02_aurelia "Отнесу их в приют. Дети, конечно, будут жаловаться, что промывать ссадины холодно. Постараюсь пережить этот суд."
@@ -182,32 +128,21 @@ label guild_liriel_visit:
         else:
             liriel "Все указатели на месте. Отнесу их плотнику. Может, на этот раз он нарисует стрелки с обеих сторон."
         $ quest_claim(guild_spider_order)
+    elif any(quest_status(key) == "ready" for key, definition in quest_definitions.items()
+            if definition.get("guild_rank") and not definition.get("story_turn_in")):
+        show screen academy_quests(board="guild_board", claim_at="academy_guild")
+        jump academy_location_hud
     else:
         $ rank = guild_rank()
         liriel "Твой допуск сейчас [rank]. Заказы и маршруты лежат на своих местах. Если на карте встретишь карандашную кляксу, это, скорее всего, предупреждение. Я стараюсь писать разборчивее."
     jump academy_location
 
 label guild_board_visit:
-    window auto
-    if quest_can_accept(guild_beetle_order, story=True):
-        "На доске висит новый контракт. Кто-то сгрыз подпорку лесной сторожки."
-        menu:
-            "Взять контракт «Шорох под сторожкой»":
-                $ quest_begin_story(guild_beetle_order)
-            "Оставить листок на доске":
-                pass
-    elif quest_can_accept(guild_spider_order, story=True):
-        "На доске висит заказ на пропавшие указатели у Паучьей ложбины."
-        menu:
-            "Взять контракт «Кто ворует таблички?»":
-                $ quest_begin_story(guild_spider_order)
-            "Оставить листок на доске":
-                pass
-    else:
-        call screen academy_quests(journal=True)
-    jump academy_location
+    show screen academy_quests(board="guild_board")
+    jump academy_location_hud
 
 label guild_routes_visit:
+    show day01_nyra_sprite neutral at nyra_courtyard_position
     show guild_liriel_sprite explaining at day01_partner_position
     window auto
     $ rank = guild_rank()

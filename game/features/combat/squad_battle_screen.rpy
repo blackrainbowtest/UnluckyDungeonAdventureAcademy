@@ -8,6 +8,10 @@ define squad_battle_backgrounds = {
     "stone_dungeon": "images/locations/battle/stone_dungeon.png",
     "cave": "images/locations/battle/cave.png",
     "forest": "images/locations/battle/forest.png",
+    "beginner_forest_stream": "images/locations/battle/forest.png",
+    "beginner_watchpost": "images/locations/battle/forest.png",
+    "beginner_spider_hollow": "images/locations/battle/forest.png",
+    "beginner_forest_edge": "images/locations/battle/forest.png",
     "academy_arena": "images/locations/battle/academy_arena.png",
     "boss_room": "images/locations/battle/boss_room.png",
     "sewer_corridor": "images/locations/sewer_corridor.png",
@@ -110,7 +114,7 @@ transform squad_battle_number_motion(duration=0.65):
 
 screen squad_battle_backdrop(battle):
     zorder -10
-    $ backdrop = squad_battle_backgrounds.get(getattr(battle, "background_kind", None))
+    $ backdrop = getattr(battle, "background_file", None) or squad_battle_backgrounds.get(getattr(battle, "background_kind", None))
     if backdrop and renpy.loadable(backdrop):
         add Transform(backdrop, xysize=(config.screen_width, config.screen_height), fit="contain") id "squad_battle_background"
 
@@ -240,7 +244,7 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
         $ marker, color = ("▼", combat_gold) if selected else ("◆", "#AEE7EC") if active else ("◇", "#F3AE79") if affected else ("·", combat_muted)
         text marker xcenter (x - 111) ycenter (y - 13) size 37 color color outlines [(2, "#21152B", 0, 0)]
 
-    if controlling and living and (targetable or battle.menu_group == "inspect"):
+    if controlling and living:
         $ select_unit = Function(squad_select_on_field, battle, key, targetable)
         if sprite:
             button:

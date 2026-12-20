@@ -1,12 +1,14 @@
 init python:
+    def guild_test_gather(session):
+        for _ in range(session.target):
+            session.falling = (("silverleaf", session.basket, forest_gathering_basket_y - 1),)
+            session.step()
+
     def guild_test_unlock(rank):
-        global guild_registered, starter_cave_medium_cleared
+        global guild_registered, nyra_guild_rank
         guild_registered = True
+        nyra_guild_rank = rank
         quest_runs[guild_herb_order] = [{"state": "claimed", "period": 0, "progress": {0: 3}, "deadline": None}]
-        monster_victory_counts.update(beetle=1, cave_bat=1)
-        if rank == "C":
-            monster_victory_counts["cave_rat"] = 1
-            starter_cave_medium_cleared = True
 
 label guild_registration_smoke_start:
     $ day_01_completed = True
@@ -24,8 +26,9 @@ testcase guild_registration_smoke:
     click pos (1280, 650) until "Непрерывную блестящую полосу." timeout 15
     click "Непрерывную блестящую полосу."
     click pos (1280, 650) until id "room_bed" timeout 30
-    assert eval guild_rank() == "F" and game_calendar["hour"] == 22
+    assert eval guild_rank() == "F" and game_calendar["hour"] == 18
     assert eval inventory_has("guild_exit_permit")
+    assert eval quest_waiting_for_departure(guild_herb_order) and quest_waypoint() is None
     assert eval quest_status(guild_herb_order) == "accepted" and world_state["current_location"] == "dormitory_5"
     exit
 
@@ -37,7 +40,7 @@ label guild_forest_smoke_start:
     $ squad_members = ("momo", None, None, None)
     $ player["stats"].update(atk=90, spd=100)
     $ calendar_start_day(3, 1)
-    $ calendar_set_hour(12)
+    $ calendar_set_hour(15)
     $ world_state["current_location"] = "main_gate"
     $ quest_begin_story(guild_herb_order)
     jump academy_location
@@ -58,7 +61,7 @@ testcase guild_forest_smoke:
     click pos (1280, 650) until "Перевернуть парные листья" timeout 15
     click "Перевернуть парные листья"
     click pos (1280, 650) until "Сразиться со слизнем вместе с Аурелией" timeout 15
-    assert eval inventory_count("silverleaf") == 1
+    assert eval not inventory_has("silverleaf")
     run Function(renpy.save, "guild-stream-smoke")
     click "Сразиться со слизнем вместе с Аурелией"
     advance until id "squad_menu_attack" timeout 15
@@ -66,17 +69,10 @@ testcase guild_forest_smoke:
     assert eval squad_members == ("momo", None, None, None)
     run Function(renpy.load, "guild-stream-smoke")
     pause until "Обойти слизня по сухому берегу"
-    assert eval squad_battle is None and inventory_count("silverleaf") == 1
+    assert eval squad_battle is None and not inventory_has("silverleaf")
     click "Обойти слизня по сухому берегу"
-    click pos (1280, 650) until "Собрать серебролист на солнце" timeout 15
-    click "Собрать серебролист на солнце"
-    pause until eval renpy.get_screen("say") and "пучок у плоского камня" in renpy.get_screen_variable("what", "say")
-    keysym "K_PAGEUP"
-    pause until "Собрать серебролист на солнце"
-    assert eval inventory_count("silverleaf") == 1 and "sunny" not in beginner_forest_herb_sites
-    click "Собрать серебролист на солнце"
-    click pos (1280, 650) until "Собрать серебролист у дерева" timeout 15
-    click "Собрать серебролист у дерева"
+    click pos (1280, 650) until screen "forest_gathering" timeout 15
+    run Function(guild_test_gather, renpy.get_screen_variable("session", "forest_gathering"))
     advance until id "hud_inventory" timeout 15
     assert eval quest_status(guild_herb_order) == "ready" and squad_members == ("momo", None, None, None)
     assert eval world_state["current_location"] == "beginner_forest" and quest_waypoint() == "academy_guild"
@@ -88,7 +84,7 @@ testcase guild_forest_smoke:
     click pos (1280, 650) until "Разошлись по взаимному согласию." timeout 15
     click "Разошлись по взаимному согласию."
     click pos (1280, 650) until id "guild_board" timeout 15
-    assert eval guild_rank() == "E" and inventory_count("silverleaf") == 0
+    assert eval guild_rank() == "F" and inventory_count("silverleaf") == 0
     assert eval guild_herb_report == "bypass_joke"
     click id "guild_herb_report"
     click pos (1280, 650) until eval renpy.get_screen("say") and "Разошлись по взаимному согласию." in renpy.get_screen_variable("what", "say") timeout 15
@@ -105,7 +101,8 @@ label guild_rank_smoke_start:
     $ assert starter_cave_enter(2)
     $ starter_cave_state["rooms"] = {"guardian_hall": starter_cave_current_rooms()["guardian_hall"]}
     $ starter_cave_win("guardian_hall")
-    $ assert starter_cave_medium_cleared and guild_rank() == "C"
+    $ assert starter_cave_medium_cleared and guild_rank() == "D"
+    $ nyra_guild_rank = "C"
     "Проверка рангов гильдии."
     return
 
@@ -118,8 +115,9 @@ label guild_lessons_smoke_start:
     $ day_01_completed = True
     $ guild_registered = True
     $ calendar_start_day(3, 1)
-    $ calendar_set_hour(9)
+    $ calendar_set_hour(6)
     $ world_state["current_location"] = "academy_classroom"
+    $ quest_begin_story("academy_story_alchemy")
     jump academy_location
 
 testcase guild_lessons_smoke:
@@ -130,18 +128,19 @@ testcase guild_lessons_smoke:
     click "Парные листья с серебристой нижней стороной"
     advance until id "academy_timetable_open" timeout 15
     assert eval "alchemy" in academy_completed_subjects and game_calendar["hour"] == 10
-    run Function(calendar_set_hour, 11)
+    assert eval quest_completed("academy_story_alchemy") and quest_tracked == "academy_story_combat"
     click id "academy_visit_lesson"
     pause until screen "say"
     click pos (1280, 650) until "На сухом берегу, сбоку от пути отхода" timeout 15
     click "На сухом берегу, сбоку от пути отхода"
     advance until id "academy_timetable_open" timeout 15
     assert eval "combat" in academy_completed_subjects and game_calendar["hour"] == 12
-    run Function(calendar_set_hour, 14)
+    assert eval quest_completed("academy_story_combat") and quest_tracked == "academy_story_history"
     click id "academy_visit_lesson"
     pause until screen "say"
     click pos (1280, 650) until id "academy_timetable_open" timeout 15
     assert eval "history" in academy_completed_subjects and game_calendar["hour"] == 15
+    assert eval player["exp"] == 60 and quest_completed("academy_story_history")
     exit
 
 testcase guild_forest_combat_smoke:
@@ -163,13 +162,13 @@ testcase guild_forest_combat_smoke:
     click id "squad_menu_attack"
     click id "squad_action_normal"
     click id "squad_confirm"
-    click pos (1280, 650) until "Вернуться на опушку" timeout 15
-    click "Вернуться на опушку"
-    pause until id "guild_forest_clearing"
+    click pos (1280, 650) until screen "forest_gathering" timeout 15
+    click id "forest_gather_finish"
+    advance until id "guild_forest_clearing"
     assert eval beginner_forest_stream_fought and monster_victories("slime") == 1
     assert eval squad_members == ("momo", None, None, None) and "aurelia" not in squad_expedition_vitals
     click id "guild_forest_clearing"
-    click pos (1280, 650) until "Собрать серебролист на солнце" timeout 15
+    click pos (1280, 650) until screen "forest_gathering" timeout 15
     assert eval world_state["current_location"] == "beginner_forest" and squad_battle is None
     assert eval nyra_adventure_stats["gold_spent"] == 20
     exit

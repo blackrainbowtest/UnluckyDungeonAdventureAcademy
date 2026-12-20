@@ -82,6 +82,7 @@ testcase contact_profile_smoke:
 testcase dormitory_guests_smoke:
     run Language(None)
     run Start("dormitory_guests_smoke_start")
+    run SetVariable("day_02_aurelia_met", True)
     assert not id "momo_profile"
     assert not id "aurelia_profile"
     click id "corridor_dormitory_5_lounge"
@@ -108,6 +109,7 @@ testcase dormitory_guests_smoke:
     assert eval game_calendar["hour"] == 16 and momo_can_act("gift")
     click "Угостить едой"
     click id "character_food_bread_with_jam"
+    click id "character_food_confirm"
     pause until id "relationship_change_number"
     assert eval momo_friendship() == 46 and not inventory_has("bread_with_jam")
     advance until id "momo_visit"
@@ -117,9 +119,12 @@ testcase dormitory_guests_smoke:
     assert not "Угостить едой"
     click "Попрощаться"
     click id "aurelia_visit"
+    click pos (1280, 650) until "Поговорить" timeout 15
     click "Поговорить"
-    advance until id "momo_visit"
-    assert eval day_02_aurelia_met and character_friendship("aurelia") == 15
+    click pos (1280, 650) until "Расскажи о Священном Свете" timeout 15
+    click "Расскажи о Священном Свете"
+    click pos (1280, 650) until id "momo_visit" timeout 15
+    assert eval day_02_aurelia_met and character_friendship("aurelia") == 20
     assert eval game_calendar["hour"] == 18
     click id "aurelia_visit"
     click "О персонаже"
@@ -132,8 +137,9 @@ testcase dormitory_guests_smoke:
     click id "aurelia_visit"
     click "Угостить едой"
     click id "character_food_jam"
+    click id "character_food_confirm"
     pause until eval renpy.get_screen("character_relationship_change") and renpy.get_screen("character_relationship_change").scope["amount"] == -4
-    assert eval character_friendship("aurelia") == 11 and inventory_ingredient_portions("jam") == 3
+    assert eval character_friendship("aurelia") == 16 and inventory_ingredient_portions("jam") == 3
     advance until id "momo_visit"
     assert eval game_calendar["hour"] == 19
     assert not id "aurelia_visit"
@@ -182,7 +188,7 @@ testcase cafeteria_aurelia_profile_smoke:
     run Language(None)
     run Start("cafeteria_aurelia_profile_smoke_start")
     click id "academy_lunch_sit"
-    advance until id "academy_lunch_profile" timeout 15
+    click pos (1280, 650) until id "academy_lunch_profile" timeout 15
     assert eval day_02_aurelia_met and character_friendship("aurelia") == 15
     click id "academy_lunch_profile"
     click id "character_profile_schedule"
@@ -190,7 +196,8 @@ testcase cafeteria_aurelia_profile_smoke:
     click id "character_profile_profile"
     click id "character_profile_gift"
     click id "character_food_vegetable_soup"
-    advance until id "academy_lunch_profile"
+    click id "character_food_confirm"
+    click pos (1280, 650) until id "academy_lunch_profile" timeout 15
     assert eval character_friendship("aurelia") == 21 and not inventory_has("vegetable_soup")
     assert eval game_calendar["hour"] == 13
     assert not id "academy_lunch_gift"

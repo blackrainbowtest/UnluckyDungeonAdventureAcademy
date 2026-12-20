@@ -1,12 +1,16 @@
 label academy_location_story_events:
+    if location_id == "dormitory_5" and calendar_elapsed_days() == 2 and guild_registered and not guild_school_morning_seen:
+        jump guild_school_morning
+
+    if location_id == "academy_classroom" and day_02_short_break_pending():
+        jump day_02_short_break
+
     if momo_morning_stage:
         $ morning_arrival = momo_morning_arrival(location_id)
         if morning_arrival:
             jump expression morning_arrival
         jump academy_location_hud
 
-    if location_id == "academy_classroom" and day_02_short_break_pending():
-        jump day_02_short_break
     if day_02_lunch_bell_pending():
         call day_02_lunch_bell from academy_after_day_02_lunch_bell
     if location_id in ("dormitory_5", "dormitory_5_corridor", "dormitory_5_lounge") and game_calendar["hour"] >= 18:

@@ -20,6 +20,7 @@
 # game/character_creation.rpy
 
 define nyra_name_max_length = 20
+define nyra_creation_art = "gui/character_creation/"
 
 # Названия характеристик.
 define nyra_stat_labels = [
@@ -35,13 +36,13 @@ define nyra_stat_labels = [
 ]
 
 define nyra_creation_tutorial_pages = (
-    ((301, 577, 490, 151), (948, 366), 1060, _("Портрет"),
+    ((301, 577, 490, 151), (948, 366), _("Портрет"),
      _("Три иконки под аватаром — варианты портрета Найры. Нажми на понравившийся. Выбор меняет портрет героини в интерфейсе.")),
-    ((218, 715, 644, 187), (948, 421), 1060, _("Имя и возраст"),
+    ((218, 715, 644, 187), (948, 421), _("Имя и возраст"),
      _("Имя может состоять из букв, пробелов и дефисов. Максимум [nyra_name_max_length] символов. Например, Анна-Мария. Если оставить поле пустым, героиню будут звать Найра. Возраст меняется стрелками под именем.")),
-    ((918, 188, 1430, 554), (415, 756), 1730, _("Характеристики"),
+    ((918, 188, 1430, 554), (730, 830), _("Характеристики"),
      _("Распредели 6 очков. «+» повышает характеристику, «−» возвращает очко.")),
-    ((236, 928, 2110, 246), (726, 380), 1108, _("Таланты"),
+    ((236, 928, 2110, 246), (730, 380), _("Таланты"),
      _("Нажми на карточку «Скрытность», «Физические навыки» или «Пассивные способности». В каждой категории действует один выбранный талант.")),
 )
 
@@ -118,6 +119,28 @@ screen nyra_stat_plus(stat_key, stat_label, position, button_size, label_size=38
         action Function(change_nyra_stat, stat_key, 1, retain_on_load=retain_on_load)
 
 
+screen nyra_creation_stat_button(stat_key, stat_label, increase, x, button_action=None, enabled=None):
+    $ icon = "plus" if increase else "minus"
+    $ action_label = _("Повысить: {}") if increase else _("Понизить: {}")
+    $ button_art = nyra_creation_art + "stats/stat_button_bg.webp"
+    if enabled is None:
+        $ enabled = player["free_points"] > 0 if increase else player_base_stat(stat_key) > 5
+    button:
+        id ("stat_" + icon + "_" + stat_key)
+        xpos x
+        yalign 0.5
+        xysize (72, 74)
+        padding (0, 0)
+        background Transform(button_art, xysize=(66, 66), align=(0.5, 0.5))
+        hover_background Transform(button_art, xysize=(66, 66), align=(0.5, 0.5), matrixcolor=BrightnessMatrix(0.14))
+        insensitive_background Transform(button_art, xysize=(66, 66), align=(0.5, 0.5), alpha=0.55)
+        alt renpy.translate_string(action_label).format(renpy.translate_string(stat_label))
+        sensitive enabled
+        action (button_action if button_action is not None else Function(change_nyra_stat, stat_key, 1 if increase else -1))
+        add Transform(nyra_creation_art + "stats/icon_" + icon + ".webp", xysize=(43, 43), fit="contain",
+                      alpha=1.0 if enabled else 0.6) align (0.5, 0.5)
+
+
 screen create_nyra():
 
     modal True
@@ -130,29 +153,37 @@ screen create_nyra():
     $ name_text_width = Text(name_text, font=gui.name_text_font, size=48, layout="nobreak", substitute=False).size()[0]
     $ name_font_size = min(48, int(48 * (name_width - 20) / max(1, name_text_width)))
 
-    add "gui/character_creation/backgrounds/character_creation_bg.png"
+    add nyra_creation_art + "backgrounds/character_creation_bg.webp"
+    add Transform(nyra_creation_art + "panels/panel_main.webp", xysize=(2280, 1190)) xalign 0.5 ypos 39
+    add Transform(nyra_creation_art + "panels/panel_header.webp", xysize=(642, 114)) xcenter 540 ypos 77
+    add Transform(nyra_creation_art + "panels/panel_header.webp", xysize=(934, 128)) xcenter 1630 ypos 70
 
     text _("Создание персонажа"):
-        pos (540, 148)
+        pos (540, 154)
         anchor (0.5, 0.5)
         size 42
+        color "#FFF1CB"
 
     textbutton _("Обучение"):
         id "create_nyra_tutorial_open"
         pos (270, 1216)
         xysize (300, 72)
         style "inventory_action_button"
+        background Transform(nyra_creation_art + "panels/panel_subheader.webp", xysize=(300, 72))
+        hover_background Transform(nyra_creation_art + "panels/panel_subheader.webp", xysize=(300, 72), matrixcolor=BrightnessMatrix(0.14))
         text_size 32
+        text_align (0.5, 0.5)
         action Show("create_nyra_tutorial")
 
     $ selected_avatar = nyra_avatars.get(player["avatar"])
+    add Transform(nyra_creation_art + "portraits/portrait_frame.webp", xysize=(526, 390), fit="contain") xcenter 542 ycenter 389
     fixed:
         pos (542, 384)
         anchor (0.5, 0.5)
-        xysize (400, 358)
+        xysize (400, 310)
 
         if selected_avatar and renpy.loadable(selected_avatar):
-            add Transform(selected_avatar, xysize=(400, 358), fit="contain"):
+            add Transform(selected_avatar, xysize=(400, 310), fit="contain"):
                 align (0.5, 0.5)
         else:
             text player["avatar"]:
@@ -164,17 +195,20 @@ screen create_nyra():
         spacing 44
 
         for avatar_id, avatar_path in nyra_avatars.items():
+            $ avatar_picked = player["avatar"] == avatar_id
+            $ slot_art = nyra_creation_art + ("portraits/slot_selected.webp" if avatar_picked else "portraits/slot_empty.webp")
             button:
                 id ("create_avatar_" + avatar_id)
                 xysize (124, 124)
                 padding (0, 0)
-                background ("#77519CAA" if player["avatar"] == avatar_id else None)
-                hover_background "#77519C88"
+                background Transform(slot_art, xysize=(124, 124), fit="contain")
+                hover_background Transform(slot_art, xysize=(124, 124), fit="contain", matrixcolor=BrightnessMatrix(0.14))
+                selected avatar_picked
                 action SetDict(player, "avatar", avatar_id)
 
                 if renpy.loadable(avatar_path):
-                    add Transform(avatar_path, xysize=(112, 112), fit="contain"):
-                        align (0.5, 0.5)
+                    add Transform(avatar_path, xysize=(88, 88), fit="contain"):
+                        align (0.5, 0.65)
                 else:
                     text avatar_id:
                         align (0.5, 0.5)
@@ -185,6 +219,7 @@ screen create_nyra():
         anchor (0.5, 0.5)
         size 26
 
+    add Transform(nyra_creation_art + "controls/input_name_bg.webp", xysize=(620, 83)) xcenter 540 ypos 741
     if not touch_input or editing_name:
         input:
             id "nyra_name_input"
@@ -204,6 +239,8 @@ screen create_nyra():
             xysize (600, 74)
             text_size name_font_size
             text_align (0.5, 0.5)
+            background None
+            hover_background None
             action SetScreenVariable("editing_name", True)
 
     if touch_input and editing_name:
@@ -212,42 +249,42 @@ screen create_nyra():
             xysize (170, 74)
             text_size 30
             text_align (0.5, 0.5)
+            background Solid("#2B185A")
+            hover_background Solid("#503198")
             action SetScreenVariable("editing_name", False)
 
         key ["game_menu", "K_AC_BACK"] action SetScreenVariable("editing_name", False)
 
-    textbutton "−":
-        pos (332, 830)
-        xysize (80, 68)
-        text_color "#0000"
-        text_hover_color "#0000"
-        text_insensitive_color "#0000"
-        hover_background "#FFFFFF22"
-        sensitive player["age"] > 18
-        action SetDict(player, "age", player["age"] - 1)
+    add Transform(nyra_creation_art + "controls/selector_bg.webp", xysize=(440, 74)) xcenter 540 ycenter 865
+    for delta, x in ((-1, 332), (1, 666)):
+        $ arrow = nyra_creation_art + "controls/button_arrow_left.webp"
+        $ direction = 1.0 if delta < 0 else -1.0
+        $ age_enabled = 18 <= player["age"] + delta <= 42
+        button:
+            id ("create_age_down" if delta < 0 else "create_age_up")
+            pos (x, 830)
+            xysize (80, 68)
+            padding (0, 0)
+            background Transform(arrow, xysize=(80, 68), fit="contain", xzoom=direction, alpha=1.0 if age_enabled else 0.45)
+            hover_background Transform(arrow, xysize=(80, 68), fit="contain", xzoom=direction, matrixcolor=BrightnessMatrix(0.14))
+            alt (_("Уменьшить возраст") if delta < 0 else _("Увеличить возраст"))
+            sensitive age_enabled
+            action SetDict(player, "age", player["age"] + delta)
 
     text renpy.translate_string("Возраст") + " " + str(player["age"]):
         pos (540, 865)
         anchor (0.5, 0.5)
         size 30
 
-    textbutton "+":
-        pos (666, 830)
-        xysize (80, 68)
-        text_color "#0000"
-        text_hover_color "#0000"
-        text_insensitive_color "#0000"
-        hover_background "#FFFFFF22"
-        sensitive player["age"] < 42
-        action SetDict(player, "age", player["age"] + 1)
-
     text _("Характеристики"):
-        pos (1630, 148)
+        pos (1630, 154)
         anchor (0.5, 0.5)
         size 44
+        color "#FFF1CB"
 
+    add Transform(nyra_creation_art + "panels/panel_subheader.webp", xysize=(602, 70)) xcenter 1630 ycenter 228
     text renpy.translate_string("Свободные очки: {}").format(player["free_points"]) + " / 6":
-        pos (1598, 228)
+        pos (1630, 228)
         anchor (0.5, 0.5)
         size 34
 
@@ -260,21 +297,15 @@ screen create_nyra():
         for stat_key, stat_label in nyra_stat_labels:
             fixed:
                 xysize (608, 82)
+                add Transform(nyra_creation_art + "stats/stat_row_bg.webp", xysize=(608, 82))
+                add Transform(nyra_creation_art + "stats/stat_value.webp", xysize=(116, 56)) xcenter 455 yalign 0.5
 
-                text stat_label:
-                    xpos 14
-                    xsize 304
-                    size 32
+                add Transform(Text(renpy.translate_string(stat_label), size=34, layout="nobreak",
+                                   color="#FFF1DA"), xysize=(284, 76), fit="scale-down", xalign=0.0):
+                    xpos 24
                     yalign 0.5
 
-                textbutton "−":
-                    xpos 318
-                    xysize (72, 82)
-                    text_size 38
-                    text_align (0.5, 0.5)
-                    text_color "#FFF1DA"
-                    sensitive player_base_stat(stat_key) > 5
-                    action Function(change_nyra_stat, stat_key, -1)
+                use nyra_creation_stat_button(stat_key, stat_label, False, 318)
 
                 text str(player_base_stat(stat_key)):
                     xpos 455
@@ -282,11 +313,14 @@ screen create_nyra():
                     size 36
                     yalign 0.5
 
-                use nyra_stat_plus(stat_key, stat_label, (522, 0), (72, 82))
+                use nyra_creation_stat_button(stat_key, stat_label, True, 522)
         null
 
+    add Transform(nyra_creation_art + "panels/panel_subheader.webp", xysize=(450, 66)) xalign 0.5 ypos 881
+    text _("Таланты") xalign 0.5 ycenter 914 size 35 color "#FFF1CB"
+
     hbox:
-        pos (270, 992)
+        pos (270, 960)
         spacing 120
 
         for category in talent_categories:
@@ -295,8 +329,8 @@ screen create_nyra():
                 id ("create_talent_" + category_key)
                 xysize (600, 172)
                 padding (0, 0)
-                background None
-                hover_background None
+                background Transform(nyra_creation_art + "panels/talent_panel_bg.webp", xysize=(600, 172))
+                hover_background Transform(nyra_creation_art + "panels/talent_panel_bg.webp", xysize=(600, 172), matrixcolor=BrightnessMatrix(0.14))
                 action SetScreenVariable("open_category", category)
                 vbox:
                     align (0.5, 0.5)
@@ -309,6 +343,10 @@ screen create_nyra():
         pos (1280, 1251)
         anchor (0.5, 0.5)
         xysize (660, 88)
+        padding (70, 0)
+        background Transform(nyra_creation_art + "controls/button_primary_idle.webp", xysize=(660, 88))
+        hover_background Transform(nyra_creation_art + "controls/button_primary_idle.webp", xysize=(660, 88), matrixcolor=BrightnessMatrix(0.14))
+        insensitive_background Transform(nyra_creation_art + "controls/button_primary_idle.webp", xysize=(660, 88), alpha=0.62)
         text_size 38
         text_align (0.5, 0.5)
         text_color "#FFF1DA"
@@ -332,11 +370,11 @@ screen create_nyra():
             xalign 0.5
             yalign 0.5
             xsize (1360 if touch_input else 1160)
-            padding (40, 34)
-            background Solid("#241732")
+            padding (82, 202, 82, 101)
+            background Frame(nyra_creation_art + "panels/panel_description.webp", 0, 0)
             vbox:
                 spacing 18
-                text open_category["name"] size 44 color "#FFD891"
+                text open_category["name"] xalign 0.5 size 44 color "#FFD891"
                 for talent_id, talent_name in open_category["options"]:
                     $ chosen = player_talent(open_category["key"]) == talent_id
                     button:
@@ -355,92 +393,130 @@ screen create_nyra():
                             if open_category["key"] == "passive":
                                 $ chance_label = renpy.translate_string(_("Шанс срабатывания: {chance}%")).format(chance=combat_passive_chance("nyra", talent_id))
                                 text chance_label size (32 if touch_input else 27) color "#FFDB93" substitute False
-                textbutton _("Готово") xalign 1.0 action SetScreenVariable("open_category", None)
+                textbutton _("Готово"):
+                    xalign 0.5
+                    xysize (264, 72)
+                    style "inventory_action_button"
+                    text_align (0.5, 0.5)
+                    text_size 36
+                    background Transform(nyra_creation_art + "panels/panel_subheader.webp", xysize=(264, 72))
+                    hover_background Transform(nyra_creation_art + "panels/panel_subheader.webp", xysize=(264, 72), matrixcolor=BrightnessMatrix(0.14))
+                    action SetScreenVariable("open_category", None)
 
 
 screen create_nyra_tutorial():
     modal True
     zorder 160
     default step = None
+    $ modal_art = nyra_creation_art + "modal/"
     $ close_tutorial = Hide("create_nyra_tutorial")
     key ["game_menu", "K_AC_BACK"] action close_tutorial
 
     if step is None:
         add Solid("#130C22CC")
-        frame:
+        fixed:
             align (0.5, 0.5)
-            xsize 1140
-            padding (40, 36)
-            background Solid("#241732")
-            vbox:
-                spacing 26
-                text _("Настройка героини") size 56 color "#FFD891"
-                text _("Показать, как выбрать портрет и имя, распределить очки и настроить таланты?") size 41 color "#FFF1DA"
-                hbox:
-                    xalign 1.0
-                    spacing 20
-                    textbutton _("Пропустить обучение"):
-                        id "creation_tutorial_skip"
+            xysize (1682, 698)
+            add modal_art + "modal_bg.webp"
+            add (modal_art + "modal_header.webp") xalign 0.5 ypos 84
+            text _("Настройка героини"):
+                xalign 0.5
+                ycenter 140
+                size 54
+                color "#FFE2A0"
+                outlines [(2, "#220F34")]
+
+            text _("Показать, как выбрать портрет и имя, распределить очки и настроить таланты?"):
+                xalign 0.5
+                ycenter 330
+                xsize 1100
+                text_align 0.5
+                size 46
+                color "#FFF1DA"
+
+            hbox:
+                xalign 0.5
+                ypos 490
+                spacing 32
+                for button_id, caption, art, button_action in (
+                    ("creation_tutorial_skip", _("Пропустить обучение"), "secondary", close_tutorial),
+                    ("creation_tutorial_begin", _("Начать обучение"), "primary", SetScreenVariable("step", 0)),
+                ):
+                    $ path = modal_art + "modal_button_" + art + ".webp"
+                    textbutton caption:
+                        id button_id
                         style "inventory_action_button"
-                        yminimum 72
-                        text_size 34
-                        action close_tutorial
-                    textbutton _("Начать обучение"):
-                        id "creation_tutorial_begin"
-                        style "inventory_action_button"
-                        yminimum 72
-                        text_size 34
-                        action SetScreenVariable("step", 0)
+                        xysize (680, 134)
+                        padding (42, 0)
+                        background Transform(path, xysize=(680, 134), fit="contain")
+                        hover_background Transform(path, xysize=(680, 134), fit="contain", matrixcolor=BrightnessMatrix(0.12))
+                        text_size 43
+                        text_align (0.5, 0.5)
+                        text_color "#FFF1CB"
+                        text_hover_color "#FFFFFF"
+                        text_outlines [(2, "#190C29")]
+                        action button_action
     else:
-        $ area, panel_position, panel_width, title, explanation = nyra_creation_tutorial_pages[step]
-        $ last_step = step == len(nyra_creation_tutorial_pages) - 1
+        $ stat_index = step - 3
+        $ last_step = stat_index == len(nyra_stat_labels)
+        if 0 <= stat_index < len(nyra_stat_labels):
+            $ stat_key, title = nyra_stat_labels[stat_index]
+            $ explanation = nyra_creation_stat_help[stat_key]
+            $ area = (960 + (stat_index // 5) * 740, 295 + (stat_index % 5) * 106, 608, 82)
+            $ panel_position = (730, 830)
+        else:
+            $ stat_key = None
+            $ page = 3 if last_step else step
+            $ area, panel_position, title, explanation = nyra_creation_tutorial_pages[page]
+
         use creation_tutorial_highlight(area)
-
-        frame:
+        fixed:
+            id "creation_tutorial_card"
             pos panel_position
-            xsize panel_width
-            padding (34, 24)
-            background Solid("#241732")
-            vbox:
-                spacing 10
-                text title id "creation_tutorial_title" size 46 color "#FFD891"
-                text explanation size 35 color "#FFF1DA"
+            xysize (1100, 456)
+            add Transform(modal_art + "modal_bg.webp", xysize=(1100, 456))
+            add Transform(modal_art + "modal_header.webp", xysize=(940, 82)) xalign 0.5 ypos 37
+            text title id "creation_tutorial_title" xalign 0.5 ycenter 78 size 40 color "#FFE2A0"
 
-                if step == 2:
-                    grid 2 5:
-                        transpose True
-                        xspacing 26
-                        yspacing 8
-                        for stat_key, stat_label in nyra_stat_labels:
-                            vbox:
-                                xsize 810
-                                spacing 3
-                                text stat_label size 28 bold True color "#FFD891"
-                                text nyra_creation_stat_help[stat_key] id ("creation_tutorial_stat_" + stat_key) size 27 color "#FFF1DA"
-                        null
+            viewport:
+                xalign 0.5
+                ypos 136
+                xysize (870, 176)
+                mousewheel True
+                draggable True
+                scrollbars "vertical"
+                vscrollbar_unscrollable "hide"
+                text explanation:
+                    id ("creation_tutorial_stat_" + stat_key if stat_key else "creation_tutorial_explanation")
+                    xsize 810
+                    xalign 0.5
+                    text_align 0.5
+                    size 34
+                    color "#FFF1DA"
 
-                hbox:
-                    xalign 1.0
-                    spacing 16
-                    if step > 0:
-                        textbutton _("Назад"):
-                            id "creation_tutorial_back"
+            hbox:
+                xalign 0.5
+                ypos 337
+                spacing 14
+                for button_id, label, skin, width, button_action in (
+                    ("creation_tutorial_back", _("Назад"), "secondary", 210, SetScreenVariable("step", step - 1)),
+                    ("creation_tutorial_skip", _("Пропустить обучение"), "secondary", 380, close_tutorial),
+                    ("creation_tutorial_next", _("Готово") if last_step else _("Далее"), "primary", 240,
+                     close_tutorial if last_step else SetScreenVariable("step", step + 1)),
+                ):
+                    if step > 0 or button_id != "creation_tutorial_back":
+                        $ art = modal_art + "modal_button_" + skin + ".webp"
+                        textbutton label:
+                            id button_id
                             style "inventory_action_button"
-                            yminimum 68
-                            text_size 32
-                            action SetScreenVariable("step", step - 1)
-                    textbutton _("Пропустить обучение"):
-                        id "creation_tutorial_skip"
-                        style "inventory_action_button"
-                        yminimum 68
-                        text_size 32
-                        action close_tutorial
-                    textbutton (_("Готово") if last_step else _("Далее")):
-                        id "creation_tutorial_next"
-                        style "inventory_action_button"
-                        yminimum 68
-                        text_size 32
-                        action (close_tutorial if last_step else SetScreenVariable("step", step + 1))
+                            xysize (width, 77)
+                            padding (24, 0)
+                            background Transform(art, xysize=(width, 77))
+                            hover_background Transform(art, xysize=(width, 77), matrixcolor=BrightnessMatrix(0.12))
+                            text_align (0.5, 0.5)
+                            text_size 28
+                            text_color "#FFF1CB"
+                            action button_action
 
 
 screen creation_tutorial_highlight(area):

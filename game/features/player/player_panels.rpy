@@ -26,10 +26,13 @@ screen nyra_talents():
     use nyra_character_sheet_content("talents", "nyra_talents")
 
 screen nyra_character_sheet_content(initial_tab, owner, tutorial_food=None, battle=None):
+    default skill_draft = {}
     default sheet = {"tab": initial_tab, "inventory_category": "resources",
                      "inventory_selected": None, "equipment_slot": None, "equipment_selected": None}
     $ tab = sheet["tab"]
-    $ close = Return(False) if tutorial_food else Hide(owner)
+    $ selected_stack = inventory["slots"]["resources"][sheet["inventory_selected"]] if tutorial_food and sheet["inventory_selected"] is not None else None
+    $ tutorial_target = "inventory_consume" if selected_stack and selected_stack[0] == tutorial_food else "inventory_select_tutorial"
+    $ close = Function(tutorial_focus_miss, owner, tutorial_target) if tutorial_food else Hide(owner)
     $ panel_width, panel_height = (2180, 1260) if renpy.variant("touch") else (2100, 1200)
     $ side_margin = (config.screen_width - panel_width) // 2
     $ top_margin = (config.screen_height - panel_height) // 2
@@ -76,7 +79,14 @@ screen nyra_character_sheet_content(initial_tab, owner, tutorial_food=None, batt
                     text_xalign 0.5
                     selected (tab == tab_id)
                     sensitive (not (tutorial_food or battle) or tab_id == "inventory") and (tab_id != "quests" or squad_battle is None)
-                    action (Show("academy_quests", journal=True) if tab_id == "quests" else SetDict(sheet, "tab", tab_id))
+                    action SetDict(sheet, "tab", tab_id)
+
+        if player_points_tutorial and tab != "skills":
+            fixed:
+                xysize (216, 48)
+                xalign 0.5
+                ypos 126
+                use tutorial_marker(108)
 
         if tab == "inventory":
             use nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_height, battle=battle)
@@ -85,15 +95,20 @@ screen nyra_character_sheet_content(initial_tab, owner, tutorial_food=None, batt
         elif tab == "equipment":
             use nyra_equipment_contents(sheet, panel_width, panel_height)
         elif tab == "skills":
-            use nyra_skills_content()
+            use nyra_skills_content(skill_draft)
         elif tab == "talents":
             use nyra_talents_content(panel_height)
         elif tab == "achievements":
             use achievement_journal(panel_width, panel_height)
+        elif tab == "quests":
+            use academy_quest_contents((panel_width, panel_height - 84), journal=True, top=84)
         elif tab == "contacts":
             use nyra_contacts_content(panel_width, panel_height)
         else:
             use nyra_profile_content()
+
+    if tutorial_food:
+        use tutorial_focus(owner, tutorial_target)
 
 screen nyra_profile_content():
     $ portrait = nyra_avatars.get(player["avatar"])
@@ -110,6 +125,14 @@ screen nyra_profile_content():
         ("gold", _("Потрачено золота"), nyra_adventure_stats.get("gold_spent", 0)),
         ("met", _("Встречено персонажей"), "{}/{}".format(met, len(nyra_discoverable_characters))),
     )
+    if guild_registered:
+        textbutton _("Гильдейская карточка"):
+            id "profile_guild_card"
+            xalign 0.05
+            ypos 870
+            style "inventory_action_button"
+            text_size 33
+            action Show("nyra_guild_card")
     hbox:
         xalign 0.5
         ypos 255
@@ -185,8 +208,14 @@ screen nyra_talents_content(panel_height):
                                 text title size 35 color ("#FFE2A3" if chosen else "#DECFE4")
                                 text talent_descriptions[talent_id] size 29 color "#E9DCEF"
 
-screen nyra_skills_content():
-    text renpy.translate_string(_("Свободные очки: {}")).format(player["free_points"]):
+screen nyra_skills_content(draft):
+    $ pending_points = sum(draft.values())
+    $ remaining = player["free_points"] - pending_points
+    if player_points_tutorial:
+        timer 0.1 action SetVariable("player_points_tutorial", False)
+    if player["free_points"]:
+        text _("Распредели очки кнопками + и −, затем нажми «Сохранить».") xalign 0.5 ypos 210 size 26 color "#FFD992"
+    text renpy.translate_string(_("Свободные очки: {}")).format(remaining):
         id "skills_free_points"
         xalign 0.5
         ypos 241
@@ -195,26 +224,40 @@ screen nyra_skills_content():
     grid 2 5:
         xalign 0.5
         ypos 322
-        spacing 18
+        spacing 14
         for stat_key, stat_label in nyra_stat_labels:
+            $ invested = draft.get(stat_key, 0)
             fixed:
-                xysize (680, 126)
-                add Solid("#422547")
+                xysize (680, 106)
+                add Transform(nyra_creation_art + "stats/stat_row_bg.webp", xysize=(680, 106))
                 text renpy.translate_string(stat_label):
                     xpos 24
-                    xsize 375
+                    xsize 350
                     yalign 0.5
-                    size 39
+                    size 36
                     color "#FFF1DA"
-                text str(player_stat_value(stat_key)):
+                use nyra_creation_stat_button(stat_key, stat_label, False, 390,
+                    SetDict(draft, stat_key, invested - 1), invested > 0)
+                add Transform(nyra_creation_art + "stats/stat_value.webp", xysize=(108, 58)) xcenter 526 yalign 0.5
+                text str(player_stat_value(stat_key, invested)):
                     id ("skill_value_" + stat_key)
-                    xpos 437
+                    xpos 526
                     xanchor 0.5
                     yalign 0.5
-                    size 49
-                    color "#FFF1C1"
-                use nyra_stat_plus(stat_key, stat_label, (518, 6), (146, 114), label_size=58, retain_on_load=True)
+                    size 42
+                    color ("#AEE8A8" if invested else "#FFF1C1")
+                use nyra_creation_stat_button(stat_key, stat_label, True, 592,
+                    SetDict(draft, stat_key, invested + 1), remaining > 0)
         null
+    textbutton _("Сохранить"):
+        id "skills_save_allocation"
+        style "inventory_action_button"
+        xalign 0.5
+        ypos 926
+        xysize (320, 88)
+        text_size 38
+        sensitive (0 < pending_points <= player["free_points"])
+        action Function(player_save_stat_allocation, draft)
     if momo_bond_earned:
         text _("Дружба с Момо · +[momo_bond_attack] к атаке"):
             xalign 0.5

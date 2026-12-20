@@ -27,6 +27,7 @@ init python:
         bonus_used = min(amount, nyra_energy["bonus"])
         nyra_energy["bonus"] -= bonus_used
         nyra_energy["regular"] -= amount - bonus_used
+        satiety_change("nyra", -2 * amount)
         return True
 
     def _energy_free_slots():
@@ -46,7 +47,7 @@ init python:
         return _energy_fill("bonus", amount)
 
     def energy_reset_day():
-        nyra_energy.update(drinks=0, locked=False)
+        nyra_energy.update(bonus=0, drinks=0, locked=False)
 
     def energy_can_use_drink():
         return (

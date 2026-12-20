@@ -28,6 +28,7 @@ label day_02_short_break:
     nyra "Понравилось. Карту поняла. Уверенно — через раз."
     day01_momo "А я уверенно держала карту вверх ногами. Давай до звонка три раунда в камень, ножницы, бумагу?"
 
+    $ quest_begin_story("momo_school_break")
     jump momo_rps_match
 
 label academy_magic_lesson:
@@ -36,6 +37,7 @@ label academy_magic_lesson:
         jump academy_location
 
     scene academy_classroom_bg
+    show expression academy_instructor_art["magic"] as lesson_instructor at day01_partner_position
     show day01_nyra_sprite thinking at nyra_courtyard_position
     window auto
     if "magic" in academy_completed_subjects:
@@ -45,7 +47,7 @@ label academy_magic_lesson:
         "Над ладонью инструктора зажёгся маленький белый огонёк."
         academy_instructor "Выберите одну точку над ладонью. Дышите ровно и удерживайте внимание на этой точке, даже если огонёк дрогнет."
         academy_instructor "Что сделать, если свет начал мерцать?"
-        menu:
+        menu (keep_question=True):
             "Вернуть внимание к выбранной точке и дышать ровно.":
                 academy_instructor "Верно."
             "Задержать дыхание и следить за каждым движением огонька.":
@@ -54,11 +56,13 @@ label academy_magic_lesson:
         "Найра удержала свой первый огонёк до конца упражнения."
 
     $ academy_finish_lesson(magic_slot)
-    if academy_first_school_day():
-        show day01_momo_sprite happy at day01_partner_position
+    if academy_first_school_day() and not quest_completed("momo_first_cafeteria"):
+        hide lesson_instructor
+        show day01_momo_sprite happy at day01_partner_enter, sprite_happy
         day01_momo "Пойдём обедать? Столовая тут же, в левом корпусе. Покажу, где лучше сесть."
-        "Момо проводила Найру в столовую."
-        $ world_state["current_location"] = "dining_hall"
+        "Момо отметила дорогу к столовой." id academy_magic_lesson_e71afbef
+        $ quest_begin_story("momo_first_cafeteria")
+        $ momo_morning_stage = "cafeteria"
     jump academy_location
 
 label academy_monsters_lesson:
@@ -68,7 +72,8 @@ label academy_monsters_lesson:
 
     scene academy_classroom_bg
     show day01_nyra_sprite curious at nyra_courtyard_position
-    show training_slime_sprite at day01_partner_position
+    show expression academy_instructor_art["monsters"] as lesson_instructor at day01_partner_position
+    show training_slime_sprite at guild_companion_position
     window auto
     if "monsters" in academy_completed_subjects:
         academy_instructor "Посмотрите на след под слизнем. Зарисуйте, где полоса обрывается насухо, а где тянется дальше."
@@ -76,7 +81,7 @@ label academy_monsters_lesson:
     else:
         "Инструктор поставил на стол лоток. Слизень переполз через покрытое пылью дно."
         academy_instructor "Когда монстра не видно, посмотрите, что осталось на земле. Какой след мог оставить этот слизень?"
-        menu:
+        menu (keep_question=True):
             "Непрерывную блестящую полосу.":
                 academy_instructor "Верно."
             "Два ряда мелких отпечатков лап.":
@@ -84,9 +89,12 @@ label academy_monsters_lesson:
         academy_instructor "Слизень скользит всем телом. За ним остаётся непрерывная блестящая полоса без отпечатков лап."
 
     $ academy_finish_lesson(monsters_slot)
+    if momo_morning_stage == "monsters_lesson":
+        $ momo_morning_stage = None
     if encyclopedia_learn("slime", "trail"):
         "Найра записала новый факт о слизнях в энциклопедию."
     hide training_slime_sprite
+    hide lesson_instructor
     if academy_first_school_day() and not day_02_after_classes_done:
         call day_02_after_classes from academy_after_day_02_classes
     jump academy_location
@@ -107,8 +115,9 @@ label day_02_after_classes:
     $ tomorrow_subjects = ", ".join(renpy.translate_string(academy_subject_names[subject])
         for subject in academy_weekly_schedule[(calendar_weekday() + 1) % len(academy_weekdays)])
     day01_momo "На сегодня всё! Завтра по расписанию — [tomorrow_subjects]."
-    day01_momo "Если хочешь заработать монет в учебном подземелье, загляни на доску заданий в главном коридоре. Там ищут, кто принесёт слизь."
-    nyra "Спасибо. Сначала решу, куда мне хочется пойти."
+    if not guild_can_register():
+        day01_momo "Если хочешь заработать монет в учебном подземелье, загляни на доску заданий в главном коридоре. Там ищут, кто принесёт слизь."
+        nyra "Спасибо. Сначала решу, куда мне хочется пойти."
     $ day_02_after_classes_done = True
     if guild_can_register():
         call guild_first_registration from academy_after_guild_registration

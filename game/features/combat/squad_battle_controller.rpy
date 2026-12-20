@@ -6,6 +6,7 @@ default squad_command_used = False
 label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, support, background_kind=None, roster=None):
     $ squad_battle = SquadCombat(monster_id, starting_hp, difficulty, route_risk, support, roster=roster)
     $ squad_battle.background_kind = background_kind
+    $ squad_battle.background_file = battle_location_background(background_kind)
     call dungeon_hide_expedition_scene from dungeon_after_hiding_expedition_scene
     call combat_intro from dungeon_after_combat_intro
     $ squad_previous_quick_menu = quick_menu

@@ -5,18 +5,26 @@ screen day_02_breakfast_cooking(tutorial=True, freeform=False):
     default ingredient_slot = None
     default recipe_book = False
 
+    $ guided = tutorial and (momo_morning_stage == "cook" or quest_status("momo_guild_breakfast") in ("accepted", "progress"))
+    $ next_slot = next((index for index, ingredient in enumerate(day_02_breakfast_ingredients) if day_02_breakfast_slots[index] != ingredient), None)
+    $ target = ("breakfast_ingredient_" + day_02_breakfast_ingredients[ingredient_slot] if ingredient_slot is not None
+                else "breakfast_cook" if next_slot is None else "breakfast_slot_" + str(next_slot)) if guided else None
+
     if recipe_book:
         key "game_menu" action SetScreenVariable("recipe_book", False)
         use kitchen_recipe_book
     elif ingredient_slot is None:
-        key "game_menu" action Return("close")
-        use day_02_breakfast_counter(wrong_recipe, tutorial, freeform)
+        key "game_menu" action (Function(tutorial_focus_miss, "day_02_breakfast_cooking", target) if guided else Return("close"))
+        use day_02_breakfast_counter(wrong_recipe, tutorial, freeform, target)
     else:
         key "game_menu" action SetScreenVariable("ingredient_slot", None)
-        use day_02_breakfast_ingredient_picker(ingredient_slot)
+        use day_02_breakfast_ingredient_picker(ingredient_slot, target)
+
+    if guided:
+        use tutorial_focus("day_02_breakfast_cooking", target)
 
 
-screen day_02_breakfast_counter(wrong_recipe, tutorial, freeform=False):
+screen day_02_breakfast_counter(wrong_recipe, tutorial, freeform=False, target=None):
     add "gui/overlay/confirm.png"
 
     frame:
@@ -49,6 +57,7 @@ screen day_02_breakfast_counter(wrong_recipe, tutorial, freeform=False):
                         background Transform(inventory_art + "slot_idle.png", xysize=(inventory_slot_size, inventory_slot_size))
                         hover_background Transform(inventory_art + "slot_hover.png", xysize=(inventory_slot_size, inventory_slot_size))
                         alt renpy.translate_string(_("Слот {index}: {ingredient}")).format(index=index + 1, ingredient=ingredient_name)
+                        sensitive (not target or target == "breakfast_slot_" + str(index))
                         action SetScreenVariable("ingredient_slot", index)
 
                         if item_id:
@@ -56,6 +65,9 @@ screen day_02_breakfast_counter(wrong_recipe, tutorial, freeform=False):
                                 use inventory_slot((item_id, 1), show_drag_handle=False, show_amount=False)
                         else:
                             text _("Пусто") align (0.5, 0.5) size 34 color "#CBB3CF"
+
+                        if target == "breakfast_slot_" + str(index):
+                            use tutorial_marker(inventory_slot_size // 2)
 
             $ dish = kitchen_selected_dish(tutorial)
             if wrong_recipe or (not tutorial and dish and dish != kitchen_active_recipe):
@@ -97,7 +109,10 @@ screen day_02_breakfast_counter(wrong_recipe, tutorial, freeform=False):
                 textbutton _("Приготовить"):
                     id "breakfast_cook"
                     style "cooking_button"
+                    sensitive (not target or target == "breakfast_cook")
                     action If(dish, Return("cook"), SetScreenVariable("wrong_recipe", True))
+                if target == "breakfast_cook":
+                    use tutorial_marker(20, 40)
                 if not tutorial and not freeform:
                     textbutton _("Рецепты"):
                         id "kitchen_recipes"
@@ -106,10 +121,10 @@ screen day_02_breakfast_counter(wrong_recipe, tutorial, freeform=False):
                 textbutton _("Закрыть"):
                     id "breakfast_close"
                     style "cooking_button"
-                    action Return("close")
+                    action (Function(tutorial_focus_miss, "day_02_breakfast_cooking", target) if target else Return("close"))
 
 
-screen day_02_breakfast_ingredient_picker(slot_index):
+screen day_02_breakfast_ingredient_picker(slot_index, target=None):
     $ ingredients = [item_id for item_id, item in item_database.items() if item.get("cooking_ingredient") and inventory_has(item_id)]
     $ slot_number = slot_index + 1
 
@@ -143,10 +158,12 @@ screen day_02_breakfast_ingredient_picker(slot_index):
                         background Transform(inventory_art + "slot_idle.png", xysize=(inventory_slot_size, inventory_slot_size))
                         hover_background Transform(inventory_art + "slot_hover.png", xysize=(inventory_slot_size, inventory_slot_size))
                         alt ingredient_name
-                        sensitive (available > 0)
+                        sensitive (available > 0 and (not target or target == "breakfast_ingredient_" + item_id))
                         action [Function(day_02_set_breakfast_slot, slot_index, item_id), SetScreenVariable("wrong_recipe", False), SetScreenVariable("ingredient_slot", None)]
                         fixed:
                             use inventory_slot((item_id, 1), show_drag_handle=False, amount_label="×{}".format(available))
+                            if target == "breakfast_ingredient_" + item_id:
+                                use tutorial_marker(inventory_slot_size // 2)
 
         if len(ingredients) > 6:
             vbar:
@@ -218,12 +235,9 @@ screen kitchen_recipe_book():
             style "cooking_button"
             action SetScreenVariable("recipe_book", False)
 
-style cooking_button is button:
+style cooking_button is choice_button:
     xysize (344, 108)
     padding (40, 10)
-    idle_background Transform("gui/confirm/button_idle.png", xysize=(344, 108))
-    hover_background Transform("gui/confirm/button_hover.png", xysize=(344, 108))
-    insensitive_background Transform("gui/confirm/button_idle.png", xysize=(344, 108), alpha=0.5)
 
 style cooking_button_text is button_text:
     align (0.5, 0.5)

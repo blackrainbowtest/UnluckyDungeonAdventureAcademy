@@ -2,7 +2,12 @@ define guild_herb_order = "guild_silverleaf_order"
 define guild_beetle_order = "guild_watchpost_order"
 define guild_spider_order = "guild_missing_signs"
 
+define guild_rank_steps = ("F", "E", "D", "C")
+define guild_promotions = {"F": (4, 20), "E": (10, 50), "D": (16, 100)}
+
 default guild_registered = False
+default nyra_guild_rank = "F"
+default guild_rank_baseline = 0
 default guild_herb_report = None
 
 init python:
@@ -21,16 +26,37 @@ init python:
             calendar_elapsed_days() > 1 or game_calendar["hour"] >= 15)
 
     def guild_rank():
-        if not guild_registered:
-            return None
-        if not quest_completed(guild_herb_order):
-            return "F"
-        ranks = tuple(entry["rank"] for enemy, entry in encyclopedia_monsters.items() if monster_victories(enemy))
-        if sum(rank in ("E", "D") for rank in ranks) < 2:
-            return "E"
-        if starter_cave_medium_cleared and sum(rank in ("D", "C") for rank in ranks) >= 3:
-            return "C"
-        return "D"
+        return nyra_guild_rank if guild_registered else None
+
+    def guild_completed_contracts(minimum="F"):
+        rank_index = guild_rank_steps.index(minimum)
+        return sum(
+            run["state"] == "claimed"
+            for key, definition in quest_definitions.items()
+            if definition.get("guild_rank") and guild_rank_steps.index(definition["guild_rank"]) >= rank_index
+            for run in quest_runs.get(key, ())
+        )
+
+    def guild_promotion_ready():
+        rank = guild_rank()
+        promotion = guild_promotions.get(rank)
+        if promotion is None:
+            return False
+        needed, fee = promotion
+        return guild_completed_contracts(rank) - guild_rank_baseline >= needed and inventory["gold"] >= fee
+
+    def guild_promote():
+        global nyra_guild_rank, guild_rank_baseline
+        if world_state["current_location"] != "academy_guild" or not guild_promotion_ready():
+            return
+        rank = guild_rank()
+        inventory_spend_gold(guild_promotions[rank][1])
+        nyra_guild_rank = guild_rank_steps[guild_rank_steps.index(rank) + 1]
+        guild_rank_baseline = guild_completed_contracts(nyra_guild_rank)
+        renpy.notify(renpy.translate_string(_("Ранг гильдии повышен до {rank}.")).format(rank=nyra_guild_rank))
+
+    def guild_contract_available(rank):
+        return bool(guild_rank() and guild_rank_steps.index(guild_rank()) >= guild_rank_steps.index(rank))
 
     def guild_cave_difficulty_allowed(difficulty):
         return (difficulty == 1 or (difficulty == 2 and guild_rank() in ("D", "C"))

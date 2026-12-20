@@ -25,6 +25,23 @@ label day_01_nyra_room:
     show day01_nyra_sprite grateful
     nyra "Спасибо за сегодняшний день."
     day01_momo "Мне тоже было очень весело."
+    show day01_momo_sprite presenting
+    day01_momo "Устала с дороги? Держи энергетик. Открой сумку, выбери банку и нажми «Выпить»."
+    $ energy_spend()
+    $ inventory_add("energy_drink", allow_overflow=True)
+    $ momo_morning_stage = "first_drink"
+    $ quest_begin_story("momo_first_drink")
+    window hide
+    hide screen hud
+    $ day01_drink_finished = False
+    while not day01_drink_finished:
+        call screen hud(story_mode=True, location_title=_("Комната Найры"))
+        call screen nyra_inventory(tutorial_food="energy_drink")
+        $ day01_drink_finished = _return
+    show screen hud(story_mode=True, location_title=_("Комната Найры"))
+    $ quest_complete_story("momo_first_drink")
+    $ momo_morning_stage = None
+    window auto
     show day01_momo_sprite waving
     day01_momo "Отдыхай! Завтра тебя ждёт много нового."
     nyra "Спокойной ночи, Момо!"

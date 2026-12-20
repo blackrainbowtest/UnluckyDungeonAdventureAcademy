@@ -54,6 +54,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
     $ details_x = grid_x + grid_width + 92
     $ details_width = panel_width - details_x - grid_x
     $ slots = inventory["slots"][tab]
+    $ tutorial_index = next((index for index, stack in enumerate(slots) if stack and stack[0] == tutorial_food), None) if tutorial_food else None
     $ cell_count = inventory_visible_slot_count(tab, columns)
     $ rows = (cell_count + columns - 1) // columns
     $ content_height = rows * slot_step[1] - gap
@@ -117,7 +118,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
         draggroup:
             for index in range(cell_count):
                 $ stack = slots[index] if index < len(slots) else None
-                $ tutorial_target = bool(tutorial_food and stack and stack[0] == tutorial_food)
+                $ tutorial_target = index == tutorial_index
 
                 drag:
                     drag_name (tab, index)
@@ -127,7 +128,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                     drag_offscreen True
                     drag_handle ((0, 0, handle_size, handle_size) if stack else (0.0, 0.0, 1.0, 1.0))
                     mouse_drop True
-                    clicked SetDict(sheet, "inventory_selected", index)
+                    clicked (SetDict(sheet, "inventory_selected", index) if not tutorial_food or tutorial_target else None)
                     dragged renpy.curry(inventory_finish_drag)(owner, sheet, columns, slot_step, grid_size)
 
                     window:
@@ -139,22 +140,27 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                         fixed:
                             use inventory_slot(stack, slot_size=slot_size, handle_size=handle_size)
 
+                            if tutorial_target and selected != index:
+                                use tutorial_marker(slot_size // 2)
+
                             # Reserve the icon for moving the item. The rest
                             # of the slot lets the viewport claim a swipe.
                             if stack:
                                 button:
                                     id ("inventory_select_tutorial" if tutorial_target else "inventory_select_%s_%d" % (tab, index))
-                                    ypos handle_size
-                                    xysize (slot_size, slot_size - handle_size)
+                                    ypos (0 if tutorial_food else handle_size)
+                                    xysize (slot_size, slot_size if tutorial_food else slot_size - handle_size)
+                                    sensitive (not tutorial_food or tutorial_target)
                                     background None
                                     action SetDict(sheet, "inventory_selected", index)
 
-                                button:
-                                    xpos handle_size
-                                    xysize (slot_size - handle_size, handle_size)
-                                    background None
-                                    keyboard_focus False
-                                    action SetDict(sheet, "inventory_selected", index)
+                                if not tutorial_food:
+                                    button:
+                                        xpos handle_size
+                                        xysize (slot_size - handle_size, handle_size)
+                                        background None
+                                        keyboard_focus False
+                                        action SetDict(sheet, "inventory_selected", index)
 
     if content_height > grid_height:
         vbar:
@@ -222,6 +228,8 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                             $ use_item = None
 
                     if use_item is not None and (not tutorial_food or item_id == tutorial_food):
+                        if tutorial_food and usable:
+                            use tutorial_marker()
                         textbutton renpy.translate_string(use_label):
                             id "inventory_consume"
                             style "inventory_action_button"

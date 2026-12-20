@@ -75,7 +75,9 @@ screen character_profile(npc_id, in_visit=False, from_contacts=False):
                 textbutton title:
                     id ("character_profile_" + tab_id)
                     style "inventory_tab_button"
-                    xysize (285, 70)
+                    xysize (440, 78)
+                    text_xalign 0.5
+                    text_size 38
                     selected (tab == tab_id)
                     action SetScreenVariable("tab", tab_id)
 
@@ -112,26 +114,27 @@ screen character_profile(npc_id, in_visit=False, from_contacts=False):
                 else:
                     text _("Местоположение неизвестно.") align (0.5, 0.1) size 36 color "#FFF1C1"
             else:
-                vbox:
-                    pos (46, 54)
-                    xsize 1410
-                    spacing 32
-                    text renpy.translate_string(profile["details"]) size 42 color "#FFF1C1"
-                    if npc_id == "aurelia" and aurelia_night_seen:
-                        text renpy.translate_string(profile["revealed_details"]) size 38 color "#E9B2FF"
-                    text _("Любимая еда") id "character_favorite_food" size 42 color "#FFB2D9" bold True
-                    for item_id in profile["likes"]:
-                        text renpy.translate_string(item_database[item_id]["name"]) size 39 color "#FFF1C1"
-                    if profile["dislikes"]:
-                        text _("Нелюбимая еда") size 42 color "#9BDFFF" bold True
-                        for item_id in profile["dislikes"]:
-                            text renpy.translate_string(item_database[item_id]["name"]) size 39 color "#FFF1C1"
-                    if profile.get("materials"):
-                        text _("Любимые материалы") size 42 color "#9BDFFF" bold True
-                        text ", ".join(renpy.translate_string(item_database[item_id]["name"]) for item_id in profile["materials"]):
-                            size 39
-                            color "#FFF1C1"
-                            substitute False
+                viewport:
+                    pos (46, 44)
+                    xysize (1410, 740)
+                    mousewheel True
+                    draggable True
+                    scrollbars "vertical"
+                    vbox:
+                        xsize 1330
+                        spacing 18
+                        text renpy.translate_string(profile["details"]) size 38 color "#FFF1C1"
+                        if npc_id == "aurelia" and aurelia_night_seen:
+                            text renpy.translate_string(profile["revealed_details"]) size 35 color "#E9B2FF"
+                        $ tasted = character_tasted_food.get(npc_id, {})
+                        for affinity, heading, tint in (("liked", _("Любимая еда"), "#FFB2D9"), ("disliked", _("Нелюбимая еда"), "#9BDFFF")):
+                            text heading id ("character_favorite_food" if affinity == "liked" else "character_disliked_food") size 39 color tint bold True
+                            $ names = [renpy.translate_string(item_database[key]["name"]) for key, taste in tasted.items() if taste == affinity]
+                            text (", ".join(names) if names else _("Пока неизвестно")) size 35 color "#FFF1C1" substitute False
+                        if profile.get("materials"):
+                            text _("Любимые материалы") size 39 color "#9BDFFF" bold True
+                            text ", ".join(renpy.translate_string(item_database[key]["name"]) for key in profile["materials"]) size 35 color "#FFF1C1" substitute False
+
 
 screen character_profile_schedule(npc_id):
     $ hours, rooms = character_schedules[npc_id]
@@ -194,28 +197,64 @@ screen character_profile_schedule(npc_id):
 screen character_food_picker(npc_id):
     modal True
     zorder 150
+    default selected_food = None
     $ food = [item_id for item_id, item in item_database.items() if item.get("edible") and inventory_has(item_id)]
     $ title = renpy.translate_string(_("Угощение · {name}")).format(name=renpy.translate_string(character_profiles[npc_id]["name"]))
+    $ slot_size = 184 if renpy.variant("touch") else 176
 
-    use nyra_player_panel(title, _("Закрыть"), Return(), (980, 830)):
-        viewport:
-            pos (55, 163)
-            xysize (870, 580)
-            mousewheel True
-            draggable True
-            vbox:
-                xfill True
+    use nyra_player_panel(title, _("Закрыть"), Return(), (1480, 1060)):
+        if food:
+            vpgrid:
+                id "character_food_grid"
+                pos (78, 172)
+                xysize (slot_size * 3 + 74, 786)
+                cols 3
+                allow_underfull True
                 spacing 14
-                if not food:
-                    text _("В инвентаре нет еды для угощения.") size 37 color "#FFF1C1"
+                mousewheel True
+                draggable True
+                scrollbars "vertical"
                 for item_id in food:
-                    $ food_name = renpy.translate_string(item_database[item_id]["name"])
-                    textbutton "{} · ×{}".format(food_name, inventory_ingredient_portions(item_id)):
+                    $ picked = selected_food == item_id
+                    button:
                         id ("character_food_" + item_id)
-                        xfill True
-                        style "inventory_action_button"
-                        text_size 38
-                        action Return(item_id)
+                        xysize (slot_size, slot_size)
+                        padding (0, 0)
+                        background Transform(inventory_art + ("slot_hover.png" if picked else "slot_idle.png"), xysize=(slot_size, slot_size))
+                        hover_background Transform(inventory_art + "slot_hover.png", xysize=(slot_size, slot_size))
+                        alt renpy.translate_string(item_database[item_id]["name"])
+                        action SetScreenVariable("selected_food", item_id)
+                        use inventory_slot((item_id, 1), show_drag_handle=False, slot_size=slot_size,
+                                           amount_label="×{}".format(inventory_ingredient_portions(item_id)))
+
+            frame:
+                pos (745, 172)
+                xysize (650, 730)
+                padding (28, 30)
+                background Solid("#211228")
+                if selected_food:
+                    vbox:
+                        spacing 26
+                        use inventory_item_details(selected_food, 42, 31)
+                        $ known = character_known_food_affinity(npc_id, selected_food)
+                        if known:
+                            $ delta = character_friendship_delta(npc_id, character_gift_points[known])
+                            text _("{amount:+d} п. п. к отношениям").format(amount=delta):
+                                id "character_food_preview"
+                                size 35
+                                color ("#FFB0A8" if delta < 0 else "#BEE9AE")
+                        else:
+                            text _("Реакция пока неизвестна.") id "character_food_preview" size 34 color "#E0C9EB"
+                        textbutton _("Угостить"):
+                            id "character_food_confirm"
+                            style "inventory_action_button"
+                            yminimum 84
+                            text_size 36
+                            action Return(selected_food)
+                else:
+                    text _("Выбери еду из инвентаря.") size 36 color "#FFF1C1"
+        else:
+            text _("В инвентаре нет еды для угощения.") align (0.5, 0.5) size 37 color "#FFF1C1"
 
 screen momo_relationship():
     use character_relationship("momo")
