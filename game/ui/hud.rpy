@@ -31,7 +31,7 @@ init python:
 
 screen hud(story_mode=False, location_title=None):
     if exploration_ui_active():
-        $ eye_path = "images/ui/hud/eye_closed.png" if hud_collapsed else "images/ui/hud/eye_open.png"
+        $ eye_path = "images/ui/hud/eye_closed.webp" if hud_collapsed else "images/ui/hud/eye_open.webp"
         $ eye_size = (128, 128) if renpy.variant("touch") else (96, 96)
         $ guests = () if story_mode or momo_morning_stage else dormitory_guests(world_state["current_location"])
 
@@ -49,7 +49,7 @@ screen hud(story_mode=False, location_title=None):
 
         imagebutton:
             idle Transform(eye_path, xysize=eye_size)
-            hover Transform(eye_path.removesuffix(".png") + "_hover.png", xysize=eye_size)
+            hover Transform(eye_path.removesuffix(".webp") + "_hover.webp", xysize=eye_size)
             xalign 1.0
             yalign 0.0
             offset (-32, 32)
@@ -69,14 +69,14 @@ screen hud(story_mode=False, location_title=None):
                 at Transform(pos=(32, 32), zoom=0.4)
 
                 # Use panel-native coordinates and put its decorative frame over the portrait.
-                add Transform("images/ui/hud/hud_panel_avatar_bg.png", xysize=(488, 488)):
+                add Transform("images/ui/hud/hud_panel_avatar_bg.webp", xysize=(488, 488)):
                     pos (55, 45)
 
                 if avatar_path:
                     add Transform(avatar_path, xysize=(488, 488), fit="contain"):
                         pos (55, 45)
 
-                add "images/ui/hud/hud_panel.png"
+                add "images/ui/hud/hud_panel.webp"
 
                 button:
                     id "hud_profile"
@@ -106,7 +106,7 @@ screen hud(story_mode=False, location_title=None):
 
                         for capsule in energy_capsules():
                             add Transform(
-                                "images/ui/hud/energy/energy_" + capsule + ".png",
+                                "images/ui/hud/energy/energy_" + capsule + ".webp",
                                 xysize=(34, 76),
                             )
 
@@ -136,19 +136,23 @@ screen hud(story_mode=False, location_title=None):
                     $ tutorial_inventory = button_id == "hud_inventory" and momo_morning_stage in ("drink", "eat", "first_drink")
                     $ shortcut_action = Return(True) if tutorial_inventory and momo_morning_stage == "first_drink" else Jump("momo_morning_inventory") if tutorial_inventory else shortcut
                     $ guided = tutorial_inventory or (button_id == "hud_map" and guild_gate_tutorial) or (button_id == "hud_quests" and guild_quest_tutorial) or (button_id == "hud_skills" and player_points_tutorial and not momo_morning_stage)
+                    $ icon_size = (shortcut_size[0] * 3 // 4, shortcut_size[1] * 3 // 4)
+                    $ icon_path = "images/ui/hud/hud_icon_" + icon + ".webp"
+                    $ hover_icon_path = "images/ui/hud/hud_icon_quests_hover.webp" if icon == "quests" else icon_path
                     fixed:
                         xysize shortcut_size
-                        button:
+                        imagebutton:
                             id button_id
+                            style "button"
                             xysize shortcut_size
                             padding (0, 0)
                             background Transform("images/ui/hud/hud_button_idle.webp", xysize=shortcut_size)
                             hover_background Transform("images/ui/hud/hud_button_selected.webp", xysize=shortcut_size)
+                            idle Transform(icon_path, xysize=icon_size, fit="contain", align=(0.5, 0.5))
+                            hover Transform(hover_icon_path, xysize=icon_size, fit="contain", align=(0.5, 0.5))
                             alt title
                             action shortcut_action
                             sensitive (not momo_morning_stage or tutorial_inventory)
-                            add Transform("images/ui/hud/hud_icon_" + icon + ".webp",
-                                          xysize=(shortcut_size[0] * 3 // 4, shortcut_size[1] * 3 // 4), fit="contain") align (0.5, 0.5)
                         if guided:
                             use tutorial_marker(shortcut_size[0] // 2, color=("#D8B7F9" if button_id == "hud_skills" else "#FFDC56"))
 
@@ -239,7 +243,7 @@ screen hud_resource_bar(resource, y, current, maximum, mirrored=False):
     $ prefix = "enemy_hud_" if mirrored else "hud_"
     $ xzoom = -1.0 if mirrored else 1.0
 
-    add Transform(asset + "_icon.png", xzoom=xzoom) pos ((1311 if mirrored else 625), y - 13)
+    add Transform(asset + "_icon.webp", xzoom=xzoom) pos ((1311 if mirrored else 625), y - 13)
 
     fixed:
         pos ((205 if mirrored else 755), y)
@@ -248,13 +252,13 @@ screen hud_resource_bar(resource, y, current, maximum, mirrored=False):
         fixed:
             xysize (1099, 97)
             at Transform(xzoom=xzoom)
-            add (asset + "_bg.png")
+            add (asset + "_bg.webp")
 
             bar:
                 id (prefix + resource + "_bar")
                 style "hud_resource_bar"
                 value StaticValue(current, max(1, maximum))
-                left_bar (asset + "_fill.png")
+                left_bar (asset + "_fill.webp")
 
         text "{} / {}".format(current, maximum):
             id (prefix + resource + "_value")

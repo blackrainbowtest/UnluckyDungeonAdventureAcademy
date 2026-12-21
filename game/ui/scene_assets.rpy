@@ -8,20 +8,24 @@ init python:
         fallback_path = "images/locations/{}.webp".format(fallback) if fallback else None
         return location_backdrop(path, title, period=period, fallback=fallback_path)
 
-    def day01_sprite(character_id, emotion, name, png_files, mirror=None, fallback=None):
+    def day01_sprite(character_id, emotion, name, sprite_files, mirror=None, fallback=None):
         path = "images/characters/" + character_id + "/sprites/"
         if mirror is None:
             mirror = character_id != "nyra"
 
         def asset_for(attribute):
-            filename = character_id + "_" + attribute + ".png"
-            if path + filename in png_files:
-                return path + filename
-            return next(
-                (candidate for candidate in png_files
-                 if candidate.startswith(path) and candidate.endswith("/" + filename)),
-                None,
-            )
+            for extension in (".png", ".webp"):
+                filename = character_id + "_" + attribute + extension
+                if path + filename in sprite_files:
+                    return path + filename
+                candidate = next(
+                    (candidate for candidate in sprite_files
+                     if candidate.startswith(path) and candidate.endswith("/" + filename)),
+                    None,
+                )
+                if candidate:
+                    return candidate
+            return None
 
         asset = asset_for(emotion) or asset_for("neutral")
         if asset:

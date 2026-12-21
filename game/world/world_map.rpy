@@ -11,7 +11,7 @@ screen world_map(story_mode=False):
         xysize (1672, 941)
         at Transform(zoom=1.5, align=(0.5, 0.5))
 
-        add "images/maps/academy_map.png"
+        add "images/maps/academy_map.webp"
 
         $ mapped_locations = [(key, info) for key, info in location_database.items() if "map_plaque" in info]
         $ guided_location = quest_next_step(world_state["current_location"])
@@ -63,7 +63,7 @@ screen world_map(story_mode=False):
                     use tutorial_marker(icon_inset // 2, height // 2)
 
             if not available:
-                add Transform("images/ui/hud/ui_lock.png", xysize=(36, 36)):
+                add Transform("images/ui/hud/ui_lock.webp", xysize=(36, 36)):
                     id ("map_lock_" + location_id)
                     xcenter (x + name_center)
                     ycenter (y + height // 2)
@@ -74,8 +74,8 @@ screen world_map(story_mode=False):
             align (1.0, 0.0)
             offset (-12, 12)
             xysize (56, 56)
-            idle_background Transform("gui/file_slots/page_button_idle.png", xysize=(56, 56))
-            hover_background Transform("gui/file_slots/page_button_hover.png", xysize=(56, 56))
+            idle_background Transform("gui/file_slots/page_button_idle.webp", xysize=(56, 56))
+            hover_background Transform("gui/file_slots/page_button_hover.webp", xysize=(56, 56))
             text_size 30
             alt _("Закрыть карту")
             action (Function(tutorial_focus_miss, "world_map", "map_main_gate") if guild_gate_tutorial else Hide("world_map"))

@@ -14,7 +14,7 @@ screen kitchen_workspace(initial_dish):
     fixed:
         align (0.5, 0.5)
         xysize (2020, 1210)
-        add Frame(inventory_art + "inventory_panel.png", 85, 85)
+        add Frame(inventory_art + "inventory_panel.webp", 85, 85)
         text _("Готовка") xalign 0.5 ypos 57 size 54 color "#FFF1C1"
         textbutton _("Закрыть"):
             id "kitchen_close"
@@ -32,10 +32,10 @@ screen kitchen_workspace(initial_dish):
                 pos (92, 169)
                 xysize (705, 805)
                 add Solid("#211429")
-                if renpy.loadable("images/ui/kitchen/station.png"):
-                    add Transform("images/ui/kitchen/station.png", xysize=(705, 805), fit="contain")
-                if renpy.loadable("images/ui/kitchen/pot.png"):
-                    add Transform("images/ui/kitchen/pot.png", xysize=(455, 410), fit="contain") align (0.5, 0.44)
+                if renpy.loadable("images/ui/kitchen/station.webp"):
+                    add Transform("images/ui/kitchen/station.webp", xysize=(705, 805), fit="contain")
+                if renpy.loadable("images/ui/kitchen/pot.webp"):
+                    add Transform("images/ui/kitchen/pot.webp", xysize=(455, 410), fit="contain") align (0.5, 0.44)
                 else:
                     use kitchen_item_picture(dish, 370, (0.5, 0.44))
                 text (_("Можно приготовить") if ready else _("Нужны ингредиенты")):
@@ -118,7 +118,7 @@ screen kitchen_recipe_picker(selected):
     fixed:
         align (0.5, 0.5)
         xysize (2020, 1210)
-        add Frame(inventory_art + "inventory_panel.png", 85, 85)
+        add Frame(inventory_art + "inventory_panel.webp", 85, 85)
         text _("Книга рецептов") xpos 100 ypos 168 size 43 color "#E9B2FF"
         $ recipes = [key for key in kitchen_recipes if kitchen_knows_recipe(key)]
         vpgrid:
@@ -134,7 +134,7 @@ screen kitchen_recipe_picker(selected):
                     id ("kitchen_recipe_" + recipe)
                     style "inventory_action_button"
                     xysize (424, 358)
-                    selected_background Frame(inventory_art + "slot_hover.png", 22, 22)
+                    selected_background Frame(inventory_art + "slot_hover.webp", 22, 22)
                     selected recipe == selected
                     action [Function(renpy.set_screen_variable, "dish", recipe, screen="kitchen_workspace"), Hide("kitchen_recipe_picker")]
                     vbox:
@@ -151,7 +151,7 @@ screen kitchen_item_picture(item_id, edge, alignment=(0.0, 0.5)):
     fixed:
         align alignment
         xysize (edge, edge)
-        add Frame(inventory_art + "slot_idle.png", 22, 22)
+        add Frame(inventory_art + "slot_idle.webp", 22, 22)
         if art:
             add Transform(art, xysize=(edge - 12, edge - 12), fit="contain") align (0.5, 0.5)
         else:
@@ -166,7 +166,7 @@ screen kitchen_mastery_stars(dish):
         text renpy.translate_string(_("Мастерство {rank}/3")).format(rank=rank) size 28 yalign 0.5
 
 screen kitchen_action(button_id, title, icon, action, enabled=True):
-    $ path = "images/ui/kitchen/" + icon + ".png" if icon else None
+    $ path = "images/ui/kitchen/" + icon + ".webp" if icon else None
     button:
         id button_id
         style "cooking_button"

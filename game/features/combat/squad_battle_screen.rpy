@@ -20,7 +20,7 @@ define squad_battle_backgrounds = {
 
 init python:
     def squad_combat_art(character_id):
-        path = "images/characters/{0}/sprites/combat/{0}_combat.png".format(character_id)
+        path = "images/characters/{0}/sprites/combat/{0}_combat.webp".format(character_id)
         return path if renpy.loadable(path) else None
 
     def squad_battle_position(unit):
@@ -38,7 +38,7 @@ init python:
                 return art
             if unit["entity"] != "nyra":
                 npc_id = unit["entity"]
-                path = "images/characters/{0}/sprites/special/{0}_combat.png".format(npc_id)
+                path = "images/characters/{0}/sprites/special/{0}_combat.webp".format(npc_id)
                 if renpy.loadable(path):
                     return path
                 if not character_profile_portrait(npc_id):
@@ -272,7 +272,7 @@ screen squad_battle_sprite_layer(art, visual, key, living, before_hp):
     $ reaction = squad_sprite_reaction(visual, key, living or not before_hp)
     add art at reaction align (0.5, 1.0)
     if visual["reactions"].get(key) in ("block", "ready"):
-        $ shield = Transform("images/ui/combat/guard.png", xysize=(82, 82), fit="contain")
+        $ shield = Transform("images/ui/combat/guard.webp", xysize=(82, 82), fit="contain")
         add shield at squad_battle_number_motion(visual["hold"]) xalign 0.5 yalign 0.74
 
 screen squad_battle_unit_status(battle, unit, selected, targetable, affected, damage):

@@ -12,7 +12,7 @@ init 1 python hide:
         "devout": "explaining", "holding_food_basket": "talking",
         "sad": "worried", "relieved": "warm_smile",
     }.items():
-        path = "images/characters/aurelia/sprites/aurelia_" + pose + ".png"
+        path = "images/characters/aurelia/sprites/aurelia_" + pose + ".webp"
         renpy.image(("aurelia_dormitory_sprite", pose),
                     day01_sprite("aurelia", pose if path in sprites else fallback, "Аурелия", sprites))
 

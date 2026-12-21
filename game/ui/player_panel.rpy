@@ -5,7 +5,7 @@ screen nyra_player_panel(title, close_label, close_action, panel_size, close_id=
     fixed:
         align (0.5, 0.5)
         xysize panel_size
-        add Frame(inventory_art + "inventory_panel.png", 85, 85)
+        add Frame(inventory_art + "inventory_panel.webp", 85, 85)
 
         text title:
             xalign 0.5

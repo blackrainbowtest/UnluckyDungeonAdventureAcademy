@@ -8,7 +8,7 @@ init 1 python hide:
         "serious": "neutral", "warm_smile": "greeting",
         "presenting_contract": "explaining", "checking_herbs": "explaining",
     }.items():
-        path = "images/characters/liriel/sprites/liriel_" + pose + ".png"
+        path = "images/characters/liriel/sprites/liriel_" + pose + ".webp"
         renpy.image(("guild_liriel_sprite", pose),
                     day01_sprite("liriel", pose if path in art else fallback, _("Лириэль"), art))
 

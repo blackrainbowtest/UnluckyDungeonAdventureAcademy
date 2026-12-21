@@ -54,7 +54,7 @@ screen nyra_character_sheet_content(initial_tab, owner, tutorial_food=None, batt
     fixed:
         align (0.5, 0.5)
         xysize (panel_width, panel_height)
-        add Frame(inventory_art + "inventory_panel.png", 85, 85)
+        add Frame(inventory_art + "inventory_panel.webp", 85, 85)
         if tab != "profile":
             text name xalign 0.5 ypos 45 color "#FFF1C1" size 56 substitute False
         textbutton "×":
@@ -139,7 +139,7 @@ screen nyra_profile_content():
         spacing 64
         fixed:
             xysize (540, 540)
-            add Transform("images/ui/hud/hud_panel_avatar_bg.png", xysize=(540, 540))
+            add Transform("images/ui/hud/hud_panel_avatar_bg.webp", xysize=(540, 540))
             if portrait and renpy.loadable(portrait):
                 add Transform(portrait, xysize=(540, 540), fit="contain") align (0.5, 0.5)
         vbox:
@@ -203,7 +203,7 @@ screen nyra_talents_content(panel_height):
                         hbox:
                             spacing 16
                             if not chosen:
-                                add Transform("images/ui/hud/ui_lock.png", xysize=(34, 34), fit="contain")
+                                add Transform("images/ui/hud/ui_lock.webp", xysize=(34, 34), fit="contain")
                             vbox:
                                 text title size 35 color ("#FFE2A3" if chosen else "#DECFE4")
                                 text talent_descriptions[talent_id] size 29 color "#E9DCEF"

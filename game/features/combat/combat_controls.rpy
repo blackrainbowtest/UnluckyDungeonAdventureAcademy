@@ -8,11 +8,11 @@ define combat_edge = 48
 define combat_actions_y = 1246
 define combat_touch_actions_y = 1204
 define combat_action_icons = {
-    "attack": "images/ui/combat/attack.png",
-    "defense": "images/ui/combat/guard.png",
+    "attack": "images/ui/combat/attack.webp",
+    "defense": "images/ui/combat/guard.webp",
     "magic": "images/ui/hud/hud_icon_skills.webp",
     "items": "images/ui/hud/hud_icon_inventory.webp",
-    "inspect": "images/ui/dungeon_findings/inspect.png",
+    "inspect": "images/ui/dungeon_findings/inspect.webp",
 }
 
 style combat_command is button:

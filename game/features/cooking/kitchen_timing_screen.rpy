@@ -45,7 +45,7 @@ screen kitchen_timing(timing):
         fixed:
             align (0.5, 0.5)
             xysize (1540, 1020)
-            add Frame(inventory_art + "inventory_panel.png", 85, 85)
+            add Frame(inventory_art + "inventory_panel.webp", 85, 85)
             text _("Готовка") align (0.5, 0.08) size 55 color "#FFF1C1"
             text _("Нажми, когда ромб окажется на зелёном участке.") align (0.5, 0.183) size 39 color "#F6E7EE"
             add KitchenDial(timing.position(), timing.center - timing.radius, timing.center + timing.radius) align (0.5, 0.64)

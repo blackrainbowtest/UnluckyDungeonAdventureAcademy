@@ -159,7 +159,7 @@ define -1 dungeon_materials = {
         "name": name,
         "description": _("Материал для ремесла, добытый в подземелье."),
         "type": "resource", "rarity": "rare", "max_stack": 50,
-        "icons": {"small": "images/items/small/" + item_id + ".png"},
+        "icons": {"small": "images/items/small/" + item_id + ".webp"},
     }
     for group in dungeon_material_groups.values() for item_id, name in group.items()
 }

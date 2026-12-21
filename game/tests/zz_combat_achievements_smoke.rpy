@@ -162,9 +162,9 @@ testcase cpa_asset_paths:
     run Language(None)
     run Start("cib_kitchen_start")
     assert id "kitchen_recipes"
-    assert eval all(renpy.image_size("images/ui/kitchen/" + name + ".png") == (1254, 1254) for name in ("station", "pot"))
-    assert eval all(renpy.image_size("images/ui/kitchen/" + name + ".png") == (256, 256) for name in ("recipes", "buy"))
-    assert eval all(renpy.image_size("images/ui/inventory/tab_" + name + ".png") == (256, 256) for name in ("resources", "equipment"))
+    assert eval all(renpy.image_size("images/ui/kitchen/" + name + ".webp") == (1254, 1254) for name in ("station", "pot"))
+    assert eval all(renpy.image_size("images/ui/kitchen/" + name + ".webp") == (256, 256) for name in ("recipes", "buy"))
+    assert eval all(renpy.image_size("images/ui/inventory/tab_" + name + ".webp") == (256, 256) for name in ("resources", "equipment"))
     run SetDict(renpy.session, "cpa_dishes", ("apple_oat_crumble", "berry_dessert", "blueberry_curd", "cheese_flatbread", "chickpea_chowder", "cooked_chicken", "forest_cream_soup", "hunter_pita", "lemon_fish_salad", "mint_lemonade", "pepper_chicken", "plum_cheese_toast", "plum_compote", "rosemary_potatoes", "strawberry_pancakes", "tomato_flatbread"))
     assert eval all(renpy.image_size(item_database[dish]["icons"]["small"]) == (256, 256) for dish in renpy.session["cpa_dishes"])
     exit

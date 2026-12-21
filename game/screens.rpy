@@ -42,13 +42,13 @@ style prompt_text is gui_text:
 
 style bar:
     ysize gui.bar_size
-    left_bar Frame("gui/bar/left.png", gui.bar_borders, tile=gui.bar_tile)
-    right_bar Frame("gui/bar/right.png", gui.bar_borders, tile=gui.bar_tile)
+    left_bar Frame("gui/bar/left.webp", gui.bar_borders, tile=gui.bar_tile)
+    right_bar Frame("gui/bar/right.webp", gui.bar_borders, tile=gui.bar_tile)
 
 style vbar:
     xsize gui.bar_size
-    top_bar Frame("gui/bar/top.png", gui.vbar_borders, tile=gui.bar_tile)
-    bottom_bar Frame("gui/bar/bottom.png", gui.vbar_borders, tile=gui.bar_tile)
+    top_bar Frame("gui/bar/top.webp", gui.vbar_borders, tile=gui.bar_tile)
+    bottom_bar Frame("gui/bar/bottom.webp", gui.vbar_borders, tile=gui.bar_tile)
 
 style scrollbar:
     ysize gui.scrollbar_size
@@ -73,7 +73,7 @@ style vslider:
 
 style frame:
     padding gui.frame_borders.padding
-    background Frame("gui/frame.png", gui.frame_borders, tile=gui.frame_tile)
+    background Frame("gui/frame.webp", gui.frame_borders, tile=gui.frame_tile)
 
 
 
@@ -119,7 +119,7 @@ style window:
     yalign gui.textbox_yalign
     ysize gui.textbox_height
 
-    background Image("gui/textbox.png", xalign=0.5, yalign=1.0)
+    background Image("gui/textbox.webp", xalign=0.5, yalign=1.0)
 
 style namebox:
     xpos gui.name_xpos
@@ -128,7 +128,7 @@ style namebox:
     ypos gui.name_ypos
     ysize gui.namebox_height
 
-    background Frame("gui/namebox.png", gui.namebox_borders, tile=gui.namebox_tile, xalign=gui.name_xalign)
+    background Frame("gui/namebox.webp", gui.namebox_borders, tile=gui.namebox_tile, xalign=gui.name_xalign)
     padding gui.namebox_borders.padding
 
 style say_label:
@@ -599,7 +599,7 @@ screen main_menu():
     tag menu
 
     # Основной фон академии.
-    add "gui/main_menu/background.png"
+    add "gui/main_menu/background.webp"
 
     default music_seek_value = MenuMusicSeekValue()
     on "show" action Function(menu_music_start)
@@ -644,20 +644,20 @@ screen main_menu():
 
         button:
             action Function(menu_music_step, -1)
-            add "gui/music_player/previous.png":
+            add "gui/music_player/previous.webp":
                 align (0.5, 0.5)
                 if renpy.variant("android"):
                     xysize (180, 180)
         button:
             action Function(menu_music_toggle)
             # Та же проверка состояния с учётом спецификации перемотки <from ...>.
-            add ("gui/music_player/play.png" if renpy.music.get_pause(channel="music") or menu_music_current() not in menu_music_tracks else "gui/music_player/pause.png"):
+            add ("gui/music_player/play.webp" if renpy.music.get_pause(channel="music") or menu_music_current() not in menu_music_tracks else "gui/music_player/pause.webp"):
                 align (0.5, 0.5)
                 if renpy.variant("android"):
                     xysize (180, 180)
         button:
             action Function(menu_music_step, 1)
-            add "gui/music_player/next.png":
+            add "gui/music_player/next.webp":
                 align (0.5, 0.5)
                 if renpy.variant("android"):
                     xysize (180, 180)
@@ -666,8 +666,8 @@ screen main_menu():
 
     # 1. Новая игра.
     imagebutton:
-        idle "gui/main_menu/new_game_idle.png"
-        hover "gui/main_menu/new_game_hover.png"
+        idle "gui/main_menu/new_game_idle.webp"
+        hover "gui/main_menu/new_game_hover.webp"
         xpos 1652
         ypos 50
         xsize 940
@@ -676,9 +676,9 @@ screen main_menu():
 
     # 2. Продолжить игру.
     imagebutton:
-        idle "gui/main_menu/continue_idle.png"
-        hover "gui/main_menu/continue_hover.png"
-        insensitive "gui/main_menu/continue_insensitive.png"
+        idle "gui/main_menu/continue_idle.webp"
+        hover "gui/main_menu/continue_hover.webp"
+        insensitive "gui/main_menu/continue_insensitive.webp"
         xpos 1652
         ypos 290
         xsize 940
@@ -688,8 +688,8 @@ screen main_menu():
 
     # 3. Загрузить сохранение.
     imagebutton:
-        idle "gui/main_menu/load_idle.png"
-        hover "gui/main_menu/load_hover.png"
+        idle "gui/main_menu/load_idle.webp"
+        hover "gui/main_menu/load_hover.webp"
         xpos 1652
         ypos 530
         xsize 940
@@ -698,8 +698,8 @@ screen main_menu():
 
     # 4. Настройки.
     imagebutton:
-        idle "gui/main_menu/settings_idle.png"
-        hover "gui/main_menu/settings_hover.png"
+        idle "gui/main_menu/settings_idle.webp"
+        hover "gui/main_menu/settings_hover.webp"
         xpos 1652
         ypos 770
         xsize 940
@@ -708,8 +708,8 @@ screen main_menu():
 
     # 5. Помощь.
     imagebutton:
-        idle "gui/main_menu/help_idle.png"
-        hover "gui/main_menu/help_hover.png"
+        idle "gui/main_menu/help_idle.webp"
+        hover "gui/main_menu/help_hover.webp"
         xpos 1652
         ypos 1084
         xsize 236
@@ -718,8 +718,8 @@ screen main_menu():
 
     # 6. Об игре.
     imagebutton:
-        idle "gui/main_menu/about_idle.png"
-        hover "gui/main_menu/about_hover.png"
+        idle "gui/main_menu/about_idle.webp"
+        hover "gui/main_menu/about_hover.webp"
         xpos 1972
         ypos 1084
         xsize 236
@@ -728,8 +728,8 @@ screen main_menu():
 
     # 7. Выход из игры.
     imagebutton:
-        idle "gui/main_menu/exit_idle.png"
-        hover "gui/main_menu/exit_hover.png"
+        idle "gui/main_menu/exit_idle.webp"
+        hover "gui/main_menu/exit_hover.webp"
         xpos 2291
         ypos 1084
         xsize 236
@@ -747,7 +747,7 @@ style menu_music_seek is bar:
     # Было: полосы и бегунок высотой 70 px.
     left_bar Solid("#88187a", ysize=28)
     right_bar Solid("#351331", ysize=28)
-    thumb Transform("gui/preferences/slider_thumb.png", xysize=(28, 28))
+    thumb Transform("gui/preferences/slider_thumb.webp", xysize=(28, 28))
     thumb_align 0.5
     thumb_offset 0
 
@@ -755,9 +755,9 @@ style menu_music_button is gui_button:
     # Было: xysize (128, 104)
     xysize (120, 120)
     padding (0, 0)
-    idle_background "gui/music_player/page_button_idle.png"
-    hover_background "gui/music_player/page_button_hover.png"
-    insensitive_background "gui/music_player/page_button_insensitive.png"
+    idle_background "gui/music_player/page_button_idle.webp"
+    hover_background "gui/music_player/page_button_hover.webp"
+    insensitive_background "gui/music_player/page_button_insensitive.webp"
 
 style menu_music_button_text is gui_button_text:
     size 36
@@ -783,7 +783,7 @@ style main_menu_frame:
     xsize 560
     yfill True
 
-    background "gui/overlay/main_menu.png"
+    background "gui/overlay/main_menu.webp"
 
 style main_menu_vbox:
     xalign 1.0
@@ -930,7 +930,7 @@ style game_menu_outer_frame:
     top_padding 240
 
     # Старое наложение:
-    # background "gui/overlay/game_menu.png"
+    # background "gui/overlay/game_menu.webp"
 
     # Убираем стандартное наложение:
     background None
@@ -1092,8 +1092,8 @@ screen file_slots(title):
                             action FileAction(slot)
 
                             xysize slot_size
-                            background ("gui/file_slots/empty_slot_phone_idle.png" if phone_layout else "gui/file_slots/empty_slot_idle.png")
-                            hover_background ("gui/file_slots/empty_slot_phone_hover.png" if phone_layout else "gui/file_slots/empty_slot_hover.png")
+                            background ("gui/file_slots/empty_slot_phone_idle.webp" if phone_layout else "gui/file_slots/empty_slot_idle.webp")
+                            hover_background ("gui/file_slots/empty_slot_phone_hover.webp" if phone_layout else "gui/file_slots/empty_slot_hover.webp")
 
                             # Было: has vbox. Fixed позволяет привязать пустую подпись к низу карточки.
                             # Было: has fixed (без явного размера внутренней области).
@@ -1178,9 +1178,9 @@ screen file_slots(title):
                             xalign 1.0
                             yalign 0.0
                             offset (-8, 8)
-                            idle_background Transform("gui/file_slots/page_button_idle.png", xysize=delete_size)
-                            hover_background Transform("gui/file_slots/page_button_hover.png", xysize=delete_size)
-                            insensitive_background Transform("gui/file_slots/page_button_insensitive.png", xysize=delete_size)
+                            idle_background Transform("gui/file_slots/page_button_idle.webp", xysize=delete_size)
+                            hover_background Transform("gui/file_slots/page_button_hover.webp", xysize=delete_size)
+                            insensitive_background Transform("gui/file_slots/page_button_insensitive.webp", xysize=delete_size)
                             text_size (38 if phone_layout else 30)
                             alt _("Удалить сохранение")
                             action FileDelete(slot, confirm=False)
@@ -1269,17 +1269,17 @@ style page_button:
     # Полный PNG без Frame: сохраняем цветы, пропорции и прозрачность.
     xysize (120, 120)
     padding (0, 0)
-    idle_background "gui/file_slots/page_button_idle.png"
-    hover_background "gui/file_slots/page_button_hover.png"
-    insensitive_background "gui/file_slots/page_button_insensitive.png"
+    idle_background "gui/file_slots/page_button_idle.webp"
+    hover_background "gui/file_slots/page_button_hover.webp"
+    insensitive_background "gui/file_slots/page_button_insensitive.webp"
 
-    # selected_idle_background "gui/file_slots/page_button_idle.png"
-    # selected_hover_background "gui/file_slots/page_button_hover.png"
+    # selected_idle_background "gui/file_slots/page_button_idle.webp"
+    # selected_hover_background "gui/file_slots/page_button_hover.webp"
 
-    selected_idle_background "gui/file_slots/page_button_select.png"
-    selected_hover_background "gui/file_slots/page_button_select.png"
+    selected_idle_background "gui/file_slots/page_button_select.webp"
+    selected_hover_background "gui/file_slots/page_button_select.webp"
 
-    selected_insensitive_background "gui/file_slots/page_button_insensitive.png"
+    selected_insensitive_background "gui/file_slots/page_button_insensitive.webp"
 
 
 style page_button_text:
@@ -1464,8 +1464,8 @@ style radio_button:
     # foreground "gui/button/radio_[prefix_]foreground.png"
 
     # Новое оформление:
-    foreground "gui/preferences/radio_idle.png"
-    selected_foreground "gui/preferences/radio_selected.png"
+    foreground "gui/preferences/radio_idle.webp"
+    selected_foreground "gui/preferences/radio_selected.webp"
 
 style radio_button_text:
     properties gui.text_properties("radio_button")
@@ -1482,8 +1482,8 @@ style check_button:
     # foreground "gui/button/check_[prefix_]foreground.png"
 
     # Новое оформление:
-    foreground "gui/preferences/checkbox_idle.png"
-    selected_foreground "gui/preferences/checkbox_selected.png"
+    foreground "gui/preferences/checkbox_idle.webp"
+    selected_foreground "gui/preferences/checkbox_selected.webp"
 
 style check_button_text:
     properties gui.text_properties("check_button")
@@ -1494,9 +1494,9 @@ style slider_slider:
     xsize 700
     
     # Новое оформление:
-    left_bar "gui/preferences/slider_fill.png"
-    right_bar "gui/preferences/slider_track.png"
-    thumb "gui/preferences/slider_thumb.png"
+    left_bar "gui/preferences/slider_fill.webp"
+    right_bar "gui/preferences/slider_track.webp"
+    thumb "gui/preferences/slider_thumb.webp"
 
 style slider_button:
     properties gui.button_properties("slider_button")
@@ -1853,7 +1853,7 @@ style confirm_button_text is gui_medium_button_text
 
 
 style confirm_frame:
-    background Frame([ "gui/confirm_frame.png", "gui/frame.png"], gui.confirm_frame_borders, tile=gui.frame_tile)
+    background Frame([ "gui/confirm_frame.png", "gui/frame.webp"], gui.confirm_frame_borders, tile=gui.frame_tile)
     padding gui.confirm_frame_borders.padding
     xalign .5
     yalign .5
@@ -1913,7 +1913,7 @@ style skip_triangle is skip_text
 
 style skip_frame:
     ypos gui.skip_ypos
-    background Frame("gui/skip.png", gui.skip_frame_borders, tile=gui.frame_tile)
+    background Frame("gui/skip.webp", gui.skip_frame_borders, tile=gui.frame_tile)
     padding gui.skip_frame_borders.padding
 
 style skip_text:
@@ -2080,7 +2080,7 @@ style nvl_window:
     xfill True
     yfill True
 
-    background "gui/nvl.png"
+    background "gui/nvl.webp"
     padding gui.nvl_borders.padding
 
 style nvl_entry:
@@ -2178,8 +2178,8 @@ style bubble_what:
     layout "subtitle"
     color "#000"
 
-define bubble.frame = Frame("gui/bubble.png", 55, 55, 55, 95)
-define bubble.thoughtframe = Frame("gui/thoughtbubble.png", 55, 55, 55, 55)
+define bubble.frame = Frame("gui/bubble.webp", 55, 55, 55, 95)
+define bubble.thoughtframe = Frame("gui/thoughtbubble.webp", 55, 55, 55, 55)
 
 define bubble.properties = {
     "bottom_left" : {
@@ -2250,15 +2250,15 @@ screen quick_menu():
 
 style window:
     variant "small"
-    background "gui/phone/textbox.png"
+    background "gui/phone/textbox.webp"
 
 style nvl_window:
     variant "small"
-    background "gui/phone/nvl.png"
+    background "gui/phone/nvl.webp"
 
 style main_menu_frame:
     variant "small"
-    background "gui/phone/overlay/main_menu.png"
+    background "gui/phone/overlay/main_menu.webp"
 
 style game_menu_navigation_frame:
     variant "small"
@@ -2279,14 +2279,14 @@ style pref_vbox:
 style bar:
     variant "small"
     ysize gui.bar_size
-    left_bar Frame("gui/phone/bar/left.png", gui.bar_borders, tile=gui.bar_tile)
-    right_bar Frame("gui/phone/bar/right.png", gui.bar_borders, tile=gui.bar_tile)
+    left_bar Frame("gui/phone/bar/left.webp", gui.bar_borders, tile=gui.bar_tile)
+    right_bar Frame("gui/phone/bar/right.webp", gui.bar_borders, tile=gui.bar_tile)
 
 style vbar:
     variant "small"
     xsize gui.bar_size
-    top_bar Frame("gui/phone/bar/top.png", gui.vbar_borders, tile=gui.bar_tile)
-    bottom_bar Frame("gui/phone/bar/bottom.png", gui.vbar_borders, tile=gui.bar_tile)
+    top_bar Frame("gui/phone/bar/top.webp", gui.vbar_borders, tile=gui.bar_tile)
+    bottom_bar Frame("gui/phone/bar/bottom.webp", gui.vbar_borders, tile=gui.bar_tile)
 
 style scrollbar:
     variant "small"
@@ -2324,25 +2324,25 @@ style slider_slider:
 style menu_music_button:
     variant "android"
     xysize (180, 180)
-    idle_background Transform("gui/music_player/page_button_idle.png", xysize=(180, 180))
-    hover_background Transform("gui/music_player/page_button_hover.png", xysize=(180, 180))
-    insensitive_background Transform("gui/music_player/page_button_insensitive.png", xysize=(180, 180))
+    idle_background Transform("gui/music_player/page_button_idle.webp", xysize=(180, 180))
+    hover_background Transform("gui/music_player/page_button_hover.webp", xysize=(180, 180))
+    insensitive_background Transform("gui/music_player/page_button_insensitive.webp", xysize=(180, 180))
 
 style menu_music_seek:
     variant "android"
     xysize (576, 56)
     left_bar Solid("#88187a", ysize=56)
     right_bar Solid("#351331", ysize=56)
-    thumb Transform("gui/preferences/slider_thumb.png", xysize=(56, 56))
+    thumb Transform("gui/preferences/slider_thumb.webp", xysize=(56, 56))
 
 # Полоса и диапазон движения получают одну ширину; PNG на ПК не меняются.
 style slider_slider:
     variant "android"
     xsize (1200 if renpy.variant("small") else 700)
     ysize 70
-    left_bar Transform("gui/preferences/slider_fill.png", xysize=(1200 if renpy.variant("small") else 700, 70))
-    right_bar Transform("gui/preferences/slider_track.png", xysize=(1200 if renpy.variant("small") else 700, 70))
-    thumb Transform("gui/preferences/slider_thumb.png", xysize=(70, 70))
+    left_bar Transform("gui/preferences/slider_fill.webp", xysize=(1200 if renpy.variant("small") else 700, 70))
+    right_bar Transform("gui/preferences/slider_track.webp", xysize=(1200 if renpy.variant("small") else 700, 70))
+    thumb Transform("gui/preferences/slider_thumb.webp", xysize=(70, 70))
     bar_resizing False
     thumb_offset 0
     thumb_align 0.5

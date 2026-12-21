@@ -30,7 +30,7 @@ define forge_material_items = {
                      else forge_material_values[forge_material_rank.get(item_id, "uncommon")], craft_material=True)
        for item_id, item in dungeon_materials.items()},
     **{item_id: dict(name=row[0], type="resource", max_stack=50, rarity=row[1], value=row[2], craft_material=True,
-                     icons={"small": "images/items/small/" + item_id + ".png"})
+                     icons={"small": "images/items/small/" + item_id + ".webp"})
        for item_id, row in forge_new_materials.items()},
 }
 

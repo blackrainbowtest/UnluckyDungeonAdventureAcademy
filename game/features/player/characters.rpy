@@ -19,9 +19,9 @@
 
 # Доступные аватары Nyra.
 define nyra_avatars = {
-    "nyra_01": "images/characters/nyra/avatars/nyra_01.png",
-    "nyra_02": "images/characters/nyra/avatars/nyra_02.png",
-    "nyra_03": "images/characters/nyra/avatars/nyra_03.png"
+    "nyra_01": "images/characters/nyra/avatars/nyra_01.webp",
+    "nyra_02": "images/characters/nyra/avatars/nyra_02.webp",
+    "nyra_03": "images/characters/nyra/avatars/nyra_03.webp"
 }
 
 # Каталог персонажей.

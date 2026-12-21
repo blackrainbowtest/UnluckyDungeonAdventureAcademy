@@ -11,7 +11,7 @@ define satiety_stats = {
     "ironclad": ("atk", "def", "vit"),
 }
 define hunger_notification = _("Уф, опять урчит в животе. Надо что-нибудь съесть.")
-define nyra_hungry_portrait = "images/characters/nyra/sprites/Special/nyra_hungry.png"
+define nyra_hungry_portrait = "images/characters/nyra/sprites/Special/nyra_hungry.webp"
 
 default character_satiety = {"nyra": satiety_full}
 default nyra_hunger_notice_day = None
@@ -45,7 +45,7 @@ init python:
             renpy.notify(hunger_notification)
 
 screen hunger_toast():
-    $ portrait = nyra_hungry_portrait if renpy.loadable(nyra_hungry_portrait) else "images/characters/nyra/sprites/Negative/nyra_angry.png"
+    $ portrait = nyra_hungry_portrait if renpy.loadable(nyra_hungry_portrait) else "images/characters/nyra/sprites/Negative/nyra_angry.webp"
     frame at notify_appear:
         id "hunger_toast"
         xalign 0.5

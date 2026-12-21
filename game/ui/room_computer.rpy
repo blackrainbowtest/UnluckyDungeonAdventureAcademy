@@ -1,4 +1,4 @@
-define computer_monitor_art = "images/ui/computer/monitor.png"
+define computer_monitor_art = "images/ui/computer/monitor.webp"
 
 screen computer_monitor():
     add "gui/overlay/confirm.png"

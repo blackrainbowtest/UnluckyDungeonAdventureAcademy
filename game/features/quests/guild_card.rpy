@@ -10,7 +10,7 @@ screen nyra_guild_card():
             spacing 55
             fixed:
                 xysize (422, 422)
-                add Transform("images/ui/hud/hud_panel_avatar_bg.png", xysize=(422, 422))
+                add Transform("images/ui/hud/hud_panel_avatar_bg.webp", xysize=(422, 422))
                 if avatar:
                     add Transform(avatar, xysize=(422, 422), fit="contain")
             vbox:

@@ -1,4 +1,4 @@
-define nyra_equipment_portrait = "images/characters/nyra/sprites/special/nyra_equipment.png"
+define nyra_equipment_portrait = "images/characters/nyra/sprites/Special/nyra_equipment.webp"
 define equipment_stat_labels = (
     ("slots", _("Места в сумке")),
     ("main_actions", _("Основные действия")),
@@ -52,7 +52,7 @@ screen nyra_equipment_contents(sheet, panel_width, panel_height, owner="nyra"):
             pos (585, 450)
             anchor (0.5, 0.5)
             xysize (400, 510)
-            add Frame(inventory_art + "slot_idle.png", 22, 22)
+            add Frame(inventory_art + "slot_idle.webp", 22, 22)
             $ portrait = nyra_equipment_portrait if renpy.loadable(nyra_equipment_portrait) else "day01_nyra_sprite neutral"
             if owner != "nyra":
                 $ portrait = squad_sprite(owner)
@@ -70,7 +70,7 @@ screen nyra_equipment_contents(sheet, panel_width, panel_height, owner="nyra"):
                 xysize (136, 136)
                 padding (6, 6)
                 selected (sheet["equipment_slot"] == slot_id)
-                selected_background Frame(inventory_art + "slot_hover.png", 22, 22)
+                selected_background Frame(inventory_art + "slot_hover.webp", 22, 22)
                 alt slot_name
                 action [SetDict(sheet, "equipment_slot", slot_id), SetDict(sheet, "equipment_selected", None)]
                 fixed:

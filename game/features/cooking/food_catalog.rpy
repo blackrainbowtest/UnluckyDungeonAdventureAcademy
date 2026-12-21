@@ -90,16 +90,16 @@ define kitchen_scroll_items = {
 define expanded_food_items = {
     **{item_id: dict(name=row[0], type="resource", cooking_ingredient=True, edible=bool(row[2]),
                      food_bonus=row[2], max_stack=1 if row[3] else 20, value=row[1],
-                     icons={"small": "images/items/small/" + item_id + ".png"},
+                     icons={"small": "images/items/small/" + item_id + ".webp"},
                      **({"uses": row[3]} if row[3] else {}))
        for item_id, row in pantry_ingredients.items()},
     **{item_id: dict(name=row[0], type="resource", edible=True, food_bonus=row[2], max_stack=20,
-                     description=row[4], value=row[3], icons={"small": "images/items/small/" + item_id + ".png"})
+                     description=row[4], value=row[3], icons={"small": "images/items/small/" + item_id + ".webp"})
        for item_id, row in kitchen_dishes.items()},
     "spoiled_food": {
         "name": _("Испорченные продукты"), "description": _("Неудачное блюдо. Его можно выбросить."),
         "type": "resource", "max_stack": 20, "sellable": False,
-        "icons": {"small": "images/items/small/spoiled_food.png"},
+        "icons": {"small": "images/items/small/spoiled_food.webp"},
     },
 }
 

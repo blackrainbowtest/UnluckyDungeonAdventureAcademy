@@ -184,7 +184,7 @@ screen academy_interaction_tile(button_id, title, activity, size, guided=False, 
                         color ("#FFF1C1" if activity is not None else "#C6B6CC")
                         substitute False
                 if show_lock and activity is None:
-                    add Transform("images/ui/hud/ui_lock.png", xysize=(76, 76), fit="contain") align (0.5, 0.5)
+                    add Transform("images/ui/hud/ui_lock.webp", xysize=(76, 76), fit="contain") align (0.5, 0.5)
                 if guided and (momo_morning_stage or guild_gate_tutorial):
                     use tutorial_marker(size // 2, 24)
         text label:

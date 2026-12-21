@@ -60,7 +60,7 @@ screen lockpicking_screen(session, chest_name):
     fixed:
         align (0.5, 0.5)
         xysize panel
-        add Frame(inventory_art + "inventory_panel.png", 85, 85)
+        add Frame(inventory_art + "inventory_panel.webp", 85, 85)
 
         vbox:
             xalign 0.5

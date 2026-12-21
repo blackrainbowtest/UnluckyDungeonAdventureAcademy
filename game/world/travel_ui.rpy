@@ -11,6 +11,7 @@ screen travel_button(button_id, title, travel_action, width, direction="enter", 
     $ label = renpy.translate_string(title)
     $ touch = renpy.variant("touch")
     $ badge_size = 52 if touch else 44
+    $ icon_path = "images/ui/actions/" + button_id + ".webp" if button_id else None
 
     button:
         id button_id
@@ -32,13 +33,15 @@ screen travel_button(button_id, title, travel_action, width, direction="enter", 
                 add Solid("#274638" if guided else "#211229")
                 if enabled and guided and (momo_morning_stage or guild_gate_tutorial or (academy_first_school_day() and quest_tracked and quest_tracked.startswith("academy_story_"))):
                     use tutorial_marker(badge_size // 2, badge_size // 2)
+                elif enabled and icon_path and renpy.loadable(icon_path):
+                    add Transform(icon_path, xysize=(badge_size, badge_size), fit="contain") align (0.5, 0.5)
                 elif enabled:
                     text travel_arrows[direction]:
                         align (0.5, 0.5)
                         size (39 if touch else 34)
                         color "#FFD891"
                 else:
-                    add Transform("images/ui/hud/ui_lock.png", xysize=(badge_size - 14, badge_size - 14)) align (0.5, 0.5)
+                    add Transform("images/ui/hud/ui_lock.webp", xysize=(badge_size - 14, badge_size - 14)) align (0.5, 0.5)
 
             text label:
                 yalign 0.5

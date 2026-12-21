@@ -1,6 +1,6 @@
 init offset = 5
 
-define academy_shop_buy_icon = inventory_art + "shop_buy.png"
+define academy_shop_buy_icon = inventory_art + "shop_buy.webp"
 
 screen academy_shop(expedition=False, cafeteria=False, initial_feedback=None, guided_lunch=False):
     modal True
@@ -28,7 +28,7 @@ screen academy_shop(expedition=False, cafeteria=False, initial_feedback=None, gu
     fixed:
         align (0.5, 0.5)
         xysize (panel_width, panel_height)
-        add Frame(inventory_art + "inventory_panel.png", 85, 85)
+        add Frame(inventory_art + "inventory_panel.webp", 85, 85)
 
         text shop_title xalign 0.5 ypos 44 size (64 if touch else 56) color "#FFF1C1"
         textbutton "×":
@@ -144,7 +144,7 @@ screen academy_shop_row(item_id, price, buying, row_width, touch, cafeteria=Fals
             fixed:
                 yalign 0.5
                 xysize (icon_size, icon_size)
-                add Transform(inventory_art + "slot_idle.png", xysize=(icon_size, icon_size))
+                add Transform(inventory_art + "slot_idle.webp", xysize=(icon_size, icon_size))
                 use inventory_slot((item_id, 1), show_drag_handle=False, show_amount=False, slot_size=icon_size)
 
             vbox:

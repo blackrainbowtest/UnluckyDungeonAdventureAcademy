@@ -35,7 +35,7 @@ define item_database = {
         "food_bonus": {"max_hp": 5},
         "effect": _("До конца дня: +5 к максимуму HP."),
         "max_stack": 20,
-        "icons": {"small": "images/items/small/bread.png"},
+        "icons": {"small": "images/items/small/bread.webp"},
     },
     "jam": {
         "name": _("Банка клубничного варенья"),
@@ -48,7 +48,7 @@ define item_database = {
         "effect": _("До конца дня: +5 к максимуму MP."),
         "max_stack": 1,
         "uses": 4,
-        "icons": {"small": "images/items/small/strawberry_jam.png"},
+        "icons": {"small": "images/items/small/strawberry_jam.webp"},
     },
     "bread_with_jam": {
         "name": _("Хлеб с вареньем"),
@@ -58,7 +58,7 @@ define item_database = {
         "food_bonus": {"max_hp": 15, "max_mp": 15},
         "effect": _("До конца дня: +15 к максимуму HP и MP."),
         "max_stack": 20,
-        "icons": {"small": "images/items/small/bread_with_jam.png"},
+        "icons": {"small": "images/items/small/bread_with_jam.webp"},
     },
     "baked_apple": {
         "name": _("Печёное яблоко"),
@@ -68,7 +68,7 @@ define item_database = {
         "food_bonus": {"max_mp": 8},
         "effect": _("До конца дня: +8 к максимуму MP."),
         "max_stack": 20,
-        "icons": {"small": "images/items/small/baked_apple.png"},
+        "icons": {"small": "images/items/small/baked_apple.webp"},
     },
     "student_lunch": {
         "name": _("Стандартный обед студента"),
@@ -76,7 +76,7 @@ define item_database = {
         "type": "resource",
         "edible": True,
         "max_stack": 5,
-        "icons": {"small": "images/items/small/vegetable_soup.png"},
+        "icons": {"small": "images/items/small/vegetable_soup.webp"},
     },
     "vegetable_soup": {
         "name": _("Овощной суп"),
@@ -86,7 +86,7 @@ define item_database = {
         "food_bonus": {"combat_hp_regen": 5},
         "effect": _("До конца дня: +5 HP за ход в бою."),
         "max_stack": 20,
-        "icons": {"small": "images/items/small/vegetable_soup.png"},
+        "icons": {"small": "images/items/small/vegetable_soup.webp"},
     },
 
     "health_potion": {
@@ -97,9 +97,9 @@ define item_database = {
         "max_stack": 20,
 
         "icons": {
-            "small": "images/items/small/health_potion.png",
-            "medium": "images/items/medium/health_potion.png",
-            "large": "images/items/large/health_potion.png"
+            "small": "images/items/small/health_potion.webp",
+            "medium": "images/items/medium/health_potion.webp",
+            "large": "images/items/large/health_potion.webp"
         }
     },
 
@@ -109,7 +109,7 @@ define item_database = {
         "type": "resource",
         "rarity": "common", "craft_material": True, "value": 8,
         "max_stack": 20,
-        "icons": {"small": "images/items/small/slime.png"},
+        "icons": {"small": "images/items/small/slime.webp"},
     },
 
     "academy_key": {
@@ -119,9 +119,9 @@ define item_database = {
         "max_stack": 1,
 
         "icons": {
-            "small": "images/items/small/academy_key.png",
-            "medium": "images/items/medium/academy_key.png",
-            "large": "images/items/large/academy_key.png"
+            "small": "images/items/small/academy_key.webp",
+            "medium": "images/items/medium/academy_key.webp",
+            "large": "images/items/large/academy_key.webp"
         }
     },
 
@@ -155,7 +155,7 @@ define item_database = {
         "type": "tool",
         "max_stack": 1,
         "uses": 8,
-        "icons": {"small": "images/items/small/pickaxe.png"},
+        "icons": {"small": "images/items/small/pickaxe.webp"},
     },
     "lockpick": {
         "name": _("Отмычка"),
@@ -163,14 +163,14 @@ define item_database = {
         "description": _("Инструмент для взлома замков. Ломается при неудачной попытке."),
         "type": "consumable",
         "max_stack": 20,
-        "icons": {"small": "images/ui/lockpicking/lockpick.png"},
+        "icons": {"small": "images/ui/lockpicking/lockpick.webp"},
     },
     "guardian_chest_key": {
         "name": _("Ключ от сундука Стража"),
         "description": _("Открывает сундук в зале Каменного стража."),
         "type": "key",
         "max_stack": 1,
-        "icons": {"small": "images/items/small/academy_key.png"},
+        "icons": {"small": "images/items/small/academy_key.webp"},
     },
     "copper_ore": {
         "name": _("Медная руда"),
@@ -179,7 +179,7 @@ define item_database = {
         "description": _("Кусок породы с прожилками меди из Начальной пещеры."),
         "type": "resource",
         "max_stack": 20,
-        "icons": {"small": "images/items/small/copper_ore.png"},
+        "icons": {"small": "images/items/small/copper_ore.webp"},
     },
     "tin_ore": {
         "name": _("Оловянная руда"),
@@ -188,7 +188,7 @@ define item_database = {
         "craft_material": True, "value": 15,
         "type": "resource",
         "max_stack": 20,
-        "icons": {"small": "images/items/small/tin_ore.png"},
+        "icons": {"small": "images/items/small/tin_ore.webp"},
     },
     "energy_drink": {
         "name": _("Энергетик"),
@@ -196,7 +196,7 @@ define item_database = {
         "effect": _("Даёт бонусную энергию. При достижении дневного лимита энергия блокируется до завтра."),
         "type": "consumable",
         "max_stack": 20,
-        "icons": {"small": "images/items/small/energy_drink.png"},
+        "icons": {"small": "images/items/small/energy_drink.webp"},
     },
 
     "mana_potion": {
@@ -207,9 +207,9 @@ define item_database = {
         "max_stack": 20,
 
         "icons": {
-            "small": "images/items/small/mana_potion.png",
-            "medium": "images/items/medium/mana_potion.png",
-            "large": "images/items/large/mana_potion.png"
+            "small": "images/items/small/mana_potion.webp",
+            "medium": "images/items/medium/mana_potion.webp",
+            "large": "images/items/large/mana_potion.webp"
         }
     }
 }

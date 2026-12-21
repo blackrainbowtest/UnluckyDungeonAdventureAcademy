@@ -85,7 +85,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
             button:
                 id ("inventory_sort_" + field)
                 style "inventory_action_button"
-                selected_background Frame(inventory_art + "slot_hover.png", 22, 22)
+                selected_background Frame(inventory_art + "slot_hover.webp", 22, 22)
                 selected sort_field == field
                 action [SetLocalVariable("sort_field", field), SetDict(sheet, "inventory_selected", None),
                         Function(inventory_sort, tab, field, sort_descending)]
@@ -134,8 +134,8 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                     window:
                         xysize (slot_size, slot_size)
                         padding (0, 0)
-                        background Transform(inventory_art + ("slot_hover.png" if index == selected or tutorial_target else "slot_idle.png"), xysize=(slot_size, slot_size))
-                        hover_background Transform(inventory_art + "slot_hover.png", xysize=(slot_size, slot_size))
+                        background Transform(inventory_art + ("slot_hover.webp" if index == selected or tutorial_target else "slot_idle.webp"), xysize=(slot_size, slot_size))
+                        hover_background Transform(inventory_art + "slot_hover.webp", xysize=(slot_size, slot_size))
 
                         fixed:
                             use inventory_slot(stack, slot_size=slot_size, handle_size=handle_size)
@@ -245,7 +245,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                         text _("Потяните список для прокрутки, а предмет — за значок в углу.") size 29 color "#E0C9EB"
 
 screen inventory_control_caption(icon, title, font_size, text_style="inventory_action_button_text"):
-    $ path = inventory_art + icon + ".png"
+    $ path = inventory_art + icon + ".webp"
     hbox:
         align (0.5, 0.5)
         spacing 7
@@ -303,7 +303,7 @@ screen inventory_slot(stack, show_drag_handle=True, show_amount=True, slot_size=
                 text "{}%".format(quality) align (1.0, 0.0) offset (-12, 10) size (slot_size // 9) color "#FFD992" outlines [(2, "#21152B", 0, 0)]
 
         if show_drag_handle:
-            $ drag_icon = inventory_art + "drag_handle.png"
+            $ drag_icon = inventory_art + "drag_handle.webp"
             if renpy.loadable(drag_icon):
                 add Transform(drag_icon, xysize=(handle_size, handle_size))
             else:
@@ -317,15 +317,15 @@ screen inventory_slot(stack, show_drag_handle=True, show_amount=True, slot_size=
                 outlines [(2, "#21152B", 0, 0)]
 
 style nyra_inventory_scrollbar is vscrollbar:
-    base_bar Frame(inventory_art + "scrollbar_track.png", 8, 15)
-    thumb Transform(inventory_art + "scrollbar_thumb.png", xysize=(32, 102))
+    base_bar Frame(inventory_art + "scrollbar_track.webp", 8, 15)
+    thumb Transform(inventory_art + "scrollbar_thumb.webp", xysize=(32, 102))
     thumb_shadow None
     unscrollable "insensitive"
 
 style inventory_action_button is button:
-    background Frame(inventory_art + "slot_idle.png", 22, 22)
-    hover_background Frame(inventory_art + "slot_hover.png", 22, 22)
-    insensitive_background Transform(Frame(inventory_art + "slot_idle.png", 22, 22), alpha=0.55)
+    background Frame(inventory_art + "slot_idle.webp", 22, 22)
+    hover_background Frame(inventory_art + "slot_hover.webp", 22, 22)
+    insensitive_background Transform(Frame(inventory_art + "slot_idle.webp", 22, 22), alpha=0.55)
     padding (18, 10)
 
 style inventory_action_button_text is button_text:

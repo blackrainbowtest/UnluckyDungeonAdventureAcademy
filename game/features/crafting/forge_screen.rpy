@@ -256,7 +256,7 @@ screen forge_supply_shop():
                         $ price = shop_retail_price(value)
                         $ status = renpy.translate_string(_("Куплено")) if tool_id in forge_owned_tools else renpy.translate_string(_("{price} зол.")).format(price=price)
                         $ label = "{} · {}".format(renpy.translate_string(name), status)
-                        $ icon = forge_art + tool_id + ".png"
+                        $ icon = forge_art + tool_id + ".webp"
                         button:
                             id ("forge_buy_" + tool_id)
                             style "inventory_tab_button"
@@ -308,10 +308,10 @@ screen forge_minigame(job):
     fixed:
         align (0.5, 0.5)
         xysize (2250, 1140)
-        if renpy.loadable(forge_art + "forge_timing_background.png"):
-            add Transform(forge_art + "forge_timing_background.png", xysize=(2250, 1140), fit="cover")
+        if renpy.loadable(forge_art + "forge_timing_background.webp"):
+            add Transform(forge_art + "forge_timing_background.webp", xysize=(2250, 1140), fit="cover")
         else:
-            add Frame(inventory_art + "inventory_panel.png", 85, 85)
+            add Frame(inventory_art + "inventory_panel.webp", 85, 85)
         text forge_item_name(job.item_id) align (0.5, 0.053) size 54 color "#FFF1C1"
         text (_("Шанс успеха: [chance]% · Осталось отметок: [remaining]") if job.repair_serial is not None
               else _("Качество ковки: [chance]% · Осталось отметок: [remaining]")):

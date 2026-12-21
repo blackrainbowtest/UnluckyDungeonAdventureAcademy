@@ -31,7 +31,7 @@ screen day_02_breakfast_counter(wrong_recipe, tutorial, freeform=False, target=N
         align (0.5, 0.5)
         xsize 1540
         padding (52, 40)
-        background Frame(inventory_art + "inventory_panel.png", 85, 85)
+        background Frame(inventory_art + "inventory_panel.webp", 85, 85)
 
         vbox:
             xalign 0.5
@@ -54,8 +54,8 @@ screen day_02_breakfast_counter(wrong_recipe, tutorial, freeform=False, target=N
                         id ("breakfast_slot_" + str(index))
                         xysize (inventory_slot_size, inventory_slot_size)
                         padding (0, 0)
-                        background Transform(inventory_art + "slot_idle.png", xysize=(inventory_slot_size, inventory_slot_size))
-                        hover_background Transform(inventory_art + "slot_hover.png", xysize=(inventory_slot_size, inventory_slot_size))
+                        background Transform(inventory_art + "slot_idle.webp", xysize=(inventory_slot_size, inventory_slot_size))
+                        hover_background Transform(inventory_art + "slot_hover.webp", xysize=(inventory_slot_size, inventory_slot_size))
                         alt renpy.translate_string(_("Слот {index}: {ingredient}")).format(index=index + 1, ingredient=ingredient_name)
                         sensitive (not target or target == "breakfast_slot_" + str(index))
                         action SetScreenVariable("ingredient_slot", index)
@@ -133,7 +133,7 @@ screen day_02_breakfast_ingredient_picker(slot_index, target=None):
     fixed:
         align (0.5, 0.5)
         xysize inventory_panel_size
-        add Transform(inventory_art + "inventory_panel.png", xysize=inventory_panel_size)
+        add Transform(inventory_art + "inventory_panel.webp", xysize=inventory_panel_size)
 
         text _("Ингредиенты в сумке") xalign 0.5 ypos 56 size 48 color "#FFF1C1"
         text _("Слот [slot_number]") xalign 0.5 ypos 140 size 36 color "#E9DCEF"
@@ -155,8 +155,8 @@ screen day_02_breakfast_ingredient_picker(slot_index, target=None):
                         pos inventory_slot_position(index)
                         xysize (inventory_slot_size, inventory_slot_size)
                         padding (0, 0)
-                        background Transform(inventory_art + "slot_idle.png", xysize=(inventory_slot_size, inventory_slot_size))
-                        hover_background Transform(inventory_art + "slot_hover.png", xysize=(inventory_slot_size, inventory_slot_size))
+                        background Transform(inventory_art + "slot_idle.webp", xysize=(inventory_slot_size, inventory_slot_size))
+                        hover_background Transform(inventory_art + "slot_hover.webp", xysize=(inventory_slot_size, inventory_slot_size))
                         alt ingredient_name
                         sensitive (available > 0 and (not target or target == "breakfast_ingredient_" + item_id))
                         action [Function(day_02_set_breakfast_slot, slot_index, item_id), SetScreenVariable("wrong_recipe", False), SetScreenVariable("ingredient_slot", None)]
@@ -198,7 +198,7 @@ screen kitchen_recipe_book():
     fixed:
         align (0.5, 0.5)
         xysize (1740, 1160)
-        add Frame(inventory_art + "inventory_panel.png", 85, 85)
+        add Frame(inventory_art + "inventory_panel.webp", 85, 85)
         text _("Рецепты") xalign 0.5 ypos 48 size 56 color "#FFF1C1"
         text _("Свитки из подземелий можно изучить в сумке.") xalign 0.5 ypos 111 size 26 color "#E0C9EB"
         viewport:

@@ -24,7 +24,7 @@ init python:
             parts = path.split("/")
             if len(parts) == 5 and parts[:2] == ["images", "characters"] and parts[3] == "avatars":
                 npc_id = parts[2]
-                if parts[4] == npc_id + ".png":
+                if parts[4] == npc_id + ".webp":
                     portraits[npc_id] = path
         return portraits
 
@@ -63,7 +63,7 @@ screen dialogue_panel(who, what, is_nyra=False, portrait=None, on_dismiss=None, 
         at Transform(zoom=panel_zoom, align=(0.5, 1.0), yoffset=(-16 if on_dismiss else -64))
 
         fixed:
-            add Transform("images/dialogue/dialogue_window.png", xzoom=(-1.0 if speaker_on_right else 1.0))
+            add Transform("images/dialogue/dialogue_window.webp", xzoom=(-1.0 if speaker_on_right else 1.0))
 
             if on_dismiss:
                 button:
@@ -143,7 +143,7 @@ screen dialogue_skip_button():
 
 
 screen dialogue_quick_button(icon, title, short_title, button_action, button_size, alternate_action=None):
-    $ path = "images/ui/dialogue/" + icon + ".png"
+    $ path = "images/ui/dialogue/" + icon + ".webp"
     button:
         id ("dialogue_quick_" + icon)
         style "inventory_action_button"

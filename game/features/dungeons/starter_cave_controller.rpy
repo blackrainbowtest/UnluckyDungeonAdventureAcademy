@@ -1,10 +1,10 @@
 image starter_cave_nyra = day01_sprite("nyra", "holding_map", "Найра", renpy.list_files())
-define starter_cave_nyra_trap_art = "images/characters/nyra/sprites/Special/nyra_trapped.png"
+define starter_cave_nyra_trap_art = "images/characters/nyra/sprites/Special/nyra_trapped.webp"
 image starter_cave_nyra trapped = (
     day01_sprite("nyra", "trapped", "Найра", (starter_cave_nyra_trap_art,))
     if renpy.loadable(starter_cave_nyra_trap_art) else "day01_nyra_sprite shocked"
 )
-define starter_cave_nyra_potion_trap_art = "images/characters/nyra/sprites/Special/nyra_love_potion.png"
+define starter_cave_nyra_potion_trap_art = "images/characters/nyra/sprites/Special/nyra_love_potion.webp"
 image starter_cave_nyra potion_trap = (
     day01_sprite("nyra", "love_potion", "Найра", (starter_cave_nyra_potion_trap_art,))
     if renpy.loadable(starter_cave_nyra_potion_trap_art) else "day01_nyra_sprite shocked"
@@ -22,13 +22,13 @@ define stone_guardian_heavy_attack_available = renpy.loadable(
 )
 
 define cave_bat_sprite_dir = "images/characters/cave_bat/sprites/"
-define cave_bat_idle_available = all(renpy.loadable(cave_bat_sprite_dir + "cave_bat_" + pose + ".png")
+define cave_bat_idle_available = all(renpy.loadable(cave_bat_sprite_dir + "cave_bat_" + pose + ".webp")
                                     for pose in ("wings_up", "neutral", "wings_down"))
 
 image starter_cave_bat_wings_up = day01_sprite("cave_bat", "wings_up", "Пещерная летучая мышь", renpy.list_files())
 # Align the downstroke with the neutral pose before applying battle scale and mirroring.
 image starter_cave_bat_wings_down = Transform(
-    Composite((1330, 1330), (0, 48), cave_bat_sprite_dir + "cave_bat_wings_down.png"),
+    Composite((1330, 1330), (0, 48), cave_bat_sprite_dir + "cave_bat_wings_down.webp"),
     xysize=(960, 1020), fit="contain", yalign=1.0, xzoom=-1.0,
 ) if cave_bat_idle_available else "starter_cave_bat"
 image starter_cave_bat_idle:

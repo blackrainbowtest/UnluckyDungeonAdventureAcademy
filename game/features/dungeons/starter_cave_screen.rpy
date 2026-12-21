@@ -103,7 +103,7 @@ screen starter_cave_finding_actions(room_id, finding_id, status):
 
 
 screen starter_cave_finding_tile(button_id, title, art_name, tile_action, enabled, size):
-    $ art_path = "images/ui/dungeon_findings/" + art_name + ".png"
+    $ art_path = "images/ui/dungeon_findings/" + art_name + ".webp"
     $ has_art = renpy.loadable(art_path)
     button:
         id button_id

@@ -4,9 +4,9 @@ transform day01_partner_position:
 
 init 1 python hide:
     # Include loose files and archives so the same lookup works in Android builds.
-    png_files = [
+    sprite_files = [
         filename for filename in renpy.list_files()
-        if filename.startswith("images/characters/") and filename.endswith(".png")
+        if filename.startswith("images/characters/") and filename.endswith((".png", ".webp"))
     ]
 
     for character_id, name, emotions in (
@@ -19,7 +19,7 @@ init 1 python hide:
         for emotion in emotions.split():
             renpy.image(
                 ("day01_" + character_id + "_sprite", emotion),
-                day01_sprite(character_id, emotion, name, png_files),
+                day01_sprite(character_id, emotion, name, sprite_files),
             )
 
 image day01_bg_academy_main_square = day01_background("academy_main_square", "Главная площадь академии", "academy_courtyard")

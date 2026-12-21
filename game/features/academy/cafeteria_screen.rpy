@@ -61,7 +61,7 @@ screen academy_cafeteria_food():
     fixed:
         align (0.5, 0.5)
         xysize inventory_panel_size
-        add Transform(inventory_art + "inventory_panel.png", xysize=inventory_panel_size)
+        add Transform(inventory_art + "inventory_panel.webp", xysize=inventory_panel_size)
         text _("Перекусить") xalign 0.5 ypos 70 size 48 color "#FFF1C1"
 
         if food:
@@ -80,8 +80,8 @@ screen academy_cafeteria_food():
                             pos inventory_slot_position(index)
                             xysize (inventory_slot_size, inventory_slot_size)
                             padding (0, 0)
-                            background Transform(inventory_art + "slot_idle.png", xysize=(inventory_slot_size, inventory_slot_size))
-                            hover_background Transform(inventory_art + "slot_hover.png", xysize=(inventory_slot_size, inventory_slot_size))
+                            background Transform(inventory_art + "slot_idle.webp", xysize=(inventory_slot_size, inventory_slot_size))
+                            hover_background Transform(inventory_art + "slot_hover.webp", xysize=(inventory_slot_size, inventory_slot_size))
                             alt renpy.translate_string(item_database[item_id]["name"])
                             action Return(item_id)
                             use inventory_slot((item_id, 1), show_drag_handle=False, amount_label="×{}".format(amount))

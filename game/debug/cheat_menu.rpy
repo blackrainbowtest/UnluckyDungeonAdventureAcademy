@@ -162,7 +162,7 @@ screen academy_cheat_menu():
     fixed:
         align (0.5, 0.5)
         xysize ((1740, 1220) if touch else (1450, 1080))
-        add Frame(inventory_art + "inventory_panel.png", 85, 85)
+        add Frame(inventory_art + "inventory_panel.webp", 85, 85)
 
         text _("Чит-меню") xalign 0.5 ypos 42 size (64 if touch else 56) color "#FFF1C1"
 

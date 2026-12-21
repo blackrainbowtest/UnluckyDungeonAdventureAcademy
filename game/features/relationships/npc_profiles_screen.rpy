@@ -220,8 +220,8 @@ screen character_food_picker(npc_id):
                         id ("character_food_" + item_id)
                         xysize (slot_size, slot_size)
                         padding (0, 0)
-                        background Transform(inventory_art + ("slot_hover.png" if picked else "slot_idle.png"), xysize=(slot_size, slot_size))
-                        hover_background Transform(inventory_art + "slot_hover.png", xysize=(slot_size, slot_size))
+                        background Transform(inventory_art + ("slot_hover.webp" if picked else "slot_idle.webp"), xysize=(slot_size, slot_size))
+                        hover_background Transform(inventory_art + "slot_hover.webp", xysize=(slot_size, slot_size))
                         alt renpy.translate_string(item_database[item_id]["name"])
                         action SetScreenVariable("selected_food", item_id)
                         use inventory_slot((item_id, 1), show_drag_handle=False, slot_size=slot_size,

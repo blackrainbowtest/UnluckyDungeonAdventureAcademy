@@ -16,7 +16,7 @@ screen forest_gathering(session):
     fixed:
         align (0.5, 0.5)
         xysize (2200, 1200)
-        add Frame(inventory_art + "inventory_panel.png", 85, 85)
+        add Frame(inventory_art + "inventory_panel.webp", 85, 85)
         text _("Сбор на поляне") pos (75, 46) size 56 color "#FFF1C1"
         text _("Перемещай корзину пальцем, мышью, стрелками или A / D."):
             pos (75, 117)

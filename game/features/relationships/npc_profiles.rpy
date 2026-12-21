@@ -49,7 +49,7 @@ define character_relationship_levels = (
     (10, _("Знакомые")), (0, _("Незнакомые")),
 )
 define character_gift_points = {"liked": 6, "neutral": 2, "disliked": -4}
-define character_heart = "images/ui/relationships/heart.png"
+define character_heart = "images/ui/relationships/heart.webp"
 
 default npc_action_dates = {}
 default character_tasted_food = {}
@@ -124,7 +124,7 @@ init python:
         portrait = npc_dialogue_portraits.get(npc_id)
         if portrait and renpy.loadable(portrait):
             return portrait
-        sprite = "images/characters/{0}/sprites/{0}_neutral.png".format(npc_id)
+        sprite = "images/characters/{0}/sprites/{0}_neutral.webp".format(npc_id)
         return sprite if renpy.loadable(sprite) else None
 
 init python:
