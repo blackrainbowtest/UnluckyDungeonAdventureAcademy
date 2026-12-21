@@ -95,61 +95,34 @@
 
 ## Интерфейс, карта и задания
 
-### Задания академии
-
-Квадратные иконки (1:1), средний приоритет.
-
-| Путь от корня проекта | Формат и размер | Что нарисовать |
-| --- | --- | --- |
-| `game/images/ui/quests/board.png` | Прозрачный PNG 256 × 256 px | Деревянная академическая доска с листком приказа. Иконка рядом с названием выбранного задания. |
-| `game/images/ui/quests/tracked.png` | Прозрачный PNG 128 × 128 px | Контрастная закладка или метка отслеживания. Иконка рядом с названием активного задания. |
-
-### Значок Каменного стража на карте
-
-Прозрачный PNG 128 × 128 px (1:1), средний приоритет.
-
-| Путь от корня проекта | Кадр |
-| --- | --- |
-| `game/images/ui/starter_cave/boss.png` | Каменная маска Стража в форме ромба с парой ярких фиолетовых глаз. Прозрачный PNG, силуэт должен читаться в области 34 × 34 px. |
-
-### Карточки подземелий
-
-В карточках Учебного подземелья и Начальной пещеры уже используются фоны входов. Следующие рисунки предлагаются для двух закрытых карточек и кнопки ожидания. Рамку, подпись и замок рисует интерфейс. Для входов подходят непрозрачные PNG 512 × 512 px (1:1) низкого приоритета. Для часов нужен прозрачный PNG 256 × 256 px (1:1), средний приоритет.
-
-| Путь от корня проекта | Что нарисовать |
-| --- | --- |
-| `game/images/ui/dungeons/toxic_dungeon.png` · **План** | Квадратный кадр входа с зелёной дымкой и тёмным камнем. |
-| `game/images/ui/dungeons/lava_dungeon.png` · **План** | Квадратный кадр вулканического входа со свечением в разломах. |
-| `game/images/ui/dungeons/wait_until_noon.png` | Квадратная прозрачная иконка часов. Сейчас на кнопке текст «12:00». |
-
 ### Панель заданий и действия академии
 
-Прозрачные PNG 256 × 256 px (1:1), средний приоритет. Оставьте одинаковые отступы вокруг рисунка. Подпись и рамку выводит интерфейс. Для кнопки ожидания используется путь из раздела карточек подземелий.
+Прозрачные PNG или WebP 256 × 256 px (1:1), средний приоритет. Иконки квадратных кнопок локаций хранятся в `game/images/ui/actions/`. Для WebP используйте то же имя с расширением `.webp`. Оставьте одинаковые отступы вокруг рисунка. Подпись и рамку выводит интерфейс.
 
 | Путь от корня проекта | Что нарисовать |
 | --- | --- |
 | `game/images/ui/hud/hud_quests.png` | Журнал или свиток заданий для верхней панели. |
 | `game/images/ui/hud/hud_quests_hover.png` | Подсвеченный кадр той же иконки. |
-| `game/images/ui/academy/room_bed.png` | Кровать Найры с подушкой. |
-| `game/images/ui/academy/room_computer.png` | Монитор с открытой энциклопедией. |
-| `game/images/ui/academy/room_bookshelf.png` | Несколько книг на полке. |
-| `game/images/ui/academy/kitchen_counter.png` | Кухонный столик с доской и ножом. |
-| `game/images/ui/academy/academy_timetable_open.png` | Лист расписания с сеткой уроков. |
-| `game/images/ui/academy/academy_visit_lesson.png` | Раскрытая учебная тетрадь. |
-| `game/images/ui/academy/academy_short_break.png` | Звонок на перемену. |
-| `game/images/ui/academy/expedition_trade.png` | Дорожная сумка и монеты. |
-| `game/images/ui/academy/academy_trade.png` | Прилавок и мешочек монет. |
-| `game/images/ui/academy/academy_order.png` | Доска с прикреплёнными объявлениями. Используется в главном корпусе и на площади. |
-| `game/images/ui/academy/ironclad_visit.png` | Молот и наковальня Айронклад. |
-| `game/images/ui/academy/academy_use_alchemy.png` | Алхимическая колба и ступка. |
-| `game/images/ui/academy/academy_lunch_buy.png` | Поднос с едой и монета. |
-| `game/images/ui/academy/academy_lunch_sit.png` | Стол со стулом. |
-| `game/images/ui/academy/academy_lunch_wait.png` | Песочные часы до начала занятия. |
-| `game/images/ui/academy/training_briefing.png` | Свиток с картой тренировочной площадки. |
-| `game/images/ui/academy/training_claim.png` | Мешочек с добычей учебного подземелья. |
-| `game/images/ui/academy/starter_cave_claim.png` | Ящик с добычей из Начальной пещеры. |
-| `game/images/ui/academy/momo_visit.png` | Портрет Момо для разговора. |
-| `game/images/ui/academy/aurelia_visit.png` | Портрет Аурелии для разговора. |
+| `game/images/ui/actions/room_bed.png` | Кровать Найры с подушкой. |
+| `game/images/ui/actions/room_computer.png` | Монитор с открытой энциклопедией. |
+| `game/images/ui/actions/room_bookshelf.png` | Несколько книг на полке. |
+| `game/images/ui/actions/kitchen_counter.png` | Кухонный столик с доской и ножом. |
+| `game/images/ui/actions/academy_timetable_open.png` | Лист расписания с сеткой уроков. |
+| `game/images/ui/actions/academy_visit_lesson.png` | Раскрытая учебная тетрадь. |
+| `game/images/ui/actions/academy_short_break.png` | Звонок на перемену. |
+| `game/images/ui/actions/expedition_trade.png` | Дорожная сумка и монеты. |
+| `game/images/ui/actions/academy_trade.png` | Прилавок и мешочек монет. |
+| `game/images/ui/actions/ironclad_visit.png` | Молот и наковальня Айронклад. |
+| `game/images/ui/actions/academy_use_alchemy.png` | Алхимическая колба и ступка. |
+| `game/images/ui/actions/academy_lunch_buy.png` | Поднос с едой и монета. |
+| `game/images/ui/actions/academy_lunch_sit.png` | Стол со стулом. |
+| `game/images/ui/actions/academy_lunch_wait.png` | Песочные часы до начала занятия. |
+| `game/images/ui/actions/academy_wait_until_noon.png` | Квадратная прозрачная иконка часов. Сейчас на кнопке текст «12:00». |
+| `game/images/ui/actions/training_briefing.png` | Свиток с картой тренировочной площадки. |
+| `game/images/ui/actions/training_claim.png` | Мешочек с добычей учебного подземелья. |
+| `game/images/ui/actions/starter_cave_claim.png` | Ящик с добычей из Начальной пещеры. |
+| `game/images/ui/actions/momo_visit.png` | Портрет Момо для разговора. |
+| `game/images/ui/actions/aurelia_visit.png` | Портрет Аурелии для разговора. |
 
 ### Графика, которую уже использует игра
 

@@ -157,7 +157,7 @@ testcase cib_battle_background:
     if eval not renpy.loadable(squad_battle_backgrounds["cave"]):
         assert not id "squad_battle_background"
     assert eval squad_combat_art("nyra") and squad_battle_sprite_size(squad_battle.units["nyra"]) == squad_battle_sprite_size(squad_battle.units["enemy_0"])
-    run SetDict(squad_battle_backgrounds, "cave", "images/locations/training_dungeon.png")
+    run SetDict(squad_battle_backgrounds, "cave", "images/locations/training_dungeon.webp")
     assert id "squad_battle_background"
     click id "squad_menu_defense"
     click id "squad_action_retreat"

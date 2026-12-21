@@ -14,13 +14,16 @@ label dungeon_reveal_smoke_start:
     $ training_navigation_taught = True
     $ dungeon_combat_taught = True
     $ calendar_start_day(3, 1)
-    $ calendar_set_hour(12)
+    $ calendar_set_hour(11)
     jump academy_location
 
 testcase dungeon_reveal_smoke:
     run Language(None)
     run Start("dungeon_reveal_smoke_start")
     run Function(quest_accept, "test_slimes")
+    click id "academy_wait_until_noon"
+    pause until id "training_entry"
+    assert eval game_calendar["hour"] == 12
     click id "training_entry"
     click "Войти"
     assert not id "dungeon_room_enemy"

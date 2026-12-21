@@ -25,19 +25,19 @@ default world_state = {
 define dormitory_5_shared_rooms = {
     "dormitory_5_lounge": {
         "name": _("Комната отдыха"),
-        "background": "images/locations/dormitory_05_lounge.png",
+        "background": "images/locations/dormitory_05_lounge.webp",
     },
     "dormitory_5_kitchen": {
         "name": _("Общая кухня"),
-        "background": "images/locations/dormitory_05_kitchen.png",
+        "background": "images/locations/dormitory_05_kitchen.webp",
     },
     "dormitory_5_bathroom": {
         "name": _("Душевые и туалеты"),
-        "background": "images/locations/dormitory_05_bathroom.png",
+        "background": "images/locations/dormitory_05_bathroom.webp",
     },
     "dormitory_5_laundry": {
         "name": _("Прачечная"),
-        "background": "images/locations/dormitory_05_laundry.png",
+        "background": "images/locations/dormitory_05_laundry.webp",
     },
 }
 
@@ -113,8 +113,8 @@ init python:
         elif location in dormitory_5_shared_rooms:
             add("shared_room_to_corridor", _("Выйти в коридор"), "dormitory_5_corridor", direction="exit")
 
-        if location == "academy_hall" and guild_registered:
-            add("academy_to_academy_guild", _("В гильдию экспедиций"), "academy_guild")
+        if location == "academy_hall":
+            add("academy_to_academy_guild", _("В гильдию экспедиций"), "academy_guild", enabled=guild_registered)
 
         for title, destination in academy_building_links.get(location, ()):
             enabled = destination is not None and (destination not in academy_lesson_unlocks or academy_location_available(destination))
@@ -145,7 +145,7 @@ define location_database = {
     "academy_courtyard": {
         "name": _("Площадь академии"),
         "map_plaque": (728, 461, 188, 37, 0),
-        "background": "images/locations/academy_courtyard.png",
+        "background": "images/locations/academy_courtyard.webp",
         "connections": ["academy_hall", *academy_courtyard_destinations],
         "fast_travel_allowed": True,
         "danger_level": 0,
@@ -154,47 +154,47 @@ define location_database = {
     "academy_hall": {
         "name": _("Главный корпус академии"),
         "map_plaque": (693, 79, 262, 62, 77),
-        "background": "images/locations/academy_main_hall.png",
+        "background": "images/locations/academy_main_hall.webp",
     },
     "academy_guild": {
         "name": _("Гильдия экспедиций"),
         "background": "images/locations/academy_guild.png",
-        "fallback_background": "images/locations/academy_main_hall.png",
+        "fallback_background": "images/locations/academy_main_hall.webp",
     },
     "beginner_forest": {
         "name": _("Лес новичков"),
         "background": "images/locations/beginner_forest.png",
-        "fallback_background": "images/locations/academy_garden.png",
+        "fallback_background": "images/locations/academy_garden.webp",
     },
     "academy_left_wing": {
         "name": _("Левый корпус"),
-        "background": "images/locations/academy_left_wing.png",
+        "background": "images/locations/academy_left_wing.webp",
     },
     "academy_workshop_hall": {
         "name": _("Холл мастерских"), "background": "images/locations/academy_workshop_hall.png",
-        "fallback_background": "images/locations/academy_main_hall.png",
+        "fallback_background": "images/locations/academy_main_hall.webp",
     },
     "academy_forge": {
         "name": _("Кузня академии"), "background": "images/locations/academy_forge.png",
-        "fallback_background": "images/locations/academy_main_hall.png",
+        "fallback_background": "images/locations/academy_main_hall.webp",
     },
     "academy_alchemy": {
         "name": _("Алхимическая комната"), "background": "images/locations/academy_alchemy.png",
-        "fallback_background": "images/locations/academy_main_hall.png",
+        "fallback_background": "images/locations/academy_main_hall.webp",
     },
     "academy_right_wing": {
         "name": _("Правый корпус"),
-        "background": "images/locations/academy_right_wing.png",
+        "background": "images/locations/academy_right_wing.webp",
     },
     "academy_classroom": {
         "name": _("Класс"),
-        "background": "images/locations/academy_classroom.png",
-        "fallback_background": "images/locations/academy_main_hall.png",
+        "background": "images/locations/academy_classroom.webp",
+        "fallback_background": "images/locations/academy_main_hall.webp",
     },
     "academy_garden": {
         "name": _("Сад академии"),
         "map_plaque": (539, 587, 215, 53, 57),
-        "background": "images/locations/academy_garden.png",
+        "background": "images/locations/academy_garden.webp",
         "connections": ["academy_courtyard"],
         "fast_travel_allowed": True,
         "danger_level": 0,
@@ -220,11 +220,11 @@ define location_database = {
         "name": _("Общежитие № 5"),
         "map_plaque": (1062, 305, 175, 53, 52),
         "map_destination": "dormitory_5_corridor",
-        "background": "images/locations/dormitory_05_exterior.png",
+        "background": "images/locations/dormitory_05_exterior.webp",
     },
     "dormitory_5_corridor": {
         "name": _("Коридор общежития № 5"),
-        "background": "images/locations/dormitory_05_corridor.png",
+        "background": "images/locations/dormitory_05_corridor.webp",
     },
     **dormitory_5_shared_rooms,
     "library": {
@@ -238,18 +238,18 @@ define location_database = {
     "training_grounds": {
         "name": _("Тренировочная площадка"),
         "map_plaque": (152, 74, 228, 54, 54),
-        "background": "images/locations/training_grounds.png",
+        "background": "images/locations/training_grounds.webp",
     },
     "dining_hall": {
         "name": _("Столовая"),
         "map_plaque": (1127, 465, 175, 52, 51),
-        "background": "images/locations/dining_hall.png",
-        "fallback_background": "images/locations/dormitory_05_kitchen.png",
+        "background": "images/locations/dining_hall.webp",
+        "fallback_background": "images/locations/dormitory_05_kitchen.webp",
     },
     "quest_board": {
         "name": _("Доска заданий"),
         "map_plaque": (1215, 246, 175, 52, 50),
-        "fallback_background": "images/locations/academy_main_hall.png",
+        "fallback_background": "images/locations/academy_main_hall.webp",
     },
     "bathhouse_spa": {
         "name": _("Баня и спа"),
@@ -269,7 +269,7 @@ define location_database = {
     },
     "bus_stop": {
         "name": _("Автобусная остановка"),
-        "background": "images/locations/bus_stop.png",
+        "background": "images/locations/bus_stop.webp",
         "map_plaque": (115, 642, 159, 53, 50),
     },
 }

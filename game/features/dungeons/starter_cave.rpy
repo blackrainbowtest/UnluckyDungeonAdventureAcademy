@@ -43,14 +43,14 @@ init python:
             rooms[previous]["links"]["forward"] = corridor
             rooms[corridor] = {
                 "name": _("Глубокий проход"), "map_pos": (130, row),
-                "background": "images/locations/dungeons/plain_forward_{}.png".format(horizontal), "color": "#263740",
+                "background": "images/locations/dungeons/plain_forward_{}.webp".format(horizontal), "color": "#263740",
                 "links": {"back": previous, horizontal: side},
                 "enemy": encounters.pop(), "blocks": ("forward",), "searchable": True,
             }
             rooms[side] = {
                 "name": _("Боковая пещера"),
                 "map_pos": (130 + (-168 if horizontal == "left" else 168), row),
-                "background": "images/locations/dungeons/plain_{}.png".format(opposite), "color": "#252731",
+                "background": "images/locations/dungeons/plain_{}.webp".format(opposite), "color": "#252731",
                 "links": {opposite: corridor}, "enemy": encounters.pop(), "searchable": True,
             }
             previous = corridor
@@ -144,7 +144,7 @@ init python:
         for room_id, room in rooms.items():
             if room.get("searchable") or room_id in (split, "boss_junction"):
                 exits = "_".join(direction for direction in ("forward", "left", "right") if direction in room["links"])
-                room["background"] = "images/locations/dungeons/plain_{}.png".format(exits or "dead_end")
+                room["background"] = "images/locations/dungeons/plain_{}.webp".format(exits or "dead_end")
         return rooms
 
     def starter_cave_roll_findings(difficulty, rooms=None):

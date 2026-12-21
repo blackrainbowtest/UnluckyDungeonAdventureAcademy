@@ -104,8 +104,8 @@ screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_b
                         spacing 6
                         hbox:
                             spacing 10
-                            if quest_tracked == quest_id and tab == "active" and renpy.loadable("images/ui/quests/tracked.png"):
-                                add Transform("images/ui/quests/tracked.png", xysize=(34, 34), fit="contain") yalign 0.5
+                            if quest_tracked == quest_id and tab == "active" and renpy.loadable("images/ui/quests/tracked.webp"):
+                                add Transform("images/ui/quests/tracked.webp", xysize=(34, 34), fit="contain") yalign 0.5
                             text quest_name(quest_id) size (35 if touch else 30) color "#FFF1C1"
                         $ category = renpy.translate_string(quest_categories[quest_definitions[quest_id]["category"]])
                         $ badge = renpy.translate_string(_("Тест")) + " · " if quest_definitions[quest_id].get("test") else ""
@@ -132,8 +132,8 @@ screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_b
                 spacing 19
                 hbox:
                     spacing 15
-                    if not journal and renpy.loadable("images/ui/quests/board.png"):
-                        add Transform("images/ui/quests/board.png", xysize=(56, 56), fit="contain") yalign 0.5
+                    if not journal and renpy.loadable("images/ui/actions/academy_order.webp"):
+                        add Transform("images/ui/actions/academy_order.webp", xysize=(56, 56), fit="contain") yalign 0.5
                     text quest_name(quest_id) size (53 if touch else 47) color "#FFF1C1"
                 if definition.get("test"):
                     text _("Тестовое задание") size 27 color "#FFC891"

@@ -140,7 +140,7 @@ screen starter_cave_map():
     $ markers = {}
     for room_id, room in rooms.items():
         if room.get("boss") and starter_cave_room_enemy(room_id):
-            $ markers[room_id] = ("boss.png", "◆", "#E2C681", (10, 10), 1.0)
+            $ markers[room_id] = ("boss.webp", "◆", "#E2C681", (10, 10), 1.0)
         $ finding_id = starter_cave_room_finding(room_id)
         $ status = starter_cave_state["findings"].get(finding_id)
         if status and room_id not in markers:

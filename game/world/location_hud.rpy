@@ -20,7 +20,6 @@ init python:
         elif location == "dormitory_5_kitchen" and day_02_breakfast_cooked:
             activities.append(("kitchen_counter", _("Кухонный столик"), Jump("dormitory_5_cook")))
         elif location == "academy_courtyard":
-            activities.append(("expedition_trade", _("Лавка экспедиций"), Jump("expedition_trader")))
             if aurelia_sewer_available():
                 activities.append(("aurelia_sewer", _("Люк в канализацию"), Jump("aurelia_sewer_entry")))
         elif location == "academy_hall":
@@ -53,6 +52,7 @@ init python:
         elif location == "academy_guild":
             activities.extend((
                 ("guild_liriel", _("Поговорить с Лириэль"), Jump("guild_liriel_visit")),
+                ("expedition_trade", _("Лавка экспедиций"), Jump("expedition_trader")),
                 ("guild_board", _("Контракты гильдии"), Show("academy_quests", board="guild_board")),
                 ("guild_routes", _("Карта вылазок"), Jump("guild_routes_visit")),
                 ("guild_card", _("Гильдейская карточка"), Show("nyra_guild_card")),
@@ -86,9 +86,7 @@ init python:
         elif location == "quest_board":
             activities.append(("academy_route_order", _("Доска заданий"), Show("academy_quests")))
         elif location == "training_grounds":
-            if training_permit and period == "morning":
-                activities.append(("academy_wait_until_noon", _("Дождаться 12:00"), Jump("academy_wait_until_noon")))
-            elif not training_permit:
+            if not training_permit:
                 activities.append(("training_briefing", _("Инструктаж"), Jump("academy_practice_briefing")))
             if training_waiting_slime:
                 activities.append(("training_claim", _("Забрать добычу"), Jump("training_claim_loot")))
@@ -132,7 +130,6 @@ screen academy_activity_buttons(guests):
                 else:
                     $ travel_action = [SetDict(world_state, "current_location", destination), Jump("academy_location")]
             use travel_button(button_id, title, travel_action, travel_width, direction=direction, enabled=enabled, guided=guided)
-
     if activities or (not momo_morning_stage and location == "training_grounds"):
         vbox:
             xalign 0.49
@@ -141,7 +138,8 @@ screen academy_activity_buttons(guests):
             at Transform(alpha=0.9)
 
             if location == "training_grounds":
-                use academy_dungeon_tiles(training_permit and period in ("day", "evening"), touch, suggested_action)
+                use academy_dungeon_tiles(training_permit and period in ("day", "evening"), touch, suggested_action,
+                                         can_wait=(training_permit and period == "morning"))
             if activities:
                 $ tile_size = 213 if touch else 193
                 for start in range(0, len(activities), 3):
@@ -153,10 +151,13 @@ screen academy_activity_buttons(guests):
                                                          guided=(button_id == suggested_action))
 
 
-screen academy_interaction_tile(button_id, title, activity, size, guided=False):
-    $ art_id = "academy_order" if button_id == "academy_route_order" else button_id
-    $ path = "images/ui/dungeons/wait_until_noon.png" if art_id == "academy_wait_until_noon" else "images/ui/academy/" + art_id + ".png"
+screen academy_interaction_tile(button_id, title, activity, size, guided=False, icon_id=None, show_lock=False):
+    $ art_id = "academy_order" if button_id in ("academy_route_order", "guild_board") else (icon_id or button_id)
+    $ icon_base = "images/ui/actions/" + art_id
+    $ path = icon_base + ".webp" if renpy.loadable(icon_base + ".webp") else icon_base + ".png"
     $ label = renpy.translate_string(title)
+    $ tile_frame = nyra_creation_art + "portraits/slot_empty.webp"
+    $ tile_tint = TintMatrix("#A1E6BE") if guided else IdentityMatrix()
     vbox:
         xsize (size + 28)
         spacing 8
@@ -165,14 +166,15 @@ screen academy_interaction_tile(button_id, title, activity, size, guided=False):
             style "inventory_action_button"
             xalign 0.5
             xysize (size, size)
-            if guided:
-                background Solid("#3D6754")
-                hover_background Solid("#50896E")
+            background Transform(tile_frame, xysize=(size, size), fit="contain", matrixcolor=tile_tint)
+            hover_background Transform(tile_frame, xysize=(size, size), fit="contain", matrixcolor=tile_tint * BrightnessMatrix(0.14))
+            insensitive_background Transform(tile_frame, xysize=(size, size), fit="contain", alpha=0.55)
             action activity
             alt label
             fixed:
                 if renpy.loadable(path):
-                    add Transform(path, xysize=(size - 20, size - 20), fit="contain") align (0.5, 0.5)
+                    add Transform(path, xysize=(size - 20, size - 20), fit="contain",
+                                  alpha=(0.55 if show_lock and activity is None else 1.0)) align (0.5, 0.5)
                 else:
                     text label:
                         align (0.5, 0.5)
@@ -181,6 +183,8 @@ screen academy_interaction_tile(button_id, title, activity, size, guided=False):
                         size 25
                         color ("#FFF1C1" if activity is not None else "#C6B6CC")
                         substitute False
+                if show_lock and activity is None:
+                    add Transform("images/ui/hud/ui_lock.png", xysize=(76, 76), fit="contain") align (0.5, 0.5)
                 if guided and (momo_morning_stage or guild_gate_tutorial):
                     use tutorial_marker(size // 2, 24)
         text label:
@@ -192,73 +196,27 @@ screen academy_interaction_tile(button_id, title, activity, size, guided=False):
             substitute False
 
 
-screen academy_dungeon_tiles(open_now, touch, suggested_action=None):
+screen academy_dungeon_tiles(open_now, touch, suggested_action=None, can_wait=False):
     $ tile_size = 290 if touch else 265
 
-    grid 2 2:
+    grid 3 2:
+        allow_underfull True
         xalign 0.5
         spacing (18 if touch else 14)
 
-        use academy_dungeon_tile("training_entry", _("Учебное подземелье"),
-            Jump("training_dungeon_entry") if open_now else None, tile_size, touch,
-            picture="images/locations/training_dungeon.png", guided=(suggested_action == "training_entry"))
-        use academy_dungeon_tile("starter_cave_entry", _("Начальная пещера"),
-            Jump("starter_cave_entry") if open_now else None, tile_size, touch,
-            picture="images/locations/starter_cave_entrance.png", guided=(suggested_action == "starter_cave_entry"))
-        use academy_dungeon_tile("toxic_dungeon", _("Токсичное подземелье"),
-            None, tile_size, touch, tint="#263B2B")
-        use academy_dungeon_tile("lava_dungeon", _("Лавовое подземелье"),
-            None, tile_size, touch, tint="#4D2929")
-
-
-screen academy_dungeon_tile(tile_id, title, tile_action, tile_size, touch,
-                           picture=None, symbol=None, tint="#382A49", guided=False):
-    $ available = tile_action is not None
-    $ inner_size = tile_size - 12
-    $ caption_width = (360 if symbol else tile_size)
-
-    vbox:
-        xalign 0.5
-        spacing 4
-
-        button:
-            id tile_id
-            style "inventory_action_button"
-            if guided:
-                background Solid("#376451")
-                hover_background Solid("#4F856E")
-            xalign 0.5
-            xysize (tile_size, tile_size)
-            padding (6, 6)
-            alt title
-            action tile_action
-            sensitive available
-
-            fixed:
-                xysize (inner_size, inner_size)
-                add Solid(tint)
-                if picture:
-                    # Both entrance backgrounds are 1672 by 941.
-                    add Transform(Transform(picture, crop=(365, 0, 941, 941), crop_relative=False),
-                                  xysize=(inner_size, inner_size))
-                if symbol:
-                    text symbol:
-                        align (0.5, 0.5)
-                        size (33 if touch else 29)
-                        bold True
-                        color "#FFF1C1"
-                if not available:
-                    add Solid("#17101D66")
-                    add Transform("images/ui/hud/ui_lock.png", xysize=(76, 76), fit="contain"):
-                        align (0.5, 0.5)
-
-        text title:
-            xysize (caption_width, (50 if touch else 42) if symbol else (72 if touch else 64))
-            xalign 0.5
-            textalign 0.5
-            size (30 if touch else 26)
-            color ("#FFF1C1" if available else "#D9CADF")
-            outlines [(2, "#17101D", 0, 0)]
+        use academy_interaction_tile("training_entry", _("Учебное подземелье"),
+            Jump("training_dungeon_entry") if open_now else None, tile_size,
+            guided=(suggested_action == "training_entry"), icon_id="training_dungeon", show_lock=True)
+        use academy_interaction_tile("starter_cave_entry", _("Начальная пещера"),
+            Jump("starter_cave_entry") if open_now else None, tile_size,
+            guided=(suggested_action == "starter_cave_entry"), icon_id="common_dungeon", show_lock=True)
+        use academy_interaction_tile("toxic_dungeon", _("Токсичное подземелье"),
+            None, tile_size, show_lock=True)
+        use academy_interaction_tile("lava_dungeon", _("Лавовое подземелье"),
+            None, tile_size, show_lock=True)
+        if can_wait:
+            use academy_interaction_tile("academy_wait_until_noon", _("Дождаться 12:00"),
+                Jump("academy_wait_until_noon"), tile_size, guided=(suggested_action == "academy_wait_until_noon"))
 
 
 screen academy_routes():

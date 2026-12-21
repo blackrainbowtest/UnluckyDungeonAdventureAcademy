@@ -32,6 +32,26 @@ testcase guild_registration_smoke:
     assert eval quest_status(guild_herb_order) == "accepted" and world_state["current_location"] == "dormitory_5"
     exit
 
+label guild_hall_smoke_start:
+    $ day_01_completed = True
+    $ guild_registered = True
+    $ world_state["current_location"] = "academy_hall"
+    jump academy_location
+
+testcase guild_hall_smoke:
+    run Language(None)
+    run Start("guild_hall_smoke_start")
+    click id "academy_to_academy_guild"
+    assert eval world_state["current_location"] == "academy_guild"
+    assert id "guild_liriel"
+    click id "expedition_trade"
+    assert screen "academy_shop"
+    click id "academy_shop_close"
+    click id "guild_board"
+    assert screen "academy_quests"
+    exit
+
+
 label guild_forest_smoke_start:
     $ day_01_completed = True
     $ day_02_aurelia_met = True

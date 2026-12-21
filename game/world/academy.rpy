@@ -31,11 +31,15 @@ define location_period_suffixes = {
 init python:
     def location_background_file(path, period):
         stem, extension = path.rsplit(".", 1)
+        extensions = (extension,)
+        if extension in ("png", "webp"):
+            extensions = (extension, "png" if extension == "webp" else "webp")
         suffixes = location_period_suffixes[period] + ("", "_day", "_noon", "_morning", "_evening", "_night")
         for suffix in dict.fromkeys(suffixes):
-            candidate = "{}{}.{}".format(stem, suffix, extension)
-            if renpy.loadable(candidate):
-                return candidate
+            for candidate_extension in extensions:
+                candidate = "{}{}.{}".format(stem, suffix, candidate_extension)
+                if renpy.loadable(candidate):
+                    return candidate
         return None
 
     def _location_backdrop_frame(st, at, path, title, period, fallback):
@@ -96,11 +100,11 @@ label academy_location:
         $ guild_gate_tutorial = False
     $ quest_visit(location_id)
     $ destination = location_database[location_id]
-    $ location_background = destination.get("background", "images/locations/{}.png".format(location_id))
+    $ location_background = destination.get("background", "images/locations/{}.webp".format(location_id))
     $ location_title = destination["name"]
 
     if location_id == "dormitory_5" and player.get("room_access"):
-        $ location_background = "images/locations/nyra_room.png"
+        $ location_background = "images/locations/nyra_room.webp"
         $ location_title = _("Комната Найры")
 
     $ exit_scene_sprites()

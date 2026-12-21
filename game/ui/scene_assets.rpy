@@ -4,8 +4,8 @@ init python:
             renpy.sound.play(path)
 
     def day01_background(filename, title, fallback=None, period=None):
-        path = "images/locations/{}.png".format(filename)
-        fallback_path = "images/locations/{}.png".format(fallback) if fallback else None
+        path = "images/locations/{}.webp".format(filename)
+        fallback_path = "images/locations/{}.webp".format(fallback) if fallback else None
         return location_backdrop(path, title, period=period, fallback=fallback_path)
 
     def day01_sprite(character_id, emotion, name, png_files, mirror=None, fallback=None):

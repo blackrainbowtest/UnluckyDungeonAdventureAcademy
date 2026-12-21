@@ -59,6 +59,7 @@ init python:
             base + suffix + ".png" for suffix in ("", "_1", "_2", "_12")
         }
         assert starter_cave_background_variants(base + ".png", [base + "_2_day.png"]) == (base + "_2.png",)
+        assert starter_cave_background_variants(base + ".webp", [base + "_2_day.png", base + "_2_night.webp"]) == (base + "_2.webp",)
 
     def cave_depth_map_viewport():
         return renpy.get_widget("starter_cave_map", "starter_cave_map_viewport")
@@ -75,7 +76,7 @@ testcase cave_depth_smoke:
     assert eval starter_cave_difficulty() == 3 and len(starter_cave_current_rooms()) == 16
     assert eval all(dungeon_enemy_stats(room["enemy"], 3, room["route_risk"])["level"] > player["level"] for room in starter_cave_current_rooms().values() if "route_risk" in room)
     run SetDict(starter_cave_state, "layout", {})
-    run SetDict(starter_cave_current_rooms()["inner_passage"], "background", "images/locations/dungeons/plain_forward.png")
+    run SetDict(starter_cave_current_rooms()["inner_passage"], "background", "images/locations/dungeons/plain_forward.webp")
     assert id "starter_cave_map_current_entrance"
     run SetDict(renpy.session, "cave_map_initial_y", cave_depth_map_viewport().yadjustment.value)
     drag pos (185, 575) to pos (185, 815)
@@ -105,7 +106,7 @@ testcase cave_depth_smoke:
     assert eval sum(starter_cave_run["loot"].values()) == 1
     advance until id "starter_cave_forward"
     run SetDict(renpy.session, "cave_previous_background", starter_cave_background_path("ore_corridor"))
-    run SetDict(renpy.session, "cave_background_count", len(starter_cave_background_variants("images/locations/dungeons/plain_forward.png", renpy.list_files())))
+    run SetDict(renpy.session, "cave_background_count", len(starter_cave_background_variants("images/locations/dungeons/plain_forward.webp", renpy.list_files())))
     click id "starter_cave_forward"
     assert eval renpy.session["cave_background_count"] <= 1 or starter_cave_background_path("inner_passage") != renpy.session["cave_previous_background"]
     run SetDict(renpy.session, "cave_previous_background", starter_cave_background_path("inner_passage"))

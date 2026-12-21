@@ -5,6 +5,8 @@ label day01_media_smoke_start:
 
 testcase day01_media_smoke:
     run Language(None)
+    assert eval location_background_file("images/locations/nyra_room.webp", "evening") == "images/locations/nyra_room_evening.webp"
+    assert eval location_background_file("images/locations/nyra_room.png", "night") == "images/locations/nyra_room_night.webp"
     run Start("day01_media_smoke_start")
     click pos (1280, 720) until id "story_tv_monitor" timeout 15
     assert id "story_tv_presenter"

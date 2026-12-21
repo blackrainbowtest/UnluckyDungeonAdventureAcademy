@@ -1,14 +1,15 @@
 init python:
     def starter_cave_room_background(room_id, room):
         if starter_cave_room_finding(room_id) in ("ore_vein", "tin_vein"):
-            return "images/locations/starter_cave_ore_corridor.png"
+            return "images/locations/starter_cave_ore_corridor.webp"
         return room["background"]
 
     def starter_cave_background_variants(background, files):
         stem, extension = background.rsplit(".", 1)
         suffixes = {suffix for group in location_period_suffixes.values() for suffix in group if suffix}
         period = "(?:" + "|".join(sorted(suffixes)) + ")?"
-        pattern = re.compile(re.escape(stem) + r"(_[0-9]+)?" + period + r"\." + re.escape(extension))
+        formats = r"(?:png|webp)" if extension in ("png", "webp") else re.escape(extension)
+        pattern = re.compile(re.escape(stem) + r"(_[0-9]+)?" + period + r"\." + formats)
         matches = {match.group(1) or "" for filename in files
                    for match in (pattern.fullmatch(filename),) if match}
         return tuple(stem + suffix + "." + extension for suffix in sorted(matches))

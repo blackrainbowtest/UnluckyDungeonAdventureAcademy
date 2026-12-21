@@ -35,14 +35,14 @@ define dungeon_direction_names = {
 define starter_cave_rooms = {
     "entrance": {
         "name": _("Вход"),
-        "background": "images/locations/starter_cave_entrance.png",
+        "background": "images/locations/starter_cave_entrance.webp",
         "color": "#18272D",
         "map_pos": (130, 540),
         "links": {"forward": "ore_corridor"},
     },
     "ore_corridor": {
         "name": _("Каменный коридор"),
-        "background": "images/locations/dungeons/plain_forward.png",
+        "background": "images/locations/dungeons/plain_forward.webp",
         "color": "#172E35",
         "map_pos": (130, 402),
         "links": {"forward": "inner_passage", "back": "entrance"},
@@ -52,14 +52,14 @@ define starter_cave_rooms = {
     },
     "inner_passage": {
         "name": _("Внутренний проход"),
-        "background": "images/locations/dungeons/plain_forward.png",
+        "background": "images/locations/dungeons/plain_forward.webp",
         "color": "#263740",
         "map_pos": (130, 264),
         "links": {"forward": "guardian_hall", "back": "ore_corridor"},
     },
     "guardian_hall": {
         "name": _("Зал мини-босса"),
-        "background": "images/locations/starter_cave_guardian_hall.png",
+        "background": "images/locations/starter_cave_guardian_hall.webp",
         "color": "#252731",
         "map_pos": (130, 126),
         "links": {"back": "inner_passage"},

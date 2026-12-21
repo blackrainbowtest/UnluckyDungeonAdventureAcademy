@@ -206,6 +206,10 @@ init python:
     build.classify('**/#**', None)
     build.classify('**/thumbs.db', None)
 
+    ## Локальные копии проекта и сохранения от тестовых запусков.
+    build.classify('game/cache/codex-*/', None)
+    build.classify('game/cache/computer-test-saves/', None)
+
     ## Чтобы архивировать файлы, классифицируйте их, например, как 'archive'.
 
     # build.classify('game/**.png', 'archive')

@@ -38,8 +38,8 @@ label training_dungeon_entry:
 label training_dungeon_explore:
     $ training_prepare_map("entrance")
     $ training_room = training_dungeon_rooms[training_run["room"]]
-    $ training_background = "images/locations/dungeons/{}.png".format(training_room["background"])
-    scene expression location_backdrop(training_background, training_room["name"], fallback="images/locations/training_dungeon.png")
+    $ training_background = "images/locations/dungeons/{}.webp".format(training_room["background"])
+    scene expression location_backdrop(training_background, training_room["name"], fallback="images/locations/training_dungeon.webp")
     show day01_nyra_sprite curious at nyra_courtyard_position
     show screen training_dungeon_map
     window hide
