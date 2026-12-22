@@ -12,11 +12,11 @@ testcase momo_rps_smoke:
     assert eval momo_is_present() and momo_can_act("rps")
     click id "momo_visit"
     click "Сыграть в «Камень, ножницы, бумага»"
-    click "Камень"
-    advance until screen "choice"
-    click "Камень"
-    advance until screen "choice"
-    click "Камень"
+    click id "momo_rps_rock"
+    advance until screen "momo_rps_round"
+    click id "momo_rps_rock"
+    advance until screen "momo_rps_round"
+    click id "momo_rps_rock"
     advance until id "momo_visit"
     assert eval game_calendar["hour"] == 13
     assert eval not momo_can_act("rps") and momo_can_act("bowls")

@@ -2,16 +2,11 @@ define forest_gathering_loot = (
     ("forest_pebble", 18), ("forest_twig", 15), ("forest_dry_leaf", 12),
     ("silverleaf", 18), ("forest_mushroom", 17), ("forest_amber", 20),
 )
-define forest_gathering_symbols = {
-    "forest_pebble": ("●", "#BFBFC9"), "forest_twig": ("╱", "#C39D70"),
-    "forest_dry_leaf": ("◆", "#CC945E"), "silverleaf": ("✦", "#D9F6D0"),
-    "forest_mushroom": ("▲", "#E0A6F6"), "forest_amber": ("✧", "#FFD674"),
-}
 default forest_gathering_session = None
 
 define forest_gathering_tick = 0.04
 define forest_gathering_duration = 120
-define forest_gathering_basket_y = 880
+define forest_gathering_basket_y = 785
 
 init python:
     import pygame_sdl2 as pygame

@@ -78,16 +78,14 @@ screen forge_work_details(bench):
             $ base_status = _("в сумке") if base_serial is not None else _("нет в сумке")
             $ base_line = renpy.translate_string(_("Основа · {item} · {status}")).format(item=forge_item_name(base), status=renpy.translate_string(base_status))
             text base_line id "forge_base_status" size 32 color ("#C3EFC6" if base_serial is not None else "#FFC1CF")
-        $ needed = forge_ingredient_text(ingredients)
-        text needed size 33 color "#E9DCEF"
         hbox:
             spacing 14
             for index, (needed_item, amount) in enumerate(ingredients):
                 $ selected_item, selected_amount = bench["materials"][index]
                 use forge_input_slot("forge_slot_" + str(index), forge_item_name(needed_item), selected_item,
-                    selected_amount, SetDict(bench, "picker", index))
+                    selected_amount, amount, inventory_count(needed_item), SetDict(bench, "picker", index))
             use forge_input_slot("forge_fuel_slot", _("Топливо"), fuel if bench["fuel"] else None,
-                bench["fuel"], SetDict(bench, "picker", "fuel"))
+                bench["fuel"], minimum, fuel_stock, SetDict(bench, "picker", "fuel"))
         $ tool_line = ", ".join("{} {}".format("✓" if tool in forge_owned_tools else "○", renpy.translate_string(forge_tools[tool][0])) for tool in tools)
         text renpy.translate_string(_("Инструменты · {tools}")).format(tools=tool_line) size 30 color "#E9DCEF"
         $ fuel_line = renpy.translate_string(_("Топливо · {fuel} · в сумке {stock} · нужно от {minimum}")).format(fuel=forge_item_name(fuel), stock=fuel_stock, minimum=minimum)
@@ -108,21 +106,16 @@ screen forge_work_details(bench):
                 sensitive (not problem)
                 action Return((item_id, serial, tuple(bench["materials"]), bench["fuel"]))
             if item_id in forge_known or serial is not None:
-                textbutton _("Автозаполнение"):
-                    id "forge_quick_fill"
-                    style "inventory_action_button"
-                    text_size 36
-                    action Function(forge_quick_fill, bench)
+                use kitchen_action("forge_quick_fill", _("Автозаполнение"), None, Function(forge_quick_fill, bench))
             if purchasable:
-                $ purchase_button = renpy.translate_string(_("Докупить за {cost} зол.")).format(cost=purchase_cost)
-                textbutton purchase_button:
-                    id "forge_purchase_missing"
-                    style "inventory_action_button"
-                    text_size 30
-                    sensitive (inventory["gold"] >= purchase_cost)
-                    action Function(forge_purchase_missing, bench)
+                $ stock = forge_purchase_stock()
+                $ prices = {material: shop_retail_price(stock[material]) for material in purchasable}
+                $ buy = Function(forge_purchase_missing, bench, (purchasable, purchase_cost))
+                use kitchen_action("forge_purchase_missing", _("Купить недостающее"), "buy",
+                    Show("shop_purchase_dialog", items=purchasable, prices=prices, total=purchase_cost,
+                        confirm_id="forge_confirm_purchase", purchase=buy))
 
-screen forge_input_slot(button_id, title, item_id, quantity, slot_action):
+screen forge_input_slot(button_id, title, item_id, quantity, required, available, slot_action):
     $ icon = equipment_icon(item_id) if item_id else None
     $ label = forge_item_name(item_id) if item_id else title
     button:
@@ -133,13 +126,20 @@ screen forge_input_slot(button_id, title, item_id, quantity, slot_action):
         alt label
         action slot_action
         fixed:
+            if item_id:
+                $ rank_label, rank_color = item_rarity(item_id)
+                add Solid(rank_color + "35", xysize=(188, 188))
             if icon:
-                add Transform(icon, xysize=(106, 103), fit="contain") align (0.5, 0.30)
+                add Transform(icon, xysize=(98, 92), fit="contain") align (0.5, 0.08)
             elif not item_id:
-                text "+" align (0.5, 0.31) size 58 color "#FFD992"
-            text label xalign 0.5 ypos 124 xmaximum 184 text_align 0.5 size 21 color "#FFF1C1"
-            if quantity:
-                text "×{}".format(quantity) align (0.92, 0.98) size 23 color "#FFD992"
+                text "+" align (0.5, 0.14) size 52 color "#FFD992"
+            text label xalign 0.5 ypos 89 xmaximum 178 text_align 0.5 size 21 color "#FFF1C1"
+            text "{}/{}".format(quantity, required):
+                xalign 0.5
+                ypos 132
+                size 25
+                color ("#B9E6AC" if quantity >= required else "#FFC3AE")
+            text _("В сумке: [available]") align (0.5, 0.99) size 22 color "#E0C9EB"
 
 screen forge_ingredient_select(bench):
     $ _base, ingredients, _fuel, _minimum, _tools, _points = forge_required(bench["item"], bench["serial"] is not None)
@@ -223,53 +223,7 @@ screen forge_recipe_tips():
 screen forge_supply_shop():
     modal True
     zorder 152
-    default materials = False
-    use nyra_player_panel(_("Припасы Айронклад"), _("Закрыть"), Return(False), (1720, 1180)):
-        hbox:
-            pos (85, 146)
-            spacing 25
-            textbutton _("Инструменты") style "inventory_tab_button" text_size 34 selected (not materials) action SetScreenVariable("materials", False)
-            textbutton _("Материалы и топливо") style "inventory_tab_button" text_size 34 selected materials action SetScreenVariable("materials", True) id "forge_supply_materials"
-        text _("Золото: [inventory['gold']]") pos (1120, 150) size 38 color "#FFD992"
-        viewport:
-            pos (85, 244)
-            xysize (1550, 856)
-            draggable True
-            mousewheel True
-            scrollbars "vertical"
-            vbox:
-                spacing 12
-                if materials:
-                    for item_id in forge_supply_ids:
-                        $ price = forge_material_buy_price(item_id)
-                        $ quantity = inventory_count(item_id)
-                        $ title = renpy.translate_string(_("{item} · в сумке {quantity} · {price} зол.")).format(item=forge_item_name(item_id), quantity=quantity, price=price)
-                        textbutton title:
-                            style "inventory_tab_button"
-                            xfill True
-                            yminimum 65
-                            text_size 32
-                            sensitive (inventory["gold"] >= price)
-                            action Function(forge_buy_material, item_id)
-                else:
-                    for tool_id, (name, value) in forge_tools.items():
-                        $ price = shop_retail_price(value)
-                        $ status = renpy.translate_string(_("Куплено")) if tool_id in forge_owned_tools else renpy.translate_string(_("{price} зол.")).format(price=price)
-                        $ label = "{} · {}".format(renpy.translate_string(name), status)
-                        $ icon = forge_art + tool_id + ".webp"
-                        button:
-                            id ("forge_buy_" + tool_id)
-                            style "inventory_tab_button"
-                            xfill True
-                            yminimum 80
-                            alt label
-                            sensitive (tool_id not in forge_owned_tools and inventory["gold"] >= price)
-                            action Function(forge_buy_tool, tool_id)
-                            hbox:
-                                spacing 18
-                                if renpy.loadable(icon):
-                                    add Transform(icon, xysize=(64, 64), fit="contain")
-                                text label style "inventory_tab_button_text" size 34 yalign 0.5
+    use academy_shop(forge_vendor=True)
 
 screen ironclad_material_picker():
     modal True
@@ -295,6 +249,13 @@ screen ironclad_material_picker():
                         text_size 34
                         action Return(key)
 
+init python:
+    def forge_blank_art(item_id):
+        kind = forge_blank_kind(item_id)
+        if kind:
+            return forge_art + kind + "_blank.webp"
+        return next((path for path in item_database[item_id].get("icons", {}).values() if renpy.loadable(path)), None)
+
 screen forge_minigame(job):
     modal True
     zorder 180
@@ -304,6 +265,9 @@ screen forge_minigame(job):
     $ chance = job.chance()
     $ remaining = job.rounds - job.round
     $ active_color = job.phase()[1]
+    $ phase_score = job.phase()[2]
+    $ ring = {-3: "red", 5: "orange", 12: "green"}.get(phase_score)
+    $ blank = forge_blank_art(job.item_id)
     $ diameter = 248 - 5 * job.age
     fixed:
         align (0.5, 0.5)
@@ -312,6 +276,16 @@ screen forge_minigame(job):
             add Transform(forge_art + "forge_timing_background.webp", xysize=(2250, 1140), fit="cover")
         else:
             add Frame(inventory_art + "inventory_panel.webp", 85, 85)
+        add Solid("#160D18A0", xysize=(2250, 262))
+        add Solid("#160D18AD", xysize=(2250, 170)) yalign 1.0
+        if blank:
+            add Transform(blank, xysize=(forge_blank_size, forge_blank_size)) pos forge_blank_center anchor (0.5, 0.5)
+        $ strike = getattr(job, "last_strike", None)
+        if strike and job.mark is not None and job.age < 7:
+            add Transform(forge_art + "hit_mark.webp", xysize=(150, 150)) pos strike anchor (0.5, 0.5)
+            add Transform(forge_art + "hit_sparks.webp", xysize=(235, 235), alpha=1.0 - job.age / 7.0) pos strike anchor (0.5, 0.5)
+            if job.age < 3:
+                add Transform(forge_art + "hit_flash.webp", xysize=(220, 220), alpha=1.0 - job.age / 3.0) pos strike anchor (0.5, 0.5)
         text forge_item_name(job.item_id) align (0.5, 0.053) size 54 color "#FFF1C1"
         text (_("Шанс успеха: [chance]% · Осталось отметок: [remaining]") if job.repair_serial is not None
               else _("Качество ковки: [chance]% · Осталось отметок: [remaining]")):
@@ -331,8 +305,11 @@ screen forge_minigame(job):
             background None
             alt _("Ударить по отметке")
             action Function(job.hit)
-            add ForgeCircle(diameter, active_color) align (0.5, 0.5)
-        text _("Зелёный даёт больше очков, жёлтый — меньше. Красный и чёрный отнимают очки."):
+            if ring:
+                add Transform(forge_art + "ring_" + ring + ".webp", xysize=(diameter, diameter)) align (0.5, 0.5)
+            else:
+                add ForgeCircle(diameter, active_color) align (0.5, 0.5)
+        text _("Зелёный даёт больше очков, оранжевый — меньше. Красный и чёрный отнимают очки."):
             align (0.5, 0.90 if job.repair_serial is None else 0.94)
             size 34
             color "#FFF1C1"

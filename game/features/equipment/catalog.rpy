@@ -41,11 +41,12 @@ define dungeon_equipment_catalog = {
 }
 
 define equipment_rarity_labels = {
-    "common": (_("Обычная"), "#F5EFE4"),
+    "common": (_("Обычная"), "#BFC0C8"),
     "uncommon": (_("Необычная"), "#99EBA8"),
     "rare": (_("Редкая"), "#94C8FF"),
     "epic": (_("Эпическая"), "#D2A1FF"),
     "legendary": (_("Легендарная"), "#FFD381"),
+    "mythical": (_("Мифическая"), "#FF7F86"),
     "unique": (_("Уникальная"), "#FF7F86"),
 }
 

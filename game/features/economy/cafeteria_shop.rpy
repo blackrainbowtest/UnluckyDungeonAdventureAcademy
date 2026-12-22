@@ -1,9 +1,7 @@
 define academy_lunch_menu = {
-    "bread_with_jam": 2,
-    "baked_apple": 3,
-    "vegetable_soup": 5,
+    **{dish: kitchen_dish_values[dish] for dish in ("bread_with_jam", "baked_apple", "vegetable_soup")},
     "apple": 2,
-    "bread": 1,
+    "bread": 2,
 }
 
 init python:

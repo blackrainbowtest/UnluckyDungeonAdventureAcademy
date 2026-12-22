@@ -56,11 +56,12 @@ screen lockpicking_screen(session, chest_name):
         key ["K_SPACE", "K_RETURN", "K_KP_ENTER"] action Function(session.confirm)
     timer lockpicking_tuning["timer_interval"] repeat True action Function(session.tick, _update_screens=False)
 
-    add "gui/overlay/confirm.png"
+    add (lockpicking_art + ("chest_open.webp" if session.phase == "completed" else "chest_closed.webp"))
+    add Solid("#160E18A8", xysize=(config.screen_width, 290)) yalign 0.0
+    add Solid("#160E18C0", xysize=(config.screen_width, 420)) yalign 1.0
     fixed:
         align (0.5, 0.5)
         xysize panel
-        add Frame(inventory_art + "inventory_panel.webp", 85, 85)
 
         vbox:
             xalign 0.5
@@ -79,15 +80,16 @@ screen lockpicking_screen(session, chest_name):
                 for stage in range(required):
                     text ("●" if stage < completed else "○") size 34 color ("#FFD891" if stage < completed else "#C9AFD6")
 
-        fixed:
-            xalign 0.5
-            ypos 213
-            xysize lockpicking_geometry["board"]
-            add (lockpicking_art + lockpicking_geometry["core"]["file"]) at lockpicking_piece("core", session, session.phase)
-            add (lockpicking_art + lockpicking_geometry["body"]["file"]) at lockpicking_piece("body", session, None)
-            add (lockpicking_art + lockpicking_geometry["wrench"]["file"]) at lockpicking_piece("wrench", session, session.phase)
-            add (lockpicking_art + lockpicking_geometry["pick"]["file"]) at lockpicking_piece("pick", session, session.phase)
-            add drag_input
+        if session.phase != "completed":
+            fixed:
+                xalign 0.5
+                ypos 235
+                xysize lockpicking_geometry["board"]
+                add (lockpicking_art + lockpicking_geometry["core"]["file"]) at lockpicking_piece("core", session, session.phase)
+                add (lockpicking_art + lockpicking_geometry["body"]["file"]) at lockpicking_piece("body", session, None)
+                add (lockpicking_art + lockpicking_geometry["wrench"]["file"]) at lockpicking_piece("wrench", session, session.phase)
+                add (lockpicking_art + lockpicking_geometry["pick"]["file"]) at lockpicking_piece("pick", session, session.phase)
+                add drag_input
 
         vbox:
             xalign 0.5

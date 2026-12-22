@@ -1,4 +1,7 @@
 translate english strings:
+    old "Мифическая"
+    new "Mythical"
+
 
     old "короткий путь"
     new "short route"

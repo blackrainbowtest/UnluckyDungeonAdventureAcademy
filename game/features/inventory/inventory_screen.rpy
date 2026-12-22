@@ -10,6 +10,12 @@ init python:
     def inventory_slot_position(index, columns=2, step=(264, 220), left=50):
         return (left + index % columns * step[0], index // columns * step[1])
 
+    def inventory_select_slot(sheet, category, index):
+        sheet["inventory_selected"] = index
+        slots = inventory["slots"][category]
+        if index < len(slots) and slots[index]:
+            inventory_inspect_item(slots[index][0])
+
     def inventory_finish_drag(owner, sheet, columns, step, grid_size, drags, drop):
         source = drags[0]
         category, source_index = source.drag_name
@@ -29,7 +35,7 @@ init python:
         target_index = drop.drag_name[1]
         if inventory_move(category, source_index, target_index, columns):
             renpy.retain_after_load()
-            sheet["inventory_selected"] = target_index
+            inventory_select_slot(sheet, category, target_index)
             renpy.restart_interaction()
 
 screen nyra_inventory(tutorial_food=None):
@@ -128,7 +134,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                     drag_offscreen True
                     drag_handle ((0, 0, handle_size, handle_size) if stack else (0.0, 0.0, 1.0, 1.0))
                     mouse_drop True
-                    clicked (SetDict(sheet, "inventory_selected", index) if not tutorial_food or tutorial_target else None)
+                    clicked (Function(inventory_select_slot, sheet, tab, index) if not tutorial_food or tutorial_target else None)
                     dragged renpy.curry(inventory_finish_drag)(owner, sheet, columns, slot_step, grid_size)
 
                     window:
@@ -138,7 +144,15 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                         hover_background Transform(inventory_art + "slot_hover.webp", xysize=(slot_size, slot_size))
 
                         fixed:
-                            use inventory_slot(stack, slot_size=slot_size, handle_size=handle_size)
+                            use inventory_slot(stack, slot_size=slot_size, handle_size=handle_size, rarity_tint=True)
+
+                            if stack and stack[0] not in inventory_seen_items and not tutorial_food:
+                                text "●":
+                                    id ("inventory_new_%s_%d" % (tab, index))
+                                    align (0.70 if inventory_food_quality(stack) < 100 else 0.96, 0.08)
+                                    size (36 if touch else 29)
+                                    color "#FFD381"
+                                    outlines [(3, "#392039")]
 
                             if tutorial_target and selected != index:
                                 use tutorial_marker(slot_size // 2)
@@ -152,7 +166,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                                     xysize (slot_size, slot_size if tutorial_food else slot_size - handle_size)
                                     sensitive (not tutorial_food or tutorial_target)
                                     background None
-                                    action SetDict(sheet, "inventory_selected", index)
+                                    action Function(inventory_select_slot, sheet, tab, index)
 
                                 if not tutorial_food:
                                     button:
@@ -160,7 +174,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                                         xysize (slot_size - handle_size, handle_size)
                                         background None
                                         keyboard_focus False
-                                        action SetDict(sheet, "inventory_selected", index)
+                                        action Function(inventory_select_slot, sheet, tab, index)
 
     if content_height > grid_height:
         vbar:
@@ -258,9 +272,8 @@ screen inventory_item_details(item_id, name_size, body_size, food_quality=100):
     vbox:
         spacing 8
         text renpy.translate_string(item.get("name", item_id)) size name_size color "#FFF1C1" substitute False
-        if item.get("type") == "equipment" or item.get("craft_material"):
-            $ rank, rank_color = equipment_rarity_labels[item.get("rarity", "common")]
-            text rank size body_size color rank_color
+        $ rank, rank_color = item_rarity(item_id)
+        text rank size body_size color rank_color
         if item.get("description"):
             text renpy.translate_string(item["description"]) size body_size color "#E0C9EB"
         if food_quality < 100:
@@ -273,11 +286,14 @@ screen inventory_item_details(item_id, name_size, body_size, food_quality=100):
         if item.get("edible"):
             text renpy.translate_string(_("Сытость: +{points}")).format(points=food_satiety_points(item_id)) size body_size color "#FFD992"
 
-screen inventory_slot(stack, show_drag_handle=True, show_amount=True, slot_size=inventory_slot_size, handle_size=inventory_drag_handle_size, amount_label=None):
+screen inventory_slot(stack, show_drag_handle=True, show_amount=True, slot_size=inventory_slot_size, handle_size=inventory_drag_handle_size, amount_label=None, rarity_tint=False):
     if stack:
         $ item_id, amount = stack[:2]
         $ item = item_database.get(item_id, {})
         $ icon = next((path for path in item.get("icons", {}).values() if renpy.loadable(path)), None)
+        if rarity_tint:
+            $ rank_label, tint = item_rarity(item_id)
+            add Solid(tint + "40", xysize=(slot_size - 16, slot_size - 16)) align (0.5, 0.5)
         if icon:
             $ icon_size = slot_size * 135 // inventory_slot_size
             add Transform(icon, xysize=(icon_size, icon_size), fit="contain") align (0.5, 0.5)

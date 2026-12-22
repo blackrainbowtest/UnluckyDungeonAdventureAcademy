@@ -38,6 +38,7 @@ testcase food_tutorial_portions_smoke:
     click id "breakfast_cook"
     run Function(food_smoke_center_marker, kitchen_timing_session)
     click id "kitchen_timing_hit"
+    pause until not screen "kitchen_timing"
     assert eval inventory_count("bread_with_jam") == 1 and inventory_count("bread") == 1 and inventory_ingredient_portions("jam") == 3
     exit
 
@@ -50,6 +51,7 @@ testcase cooking_and_trade_smoke:
     click id "breakfast_cook"
     run Function(food_smoke_center_marker, kitchen_timing_session)
     click id "kitchen_timing_hit"
+    pause until id "breakfast_cook"
     assert eval inventory_count("bread_with_jam") == 1 and inventory_ingredient_portions("jam") == 3
     assert eval quest_status("test_cooking") == "ready"
     click id "kitchen_recipes"
@@ -57,6 +59,7 @@ testcase cooking_and_trade_smoke:
     click id "breakfast_cook"
     run Function(food_smoke_center_marker, kitchen_timing_session)
     click id "kitchen_timing_hit"
+    pause until id "breakfast_cook"
     assert eval inventory_count("honey_oatmeal") == 1 and inventory_ingredient_portions("honey") == 4 and inventory_ingredient_portions("milk") == 2
     click id "kitchen_recipes"
     click id "kitchen_recipe_bread_with_jam"
@@ -65,6 +68,7 @@ testcase cooking_and_trade_smoke:
     run SetField(kitchen_timing_session, "step_size", 0)
     run SetField(kitchen_timing_session, "step", 0)
     click id "kitchen_timing_hit"
+    pause until id "breakfast_cook"
     assert eval inventory_count("spoiled_food") == 1 and inventory_ingredient_portions("salt") == 8
     run Function(energy_spend, 3)
     run Function(inventory_consume_food, "honey_oatmeal")
@@ -129,11 +133,23 @@ testcase kitchen_scroll_quality_smoke:
     assert id "kitchen_timing_hit"
     run Function(food_smoke_place_at_half, kitchen_timing_session)
     click id "kitchen_timing_hit"
+    pause until eval kitchen_timing_session.quality == 50
+    assert eval not inventory_has("apple_oat_crumble") and kitchen_timing_session.hits == 0
+    run SetDict(renpy.session, "kitchen_first_sector", kitchen_timing_session.center)
+    run SetField(kitchen_timing_session, "step", kitchen_timing_session.center)
+    click id "kitchen_timing_hit"
+    pause until eval kitchen_timing_session.hits == 1
+    assert eval kitchen_timing_session.center != renpy.session["kitchen_first_sector"] and not inventory_has("apple_oat_crumble")
+    run SetField(kitchen_timing_session, "step", kitchen_timing_session.center)
+    click id "kitchen_timing_hit"
+    pause until id "breakfast_cook"
     assert eval inventory_count("apple_oat_crumble") == 1 and craft_mastery["cooking"] == 1
     run Function(inventory_add, "apple_oat_crumble")
     assert eval sorted(inventory_food_quality(stack) for stack in inventory["slots"]["resources"] if stack and stack[0] == "apple_oat_crumble") == [50, 100]
+    run SetDict(renpy.session, "kitchen_hp_before_tasting", player["max_hp"])
+    assert eval academy_shop_sale_offer("apple_oat_crumble")[1] == kitchen_dish_values["apple_oat_crumble"] * 2 // 5
     run Function(inventory_consume_food, "apple_oat_crumble", next(index for index, stack in enumerate(inventory["slots"]["resources"]) if stack and stack[0] == "apple_oat_crumble" and inventory_food_quality(stack) == 50))
-    assert eval player["max_hp"] == 106 and player_stat_value("vit") == 6 and inventory_count("apple_oat_crumble") == 1
+    assert eval player["max_hp"] == renpy.session["kitchen_hp_before_tasting"] + 6 and daily_food_bonuses["vit"] == 1 and inventory_count("apple_oat_crumble") == 1
     assert eval len(kitchen_roll_scroll(100, rng=food_trade_test_rng(1))) == 1
     assert eval "recipe_scroll_apple_oat_crumble" not in kitchen_roll_scroll(100, {key: 1 for key in kitchen_scroll_items if key != "recipe_scroll_apple_oat_crumble"}, food_trade_test_rng(1))
     exit

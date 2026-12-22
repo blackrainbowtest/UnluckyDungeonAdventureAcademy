@@ -100,11 +100,19 @@ init python:
 
     class KitchenTiming:
         step_size = 2
+        required_hits = 1
+        hits = 0
+        quality = 100
 
-        def __init__(self, tutorial=False):
+        def __init__(self, tutorial=False, dish=None):
             self.tutorial = tutorial
-            self.center = 50 if tutorial else renpy.random.randint(25, 75)
-            self.radius = 14 if tutorial else 7
+            rank = kitchen_dish_rarity.get(dish, "common")
+            self.required_hits, self.target_radius = {
+                "common": (1, 13), "uncommon": (1, 11), "rare": (2, 9),
+                "epic": (2, 7), "legendary": (3, 6), "mythical": (3, 5),
+            }[rank]
+            self.radius = 14 if tutorial else self.target_radius
+            self.center = 50 if tutorial else renpy.random.randint(self.radius, 100 - self.radius)
             self.step = 0
 
         def tick(self):
@@ -116,6 +124,21 @@ init python:
         def rating(self):
             distance = max(0, abs(self.position() - self.center) - self.radius)
             return max(0, 100 - 2 * distance)
+
+        def complete_toss(self, rating):
+            if self.required_hits == 1 or rating <= 30:
+                return rating
+            self.quality = min(self.quality, rating)
+            if rating == 100:
+                self.hits += 1
+                if self.hits == self.required_hits:
+                    return self.quality
+                self.radius = self.target_radius
+                previous = self.center
+                centers = [center for center in range(self.radius, 101 - self.radius)
+                           if abs(center - previous) > 2 * self.radius]
+                self.center = renpy.random.choice(centers)
+            self.step = 0
 
 define day_02_breakfast_ingredients = ("bread", "jam")
 default day_02_breakfast_slots = (None, None, None, None)

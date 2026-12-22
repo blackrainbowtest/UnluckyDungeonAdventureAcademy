@@ -45,8 +45,14 @@ default inventory = {
     "slots": {"resources": [], "equipment": [], "keys": [], "quest": []},
     "gold": 0
 }
+default inventory_seen_items = {}
 
 init python:
+    def inventory_inspect_item(item_id):
+        if item_id not in inventory_seen_items:
+            inventory_seen_items[item_id] = True
+            renpy.retain_after_load()
+
     def inventory_category(item_id):
         kind = item_database.get(item_id, {}).get("type")
         if kind == "equipment":

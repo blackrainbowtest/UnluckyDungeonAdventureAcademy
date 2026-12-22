@@ -35,7 +35,7 @@ screen academy_time_cover():
     zorder 1000
     add Solid("#000")
 
-screen nyra_bed_menu():
+screen nyra_bed_menu(first_night=False):
     modal True
     zorder 150
     key "game_menu" action Return("back")
@@ -51,22 +51,24 @@ screen nyra_bed_menu():
             xsize 500
             spacing 14
 
-            textbutton _("Вздремнуть"):
-                id "bed_nap"
-                style "nyra_bed_button"
-                action Return("nap")
+            if not first_night:
+                textbutton _("Вздремнуть"):
+                    id "bed_nap"
+                    style "nyra_bed_button"
+                    action Return("nap")
 
             textbutton _("Спать"):
                 id "bed_sleep"
                 style "nyra_bed_button"
                 action Return("sleep")
-                sensitive calendar_can_sleep()
+                sensitive (first_night or calendar_can_sleep())
 
-            textbutton _("Действие"):
-                id "bed_action"
-                style "nyra_bed_button"
-                action NullAction()
-                sensitive False
+            if not first_night:
+                textbutton _("Действие"):
+                    id "bed_action"
+                    style "nyra_bed_button"
+                    action NullAction()
+                    sensitive False
 
             textbutton _("Назад"):
                 id "bed_back"

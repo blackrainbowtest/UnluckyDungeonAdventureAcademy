@@ -23,7 +23,7 @@ label kitchen_finish_attempt(dish, automatic=False, use_recipe=True):
     elif automatic and kitchen_mastery(dish) == 3:
         $ kitchen_result_quality = 100
     else:
-        $ kitchen_timing_session = KitchenTiming()
+        $ kitchen_timing_session = KitchenTiming(dish=dish)
         call screen kitchen_timing(kitchen_timing_session)
         $ kitchen_result_quality = _return
     $ prepared_dish = kitchen_preparation.finish(kitchen_result_quality)

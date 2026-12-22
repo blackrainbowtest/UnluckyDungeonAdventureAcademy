@@ -17,12 +17,13 @@ testcase cib_kitchen_progress:
     click id "kitchen_buy_bread"
     assert eval inventory["gold"] == 100 and not inventory_has("bread")
     click id "kitchen_confirm_purchase"
-    assert eval inventory_count("bread") == 1 and inventory["gold"] == 97
+    assert eval inventory_count("bread") == 1 and inventory["gold"] == 100 - shop_retail_price(academy_shop_base_prices["bread"])
     click id "breakfast_cook"
     keysym "K_ESCAPE"
     assert screen "kitchen_timing"
     run Function(food_smoke_center_marker, kitchen_timing_session)
     click id "kitchen_timing_hit"
+    pause until id "breakfast_cook"
     assert eval kitchen_mastery("bread_with_jam") == 1 and inventory_count("bread_with_jam") == 1
     run Function(kitchen_preparation.finish, 100)
     assert eval kitchen_recipe_successes["bread_with_jam"] == 1 and inventory_count("bread_with_jam") == 1
@@ -31,11 +32,13 @@ testcase cib_kitchen_progress:
     click id "breakfast_cook"
     run Function(food_smoke_center_marker, kitchen_timing_session)
     click id "kitchen_timing_hit"
+    pause until id "breakfast_cook"
     assert eval kitchen_mastery("bread_with_jam") == 2 and kitchen_mastery("baked_apple") == 0
     run SetDict(kitchen_recipe_successes, "bread_with_jam", 9)
     click id "breakfast_cook"
     run Function(food_smoke_center_marker, kitchen_timing_session)
     click id "kitchen_timing_hit"
+    pause until id "breakfast_cook"
     assert eval kitchen_mastery("bread_with_jam") == 3
     assert id "breakfast_cook"
     click id "kitchen_auto"
@@ -56,7 +59,8 @@ testcase cib_atomic_purchase:
     run Start("cib_kitchen_start")
     run SetDict(inventory, "gold", 0)
     click id "kitchen_buy_bread"
-    click id "kitchen_confirm_purchase"
+    assert id "kitchen_confirm_purchase"
+    click id "shop_quote_back"
     assert eval inventory["gold"] == 0 and not inventory_has("bread")
     run SetDict(inventory, "gold", 100)
     run SetDict(world_state, "unlocked_locations", [])
@@ -87,6 +91,7 @@ testcase cib_recipe_experiment:
     click id "breakfast_cook"
     run Function(food_smoke_center_marker, kitchen_timing_session)
     click id "kitchen_timing_hit"
+    pause until id "breakfast_cook"
     assert eval kitchen_knows_recipe("honey_apple") and kitchen_mastery("honey_apple") == 1
     click id "kitchen_recipes"
     assert id "kitchen_recipe_honey_apple"
@@ -121,6 +126,11 @@ testcase cib_inventory:
     run Function(inventory_add, "academy_key")
     assert eval inventory_occupied("keys") == 200 and inventory_visible_slot_count("keys", 3) == 200
     click id "hud_inventory"
+    assert id "inventory_new_resources_0"
+    click id "inventory_select_resources_0"
+    assert not id "inventory_new_resources_0"
+    assert eval "bread" in inventory_seen_items
+    assert id "inventory_new_resources_1"
     click id "inventory_sort_quantity"
     assert eval inventory["slots"]["resources"][0][0] == "bread"
     click id "inventory_sort_direction"

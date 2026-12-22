@@ -1,4 +1,22 @@
 translate english strings:
+    old "Только зелёный сектор засчитывает попадание. Промах снижает качество блюда."
+    new "Only the green sector counts as a hit. Missing lowers the dish's quality."
+
+    old "Попадания: [hits]/[required]"
+    new "Hits: [hits]/[required]"
+
+    old "Итого: [total] зол. · В сумке: [inventory['gold']]"
+    new "Total: [total] gold · In bag: [inventory['gold']]"
+
+    old "[quantity] × [price] зол."
+    new "[quantity] × [price] gold"
+
+    old "Бросить щепотку соли"
+    new "Toss a pinch of salt"
+
+    old "Брось соль, когда рука окажется в зелёном секторе."
+    new "Toss the salt when the hand reaches the green sector."
+
     old "Испорченные продукты"
     new "Spoiled Food"
 

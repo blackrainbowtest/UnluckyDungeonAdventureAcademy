@@ -194,6 +194,7 @@ testcase forge_purchase_smoke:
     click id "forge_work_gear_leather_helm"
     assert eval forge_missing_purchase("gear_leather_helm", False, 0) == ({"worn_leather": 1, "leather_strip": 1, "brushwood": 1}, {}, 31)
     click id "forge_purchase_missing"
+    click id "forge_confirm_purchase"
     assert eval inventory["gold"] == 69 and nyra_adventure_stats["gold_spent"] == 31
     assert eval inventory_count("worn_leather") == 2 and inventory_count("rough_twine") == 1 and inventory_count("brushwood") == 1
     assert eval renpy.get_screen_variable("bench", "forge_workshop")["fuel"] == 1 and forge_start_problem("gear_leather_helm", None, forge_recipes["gear_leather_helm"][1], 1) is None
@@ -206,11 +207,30 @@ testcase forge_purchase_smoke:
     assert eval inventory["gold"] == 69 and not inventory_has("fire_slime")
     run SetDict(inventory, "gold", 2000)
     click id "forge_purchase_missing"
+    click id "forge_confirm_purchase"
     assert eval inventory["gold"] == 419 and inventory_count("fire_slime") == 3 and not inventory_has("dragon_claw")
     assert eval shop_retail_price(item_database["dragon_claw"]["value"]) == 2970
     run Function(inventory_add, "bread", 640, True)
     run SetDict(forge_known, "gear_copper_ring", True)
     click id "forge_work_gear_copper_ring"
     click id "forge_purchase_missing"
+    click id "forge_confirm_purchase"
     assert eval inventory["gold"] == 419 and not inventory_has("copper_ingot") and not inventory_has("stone")
+    exit
+
+label forge_supply_shop_smoke_start:
+    $ inventory["gold"] = 100
+    call screen forge_supply_shop
+    return
+
+testcase forge_supply_shop_smoke:
+    run Language(None)
+    run Start("forge_supply_shop_smoke_start")
+    assert id "academy_shop_list"
+    click id "forge_buy_basic_hammer"
+    assert eval "basic_hammer" in forge_owned_tools and inventory["gold"] == 100 - shop_retail_price(forge_tools["basic_hammer"][1])
+    click id "forge_supply_materials"
+    click id "forge_buy_brushwood"
+    assert eval inventory_count("brushwood") == 1
+    click id "player_panel_close"
     exit

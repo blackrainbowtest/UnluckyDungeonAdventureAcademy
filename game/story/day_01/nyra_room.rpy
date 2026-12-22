@@ -26,22 +26,9 @@ label day_01_nyra_room:
     nyra "Спасибо за сегодняшний день."
     day01_momo "Мне тоже было очень весело."
     show day01_momo_sprite presenting
-    day01_momo "Устала с дороги? Держи энергетик. Открой сумку, выбери банку и нажми «Выпить»."
-    $ energy_spend()
-    $ inventory_add("energy_drink", allow_overflow=True)
-    $ momo_morning_stage = "first_drink"
-    $ quest_begin_story("momo_first_drink")
-    window hide
-    hide screen hud
-    $ day01_drink_finished = False
-    while not day01_drink_finished:
-        call screen hud(story_mode=True, location_title=_("Комната Найры"))
-        call screen nyra_inventory(tutorial_food="energy_drink")
-        $ day01_drink_finished = _return
-    show screen hud(story_mode=True, location_title=_("Комната Найры"))
-    $ quest_complete_story("momo_first_drink")
-    $ momo_morning_stage = None
-    window auto
+    day01_momo "Когда останешься одна, посмотри на значки посередине. По ним сразу поймёшь, чем здесь можно воспользоваться. Кровать для отдыха, а компьютер, если захочешь посидеть ещё немного."
+    day01_momo "Когда начнёшь клевать носом, выбери кровать, а потом «Спать». Проснёшься уже утром."
+    nyra "Договорились. Только гляну, что там по телевизору."
     show day01_momo_sprite waving
     day01_momo "Отдыхай! Завтра тебя ждёт много нового."
     nyra "Спокойной ночи, Момо!"
@@ -89,7 +76,20 @@ label day_01_watch_tv:
     nyra "Пожалуй, пора спать."
     "Найра выключает телевизор."
 
-    jump day_01_sleep
+    window hide
+    hide screen hud
+    while True:
+        call screen day_01_room_bed
+        call screen nyra_bed_menu(first_night=True)
+        if _return == "sleep":
+            jump day_01_sleep
+
+screen day_01_room_bed():
+    vbox:
+        align (0.5, 0.5)
+        spacing 12
+        use travel_button("room_bed", _("Кровать"), Return("bed"), 500)
+        use travel_button("room_computer", _("Компьютер"), Show("nyra_computer_desktop"), 500)
 
 label day_01_momo_phone_chat:
     window hide
@@ -123,6 +123,7 @@ define day01_phone_responses = {
 
 # Завершение первого дня
 label day_01_sleep:
+    window auto
     $ calendar_set_period("night")
     $ exit_scene_sprites()
     scene day01_bg_nyra_room_night

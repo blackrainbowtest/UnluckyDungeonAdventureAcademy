@@ -30,11 +30,15 @@ init python:
         needed[fuel] += fuel_count
         return needed
 
+    def forge_purchase_stock():
+        stock = dict(academy_shop_buy_stock + expedition_shop_buy_stock)
+        stock.update((item_id, item_database[item_id]["value"]) for item_id in forge_supply_ids)
+        return stock
+
     def forge_missing_purchase(item_id, repair, fuel_selected):
         _base, ingredients, fuel, minimum, _tools, _points = forge_required(item_id, repair)
         needed = forge_material_requirements(ingredients, fuel, max(minimum, fuel_selected))
-        stock = dict(academy_shop_buy_stock + expedition_shop_buy_stock)
-        stock.update((item_id, item_database[item_id]["value"]) for item_id in forge_supply_ids)
+        stock = forge_purchase_stock()
         available, unavailable = {}, {}
         cost = 0
         for material, amount in needed.items():
@@ -48,9 +52,12 @@ init python:
                 unavailable[material] = missing
         return available, unavailable, cost
 
-    def forge_purchase_missing(bench):
+    def forge_purchase_missing(bench, quote=None):
         available, _unavailable, cost = forge_missing_purchase(bench["item"], bench["serial"] is not None, bench["fuel"])
         if not available:
+            return
+        if quote is not None and (available, cost) != quote:
+            renpy.notify(_("Покупка изменилась. Проверь количество и стоимость."))
             return
         if inventory["gold"] < cost:
             renpy.notify(_("Не хватает золота."))
@@ -183,7 +190,7 @@ init python:
             self.age = 0
             self.score = 0
             self.mark = None
-            self.x, self.y = renpy.random.choice(forge_strike_positions)
+            self.x, self.y = renpy.random.choice(forge_strike_positions(self.item_id))
 
         def chance(self):
             return min(100, 100 * self.score // self.target)
@@ -197,7 +204,7 @@ init python:
                 return True
             self.age = 0
             previous = (self.x, self.y)
-            self.x, self.y = renpy.random.choice([pos for pos in forge_strike_positions if pos != previous])
+            self.x, self.y = renpy.random.choice([pos for pos in forge_strike_positions(self.item_id) if pos != previous])
 
         def tick(self):
             self.age += 1
@@ -206,6 +213,7 @@ init python:
                 return self.next_beat()
 
         def hit(self):
+            self.last_strike = (self.x, self.y)
             self.mark = self.phase()[2]
             self.score = max(0, self.score + self.mark)
             return self.next_beat()
@@ -227,10 +235,31 @@ init python:
         renpy.retain_after_load()
         renpy.notify(renpy.translate_string(_("Приготовлено: {dish}.")).format(dish=forge_item_name(item_id)))
 
-define forge_strike_positions = ((366, 390), (774, 338), (1160, 430), (1570, 325),
-                                (1900, 532), (1530, 800), (1100, 690), (770, 800), (405, 718))
+define forge_blank_center = (1125, 585)
+define forge_blank_size = 630
+define forge_blank_targets = {
+    "sword": ((155, 330), (255, 280), (305, 230), (405, 130)),
+    "bow": ((105, 330), (205, 280), (305, 230), (355, 230)),
+    "dagger": ((155, 380), (255, 280), (305, 230), (405, 130)),
+    "hammer": ((155, 330), (205, 230), (305, 280), (355, 180)),
+    "helmet": ((155, 280), (205, 180), (305, 180), (355, 330)),
+    "breastplate": ((155, 230), (255, 180), (305, 280), (355, 330)),
+}
 
 init python:
+    def forge_blank_kind(item_id):
+        for keywords, kind in ((("dagger",), "dagger"), (("bow",), "bow"), (("hammer",), "hammer"),
+                               (("sword", "rapier", "blade"), "sword")):
+            if any(word in item_id for word in keywords):
+                return kind
+        return {"head": "helmet", "body": "breastplate"}.get(item_database.get(item_id, {}).get("slot"))
+
+    def forge_strike_positions(item_id):
+        points = forge_blank_targets.get(forge_blank_kind(item_id), ((205, 230), (305, 230), (255, 280)))
+        cx, cy = forge_blank_center
+        return [(cx + round((x - 256) * forge_blank_size / 512),
+                 cy + round((y - 256) * forge_blank_size / 512)) for x, y in points]
+
     def forge_select_work(bench, item_id, serial=None):
         bench.update(item=item_id, serial=serial, picker=None, fuel=0, materials=[(None, 0)] * 3)
         if serial is not None:

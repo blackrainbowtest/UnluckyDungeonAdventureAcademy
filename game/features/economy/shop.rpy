@@ -13,7 +13,7 @@ define academy_shop_buy_stock = (
     ("jam", academy_jam_price),
     *academy_lunch_menu.items(),
     *((item_id, row[1]) for item_id, row in pantry_ingredients.items()),
-    *((item_id, kitchen_dishes[item_id][3]) for item_id in (
+    *((item_id, kitchen_dish_values[item_id]) for item_id in (
         "honey_apple", "cheese_toast", "garden_salad", "chicken_broth", "plum_compote",
     )),
     ("health_potion", academy_potion_price),
@@ -65,6 +65,8 @@ init python:
                 condition, maximum = equipment_durability(stack), item["durability"]
             elif item.get("uses"):
                 condition, maximum = inventory_tool_uses(stack), item["uses"]
+            elif item_id in kitchen_recipes:
+                condition, maximum = inventory_food_quality(stack), 100
             else:
                 condition, maximum = 1, 1
             price = max(1, value * 4 * condition // (5 * maximum))

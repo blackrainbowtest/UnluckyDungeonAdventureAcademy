@@ -1,4 +1,7 @@
 translate english strings:
+    old "Зелёный даёт больше очков, оранжевый — меньше. Красный и чёрный отнимают очки."
+    new "Green scores more points and orange scores fewer. Red and black cost points."
+
     old "В сумке нет места для покупки."
     new "There’s no room in your bag for the purchase."
 

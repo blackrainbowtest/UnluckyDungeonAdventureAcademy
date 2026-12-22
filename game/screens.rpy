@@ -1788,32 +1788,41 @@ screen confirm(message, yes_action, no_action):
     ## Стандартное затемнение фона.
     add "gui/overlay/confirm.png"
 
-    ## Наша панель 1200x540 по центру экрана.
+    ## Панель подтверждения по центру экрана.
     fixed:
         xalign 0.5
         yalign 0.5
         xsize 1200
-        ysize 540
+        ysize 620
 
         add Frame(Transform(dialogue_choice_art + "choice_panel_bg.webp", xysize=(750, 565)), 84, 104):
-            xysize (1200, 540)
+            xysize (1200, 620)
 
-        $ prompt_text = Text(_(message), style="confirm_prompt_text", xsize=1000, size=42, color="#FFFFFF", text_align=0.5)
-        $ prompt_height = max(220, prompt_text.size(width=1000)[1])
         viewport:
-            pos (100, 108)
-            xysize (1000, 220)
+            pos (75, 90)
+            xysize (1050, 320)
             mousewheel True
             draggable True
-            fixed:
-                xysize (1000, prompt_height)
-                add prompt_text align (0.5, 0.5)
+            window:
+                background None
+                padding (0, 0)
+                xsize 1050
+                yminimum 320
+                yfill False
+                text _(message):
+                    id "confirm_message"
+                    style "confirm_prompt_text"
+                    xfill True
+                    yalign 0.5
+                    size 38
+                    color "#FFFFFF"
+                    slow False
 
         ## Кнопка "Да".
         button:
             style "choice_button"
             xpos 131
-            ypos 351
+            ypos 436
             xsize 424
             ysize 140
             padding (0, 0)
@@ -1829,7 +1838,7 @@ screen confirm(message, yes_action, no_action):
         button:
             style "choice_button"
             xpos 644
-            ypos 351
+            ypos 436
             xsize 424
             ysize 140
             padding (0, 0)

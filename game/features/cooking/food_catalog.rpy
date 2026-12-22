@@ -17,9 +17,9 @@ define pantry_ingredients = {
     "walnuts": (_("Грецкие орехи"), 3, {"atk": 1}, 0),
     "oats": (_("Овсяные хлопья"), 2, {"vit": 1}, 0),
     "cooked_chickpeas": (_("Варёный нут"), 3, {"def": 1}, 0),
-    "smoked_fish": (_("Копчёная рыба"), 5, {"atk": 1}, 0),
-    "cooked_chicken": (_("Отварная курица"), 5, {"def": 1}, 0),
-    "dried_mushrooms": (_("Сушёные грибы"), 4, {"matk": 1}, 0),
+    "smoked_fish": (_("Копчёная рыба"), 8, {"atk": 1}, 0),
+    "cooked_chicken": (_("Отварная курица"), 8, {"def": 1}, 0),
+    "dried_mushrooms": (_("Сушёные грибы"), 6, {"matk": 1}, 0),
     "milk": (_("Бутылка молока"), 5, {"max_hp": 4}, 3),
     "cheese": (_("Головка сыра"), 6, {"def": 1}, 4),
     "butter": (_("Пачка масла"), 5, {"max_hp": 2}, 5),
@@ -76,11 +76,27 @@ define kitchen_recipes = {
 
 define kitchen_starter_recipes = ("bread_with_jam", "baked_apple", "vegetable_soup", "honey_oatmeal")
 
+define kitchen_dish_tiers = {
+    "common": ("bread_with_jam", "baked_apple", "vegetable_soup"),
+    "uncommon": ("honey_apple", "spiced_pear", "honey_oatmeal", "cheese_toast", "blueberry_toast", "garden_salad", "plum_compote", "cabbage_stew"),
+    "rare": ("berry_oatmeal", "walnut_porridge", "mushroom_stew", "fish_toast", "chickpea_salad", "trail_sandwich",
+             "berry_dessert", "rosemary_potatoes", "cheese_flatbread", "apple_oat_crumble", "pear_walnut_salad", "tomato_flatbread"),
+    "epic": ("chicken_broth", "mint_lemonade", "strawberry_pancakes", "lemon_fish_salad", "blueberry_curd", "plum_cheese_toast", "berry_herbal_tea"),
+    "legendary": ("forest_cream_soup", "pepper_chicken", "chickpea_chowder"),
+    "mythical": ("hunter_pita",),
+}
+define kitchen_dish_rarity = {dish: rank for rank, dishes in kitchen_dish_tiers.items() for dish in dishes}
+define kitchen_dish_price_bonus = {"common": 0, "uncommon": 7, "rare": 13, "epic": 21, "legendary": 34, "mythical": 50}
+define kitchen_dish_values = {
+    "bread_with_jam": 5, "baked_apple": 6, "vegetable_soup": 9,
+    **{dish: row[3] + kitchen_dish_price_bonus[kitchen_dish_rarity[dish]] for dish, row in kitchen_dishes.items()},
+}
+
 define kitchen_scroll_items = {
     "recipe_scroll_" + dish: {
         "name": _("Свиток рецепта") + " · " + name,
         "description": _("Прочитай свиток, чтобы добавить рецепт блюда в кухонную книгу."),
-        "type": "recipe", "max_stack": 20, "sellable": False, "unlocks_recipe": dish,
+        "type": "recipe", "max_stack": 20, "sellable": False, "unlocks_recipe": dish, "rarity": kitchen_dish_rarity[dish],
         "icons": {"small": "images/items/small/kitchen_recipe_scroll.png"},
     }
     for dish, name in tuple((item_id, row[0]) for item_id, row in kitchen_dishes.items())
@@ -90,11 +106,13 @@ define kitchen_scroll_items = {
 define expanded_food_items = {
     **{item_id: dict(name=row[0], type="resource", cooking_ingredient=True, edible=bool(row[2]),
                      food_bonus=row[2], max_stack=1 if row[3] else 20, value=row[1],
+                     rarity="uncommon" if row[1] >= 6 else "common",
                      icons={"small": "images/items/small/" + item_id + ".webp"},
                      **({"uses": row[3]} if row[3] else {}))
        for item_id, row in pantry_ingredients.items()},
     **{item_id: dict(name=row[0], type="resource", edible=True, food_bonus=row[2], max_stack=20,
-                     description=row[4], value=row[3], icons={"small": "images/items/small/" + item_id + ".webp"})
+                     description=row[4], value=kitchen_dish_values[item_id], rarity=kitchen_dish_rarity[item_id],
+                     icons={"small": "images/items/small/" + item_id + ".webp"})
        for item_id, row in kitchen_dishes.items()},
     "spoiled_food": {
         "name": _("Испорченные продукты"), "description": _("Неудачное блюдо. Его можно выбросить."),

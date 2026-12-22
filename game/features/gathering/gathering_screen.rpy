@@ -1,3 +1,5 @@
+define forest_gathering_art = "images/ui/gathering/"
+
 screen forest_gathering(session):
     modal True
     zorder 150
@@ -27,18 +29,18 @@ screen forest_gathering(session):
             pos (75, 184)
             xysize (1500, 940)
             clipping True
-            add Solid("#233A2B")
-            for item_id, x, y in session.falling:
-                $ symbol, color = forest_gathering_symbols[item_id]
-                text symbol xcenter x ycenter y size 78 color color outlines [(3, "#17241C")]
+            add Transform(forest_gathering_art + "clearing.webp", xysize=(1500, 940), fit="cover")
             fixed:
                 id "forest_gather_basket"
                 xcenter int(session.basket)
-                ypos (forest_gathering_basket_y - 8)
-                xysize (224, 64)
-                add Solid("#422719")
-                add Solid("#FFD05E", xysize=(212, 52)) align (0.5, 0.5)
-                text _("Корзина") align (0.5, 0.5) size 33 color "#26190F" bold True
+                ypos (forest_gathering_basket_y - 138)
+                xysize (300, 300)
+                add Transform(forest_gathering_art + "basket_back.webp", xysize=(300, 300))
+            for item_id, x, y in session.falling:
+                add Transform(forest_gathering_art + item_id + ".webp", xysize=(100, 100)) pos (x, y) anchor (0.5, 0.5)
+            add Transform(forest_gathering_art + "basket_front.webp", xysize=(300, 300)):
+                xcenter int(session.basket)
+                ypos (forest_gathering_basket_y - 138)
             add pointer
 
         vbox:
@@ -56,7 +58,11 @@ screen forest_gathering(session):
                     background Solid("#352A3B")
                     if index < len(session.slots):
                         $ key, count = session.slots[index]
-                        text "{}  ×{}".format(renpy.translate_string(item_database[key]["name"]), count) yalign 0.5 size 34 color "#FFF1C1"
+                        hbox:
+                            yalign 0.5
+                            spacing 12
+                            add Transform(forest_gathering_art + key + ".webp", xysize=(64, 64))
+                            text "{}  ×{}".format(renpy.translate_string(item_database[key]["name"]), count) yalign 0.5 size 34 color "#FFF1C1"
                     else:
                         text "—" yalign 0.5 size 36 color "#AA94AE"
             if not session.target:

@@ -12,15 +12,8 @@ label momo_rps_match(momo_rps_in_lounge=False):
     $ rps_nyra_score = 0
     $ rps_momo_score = 0
     while rps_round <= 3:
-        menu:
-            "Раунд [rps_round] из 3"
-
-            "Камень":
-                $ rps_nyra_move = "rock"
-            "Ножницы":
-                $ rps_nyra_move = "scissors"
-            "Бумага":
-                $ rps_nyra_move = "paper"
+        call screen momo_rps_round(rps_round, rps_nyra_score, rps_momo_score)
+        $ rps_nyra_move = _return
 
         $ rps_momo_move = renpy.random.choice(tuple(day_02_rps_moves))
         if rps_nyra_move == rps_momo_move:
@@ -33,7 +26,9 @@ label momo_rps_match(momo_rps_in_lounge=False):
             $ rps_result = _("Раунд за Момо.")
         $ rps_nyra_choice = day_02_rps_moves[rps_nyra_move]
         $ rps_momo_choice = day_02_rps_moves[rps_momo_move]
+        show screen momo_rps_table(rps_nyra_move, rps_momo_move)
         "Найра — [rps_nyra_choice!t], Момо — [rps_momo_choice!t]. [rps_result!t] Счёт [rps_nyra_score]:[rps_momo_score]." id day_02_short_break_88fbb09d
+        hide screen momo_rps_table
         $ rps_round += 1
 
     "Итог матча · Найра [rps_nyra_score]:[rps_momo_score] Момо." id day_02_short_break_d2dce26a
@@ -54,3 +49,34 @@ label momo_rps_match(momo_rps_in_lounge=False):
     $ calendar_set_hour(academy_lesson_hours[1][0])
     hide screen hud
     jump academy_location
+
+define momo_rps_art = "images/ui/rock_paper_scissors/"
+
+screen momo_rps_table(nyra_move="neutral", momo_move="neutral"):
+    add momo_rps_art + "table.webp"
+    add Transform(momo_rps_art + "nayra_" + nyra_move + ".webp", xysize=(640, 640)) pos (850, 620) anchor (0.5, 0.5)
+    add Transform(momo_rps_art + "momo_" + momo_move + ".webp", xysize=(640, 640)) pos (1710, 620) anchor (0.5, 0.5)
+
+screen momo_rps_round(rps_round, nyra_score, momo_score):
+    modal True
+    zorder 150
+    use momo_rps_table
+    vbox:
+        align (0.5, 0.08)
+        spacing 12
+        text _("Раунд [rps_round] из 3") xalign 0.5 size 54 outlines [(3, "#20141E")]
+        text " [nyra_score] : [momo_score] " xalign 0.5 size 42 outlines [(3, "#20141E")]
+    hbox:
+        align (0.5, 0.88)
+        spacing 32
+        for move, title in day_02_rps_moves.items():
+            button:
+                id ("momo_rps_" + move)
+                style "inventory_action_button"
+                xysize (340, 260)
+                alt title
+                action Return(move)
+                vbox:
+                    align (0.5, 0.5)
+                    add Transform(momo_rps_art + "nayra_" + move + ".webp", xysize=(174, 174)) xalign 0.5
+                    text title xalign 0.5 size 38
