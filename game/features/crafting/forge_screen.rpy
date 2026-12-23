@@ -18,6 +18,7 @@ screen forge_workshop(default_repair=False):
     zorder 152
     key "game_menu" action Return(False)
     default repair = default_repair
+    default expanded = None
     default bench = {"item": None, "serial": None, "materials": [], "picker": None, "fuel": 0}
     $ touch = renpy.variant("touch")
     $ item_id = bench["item"]
@@ -27,8 +28,8 @@ screen forge_workshop(default_repair=False):
         hbox:
             pos (80, 160)
             spacing 18
-            textbutton _("Ковка") style "modal_action_button" xsize 362 selected (not repair) action [SetScreenVariable("repair", False), Function(forge_select_work, bench, None)]
-            textbutton _("Ремонт") style "modal_action_button" xsize 362 selected repair action [SetScreenVariable("repair", True), Function(forge_select_work, bench, None)] id "forge_repair_tab"
+            textbutton _("Ковка") style "modal_action_button" xsize 362 selected (not repair) action [SetScreenVariable("repair", False), SetScreenVariable("expanded", None), Function(forge_select_work, bench, None)]
+            textbutton _("Ремонт") style "modal_action_button" xsize 362 selected repair action [SetScreenVariable("repair", True), SetScreenVariable("expanded", None), Function(forge_select_work, bench, None)] id "forge_repair_tab"
         viewport:
             pos (80, 330 if touch else 280)
             xysize (760, 930 if touch else 980)
@@ -39,17 +40,41 @@ screen forge_workshop(default_repair=False):
                 spacing 10
                 if not selection:
                     text (_("В сумке нет повреждённой экипировки.") if repair else _("Спроси Айронклад о рецепте.")) size 34 color "#E9DCEF"
-                for row_item, row_serial in selection:
-                    $ entry_name = forge_item_name(row_item)
-                    if row_serial is not None:
-                        $ work_stack = equipment_stack(row_serial)
-                        $ entry_name += " · {}/{}".format(equipment_durability(work_stack), equipment_max_durability(work_stack))
-                    textbutton entry_name:
-                        id ("forge_work_" + (str(row_serial) if row_serial is not None else row_item))
-                        style "modal_action_button"
-                        xfill True
-                        selected (item_id == row_item and serial == row_serial)
-                        action Function(forge_select_work, bench, row_item, row_serial)
+                for rank, heading in forge_group_titles.items():
+                    $ rows = [(key, unit) for key, unit in selection if item_database[key].get("rarity", "common") == rank]
+                    if rows:
+                        $ opened = expanded == rank
+                        $ tint = equipment_rarity_labels[rank][1]
+                        button:
+                            id ("forge_group_" + rank)
+                            style "modal_action_button"
+                            xfill True
+                            selected opened
+                            action SetScreenVariable("expanded", None if opened else rank)
+                            hbox:
+                                yalign 0.5
+                                spacing 16
+                                text ("−" if opened else "+") size 54 color tint xsize 56 yalign 0.5
+                                text renpy.translate_string(heading) size 44 color tint xsize 474 yalign 0.5
+                                text str(len(rows)) size 40 color "#FFE8BC" yalign 0.5
+                        if opened:
+                            for row_item, row_serial in rows:
+                                $ entry_name = forge_item_name(row_item)
+                                if row_serial is not None:
+                                    $ work_stack = equipment_stack(row_serial)
+                                    $ entry_name += " · {}/{}".format(equipment_durability(work_stack), equipment_max_durability(work_stack))
+                                button:
+                                    id ("forge_work_" + (str(row_serial) if row_serial is not None else row_item))
+                                    style "modal_action_button"
+                                    xalign 1.0
+                                    xsize 690
+                                    selected (item_id == row_item and serial == row_serial)
+                                    action Function(forge_select_work, bench, row_item, row_serial)
+                                    hbox:
+                                        spacing 20
+                                        yalign 0.5
+                                        use kitchen_item_picture(row_item, 118)
+                                        text entry_name size (38 if touch else 34) xsize 500 yalign 0.5 color "#FFF1DA"
         if item_id:
             if bench["picker"] is None:
                 use forge_work_details(bench)
@@ -366,10 +391,10 @@ screen academy_alchemy_bench():
                                     text "{}   {}/{}".format(forge_item_name(key), count, amount):
                                         size (37 if touch else 32)
                                         color ("#B9E6AC" if count >= amount else "#FFC3AE")
-                            textbutton _("Приготовить"):
+                            textbutton _("Начертить знак"):
                                 id ("alchemy_brew_" + item_id)
                                 style "modal_primary_button"
                                 yalign 0.5
                                 xysize (536, 178 if touch else 124)
                                 sensitive ready
-                                action Function(alchemy_brew, item_id)
+                                action Show("alchemy_drawing", potion=item_id)

@@ -41,6 +41,7 @@ testcase forge_workshop_smoke:
     assert eval set(forge_owned_tools) == {"basic_hammer", "basic_tongs"} and inventory["gold"] == 72
     click id "player_panel_close"
     click "Работать у наковальни"
+    click id "forge_group_common"
     click id "forge_work_gear_leather_helm"
     assert id "forge_quick_fill"
     click id "forge_quick_fill"
@@ -71,6 +72,7 @@ testcase forge_workshop_smoke:
     pause until id "forge_result_close"
     assert eval inventory_has("gear_leather_helm") and forge_completed["gear_leather_helm"] and craft_mastery["forge"] == 1
     click id "forge_result_close"
+    click id "forge_group_common"
     click id "forge_work_gear_leather_helm"
     click id "forge_quick_fill"
     click id "forge_start"
@@ -192,6 +194,7 @@ label forge_purchase_smoke_start:
 testcase forge_purchase_smoke:
     run Language(None)
     run Start("forge_purchase_smoke_start")
+    click id "forge_group_common"
     click id "forge_work_gear_leather_helm"
     assert eval forge_missing_purchase("gear_leather_helm", False, 0) == ({"worn_leather": 1, "leather_strip": 1, "brushwood": 1}, {}, 31)
     click id "forge_purchase_missing"
@@ -200,6 +203,7 @@ testcase forge_purchase_smoke:
     assert eval inventory_count("worn_leather") == 2 and inventory_count("rough_twine") == 1 and inventory_count("brushwood") == 1
     assert eval renpy.get_screen_variable("bench", "forge_workshop")["fuel"] == 1 and forge_start_problem("gear_leather_helm", None, forge_recipes["gear_leather_helm"][1], 1) is None
     assert not id "forge_purchase_missing"
+    click id "forge_group_legendary"
     click id "forge_work_gear_starblade"
     assert id "forge_unavailable_materials"
     assert eval forge_missing_purchase("gear_starblade", False, 0)[0] == {"fire_slime": 3}
@@ -213,6 +217,7 @@ testcase forge_purchase_smoke:
     assert eval shop_retail_price(item_database["dragon_claw"]["value"]) == 2970
     run Function(inventory_add, "bread", 640, True)
     run SetDict(forge_known, "gear_copper_ring", True)
+    click id "forge_group_common"
     click id "forge_work_gear_copper_ring"
     click id "forge_purchase_missing"
     click id "forge_confirm_purchase"

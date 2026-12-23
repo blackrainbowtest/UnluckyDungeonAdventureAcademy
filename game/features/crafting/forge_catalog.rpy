@@ -111,3 +111,18 @@ define alchemy_recipes = {
     "mana_potion": (("mana_dust", 1), ("peppermint", 1)),
     "energy_drink": (("honey", 1), ("lemon", 1), ("root_fiber", 1)),
 }
+
+define forge_group_titles = {
+    "common": _("Обычные"),
+    "uncommon": _("Необычные"),
+    "rare": _("Редкие"),
+    "epic": _("Эпические"),
+    "legendary": _("Легендарные"),
+}
+
+# Номера точек по часовой стрелке, 0 вверху. Повторный путь по линии разрешён.
+define alchemy_symbols = {
+    "health_potion": (_("Треугольник"), (0, 4, 8, 0)),
+    "mana_potion": (_("Стрелка"), (6, 0, 2, 0, 10)),
+    "energy_drink": (_("Молния"), (1, 9, 3, 7)),
+}

@@ -71,6 +71,7 @@
 │   │   │   ├── kitchen_screen.rpy
 │   │   │   └── kitchen_timing_screen.rpy
 │   │   ├── crafting/
+│   │   │   ├── alchemy.rpy
 │   │   │   ├── craft_progress.rpy
 │   │   │   ├── forge_catalog.rpy
 │   │   │   ├── forge_controller.rpy
@@ -236,6 +237,7 @@
 │   │   │   ├── equipment.rpy
 │   │   │   ├── food_replies.rpy
 │   │   │   ├── food_trade.rpy
+│   │   │   ├── forge.rpy
 │   │   │   ├── inventory.rpy
 │   │   │   ├── ironclad.rpy
 │   │   │   ├── lockpicking.rpy
@@ -920,6 +922,7 @@
 | `features/cooking/kitchen_logic.rpy` | Свободный и учебный режимы, состояние рецептов, тайминг и порции. |
 | `features/cooking/kitchen_screen.rpy` | Рабочее место, список рецептов и общие виджеты кухни. |
 | `features/cooking/kitchen_timing_screen.rpy` | Интерфейс и отрисовка испытания на тайминг. |
+| `features/crafting/alchemy.rpy` | Алхимический круг, распознавание символов и ввод мышью или касанием. |
 | `features/crafting/craft_progress.rpy` | Общая шкала мастерства кухни, кузницы и алхимии. |
 | `features/crafting/forge_catalog.rpy` | Материалы, инструменты и рецепты кузницы и алхимии. |
 | `features/crafting/forge_controller.rpy` | Контроллер кузницы, ремонта и алхимического верстака. |
@@ -1066,6 +1069,7 @@
 | `tl/english/equipment.rpy` | Снаряжение, статы и связанные сделки |
 | `tl/english/food_replies.rpy` | Варианты реакций на угощения |
 | `tl/english/food_trade.rpy` | Еда, кухня и торговля |
+| `tl/english/forge.rpy` | Группы кузницы и знаки алхимии. |
 | `tl/english/inventory.rpy` | Сумка, стек и действия |
 | `tl/english/ironclad.rpy` | Айронклад и кузница |
 | `tl/english/lockpicking.rpy` | Замки и действия мини-игры |
