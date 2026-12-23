@@ -17,27 +17,6 @@
 # /* ******************************************************************************************************** */
 
 
-# Доступные аватары Nyra.
-define nyra_avatars = {
-    "nyra_01": "images/characters/nyra/avatars/nyra_01.webp",
-    "nyra_02": "images/characters/nyra/avatars/nyra_02.webp",
-    "nyra_03": "images/characters/nyra/avatars/nyra_03.webp"
-}
-
-# Каталог персонажей.
-define game_characters = {
-    "nyra": {
-        "name": nyra_name,
-        "avatars": [
-            "nyra_01",
-            "nyra_02",
-            "nyra_03"
-        ],
-        "sprite_folder": "images/characters/nyra/sprites/"
-    }
-}
-
-
 # Категории и доступные таланты.
 define talent_categories = [
     {

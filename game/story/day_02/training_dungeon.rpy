@@ -1,7 +1,6 @@
 image training_dungeon_bg = day01_background("training_dungeon", "Учебное подземелье")
 image training_slime_sprite = day01_sprite("slime", "neutral", "Слизень", renpy.list_files(), fallback=dungeon_enemy_placeholder())
 image training_beetle_sprite = day01_sprite("cave_beetle", "neutral", "Пещерный жук", renpy.list_files(), mirror=False, fallback=dungeon_enemy_placeholder())
-image dungeon_nyra = day01_sprite("nyra", "combat", "Найра", renpy.list_files(), mirror=False)
 
 default training_navigation_taught = False
 label training_dungeon_entry:

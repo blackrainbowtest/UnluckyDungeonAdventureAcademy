@@ -1,4 +1,3 @@
-define nyra_equipment_portrait = "images/characters/nyra/sprites/Special/nyra_equipment.webp"
 define equipment_stat_labels = (
     ("slots", _("Места в сумке")),
     ("main_actions", _("Основные действия")),

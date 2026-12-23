@@ -10,7 +10,6 @@ init 1 python hide:
     ]
 
     for character_id, name, emotions in (
-        ("nyra", nyra_name, "annoyed awkward blushing confident confused curious deadpan embarrassed excited exhausted facepalm furious grateful happy laughing listening looking_left looking_right looking_up nervous neutral proud relieved serious shocked smile surprised teasing terrified thinking victory worried yawning"),
         ("director", director_name, "amused curious deadpan explaining giving_key neutral reading serious strict warm_smile"),
         ("momo", momo_name, "affectionate awkward celebrating confident curious excited explaining follow_me giggling happy holding_cookie holding_phone laughing neutral offering_cookie pointing presenting proud showing_compass showing_phone smile surprised teasing thinking very_happy waving worried"),
         ("unknown_student", unknown_student_name, "laughing neutral"),

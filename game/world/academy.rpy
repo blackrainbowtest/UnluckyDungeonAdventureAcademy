@@ -75,14 +75,6 @@ label academy_courtyard:
     return
 
 
-image nyra neutral = "images/characters/nyra/sprites/Basic/nyra_neutral.webp"
-image nyra curious = "images/characters/nyra/sprites/Basic/nyra_curious.webp"
-image nyra excited = "images/characters/nyra/sprites/Positive/nyra_excited.webp"
-image nyra confident = "images/characters/nyra/sprites/Positive/nyra_confident.webp"
-image nyra thinking = "images/characters/nyra/sprites/Basic/nyra_thinking.webp"
-image nyra waiting = "images/characters/nyra/sprites/Basic/nyra_waiting.webp"
-image nyra confused = "images/characters/nyra/sprites/Basic/nyra_confused.webp"
-
 transform nyra_courtyard_position:
     xanchor 0.5
     yalign 1.0
