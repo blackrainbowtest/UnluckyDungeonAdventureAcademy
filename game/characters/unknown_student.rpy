@@ -14,24 +14,36 @@ define -5 unknown_student_profile = {
     "description": "",
     "details": "",
     "revealed_details": "",
-    "likes": (),
-    "dislikes": (),
+    "likes": ("berry_oatmeal", "strawberry_pancakes", "plum_compote"),
+    "dislikes": ("mushroom_stew", "pepper_chicken", "fish_toast"),
     "materials": (),
     "extra_food_tastes": {},
     "replies": {
-        "liked": "",
-        "neutral": "",
-        "disliked": "",
+        "liked": (
+            _("А где такое дают? Я тоже хочу туда ходить!"),
+            _("Ой, это моё любимое. Как ты угадала?"),
+            _("Можно я запишу название? Очень вкусно."),
+        ),
+        "neutral": (
+            _("Это мне? Спасибо."),
+            _("Я сяду вон там, у окна."),
+            _("Хочешь, взамен дам яблоко?"),
+        ),
+        "disliked": (
+            _("Извини, мне как-то не очень."),
+            _("А можно просто хлеба?"),
+            _("Я думала, оно совсем другое на вкус."),
+        ),
     },
     "night_replies": {
-        "liked": "",
-        "neutral": "",
-        "disliked": "",
+        "liked": (),
+        "neutral": (),
+        "disliked": (),
     },
     "new_food_replies": {
-        "liked": "",
-        "neutral": "",
-        "disliked": "",
+        "liked": (),
+        "neutral": (),
+        "disliked": (),
     },
 }
 
@@ -44,6 +56,6 @@ define 5 unknown_student_data = character_data(
     avatars=unknown_student_avatars,
     profile=unknown_student_profile,
     relationships=False,
-    poses="laughing neutral",
+    required_poses="laughing neutral",
     fallbacks={},
 )

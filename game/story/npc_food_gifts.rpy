@@ -9,12 +9,7 @@ label character_offer_food(npc_id):
     $ gift_affinity = character_food_affinity(npc_id, gift_item)
     $ character_note_food(npc_id, gift_item, gift_affinity)
     $ gift_points = character_gift_points[gift_affinity]
-    $ gift_profile = character_profiles[npc_id]
-    $ gift_replies = gift_profile["night_replies"] if npc_id == "aurelia" and aurelia_dark_aspect() else gift_profile["replies"]
-    if gift_item in gift_profile["likes"] or gift_item in gift_profile["dislikes"] or gift_affinity == "neutral":
-        $ gift_line = gift_replies[gift_affinity]
-    else:
-        $ gift_line = gift_profile["new_food_replies"][gift_affinity]
+    $ gift_line = character_food_reply(npc_id, gift_item, gift_affinity)
     if npc_id == "momo":
         $ gift_new_bond = momo_change_friendship("gift", gift_points)
         if gift_affinity == "liked":

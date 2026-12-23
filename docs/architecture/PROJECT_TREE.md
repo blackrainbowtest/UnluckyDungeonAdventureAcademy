@@ -232,6 +232,7 @@
 │   │   │   ├── common.rpy
 │   │   │   ├── cooking_inventory_battle.rpy
 │   │   │   ├── equipment.rpy
+│   │   │   ├── food_replies.rpy
 │   │   │   ├── food_trade.rpy
 │   │   │   ├── inventory.rpy
 │   │   │   ├── ironclad.rpy
@@ -1020,7 +1021,7 @@
 | `tests/zz_aurelia_aspect_smoke.rpy` | Проверки `aurelia_aspect_smoke`, `aurelia_aspect_combat_smoke`, `aurelia_alive_smoke`. |
 | `tests/zz_aurelia_holy_smoke.rpy` | Дневная встреча, пожертвования, сохранение, откат и прохождение канализации. |
 | `tests/zz_cave_depth_smoke.rpy` | Проверки `cave_depth_smoke`, `cave_aggression_smoke`, `cave_two_bosses_smoke`, `cave_effect_smoke`. |
-| `tests/zz_character_registry.rpy` | Проверка реестра и доступности поз. |
+| `tests/zz_character_registry.rpy` | Проверки реестра, поз, блюд и очередей реплик. |
 | `tests/zz_cheat_items_smoke.rpy` | Проверки `cheat_items_smoke`. |
 | `tests/zz_combat_achievements_smoke.rpy` | Проверки `cpa_achievements_rollback`, `cpa_achievements_journal`, `cpa_achievement_reload`, `cpa_asset_paths`, `cpa_visual_results`, `cpa_combat_input`. |
 | `tests/zz_combat_action_budget_smoke.rpy` | Проверки `combat_action_budget_equipment`, `combat_action_budget_ui`. |
@@ -1058,6 +1059,7 @@
 | `tl/english/common.rpy` | Общие строки Ren’Py и интерфейса |
 | `tl/english/cooking_inventory_battle.rpy` | Кухня, сумка и связанные боевые строки |
 | `tl/english/equipment.rpy` | Снаряжение, статы и связанные сделки |
+| `tl/english/food_replies.rpy` | Варианты реакций на угощения |
 | `tl/english/food_trade.rpy` | Еда, кухня и торговля |
 | `tl/english/inventory.rpy` | Сумка, стек и действия |
 | `tl/english/ironclad.rpy` | Айронклад и кузница |

@@ -14,24 +14,36 @@ define -5 tv_presenter_profile = {
     "description": "",
     "details": "",
     "revealed_details": "",
-    "likes": (),
-    "dislikes": (),
+    "likes": ("mint_lemonade", "honey_apple", "chicken_broth"),
+    "dislikes": ("fish_toast", "pepper_chicken", "walnut_porridge"),
     "materials": (),
     "extra_food_tastes": {},
     "replies": {
-        "liked": "",
-        "neutral": "",
-        "disliked": "",
+        "liked": (
+            _("Срочная новость! У нас появилось новое любимое блюдо."),
+            _("Если спросят, куда делась вторая порция, я в эфире."),
+            _("Вот ради чего стоило прийти на утреннюю смену."),
+        ),
+        "neutral": (
+            _("До эфира две минуты. Успею!"),
+            _("Спасибо. Только микрофон выключу."),
+            _("Режиссёр машет рукой. Доем за кадром."),
+        ),
+        "disliked": (
+            _("Вырежем этот момент на монтаже."),
+            _("Дайте воды, мне ещё прогноз читать."),
+            _("Очень надеюсь, что камера сейчас смотрит в другую сторону."),
+        ),
     },
     "night_replies": {
-        "liked": "",
-        "neutral": "",
-        "disliked": "",
+        "liked": (),
+        "neutral": (),
+        "disliked": (),
     },
     "new_food_replies": {
-        "liked": "",
-        "neutral": "",
-        "disliked": "",
+        "liked": (),
+        "neutral": (),
+        "disliked": (),
     },
 }
 
@@ -44,6 +56,6 @@ define 5 tv_presenter_data = character_data(
     avatars=tv_presenter_avatars,
     profile=tv_presenter_profile,
     relationships=False,
-    poses="neutral",
+    required_poses="neutral",
     fallbacks={},
 )

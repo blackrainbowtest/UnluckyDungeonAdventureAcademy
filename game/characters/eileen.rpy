@@ -13,24 +13,36 @@ define -5 eileen_profile = {
     "description": "",
     "details": "",
     "revealed_details": "",
-    "likes": (),
-    "dislikes": (),
+    "likes": ("blueberry_toast", "spiced_pear", "strawberry_pancakes"),
+    "dislikes": ("cabbage_stew", "hunter_pita", "pepper_chicken"),
     "materials": (),
     "extra_food_tastes": {},
     "replies": {
-        "liked": "",
-        "neutral": "",
-        "disliked": "",
+        "liked": (
+            _("Можно сохранить этот момент прямо сейчас?"),
+            _("Ух ты! Хочу повторить эту сцену."),
+            _("Кажется, я открыла лучшую концовку."),
+        ),
+        "neutral": (
+            _("Спасибо! Какой у нас следующий выбор?"),
+            _("Я оставлю немного на потом."),
+            _("Съедим вместе? Так веселее."),
+        ),
+        "disliked": (
+            _("А кнопка отката ещё работает?"),
+            _("Пожалуй, выберу другую ветку меню."),
+            _("Мне бы сейчас чего-нибудь сладкого."),
+        ),
     },
     "night_replies": {
-        "liked": "",
-        "neutral": "",
-        "disliked": "",
+        "liked": (),
+        "neutral": (),
+        "disliked": (),
     },
     "new_food_replies": {
-        "liked": "",
-        "neutral": "",
-        "disliked": "",
+        "liked": (),
+        "neutral": (),
+        "disliked": (),
     },
 }
 
@@ -43,6 +55,6 @@ define 5 eileen_data = character_data(
     avatars=eileen_avatars,
     profile=eileen_profile,
     relationships=False,
-    poses="",
+    required_poses="",
     fallbacks={},
 )

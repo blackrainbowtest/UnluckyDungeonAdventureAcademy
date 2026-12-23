@@ -14,24 +14,36 @@ define -5 merchant_profile = {
     "description": "",
     "details": "",
     "revealed_details": "",
-    "likes": (),
-    "dislikes": (),
+    "likes": ("fish_toast", "spiced_pear", "chickpea_salad"),
+    "dislikes": ("honey_oatmeal", "cabbage_stew", "chicken_broth"),
     "materials": (),
     "extra_food_tastes": {},
     "replies": {
-        "liked": "",
-        "neutral": "",
-        "disliked": "",
+        "liked": (
+            _("Куплю ещё две порции. Говори цену!"),
+            _("Вот это я понимаю, товар дня!"),
+            _("Есть у меня знакомый трактирщик. Ему бы твой рецепт."),
+        ),
+        "neutral": (
+            _("Благодарю. Угощение принимаю."),
+            _("Успею перекусить, пока нет покупателей."),
+            _("Присядь за прилавком, составь мне компанию."),
+        ),
+        "disliked": (
+            _("Даже со скидкой второй раз не возьму."),
+            _("Ох, зря я согласился на пробу."),
+            _("На этот вкус у меня спроса нет."),
+        ),
     },
     "night_replies": {
-        "liked": "",
-        "neutral": "",
-        "disliked": "",
+        "liked": (),
+        "neutral": (),
+        "disliked": (),
     },
     "new_food_replies": {
-        "liked": "",
-        "neutral": "",
-        "disliked": "",
+        "liked": (),
+        "neutral": (),
+        "disliked": (),
     },
 }
 
@@ -44,6 +56,6 @@ define 5 merchant_data = character_data(
     avatars=merchant_avatars,
     profile=merchant_profile,
     relationships=False,
-    poses="neutral",
+    required_poses="neutral",
     fallbacks={},
 )

@@ -14,24 +14,36 @@ define -5 instructor_profile = {
     "description": "",
     "details": "",
     "revealed_details": "",
-    "likes": (),
-    "dislikes": (),
+    "likes": ("hunter_pita", "pepper_chicken", "walnut_porridge"),
+    "dislikes": ("berry_dessert", "blueberry_toast", "plum_compote"),
     "materials": (),
     "extra_food_tastes": {},
     "replies": {
-        "liked": "",
-        "neutral": "",
-        "disliked": "",
+        "liked": (
+            _("Вот теперь я и сам готов пробежать ещё круг!"),
+            _("Отлично! Так и запишем в походное меню."),
+            _("Ставлю высший балл. Добавка есть?"),
+        ),
+        "neutral": (
+            _("Спасибо. На обед у нас десять минут."),
+            _("Сначала уберу учебные мечи."),
+            _("Перерыв объявляю открытым."),
+        ),
+        "disliked": (
+            _("После такого мне захочется спать прямо на плацу."),
+            _("Сладкое перед тренировкой? Я пас."),
+            _("Моя ошибка. Надо было уточнить, что я люблю."),
+        ),
     },
     "night_replies": {
-        "liked": "",
-        "neutral": "",
-        "disliked": "",
+        "liked": (),
+        "neutral": (),
+        "disliked": (),
     },
     "new_food_replies": {
-        "liked": "",
-        "neutral": "",
-        "disliked": "",
+        "liked": (),
+        "neutral": (),
+        "disliked": (),
     },
 }
 
@@ -44,6 +56,6 @@ define 5 instructor_data = character_data(
     avatars=instructor_avatars,
     profile=instructor_profile,
     relationships=False,
-    poses="neutral",
+    required_poses="neutral",
     fallbacks={},
 )

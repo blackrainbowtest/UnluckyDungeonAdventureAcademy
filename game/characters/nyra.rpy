@@ -25,24 +25,36 @@ define -5 nyra_profile = {
     "description": "",
     "details": "",
     "revealed_details": "",
-    "likes": (),
-    "dislikes": (),
+    "likes": ("cheese_toast", "trail_sandwich", "honey_apple"),
+    "dislikes": ("cabbage_stew", "fish_toast", "chickpea_salad"),
     "materials": (),
     "extra_food_tastes": {},
     "replies": {
-        "liked": "",
-        "neutral": "",
-        "disliked": "",
+        "liked": (
+            _("Вот ради этого я готова встать до звонка."),
+            _("Пять минут назад я клялась, что сыта. Беру слова обратно."),
+            _("А можно мне ещё одну порцию в дорогу?"),
+        ),
+        "neutral": (
+            _("Съем сейчас, пока не началась пара."),
+            _("Спасибо. Как раз хватит до ужина."),
+            _("Так, куда я дела салфетку?"),
+        ),
+        "disliked": (
+            _("Может, в столовой ещё можно поменяться?"),
+            _("Я честно попробовала. Одного кусочка хватит."),
+            _("У меня есть план. Найти того, кто это любит."),
+        ),
     },
     "night_replies": {
-        "liked": "",
-        "neutral": "",
-        "disliked": "",
+        "liked": (),
+        "neutral": (),
+        "disliked": (),
     },
     "new_food_replies": {
-        "liked": "",
-        "neutral": "",
-        "disliked": "",
+        "liked": (),
+        "neutral": (),
+        "disliked": (),
     },
 }
 
@@ -55,6 +67,6 @@ define 5 nyra_data = character_data(
     avatars=nyra_avatars,
     profile=nyra_profile,
     relationships=False,
-    poses="neutral",
+    required_poses="neutral",
     fallbacks={"trapped": "shocked", "love_potion": "shocked", "holding_map": "neutral"},
 )

@@ -8,6 +8,36 @@ define character_heart = "images/ui/relationships/heart.webp"
 
 default npc_action_dates = {}
 default character_tasted_food = {}
+default character_reply_queues = {}
+
+init python:
+    def character_reply(npc_id, group, affinity):
+        profile = character_registry[npc_id]["profile"]
+        if not profile[group][affinity]:
+            group = "replies"
+        variants = profile[group][affinity]
+        key = (npc_id, group, affinity)
+        previous, pending = character_reply_queues.get(key, (None, ()))
+        if not pending:
+            order = list(variants)
+            renpy.random.shuffle(order)
+            if len(order) > 1 and order[0] == previous:
+                order[0], order[1] = order[1], order[0]
+            pending = tuple(order)
+        line = pending[0]
+        character_reply_queues[key] = (line, pending[1:])
+        return line
+
+    def character_food_reply(npc_id, item_id, affinity):
+        profile = character_registry[npc_id]["profile"]
+        if npc_id == "aurelia" and aurelia_dark_aspect():
+            group = "night_replies"
+        elif item_id in profile["extra_food_tastes"]:
+            group = "new_food_replies"
+        else:
+            group = "replies"
+        return character_reply(npc_id, group, affinity)
+
 
 init python:
     def character_friendship(npc_id):
@@ -45,7 +75,7 @@ init python:
         character_tasted_food.setdefault(npc_id, {})[item_id] = affinity
 
     def character_food_affinity(npc_id, item_id):
-        profile = character_profiles[npc_id]
+        profile = character_registry[npc_id]["profile"]
         if item_id in profile["likes"]:
             return "liked"
         if item_id in profile["dislikes"]:

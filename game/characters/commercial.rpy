@@ -13,24 +13,36 @@ define -5 commercial_profile = {
     "description": "",
     "details": "",
     "revealed_details": "",
-    "likes": (),
-    "dislikes": (),
+    "likes": ("berry_dessert", "mint_lemonade", "honey_apple"),
+    "dislikes": ("cabbage_stew", "fish_toast", "walnut_porridge"),
     "materials": (),
     "extra_food_tastes": {},
     "replies": {
-        "liked": "",
-        "neutral": "",
-        "disliked": "",
+        "liked": (
+            _("Попробуйте сами, пока мы не съели всё!"),
+            _("Внимание! Добавка исчезает за секунды!"),
+            _("Теперь и в семейной упаковке!"),
+        ),
+        "neutral": (
+            _("Подробности в ближайшей столовой."),
+            _("Размер порции уточняйте у повара."),
+            _("Предложение действует до конца обеда."),
+        ),
+        "disliked": (
+            _("Вкусовые впечатления могут отличаться."),
+            _("А теперь реклама стакана воды!"),
+            _("Снимите это с эфира. Мы ещё жуём."),
+        ),
     },
     "night_replies": {
-        "liked": "",
-        "neutral": "",
-        "disliked": "",
+        "liked": (),
+        "neutral": (),
+        "disliked": (),
     },
     "new_food_replies": {
-        "liked": "",
-        "neutral": "",
-        "disliked": "",
+        "liked": (),
+        "neutral": (),
+        "disliked": (),
     },
 }
 
@@ -43,6 +55,6 @@ define 5 commercial_data = character_data(
     avatars=commercial_avatars,
     profile=commercial_profile,
     relationships=False,
-    poses="",
+    required_poses="",
     fallbacks={},
 )
