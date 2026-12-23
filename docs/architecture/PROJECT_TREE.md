@@ -71,6 +71,7 @@
 │   │   │   ├── kitchen_screen.rpy
 │   │   │   └── kitchen_timing_screen.rpy
 │   │   ├── crafting/
+│   │   │   ├── alchemy.rpy
 │   │   │   ├── craft_progress.rpy
 │   │   │   ├── forge_catalog.rpy
 │   │   │   ├── forge_controller.rpy
@@ -187,6 +188,7 @@
 │   │   ├── zz_aurelia_holy_smoke.rpy
 │   │   ├── zz_cave_depth_smoke.rpy
 │   │   ├── zz_character_registry.rpy
+│   │   ├── zz_contact_delivery.rpy
 │   │   ├── zz_cheat_items_smoke.rpy
 │   │   ├── zz_combat_achievements_smoke.rpy
 │   │   ├── zz_combat_action_budget_smoke.rpy
@@ -223,6 +225,7 @@
 │   │   │   ├── alive_events.rpy
 │   │   │   ├── aurelia_aspect.rpy
 │   │   │   ├── aurelia_holy.rpy
+│   │   │   ├── contact_gifts.rpy
 │   │   │   ├── calendar.rpy
 │   │   │   ├── cave_bestiary.rpy
 │   │   │   ├── cheat_menu.rpy
@@ -232,7 +235,9 @@
 │   │   │   ├── common.rpy
 │   │   │   ├── cooking_inventory_battle.rpy
 │   │   │   ├── equipment.rpy
+│   │   │   ├── food_replies.rpy
 │   │   │   ├── food_trade.rpy
+│   │   │   ├── forge.rpy
 │   │   │   ├── inventory.rpy
 │   │   │   ├── ironclad.rpy
 │   │   │   ├── lockpicking.rpy
@@ -253,6 +258,7 @@
 │   │   ├── dialogue.rpy
 │   │   ├── hud.rpy
 │   │   ├── player_panel.rpy
+│   │   ├── modal_buttons.rpy
 │   │   ├── scene_assets.rpy
 │   │   ├── story_media.rpy
 │   │   └── sprite_animations.rpy
@@ -916,6 +922,7 @@
 | `features/cooking/kitchen_logic.rpy` | Свободный и учебный режимы, состояние рецептов, тайминг и порции. |
 | `features/cooking/kitchen_screen.rpy` | Рабочее место, список рецептов и общие виджеты кухни. |
 | `features/cooking/kitchen_timing_screen.rpy` | Интерфейс и отрисовка испытания на тайминг. |
+| `features/crafting/alchemy.rpy` | Алхимический круг, распознавание символов и ввод мышью или касанием. |
 | `features/crafting/craft_progress.rpy` | Общая шкала мастерства кухни, кузницы и алхимии. |
 | `features/crafting/forge_catalog.rpy` | Материалы, инструменты и рецепты кузницы и алхимии. |
 | `features/crafting/forge_controller.rpy` | Контроллер кузницы, ремонта и алхимического верстака. |
@@ -1020,7 +1027,8 @@
 | `tests/zz_aurelia_aspect_smoke.rpy` | Проверки `aurelia_aspect_smoke`, `aurelia_aspect_combat_smoke`, `aurelia_alive_smoke`. |
 | `tests/zz_aurelia_holy_smoke.rpy` | Дневная встреча, пожертвования, сохранение, откат и прохождение канализации. |
 | `tests/zz_cave_depth_smoke.rpy` | Проверки `cave_depth_smoke`, `cave_aggression_smoke`, `cave_two_bosses_smoke`, `cave_effect_smoke`. |
-| `tests/zz_character_registry.rpy` | Проверка реестра и доступности поз. |
+| `tests/zz_character_registry.rpy` | Проверки реестра, поз, блюд и очередей реплик. |
+| `tests/zz_contact_delivery.rpy` | Проверки передачи еды через контакты и приготовления зелий. |
 | `tests/zz_cheat_items_smoke.rpy` | Проверки `cheat_items_smoke`. |
 | `tests/zz_combat_achievements_smoke.rpy` | Проверки `cpa_achievements_rollback`, `cpa_achievements_journal`, `cpa_achievement_reload`, `cpa_asset_paths`, `cpa_visual_results`, `cpa_combat_input`. |
 | `tests/zz_combat_action_budget_smoke.rpy` | Проверки `combat_action_budget_equipment`, `combat_action_budget_ui`. |
@@ -1049,6 +1057,7 @@
 | `tl/english/alive_events.rpy` | Случайные события и общие надписи |
 | `tl/english/aurelia_aspect.rpy` | Реплики и аспекты Аурелии |
 | `tl/english/aurelia_holy.rpy` | Дневные встречи, канализация, награда и новые таланты. |
+| `tl/english/contact_gifts.rpy` | Профили знакомых и передача угощений. |
 | `tl/english/calendar.rpy` | Названия времени суток |
 | `tl/english/cave_bestiary.rpy` | Бестиарий и факты |
 | `tl/english/cheat_menu.rpy` | Инструменты разработчика |
@@ -1058,7 +1067,9 @@
 | `tl/english/common.rpy` | Общие строки Ren’Py и интерфейса |
 | `tl/english/cooking_inventory_battle.rpy` | Кухня, сумка и связанные боевые строки |
 | `tl/english/equipment.rpy` | Снаряжение, статы и связанные сделки |
+| `tl/english/food_replies.rpy` | Варианты реакций на угощения |
 | `tl/english/food_trade.rpy` | Еда, кухня и торговля |
+| `tl/english/forge.rpy` | Группы кузницы и знаки алхимии. |
 | `tl/english/inventory.rpy` | Сумка, стек и действия |
 | `tl/english/ironclad.rpy` | Айронклад и кузница |
 | `tl/english/lockpicking.rpy` | Замки и действия мини-игры |
@@ -1081,6 +1092,7 @@
 | `ui/dialogue.rpy` | Панель реплик, портреты и быстрые действия диалога. |
 | `ui/hud.rpy` | Общий HUD, календарь, панель ресурсов и видимость слоёв. |
 | `ui/player_panel.rpy` | Переиспользуемая рамка экранов листа персонажа. |
+| `ui/modal_buttons.rpy` | Общие стили кнопок модальных окон и размеры для сенсорных экранов. |
 | `ui/tutorial_focus.rpy` | Подсказка после промахов и прямоугольное выделение обязательного действия. |
 | `ui/scene_assets.rpy` | Общий поиск звука, фонов и спрайтов. |
 | `ui/story_media.rpy` | Переписка на телефоне и полноэкранная постановка телевизора. |

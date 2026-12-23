@@ -1,4 +1,6 @@
 label equipment_smoke_start:
+    # Изолируем бонусы экипировки от прибавки к атаке за сытость.
+    $ character_satiety["nyra"] = satiety_start
     $ day_01_completed = True
     $ player["name"] = "Найра"
     $ add_momo_contact()
@@ -116,9 +118,9 @@ testcase equipment_shop_smoke:
     run Show("nyra_character_sheet")
     assert id "profile_stat_met"
     assert id "profile_stat_gold"
-    assert eval renpy.get_widget("nyra_character_sheet", "profile_stat_met").text == ["0/5"]
+    assert eval renpy.get_widget("nyra_character_sheet", "profile_stat_met").text == ["0/9"]
     run Function(nyra_meet_character, "unknown_student")
-    assert eval renpy.get_widget("nyra_character_sheet", "profile_stat_met").text == ["1/5"]
+    assert eval renpy.get_widget("nyra_character_sheet", "profile_stat_met").text == ["1/9"]
     run Function(inventory_add, "pickaxe")
     run Function(inventory_use_tool, "pickaxe")
     assert eval inventory_count("pickaxe") == 2 and inventory_tool_uses(inventory["slots"]["resources"][0]) == 7

@@ -15,9 +15,8 @@ screen nyra_player_panel(title, close_label, close_action, panel_size, close_id=
 
         textbutton "×":
             id close_id
-            pos (panel_size[0] - 122, 36)
-            xysize (86, 86)
-            text_size 52
+            style "modal_close_button"
+            pos (panel_size[0] - (166 if renpy.variant("touch") else 124), 28)
             alt close_label
             action close_action
 

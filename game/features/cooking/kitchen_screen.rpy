@@ -21,14 +21,14 @@ screen kitchen_workspace(initial_dish):
             style "cooking_button"
             xalign 1.0
             xoffset -88
-            ypos 58
+            ypos 28
             action Return(("close", dish))
 
         if not purchase:
             textbutton _("Эксперимент"):
                 id "kitchen_experiment"
                 style "cooking_button"
-                pos (88, 58)
+                pos (88, 28)
                 action Return(("experiment", dish))
             fixed:
                 pos (92, 169)
@@ -67,10 +67,10 @@ screen kitchen_workspace(initial_dish):
                 for ingredient, required in ingredients.items():
                     $ count = inventory_ingredient_portions(ingredient)
                     fixed:
-                        xysize (1018, 95)
+                        xysize (1018, 122 if renpy.variant("touch") else 95)
                         add Solid("#301A39")
                         fixed:
-                            xysize (83, 95)
+                            xysize (83, 122 if renpy.variant("touch") else 95)
                             xpos 9
                             use kitchen_item_picture(ingredient, 78)
                         text renpy.translate_string(item_database[ingredient]["name"]) xpos 105 yalign 0.5 xmaximum 510 size 33
@@ -82,7 +82,7 @@ screen kitchen_workspace(initial_dish):
                                 id ("kitchen_buy_" + ingredient)
                                 style "inventory_action_button"
                                 xpos 808
-                                xysize (194, 70)
+                                xysize (194, 120 if renpy.variant("touch") else 70)
                                 yalign 0.5
                                 text_size 32
                                 action SetScreenVariable("purchase", (ingredient, kitchen_missing_purchase(dish, ingredient)))
@@ -128,7 +128,6 @@ screen kitchen_recipe_picker(selected):
                     id ("kitchen_recipe_" + recipe)
                     style "inventory_action_button"
                     xysize (424, 358)
-                    selected_background Frame(inventory_art + "slot_hover.webp", 22, 22)
                     selected recipe == selected
                     action [Function(renpy.set_screen_variable, "dish", recipe, screen="kitchen_workspace"), Hide("kitchen_recipe_picker")]
                     vbox:
@@ -176,6 +175,7 @@ screen kitchen_action(button_id, title, icon, action, enabled=True):
     button:
         id button_id
         style "cooking_button"
+        xsize (462 if renpy.variant("touch") else 410)
         sensitive enabled
         action action
         hbox:
@@ -183,4 +183,4 @@ screen kitchen_action(button_id, title, icon, action, enabled=True):
             spacing 12
             if path and renpy.loadable(path):
                 add Transform(path, xysize=(42, 42)) yalign 0.5
-            text title yalign 0.5 text_align 0.5 size 29 color ("#FFF1C1" if enabled else "#B6A5BF")
+            text title yalign 0.5 text_align 0.5 xmaximum (375 if path else 410) size (40 if renpy.variant("touch") else 33) color ("#FFF1C1" if enabled else "#B6A5BF")

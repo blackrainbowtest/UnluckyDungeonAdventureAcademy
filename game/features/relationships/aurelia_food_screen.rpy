@@ -8,7 +8,7 @@ screen aurelia_food_donation():
     add "gui/overlay/confirm.png"
     frame:
         align (0.5, 0.5)
-        xsize 950
+        xsize 1300
         padding (36, 28)
         background Solid("#21152BF5")
         vbox:
@@ -17,9 +17,9 @@ screen aurelia_food_donation():
             $ points = aurelia_food_donation_points(portions)
             text _("Сытость: [points] / [aurelia_food_goal]") size 32
             if not available_food:
-                text _("В сумке нет еды.") size 28
+                text _("В сумке нет еды.") size 36
             viewport:
-                ymaximum 410
+                ymaximum 540
                 mousewheel True
                 draggable True
                 scrollbars "vertical"
@@ -31,19 +31,19 @@ screen aurelia_food_donation():
                         hbox:
                             spacing 16
                             text "{} · +{}".format(name, food_satiety_points(item_id)):
-                                xsize 490
-                                size 28
+                                xsize 610
+                                size 36
                                 yalign 0.5
                                 substitute False
                             textbutton "−":
                                 id ("aurelia_food_less_" + item_id)
-                                style "inventory_action_button"
+                                style "modal_action_button"
                                 sensitive count > 0
                                 action SetScreenVariable("portions", dict(portions, **{item_id: count - 1}))
-                            text "[count]" size 30 yalign 0.5
+                            text "[count]" size 40 yalign 0.5
                             textbutton "+":
                                 id ("aurelia_food_more_" + item_id)
-                                style "inventory_action_button"
+                                style "modal_action_button"
                                 sensitive count < available
                                 action SetScreenVariable("portions", dict(portions, **{item_id: count + 1}))
             hbox:
@@ -54,5 +54,5 @@ screen aurelia_food_donation():
                     sensitive points >= aurelia_food_goal
                     action Return({item_id: count for item_id, count in portions.items() if count})
                 textbutton _("Назад"):
-                    style "inventory_action_button"
+                    style "modal_action_button"
                     action Return(None)

@@ -48,6 +48,7 @@ label day_01_watch_tv:
     show nyra curious
     nyra "Завтра. Сейчас посмотрим, что по телевизору."
     hide screen hud
+    $ nyra_meet_character("tv_presenter")
     show screen story_television("report")
     with dissolve
     "Найра включает телевизор."

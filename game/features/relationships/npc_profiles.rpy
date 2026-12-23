@@ -8,8 +8,67 @@ define character_heart = "images/ui/relationships/heart.webp"
 
 default npc_action_dates = {}
 default character_tasted_food = {}
+default character_reply_queues = {}
 
 init python:
+    def character_reply(npc_id, group, affinity):
+        profile = character_registry[npc_id]["profile"]
+        if not profile[group][affinity]:
+            group = "replies"
+        variants = profile[group][affinity]
+        key = (npc_id, group, affinity)
+        previous, pending = character_reply_queues.get(key, (None, ()))
+        if not pending:
+            order = list(variants)
+            renpy.random.shuffle(order)
+            if len(order) > 1 and order[0] == previous:
+                order[0], order[1] = order[1], order[0]
+            pending = tuple(order)
+        line = pending[0]
+        character_reply_queues[key] = (line, pending[1:])
+        return line
+
+    def character_food_reply(npc_id, item_id, affinity):
+        profile = character_registry[npc_id]["profile"]
+        if npc_id == "aurelia" and aurelia_dark_aspect():
+            group = "night_replies"
+        elif item_id in profile["extra_food_tastes"]:
+            group = "new_food_replies"
+        else:
+            group = "replies"
+        return character_reply(npc_id, group, affinity)
+
+
+init python:
+    def character_accepts_delivery(npc_id):
+        return (npc_id in character_profiles and npc_id not in ("momo", "aurelia", "ironclad")
+                and nyra_character_has_met(npc_id) and squad_battle is None)
+
+    def character_give_food(npc_id, item_id):
+        if (npc_id not in character_profiles or not character_can_act(npc_id, "gift")
+                or not item_database.get(item_id, {}).get("edible")
+                or not inventory_has(item_id) or not inventory_take_portion(item_id)):
+            return None
+        affinity = character_food_affinity(npc_id, item_id)
+        character_note_food(npc_id, item_id, affinity)
+        line = character_food_reply(npc_id, item_id, affinity)
+        points = character_gift_points[affinity]
+        if npc_id == "momo":
+            bond = momo_change_friendship("gift", points)
+        else:
+            character_change_friendship(npc_id, "gift", points)
+            bond = False
+        return affinity, line, bond
+
+    def character_send_food(npc_id, item_id):
+        if not character_accepts_delivery(npc_id):
+            return
+        result = character_give_food(npc_id, item_id)
+        renpy.hide_screen("character_food_picker")
+        if result:
+            renpy.show_screen("character_gift_reply", npc_id=npc_id, line=result[1])
+            renpy.retain_after_load()
+
     def character_friendship(npc_id):
         initial = 40 if npc_id == "momo" else (15 if npc_id == "aurelia" and day_02_aurelia_met else 0)
         return player_contacts.get(npc_id, {}).get("friendship", initial)
@@ -45,7 +104,7 @@ init python:
         character_tasted_food.setdefault(npc_id, {})[item_id] = affinity
 
     def character_food_affinity(npc_id, item_id):
-        profile = character_profiles[npc_id]
+        profile = character_registry[npc_id]["profile"]
         if item_id in profile["likes"]:
             return "liked"
         if item_id in profile["dislikes"]:

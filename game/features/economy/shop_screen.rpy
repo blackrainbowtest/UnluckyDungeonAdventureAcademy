@@ -32,12 +32,14 @@ screen shop_purchase_summary(items, prices, total, confirm_id, buy_action, back_
             spacing 18
             textbutton _("Купить"):
                 id confirm_id
-                style "inventory_action_button"
+                style "modal_primary_button"
+                xsize 475
                 sensitive (inventory["gold"] >= total)
                 action buy_action
             textbutton _("Назад"):
                 id "shop_quote_back"
-                style "inventory_action_button"
+                style "modal_action_button"
+                xsize 475
                 action back_action
 
 screen shop_purchase_dialog(items, prices, total, confirm_id, purchase):
@@ -48,7 +50,7 @@ screen shop_purchase_dialog(items, prices, total, confirm_id, purchase):
     add "gui/overlay/confirm.png"
     fixed:
         align (0.5, 0.5)
-        xysize (1140, max(510, 370 + 108 * len(items)))
+        xysize (1140, max(610, 450 + 108 * len(items)))
         add Frame(inventory_art + "inventory_panel.webp", 85, 85)
         use shop_purchase_summary(items, prices, total, confirm_id, [purchase, back], back)
 
@@ -87,12 +89,10 @@ screen academy_shop(expedition=False, cafeteria=False, initial_feedback=None, gu
         text shop_title xalign 0.5 ypos 44 size (64 if touch else 56) color "#FFF1C1"
         textbutton "×":
             id ("player_panel_close" if forge_vendor else "academy_shop_close")
-            style "inventory_action_button"
+            style "modal_close_button"
             xalign 1.0
             xoffset -inset
             ypos 36
-            xysize ((104, 104) if touch else (80, 80))
-            text_size (58 if touch else 48)
             alt _("Закрыть магазин")
             action (Function(tutorial_focus_miss, "academy_shop", "academy_buy_student_lunch") if guided_lunch else Return())
 
@@ -191,7 +191,7 @@ screen academy_shop(expedition=False, cafeteria=False, initial_feedback=None, gu
 
 screen academy_shop_row(item_id, price, buying, row_width, touch, cafeteria=False, guided_lunch=False, forge_vendor=False):
     $ guided_item = guided_lunch and item_id == "student_lunch"
-    $ icon_size, price_width, button_size = (156, 236, 116) if touch else (124, 185, 94)
+    $ icon_size, price_width, button_size = (156, 236, 152) if touch else (124, 185, 94)
     $ details_width = row_width - icon_size - price_width - button_size - 108
     $ trade_label = _("Купить: {item}") if buying else _("Продать: {item}")
     $ tool = forge_vendor and item_id in forge_tools

@@ -47,11 +47,14 @@ testcase momo_food_discovery_smoke:
     click id "character_food_confirm"
     pause until screen "say"
     assert eval character_known_food_affinity("momo", "baked_apple") == "liked" and inventory_count("baked_apple") == 1
+    assert eval character_reply_queues[("momo", "new_food_replies", "liked")][0] == gift_line
     run Function(renpy.save, "momo-food-discovery")
+    run SetVariable("character_reply_queues", {})
     run SetDict(character_tasted_food, "momo", {})
     run Function(renpy.load, "momo-food-discovery")
     pause until screen "say"
     assert eval character_known_food_affinity("momo", "baked_apple") == "liked" and inventory_count("baked_apple") == 1
+    assert eval character_reply_queues[("momo", "new_food_replies", "liked")][0] == gift_line
     advance until id "character_food_baked_apple"
     click id "character_food_baked_apple"
     assert eval "+6" in str(renpy.get_widget("character_food_picker", "character_food_preview").text)

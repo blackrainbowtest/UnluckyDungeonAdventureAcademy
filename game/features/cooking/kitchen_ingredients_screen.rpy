@@ -237,14 +237,17 @@ screen kitchen_recipe_book():
             style "cooking_button"
             action SetScreenVariable("recipe_book", False)
 
-style cooking_button is choice_button:
+style cooking_button is modal_action_button:
     xysize (344, 108)
-    padding (40, 10)
+    padding (12, 6)
 
-style cooking_button_text is button_text:
-    align (0.5, 0.5)
-    size 30
-    color "#FFF1C1"
-    hover_color "#FFFFFF"
-    insensitive_color "#B6A5BF"
-    outlines [(2, "#21152B", 0, 0)]
+style cooking_button:
+    variant "touch"
+    xysize (430, 136)
+
+style cooking_button_text is modal_action_button_text:
+    size 34
+
+style cooking_button_text:
+    variant "touch"
+    size 40

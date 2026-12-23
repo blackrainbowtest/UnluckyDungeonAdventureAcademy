@@ -50,7 +50,10 @@ screen travel_button(button_id, title, travel_action, width, direction="enter", 
                 color ("#FFF1C1" if enabled else "#C6B6CC")
                 substitute False
 
-style travel_button is inventory_action_button:
+style travel_button is button:
+    background Frame(inventory_art + "slot_idle.webp", 22, 22)
+    hover_background Frame(inventory_art + "slot_hover.webp", 22, 22)
+    insensitive_background Transform(Frame(inventory_art + "slot_idle.webp", 22, 22), alpha=0.55)
     xalign 1.0
     padding (24, 12)
     yminimum 82

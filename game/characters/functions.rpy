@@ -6,7 +6,7 @@ define 1 character_sprite_files = sorted(
 
 init python:
     def character_data(key, name, speaker, role, short_name, avatars, profile,
-                       relationships, poses, fallbacks):
+                       relationships, required_poses, fallbacks):
         folder = "images/characters/{}/sprites/".format(key)
         sprites = {}
         prefix = key + "_"
@@ -15,7 +15,7 @@ init python:
             if path.startswith(folder) and filename.startswith(prefix):
                 sprites.setdefault(filename[len(prefix):].rsplit(".", 1)[0], path)
 
-        variants = dict.fromkeys(poses.split(), "neutral") if role != "voice" else {}
+        variants = dict.fromkeys(required_poses.split(), "neutral") if role != "voice" else {}
         variants.update(dict.fromkeys(sprites, "neutral"))
         variants.update(fallbacks)
         avatar = "images/characters/{0}/avatars/{0}.webp".format(key)

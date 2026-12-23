@@ -70,6 +70,7 @@ label guild_first_registration:
     return
 
 label guild_liriel_visit:
+    $ nyra_meet_character("liriel")
     show nyra neutral at nyra_courtyard_position
     show liriel greeting at partner_position
     window auto

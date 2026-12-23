@@ -59,23 +59,22 @@ screen nyra_character_sheet_content(initial_tab, owner, tutorial_food=None, batt
             text name xalign 0.5 ypos 45 color "#FFF1C1" size 56 substitute False
         textbutton "×":
             id ("inventory_close" if tab == "inventory" else "player_panel_close")
-            style "inventory_action_button"
-            pos (panel_width - 125, 36)
-            xysize (86, 86)
-            text_size 49
+            style "modal_close_button"
+            pos (panel_width - (166 if renpy.variant("touch") else 124), 28)
             alt _("Закрыть")
             action close
 
         hbox:
             xalign 0.5
-            ypos 132
+            ypos 118
             spacing 14
             for tab_id, title in nyra_sheet_tabs:
                 textbutton title:
                     id ("nyra_sheet_tab_" + tab_id)
                     style "inventory_tab_button"
-                    xysize (216, 72)
-                    text_size 26
+                    xysize (216, 100 if renpy.variant("touch") else 72)
+                    padding (4, 6)
+                    text_size (30 if renpy.variant("touch") else 26)
                     text_xalign 0.5
                     selected (tab == tab_id)
                     sensitive (not (tutorial_food or battle) or tab_id == "inventory") and (tab_id != "quests" or squad_battle is None)
@@ -214,11 +213,11 @@ screen nyra_skills_content(draft):
     if player_points_tutorial:
         timer 0.1 action SetVariable("player_points_tutorial", False)
     if player["free_points"]:
-        text _("Распредели очки кнопками + и −, затем нажми «Сохранить».") xalign 0.5 ypos 210 size 26 color "#FFD992"
+        text _("Распредели очки кнопками + и −, затем нажми «Сохранить».") xalign 0.5 ypos 222 size 26 color "#FFD992"
     text renpy.translate_string(_("Свободные очки: {}")).format(remaining):
         id "skills_free_points"
         xalign 0.5
-        ypos 241
+        ypos 255
         size 44
         color "#E9B2FF"
     grid 2 5:
