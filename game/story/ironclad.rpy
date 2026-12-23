@@ -1,5 +1,4 @@
-define ironclad = Character(_("Айронклад"), image="ironclad")
-image ironclad neutral = day01_sprite("ironclad", "neutral", _("Айронклад"), renpy.list_files())
+image ironclad neutral = day01_sprite("ironclad", "neutral", ironclad_name, renpy.list_files())
 
 default ironclad_talk_count = 0
 default ironclad_respect_seen = False

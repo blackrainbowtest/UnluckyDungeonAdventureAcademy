@@ -1,15 +1,3 @@
-image starter_cave_nyra = day01_sprite("nyra", "holding_map", "Найра", renpy.list_files())
-define starter_cave_nyra_trap_art = "images/characters/nyra/sprites/Special/nyra_trapped.webp"
-image starter_cave_nyra trapped = (
-    day01_sprite("nyra", "trapped", "Найра", (starter_cave_nyra_trap_art,))
-    if renpy.loadable(starter_cave_nyra_trap_art) else "day01_nyra_sprite shocked"
-)
-define starter_cave_nyra_potion_trap_art = "images/characters/nyra/sprites/Special/nyra_love_potion.webp"
-image starter_cave_nyra potion_trap = (
-    day01_sprite("nyra", "love_potion", "Найра", (starter_cave_nyra_potion_trap_art,))
-    if renpy.loadable(starter_cave_nyra_potion_trap_art) else "day01_nyra_sprite shocked"
-)
-image starter_cave_nyra startled = "day01_nyra_sprite shocked"
 image starter_cave_bat = day01_sprite("cave_bat", "neutral", "Пещерная летучая мышь", renpy.list_files(), fallback=dungeon_enemy_placeholder())
 image starter_cave_guardian = day01_sprite("stone_guardian", "neutral", "Каменный страж", renpy.list_files(), fallback=dungeon_enemy_placeholder())
 image starter_cave_guardian neutral = "starter_cave_guardian"

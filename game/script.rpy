@@ -1,8 +1,5 @@
 # Вы можете расположить сценарий своей игры в этом файле.
 
-# Определение персонажей игры.
-define e = Character(_('Эйлин'), color="#c8ffc8")
-define nyra = Character("player['name']", dynamic=True, show_is_nyra=True)
 
 # Вместо использования оператора image можете просто
 # складывать все ваши файлы изображений в папку images.

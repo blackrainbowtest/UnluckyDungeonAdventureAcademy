@@ -10,11 +10,10 @@ init 1 python hide:
     ]
 
     for character_id, name, emotions in (
-        ("nyra", "Найра", "annoyed awkward blushing confident confused curious deadpan embarrassed excited exhausted facepalm furious grateful happy laughing listening looking_left looking_right looking_up nervous neutral proud relieved serious shocked smile surprised teasing terrified thinking victory worried yawning"),
-        ("director", "Директор", "amused curious deadpan explaining giving_key neutral reading serious strict warm_smile"),
-        ("momo", "Момо", "affectionate awkward celebrating confident curious excited explaining follow_me giggling happy holding_cookie holding_phone laughing neutral offering_cookie pointing presenting proud showing_compass showing_phone smile surprised teasing thinking very_happy waving worried"),
-        ("unknown_student", "Незнакомка", "laughing neutral"),
-        ("tv_presenter", "Телеведущий", "neutral"),
+        ("director", director_name, "amused curious deadpan explaining giving_key neutral reading serious strict warm_smile"),
+        ("momo", momo_name, "affectionate awkward celebrating confident curious excited explaining follow_me giggling happy holding_cookie holding_phone laughing neutral offering_cookie pointing presenting proud showing_compass showing_phone smile surprised teasing thinking very_happy waving worried"),
+        ("unknown_student", unknown_student_name, "laughing neutral"),
+        ("tv_presenter", tv_presenter_name, "neutral"),
     ):
         for emotion in emotions.split():
             renpy.image(

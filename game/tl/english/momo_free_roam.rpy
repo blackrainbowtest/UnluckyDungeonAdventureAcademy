@@ -1,11 +1,11 @@
 translate english aurelia_lounge_intro:
-    day_02_aurelia "You’re Nyra, right? I’m Aurelia Foxblade. Just Aurelia outside class."
+    aurelia "You’re Nyra, right? I’m Aurelia Foxblade. Just Aurelia outside class."
 
 translate english aurelia_lounge_intro_nyra:
     nyra "Nice to meet you. Do you come here often?"
 
 translate english aurelia_lounge_schedule:
-    day_02_aurelia "I come here after class on weekdays. It’s quiet, and I can read my notes while they still make sense."
+    aurelia "I come here after class on weekdays. It’s quiet, and I can read my notes while they still make sense."
 
 translate english aurelia_lounge_reply:
     nyra "This is a good spot. I’ll come by more often."

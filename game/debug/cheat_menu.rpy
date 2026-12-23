@@ -1,7 +1,7 @@
 init python:
     def cheat_complete_registration():
         name = player["name"].strip()
-        player["name"] = name if name and valid_nyra_name(name) else renpy.translate_string(_("Найра"))
+        player["name"] = name if name and valid_nyra_name(name) else renpy.translate_string(nyra_name)
         day01_register_at_academy()
         day01_add_momo_contact()
         player["room_access"] = True

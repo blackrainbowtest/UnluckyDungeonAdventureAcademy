@@ -61,14 +61,14 @@ label momo_morning_remind_before_leaving:
     show day01_momo_sprite curious at day01_partner_position
     window auto
     $ morning_travel_reminder = momo_morning_travel_reminders[momo_morning_stage]
-    day01_momo "[morning_travel_reminder!t]"
+    momo "[morning_travel_reminder!t]"
     jump academy_location
 
 label momo_morning_wrong_way:
     $ momo_morning_mistakes += 1
     show day01_momo_sprite worried at day01_partner_position
     window auto
-    day01_momo "Найра, внимательнее! Я отметила нужный переход."
+    momo "Найра, внимательнее! Я отметила нужный переход."
     jump academy_location
 
 label momo_morning_bathroom:
@@ -78,7 +78,7 @@ label momo_morning_bathroom:
     window auto
     "Найра умылась холодной водой, но всё ещё зевала."
     nyra "Я почти не спала. Всё никак не могла привыкнуть к новой комнате."
-    day01_momo "Держи энергетик. Он заполняет одну пустую ячейку энергии. Открой сумку сверху, выбери банку и нажми «Выпить»."
+    momo "Держи энергетик. Он заполняет одну пустую ячейку энергии. Открой сумку сверху, выбери банку и нажми «Выпить»."
     jump academy_location
 
 label momo_morning_inventory:
@@ -94,7 +94,7 @@ label momo_morning_inventory:
         $ quest_begin_story("momo_morning_breakfast")
         show day01_momo_sprite curious at day01_partner_position
         window auto
-        day01_momo "Взбодрилась? Тогда в общую кухню. Через коридор, я покажу."
+        momo "Взбодрилась? Тогда в общую кухню. Через коридор, я покажу."
     else:
         $ quest_complete_story("momo_morning_breakfast")
         $ momo_morning_stage = "class"
@@ -102,7 +102,7 @@ label momo_morning_inventory:
         $ quest_begin_story("momo_morning_class")
         show day01_momo_sprite curious at day01_partner_position
         window auto
-        day01_momo "На занятия! Выйди через коридор на площадь, зайди в главный корпус и сверни в левое крыло. Там будет класс."
+        momo "На занятия! Выйди через коридор на площадь, зайди в главный корпус и сверни в левое крыло. Там будет класс."
     jump academy_location
 
 label momo_morning_kitchen:
@@ -110,9 +110,9 @@ label momo_morning_kitchen:
     show day01_momo_sprite happy at day01_partner_position
     show day01_nyra_sprite thinking at nyra_courtyard_position
     window auto
-    day01_momo "А сейчас я открою тебе великий секрет академической кухни!"
+    momo "А сейчас я открою тебе великий секрет академической кухни!"
     nyra "У нас сколько минут до занятий?"
-    day01_momo "Ладно, короткая версия. Вот хлеб и варенье. Открой кухонный столик, положи их в два разных слота и нажми «Приготовить»."
+    momo "Ладно, короткая версия. Вот хлеб и варенье. Открой кухонный столик, положи их в два разных слота и нажми «Приготовить»."
     $ day_02_give_breakfast_ingredients()
     jump academy_location
 
@@ -131,7 +131,7 @@ label momo_morning_cook:
     $ momo_morning_stage = "eat"
     show day01_momo_sprite happy at day01_partner_position
     window auto
-    day01_momo "Готово! Открой сумку, выбери хлеб с вареньем и нажми «Употребить»."
+    momo "Готово! Открой сумку, выбери хлеб с вареньем и нажми «Употребить»."
     jump academy_location
 
 label momo_morning_classroom:
@@ -141,5 +141,5 @@ label momo_morning_classroom:
     $ momo_morning_stage = "first_lesson"
     show day01_momo_sprite happy at day01_partner_position
     window auto
-    day01_momo "Вот и класс. Успели! Выбирай «Посетить урок», когда будешь готова."
+    momo "Вот и класс. Успели! Выбирай «Посетить урок», когда будешь готова."
     jump academy_location

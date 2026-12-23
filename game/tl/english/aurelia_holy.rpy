@@ -1,101 +1,101 @@
 translate english aurelia_holy_arrival_6b0c8cd4:
-    day_02_aurelia "Nyra, sit down a moment. Give me your hand."
+    aurelia "Nyra, sit down a moment. Give me your hand."
 
 translate english aurelia_holy_arrival_ab9aade2:
-    day_02_aurelia "You can thank me when you stop wincing."
+    aurelia "You can thank me when you stop wincing."
 
 translate english aurelia_holy_arrival_d30aff32:
     "Nyra recovers [aurelia_restored] HP."
 
 translate english aurelia_after_offer_toy_cc508677:
-    day_02_aurelia "I'm collecting food for the orphanage today. Let me know if you can spare anything. Even plain bread would help."
+    aurelia "I'm collecting food for the orphanage today. Let me know if you can spare anything. Even plain bread would help."
 
 translate english aurelia_holy_topics_df71f082:
-    day_02_aurelia "Every morning I ask the Light to show me who needs a hand. Sometimes the answer comes before I finish praying. Usually it knocks on the door and asks to borrow a towel."
+    aurelia "Every morning I ask the Light to show me who needs a hand. Sometimes the answer comes before I finish praying. Usually it knocks on the door and asks to borrow a towel."
 
 translate english aurelia_holy_topics_d0880d9d:
     nyra "Do you lend them one?"
 
 translate english aurelia_holy_topics_796b44db:
-    day_02_aurelia "I keep two clean ones by the door. The Light might send two people at once."
+    aurelia "I keep two clean ones by the door. The Light might send two people at once."
 
 translate english aurelia_holy_topics_c995ea37:
     nyra "If a rat lunges at me because it's hungry, why call it evil?"
 
 translate english aurelia_holy_topics_51e05bb4:
-    day_02_aurelia "I'd call it hungry. And if it sank its teeth into your boot, I'd help you first and worry about what to call it later."
+    aurelia "I'd call it hungry. And if it sank its teeth into your boot, I'd help you first and worry about what to call it later."
 
 translate english aurelia_holy_topics_00eed068:
-    day_02_aurelia "At the temple I was taught there's only one Light. But if someone of another faith feeds a hungry person, I'll ask for the recipe. Then we can talk about faith."
+    aurelia "At the temple I was taught there's only one Light. But if someone of another faith feeds a hungry person, I'll ask for the recipe. Then we can talk about faith."
 
 translate english aurelia_holy_topics_366f9cbb:
-    day_02_aurelia "They announced it with such ceremony at the temple that I spent a week too embarrassed to admit I'd lost the storeroom key."
+    aurelia "They announced it with such ceremony at the temple that I spent a week too embarrassed to admit I'd lost the storeroom key."
 
 translate english aurelia_holy_topics_3ec15765:
-    day_02_aurelia "Ever since, I ask people to use my name. Especially when I need to ask for help."
+    aurelia "Ever since, I ask people to use my name. Especially when I need to ask for help."
 
 translate english aurelia_holy_topics_5b72359b:
-    day_02_aurelia "I asked the Light to show me where my other sock went. Then I checked my sleeve. Next time I'll start with the sleeve."
+    aurelia "I asked the Light to show me where my other sock went. Then I checked my sleeve. Next time I'll start with the sleeve."
 
 translate english aurelia_holy_topics_4f3389a3:
-    day_02_aurelia "Thank you. The temple is replacing the lamps by the entrance. Now people will be able to see where they're going after dark."
+    aurelia "Thank you. The temple is replacing the lamps by the entrance. Now people will be able to see where they're going after dark."
 
 translate english aurelia_holy_topics_13941c6c:
-    day_02_aurelia "Keep your coins for lunch. I can pass along your good wishes."
+    aurelia "Keep your coins for lunch. I can pass along your good wishes."
 
 translate english aurelia_holy_topics_ca80885f:
-    day_02_aurelia "If you can, put together some food for the orphanage. Bread is fine. Just save yourself some lunch, all right?"
+    aurelia "If you can, put together some food for the orphanage. Bread is fine. Just save yourself some lunch, all right?"
 
 translate english aurelia_holy_topics_44f0a267:
-    day_02_aurelia "Thank you! I'll divide it into portions so there's enough for the children who aren't back yet."
+    aurelia "Thank you! I'll divide it into portions so there's enough for the children who aren't back yet."
 
 translate english aurelia_holy_topics_e18a0860:
-    day_02_aurelia "May the Light keep you safe, Nyra. See you around."
+    aurelia "May the Light keep you safe, Nyra. See you around."
 
 translate english aurelia_offer_toy_5b20efe7:
-    day_02_aurelia "She went into the sewers after all. Her caretaker found the hatch open. They've been looking for her since morning."
+    aurelia "She went into the sewers after all. Her caretaker found the hatch open. They've been looking for her since morning."
 
 translate english aurelia_offer_toy_fd10f6a3:
-    day_02_aurelia "The guards searched the courtyard. They haven't gone down into the sewers yet. Nyra, I don't know who else to ask."
+    aurelia "The guards searched the courtyard. They haven't gone down into the sewers yet. Nyra, I don't know who else to ask."
 
 translate english aurelia_offer_toy_1f78f9fe:
     nyra "Show me the hatch. I'll go down."
 
 translate english aurelia_offer_toy_82e7ea0c:
-    day_02_aurelia "She tried to open the grate herself yesterday. Her caretaker stopped her. Nyra, can you help now?"
+    aurelia "She tried to open the grate herself yesterday. Her caretaker stopped her. Nyra, can you help now?"
 
 translate english aurelia_offer_toy_66cdd528:
-    day_02_aurelia "A girl from the orphanage dropped her toy through the courtyard grate. It's a rag rabbit with one ear. She says it lost the other one watching over her while she slept."
+    aurelia "A girl from the orphanage dropped her toy through the courtyard grate. It's a rag rabbit with one ear. She says it lost the other one watching over her while she slept."
 
 translate english aurelia_offer_toy_61da27c8:
-    day_02_aurelia "You know how to find your way underground. Will you look for her rabbit?"
+    aurelia "You know how to find your way underground. Will you look for her rabbit?"
 
 translate english aurelia_offer_toy_303e9cc9:
-    day_02_aurelia "Thank you. I'll ask her caretaker to keep the girl with her while you're gone."
+    aurelia "Thank you. I'll ask her caretaker to keep the girl with her while you're gone."
 
 translate english aurelia_offer_toy_29e0e510:
-    day_02_aurelia "All right. I'll try to find someone else."
+    aurelia "All right. I'll try to find someone else."
 
 translate english aurelia_quest_return_33668529:
     nyra "I found her past the grate. The rabbit was beside her."
 
 translate english aurelia_quest_return_96fc7bb0:
-    day_02_aurelia "I promised we'd find her rabbit. Maybe she thought I was too busy and went by herself."
+    aurelia "I promised we'd find her rabbit. Maybe she thought I was too busy and went by herself."
 
 translate english aurelia_quest_return_5d49338f:
-    day_02_aurelia "May I take it to the orphanage? They should hear what happened from me."
+    aurelia "May I take it to the orphanage? They should hear what happened from me."
 
 translate english aurelia_quest_return_b994ecec:
     nyra "Here. I never did find the other ear."
 
 translate english aurelia_quest_return_294d9406:
-    day_02_aurelia "One will do. Every morning she asked whether he'd come back yet."
+    aurelia "One will do. Every morning she asked whether he'd come back yet."
 
 translate english aurelia_quest_return_7884a4ba:
-    day_02_aurelia "Take my circlet. It can still help you down in the dungeons."
+    aurelia "Take my circlet. It can still help you down in the dungeons."
 
 translate english aurelia_quest_return_516bedb1:
-    day_02_aurelia "You don't have room for it. I'll hold on to the circlet until I see you again."
+    aurelia "You don't have room for it. I'll hold on to the circlet until I see you again."
 
 translate english aurelia_sewer_entry_5d475e9b:
     "The air below the hatch smells of damp stone. Two rats leap from a side drain."
