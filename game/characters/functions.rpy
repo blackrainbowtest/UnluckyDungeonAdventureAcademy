@@ -5,8 +5,8 @@ define 1 character_sprite_files = sorted(
 )
 
 init python:
-    def character_data(key, name, speaker, role="npc", profile=None, avatars=None,
-                       short_name=None, poses="neutral", fallbacks=None):
+    def character_data(key, name, speaker, role, short_name, avatars, profile,
+                       relationships, poses, fallbacks):
         folder = "images/characters/{}/sprites/".format(key)
         sprites = {}
         prefix = key + "_"
@@ -17,13 +17,14 @@ init python:
 
         variants = dict.fromkeys(poses.split(), "neutral") if role != "voice" else {}
         variants.update(dict.fromkeys(sprites, "neutral"))
-        variants.update(fallbacks or {})
+        variants.update(fallbacks)
         avatar = "images/characters/{0}/avatars/{0}.webp".format(key)
         return {
             "portrait": avatar if renpy.loadable(avatar) else None,
             "short_name": short_name,
             "id": key, "name": name, "character": speaker, "type": role,
-            "profile": profile, "avatars": avatars or {}, "sprite_folder": folder,
+            "profile": profile, "relationships": relationships,
+            "avatars": avatars, "sprite_folder": folder,
             "sprites": sprites, "fallbacks": variants,
         }
 

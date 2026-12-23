@@ -9,7 +9,7 @@ define 10 character_registry = {
 
 define 20 character_profiles = {
     key: data["profile"] for key, data in character_registry.items()
-    if data["profile"] is not None
+    if data["relationships"]
 }
 
 init 30 python hide:
