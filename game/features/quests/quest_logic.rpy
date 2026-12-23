@@ -143,9 +143,14 @@ init python:
             run["progress"][index] = quest_progress(quest_id, index, run)
         run["state"] = state
 
-    def quest_cancel(quest_id):
+    def quest_can_cancel(quest_id):
+        definition = quest_definitions[quest_id]
         run = quest_current(quest_id)
-        if run and run["state"] == "accepted" and quest_definitions[quest_id].get("cancel"):
+        return (definition["category"] != "main" and definition["source"] != "story"
+                and run is not None and run["state"] == "accepted")
+
+    def quest_cancel(quest_id):
+        if quest_can_cancel(quest_id):
             quest_close_run(quest_id, "cancelled")
             if quest_tracked == quest_id:
                 quest_track(None)

@@ -44,7 +44,7 @@ init python:
 
         present = {npc_id for npc_id in character_schedules if character_current_room(npc_id) == location}
         available = alive_available_events(location, day, present)
-        if not available:
+        if not available and (day < 3 or not social_candidates(location)):
             return None
 
         alive_checked.add(check)
@@ -52,8 +52,10 @@ init python:
         if renpy.random.randint(1, 100) > chance:
             return None
 
-        event_id = renpy.random.choice(available)
         alive_event_day = day
+        if not available:
+            return "social_meeting"
+        event_id = renpy.random.choice(available)
         alive_last_seen[event_id] = day
         return alive_events[event_id]["label"]
 

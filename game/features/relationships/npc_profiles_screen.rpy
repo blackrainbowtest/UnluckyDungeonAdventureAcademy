@@ -70,8 +70,8 @@ screen character_profile(npc_id, in_visit=False, from_contacts=False):
             for tab_id, title in (("profile", _("Профиль")), ("schedule", _("Расписание")), ("details", _("Подробности"))):
                 textbutton title:
                     id ("character_profile_" + tab_id)
-                    style "inventory_tab_button"
-                    xysize (440, 100 if renpy.variant("touch") else 78)
+                    style "modal_button"
+                    xysize (408, 100 if renpy.variant("touch") else 78)
                     text_xalign 0.5
                     text_size 38
                     selected (tab == tab_id)
@@ -92,10 +92,20 @@ screen character_profile(npc_id, in_visit=False, from_contacts=False):
                     else:
                         text character_name(npc_id)[0] align (0.5, 0.5) size 132 color "#E9B2FF"
 
+                if (from_contacts or can_interact) and squad_battle is None:
+                    textbutton (_("Поболтать") if character_can_act(npc_id, "chat") else _("Уже общались")):
+                        id "profile_chat"
+                        style "modal_primary_button"
+                        pos (26, 570)
+                        xsize 414
+                        text_size 36
+                        sensitive character_can_act(npc_id, "chat")
+                        action Show("social_dialogue", npc_id=npc_id)
+
                 vbox:
-                    pos (490, 85)
+                    pos (490, 44)
                     xsize 930
-                    spacing 38
+                    spacing 26
                     text renpy.translate_string(profile["description"]) size 43 color "#FFF1C1"
                     use character_relationship_meter(npc_id)
                     if from_contacts and character_accepts_delivery(npc_id):
@@ -122,7 +132,7 @@ screen character_profile(npc_id, in_visit=False, from_contacts=False):
                     xysize (1410, 740)
                     mousewheel True
                     draggable True
-                    scrollbars "vertical"
+                    id "profile_details_scroll"
                     vbox:
                         xsize 1330
                         spacing 18
@@ -138,6 +148,13 @@ screen character_profile(npc_id, in_visit=False, from_contacts=False):
                             text _("Любимые материалы") size 39 color "#9BDFFF" bold True
                             text ", ".join(renpy.translate_string(item_database[key]["name"]) for key in profile["materials"]) size 35 color "#FFF1C1" substitute False
 
+
+                vbar:
+                    style "nyra_inventory_scrollbar"
+                    pos (1440, 44)
+                    xysize (32, 740)
+                    value YScrollValue("profile_details_scroll")
+                    unscrollable "hide"
 
 screen character_profile_schedule(npc_id):
     $ hours, rooms = character_schedules[npc_id]
@@ -236,20 +253,25 @@ screen character_food_picker(npc_id, delivery=False):
                 spacing 14
                 mousewheel True
                 draggable True
-                scrollbars "vertical"
                 for item_id in food:
                     $ picked = selected_food == item_id
                     button:
                         id ("character_food_" + item_id)
                         xysize (slot_size, slot_size)
                         padding (0, 0)
-                        background Transform(inventory_art + ("slot_hover.webp" if picked else "slot_idle.webp"), xysize=(slot_size, slot_size))
-                        hover_background Transform(inventory_art + "slot_hover.webp", xysize=(slot_size, slot_size))
+                        style "modal_button"
+                        selected picked
                         alt renpy.translate_string(item_database[item_id]["name"])
                         action SetScreenVariable("selected_food", item_id)
                         use inventory_slot((item_id, 1), show_drag_handle=False, slot_size=slot_size,
                                            amount_label="×{}".format(inventory_ingredient_portions(item_id)))
 
+            vbar:
+                style "nyra_inventory_scrollbar"
+                pos (slot_size * 3 + 124, 172)
+                xysize (32, 786)
+                value YScrollValue("character_food_grid")
+                unscrollable "hide"
             frame:
                 pos (745, 172)
                 xysize (650, 730)
@@ -259,10 +281,10 @@ screen character_food_picker(npc_id, delivery=False):
                     vbox:
                         spacing 26
                         viewport:
-                            ysize 482
+                            xysize (544, 482)
                             mousewheel True
                             draggable True
-                            scrollbars "vertical"
+                            id "gift_description"
                             vbox:
                                 xsize 540
                                 spacing 22
@@ -278,9 +300,15 @@ screen character_food_picker(npc_id, delivery=False):
                                     text _("Реакция пока неизвестна.") id "character_food_preview" size 34 color "#E0C9EB"
                         textbutton _("Угостить"):
                             id "character_food_confirm"
-                            style "modal_action_button"
+                            style "modal_primary_button"
                             xfill True
                             action (Function(character_send_food, npc_id, selected_food) if delivery else Return(selected_food))
+                    vbar:
+                        style "nyra_inventory_scrollbar"
+                        xalign 1.0
+                        xysize (32, 482)
+                        value YScrollValue("gift_description")
+                        unscrollable "hide"
                 else:
                     text _("Выбери еду из инвентаря.") size 36 color "#FFF1C1"
         else:

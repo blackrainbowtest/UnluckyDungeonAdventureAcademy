@@ -17,6 +17,8 @@
 │   ├── assets/
 │   │   ├── ACADEMY_INSTRUCTORS.md
 │   │   ├── MISSING_ASSETS.md
+│   │   ├── MISSING_BACKGROUNDS.md
+│   │   ├── MISSING_ICONS.md
 │   │   └── MISSING_EMOTIONS.md
 │   ├── design/
 │   │   ├── udaa_daily_routine.md
@@ -142,7 +144,8 @@
 │   │   │   ├── contacts_screen.rpy
 │   │   │   ├── npc_profiles.rpy
 │   │   │   ├── npc_profiles_screen.rpy
-│   │   │   └── relationship_schedules.rpy
+│   │   │   ├── relationship_schedules.rpy
+│   │   │   └── social.rpy
 │   │   └── squad/
 │   │       ├── squad.rpy
 │   │       └── squad_screen.rpy
@@ -181,6 +184,7 @@
 │   │   ├── momo_free_roam.rpy
 │   │   ├── momo_rps.rpy
 │   │   ├── npc_food_gifts.rpy
+│   │   ├── social_topics.rpy
 │   │   └── world_events.rpy
 │   ├── tests/
 │   │   ├── zz_alive_smoke.rpy
@@ -209,6 +213,7 @@
 │   │   ├── zz_momo_morning_smoke.rpy
 │   │   ├── zz_momo_rps_smoke.rpy
 │   │   ├── zz_quest_system_smoke.rpy
+│   │   ├── zz_social.rpy
 │   │   ├── zz_satiety_smoke.rpy
 │   │   ├── zz_squad_smoke.rpy
 │   │   └── zz_starter_cave_random_smoke.rpy
@@ -249,6 +254,7 @@
 │   │   │   ├── satiety.rpy
 │   │   │   ├── quests.rpy
 │   │   │   ├── screens.rpy
+│   │   │   ├── social.rpy
 │   │   │   ├── script.rpy
 │   │   │   ├── starter_cave.rpy
 │   │   │   └── world_map.rpy
@@ -279,8 +285,10 @@
 │   ├── script.rpy
 │   └── ui_helpers.rpy
 ├── .gitignore
+├── android-downloading.jpg
 ├── android-icon_background.png
 ├── android-icon_foreground.png
+├── android-presplash.jpg
 ├── android.json
 ├── android.keystore
 └── bundle.keystore
@@ -985,6 +993,7 @@
 | `features/relationships/npc_profiles.rpy` | Профили НПС, дружба, подарки и учёт действий. |
 | `features/relationships/npc_profiles_screen.rpy` | Профили, индикаторы отношений, расписание и выбор подарка. |
 | `features/relationships/relationship_schedules.rpy` | Графики НПС, подписи гостей и поиск времени встречи. |
+| `features/relationships/social.rpy` | Вопросы, ответы, предпочтения Найры и встречи с НПС. |
 | `features/squad/squad.rpy` | Состав, построения и полевые ресурсы отряда. |
 | `features/squad/squad_screen.rpy` | Управление составом, позициями и живучестью отряда. |
 | `gui.rpy` | Размеры, стили GUI, окно и варианты управления. |
@@ -1021,6 +1030,7 @@
 | `story/momo_free_roam.rpy` | Посещения, разговоры и игра с мисками. |
 | `story/momo_rps.rpy` | Повторяемый сценарий игры в камень, ножницы, бумагу. |
 | `story/npc_food_gifts.rpy` | Сценарии вручения еды и реакция персонажа. |
+| `story/social_topics.rpy` | Темы бесед и варианты реплик девяти знакомых. |
 | `story/npc_visit_reactions.rpy` | Реплики при повторном открытии профиля и после прощаний. |
 | `story/world_events.rpy` | Сюжетные события на входе в локацию и показ гостей. |
 | `tests/zz_alive_smoke.rpy` | Проверки `alive_snack_smoke`, `alive_dispute_smoke`, `alive_ore_smoke`. |
@@ -1049,6 +1059,7 @@
 | `tests/zz_momo_morning_smoke.rpy` | Проверки `momo_morning_guide_smoke`. |
 | `tests/zz_momo_rps_smoke.rpy` | Проверки `momo_rps_smoke`, `contact_profile_smoke`, `dormitory_guests_smoke`, `momo_monday_kitchen_smoke`, `cafeteria_aurelia_profile_smoke`. |
 | `tests/zz_quest_system_smoke.rpy` | Проверки `quest_board_smoke`, `quest_inventory_period_smoke`, `quest_save_deadline_smoke`, `quest_reward_types_smoke`, `quest_order_reload_smoke`, `quest_rollback_smoke`, `quest_copper_source_smoke`. |
+| `tests/zz_social.rpy` | Проверка бесед, угощений, встреч и отмены поручений. |
 | `tests/zz_satiety_smoke.rpy` | Проверки сытости, кормления союзников, смены дня, сохранения и rollback. |
 | `tests/zz_squad_smoke.rpy` | Проверки `squad_management_battle_smoke`, `squad_timeline_smoke`, `squad_cave_group_smoke`, `ui13_compositions_smoke`, `ui13_downed_ally_smoke`. |
 | `tests/zz_starter_cave_random_smoke.rpy` | Проверки `starter_cave_random_smoke`, `starter_cave_trap_ore_smoke`, `daily_food_smoke`. |
@@ -1081,6 +1092,7 @@
 | `tl/english/satiety.rpy` | Сытость, кормление и предупреждение о голоде. |
 | `tl/english/quests.rpy` | Задания и журнал |
 | `tl/english/screens.rpy` | Общие экраны и меню |
+| `tl/english/social.rpy` | Темы бесед, ответы и угощения. |
 | `tl/english/script.rpy` | Текст главного сценария и общие строки |
 | `tl/english/starter_cave.rpy` | Данные и UI стартовой пещеры |
 | `tl/english/story/day_02/academy_activities.rpy` | Сценические блоки учебных действий |

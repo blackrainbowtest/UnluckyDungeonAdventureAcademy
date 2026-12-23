@@ -1,0 +1,60 @@
+label social_smoke_start:
+    $ nyra_meet_character("director")
+    call screen nyra_character_sheet(initial_tab="contacts")
+    return
+
+label social_treat_start:
+    $ character_satiety["nyra"] = 50
+    call screen social_dialogue("director", encounter=True, dish="spiced_pear")
+    call screen social_dialogue("director", encounter=True, dish="spiced_pear")
+    call screen academy_quests(journal=True)
+    return
+
+testcase social_smoke:
+    run Language(None)
+    run Start("social_smoke_start")
+    assert eval set(social_topics) == set(character_profiles)
+    assert eval all(len(rows) >= 2 and all(len(row) == 6 for row in rows) for rows in social_topics.values())
+    click id "nyra_contact_director"
+    click id "profile_chat"
+    click id "social_topic_1"
+    click id "social_answer_0"
+    assert id "social_reply"
+    assert eval character_friendship("director") == 3 and not character_can_act("director", "chat")
+    click id "social_close"
+    click id "character_contact_profile_close"
+    run Function(calendar_start_day, 5, 1)
+    run Function(calendar_set_hour, 13)
+    run SetVariable("day_01_completed", True)
+    run SetVariable("alive_base_chance", 100)
+    run SetVariable("alive_max_chance", 100)
+    assert eval alive_pick_event("academy_hall") == "social_meeting"
+    assert eval alive_pick_event("academy_hall") is None
+    click id "player_panel_close"
+    run Jump("social_treat_start")
+    click id "social_decline"
+    assert eval satiety_value() == 50
+    click id "social_taste"
+    click id "social_answer_1"
+    assert eval satiety_value() > 50 and not nyra_treat_opinions["spiced_pear"]
+    assert eval character_friendship("director") == 3
+    run Function(quest_accept, "test_visit")
+    run Function(quest_track, "test_visit")
+    run Function(quest_begin_story, "academy_story_magic", False)
+    click id "social_close"
+    click id "quest_row_academy_story_magic"
+    assert not id "quest_cancel"
+    run Function(quest_cancel, "academy_story_magic")
+    assert eval quest_status("academy_story_magic") == "accepted"
+    click id "quest_row_test_visit"
+    click id "quest_cancel"
+    click "Да"
+    assert eval quest_status("test_visit") == "cancelled" and quest_tracked is None and quest_can_accept("test_visit")
+    run Function(renpy.save, "social-smoke")
+    run Function(quest_accept, "test_visit")
+    run SetDict(nyra_treat_opinions, "spiced_pear", True)
+    run Function(renpy.load, "social-smoke")
+    pause until screen "academy_quests"
+    assert eval quest_status("test_visit") == "cancelled" and not nyra_treat_opinions["spiced_pear"]
+    run Function(renpy.unlink_save, "social-smoke")
+    exit

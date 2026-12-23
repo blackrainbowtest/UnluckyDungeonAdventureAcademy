@@ -73,9 +73,44 @@ translate english strings:
     old "Версия [config.version!t]\n"
     new "Version [config.version!t]\n"
 
-    # game/screens.rpy:957
-    old "Это тестовая версия игры.\n\nРазработчик: Splitshard"
-    new "This is a test version of the game.\n\nDeveloper: Splitshard"
+    old "Закрытая бета · Версия [config.version!t] · Ren’Py [renpy.version_only]"
+    new "Closed beta · Version [config.version!t] · Ren’Py [renpy.version_only]"
+
+    old "Найра поступает в академию искателей приключений. Как провести день после занятий? Можно отправиться с отрядом в подземелье, выковать новый меч или угостить подругу её любимым блюдом."
+    new "Nyra has enrolled at the adventurers’ academy. How will she spend her time after class? She can explore a dungeon with her party, forge a new sword or surprise a friend with her favorite dish."
+
+    old "Разработчик"
+    new "Developer"
+
+    old "Использование ИИ"
+    new "Use of AI"
+
+    old "При разработке игры я использую ИИ для написания кода, создания иллюстраций и работы над диалогами."
+    new "I use AI to help write code, create illustrations and draft dialogue."
+
+    old "Касания"
+    new "Touch"
+
+    old "Касание"
+    new "Tap"
+
+    old "Коснись экрана, чтобы продолжить диалог. Для выбора ответа нажми на него."
+    new "Tap the screen to continue a conversation. Tap a reply to choose it."
+
+    old "Прокрутка"
+    new "Scrolling"
+
+    old "Проведи пальцем вверх или вниз по списку."
+    new "Swipe up or down through a list."
+
+    old "Кузница"
+    new "Forge"
+
+    old "Нажми на название редкости, чтобы раскрыть список предметов. Ударь по метке, когда кольцо станет зелёным."
+    new "Tap a rarity to see its items. Strike the mark when the ring turns green."
+
+    old "Повтори знак по образцу. Веди пальцем по точкам или касайся их по очереди."
+    new "Copy the symbol shown. Drag your finger through the dots or tap them in order."
 
     # game/screens.rpy:993
     old "{} страница"

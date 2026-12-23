@@ -123,7 +123,7 @@ testcase quest_save_deadline_smoke:
     assert eval quest_completed("test_lesson") and quest_status("test_chest") == "accepted"
     assert eval quest_progress("test_copper", 0) == 1
     run Function(quest_claim, "test_lesson")
-    assert eval player["exp"] == 3
+    assert eval player["exp"] == academy_daily_lesson_xp + 3
     exit
 
 label quest_reward_types_start:

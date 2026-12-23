@@ -79,14 +79,14 @@ screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_b
                 id ("quest_tab_" + tab_id)
                 style "inventory_tab_button"
                 text_size (37 if touch else 32)
+                yminimum 94
                 selected tab_id == tab
                 action [SetDict(view, "tab", tab_id), SetDict(view, "selected", None)]
 
     viewport:
         id "quest_list"
         pos (90, 250 + top)
-        xysize (760, panel_size[1] - 340)
-        scrollbars "vertical"
+        xysize (710, panel_size[1] - 340)
         mousewheel True
         draggable True
         vbox:
@@ -118,13 +118,19 @@ screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_b
             if not rows:
                 text _("Здесь пока нет заданий.") size 32 color "#E0C9EB"
 
+    vbar:
+        style "nyra_inventory_scrollbar"
+        pos (812, 250 + top)
+        xysize (32, panel_size[1] - 340)
+        value YScrollValue("quest_list")
+        unscrollable "hide"
     if chosen:
         $ quest_id, run, status = chosen
         $ definition = quest_definitions[quest_id]
         viewport:
             pos (900, 242 + top)
-            xysize (panel_size[0] - 1000, panel_size[1] - 409)
-            scrollbars "vertical"
+            xysize (panel_size[0] - 1040, panel_size[1] - 409)
+            id "quest_description"
             mousewheel True
             draggable True
             vbox:
@@ -182,6 +188,13 @@ screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_b
                 for unlock in reward.get("unlock", ()):
                     text renpy.translate_string(_("Открывает · {quest}")).format(quest=quest_name(unlock)) size 31
 
+        vbar:
+            style "nyra_inventory_scrollbar"
+            pos (panel_size[0] - 120, 242 + top)
+            xysize (32, panel_size[1] - 409)
+            value YScrollValue("quest_description")
+            unscrollable "hide"
+        $ action_width = (panel_size[0] - 1040) // (3 if tab == "active" and status == "ready" and not journal and not definition.get("story_turn_in") else 2)
         hbox:
             xpos 900
             ypos (panel_size[1] - 137 + top)
@@ -190,7 +203,9 @@ screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_b
                 textbutton _("Принять"):
                     id "quest_accept"
                     style "inventory_action_button"
-                    yminimum 75
+                    xsize action_width
+                    text_size (36 if touch else 31)
+                    yminimum 100
                     action [Function(quest_accept, quest_id), SetDict(view, "selected", quest_id), SetDict(view, "tab", "active")]
             elif tab == "active":
                 $ handoff = definition.get("location")
@@ -199,19 +214,25 @@ screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_b
                     textbutton _("Получить награду"):
                         id "quest_claim"
                         style "inventory_action_button"
-                        yminimum 75
+                        xsize action_width
+                        text_size (36 if touch else 31)
+                        yminimum 100
                         action (Confirm(_("Передать предметы и получить награду?"), Function(quest_claim, quest_id))
                             if quest_delivery(definition) else Function(quest_claim, quest_id))
                 textbutton (_("Не отслеживать") if quest_tracked == quest_id else _("Отслеживать")):
                     id "quest_track"
                     style "inventory_action_button"
-                    yminimum 75
+                    xsize action_width
+                    text_size (36 if touch else 31)
+                    yminimum 100
                     action Function(quest_track, None if quest_tracked == quest_id else quest_id)
-                if definition.get("cancel") and not journal:
+                if quest_can_cancel(quest_id):
                     textbutton _("Отменить задание"):
                         id "quest_cancel"
                         style "inventory_action_button"
-                        yminimum 75
+                        xsize action_width
+                        text_size (36 if touch else 31)
+                        yminimum 100
                         action Confirm(_("Отменить задание и сбросить прогресс?"), Function(quest_cancel, quest_id))
 
 
