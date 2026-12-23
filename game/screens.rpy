@@ -817,56 +817,63 @@ screen game_menu(title, scroll=None, yinitial=0.0, spacing=0, viewport_size=None
 
     add "gui/game_menu/background.webp"
 
-    frame:
-        style "game_menu_outer_frame"
+    if scroll == "info":
+        # Внутренняя область рисованной рамки, без лент и угловых цветов.
+        fixed:
+            pos (620, 304)
+            xysize (1710, 730)
+            transclude
+    else:
+        frame:
+            style "game_menu_outer_frame"
 
-        hbox:
+            hbox:
 
-            ## Резервирует пространство для навигации.
-            frame:
-                style "game_menu_navigation_frame"
+                ## Резервирует пространство для навигации.
+                frame:
+                    style "game_menu_navigation_frame"
 
-            frame:
-                style "game_menu_content_frame"
+                frame:
+                    style "game_menu_content_frame"
 
-                if scroll == "viewport":
+                    if scroll == "viewport":
 
-                    viewport:
-                        yinitial yinitial
-                        if viewport_size:
-                            xysize viewport_size
-                        scrollbars "vertical"
-                        mousewheel True
-                        draggable True
-                        pagekeys True
+                        viewport:
+                            yinitial yinitial
+                            if viewport_size:
+                                xysize viewport_size
+                            scrollbars "vertical"
+                            mousewheel True
+                            draggable True
+                            pagekeys True
 
-                        side_yfill True
+                            side_yfill True
 
-                        vbox:
+                            vbox:
+                                spacing spacing
+
+                                transclude
+
+                    elif scroll == "vpgrid":
+
+                        vpgrid:
+                            cols 1
+                            yinitial yinitial
+
+                            scrollbars "vertical"
+                            mousewheel True
+                            draggable True
+                            pagekeys True
+
+                            side_yfill True
+
                             spacing spacing
 
                             transclude
 
-                elif scroll == "vpgrid":
-
-                    vpgrid:
-                        cols 1
-                        yinitial yinitial
-
-                        scrollbars "vertical"
-                        mousewheel True
-                        draggable True
-                        pagekeys True
-
-                        side_yfill True
-
-                        spacing spacing
+                    else:
 
                         transclude
-
-                else:
-
-                    transclude
 
     use navigation
 
@@ -972,43 +979,59 @@ style return_button:
 ##
 ## Этот экран показывает авторскую информацию об игре и Ren'Py.
 ##
-## В этом экране нет ничего особенного, и он служит только примером того, каким
-## можно сделать свой экран.
+screen menu_reading_area(offset=0, adjustment=None):
+    fixed:
+        ypos offset
+        xysize (1710, 694 - offset)
+        viewport:
+            id "menu_reading_view"
+            style "viewport"
+            xysize (1610, 694 - offset)
+            yadjustment adjustment
+            mousewheel True
+            draggable True
+            pagekeys True
+            vbox:
+                xsize 1600
+                spacing 30
+                transclude
+        vbar:
+            style "nyra_inventory_scrollbar"
+            xpos 1650
+            xysize (32, 694 - offset)
+            value YScrollValue("menu_reading_view")
+            unscrollable "hide"
 
 
 screen about():
-
     tag menu
-
-    ## Этот оператор включает игровое меню внутрь этого экрана. Дочерний vbox
-    ## включён в порт просмотра внутри экрана игрового меню.
-    use game_menu(_("Об игре"), scroll="viewport"):
-
-        style_prefix "about"
-
-        vbox:
-
-            label "[config.name!t]"
-            text _("Версия [config.version!t]\n")
-
-            ## gui.about обычно установлено в options.rpy.
+    use game_menu(_("Об игре"), scroll="info"):
+        use menu_reading_area():
+            vbox:
+                spacing 12
+                text "Unlucky Dungeon Adventure Academy" size 62 color "#FFE1A1"
+                text _("Закрытая бета · Версия [config.version!t] · Ren’Py [renpy.version_only]") size 36 color "#EAC5EA"
+            text _("Найра поступает в академию искателей приключений. Как провести день после занятий? Можно отправиться с отрядом в подземелье, выковать новый меч или угостить подругу её любимым блюдом.") style "about_text"
+            vbox:
+                spacing 10
+                text _("Разработчик") style "about_heading"
+                text "Splitshard" style "about_text"
+            vbox:
+                spacing 10
+                text _("Использование ИИ") style "about_heading"
+                text _("При разработке игры я использую ИИ для написания кода, создания иллюстраций и работы над диалогами.") style "about_text"
             if gui.about:
-                text "[gui.about!t]\n"
+                text "[gui.about!t]" style "about_text"
 
-            ## Убрали стандартный текст:
-            # text _("Сделано с помощью {a=https://www.renpy.org/}Ren'Py{/a} [renpy.version_only].\n\n[renpy.license!t]")
+style about_heading is gui_text:
+    size 44
+    color "#FFD58B"
 
-            ## Добавили свой текст:
-            text _("Это тестовая версия игры.\n\nРазработчик: Splitshard")
-
-
-
-style about_label is gui_label
-style about_label_text is gui_label_text
-style about_text is gui_text
-
-style about_label_text:
-    size gui.label_text_size
+style about_text is gui_text:
+    size 40
+    xmaximum 1580
+    color "#FFF1DA"
+    line_spacing 5
 
 
 ## Экраны загрузки и сохранения ################################################
@@ -1611,29 +1634,41 @@ screen help():
 
     tag menu
 
-    default device = "keyboard"
-
-    use game_menu(_("Помощь"), scroll="viewport"):
-
+    default device = "touch" if renpy.variant("touch") else "keyboard"
+    default position = ui.adjustment()
+    use game_menu(_("Помощь"), scroll="info"):
         style_prefix "help"
-
-        vbox:
-            spacing 30
-
-            hbox:
-
-                textbutton _("Клавиатура") action SetScreenVariable("device", "keyboard")
-                textbutton _("Мышь") action SetScreenVariable("device", "mouse")
-
-                if GamepadExists():
-                    textbutton _("Геймпад") action SetScreenVariable("device", "gamepad")
-
+        hbox:
+            spacing 18
+            for key, title in (("touch", _("Касания")), ("keyboard", _("Клавиатура")), ("mouse", _("Мышь")), ("gamepad", _("Геймпад"))):
+                if (key != "gamepad" or GamepadExists()) and (key != "touch" or renpy.variant("touch")):
+                    textbutton title:
+                        id ("help_" + key)
+                        style "modal_button"
+                        xysize (390, 118)
+                        selected device == key
+                        action [SetScreenVariable("device", key), Function(position.change, 0)]
+        use menu_reading_area(154, position):
+            style_prefix "help"
             if device == "keyboard":
                 use keyboard_help
             elif device == "mouse":
                 use mouse_help
             elif device == "gamepad":
                 use gamepad_help
+            else:
+                hbox:
+                    label _("Касание")
+                    text _("Коснись экрана, чтобы продолжить диалог. Для выбора ответа нажми на него.")
+                hbox:
+                    label _("Прокрутка")
+                    text _("Проведи пальцем вверх или вниз по списку.")
+                hbox:
+                    label _("Кузница")
+                    text _("Нажми на название редкости, чтобы раскрыть список предметов. Ударь по метке, когда кольцо станет зелёным.")
+                hbox:
+                    label _("Алхимия")
+                    text _("Повтори знак по образцу. Веди пальцем по точкам или касайся их по очереди.")
 
 
 screen keyboard_help():
@@ -1739,28 +1774,22 @@ screen gamepad_help():
     textbutton _("Калибровка") action GamepadCalibrate()
 
 
-style help_button is gui_button
-style help_button_text is gui_button_text
-style help_label is gui_label
-style help_label_text is gui_label_text
-style help_text is gui_text
+style help_button is modal_action_button
+style help_button_text is modal_action_button_text
+style help_label is gui_label:
+    xsize 480
+    right_padding 42
 
-style help_button:
-    properties gui.button_properties("help_button")
-    xmargin 16
+style help_label_text is gui_label_text:
+    size 40
+    color "#FFD58B"
+    xmaximum 430
 
-style help_button_text:
-    properties gui.text_properties("help_button")
-
-style help_label:
-    xsize 500
-    right_padding 40
-
-style help_label_text:
-    size gui.text_size
-    xalign 1.0
-    textalign 1.0
-
+style help_text is gui_text:
+    size 40
+    color "#FFF1DA"
+    xmaximum 1100
+    line_spacing 4
 
 
 ################################################################################
