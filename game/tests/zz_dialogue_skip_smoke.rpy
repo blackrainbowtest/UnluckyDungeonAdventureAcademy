@@ -89,3 +89,35 @@ testcase redesign_choice_modes_smoke:
     assert eval hud_collapsed
     assert not id "hud_inventory"
     exit
+
+label dialogue_skip_unread_start:
+    $ quick_menu = True
+    "Начало проверки пропуска."
+    "Вторая реплика проверки пропуска."
+    "Третья реплика проверки пропуска."
+    menu:
+        "Остановиться у выбора":
+            return
+
+testcase dialogue_skip_unread:
+    run Language(None)
+    run Preference("skip", "seen")
+    run Preference("after choices", "stop")
+    run Start("dialogue_skip_unread_start")
+    pause until id "dialogue_quick_skip"
+    if eval Skip().get_sensitive():
+        # При повторном запуске Ren’Py уже помнит прочитанные реплики.
+        run Preference("skip", "all")
+        click id "dialogue_quick_skip"
+    else:
+        click id "dialogue_quick_skip"
+        assert screen "confirm"
+        click "Нет"
+        assert screen "say"
+        assert eval not preferences.skip_unseen
+        click id "dialogue_quick_skip"
+        click "Да"
+    pause until screen "choice" timeout 10
+    assert eval preferences.skip_unseen and not renpy.is_skipping()
+    run Preference("skip", "seen")
+    exit
