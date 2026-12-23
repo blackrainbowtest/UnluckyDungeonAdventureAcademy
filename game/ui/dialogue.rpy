@@ -131,21 +131,6 @@ screen dialogue_quick_controls(touch):
             use dialogue_quick_button(icon, title, short_title, button_action, 100 if touch else 78)
 
 
-init python:
-    def dialogue_enable_skip(fast):
-        renpy.run(Preference("skip", "all"))
-        renpy.run(Skip(fast=fast))
-
-    def dialogue_skip_action(fast=False):
-        if not renpy.get_screen("say"):
-            return Notify(_("Пропуск доступен во время диалога."))
-        action = Skip(fast=fast, confirm=fast)
-        if action.get_sensitive() or not config.allow_skipping or not _skipping or main_menu:
-            return action
-        # Confirm наследует доступность действия «Да». Skip до смены настройки недоступен.
-        return Confirm(_("Включить пропуск всего текста, включая непрочитанные реплики? Эту настройку можно изменить в меню."), Function(dialogue_enable_skip, fast))
-
-
 screen dialogue_skip_button():
     $ touch = renpy.variant("touch")
     $ button_size = 128 if touch else 104
@@ -154,8 +139,8 @@ screen dialogue_skip_button():
         align (1.0, 1.0)
         offset ((-96, -80) if touch else (-56, -52))
         xysize (button_size, button_size)
-        use dialogue_quick_button("skip", _("Пропуск"), _("Пропуск"), dialogue_skip_action(), button_size,
-            alternate_action=dialogue_skip_action(fast=True))
+        use dialogue_quick_button("skip", _("Пропуск"), _("Пропуск"), Skip(), button_size,
+            alternate_action=Skip(fast=True, confirm=True))
 
 
 screen dialogue_quick_button(icon, title, short_title, button_action, button_size, alternate_action=None):

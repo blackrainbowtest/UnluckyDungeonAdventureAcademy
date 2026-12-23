@@ -374,10 +374,3 @@ translate english strings:
 
     old "Язык"
     new "Language"
-
-translate english strings:
-    old "Пропуск доступен во время диалога."
-    new "Skipping is available during dialogue."
-
-    old "Включить пропуск всего текста, включая непрочитанные реплики? Эту настройку можно изменить в меню."
-    new "Enable skipping all text, including unread dialogue? You can change this in Preferences."
