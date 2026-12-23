@@ -175,7 +175,7 @@ screen create_nyra():
         text_align (0.5, 0.5)
         action Show("create_nyra_tutorial")
 
-    $ selected_avatar = nyra_avatars.get(player["avatar"])
+    $ selected_avatar = character_portrait("nyra")
     add Transform(nyra_creation_art + "portraits/portrait_frame.webp", xysize=(526, 390), fit="contain") xcenter 542 ycenter 389
     fixed:
         pos (542, 384)

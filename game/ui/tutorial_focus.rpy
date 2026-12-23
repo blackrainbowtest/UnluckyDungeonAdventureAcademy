@@ -92,7 +92,7 @@ screen tutorial_focus(owner, target, guide="momo"):
                 background Solid("#241633F5")
                 hbox:
                     spacing 18
-                    $ portrait = character_profile_portrait(guide)
+                    $ portrait = character_portrait(guide)
                     if portrait:
                         add Transform(portrait, xysize=(68, 68), fit="contain")
                     $ speaker = aurelia_short_name if guide == "aurelia" else momo_name

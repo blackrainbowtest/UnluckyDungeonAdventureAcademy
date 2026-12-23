@@ -26,7 +26,7 @@ label training_dungeon_entry:
 
     show screen hud(story_mode=True, location_title=_("Учебное подземелье"))
     scene training_dungeon_bg
-    show day01_nyra_sprite curious at nyra_courtyard_position
+    show nyra curious at nyra_courtyard_position
     show screen training_dungeon_map
     if not training_navigation_taught:
         "Зелёная точка на карте показывает, где сейчас Найра. Квадраты — комнаты, линии между ними — проходы."
@@ -39,7 +39,7 @@ label training_dungeon_explore:
     $ training_room = training_dungeon_rooms[training_run["room"]]
     $ training_background = "images/locations/dungeons/{}.webp".format(training_room["background"])
     scene expression location_backdrop(training_background, training_room["name"], fallback="images/locations/training_dungeon.webp")
-    show day01_nyra_sprite curious at nyra_courtyard_position
+    show nyra curious at nyra_courtyard_position
     show screen training_dungeon_map
     window hide
     call screen training_dungeon_actions
@@ -113,7 +113,7 @@ label training_dungeon_encounter(enemy_id):
             jump training_dungeon_combat
         "Обойти":
             $ change_player_hp(-dungeon_enemy_damage(dungeon_enemy_stats(enemy_id), bypass=True))
-            $ shake_hit_sprite("day01_nyra_sprite", nyra_courtyard_position)
+            $ shake_hit_sprite("nyra", nyra_courtyard_position)
             if not player["hp"]:
                 return "defeated"
             "При обходе Найра получает удар, но успевает проскочить дальше."

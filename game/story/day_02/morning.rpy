@@ -15,17 +15,17 @@ label day_02_morning:
     $ world_state["current_location"] = "dormitory_5"
     scene day01_bg_nyra_room_day
     show screen hud(story_mode=True)
-    show day01_nyra_sprite yawning at nyra_courtyard_position
+    show nyra yawning at nyra_courtyard_position
     with dissolve
     window auto
 
     $ day01_play_sound("audio/sfx/door_knock.ogg")
     "Момо дважды постучала в дверь."
-    show day01_momo_sprite curious at day01_partner_position
+    show momo curious at day01_partner_position
     momo "Найра, подъём! Если поторопимся, ещё успеем позавтракать до занятий."
     nyra "Уже утро? Я только на минутку закрыла глаза."
     momo "Это было вчера вечером."
-    show day01_nyra_sprite surprised
+    show nyra surprised
     nyra "Я знала, что кровать слишком удобная. Так, где тут умыться?"
     momo "Сначала выйди в коридор. Я отмечу дверь, а дальше покажу, куда свернуть."
     $ momo_morning_stage = "wash"
@@ -54,7 +54,7 @@ label day_02_breakfast_at_counter:
         jump day_02_breakfast_at_counter
     $ day_02_breakfast_cooked = True
 
-    show day01_nyra_sprite happy
+    show nyra happy
     nyra "Готово! Варенье даже осталось на хлебе."
     momo "Теперь открой инвентарь, нажми на хлеб с вареньем и выбери «Употребить»."
 
@@ -73,16 +73,16 @@ label day_02_breakfast_eating:
 
     $ world_state["current_location"] = "academy_courtyard"
     scene day01_bg_academy_main_square
-    show day01_nyra_sprite neutral at nyra_courtyard_position
-    show day01_momo_sprite curious at day01_partner_position
+    show nyra neutral at nyra_courtyard_position
+    show momo curious at day01_partner_position
     with dissolve
     "На площади уже собирались студенты. Момо махнула Найре, и они вместе пересекли двор."
     momo "Вон главный корпус. Держись рядом, пока я не свернула за второй порцией варенья."
 
     $ world_state["current_location"] = "academy_hall"
     scene day01_bg_academy_main_hall
-    show day01_nyra_sprite relieved at nyra_courtyard_position
-    show day01_momo_sprite curious at day01_partner_position
+    show nyra relieved at nyra_courtyard_position
+    show momo curious at day01_partner_position
     with dissolve
     nyra "Дошли. И даже раньше звонка."
     momo "Класс в левом корпусе. Я займу нам места, увидимся на занятиях!"

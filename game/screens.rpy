@@ -198,7 +198,7 @@ screen choice(items, question=None, question_speaker=None, question_portrait=Non
         $ question_portrait = current_npc_dialogue_portrait()
     $ touch = renpy.variant("touch")
     $ width = 1080 if touch else 960
-    $ speaker_on_right = any(tag in npc_dialogue_portraits or (tag.startswith(("day01_", "aurelia_")) and "nyra" not in tag) for tag in renpy.get_showing_tags())
+    $ speaker_on_right = any(tag in character_registry and tag != "nyra" for tag in renpy.get_showing_tags())
     frame:
         xalign (0.0 if speaker_on_right else 1.0)
         xoffset (60 if speaker_on_right else -60)

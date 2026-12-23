@@ -12,8 +12,8 @@ define momo_schedule = (
 # Each scene has a prompt, two answers and Momo's response to each answer.
 
 define dormitory_guest_details = {
-    "momo": ("day01_momo_sprite", _("Поговорить с Момо"), "momo_free_roam_visit"),
-    "aurelia": ("aurelia_dormitory_sprite", _("Поговорить с Аурелией"), "aurelia_lounge_visit"),
+    "momo": ("momo", _("Поговорить с Момо"), "momo_free_roam_visit"),
+    "aurelia": ("aurelia", _("Поговорить с Аурелией"), "aurelia_lounge_visit"),
 }
 
 define character_schedules = {

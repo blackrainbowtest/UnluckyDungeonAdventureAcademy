@@ -1,6 +1,6 @@
 label day01_media_smoke_start:
     scene day01_bg_nyra_room_evening
-    show day01_nyra_sprite neutral at nyra_courtyard_position
+    show nyra neutral at nyra_courtyard_position
     jump day_01_watch_tv
 
 testcase day01_media_smoke:

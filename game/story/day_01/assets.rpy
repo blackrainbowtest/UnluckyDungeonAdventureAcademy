@@ -2,25 +2,6 @@ transform day01_partner_position:
     xcenter 1840
     yalign 1.0
 
-init 1 python hide:
-    # Include loose files and archives so the same lookup works in Android builds.
-    sprite_files = [
-        filename for filename in renpy.list_files()
-        if filename.startswith("images/characters/") and filename.endswith((".png", ".webp"))
-    ]
-
-    for character_id, name, emotions in (
-        ("director", director_name, "amused curious deadpan explaining giving_key neutral reading serious strict warm_smile"),
-        ("momo", momo_name, "affectionate awkward celebrating confident curious excited explaining follow_me giggling happy holding_cookie holding_phone laughing neutral offering_cookie pointing presenting proud showing_compass showing_phone smile surprised teasing thinking very_happy waving worried"),
-        ("unknown_student", unknown_student_name, "laughing neutral"),
-        ("tv_presenter", tv_presenter_name, "neutral"),
-    ):
-        for emotion in emotions.split():
-            renpy.image(
-                ("day01_" + character_id + "_sprite", emotion),
-                day01_sprite(character_id, emotion, name, sprite_files),
-            )
-
 image day01_bg_academy_main_square = day01_background("academy_main_square", "Главная площадь академии", "academy_courtyard")
 image day01_bg_academy_main_hall = day01_background("academy_main_hall", "Главный холл академии")
 image day01_bg_academy_corridor = day01_background("academy_corridor", "Коридор академии")

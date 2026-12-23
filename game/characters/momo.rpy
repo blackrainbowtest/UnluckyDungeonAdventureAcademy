@@ -16,3 +16,9 @@ define -5 momo_profile = {
 define momo = Character(momo_name, image="momo")
 
 define momo_message = Character(_("Момо (сообщение)"), kind=momo)
+
+define 5 momo_data = character_data(
+    "momo", momo_name, momo,
+    profile=momo_profile,
+    poses="affectionate awkward celebrating confident curious excited explaining follow_me giggling happy holding_cookie holding_phone laughing neutral offering_cookie pointing presenting proud showing_compass showing_phone smile surprised teasing thinking very_happy waving worried",
+)

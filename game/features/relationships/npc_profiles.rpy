@@ -75,13 +75,6 @@ init python:
             return "disliked"
         return character_extra_food_tastes.get(npc_id, {}).get(item_id, "neutral")
 
-    def character_profile_portrait(npc_id):
-        portrait = npc_dialogue_portraits.get(npc_id)
-        if portrait and renpy.loadable(portrait):
-            return portrait
-        sprite = "images/characters/{0}/sprites/{0}_neutral.webp".format(npc_id)
-        return sprite if renpy.loadable(sprite) else None
-
 init python:
     def forge_initial_friendship():
         strength = nyra_starting_strength

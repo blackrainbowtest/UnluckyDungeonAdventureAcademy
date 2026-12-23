@@ -25,11 +25,10 @@ init python:
     def exit_scene_sprites():
         exits = {
             "nyra": nyra_exit_left,
-            "day01_nyra_sprite": nyra_exit_left,
-            "day01_director_sprite": day01_partner_exit_right,
-            "day01_momo_sprite": day01_partner_exit_right,
-            "day01_unknown_student_sprite": day01_partner_exit_right,
-            "day01_tv_presenter_sprite": day01_partner_exit_right,
+            "director": day01_partner_exit_right,
+            "momo": day01_partner_exit_right,
+            "unknown_student": day01_partner_exit_right,
+            "tv_presenter": day01_partner_exit_right,
         }
         tags = [tag for tag in renpy.get_showing_tags(sort=True) if tag in exits]
         if not tags:

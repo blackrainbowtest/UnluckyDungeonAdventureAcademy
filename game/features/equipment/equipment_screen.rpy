@@ -52,7 +52,7 @@ screen nyra_equipment_contents(sheet, panel_width, panel_height, owner="nyra"):
             anchor (0.5, 0.5)
             xysize (400, 510)
             add Frame(inventory_art + "slot_idle.webp", 22, 22)
-            $ portrait = nyra_equipment_portrait if renpy.loadable(nyra_equipment_portrait) else "day01_nyra_sprite neutral"
+            $ portrait = nyra_equipment_portrait if renpy.loadable(nyra_equipment_portrait) else "nyra neutral"
             if owner != "nyra":
                 $ portrait = squad_sprite(owner)
             add Transform(portrait, xysize=(372, 482), fit="contain") align (0.5, 0.5)

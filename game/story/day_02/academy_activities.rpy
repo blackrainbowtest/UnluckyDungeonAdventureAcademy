@@ -8,7 +8,7 @@ label academy_daily_lesson:
     $ classroom = location_database["academy_classroom"]
     scene expression location_backdrop(classroom["background"], classroom["name"], fallback=classroom["fallback_background"])
     show expression academy_instructor_art["orientation"] as lesson_instructor at day01_partner_position
-    show day01_nyra_sprite thinking at nyra_courtyard_position
+    show nyra thinking at nyra_courtyard_position
     window auto
     if academy_orientation_completed:
         instructor "Снова карта учебной пещеры. Найдите себя по белой метке у развилки и проложите путь к выходу." id academy_daily_lesson_c46bd8bb
@@ -83,7 +83,7 @@ label academy_slime_order:
 
 label academy_library_clean:
     window auto
-    show day01_nyra_sprite thinking at nyra_courtyard_position
+    show nyra thinking at nyra_courtyard_position
     "Найра протирает полки и раскладывает возвращённые книги по меткам на корешках."
     $ calendar_advance_hour()
     $ quest_event("tidy")
@@ -91,7 +91,7 @@ label academy_library_clean:
 
 label academy_ivar_quests:
     window auto
-    show day01_nyra_sprite neutral at nyra_courtyard_position
+    show nyra neutral at nyra_courtyard_position
     show expression academy_instructor_art["orientation"] as lesson_instructor at day01_partner_position
     instructor "Полки в порядке. Теперь можешь заходить в библиотеку сама."
     $ quest_claim("academy_library_dust")

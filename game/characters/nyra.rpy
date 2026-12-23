@@ -11,15 +11,6 @@ define nyra_avatars = {
     "nyra_03": "images/characters/nyra/avatars/nyra_03.webp"
 }
 
-# Каталог персонажей.
-define game_characters = {
-    "nyra": {
-        "name": nyra_name,
-        "avatars": list(nyra_avatars),
-        "sprite_folder": nyra_sprite_folder
-    }
-}
-
 define nyra_sprites = {
     "confused": nyra_sprite_folder + "Basic/nyra_confused.webp",
     "curious": nyra_sprite_folder + "Basic/nyra_curious.webp",
@@ -93,13 +84,6 @@ define nyra_sprites = {
     "yawning": nyra_sprite_folder + "Special/nyra_yawning.webp",
 }
 
-# Обычные изображения и масштабированные спрайты сюжетных сцен.
-init 1 python hide:
-    files = renpy.list_files()
-    for emotion, path in nyra_sprites.items():
-        renpy.image(("nyra", emotion), path)
-        renpy.image(("day01_nyra_sprite", emotion), day01_sprite("nyra", emotion, nyra_name, files))
-
 define nyra_equipment_portrait = nyra_sprite_folder + "Special/nyra_equipment.webp"
 define nyra_hungry_portrait = nyra_sprites["hungry"]
 
@@ -108,11 +92,16 @@ image starter_cave_nyra = day01_sprite("nyra", "holding_map", nyra_name, renpy.l
 define starter_cave_nyra_trap_art = nyra_sprites["trapped"]
 image starter_cave_nyra trapped = (
     day01_sprite("nyra", "trapped", nyra_name, (starter_cave_nyra_trap_art,))
-    if renpy.loadable(starter_cave_nyra_trap_art) else "day01_nyra_sprite shocked"
+    if renpy.loadable(starter_cave_nyra_trap_art) else "nyra shocked"
 )
 define starter_cave_nyra_potion_trap_art = nyra_sprites["love_potion"]
 image starter_cave_nyra potion_trap = (
     day01_sprite("nyra", "love_potion", nyra_name, (starter_cave_nyra_potion_trap_art,))
-    if renpy.loadable(starter_cave_nyra_potion_trap_art) else "day01_nyra_sprite shocked"
+    if renpy.loadable(starter_cave_nyra_potion_trap_art) else "nyra shocked"
 )
-image starter_cave_nyra startled = "day01_nyra_sprite shocked"
+image starter_cave_nyra startled = "nyra shocked"
+
+define 5 nyra_data = character_data(
+    "nyra", nyra_name, nyra,
+    role="player", avatars=nyra_avatars, sprites=nyra_sprites,
+)

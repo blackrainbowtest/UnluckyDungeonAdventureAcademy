@@ -41,7 +41,7 @@ init python:
                 path = "images/characters/{0}/sprites/special/{0}_combat.webp".format(npc_id)
                 if renpy.loadable(path):
                     return path
-                if not character_profile_portrait(npc_id):
+                if not character_portrait(npc_id):
                     return None
             return squad_sprite(unit["entity"])
         monster_id = unit["entity"]

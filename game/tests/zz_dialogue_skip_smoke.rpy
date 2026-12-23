@@ -44,7 +44,7 @@ label redesign_choice_smoke_start:
     $ hud_collapsed = True
     show screen hud(story_mode=True)
     scene training_dungeon_bg
-    show day01_momo_sprite happy at day01_partner_position
+    show momo happy at day01_partner_position
     $ squad_battle = SquadCombat("slime", None, 1, None, ())
     show screen squad_battle_scene(squad_battle)
     momo "Проверка реплики Момо."

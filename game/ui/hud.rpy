@@ -40,7 +40,7 @@ screen hud(story_mode=False, location_title=None):
             if not renpy.showing(sprite):
                 imagebutton:
                     id (guest + "_in_room")
-                    idle (sprite + " neutral")
+                    idle character_sprite(guest)
                     xcenter (850 if len(guests) > 1 and index == 0 else 1530)
                     yalign 1.0
                     focus_mask True
@@ -60,7 +60,7 @@ screen hud(story_mode=False, location_title=None):
         if not hud_collapsed or momo_morning_stage or guild_gate_tutorial or guild_quest_tutorial:
             use hud_calendar(location_title)
 
-            $ avatar_path = nyra_avatars.get(player["avatar"])
+            $ avatar_path = character_portrait("nyra")
             $ max_hp = player.get("max_hp", player_start_max_hp)
             $ max_mp = player.get("max_mp", player_start_max_mp)
 

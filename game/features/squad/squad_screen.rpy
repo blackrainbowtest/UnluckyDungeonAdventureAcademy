@@ -30,7 +30,7 @@ screen nyra_squad_contents(panel_width, panel_height):
                     action [SetDict(squad_view, "selected", index), SetDict(squad_view, "picker", index if npc_id is None else None)]
                     fixed:
                         if npc_id:
-                            $ portrait = nyra_avatars.get(player["avatar"]) if npc_id == "nyra" else character_profile_portrait(npc_id)
+                            $ portrait = character_portrait(npc_id)
                             if portrait and renpy.loadable(portrait):
                                 add Transform(portrait, xysize=(153, 158), fit="contain") align (0.5, 0.0)
                             else:

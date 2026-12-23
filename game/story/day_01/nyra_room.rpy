@@ -1,9 +1,9 @@
 # Комната Найры
 label day_01_nyra_room:
     $ calendar_set_period("evening")
-    show day01_momo_sprite pointing
+    show momo pointing
     momo "А вот и твоя комната!"
-    show day01_nyra_sprite excited
+    show nyra excited
     nyra "Наконец-то!"
     $ player["room_access"] = True
     "Найра открывает дверь ключом."
@@ -11,41 +11,41 @@ label day_01_nyra_room:
     scene day01_bg_nyra_room_evening
     show screen hud(story_mode=True, location_title=_("Комната Найры"))
     with dissolve
-    show day01_nyra_sprite neutral at nyra_enter_courtyard
-    show day01_momo_sprite neutral at day01_partner_enter
+    show nyra neutral at nyra_enter_courtyard
+    show momo neutral at day01_partner_enter
     $ renpy.pause(1.25, hard=True)
-    show day01_nyra_sprite surprised
+    show nyra surprised
     nyra "Ого..."
-    show day01_nyra_sprite excited
+    show nyra excited
     nyra "Даже телевизор!"
     nyra "И всё это только моё?"
     momo "Конечно!"
-    show day01_nyra_sprite happy
+    show nyra happy
     momo "А если захочешь компании, ты знаешь, где меня искать."
-    show day01_nyra_sprite grateful
+    show nyra grateful
     nyra "Спасибо за сегодняшний день."
     momo "Мне тоже было очень весело."
-    show day01_momo_sprite presenting
+    show momo presenting
     momo "Когда останешься одна, посмотри на значки посередине. По ним сразу поймёшь, чем здесь можно воспользоваться. Кровать для отдыха, а компьютер, если захочешь посидеть ещё немного."
     momo "Когда начнёшь клевать носом, выбери кровать, а потом «Спать». Проснёшься уже утром."
     nyra "Договорились. Только гляну, что там по телевизору."
-    show day01_momo_sprite waving
+    show momo waving
     momo "Отдыхай! Завтра тебя ждёт много нового."
     nyra "Спокойной ночи, Момо!"
     momo "Спокойной ночи!"
-    hide day01_momo_sprite
+    hide momo
     with dissolve
-    show day01_nyra_sprite neutral
-    show day01_nyra_sprite exhausted
+    show nyra neutral
+    show nyra exhausted
     nyra "Ноги отваливаются..."
 
     jump day_01_watch_tv
 
 # Просмотр телевизора
 label day_01_watch_tv:
-    show day01_nyra_sprite yawning
+    show nyra yawning
     nyra "Нужно бы разобрать вещи."
-    show day01_nyra_sprite curious
+    show nyra curious
     nyra "Завтра. Сейчас посмотрим, что по телевизору."
     hide screen hud
     show screen story_television("report")
@@ -54,7 +54,7 @@ label day_01_watch_tv:
     tv_presenter "Добрый вечер! Сегодня в нашей программе мы расскажем о самых распространённых ошибках начинающих искателей приключений."
     tv_presenter "Ошибка номер один: отправляться в путешествие без карты."
     tv_presenter "Согласно последним исследованиям, многие начинающие искатели приключений умудряются заблудиться даже на территории собственной академии."
-    show day01_nyra_sprite shocked
+    show nyra shocked
     nyra "ДА ОТКУДА ВЫ ЗНАЕТЕ?!"
     show screen story_television("ad")
     "Найра переключает канал."
@@ -62,7 +62,7 @@ label day_01_watch_tv:
     show screen story_television("weather")
     "Найра снова переключает канал."
     tv_presenter "А теперь прогноз погоды."
-    show day01_nyra_sprite relieved
+    show nyra relieved
     nyra "Наконец-то что-то нормальное."
     tv_presenter "Завтра ожидается прекрасная погода для прогулок и путешествий."
     hide screen story_television
@@ -70,9 +70,9 @@ label day_01_watch_tv:
     call day_01_momo_phone_chat from day_01_after_momo_phone_chat
     show screen hud(story_mode=True, location_title=_("Комната Найры"))
     window auto
-    show day01_nyra_sprite smile
+    show nyra smile
     nyra "Хорошо, что Момо живёт рядом."
-    show day01_nyra_sprite yawning
+    show nyra yawning
     nyra "Пожалуй, пора спать."
     "Найра выключает телевизор."
 
@@ -95,7 +95,7 @@ label day_01_momo_phone_chat:
     window hide
     $ day01_play_sound("audio/sfx/phone_notification.ogg")
     $ phone_contact = momo_name
-    $ phone_avatar = character_profile_portrait("momo")
+    $ phone_avatar = character_portrait("momo")
     $ phone_messages = ((False, _("Привееет!")),)
     call screen story_phone_chat(phone_contact, phone_avatar, phone_messages)
     $ phone_messages += ((False, _("Ты уже освоилась в комнате?")), (False, _("Надеюсь, тебе всё нравится!")))
@@ -128,12 +128,12 @@ label day_01_sleep:
     $ exit_scene_sprites()
     scene day01_bg_nyra_room_night
     with dissolve
-    show day01_nyra_sprite neutral at nyra_enter_courtyard
+    show nyra neutral at nyra_enter_courtyard
     $ renpy.pause(1.25, hard=True)
-    show day01_nyra_sprite thinking
-    show day01_nyra_sprite smile
+    show nyra thinking
+    show nyra smile
     nyra "А ведь утром я переживала, что здесь мне будет одиноко."
-    hide day01_nyra_sprite
+    hide nyra
     with dissolve
     "Найра ложится в кровать."
     nyra "Возможно, завтра и начнётся моя великая история!"
