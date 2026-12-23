@@ -43,18 +43,13 @@ init -1 python:
         return sum(kitchen_mastery(dish) == len(kitchen_mastery_thresholds) for dish in kitchen_recipe_successes)
 
     def achievement_lessons():
-        recorded = [subject for kind, subject, _ in quest_seen_events if kind == "lesson"]
-        historical = set(academy_completed_subjects)
-        if academy_orientation_completed:
-            historical.add("orientation")
-        return len(recorded) + len(historical.difference(recorded))
+        return sum(kind == "lesson" for kind, subject, event_id in quest_seen_events)
 
     def achievement_quests():
-        claimed = sum(run["state"] == "claimed" for runs in quest_runs.values() for run in runs)
-        return claimed + int(academy_slime_order_done and not quest_completed("academy_slime_order"))
+        return sum(run["state"] == "claimed" for runs in quest_runs.values() for run in runs)
 
     def achievement_forged():
-        return nyra_adventure_stats.get("equipment_forged", sum(forge_completed.values()))
+        return nyra_adventure_stats.get("equipment_forged", 0)
 
     def achievement_days():
         return max(calendar_elapsed_days(), quest_clock_high // 24)
@@ -104,7 +99,7 @@ init 1 python:
         if defeated:
             nyra_record_stat("enemies_in_unfinished_battles", len(defeated))
             bosses = sum(unit["entity"] == "stone_guardian"
-                         or (unit["key"] == "enemy_0" and getattr(battle, "background_kind", None) == "boss_room")
+                         or (unit["key"] == "enemy_0" and battle.background_kind == "boss_room")
                          for unit in defeated)
             if bosses:
                 nyra_record_stat("bosses_in_unfinished_battles", bosses)
@@ -126,5 +121,4 @@ init 1 python:
             achievement_evaluate(achievement_id, notify=False)
 
 init 20 python:
-    # Restore after the inventory, quest and character migrations.
     config.after_load_callbacks.append(achievement_restore)

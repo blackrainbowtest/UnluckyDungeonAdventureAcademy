@@ -5,11 +5,11 @@ label day_01_dormitory_path:
     scene day01_bg_dormitory_path
     show screen hud(story_mode=True, location_title=_("Дорога к общежитиям"))
     with dissolve
-    show day01_nyra_sprite neutral at nyra_enter_courtyard
+    show nyra neutral at nyra_enter_courtyard
     $ renpy.pause(1.25, hard=True)
-    show day01_nyra_sprite proud
+    show nyra proud
     nyra "Ни одной объяснительной!"
-    show day01_nyra_sprite thinking
+    show nyra thinking
     nyra "Так... общежитие номер пять."
     "Найра проходит мимо четырёх корпусов, перехватывая сумку из руки в руку."
     $ world_state["current_location"] = "dormitory_5"
@@ -17,11 +17,11 @@ label day_01_dormitory_path:
     scene day01_bg_dormitory_05_exterior
     show screen hud(story_mode=True, location_title=location_database["dormitory_5"]["name"])
     with dissolve
-    show day01_nyra_sprite neutral at nyra_enter_courtyard
+    show nyra neutral at nyra_enter_courtyard
     $ renpy.pause(1.25, hard=True)
-    show day01_nyra_sprite happy
+    show nyra happy
     nyra "Пятое! Наконец-то!"
-    show day01_nyra_sprite relieved
+    show nyra relieved
     nyra "Ещё немного, и я бы поселилась под ближайшим деревом."
 
     jump day_01_meet_momo
@@ -32,61 +32,61 @@ label day_01_meet_momo:
     scene day01_bg_dormitory_05_lobby
     show screen hud(story_mode=True, location_title=_("Холл общежития № 5"))
     with dissolve
-    show day01_nyra_sprite neutral at nyra_enter_courtyard
+    show nyra neutral at nyra_enter_courtyard
     $ renpy.pause(1.25, hard=True)
-    show day01_nyra_sprite curious
+    show nyra curious
     nyra "Эй... Здесь есть кто-нибудь?"
-    show day01_momo_sprite waving at day01_partner_position
+    show momo waving at partner_position
     with dissolve
     momo "ПРИВЕ-Е-ЕТ!"
-    show day01_nyra_sprite terrified
+    show nyra terrified
     nyra "А-А-А!"
-    show day01_momo_sprite worried
+    show momo worried
     momo "Прости! Я тебя напугала?"
-    show day01_nyra_sprite deadpan
+    show nyra deadpan
     nyra "Нет. Я всегда так приветствую незнакомых людей."
-    show day01_momo_sprite excited
+    show momo excited
     momo "Ты новенькая?!"
-    show day01_nyra_sprite neutral
+    show nyra neutral
     nyra "Да, только сегодня приехала."
-    show day01_momo_sprite celebrating at day01_partner_position, sprite_happy
+    show momo celebrating at partner_position, sprite_happy
     momo "УРА-А-А!"
     momo "Новая соседка! Я уже начала разговаривать с комнатными растениями."
-    show day01_nyra_sprite curious
+    show nyra curious
     nyra "А отвечают?"
-    show day01_momo_sprite thinking
+    show momo thinking
     momo "Пока нет."
-    show day01_momo_sprite happy
+    show momo happy
     momo "Кстати! Меня зовут Момо!"
     momo "А тебя?"
-    show day01_nyra_sprite smile
+    show nyra smile
     nyra "[player['name']!q]. Приятно познакомиться."
-    show day01_momo_sprite curious
+    show momo curious
     momo "А какая у тебя специализация?"
-    show day01_nyra_sprite confident
+    show nyra confident
     nyra "Ассасин."
-    show day01_momo_sprite teasing
+    show momo teasing
     momo "Ассасинка? А почему тогда я подкралась к тебе первой?"
-    show day01_nyra_sprite facepalm
+    show nyra facepalm
     nyra "Давай не будем об этом."
-    show day01_momo_sprite laughing
+    show momo laughing
     momo "Ха-ха-ха!"
-    show day01_nyra_sprite curious
+    show nyra curious
     nyra "Ты давно здесь живёшь?"
-    show day01_momo_sprite proud
+    show momo proud
     momo "Уже достаточно, чтобы знать каждый уголок этого общежития!"
     momo "Хочешь, я тебе всё покажу?"
     nyra "Правда? Тебе не трудно?"
-    show day01_momo_sprite happy
+    show momo happy
     momo "Конечно нет!"
-    show day01_momo_sprite presenting
+    show momo presenting
     momo "Я официально назначаю себя твоим персональным экскурсоводом!"
-    show day01_nyra_sprite happy
+    show nyra happy
     nyra "Тогда я в твоём распоряжении."
-    show day01_momo_sprite follow_me
+    show momo follow_me
     momo "Отлично! Следуй за мной!"
     momo "И постарайся не потеряться!"
-    show day01_nyra_sprite nervous at nyra_courtyard_position, sprite_nervous
+    show nyra nervous at nyra_courtyard_position, sprite_nervous
     nyra "Почему сегодня все мне это говорят?.."
 
     jump day_01_dormitory_living_area

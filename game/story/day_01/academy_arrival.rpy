@@ -2,42 +2,42 @@
 label day_01_arrival:
     scene day01_bg_academy_main_square
     with None
-    show day01_nyra_sprite neutral at nyra_enter_courtyard
+    show nyra neutral at nyra_enter_courtyard
     $ renpy.pause(1.25, hard=True)
     nyra "Ну вот... наконец-то добралась."
-    show day01_nyra_sprite curious
+    show nyra curious
     nyra "Значит, это и есть знаменитая Академия приключений?"
-    show day01_nyra_sprite looking_up
+    show nyra looking_up
     nyra "Ого... А она гораздо больше, чем я представляла!"
-    show day01_nyra_sprite proud
+    show nyra proud
     nyra "Возможно, именно здесь начнётся история величайшей ассасинки в мире!"
     "Найра осматривается."
-    show day01_nyra_sprite looking_right
+    show nyra looking_right
     nyra "Учебный корпус должен быть где-то здесь."
-    show day01_nyra_sprite awkward
+    show nyra awkward
     nyra "Две минуты в академии, а я уже заблудилась. Великолепное начало."
 
     jump day_01_unknown_student
 
 # Незнакомая студентка
 label day_01_unknown_student:
-    show day01_unknown_student_sprite neutral at day01_partner_position
+    show unknown_student neutral at partner_position
     with dissolve
     $ nyra_meet_character("unknown_student")
     unknown_student "Привет! Тебе помочь?"
-    show day01_nyra_sprite awkward
+    show nyra awkward
     nyra "Нет, просто изучаю территорию."
     unknown_student "Ты уже третий раз смотришь на один и тот же указатель."
-    show day01_nyra_sprite deadpan
+    show nyra deadpan
     nyra "Стоит крепко. Но объясняет плохо."
-    show day01_unknown_student_sprite laughing
+    show unknown_student laughing
     "Студентка смеётся."
     unknown_student "Полагаю, ты ищешь главное здание?"
     nyra "Да. Мне нужно встретиться с директором."
     unknown_student "Тогда тебе повезло. Главное здание прямо перед тобой."
-    show day01_nyra_sprite looking_up
+    show nyra looking_up
     "Над дверями висит вывеска «Главный корпус»."
-    show day01_nyra_sprite facepalm
+    show nyra facepalm
     nyra "Прошу тебя, никому не рассказывай об этом разговоре."
     unknown_student "Ха-ха! Договорились."
 
@@ -55,12 +55,12 @@ label day_01_unknown_student:
             nyra "Это всё часть моего секретного плана."
             unknown_student "Очень секретного, судя по всему. Даже ты не знаешь, в чём он заключается."
     unknown_student "Ладно, мне пора на занятия. Удачи у директора!"
-    show day01_nyra_sprite curious
+    show nyra curious
     nyra "А зачем мне удача?"
     unknown_student "Потом поймёшь!"
-    hide day01_unknown_student_sprite
+    hide unknown_student
     with dissolve
-    show day01_nyra_sprite nervous
+    show nyra nervous
     nyra "Почему это прозвучало как предупреждение?"
 
     jump day_01_academy_hall
@@ -71,12 +71,12 @@ label day_01_academy_hall:
     $ exit_scene_sprites()
     scene day01_bg_academy_main_hall
     with dissolve
-    show day01_nyra_sprite neutral at nyra_enter_courtyard
+    show nyra neutral at nyra_enter_courtyard
     $ renpy.pause(1.25, hard=True)
-    show day01_nyra_sprite looking_up
+    show nyra looking_up
     nyra "Надеюсь, эту лепнину оплатили из чьих-нибудь чужих взносов."
     "Найра переводит взгляд с высокого потолка на указатели."
-    show day01_nyra_sprite looking_right
+    show nyra looking_right
     nyra "Библиотека, аудитории... кабинет директора. Нашла."
 
     jump day_01_director_door

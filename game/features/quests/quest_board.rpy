@@ -13,10 +13,9 @@ init python:
             return ""
         catalog = {
             "kill": dungeon_enemies, "boss": dungeon_enemies, "visit": location_database,
-            "talk": character_profiles, "friendship": character_profiles,
         }.get(kind, item_database)
-        if kind == "talk" and subject == "liriel":
-            return renpy.translate_string(liriel_name)
+        if kind in ("talk", "friendship"):
+            return character_name(subject)
         if kind == "quest":
             return quest_name(subject)
         if kind == "lesson":

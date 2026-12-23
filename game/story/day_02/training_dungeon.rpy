@@ -1,6 +1,6 @@
 image training_dungeon_bg = day01_background("training_dungeon", "Учебное подземелье")
-image training_slime_sprite = day01_sprite("slime", "neutral", "Слизень", renpy.list_files(), fallback=dungeon_enemy_placeholder())
-image training_beetle_sprite = day01_sprite("cave_beetle", "neutral", "Пещерный жук", renpy.list_files(), mirror=False, fallback=dungeon_enemy_placeholder())
+image training_slime_sprite = scene_sprite("slime", "neutral", "Слизень", renpy.list_files(), fallback=dungeon_enemy_placeholder())
+image training_beetle_sprite = scene_sprite("cave_beetle", "neutral", "Пещерный жук", renpy.list_files(), mirror=False, fallback=dungeon_enemy_placeholder())
 
 default training_navigation_taught = False
 label training_dungeon_entry:
@@ -26,7 +26,7 @@ label training_dungeon_entry:
 
     show screen hud(story_mode=True, location_title=_("Учебное подземелье"))
     scene training_dungeon_bg
-    show day01_nyra_sprite curious at nyra_courtyard_position
+    show nyra curious at nyra_courtyard_position
     show screen training_dungeon_map
     if not training_navigation_taught:
         "Зелёная точка на карте показывает, где сейчас Найра. Квадраты — комнаты, линии между ними — проходы."
@@ -35,11 +35,10 @@ label training_dungeon_entry:
         $ training_navigation_taught = True
 
 label training_dungeon_explore:
-    $ training_prepare_map("entrance")
     $ training_room = training_dungeon_rooms[training_run["room"]]
     $ training_background = "images/locations/dungeons/{}.webp".format(training_room["background"])
     scene expression location_backdrop(training_background, training_room["name"], fallback="images/locations/training_dungeon.webp")
-    show day01_nyra_sprite curious at nyra_courtyard_position
+    show nyra curious at nyra_courtyard_position
     show screen training_dungeon_map
     window hide
     call screen training_dungeon_actions
@@ -74,7 +73,7 @@ label training_dungeon_explore:
 
 label training_dungeon_slime:
     hide screen training_dungeon_map
-    show training_slime_sprite at day01_partner_position
+    show training_slime_sprite at partner_position
     window auto
     "У прохода в следующую комнату растёкся слизень."
     call training_dungeon_encounter("slime") from training_after_slime
@@ -87,7 +86,7 @@ label training_dungeon_slime:
 
 label training_dungeon_beetle:
     hide screen training_dungeon_map
-    show training_beetle_sprite at day01_partner_position
+    show training_beetle_sprite at partner_position
     window auto
     "В дальней комнате пещерный жук сторожит развилку. За ним видны лестница и низкая боковая дверь."
     call training_dungeon_encounter("beetle") from training_after_beetle
@@ -98,9 +97,6 @@ label training_dungeon_beetle:
     $ training_record_encounter("fork", _return)
 
 label training_dungeon_fork:
-    if "room" not in training_run:
-        $ training_prepare_map("fork")
-        $ training_run["resolved"] += ("fork",)
     $ training_run["room"] = "fork"
     jump training_dungeon_explore
 
@@ -113,7 +109,7 @@ label training_dungeon_encounter(enemy_id):
             jump training_dungeon_combat
         "Обойти":
             $ change_player_hp(-dungeon_enemy_damage(dungeon_enemy_stats(enemy_id), bypass=True))
-            $ shake_hit_sprite("day01_nyra_sprite", nyra_courtyard_position)
+            $ shake_hit_sprite("nyra", nyra_courtyard_position)
             if not player["hp"]:
                 return "defeated"
             "При обходе Найра получает удар, но успевает проскочить дальше."

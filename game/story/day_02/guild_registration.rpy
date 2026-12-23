@@ -1,16 +1,5 @@
 default guild_herb_evening_seen = False
 
-init 1 python hide:
-    art = renpy.list_files()
-    for pose, fallback in {
-        "neutral": "neutral", "greeting": "neutral", "explaining": "neutral",
-        "serious": "neutral", "warm_smile": "greeting",
-        "presenting_contract": "explaining", "checking_herbs": "explaining",
-    }.items():
-        path = "images/characters/liriel/sprites/liriel_" + pose + ".webp"
-        renpy.image(("guild_liriel_sprite", pose),
-                    day01_sprite("liriel", pose if path in art else fallback, liriel_name, art))
-
 transform guild_companion_position:
     xcenter 1255
     yalign 1.0
@@ -24,21 +13,21 @@ label guild_late_registration:
 
 label guild_first_registration:
     scene expression day01_background("academy_corridor", _("Главный коридор"))
-    show day01_nyra_sprite neutral at nyra_courtyard_position
-    show aurelia_dormitory_sprite greeting at day01_partner_position
+    show nyra neutral at nyra_courtyard_position
+    show aurelia greeting at partner_position
     window auto
     if not day_02_aurelia_met:
         aurelia "Ты Найра? Я Аурелия Фоксблейд. Момо говорила, что ты сегодня училась читать следы."
         $ character_change_friendship("aurelia", "introduction", 15)
         $ day_02_aurelia_met = True
     aurelia "Найра, есть минутка? Мне из сиротского приюта прислали записку. Серебролист для перевязок закончился."
-    show day01_nyra_sprite curious
+    show nyra curious
     nyra "А что случилось? Столько раненых?"
-    show aurelia_dormitory_sprite thinking
+    show aurelia thinking
     aurelia "Одна разбитая коленка. Потом ещё две девочки решили разбить свои точно так же. Им понравилось, что старшая получила после перевязки варенье."
-    show day01_nyra_sprite smile
+    show nyra smile
     nyra "И ты дала варенье всем троим?"
-    show aurelia_dormitory_sprite warm_smile
+    show aurelia warm_smile
     aurelia "Всем четырём. Та, которая удержалась на ногах, тоже заслужила. Пойдёшь со мной за травой? Ты разберёшь следы, а я знаю, где её искать."
     nyra "Пойду. Куда сначала?"
     aurelia "В гильдию. Я помогу оформить пропуск. В прошлый раз Лириэль вернула мой бланк за то, что я вместо своей фамилии написала благословение."
@@ -46,21 +35,21 @@ label guild_first_registration:
     $ world_state["current_location"] = "academy_guild"
     scene guild_hall_bg
     show expression guild_passer() as guild_hall_passer
-    show day01_nyra_sprite listening at nyra_courtyard_position
-    show aurelia_dormitory_sprite talking at guild_companion_position
-    show guild_liriel_sprite greeting at day01_partner_position
+    show nyra listening at nyra_courtyard_position
+    show aurelia talking at guild_companion_position
+    show liriel greeting at partner_position
     liriel "Аурелия! Если это опять просьба добавить в бланк строку для молитвы, строка «Примечания» всё ещё в твоём распоряжении."
     aurelia "Сегодня я привела Найру. Хочу записаться с ней на сбор серебролиста."
-    show guild_liriel_sprite explaining
+    show liriel explaining
     liriel "Тогда начнём с фамилии. У кого только имя, можно написать имя. У кого восемь фамилий, прошу выбрать любимую."
     "Лириэль подвинула бланк. Аурелия показала, куда вписать имя, и расписалась в графе сопровождающей."
-    show guild_liriel_sprite serious
+    show liriel serious
     liriel "Держи жетон F. С ним можно брать поручения для новичков. Буква на жетоне — твой допуск. Буква в энциклопедии — опасность зверя. У встретившегося тебе зверя может быть буква повыше."
-    show day01_nyra_sprite thinking
+    show nyra thinking
     nyra "И что делать, когда у зверя буква повыше?"
     liriel "Прийти сюда и рассказать, откуда вы на него наткнулись. Я изменю карту. Вторая группа хотя бы не повторит ваш маршрут вслепую."
 
-    show guild_liriel_sprite presenting_contract
+    show liriel presenting_contract
     liriel "Вот первое поручение. Три пучка серебролиста. Листья растут парами, а снизу они светлее. Отчёт и травы принесёшь мне."
     $ guild_registered = True
     $ guild_issue_exit_permit()
@@ -69,11 +58,11 @@ label guild_first_registration:
     liriel "Уже шесть вечера. На сегодня всё, к воротам не спеши. Завтра после уроков покажешь дежурному пропуск. За калиткой будет автобусная остановка."
 
     scene expression day01_background("dormitory_05_corridor", _("Общежитие № 5"))
-    show day01_nyra_sprite relieved at nyra_courtyard_position
-    show aurelia_dormitory_sprite farewell at day01_partner_position
+    show nyra relieved at nyra_courtyard_position
+    show aurelia farewell at partner_position
     aurelia "Завтра после уроков пойдём к воротам вместе. А сегодня нам надо хорошенько отдохнуть."
-    hide aurelia_dormitory_sprite
-    show day01_momo_sprite presenting at day01_partner_position, sprite_happy
+    hide aurelia
+    show momo presenting at partner_position, sprite_happy
     $ inventory_add("energy_drink", allow_overflow=True)
     $ inventory_add("bread_with_jam", allow_overflow=True)
     momo "Держи энергетик на завтра и хлеб с вареньем на завтрак. Бонусные ячейки энергии трать в тот же день: утром они сгорают."
@@ -81,12 +70,12 @@ label guild_first_registration:
     return
 
 label guild_liriel_visit:
-    show day01_nyra_sprite neutral at nyra_courtyard_position
-    show guild_liriel_sprite greeting at day01_partner_position
+    show nyra neutral at nyra_courtyard_position
+    show liriel greeting at partner_position
     window auto
     if quest_status(guild_herb_order) == "ready":
-        show aurelia_dormitory_sprite listening at guild_companion_position
-        show guild_liriel_sprite checking_herbs
+        show aurelia listening at guild_companion_position
+        show liriel checking_herbs
         liriel "Три пучка. Сухие листья и ни одной выдранной луковицы. Вы точно первый раз ходили по контракту?"
         liriel "Теперь отчёт. Одно предложение о встрече у ручья."
         if beginner_forest_stream_fought:
@@ -111,10 +100,10 @@ label guild_liriel_visit:
                     liriel "Хорошо. В следующий раз возьми подпись второй стороны."
         nyra "И ещё. За поляной паутина. Я отметила место."
         aurelia "Я обещала прикрывать её. В итоге она первой заметила, где мы обе могли вляпаться."
-        show guild_liriel_sprite warm_smile
+        show liriel warm_smile
         liriel "Первое поручение закрыто. За травы держи плату. После четырёх поручений сможешь подать на ранг E."
         $ quest_claim(guild_herb_order)
-        show aurelia_dormitory_sprite warm_smile
+        show aurelia warm_smile
         aurelia "Отнесу их в приют. Дети, конечно, будут жаловаться, что промывать ссадины холодно. Постараюсь пережить этот суд."
         liriel "На доске появится задание у сторожки. Там кто-то сгрыз подпорку. Хороший повод проверить, что ты помнишь о жуках."
     elif quest_status(guild_beetle_order) == "ready":
@@ -141,8 +130,8 @@ label guild_board_visit:
     jump academy_location_hud
 
 label guild_routes_visit:
-    show day01_nyra_sprite neutral at nyra_courtyard_position
-    show guild_liriel_sprite explaining at day01_partner_position
+    show nyra neutral at nyra_courtyard_position
+    show liriel explaining at partner_position
     window auto
     $ rank = guild_rank()
     liriel "Твой ранг — [rank]. Короткая тропа ведёт в Лес новичков. Для средней сложности нужен D. Для сложной — C."
@@ -168,18 +157,18 @@ label guild_read_herb_report:
 
 label guild_herb_evening:
     $ guild_herb_evening_seen = True
-    show day01_nyra_sprite curious at nyra_courtyard_position
+    show nyra curious at nyra_courtyard_position
     window hide
     $ day01_play_sound("audio/sfx/phone_notification.ogg")
     $ guild_phone_headline = (_("Местная ассасинка обезвредила слизня. Слизень от комментариев отказался.") if beginner_forest_stream_fought
                              else _("Местная ассасинка завершила переговоры с липкой стороной."))
     $ guild_phone_messages = ((False, guild_phone_headline),)
-    call screen story_phone_chat(momo_name, character_profile_portrait("momo"), guild_phone_messages, guild_evening_replies)
+    call screen story_phone_chat(character_name("momo"), character_portrait("momo"), guild_phone_messages, guild_evening_replies)
     $ guild_evening_answer = _return
     $ guild_phone_messages += ((True, dict(guild_evening_replies)[guild_evening_answer]),
                                (False, guild_evening_reactions[guild_evening_answer]))
-    call screen story_phone_chat(momo_name, character_profile_portrait("momo"), guild_phone_messages, finished=True)
-    hide day01_nyra_sprite
+    call screen story_phone_chat(character_name("momo"), character_portrait("momo"), guild_phone_messages, finished=True)
+    hide nyra
     return
 
 define guild_evening_replies = (

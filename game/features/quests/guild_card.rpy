@@ -2,7 +2,7 @@ screen nyra_guild_card():
     modal True
     zorder 155
     $ rank = guild_rank()
-    $ avatar = nyra_avatars.get(player["avatar"])
+    $ avatar = character_portrait("nyra")
     $ promotion = guild_promotions.get(rank)
     use nyra_player_panel(_("Гильдейская карточка"), _("Закрыть"), Hide("nyra_guild_card"), (1580, 900)):
         hbox:

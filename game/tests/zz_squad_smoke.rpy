@@ -1,5 +1,5 @@
 label squad_smoke_start:
-    $ day01_add_momo_contact()
+    $ add_momo_contact()
     $ player_contacts["momo"]["friendship"] = 60
     $ day_02_aurelia_met = True
     $ player_contacts["aurelia"] = {"friendship": 65}

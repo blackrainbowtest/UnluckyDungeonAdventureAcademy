@@ -368,9 +368,6 @@ translate english strings:
     old "Выбрать развилку, которая на карте ближе к выходу."
     new "Pick the junction that’s closest to the exit on the map."
 
-    old "Сдать слизь: [academy_order_slime] шт. за [academy_order_gold] золота"
-    new "Turn in [academy_order_slime] slime for [academy_order_gold] gold"
-
     old "Уйти"
     new "Leave"
 

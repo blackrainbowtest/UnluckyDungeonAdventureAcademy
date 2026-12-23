@@ -30,9 +30,9 @@ label guild_gate_departure:
     if not beginner_forest_can_travel():
         "Дежурный проверяет пропуск. На первую вылазку с Аурелией выйдете после уроков, с 15:00 до 18:00."
         jump academy_location
-    show day01_nyra_sprite neutral at nyra_courtyard_position
+    show nyra neutral at nyra_courtyard_position
     if beginner_forest_can_leave():
-        show aurelia_dormitory_sprite greeting at day01_partner_position
+        show aurelia greeting at partner_position
         aurelia "Достань пропуск, Найра. Лириэль вписала меня сопровождающей. Дежурный сверит имена."
         "Найра показывает пропуск гильдии. Дежурный сверяет подписи и открывает калитку."
     else:
@@ -44,7 +44,7 @@ label guild_gate_departure:
 label beginner_forest_bus:
     if world_state["current_location"] != "bus_stop" or not beginner_forest_can_travel():
         jump academy_location
-    show day01_nyra_sprite curious at nyra_courtyard_position
+    show nyra curious at nyra_courtyard_position
     window auto
     $ forest_aurelia_pays = beginner_forest_can_leave() and not aurelia_forest_fare_given
     if inventory["gold"] < beginner_forest_fare and not forest_aurelia_pays:
@@ -53,14 +53,14 @@ label beginner_forest_bus:
     menu:
         "Купить билет в Лес новичков за [beginner_forest_fare] золота":
             if forest_aurelia_pays and aurelia_give_forest_fare(beginner_forest_fare):
-                show aurelia_dormitory_sprite warm_smile at day01_partner_position
+                show aurelia warm_smile at partner_position
                 aurelia "Я позвала тебя за травами, так что первый билет с меня. Вот двадцать золотых. Билет действует и обратно, придержи его."
             if beginner_forest_buy_ride():
                 if not momo_forest_compass_seen:
                     call forest_bus_with_momo(forest_aurelia_pays) from guild_after_forest_bus_with_momo
                 else:
                     scene forest_bus_interior
-                    show day01_nyra_sprite neutral at nyra_courtyard_position
+                    show nyra neutral at nyra_courtyard_position
                 "Автобус высаживает Найру на опушке. У столба видны указатели к тропам."
         "Остаться на остановке":
             pass
@@ -69,12 +69,12 @@ label beginner_forest_bus:
 label forest_bus_with_momo(aurelia_travels):
     $ momo_forest_compass_seen = True
     if aurelia_travels:
-        show aurelia_dormitory_sprite thinking at guild_companion_slide
+        show aurelia thinking at guild_companion_slide
 
-    if renpy.loadable("images/characters/momo/sprites/momo_showing_compass.png"):
-        show day01_momo_sprite showing_compass at day01_partner_enter
+    if character_has_sprite("momo", "showing_compass"):
+        show momo showing_compass at partner_enter
     else:
-        show day01_momo_sprite presenting at day01_partner_enter, sprite_happy
+        show momo presenting at partner_enter, sprite_happy
     momo "Смотри, я купила тот самый компас из рекламы. Стрелка показывает туда, о чём думаешь."
     if renpy.loadable("images/ui/story/momo_compass_closeup.png"):
         show expression Transform("images/ui/story/momo_compass_closeup.png", xysize=(480, 480), fit="contain") as forest_compass at truecenter
@@ -85,18 +85,18 @@ label forest_bus_with_momo(aurelia_travels):
     if inventory_has("momo_magic_compass") or inventory_add("momo_magic_compass"):
         momo "Возьми на вылазку. Тут мелким шрифтом написано, что лучше думать о предмете, который уже видела."
     scene forest_bus_interior
-    show day01_nyra_sprite curious at nyra_courtyard_position
-    show day01_momo_sprite worried at day01_partner_position
+    show nyra curious at nyra_courtyard_position
+    show momo worried at partner_position
     if aurelia_travels:
-        show aurelia_dormitory_sprite thinking at guild_companion_position
+        show aurelia thinking at guild_companion_position
         momo "Аурелия, благословишь меня, чтобы опять не укачало?"
         "Аурелия пересаживает Момо вперёд и приоткрывает окно."
         momo "А благословение?"
-        show aurelia_dormitory_sprite warm_smile
+        show aurelia warm_smile
         aurelia "Сейчас. Только сначала отложи книгу и посмотри вдаль."
     else:
         momo "Сегодня сяду вперёд. В прошлый раз дочитала до середины главы и пропустила половину поездки с закрытыми глазами."
-    show day01_momo_sprite smile
+    show momo smile
     momo "На опушке подожду у автобуса. Если найду что-нибудь съедобное, сделаю вид, что это часть исследования."
     return
 
@@ -119,12 +119,12 @@ label beginner_forest_departure:
             jump academy_location
         $ forest_guest_roster = squad_guest_roster("aurelia", _return)
     scene beginner_forest_bg
-    show aurelia_dormitory_sprite greeting at day01_partner_position
-    show day01_nyra_sprite curious at nyra_courtyard_position
+    show aurelia greeting at partner_position
+    show nyra curious at nyra_courtyard_position
     window auto
     aurelia "Вот карта и пустая сумка. Момо принесла верёвку, но взяла с меня слово, что мы не будем использовать её для сушки носков до возвращения."
     nyra "Почему?"
-    show aurelia_dormitory_sprite warm_smile
+    show aurelia warm_smile
     aurelia "Она хочет сама увидеть, кто из нас первая полезет в воду. Пусть ждёт объяснений после уроков."
     if "alchemy" not in academy_completed_subjects:
         aurelia "Если перепутаешь растения, переверни лист. У серебролиста листья парные и светлые снизу."
@@ -139,30 +139,30 @@ label beginner_forest_route(roster, shortcut=False):
     if shortcut:
         jump beginner_forest_clearing
     scene beginner_forest_bg
-    show aurelia_dormitory_sprite thinking at day01_partner_position
-    show day01_nyra_sprite thinking at nyra_courtyard_position
+    show aurelia thinking at partner_position
+    show nyra thinking at nyra_courtyard_position
     if "edge" not in beginner_forest_herb_sites:
         "У корней старого дерева Найра нашла два зелёных стебля. Один был круглолистом, у другого листья сидели парами."
         menu:
             "Перевернуть парные листья":
                 nyra "Снизу серебрится. Вот тебе и урок алхимии."
             "Спросить Аурелию":
-                show aurelia_dormitory_sprite explaining
+                show aurelia explaining
                 aurelia "Вот этот. Смотри, листочки парами. Проведи пальцем с обратной стороны, там мелкий ворс."
         $ beginner_forest_herb_sites += ("edge",)
 
     scene beginner_stream_bg
-    show aurelia_dormitory_sprite worried at day01_partner_position
-    show day01_nyra_sprite thinking at nyra_courtyard_position
+    show aurelia worried at partner_position
+    show nyra thinking at nyra_courtyard_position
     if not beginner_forest_stream_passed:
         nyra "Подожди. След тянется непрерывно. Если бы это была крыса, здесь были бы отпечатки лап."
         aurelia "Слизень. Он ползёт к воде. За тем корнем есть три зарубки, как на вчерашней карте. Можно пройти выше, пока он занят."
         nyra "А если он к вечеру выползет на тропу? Завтра сюда отправят ещё кого-нибудь с первым жетоном."
-        show aurelia_dormitory_sprite thinking
+        show aurelia thinking
         aurelia "Может выползти. А если мы его спугнём, он может забиться под корни, и его уже никто не увидит. Я бы прошла выше и сказала Лириэль, где мы его оставили."
-        show day01_nyra_sprite curious
+        show nyra curious
         nyra "И попросила бы её вписать это прямо на лист у ворот?"
-        show aurelia_dormitory_sprite explaining
+        show aurelia explaining
         aurelia "Да. Если решишь расчистить берег сейчас, я встану с сухой стороны и прикрою. Только дождись, пока он отползёт от воды. Мы обе помним, как ставили ноги на уроке."
         menu:
             "Сразиться со слизнем вместе с Аурелией":
@@ -178,7 +178,7 @@ label beginner_forest_route(roster, shortcut=False):
             "Обойти слизня по сухому берегу":
                 nyra "Пойдём по зарубкам. Только запомни, где он свернул. У стойки я иногда вспоминаю детали в совершенно обратном порядке."
                 "Они прошли за корнями, пока слизень сползал к воде, и оставили на тропе маленькую метку из двух камней."
-                show aurelia_dormitory_sprite warm_smile
+                show aurelia warm_smile
                 aurelia "Запомнила. Поворот у корня, потом два камня. Если Лириэль нарисует их крупнее, чем сам ручей, я даже не стану спорить."
             "Вернуться на опушку":
                 jump beginner_forest_return
@@ -186,12 +186,12 @@ label beginner_forest_route(roster, shortcut=False):
 
 label beginner_forest_clearing:
     scene beginner_clearing_bg
-    show aurelia_dormitory_sprite thinking at day01_partner_position
-    show day01_nyra_sprite curious at nyra_courtyard_position
+    show aurelia thinking at partner_position
+    show nyra curious at nyra_courtyard_position
     "На солнце серебристые листья почти белели. За поляной кусты были перехвачены длинными нитями."
     aurelia "Нити тянутся от самой земли. Если пойдёшь туда, заденешь ногой раньше, чем успеешь увидеть, кто их натянул."
     nyra "Серебролист здесь, на нашей стороне. Дальше сегодня незачем."
-    show aurelia_dormitory_sprite warm_smile
+    show aurelia warm_smile
     aurelia "Свету спасибо и за то, что нужное растёт совсем близко. Давай срежем листья и оставим корни."
     $ forest_gather_target = max(1, 3 - inventory_transferable_count("silverleaf"))
     window hide
@@ -211,8 +211,8 @@ label beginner_forest_return:
     if not player["hp"]:
         $ change_player_hp(1)
         scene beginner_forest_bg
-        show aurelia_dormitory_sprite worried at day01_partner_position
-        show day01_nyra_sprite exhausted at nyra_courtyard_position
+        show aurelia worried at partner_position
+        show nyra exhausted at nyra_courtyard_position
         aurelia "Не вставай сразу. Я помогу тебе добраться до автобусной стоянки на опушке. Травы подождут."
     $ squad_begin_expedition()
     $ world_state["current_location"] = "beginner_forest"
@@ -242,7 +242,7 @@ label beginner_spider_hollow_visit:
     if world_state["current_location"] != "beginner_forest" or not guild_forest_contract_can_leave(guild_spider_order):
         jump academy_location
     scene beginner_spider_hollow_bg
-    show day01_nyra_sprite thinking at nyra_courtyard_position
+    show nyra thinking at nyra_courtyard_position
     window auto
     "У последней развилки остался пустой столб. На земле видна борозда: кто-то тащил табличку к ложбине."
     if inventory_has("momo_magic_compass"):
@@ -277,7 +277,7 @@ label beginner_spider_hollow_visit:
 
 
 transform guild_companion_slide:
-    day01_partner_position
+    partner_position
     ease 0.45 xpos 1255
 
 
@@ -297,7 +297,7 @@ label beginner_forest_edge_visit:
         jump academy_location
     scene beginner_forest_bg
     window auto
-    show day01_nyra_sprite thinking at nyra_courtyard_position
+    show nyra thinking at nyra_courtyard_position
     "На окраине леса тропа выходит к старой сторожке. Здесь можно потренироваться на слизнях."
     menu:
         "Осмотреть следы у тропы":

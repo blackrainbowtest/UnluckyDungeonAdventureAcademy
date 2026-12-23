@@ -1,3 +1,6 @@
+define academy_order_slime = 2
+define academy_order_gold = 16
+
 define quest_categories = {
     "main": _("Сюжетное"), "side": _("Побочное"), "daily": _("Ежедневное"),
     "weekly": _("Еженедельное"), "personal": _("Личное"), "lesson": _("Учебное"),

@@ -273,7 +273,6 @@ init python:
             quest_event("visit", location_id)
 
     def quest_claim(quest_id):
-        global academy_slime_order_done
         quest_refresh_clock()
         if quest_status(quest_id) != "ready":
             return
@@ -301,15 +300,6 @@ init python:
             character_change_friendship(npc, activity, amount)
         if quest_id == "academy_library_dust" and "library" not in world_state["unlocked_locations"]:
             world_state["unlocked_locations"].append("library")
-        if quest_id == "academy_slime_order":
-            academy_slime_order_done = True
         quest_event("quest", quest_id)
         renpy.retain_after_load()
         renpy.notify(_("Награда получена."))
-
-    def quest_restore():
-        if academy_slime_order_done and not quest_completed("academy_slime_order"):
-            quest_runs["academy_slime_order"] = [{
-                "state": "claimed", "period": 0, "progress": {0: academy_order_slime}, "deadline": None,
-            }]
-        quest_refresh_clock()

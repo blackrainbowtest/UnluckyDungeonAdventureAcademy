@@ -79,13 +79,3 @@ init python:
         monster = dungeon_enemy_stats(monster_id)
         pattern = _("Уровень: {level} · Здоровье: {hp} · Атака: {attack} · Броня: {armor}")
         return renpy.translate_string(pattern).format(**monster)
-
-    def _encyclopedia_restore_lesson_facts():
-        changed = False
-        if "training_grounds" in world_state["unlocked_locations"]:
-            changed = encyclopedia_learn("slime", "basic")
-            changed = encyclopedia_learn("slime", "ice") or changed
-        if training_permit:
-            changed = encyclopedia_learn("slime", "lightning") or changed
-        if changed:
-            renpy.block_rollback()

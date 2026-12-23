@@ -10,7 +10,6 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
     call dungeon_hide_expedition_scene from dungeon_after_hiding_expedition_scene
     call combat_intro from dungeon_after_combat_intro
     $ squad_previous_quick_menu = quick_menu
-label dungeon_squad_resume:
     show screen squad_battle_backdrop(squad_battle)
     show screen squad_battle_scene(squad_battle)
     window hide None
@@ -19,12 +18,8 @@ label dungeon_squad_resume:
             $ squad_battle.prepare_actor()
             if not any(remaining for remaining, _ in squad_battle.action_budget.values()):
                 $ _return = ("end_turn", None, False)
-                $ squad_battle.pending_command = None
-            elif squad_battle.pending_command is None:
-                call screen squad_battle_controls(squad_battle)
             else:
-                $ _return = squad_battle.pending_command
-                $ squad_battle.pending_command = None
+                call screen squad_battle_controls(squad_battle)
             $ squad_battle.target_mode = None
             $ squad_battle.aim_part = False
             $ squad_battle.menu_group = None
@@ -36,7 +31,7 @@ label dungeon_squad_resume:
             $ renpy.pause(battle_visual_timing["enemy_ready"], hard=True, checkpoint=False)
             $ squad_resolve_visual(squad_battle)
         if squad_command_used and squad_battle.feedback:
-            $ squad_battle.journal = (getattr(squad_battle, "journal", ()) + (squad_battle.feedback,))[-30:]
+            $ squad_battle.journal = (squad_battle.journal + (squad_battle.feedback,))[-30:]
         if squad_command_used and not squad_battle.retreat and squad_battle.visual:
             if squad_battle.visual["approach"]:
                 $ renpy.pause(squad_battle.visual["approach"], hard=True, checkpoint=False)
@@ -45,7 +40,7 @@ label dungeon_squad_resume:
         $ squad_battle.visual = None
         if squad_turn_used:
             $ squad_battle.update_actor()
-            $ squad_battle.turn_number = getattr(squad_battle, "turn_number", 1) + 1
+            $ squad_battle.turn_number = squad_battle.turn_number + 1
     $ squad_outcome = squad_battle.result()
     $ achievement_unfinished_battle(squad_battle, squad_outcome)
     $ squad_defeated_support = squad_battle.finish(squad_outcome)
@@ -65,21 +60,3 @@ label dungeon_combat(monster_id, starting_hp=None, difficulty=1, route_risk=None
     $ combat_pickpockets = ()
     call dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, support, background_kind, roster) from dungeon_after_squad_combat
     return _return
-
-# Statement anchors for saves paused in either version of the original duel UI.
-label dungeon_combat_round:
-    call screen dungeon_battle_controls(monster_id, combat_feedback)
-label dungeon_legacy_action_return:
-    $ combat_action = _return
-    if combat_action in ("attack", "magic", "abilities"):
-        call screen dungeon_battle_controls(monster_id, combat_feedback, mode=combat_action)
-        $ combat_action = _return
-    if combat_attack_target == "arm":
-        call screen dungeon_battle_controls(monster_id, combat_feedback, mode="target")
-label dungeon_legacy_target_return:
-    $ combat_attack_target = _return
-    jump dungeon_restore_legacy_combat
-
-label dungeon_combat_enemy_turn:
-label dungeon_combat_defeat:
-    jump dungeon_restore_legacy_combat

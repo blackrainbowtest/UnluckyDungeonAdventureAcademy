@@ -30,7 +30,7 @@ screen character_relationship(npc_id):
         background Solid("#21152BF5")
         vbox:
             spacing 10
-            text renpy.translate_string(character_profiles[npc_id]["name"]):
+            text character_name(npc_id):
                 id "character_visit_name"
                 size 35
                 color "#FFF1C1"
@@ -62,11 +62,7 @@ screen character_profile(npc_id, in_visit=False, from_contacts=False):
     $ close = Return() if can_interact else Hide("character_profile")
     $ close_id = "character_contact_profile_close" if from_contacts else "player_panel_close"
 
-    # Close profiles restored from old saves that opened them from the corridor.
-    if not in_visit and not from_contacts:
-        timer 0.01 action close
-
-    use nyra_player_panel(renpy.translate_string(profile["name"]), _("Закрыть профиль"), close, (1640, 1090), close_id=close_id):
+    use nyra_player_panel(character_name(npc_id), _("Закрыть профиль"), close, (1640, 1090), close_id=close_id):
         hbox:
             xalign 0.5
             ypos 136
@@ -85,7 +81,7 @@ screen character_profile(npc_id, in_visit=False, from_contacts=False):
             pos (60, 224)
             xysize (1520, 806)
             if tab == "profile":
-                $ portrait = character_profile_portrait(npc_id)
+                $ portrait = character_portrait(npc_id)
                 frame:
                     pos (26, 54)
                     xysize (414, 496)
@@ -94,7 +90,7 @@ screen character_profile(npc_id, in_visit=False, from_contacts=False):
                     if portrait:
                         add Transform(portrait, xysize=(366, 448), fit="contain") align (0.5, 0.5)
                     else:
-                        text renpy.translate_string(profile["name"])[0] align (0.5, 0.5) size 132 color "#E9B2FF"
+                        text character_name(npc_id)[0] align (0.5, 0.5) size 132 color "#E9B2FF"
 
                 vbox:
                     pos (490, 85)
@@ -199,7 +195,7 @@ screen character_food_picker(npc_id):
     zorder 150
     default selected_food = None
     $ food = [item_id for item_id, item in item_database.items() if item.get("edible") and inventory_has(item_id)]
-    $ title = renpy.translate_string(_("Угощение · {name}")).format(name=renpy.translate_string(character_profiles[npc_id]["name"]))
+    $ title = renpy.translate_string(_("Угощение · {name}")).format(name=character_name(npc_id))
     $ slot_size = 184 if renpy.variant("touch") else 176
 
     use nyra_player_panel(title, _("Закрыть"), Return(), (1480, 1060)):

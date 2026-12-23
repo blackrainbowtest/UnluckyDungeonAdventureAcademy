@@ -14,3 +14,8 @@ define -5 ironclad_profile = {
 }
 
 define ironclad = Character(ironclad_name, image="ironclad")
+
+define 5 ironclad_data = character_data(
+    "ironclad", ironclad_name, ironclad,
+    profile=ironclad_profile,
+)

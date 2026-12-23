@@ -19,8 +19,8 @@ image academy_classroom_bg = location_backdrop(
 
 label day_02_short_break:
     scene academy_classroom_bg
-    show day01_nyra_sprite neutral at nyra_courtyard_position
-    show day01_momo_sprite curious at day01_partner_position
+    show nyra neutral at nyra_courtyard_position
+    show momo curious at partner_position
     show screen hud(story_mode=True)
     window auto
 
@@ -37,8 +37,8 @@ label academy_magic_lesson:
         jump academy_location
 
     scene academy_classroom_bg
-    show expression academy_instructor_art["magic"] as lesson_instructor at day01_partner_position
-    show day01_nyra_sprite thinking at nyra_courtyard_position
+    show expression academy_instructor_art["magic"] as lesson_instructor at partner_position
+    show nyra thinking at nyra_courtyard_position
     window auto
     if "magic" in academy_completed_subjects:
         instructor "Зажгите огонёк и удерживайте его на месте, пока я считаю до трёх." id academy_magic_lesson_9c0367c9
@@ -58,7 +58,7 @@ label academy_magic_lesson:
     $ academy_finish_lesson(magic_slot)
     if academy_first_school_day() and not quest_completed("momo_first_cafeteria"):
         hide lesson_instructor
-        show day01_momo_sprite happy at day01_partner_enter, sprite_happy
+        show momo happy at partner_enter, sprite_happy
         momo "Пойдём обедать? Столовая тут же, в левом корпусе. Покажу, где лучше сесть." id academy_magic_lesson_aabf9dcd
         "Момо отметила дорогу к столовой." id academy_magic_lesson_e71afbef
         $ quest_begin_story("momo_first_cafeteria")
@@ -71,8 +71,8 @@ label academy_monsters_lesson:
         jump academy_location
 
     scene academy_classroom_bg
-    show day01_nyra_sprite curious at nyra_courtyard_position
-    show expression academy_instructor_art["monsters"] as lesson_instructor at day01_partner_position
+    show nyra curious at nyra_courtyard_position
+    show expression academy_instructor_art["monsters"] as lesson_instructor at partner_position
     show training_slime_sprite at guild_companion_position
     window auto
     if "monsters" in academy_completed_subjects:
@@ -102,16 +102,16 @@ label academy_monsters_lesson:
 label day_02_lunch_bell:
     window auto
     if world_state["current_location"] in ("dining_hall", "academy_left_wing", "academy_classroom"):
-        show day01_momo_sprite curious at day01_partner_position
+        show momo curious at partner_position
         momo "Звонок! Уже два часа, пора в класс на монстроведение." id day_02_lunch_bell_49e196a7
-        hide day01_momo_sprite
+        hide momo
     else:
         momo_message "Уже два часа, звенит звонок! Возвращайся в класс на монстроведение." id day_02_lunch_bell_04de8d38
     $ day_02_lunch_bell_heard = True
     return
 
 label day_02_after_classes:
-    show day01_momo_sprite happy at day01_partner_position
+    show momo happy at partner_position
     $ tomorrow_subjects = ", ".join(renpy.translate_string(academy_subject_names[subject])
         for subject in academy_weekly_schedule[(calendar_weekday() + 1) % len(academy_weekdays)])
     momo "На сегодня всё! Завтра по расписанию — [tomorrow_subjects]." id day_02_after_classes_ddbc00a0

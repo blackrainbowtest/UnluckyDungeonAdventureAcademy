@@ -18,16 +18,6 @@
 
 
 init python:
-    def collect_npc_dialogue_portraits():
-        portraits = {}
-        for path in renpy.list_files():
-            parts = path.split("/")
-            if len(parts) == 5 and parts[:2] == ["images", "characters"] and parts[3] == "avatars":
-                npc_id = parts[2]
-                if parts[4] == npc_id + ".webp":
-                    portraits[npc_id] = path
-        return portraits
-
     def current_npc_dialogue_portrait():
         npc_id = renpy.get_say_image_tag()
         if npc_id:
@@ -37,11 +27,13 @@ init python:
         speaker = renpy.last_say().who
         if speaker is not None:
             for npc_id, path in npc_dialogue_portraits.items():
-                if getattr(renpy.store, npc_id, None) is speaker:
+                if character_registry[npc_id]["character"] is speaker:
                     return path
 
 
-define npc_dialogue_portraits = collect_npc_dialogue_portraits()
+define 20 npc_dialogue_portraits = {
+    key: data["portrait"] for key, data in character_registry.items() if data["portrait"]
+}
 
 
 screen dialogue_panel(who, what, is_nyra=False, portrait=None, on_dismiss=None, show_controls=False):
@@ -50,7 +42,7 @@ screen dialogue_panel(who, what, is_nyra=False, portrait=None, on_dismiss=None, 
     $ panel_zoom = (0.85 if touch_layout else 0.65) if on_dismiss else (1.16 if touch_layout else 1.0)
     $ skip_clearance = 64 if show_controls and touch_layout and not speaker_on_right else 0
     if is_nyra:
-        $ portrait = nyra_avatars.get(player["avatar"])
+        $ portrait = character_portrait("nyra")
     elif who is not None and portrait is None:
         $ portrait = SideImage()
 

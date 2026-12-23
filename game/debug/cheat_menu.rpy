@@ -1,9 +1,9 @@
 init python:
     def cheat_complete_registration():
         name = player["name"].strip()
-        player["name"] = name if name and valid_nyra_name(name) else renpy.translate_string(nyra_name)
+        player["name"] = name if name and valid_nyra_name(name) else renpy.translate_string(character_registry["nyra"]["name"])
         day01_register_at_academy()
-        day01_add_momo_contact()
+        add_momo_contact()
         player["room_access"] = True
 
     def cheat_unlock_locations():
@@ -72,7 +72,7 @@ init python:
             renpy.notify(notification.format(item=renpy.translate_string(item_database[item_id]["name"]), quantity=quantity))
 
     def cheat_unlock_contacts():
-        day01_add_momo_contact()
+        add_momo_contact()
         for npc_id in character_profiles:
             initial = 15 if npc_id == "aurelia" else forge_initial_friendship() if npc_id == "ironclad" else character_friendship(npc_id)
             player_contacts.setdefault(npc_id, {}).setdefault("friendship", initial)

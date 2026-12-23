@@ -1,7 +1,7 @@
-define squad_roles = {
-    "momo": (_("Боец ближнего боя"), "day01_momo_sprite neutral", ("spd", "eva", "atk", "vit")),
-    "aurelia": (_("Паладин"), "aurelia_dormitory_sprite neutral", ("matk", "mana", "mdef", "spd")),
-    "ironclad": (_("Воин-кузнец"), "ironclad neutral", ("def", "vit", "atk", "mdef")),
+define 25 squad_roles = {
+    "momo": (_("Боец ближнего боя"), character_sprite("momo"), ("spd", "eva", "atk", "vit")),
+    "aurelia": (_("Паладин"), character_sprite("aurelia"), ("matk", "mana", "mdef", "spd")),
+    "ironclad": (_("Воин-кузнец"), character_sprite("ironclad"), ("def", "vit", "atk", "mdef")),
 }
 define squad_lines = (_("Передний ряд"), _("Средний ряд"), _("Задний ряд"))
 define squad_line_bonuses = ({"def": 3, "mdef": 1}, {"atk": 2, "matk": 2}, {"eva": 2, "spd": 2})
@@ -56,12 +56,10 @@ init python:
         renpy.retain_after_load()
 
     def squad_display_name(npc_id):
-        if npc_id == "nyra":
-            return player["name"] or renpy.translate_string(nyra_name)
-        return renpy.translate_string(character_profiles[npc_id]["name"])
+        return character_name(npc_id)
 
     def squad_sprite(npc_id):
-        return "dungeon_nyra" if npc_id == "nyra" else squad_roles[npc_id][1]
+        return character_sprite("nyra", "combat") if npc_id == "nyra" else squad_roles[npc_id][1]
 
     def squad_allied_stats(npc_id, position=None):
         if npc_id == "nyra":

@@ -26,6 +26,16 @@
 │   │   └── DAY_02_03_GUILD_STORY.md
 │   └── UDAA_UI_UX_Redesign_Spec.pdf
 ├── game/
+│   ├── characters/
+│   │   ├── aurelia.rpy
+│   │   ├── director.rpy
+│   │   ├── functions.rpy
+│   │   ├── ironclad.rpy
+│   │   ├── liriel.rpy
+│   │   ├── minor_characters.rpy
+│   │   ├── momo.rpy
+│   │   ├── nyra.rpy
+│   │   └── registry.rpy
 │   ├── core/
 │   │   ├── calendar.rpy
 │   │   ├── game_music.rpy
@@ -45,7 +55,6 @@
 │   │   │   ├── combat_controls.rpy
 │   │   │   ├── combat_passives.rpy
 │   │   │   ├── dungeon_combat.rpy
-│   │   │   ├── legacy_migration.rpy
 │   │   │   ├── squad_battle_controller.rpy
 │   │   │   ├── squad_battle_screen.rpy
 │   │   │   └── squad_combat.rpy
@@ -117,7 +126,6 @@
 │   │   ├── quests/
 │   │   │   ├── aurelia_quest.rpy
 │   │   │   ├── guild_progress.rpy
-│   │   │   ├── legacy_order.rpy
 │   │   │   ├── quest_board.rpy
 │   │   │   ├── quest_catalog.rpy
 │   │   │   └── quest_logic.rpy
@@ -173,6 +181,7 @@
 │   │   ├── zz_aurelia_aspect_smoke.rpy
 │   │   ├── zz_aurelia_holy_smoke.rpy
 │   │   ├── zz_cave_depth_smoke.rpy
+│   │   ├── zz_character_registry.rpy
 │   │   ├── zz_cheat_items_smoke.rpy
 │   │   ├── zz_combat_achievements_smoke.rpy
 │   │   ├── zz_combat_action_budget_smoke.rpy
@@ -876,6 +885,9 @@
 
 | Скрипт | Назначение |
 | --- | --- |
+| `characters/registry.rpy` | Каталог, выборка профилей и регистрация изображений. |
+| `characters/functions.rpy` | Получение имён, аватаров, портретов и спрайтов. |
+| `characters/*.rpy` | Объявления говорящих и данные отдельных персонажей. |
 | `core/calendar.rpy` | Календарь, вычисление часа и даты, чтение времени. |
 | `core/game_music.rpy` | Продолжение партии, очередь музыки и восстановление трека. |
 | `core/save_load.rpy` | Порядок обработчиков загрузки и глобальный сценарий after_load. |
@@ -890,7 +902,6 @@
 | `features/combat/combat_controls.rpy` | Общие боевые виджеты, справка и текст прогноза. |
 | `features/combat/combat_passives.rpy` | Таблица пассивов, применение эффектов и кража ключей. |
 | `features/combat/dungeon_combat.rpy` | Общие формулы боя, характеристики врагов, спрайты и аварийный рывок. |
-| `features/combat/legacy_migration.rpy` | Переход со старого одиночного боя и прежний экран управления. |
 | `features/combat/squad_battle_controller.rpy` | Точки входа боя, цикл ходов, возврат результата и состояние сессии. |
 | `features/combat/squad_battle_screen.rpy` | Поле боя, отрисовка состояния и выбор действий. |
 | `features/combat/squad_combat.rpy` | Модель SquadCombat, очередь ходов, эффекты, цели и формулы. |
@@ -928,7 +939,7 @@
 | `features/equipment/equipment.rpy` | Назначение, серийные ID, прочность, качество, модификаторы и подбор ремонта. |
 | `features/equipment/equipment_screen.rpy` | Снаряжение персонажа, выбор слота и карточки предметов. |
 | `features/events/alive.rpy` | Состояние случайных событий, проверка доступности, cooldown и выбор по RNG. |
-| `features/inventory/inventory.rpy` | Структура стека, вместимость, перемещение, добавление, расход и миграции. |
+| `features/inventory/inventory.rpy` | Структура стека, вместимость, перемещение, добавление и расход. |
 | `features/inventory/inventory_screen.rpy` | Сумка, стеки, фильтры, карточки и drag-and-drop. |
 | `features/inventory/item_actions.rpy` | Составные действия употребления еды, напитка и зелий. |
 | `features/items/item_text.rpy` | Локализованный вывод имён и количества материалов. |
@@ -947,7 +958,6 @@
 | `features/player/player.rpy` | Параметры Найры, HP/MP, опыт, отдых, эффекты еды и статистика. |
 | `features/player/player_panels.rpy` | Сборка листа персонажа, профиль, умения и таланты. |
 | `features/player/satiety.rpy` | Сытость Найры и союзников, бонусы к характеристикам и предупреждение о голоде. |
-| `features/quests/legacy_order.rpy` | Сохранённый контракт заказа на слизь. |
 | `features/quests/quest_board.rpy` | Доска, журнал, трекер и отображение статусов задач. |
 | `features/quests/quest_catalog.rpy` | Категории, цели и награды заданий. |
 | `features/quests/quest_logic.rpy` | Приём, сроки, состояние, события, выдача наград и восстановление. |
@@ -1005,12 +1015,13 @@
 | `tests/zz_aurelia_aspect_smoke.rpy` | Проверки `aurelia_aspect_smoke`, `aurelia_aspect_combat_smoke`, `aurelia_alive_smoke`. |
 | `tests/zz_aurelia_holy_smoke.rpy` | Дневная встреча, пожертвования, сохранение, откат и прохождение канализации. |
 | `tests/zz_cave_depth_smoke.rpy` | Проверки `cave_depth_smoke`, `cave_aggression_smoke`, `cave_two_bosses_smoke`, `cave_effect_smoke`. |
+| `tests/zz_character_registry.rpy` | Проверка реестра и доступности поз. |
 | `tests/zz_cheat_items_smoke.rpy` | Проверки `cheat_items_smoke`. |
-| `tests/zz_combat_achievements_smoke.rpy` | Проверки `cpa_achievements_rollback`, `cpa_achievements_journal`, `cpa_achievement_migration`, `cpa_asset_paths`, `cpa_visual_results`, `cpa_combat_input`. |
+| `tests/zz_combat_achievements_smoke.rpy` | Проверки `cpa_achievements_rollback`, `cpa_achievements_journal`, `cpa_achievement_reload`, `cpa_asset_paths`, `cpa_visual_results`, `cpa_combat_input`. |
 | `tests/zz_combat_action_budget_smoke.rpy` | Проверки `combat_action_budget_equipment`, `combat_action_budget_ui`. |
 | `tests/zz_combat_controls_smoke.rpy` | Проверки `combat_enemy_inspection`, `combat_controls_desktop`, `combat_controls_touch`, `combat_redesign_save_smoke`, `ui13_rollback_smoke`. |
 | `tests/zz_combat_passives_smoke.rpy` | Проверки `combat_passives_smoke`. |
-| `tests/zz_cooking_inventory_battle_smoke.rpy` | Проверки `cib_kitchen_progress`, `cib_atomic_purchase`, `cib_recipe_experiment`, `cib_inventory`, `cib_battle_background`, `cib_inventory_migration`, `cib_rollback`, `cib_window_aspects`. |
+| `tests/zz_cooking_inventory_battle_smoke.rpy` | Проверки `cib_kitchen_progress`, `cib_atomic_purchase`, `cib_recipe_experiment`, `cib_inventory`, `cib_battle_background`, `cib_inventory_reload`, `cib_rollback`, `cib_window_aspects`. |
 | `tests/zz_creation_tutorial_smoke.rpy` | Проверки `creation_tutorial_smoke`. |
 | `tests/zz_dialogue_skip_smoke.rpy` | Проверки `dialogue_skip_smoke`, `redesign_choice_modes_smoke`. |
 | `tests/zz_dungeon_reveal_smoke.rpy` | Проверки `dungeon_reveal_smoke`. |
@@ -1024,7 +1035,7 @@
 | `tests/zz_lockpicking_smoke.rpy` | Проверки `lockpicking_rules_smoke`, `lockpicking_key_smoke`, `boss_key_drop_smoke`, `chest_loot_full_bag`, `lockpicking_save_smoke`. |
 | `tests/zz_momo_morning_smoke.rpy` | Проверки `momo_morning_guide_smoke`. |
 | `tests/zz_momo_rps_smoke.rpy` | Проверки `momo_rps_smoke`, `contact_profile_smoke`, `dormitory_guests_smoke`, `momo_monday_kitchen_smoke`, `cafeteria_aurelia_profile_smoke`. |
-| `tests/zz_quest_system_smoke.rpy` | Проверки `quest_board_smoke`, `quest_inventory_period_smoke`, `quest_save_deadline_smoke`, `quest_reward_types_smoke`, `quest_legacy_order_smoke`, `quest_rollback_smoke`, `quest_copper_source_smoke`. |
+| `tests/zz_quest_system_smoke.rpy` | Проверки `quest_board_smoke`, `quest_inventory_period_smoke`, `quest_save_deadline_smoke`, `quest_reward_types_smoke`, `quest_order_reload_smoke`, `quest_rollback_smoke`, `quest_copper_source_smoke`. |
 | `tests/zz_satiety_smoke.rpy` | Проверки сытости, кормления союзников, смены дня, сохранения и rollback. |
 | `tests/zz_squad_smoke.rpy` | Проверки `squad_management_battle_smoke`, `squad_timeline_smoke`, `squad_cave_group_smoke`, `ui13_compositions_smoke`, `ui13_downed_ally_smoke`. |
 | `tests/zz_starter_cave_random_smoke.rpy` | Проверки `starter_cave_random_smoke`, `starter_cave_trap_ore_smoke`, `daily_food_smoke`. |

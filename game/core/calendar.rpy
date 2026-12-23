@@ -75,8 +75,3 @@ init python:
 
     def calendar_start_day(day, month):
         _calendar_set_datetime(day, month, calendar_period_start_hours["morning"])
-
-    def _calendar_migrate_save():
-        if "hour" not in game_calendar:
-            calendar_set_period(game_calendar["time_of_day"])
-            renpy.block_rollback()

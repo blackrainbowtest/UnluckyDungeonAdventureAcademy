@@ -302,9 +302,6 @@ translate english strings:
     old "Отмена"
     new "Cancel"
 
-    old "Каменная рука · [combat_arm_hp]/[arm_max_hp]"
-    new "Stone arm · [combat_arm_hp]/[arm_max_hp]"
-
     old "Каменная рука сломана"
     new "Stone arm broken"
 

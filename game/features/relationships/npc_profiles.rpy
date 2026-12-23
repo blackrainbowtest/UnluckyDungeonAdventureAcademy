@@ -36,7 +36,7 @@ init python:
         return player_contacts.get(npc_id, {}).get("friendship", initial)
 
     def character_can_act(npc_id, activity):
-        dates = momo_action_dates if npc_id == "momo" else npc_action_dates.get(npc_id, {})
+        dates = npc_action_dates.get(npc_id, {})
         return dates.get(activity) != (game_calendar["day"], game_calendar["month"])
 
     def character_change_friendship(npc_id, activity, amount):
@@ -44,10 +44,8 @@ init python:
             return
         previous = character_friendship(npc_id)
         current = previous + character_friendship_delta(npc_id, amount)
-        if npc_id == "momo":
-            day01_add_momo_contact()
         player_contacts.setdefault(npc_id, {})["friendship"] = current
-        dates = momo_action_dates if npc_id == "momo" else npc_action_dates.setdefault(npc_id, {})
+        dates = npc_action_dates.setdefault(npc_id, {})
         dates[activity] = (game_calendar["day"], game_calendar["month"])
         if activity == "talk":
             quest_event("talk", npc_id)
@@ -74,13 +72,6 @@ init python:
         if item_id in profile["dislikes"]:
             return "disliked"
         return character_extra_food_tastes.get(npc_id, {}).get(item_id, "neutral")
-
-    def character_profile_portrait(npc_id):
-        portrait = npc_dialogue_portraits.get(npc_id)
-        if portrait and renpy.loadable(portrait):
-            return portrait
-        sprite = "images/characters/{0}/sprites/{0}_neutral.webp".format(npc_id)
-        return sprite if renpy.loadable(sprite) else None
 
 init python:
     def forge_initial_friendship():

@@ -38,7 +38,7 @@ testcase combat_action_budget_ui:
     assert id "squad_actions_bonus"
     assert eval squad_battle.actions_left("main") == 1 and squad_battle.actions_left("bonus") == 1
     run SetDict(renpy.session, "action_budget_test_time", squad_battle.units["nyra"]["time"])
-    run SetDict(renpy.session, "action_budget_test_turn", getattr(squad_battle, "turn_number", 1))
+    run SetDict(renpy.session, "action_budget_test_turn", squad_battle.turn_number)
     click id "squad_menu_defense"
     click id "squad_action_guard"
     click id "squad_confirm"

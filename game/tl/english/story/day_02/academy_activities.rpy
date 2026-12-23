@@ -87,21 +87,3 @@ translate english academy_trader_94d68ede:
 
     # merchant "Есть зелья, продукты и инструменты. Покажи, что лежит в сумке, и я скажу, что могу выкупить."
     merchant "I sell potions, food, and tools. Show me what’s in your bag and I’ll tell you what I can buy."
-
-# game/story/day_02/academy_activities.rpy:141
-translate english academy_slime_order_a7951f6d:
-
-    # "Этот заказ уже выполнен."
-    "This order has already been filled."
-
-# game/story/day_02/academy_activities.rpy:143
-translate english academy_slime_order_ba5e94a2:
-
-    # "Лазарет академии просит принести слизь для занятий по алхимии."
-    "The academy infirmary needs slime for alchemy classes."
-
-# game/story/day_02/academy_activities.rpy:147
-translate english academy_slime_order_3ff47323:
-
-    # "[order_result!t]"
-    "[order_result!t]"

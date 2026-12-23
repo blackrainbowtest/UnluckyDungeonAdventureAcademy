@@ -3,13 +3,13 @@ transform nyra_exit_left:
     offset (0, 0)
     easein 0.65 xpos -665
 
-transform day01_partner_enter:
-    day01_partner_position
+transform partner_enter:
+    partner_position
     xpos 3225
     easeout 1.25 xpos 1840
 
-transform day01_partner_exit_right:
-    day01_partner_position
+transform partner_exit_right:
+    partner_position
     offset (0, 0)
     easein 0.65 xpos 3225
 
@@ -25,11 +25,10 @@ init python:
     def exit_scene_sprites():
         exits = {
             "nyra": nyra_exit_left,
-            "day01_nyra_sprite": nyra_exit_left,
-            "day01_director_sprite": day01_partner_exit_right,
-            "day01_momo_sprite": day01_partner_exit_right,
-            "day01_unknown_student_sprite": day01_partner_exit_right,
-            "day01_tv_presenter_sprite": day01_partner_exit_right,
+            "director": partner_exit_right,
+            "momo": partner_exit_right,
+            "unknown_student": partner_exit_right,
+            "tv_presenter": partner_exit_right,
         }
         tags = [tag for tag in renpy.get_showing_tags(sort=True) if tag in exits]
         if not tags:

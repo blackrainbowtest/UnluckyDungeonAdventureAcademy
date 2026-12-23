@@ -128,9 +128,6 @@ translate english strings:
     old "Стать невидимой ([training_invisibility_cost] MP)"
     new "Turn invisible ([training_invisibility_cost] MP)"
 
-    old "[combat_enemy_name!t] · [combat_hp] HP. У Найры [player['hp']] HP и [player['mp']] MP."
-    new "[combat_enemy_name!t] · [combat_hp] HP. Nyra has [player['hp']] HP and [player['mp']] MP."
-
     old "Ударить"
     new "Strike"
 

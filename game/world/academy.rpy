@@ -19,7 +19,6 @@
 
 # game/academy.rpy
 
-define aurelia_cafeteria_seated_art = "images/characters/aurelia/sprites/aurelia_cafeteria_seated.png"
 
 define location_period_suffixes = {
     "morning": ("_morning", "_day"),
@@ -105,8 +104,8 @@ label academy_location:
     if location_id == "academy_guild":
         show expression guild_passer() as guild_hall_passer
 
-    if location_id == "dining_hall" and academy_aurelia_at_table() and renpy.loadable(aurelia_cafeteria_seated_art):
-        show expression Transform(aurelia_cafeteria_seated_art, xysize=(config.screen_width, config.screen_height)) as aurelia_seated
+    if location_id == "dining_hall" and academy_aurelia_at_table() and character_has_sprite("aurelia", "cafeteria_seated"):
+        show expression Transform(character_sprite_path("aurelia", "cafeteria_seated"), xysize=(config.screen_width, config.screen_height)) as aurelia_seated
 
     if renpy.get_screen("academy_time_cover"):
         hide screen academy_time_cover

@@ -75,8 +75,8 @@ screen dungeon_map_nodes(rooms, current_room, id_prefix, markers, origin):
                         color "#58EB78"
 
 label dungeon_hide_expedition_scene:
-    hide day01_nyra_sprite
-    hide starter_cave_nyra
+    hide nyra
+    hide nyra
     hide screen starter_cave_map
     hide training_slime_sprite
     hide training_beetle_sprite

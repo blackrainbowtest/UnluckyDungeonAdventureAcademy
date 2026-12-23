@@ -4,8 +4,8 @@ default guild_quest_tutorial = False
 label guild_school_morning:
     $ guild_school_morning_seen = True
     $ quest_begin_story("momo_guild_breakfast")
-    show day01_nyra_sprite yawning at nyra_courtyard_position
-    show day01_momo_sprite curious at day01_partner_position
+    show nyra yawning at nyra_courtyard_position
+    show momo curious at partner_position
     window auto
     momo "Постой, Найра! Остановку пока отложим, а то опять потеряешься. Сначала завтрак и уроки."
     momo "После завтрака я отмечу в журнале алхимию. В «Активных» можешь сменить задание или снять отслеживание, а пройденные лежат в «Завершённых»."
@@ -29,7 +29,7 @@ label guild_school_morning:
 label guild_school_breakfast:
     $ world_state["current_location"] = "dormitory_5_kitchen"
     scene day01_bg_dormitory_05_kitchen
-    show day01_nyra_sprite neutral at nyra_courtyard_position
+    show nyra neutral at nyra_courtyard_position
     window hide
     while True:
         call screen day_02_breakfast_cooking

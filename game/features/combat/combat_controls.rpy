@@ -37,9 +37,7 @@ init python:
         if side == "enemy":
             path = encyclopedia_art + entity + ".webp"
             return path if renpy.loadable(path) else None
-        if entity == "nyra":
-            return nyra_avatars.get(player["avatar"])
-        return character_profile_portrait(entity)
+        return character_portrait(entity)
 
     def combat_forecast_text(forecast):
         if forecast is None:

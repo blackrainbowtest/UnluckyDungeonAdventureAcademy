@@ -21,3 +21,10 @@ define -5 aurelia_profile = {
 }
 
 define aurelia = Character(aurelia_name, image="aurelia")
+
+define 5 aurelia_data = character_data(
+    "aurelia", aurelia_name, aurelia,
+    profile=aurelia_profile, short_name=aurelia_short_name,
+    poses="neutral greeting warm_smile thinking talking listening explaining curious confused worried farewell",
+    fallbacks={"healing": "worried", "praying": "thinking", "devout": "explaining", "holding_food_basket": "talking", "sad": "worried", "relieved": "warm_smile"},
+)

@@ -99,13 +99,6 @@ init python:
             return day_02_aurelia_met
         return npc_id in player_contacts
 
-    def _restore_monster_victory_counts():
-        global monster_victory_counts
-        if "monster_victory_counts" not in globals():
-            monster_victory_counts = {}
-            renpy.block_rollback()
-
-
     def player_exp_for_level(level):
         steps = level - 1
         return steps * player_first_level_xp + player_level_xp_step * steps * (steps - 1) // 2
@@ -141,10 +134,7 @@ init python:
         return max(0, player_stat_value("luck") - 5)
 
     def player_talent(category):
-        talent = player.get("talents", {}).get(category)
-        if category == "passive" and talent not in combat_passives["nyra"]:
-            return "critical_hit"
-        return "endurance" if talent == "agility" else talent
+        return player["talents"].get(category)
 
     def player_sync_mana_capacity():
         player["max_mp"] = (player_start_max_mp + 4 * (player_stat_value("mana") - 5)
@@ -207,11 +197,6 @@ init python:
         if points:
             achievement_event("level")
         return amount, points
-
-    def _restore_player_levels():
-        if _apply_player_levels():
-            renpy.block_rollback()
-
 
     def change_player_hp(amount):
         maximum = player.get("max_hp", player_start_max_hp)

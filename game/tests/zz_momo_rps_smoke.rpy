@@ -9,7 +9,7 @@ label momo_rps_smoke_start:
 testcase momo_rps_smoke:
     run Language(None)
     run Start("momo_rps_smoke_start")
-    assert eval momo_is_present() and momo_can_act("rps")
+    assert eval momo_is_present() and character_can_act("momo", "rps")
     click id "momo_visit"
     click "Сыграть в «Камень, ножницы, бумага»"
     click id "momo_rps_rock"
@@ -19,20 +19,20 @@ testcase momo_rps_smoke:
     click id "momo_rps_rock"
     advance until id "momo_visit"
     assert eval game_calendar["hour"] == 13
-    assert eval not momo_can_act("rps") and momo_can_act("bowls")
-    assert eval 43 <= momo_friendship() <= 45
+    assert eval not character_can_act("momo", "rps") and character_can_act("momo", "bowls")
+    assert eval 43 <= character_friendship("momo") <= 45
     click id "momo_visit"
     pause until screen "choice"
     assert not "Сыграть в «Камень, ножницы, бумага»"
     assert "Сыграть в три миски"
     run SetDict(player_contacts["momo"], "friendship", 99)
     run Function(momo_change_friendship, "gift", 6)
-    assert eval momo_friendship() == 100 and momo_bond_earned
+    assert eval character_friendship("momo") == 100 and momo_bond_earned
     click "Сыграть в три миски"
     advance until screen "choice"
     click "Левая миска"
     advance until id "shared_room_to_corridor"
-    assert eval game_calendar["hour"] == 14 and not momo_can_act("bowls")
+    assert eval game_calendar["hour"] == 14 and not character_can_act("momo", "bowls")
     assert not id "momo_visit"
     exit
 
@@ -49,7 +49,7 @@ label dormitory_guests_smoke_start:
 testcase contact_profile_smoke:
     run Language(None)
     run Start("dormitory_guests_smoke_start")
-    run Function(day01_add_momo_contact)
+    run Function(add_momo_contact)
     run SetVariable("day_02_aurelia_met", True)
     click id "corridor_dormitory_5_lounge"
     assert id "momo_visit"
@@ -76,7 +76,7 @@ testcase contact_profile_smoke:
     assert eval "Сейчас · Столовая" in str(renpy.get_widget("character_profile", "character_schedule_status").text)
     click id "character_contact_profile_close"
     assert id "nyra_contact_aurelia"
-    assert eval inventory_has("bread_with_jam") and momo_can_act("gift")
+    assert eval inventory_has("bread_with_jam") and character_can_act("momo", "gift")
     exit
 
 testcase dormitory_guests_smoke:
@@ -106,12 +106,12 @@ testcase dormitory_guests_smoke:
     click id "character_profile_gift"
     click id "player_panel_close"
     pause until screen "choice"
-    assert eval game_calendar["hour"] == 16 and momo_can_act("gift")
+    assert eval game_calendar["hour"] == 16 and character_can_act("momo", "gift")
     click "Угостить едой"
     click id "character_food_bread_with_jam"
     click id "character_food_confirm"
     pause until id "relationship_change_number"
-    assert eval momo_friendship() == 46 and not inventory_has("bread_with_jam")
+    assert eval character_friendship("momo") == 46 and not inventory_has("bread_with_jam")
     advance until id "momo_visit"
     assert eval game_calendar["hour"] == 17
     click id "momo_visit"
@@ -168,7 +168,7 @@ testcase momo_monday_kitchen_smoke:
     advance until screen "choice"
     click "Налей нам по полчашки. Если слабый, дадим ему ещё минуту."
     advance until id "shared_room_to_corridor"
-    assert eval game_calendar["hour"] == 9 and not momo_can_act("talk")
+    assert eval game_calendar["hour"] == 9 and not character_can_act("momo", "talk")
     assert eval character_current_room("momo") is None
     assert eval character_next_meeting("momo") == (0, 12, "dormitory_5_corridor")
     assert not id "momo_in_room"
