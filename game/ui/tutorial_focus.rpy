@@ -95,7 +95,7 @@ screen tutorial_focus(owner, target, guide="momo"):
                     $ portrait = character_profile_portrait(guide)
                     if portrait:
                         add Transform(portrait, xysize=(68, 68), fit="contain")
-                    $ speaker = _("Аурелия") if guide == "aurelia" else _("Момо")
+                    $ speaker = aurelia_short_name if guide == "aurelia" else momo_name
                     text _("{speaker} · Вот же она! У ассасинов внимательность тоже прокачивается?").format(speaker=renpy.translate_string(speaker)):
                         yalign 0.5
                         size 37

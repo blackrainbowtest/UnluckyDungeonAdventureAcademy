@@ -36,11 +36,11 @@ label momo_rps_match(momo_rps_in_lounge=False):
         return rps_nyra_score - rps_momo_score
 
     if rps_nyra_score > rps_momo_score:
-        day01_momo "Победа твоя. В следующий раз нарисую карту твоих ходов." id day_02_short_break_80e47962
+        momo "Победа твоя. В следующий раз нарисую карту твоих ходов." id day_02_short_break_80e47962
     elif rps_nyra_score < rps_momo_score:
-        day01_momo "Я выиграла! Наконец-то победа, для которой не надо читать карту." id day_02_short_break_9f5e4fc8
+        momo "Я выиграла! Наконец-то победа, для которой не надо читать карту." id day_02_short_break_9f5e4fc8
     else:
-        day01_momo "Ничья. Тогда решающий раунд оставим на другую перемену." id day_02_short_break_716f26e0
+        momo "Ничья. Тогда решающий раунд оставим на другую перемену." id day_02_short_break_716f26e0
 
     $ quest_event("minigame", "momo_rps")
     $ quest_complete_story("momo_school_break")

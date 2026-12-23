@@ -6,7 +6,7 @@ label dialogue_skip_smoke_start:
     $ quick_menu = True
     $ player["name"] = "Найра"
     nyra "Проверка реплики Найры."
-    day01_momo "Проверка реплики Момо."
+    momo "Проверка реплики Момо."
     "Проверка текста без говорящего."
     jump academy_location
 
@@ -47,7 +47,7 @@ label redesign_choice_smoke_start:
     show day01_momo_sprite happy at day01_partner_position
     $ squad_battle = SquadCombat("slime", None, 1, None, ())
     show screen squad_battle_scene(squad_battle)
-    day01_momo "Проверка реплики Момо."
+    momo "Проверка реплики Момо."
     $ redesign_long_option = ("I'd like to double-check the map and talk to everyone before we leave the academy for the lower caves. " * 4 if _preferences.language == "english" else "Я хочу свериться с картой и поговорить со всеми, прежде чем мы уйдём из академии в нижние пещеры. " * 4)
     menu:
         "[redesign_long_option]":

@@ -2,7 +2,7 @@
 label day_01_nyra_room:
     $ calendar_set_period("evening")
     show day01_momo_sprite pointing
-    day01_momo "А вот и твоя комната!"
+    momo "А вот и твоя комната!"
     show day01_nyra_sprite excited
     nyra "Наконец-то!"
     $ player["room_access"] = True
@@ -19,20 +19,20 @@ label day_01_nyra_room:
     show day01_nyra_sprite excited
     nyra "Даже телевизор!"
     nyra "И всё это только моё?"
-    day01_momo "Конечно!"
+    momo "Конечно!"
     show day01_nyra_sprite happy
-    day01_momo "А если захочешь компании, ты знаешь, где меня искать."
+    momo "А если захочешь компании, ты знаешь, где меня искать."
     show day01_nyra_sprite grateful
     nyra "Спасибо за сегодняшний день."
-    day01_momo "Мне тоже было очень весело."
+    momo "Мне тоже было очень весело."
     show day01_momo_sprite presenting
-    day01_momo "Когда останешься одна, посмотри на значки посередине. По ним сразу поймёшь, чем здесь можно воспользоваться. Кровать для отдыха, а компьютер, если захочешь посидеть ещё немного."
-    day01_momo "Когда начнёшь клевать носом, выбери кровать, а потом «Спать». Проснёшься уже утром."
+    momo "Когда останешься одна, посмотри на значки посередине. По ним сразу поймёшь, чем здесь можно воспользоваться. Кровать для отдыха, а компьютер, если захочешь посидеть ещё немного."
+    momo "Когда начнёшь клевать носом, выбери кровать, а потом «Спать». Проснёшься уже утром."
     nyra "Договорились. Только гляну, что там по телевизору."
     show day01_momo_sprite waving
-    day01_momo "Отдыхай! Завтра тебя ждёт много нового."
+    momo "Отдыхай! Завтра тебя ждёт много нового."
     nyra "Спокойной ночи, Момо!"
-    day01_momo "Спокойной ночи!"
+    momo "Спокойной ночи!"
     hide day01_momo_sprite
     with dissolve
     show day01_nyra_sprite neutral
@@ -51,20 +51,20 @@ label day_01_watch_tv:
     show screen story_television("report")
     with dissolve
     "Найра включает телевизор."
-    day01_tv_presenter "Добрый вечер! Сегодня в нашей программе мы расскажем о самых распространённых ошибках начинающих искателей приключений."
-    day01_tv_presenter "Ошибка номер один: отправляться в путешествие без карты."
-    day01_tv_presenter "Согласно последним исследованиям, многие начинающие искатели приключений умудряются заблудиться даже на территории собственной академии."
+    tv_presenter "Добрый вечер! Сегодня в нашей программе мы расскажем о самых распространённых ошибках начинающих искателей приключений."
+    tv_presenter "Ошибка номер один: отправляться в путешествие без карты."
+    tv_presenter "Согласно последним исследованиям, многие начинающие искатели приключений умудряются заблудиться даже на территории собственной академии."
     show day01_nyra_sprite shocked
     nyra "ДА ОТКУДА ВЫ ЗНАЕТЕ?!"
     show screen story_television("ad")
     "Найра переключает канал."
-    day01_commercial "Устали постоянно теряться? Попробуйте наш новый магический компас!"
+    commercial "Устали постоянно теряться? Попробуйте наш новый магический компас!"
     show screen story_television("weather")
     "Найра снова переключает канал."
-    day01_tv_presenter "А теперь прогноз погоды."
+    tv_presenter "А теперь прогноз погоды."
     show day01_nyra_sprite relieved
     nyra "Наконец-то что-то нормальное."
-    day01_tv_presenter "Завтра ожидается прекрасная погода для прогулок и путешествий."
+    tv_presenter "Завтра ожидается прекрасная погода для прогулок и путешествий."
     hide screen story_television
     with dissolve
     call day_01_momo_phone_chat from day_01_after_momo_phone_chat
@@ -94,7 +94,7 @@ screen day_01_room_bed():
 label day_01_momo_phone_chat:
     window hide
     $ day01_play_sound("audio/sfx/phone_notification.ogg")
-    $ phone_contact = _("Момо")
+    $ phone_contact = momo_name
     $ phone_avatar = character_profile_portrait("momo")
     $ phone_messages = ((False, _("Привееет!")),)
     call screen story_phone_chat(phone_contact, phone_avatar, phone_messages)

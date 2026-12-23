@@ -36,7 +36,7 @@ define momo_conversations = {
     ),
 }
 
-image aurelia_dormitory_sprite neutral = day01_sprite("aurelia", "neutral", _("Аурелия Фоксблейд"), renpy.list_files())
+image aurelia_dormitory_sprite neutral = day01_sprite("aurelia", "neutral", aurelia_name, renpy.list_files())
 
 default momo_room_talks = {}
 default momo_personal_talks = ()
@@ -108,7 +108,7 @@ label momo_free_roam_menu:
 label momo_free_roam_finish:
     if momo_new_bond:
         show day01_momo_sprite explaining
-        day01_momo "[momo_bond_reply!t]"
+        momo "[momo_bond_reply!t]"
         $ renpy.notify(renpy.translate_string(_("Дружба с Момо · постоянно +{amount} к атаке")).format(amount=momo_bond_attack))
 
     $ calendar_advance_hour()
@@ -173,25 +173,25 @@ label aurelia_lounge_gift:
     jump aurelia_lounge_finish
 
 label momo_talk(momo_scene):
-    day01_momo "[momo_scene[0]!t]"
-    menu (question=renpy.translate_string(momo_scene[0]), question_speaker=_("Момо"), question_portrait=character_profile_portrait("momo")):
+    momo "[momo_scene[0]!t]"
+    menu (question=renpy.translate_string(momo_scene[0]), question_speaker=momo_name, question_portrait=character_profile_portrait("momo")):
         "[momo_scene[1]!t]":
             $ momo_new_bond = momo_change_friendship("talk", 8)
             show day01_momo_sprite happy
-            day01_momo "[momo_scene[3]!t]"
+            momo "[momo_scene[3]!t]"
         "[momo_scene[2]!t]":
             $ momo_new_bond = momo_change_friendship("talk", -5)
             show day01_momo_sprite neutral
-            day01_momo "[momo_scene[4]!t]"
+            momo "[momo_scene[4]!t]"
     return momo_new_bond
 
 label momo_lounge_followup(outcome):
     if outcome == "sofa":
-        day01_momo "Мы теперь начинаем у дивана, если кто-то занят за столом. Аурелия пришла на второй раунд и обыграла меня с первой попытки."
+        momo "Мы теперь начинаем у дивана, если кто-то занят за столом. Аурелия пришла на второй раунд и обыграла меня с первой попытки." id momo_lounge_followup_95ed9e7c
     elif outcome == "later":
-        day01_momo "Представляешь, Аурелия оставила мне место рядом с собой. Пока ждали остальных, она успела выучить все правила."
+        momo "Представляешь, Аурелия оставила мне место рядом с собой. Пока ждали остальных, она успела выучить все правила." id momo_lounge_followup_6b8c3961
     else:
-        day01_momo "Мы с Аурелией потом ещё сыграли. Она попросила в следующий раз объяснять правила обычным голосом. Мой шёпот, говорит, слышно через всю комнату."
+        momo "Мы с Аурелией потом ещё сыграли. Она попросила в следующий раз объяснять правила обычным голосом. Мой шёпот, говорит, слышно через всю комнату." id momo_lounge_followup_91d4ebc8
     return
 
 define momo_bond_reply = _("Если перед боем страшно, сожми рукоять и медленно выдохни. Меня это спасает, когда руки дрожат. А если забудешь, представь, что я рядом и напоминаю.")
@@ -201,8 +201,8 @@ define momo_bowls_miss = _("Пусто! Но у меня припасено ещ
 
 label momo_bowls:
     $ momo_hidden_bowl = renpy.random.randint(1, 3)
-    day01_momo "[momo_bowls_prompt!t]"
-    menu (question=renpy.translate_string(momo_bowls_prompt), question_speaker=_("Момо"), question_portrait=character_profile_portrait("momo")):
+    momo "[momo_bowls_prompt!t]"
+    menu (question=renpy.translate_string(momo_bowls_prompt), question_speaker=momo_name, question_portrait=character_profile_portrait("momo")):
         "Левая миска":
             $ momo_bowl_choice = 1
         "Средняя миска":
@@ -213,9 +213,9 @@ label momo_bowls:
     if momo_bowl_choice == momo_hidden_bowl:
         $ momo_new_bond = momo_change_friendship("bowls", 7)
         show day01_momo_sprite excited
-        day01_momo "[momo_bowls_win!t]"
+        momo "[momo_bowls_win!t]"
     else:
         $ momo_new_bond = momo_change_friendship("bowls", 3)
         show day01_momo_sprite giggling
-        day01_momo "[momo_bowls_miss!t]"
+        momo "[momo_bowls_miss!t]"
     return momo_new_bond

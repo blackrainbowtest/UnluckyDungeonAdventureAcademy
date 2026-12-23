@@ -1,6 +1,6 @@
 label school_long_dialogue_test:
     $ long_line = "Найра записала номер метки и все повороты до библиотеки. " * 40
-    day01_momo "[long_line]"
+    momo "[long_line]"
     $ school_long_line_done = True
     "Следующая реплика."
     return

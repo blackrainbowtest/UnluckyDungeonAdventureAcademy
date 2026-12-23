@@ -36,7 +36,7 @@ screen nyra_character_sheet_content(initial_tab, owner, tutorial_food=None, batt
     $ panel_width, panel_height = (2180, 1260) if renpy.variant("touch") else (2100, 1200)
     $ side_margin = (config.screen_width - panel_width) // 2
     $ top_margin = (config.screen_height - panel_height) // 2
-    $ name = player["name"] or renpy.translate_string(_("Найра"))
+    $ name = player["name"] or renpy.translate_string(nyra_name)
     key "game_menu" action close
     add "gui/overlay/confirm.png"
 
@@ -145,7 +145,7 @@ screen nyra_profile_content():
         vbox:
             xsize 1080
             spacing 14
-            text player["name"] or renpy.translate_string(_("Найра")):
+            text player["name"] or renpy.translate_string(nyra_name):
                 id "profile_name"
                 size 58
                 bold True

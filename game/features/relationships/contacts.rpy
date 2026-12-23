@@ -3,7 +3,7 @@ default player_contacts = {}
 init python:
     def day01_add_momo_contact():
         player_contacts.setdefault("momo", {
-            "name": "Момо",
+            "name": momo_name,
             "residence": "Общежитие №5",
             "status": "подруга",
             "friendship": 40,

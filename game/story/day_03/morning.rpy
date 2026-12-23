@@ -7,9 +7,9 @@ label guild_school_morning:
     show day01_nyra_sprite yawning at nyra_courtyard_position
     show day01_momo_sprite curious at day01_partner_position
     window auto
-    day01_momo "Постой, Найра! Остановку пока отложим, а то опять потеряешься. Сначала завтрак и уроки."
-    day01_momo "После завтрака я отмечу в журнале алхимию. В «Активных» можешь сменить задание или снять отслеживание, а пройденные лежат в «Завершённых»."
-    day01_momo "И позавтракай. Можешь съесть хлеб с вареньем, который я принесла вчера, или приготовить себе порцию на кухне."
+    momo "Постой, Найра! Остановку пока отложим, а то опять потеряешься. Сначала завтрак и уроки."
+    momo "После завтрака я отмечу в журнале алхимию. В «Активных» можешь сменить задание или снять отслеживание, а пройденные лежат в «Завершённых»."
+    momo "И позавтракай. Можешь съесть хлеб с вареньем, который я принесла вчера, или приготовить себе порцию на кухне."
     if not inventory_has("bread_with_jam") and not (inventory_has("bread") and inventory_has("jam")):
         $ inventory_add("bread_with_jam", allow_overflow=True)
     if not inventory_has("bread"):

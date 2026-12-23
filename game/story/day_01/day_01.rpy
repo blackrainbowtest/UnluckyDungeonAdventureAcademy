@@ -1,12 +1,5 @@
 default day_01_completed = False
 
-define day01_unknown_student = Character("Незнакомка", image="unknown_student")
-define day01_director = Character("Директор", image="director")
-define day01_momo = Character("Момо", image="momo")
-define day01_tv_presenter = Character("Телеведущий", image="tv_presenter")
-define day01_commercial = Character("Реклама")
-define day01_momo_message = Character("Момо (сообщение)", kind=day01_momo)
-
 init python:
     def day01_register_at_academy():
         player["academy_registered"] = True

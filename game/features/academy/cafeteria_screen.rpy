@@ -24,7 +24,7 @@ screen academy_cafeteria_table():
             spacing 18
             text "{:02d}:00".format(game_calendar["hour"]) size 36 color "#E9B2FF"
             if academy_aurelia_at_table():
-                text _("Аурелия Фоксблейд") size 44 color "#FFF1C1"
+                text aurelia_name size 44 color "#FFF1C1"
                 text _("Разговор и угощение занимают по 1 ч.") size 30 color "#E9B2FF"
                 textbutton _("Поговорить"):
                     id "academy_lunch_talk"

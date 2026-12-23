@@ -32,9 +32,9 @@ label character_visit_busy(npc_id):
 label character_visit_remark(npc_id, remark):
     window auto
     if npc_id == "momo":
-        day01_momo "[remark!t]"
+        momo "[remark!t]"
     elif npc_id == "aurelia":
-        day_02_aurelia "[remark!t]"
+        aurelia "[remark!t]"
     else:
         ironclad "[remark!t]"
     return

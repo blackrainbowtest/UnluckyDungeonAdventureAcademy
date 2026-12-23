@@ -19,12 +19,12 @@ label character_offer_food(npc_id):
         $ gift_new_bond = momo_change_friendship("gift", gift_points)
         if gift_affinity == "liked":
             show day01_momo_sprite excited
-        day01_momo "[gift_line!t]"
+        momo "[gift_line!t]"
         return gift_new_bond
 
     $ character_change_friendship(npc_id, "gift", gift_points)
     if npc_id == "ironclad":
         ironclad "[gift_line!t]"
     else:
-        day_02_aurelia "[gift_line!t]"
+        aurelia "[gift_line!t]"
     return False

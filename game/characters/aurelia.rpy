@@ -19,3 +19,5 @@ define -5 aurelia_profile = {
         "disliked": _("Слишком сладко. Забери себе, пока я не придумала, кого этим угостить."),
     },
 }
+
+define aurelia = Character(aurelia_name, image="aurelia")

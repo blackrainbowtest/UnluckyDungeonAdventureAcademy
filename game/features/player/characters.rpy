@@ -27,7 +27,7 @@ define nyra_avatars = {
 # Каталог персонажей.
 define game_characters = {
     "nyra": {
-        "name": _("Найра"),
+        "name": nyra_name,
         "avatars": [
             "nyra_01",
             "nyra_02",

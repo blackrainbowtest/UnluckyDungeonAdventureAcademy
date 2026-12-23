@@ -2,64 +2,64 @@ translate english aurelia_day_talk_62bb5d89:
     nyra "You sounded completely different when we spoke after dark."
 
 translate english aurelia_day_talk_1edf34ed:
-    day_02_aurelia "The academy gives me a chance to understand what's happening to me. At home they expected me to pull myself together."
+    aurelia "The academy gives me a chance to understand what's happening to me. At home they expected me to pull myself together."
 
 translate english aurelia_day_talk_031895c5:
-    day_02_aurelia "If I lose control, people might stop trusting me even with the things I know how to help with. That's what scares me."
+    aurelia "If I lose control, people might stop trusting me even with the things I know how to help with. That's what scares me."
 
 translate english aurelia_day_talk_ee0ea11c:
     nyra "If you ever want to tell me more, I'll listen."
 
 translate english aurelia_night_talk_321f10f0:
-    day_02_aurelia "Aurelia Foxblade. If anyone adds ‘Saint,’ come ask me again in the morning. I'm in no mood for titles right now."
+    aurelia "Aurelia Foxblade. If anyone adds ‘Saint,’ come ask me again in the morning. I'm in no mood for titles right now."
 
 translate english aurelia_night_talk_5bfb4699:
     "Aurelia unclasped the collar of her white cloak and regarded Nyra with open curiosity."
 
 translate english aurelia_night_talk_427d06df:
-    day_02_aurelia "Come closer. I want to hear what you want when you don't have to give the right answer."
+    aurelia "Come closer. I want to hear what you want when you don't have to give the right answer."
 
 translate english aurelia_night_talk_5651067b:
     nyra "Do you talk to everyone like this after sunset?"
 
 translate english aurelia_night_talk_f688298d:
-    day_02_aurelia "Some people blush. Some get angry. You asked a question. Now I'm curious what you'll ask next."
+    aurelia "Some people blush. Some get angry. You asked a question. Now I'm curious what you'll ask next."
 
 translate english alive_aurelia_night_game_d5bc3e92:
-    day_02_aurelia "If I win, you read your game night invitation out loud. Look at me while you say it."
+    aurelia "If I win, you read your game night invitation out loud. Look at me while you say it."
 
 translate english alive_aurelia_night_game_a7d9eec3:
-    day01_momo "It says, ‘I'd love to see you there.’ It's just an invitation."
+    momo "It says, ‘I'd love to see you there.’ It's just an invitation."
 
 translate english alive_aurelia_night_game_41cdbb90:
-    day_02_aurelia "Exactly. And you've folded it three times already to keep me from seeing it. Nyra, what should I put up?"
+    aurelia "Exactly. And you've folded it three times already to keep me from seeing it. Nyra, what should I put up?"
 
 translate english alive_aurelia_night_game_b587063e:
     nyra "If you lose, you have to invite someone yourself. One sentence, out loud."
 
 translate english alive_aurelia_night_game_4dd00c00:
-    day_02_aurelia "All right. Nyra, want to play with me? There. I didn't even have to lose."
+    aurelia "All right. Nyra, want to play with me? There. I didn't even have to lose."
 
 translate english alive_aurelia_night_game_2249a2fd:
-    day01_momo "Oh. Can you just do that?"
+    momo "Oh. Can you just do that?"
 
 translate english alive_aurelia_night_game_e4fbcfc3:
     nyra "You can always invite someone after the game if you feel like it. Hands up."
 
 translate english alive_aurelia_night_game_e39015f1:
-    day_02_aurelia "All right. On three, Momo. You're smiling. Does that mean you're throwing rock again?"
+    aurelia "All right. On three, Momo. You're smiling. Does that mean you're throwing rock again?"
 
 translate english alive_aurelia_night_game_26e669f1:
-    day01_momo "Definitely not rock now!"
+    momo "Definitely not rock now!"
 
 translate english alive_aurelia_night_game_a174426d:
     nyra "Ask Momo what she wants."
 
 translate english alive_aurelia_night_game_92f5d834:
-    day01_momo "I just want to play. Then I'll read the invitation if you'll listen."
+    momo "I just want to play. Then I'll read the invitation if you'll listen."
 
 translate english alive_aurelia_night_game_6a36ecc2:
-    day_02_aurelia "Deal. Beat me first."
+    aurelia "Deal. Beat me first."
 
 translate english strings:
 

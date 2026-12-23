@@ -1,4 +1,4 @@
-define npc_profiles_by_id = {
+define character_profiles = {
     "momo": momo_profile,
     "aurelia": aurelia_profile,
     "ironclad": ironclad_profile,

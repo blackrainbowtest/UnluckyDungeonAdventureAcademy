@@ -12,3 +12,5 @@ define -5 ironclad_profile = {
         "neutral": _("Спасибо. Поставлю подальше от горна и съем, когда остынет заготовка."),
     },
 }
+
+define ironclad = Character(ironclad_name, image="ironclad")

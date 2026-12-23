@@ -1,4 +1,3 @@
-define liriel = Character(_("Лириэль"), image="liriel")
 default guild_herb_evening_seen = False
 
 init 1 python hide:
@@ -10,7 +9,7 @@ init 1 python hide:
     }.items():
         path = "images/characters/liriel/sprites/liriel_" + pose + ".webp"
         renpy.image(("guild_liriel_sprite", pose),
-                    day01_sprite("liriel", pose if path in art else fallback, _("Лириэль"), art))
+                    day01_sprite("liriel", pose if path in art else fallback, liriel_name, art))
 
 transform guild_companion_position:
     xcenter 1255
@@ -29,20 +28,20 @@ label guild_first_registration:
     show aurelia_dormitory_sprite greeting at day01_partner_position
     window auto
     if not day_02_aurelia_met:
-        day_02_aurelia "Ты Найра? Я Аурелия Фоксблейд. Момо говорила, что ты сегодня училась читать следы."
+        aurelia "Ты Найра? Я Аурелия Фоксблейд. Момо говорила, что ты сегодня училась читать следы."
         $ character_change_friendship("aurelia", "introduction", 15)
         $ day_02_aurelia_met = True
-    day_02_aurelia "Найра, есть минутка? Мне из сиротского приюта прислали записку. Серебролист для перевязок закончился."
+    aurelia "Найра, есть минутка? Мне из сиротского приюта прислали записку. Серебролист для перевязок закончился."
     show day01_nyra_sprite curious
     nyra "А что случилось? Столько раненых?"
     show aurelia_dormitory_sprite thinking
-    day_02_aurelia "Одна разбитая коленка. Потом ещё две девочки решили разбить свои точно так же. Им понравилось, что старшая получила после перевязки варенье."
+    aurelia "Одна разбитая коленка. Потом ещё две девочки решили разбить свои точно так же. Им понравилось, что старшая получила после перевязки варенье."
     show day01_nyra_sprite smile
     nyra "И ты дала варенье всем троим?"
     show aurelia_dormitory_sprite warm_smile
-    day_02_aurelia "Всем четырём. Та, которая удержалась на ногах, тоже заслужила. Пойдёшь со мной за травой? Ты разберёшь следы, а я знаю, где её искать."
+    aurelia "Всем четырём. Та, которая удержалась на ногах, тоже заслужила. Пойдёшь со мной за травой? Ты разберёшь следы, а я знаю, где её искать."
     nyra "Пойду. Куда сначала?"
-    day_02_aurelia "В гильдию. Я помогу оформить пропуск. В прошлый раз Лириэль вернула мой бланк за то, что я вместо своей фамилии написала благословение."
+    aurelia "В гильдию. Я помогу оформить пропуск. В прошлый раз Лириэль вернула мой бланк за то, что я вместо своей фамилии написала благословение."
 
     $ world_state["current_location"] = "academy_guild"
     scene guild_hall_bg
@@ -51,7 +50,7 @@ label guild_first_registration:
     show aurelia_dormitory_sprite talking at guild_companion_position
     show guild_liriel_sprite greeting at day01_partner_position
     liriel "Аурелия! Если это опять просьба добавить в бланк строку для молитвы, строка «Примечания» всё ещё в твоём распоряжении."
-    day_02_aurelia "Сегодня я привела Найру. Хочу записаться с ней на сбор серебролиста."
+    aurelia "Сегодня я привела Найру. Хочу записаться с ней на сбор серебролиста."
     show guild_liriel_sprite explaining
     liriel "Тогда начнём с фамилии. У кого только имя, можно написать имя. У кого восемь фамилий, прошу выбрать любимую."
     "Лириэль подвинула бланк. Аурелия показала, куда вписать имя, и расписалась в графе сопровождающей."
@@ -72,12 +71,12 @@ label guild_first_registration:
     scene expression day01_background("dormitory_05_corridor", _("Общежитие № 5"))
     show day01_nyra_sprite relieved at nyra_courtyard_position
     show aurelia_dormitory_sprite farewell at day01_partner_position
-    day_02_aurelia "Завтра после уроков пойдём к воротам вместе. А сегодня нам надо хорошенько отдохнуть."
+    aurelia "Завтра после уроков пойдём к воротам вместе. А сегодня нам надо хорошенько отдохнуть."
     hide aurelia_dormitory_sprite
     show day01_momo_sprite presenting at day01_partner_position, sprite_happy
     $ inventory_add("energy_drink", allow_overflow=True)
     $ inventory_add("bread_with_jam", allow_overflow=True)
-    day01_momo "Держи энергетик на завтра и хлеб с вареньем на завтрак. Бонусные ячейки энергии трать в тот же день: утром они сгорают."
+    momo "Держи энергетик на завтра и хлеб с вареньем на завтрак. Бонусные ячейки энергии трать в тот же день: утром они сгорают."
     $ world_state["current_location"] = "dormitory_5"
     return
 
@@ -111,12 +110,12 @@ label guild_liriel_visit:
                     $ guild_herb_report = "bypass_joke"
                     liriel "Хорошо. В следующий раз возьми подпись второй стороны."
         nyra "И ещё. За поляной паутина. Я отметила место."
-        day_02_aurelia "Я обещала прикрывать её. В итоге она первой заметила, где мы обе могли вляпаться."
+        aurelia "Я обещала прикрывать её. В итоге она первой заметила, где мы обе могли вляпаться."
         show guild_liriel_sprite warm_smile
         liriel "Первое поручение закрыто. За травы держи плату. После четырёх поручений сможешь подать на ранг E."
         $ quest_claim(guild_herb_order)
         show aurelia_dormitory_sprite warm_smile
-        day_02_aurelia "Отнесу их в приют. Дети, конечно, будут жаловаться, что промывать ссадины холодно. Постараюсь пережить этот суд."
+        aurelia "Отнесу их в приют. Дети, конечно, будут жаловаться, что промывать ссадины холодно. Постараюсь пережить этот суд."
         liriel "На доске появится задание у сторожки. Там кто-то сгрыз подпорку. Хороший повод проверить, что ты помнишь о жуках."
     elif quest_status(guild_beetle_order) == "ready":
         liriel "Жука записала. Сторожку подопрут до вечера. Хорошо, что ты сначала осмотрела балки."
@@ -175,11 +174,11 @@ label guild_herb_evening:
     $ guild_phone_headline = (_("Местная ассасинка обезвредила слизня. Слизень от комментариев отказался.") if beginner_forest_stream_fought
                              else _("Местная ассасинка завершила переговоры с липкой стороной."))
     $ guild_phone_messages = ((False, guild_phone_headline),)
-    call screen story_phone_chat(_("Момо"), character_profile_portrait("momo"), guild_phone_messages, guild_evening_replies)
+    call screen story_phone_chat(momo_name, character_profile_portrait("momo"), guild_phone_messages, guild_evening_replies)
     $ guild_evening_answer = _return
     $ guild_phone_messages += ((True, dict(guild_evening_replies)[guild_evening_answer]),
                                (False, guild_evening_reactions[guild_evening_answer]))
-    call screen story_phone_chat(_("Момо"), character_profile_portrait("momo"), guild_phone_messages, finished=True)
+    call screen story_phone_chat(momo_name, character_profile_portrait("momo"), guild_phone_messages, finished=True)
     hide day01_nyra_sprite
     return
 

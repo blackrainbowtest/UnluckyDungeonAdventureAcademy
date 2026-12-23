@@ -24,9 +24,9 @@ label day_02_short_break:
     show screen hud(story_mode=True)
     window auto
 
-    day01_momo "Ну как тебе первый урок? Карта понятная? Ты всегда отвечаешь так уверенно?"
+    momo "Ну как тебе первый урок? Карта понятная? Ты всегда отвечаешь так уверенно?" id day_02_short_break_1c2a66be
     nyra "Понравилось. Карту поняла. Уверенно — через раз."
-    day01_momo "А я уверенно держала карту вверх ногами. Давай до звонка три раунда в камень, ножницы, бумагу?"
+    momo "А я уверенно держала карту вверх ногами. Давай до звонка три раунда в камень, ножницы, бумагу?" id day_02_short_break_1da2408f
 
     $ quest_begin_story("momo_school_break")
     jump momo_rps_match
@@ -41,25 +41,25 @@ label academy_magic_lesson:
     show day01_nyra_sprite thinking at nyra_courtyard_position
     window auto
     if "magic" in academy_completed_subjects:
-        academy_instructor "Зажгите огонёк и удерживайте его на месте, пока я считаю до трёх."
+        instructor "Зажгите огонёк и удерживайте его на месте, пока я считаю до трёх." id academy_magic_lesson_9c0367c9
         "Огонёк Найры дрогнул, но не погас."
     else:
         "Над ладонью инструктора зажёгся маленький белый огонёк."
-        academy_instructor "Выберите одну точку над ладонью. Дышите ровно и удерживайте внимание на этой точке, даже если огонёк дрогнет."
-        academy_instructor "Что сделать, если свет начал мерцать?"
+        instructor "Выберите одну точку над ладонью. Дышите ровно и удерживайте внимание на этой точке, даже если огонёк дрогнет." id academy_magic_lesson_c571468a
+        instructor "Что сделать, если свет начал мерцать?" id academy_magic_lesson_ff6f1e28
         menu (keep_question=True):
             "Вернуть внимание к выбранной точке и дышать ровно.":
-                academy_instructor "Верно."
+                instructor "Верно." id academy_magic_lesson_94fd5129
             "Задержать дыхание и следить за каждым движением огонька.":
-                academy_instructor "Так ты будешь отвлекаться на каждое колебание."
-        academy_instructor "Продолжай дышать и возвращай внимание к одной точке. Когда фокус устойчив, свет выравнивается."
+                instructor "Так ты будешь отвлекаться на каждое колебание." id academy_magic_lesson_1f57f714
+        instructor "Продолжай дышать и возвращай внимание к одной точке. Когда фокус устойчив, свет выравнивается." id academy_magic_lesson_f00b82f1
         "Найра удержала свой первый огонёк до конца упражнения."
 
     $ academy_finish_lesson(magic_slot)
     if academy_first_school_day() and not quest_completed("momo_first_cafeteria"):
         hide lesson_instructor
         show day01_momo_sprite happy at day01_partner_enter, sprite_happy
-        day01_momo "Пойдём обедать? Столовая тут же, в левом корпусе. Покажу, где лучше сесть."
+        momo "Пойдём обедать? Столовая тут же, в левом корпусе. Покажу, где лучше сесть." id academy_magic_lesson_aabf9dcd
         "Момо отметила дорогу к столовой." id academy_magic_lesson_e71afbef
         $ quest_begin_story("momo_first_cafeteria")
         $ momo_morning_stage = "cafeteria"
@@ -76,17 +76,17 @@ label academy_monsters_lesson:
     show training_slime_sprite at guild_companion_position
     window auto
     if "monsters" in academy_completed_subjects:
-        academy_instructor "Посмотрите на след под слизнем. Зарисуйте, где полоса обрывается насухо, а где тянется дальше."
+        instructor "Посмотрите на след под слизнем. Зарисуйте, где полоса обрывается насухо, а где тянется дальше." id academy_monsters_lesson_09171df2
         "Найра отметила непрерывный след на схеме."
     else:
         "Инструктор поставил на стол лоток. Слизень переполз через покрытое пылью дно."
-        academy_instructor "Когда монстра не видно, посмотрите, что осталось на земле. Какой след мог оставить этот слизень?"
+        instructor "Когда монстра не видно, посмотрите, что осталось на земле. Какой след мог оставить этот слизень?" id academy_monsters_lesson_0ccbabf6
         menu (keep_question=True):
             "Непрерывную блестящую полосу.":
-                academy_instructor "Верно."
+                instructor "Верно." id academy_monsters_lesson_94fd5129
             "Два ряда мелких отпечатков лап.":
-                academy_instructor "По таким отпечаткам я бы искал кого-нибудь с лапами."
-        academy_instructor "Слизень скользит всем телом. За ним остаётся непрерывная блестящая полоса без отпечатков лап."
+                instructor "По таким отпечаткам я бы искал кого-нибудь с лапами." id academy_monsters_lesson_ae7211da
+        instructor "Слизень скользит всем телом. За ним остаётся непрерывная блестящая полоса без отпечатков лап." id academy_monsters_lesson_d3d1c463
 
     $ academy_finish_lesson(monsters_slot)
     if momo_morning_stage == "monsters_lesson":
@@ -103,10 +103,10 @@ label day_02_lunch_bell:
     window auto
     if world_state["current_location"] in ("dining_hall", "academy_left_wing", "academy_classroom"):
         show day01_momo_sprite curious at day01_partner_position
-        day01_momo "Звонок! Уже два часа, пора в класс на монстроведение."
+        momo "Звонок! Уже два часа, пора в класс на монстроведение." id day_02_lunch_bell_49e196a7
         hide day01_momo_sprite
     else:
-        day01_momo_message "Уже два часа, звенит звонок! Возвращайся в класс на монстроведение."
+        momo_message "Уже два часа, звенит звонок! Возвращайся в класс на монстроведение." id day_02_lunch_bell_04de8d38
     $ day_02_lunch_bell_heard = True
     return
 
@@ -114,9 +114,9 @@ label day_02_after_classes:
     show day01_momo_sprite happy at day01_partner_position
     $ tomorrow_subjects = ", ".join(renpy.translate_string(academy_subject_names[subject])
         for subject in academy_weekly_schedule[(calendar_weekday() + 1) % len(academy_weekdays)])
-    day01_momo "На сегодня всё! Завтра по расписанию — [tomorrow_subjects]."
+    momo "На сегодня всё! Завтра по расписанию — [tomorrow_subjects]." id day_02_after_classes_ddbc00a0
     if not guild_can_register():
-        day01_momo "Если хочешь заработать монет в учебном подземелье, загляни на доску заданий в главном коридоре. Там ищут, кто принесёт слизь."
+        momo "Если хочешь заработать монет в учебном подземелье, загляни на доску заданий в главном коридоре. Там ищут, кто принесёт слизь." id day_02_after_classes_fcf7dbe1
         nyra "Спасибо. Сначала решу, куда мне хочется пойти."
     $ day_02_after_classes_done = True
     if guild_can_register():

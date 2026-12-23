@@ -22,12 +22,12 @@ label day_02_morning:
     $ day01_play_sound("audio/sfx/door_knock.ogg")
     "Момо дважды постучала в дверь."
     show day01_momo_sprite curious at day01_partner_position
-    day01_momo "Найра, подъём! Если поторопимся, ещё успеем позавтракать до занятий."
+    momo "Найра, подъём! Если поторопимся, ещё успеем позавтракать до занятий."
     nyra "Уже утро? Я только на минутку закрыла глаза."
-    day01_momo "Это было вчера вечером."
+    momo "Это было вчера вечером."
     show day01_nyra_sprite surprised
     nyra "Я знала, что кровать слишком удобная. Так, где тут умыться?"
-    day01_momo "Сначала выйди в коридор. Я отмечу дверь, а дальше покажу, куда свернуть."
+    momo "Сначала выйди в коридор. Я отмечу дверь, а дальше покажу, куда свернуть."
     $ momo_morning_stage = "wash"
     $ momo_morning_mistakes = 0
     $ energy_spend(3)
@@ -56,7 +56,7 @@ label day_02_breakfast_at_counter:
 
     show day01_nyra_sprite happy
     nyra "Готово! Варенье даже осталось на хлебе."
-    day01_momo "Теперь открой инвентарь, нажми на хлеб с вареньем и выбери «Употребить»."
+    momo "Теперь открой инвентарь, нажми на хлеб с вареньем и выбери «Употребить»."
 
 label day_02_breakfast_eating:
     menu:
@@ -69,7 +69,7 @@ label day_02_breakfast_eating:
         jump day_02_breakfast_eating
 
     nyra "М-м, вкусно. Теперь можно и на занятия."
-    day01_momo "Пойдём. Если поторопимся, ещё успеем занять места."
+    momo "Пойдём. Если поторопимся, ещё успеем занять места."
 
     $ world_state["current_location"] = "academy_courtyard"
     scene day01_bg_academy_main_square
@@ -77,7 +77,7 @@ label day_02_breakfast_eating:
     show day01_momo_sprite curious at day01_partner_position
     with dissolve
     "На площади уже собирались студенты. Момо махнула Найре, и они вместе пересекли двор."
-    day01_momo "Вон главный корпус. Держись рядом, пока я не свернула за второй порцией варенья."
+    momo "Вон главный корпус. Держись рядом, пока я не свернула за второй порцией варенья."
 
     $ world_state["current_location"] = "academy_hall"
     scene day01_bg_academy_main_hall
@@ -85,7 +85,7 @@ label day_02_breakfast_eating:
     show day01_momo_sprite curious at day01_partner_position
     with dissolve
     nyra "Дошли. И даже раньше звонка."
-    day01_momo "Класс в левом корпусе. Я займу нам места, увидимся на занятиях!"
+    momo "Класс в левом корпусе. Я займу нам места, увидимся на занятиях!"
 
     $ calendar_set_hour(academy_lesson_hours[0][0])
     hide screen hud

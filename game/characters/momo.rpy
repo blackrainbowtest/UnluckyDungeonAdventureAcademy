@@ -12,3 +12,7 @@ define -5 momo_profile = {
         "disliked": _("Спасибо, что подумала обо мне. Овощной суп мне совсем не по вкусу."),
     },
 }
+
+define momo = Character(momo_name, image="momo")
+
+define momo_message = Character(_("Момо (сообщение)"), kind=momo)

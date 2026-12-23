@@ -7,20 +7,20 @@ translate english academy_cafeteria_sit_aeab9b8a:
 # game/story/day_02/cafeteria.rpy:36
 translate english academy_cafeteria_sit_31a3be7e:
 
-    # day_02_aurelia "Вы ищете место? Садитесь к нам. Ой… ко мне. Я забыла, что сегодня обедаю одна."
-    day_02_aurelia "Looking for a seat? Join us. Oh… join me. I forgot I was eating alone today."
+    # aurelia "Вы ищете место? Садитесь к нам. Ой… ко мне. Я забыла, что сегодня обедаю одна."
+    aurelia "Looking for a seat? Join us. Oh… join me. I forgot I was eating alone today."
 
 # game/story/day_02/cafeteria.rpy:37
 translate english academy_cafeteria_sit_4d922482:
 
-    # day01_momo "Найра, знакомься. Это Святая Аурелия."
-    day01_momo "Nyra, meet Saint Aurelia."
+    # momo "Найра, знакомься. Это Святая Аурелия."
+    momo "Nyra, meet Saint Aurelia."
 
 # game/story/day_02/cafeteria.rpy:38
 translate english academy_cafeteria_sit_74cfc06c:
 
-    # day_02_aurelia "Просто Аурелия, пожалуйста. А то я сейчас разолью чай, и будет неловко за титул."
-    day_02_aurelia "Just Aurelia, please. I’m about to spill my tea, and that would be embarrassing with a title like that."
+    # aurelia "Просто Аурелия, пожалуйста. А то я сейчас разолью чай, и будет неловко за титул."
+    aurelia "Just Aurelia, please. I’m about to spill my tea, and that would be embarrassing with a title like that."
 
 # game/story/day_02/cafeteria.rpy:39
 translate english academy_cafeteria_sit_3da24eb8:
@@ -37,8 +37,8 @@ translate english academy_cafeteria_sit_7ba573aa:
 # game/story/day_02/cafeteria.rpy:67
 translate english academy_cafeteria_talk_96c3c860:
 
-    # day_02_aurelia "Как прошёл твой первый урок? Я в первый день держала карту боком и думала, что вход нарисовали на стене."
-    day_02_aurelia "How was your first lesson? On my first day I held the map sideways and thought they’d drawn the entrance on the wall."
+    # aurelia "Как прошёл твой первый урок? Я в первый день держала карту боком и думала, что вход нарисовали на стене."
+    aurelia "How was your first lesson? On my first day I held the map sideways and thought they’d drawn the entrance on the wall."
 
 # game/story/day_02/cafeteria.rpy:68
 translate english academy_cafeteria_talk_8c26150a:
@@ -49,14 +49,14 @@ translate english academy_cafeteria_talk_8c26150a:
 # game/story/day_02/cafeteria.rpy:69
 translate english academy_cafeteria_talk_97274000:
 
-    # day_02_aurelia "Хорошая мысль. Я бы ещё отмечала путь обратно, пока он свеж в памяти. Если захочешь потренироваться с картой, садись рядом."
-    day_02_aurelia "Good thinking. I’d mark the way back while it’s still fresh in your mind. If you ever want to practice with a map, come sit with me."
+    # aurelia "Хорошая мысль. Я бы ещё отмечала путь обратно, пока он свеж в памяти. Если захочешь потренироваться с картой, садись рядом."
+    aurelia "Good thinking. I’d mark the way back while it’s still fresh in your mind. If you ever want to practice with a map, come sit with me."
 
 # game/story/day_02/cafeteria.rpy:72
 translate english academy_cafeteria_talk_e89d4bb5:
 
-    # day_02_aurelia "Ты уже решила, куда пойдёшь после занятий? Я обычно остаюсь здесь допить чай, пока в коридоре не станет тише."
-    day_02_aurelia "Have you decided where you’ll go after class? I usually finish my tea here while the corridor quiets down."
+    # aurelia "Ты уже решила, куда пойдёшь после занятий? Я обычно остаюсь здесь допить чай, пока в коридоре не станет тише."
+    aurelia "Have you decided where you’ll go after class? I usually finish my tea here while the corridor quiets down."
 
 # game/story/day_02/cafeteria.rpy:73
 translate english academy_cafeteria_talk_873a8434:

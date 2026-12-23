@@ -1,5 +1,3 @@
-define day_02_aurelia = Character(_("Аурелия Фоксблейд"), image="aurelia")
-
 default day_02_aurelia_talked = False
 default aurelia_cafeteria_followup_seen = False
 
@@ -15,8 +13,8 @@ label day_02_first_cafeteria:
     show day01_nyra_sprite curious at nyra_courtyard_position
     show day01_momo_sprite presenting at day01_partner_position
     window auto
-    day01_momo "Смотри, в меню сверху стандартный студенческий обед. Каждая студентка может взять его бесплатно один раз в день, на большой перемене с двенадцати до двух."
-    day01_momo "Нажми «Купить обед», а у самой верхней строки выбери бесплатную порцию."
+    momo "Смотри, в меню сверху стандартный студенческий обед. Каждая студентка может взять его бесплатно один раз в день, на большой перемене с двенадцати до двух."
+    momo "Нажми «Купить обед», а у самой верхней строки выбери бесплатную порцию."
     jump academy_location
 
 label day_02_return_to_lesson:
@@ -33,7 +31,7 @@ label academy_first_cafeteria_lunch:
         show day01_nyra_sprite smile at nyra_courtyard_position
         show day01_momo_sprite happy at day01_partner_position
         window auto
-        day01_momo "Получилось! Держи обед в сумке, если сейчас не голодна. Перед монстроведением вернёмся в класс."
+        momo "Получилось! Держи обед в сумке, если сейчас не голодна. Перед монстроведением вернёмся в класс."
     jump academy_location
 
 label academy_cafeteria_buy:
@@ -49,10 +47,10 @@ label academy_cafeteria_sit:
         show aurelia_dormitory_sprite greeting at aurelia_cafeteria_position
         window auto
         "Девушка за столом убрала белый плащ со свободного стула и подвинулась." id academy_cafeteria_sit_aeab9b8a
-        day_02_aurelia "Вы ищете место? Садитесь к нам. Ой… ко мне. Я забыла, что сегодня обедаю одна." id academy_cafeteria_sit_31a3be7e
-        day01_momo "Найра, знакомься. Это Святая Аурелия." id academy_cafeteria_sit_4d922482
+        aurelia "Вы ищете место? Садитесь к нам. Ой… ко мне. Я забыла, что сегодня обедаю одна." id academy_cafeteria_sit_31a3be7e
+        momo "Найра, знакомься. Это Святая Аурелия." id academy_cafeteria_sit_4d922482
         show aurelia_dormitory_sprite warm_smile
-        day_02_aurelia "Просто Аурелия, пожалуйста. А то я сейчас разолью чай, и будет неловко за титул." id academy_cafeteria_sit_74cfc06c
+        aurelia "Просто Аурелия, пожалуйста. А то я сейчас разолью чай, и будет неловко за титул." id academy_cafeteria_sit_74cfc06c
         nyra "Если что, мы скажем, что это был обряд." id academy_cafeteria_sit_3da24eb8
         "Аурелия смущённо улыбнулась и поставила чашку подальше от края." id academy_cafeteria_sit_7ba573aa
         $ character_change_friendship("aurelia", "introduction", 15)
@@ -110,12 +108,12 @@ label academy_cafeteria_table:
 label academy_cafeteria_talk:
     window auto
     if not day_02_aurelia_talked:
-        day_02_aurelia "Как прошёл твой первый урок? Я в первый день держала карту боком и думала, что вход нарисовали на стене."
+        aurelia "Как прошёл твой первый урок? Я в первый день держала карту боком и думала, что вход нарисовали на стене." id academy_cafeteria_talk_96c3c860
         nyra "Я боялась перепутать развилки. Оказалось, если найти метку на стене, дальше проще."
-        day_02_aurelia "Хорошая мысль. Я бы ещё отмечала путь обратно, пока он свеж в памяти. Если захочешь потренироваться с картой, садись рядом."
+        aurelia "Хорошая мысль. Я бы ещё отмечала путь обратно, пока он свеж в памяти. Если захочешь потренироваться с картой, садись рядом." id academy_cafeteria_talk_97274000
         $ day_02_aurelia_talked = True
     elif not aurelia_cafeteria_followup_seen:
-        day_02_aurelia "Ты уже решила, куда пойдёшь после занятий? Я обычно остаюсь здесь допить чай, пока в коридоре не станет тише."
+        aurelia "Ты уже решила, куда пойдёшь после занятий? Я обычно остаюсь здесь допить чай, пока в коридоре не станет тише." id academy_cafeteria_talk_e89d4bb5
         nyra "Посмотрю, хватит ли у меня сил заглянуть на тренировочную площадку."
         $ aurelia_cafeteria_followup_seen = True
     call aurelia_holy_topics from academy_after_aurelia_holy_topics

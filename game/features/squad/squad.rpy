@@ -57,7 +57,7 @@ init python:
 
     def squad_display_name(npc_id):
         if npc_id == "nyra":
-            return player["name"] or renpy.translate_string(_("Найра"))
+            return player["name"] or renpy.translate_string(nyra_name)
         return renpy.translate_string(character_profiles[npc_id]["name"])
 
     def squad_sprite(npc_id):
