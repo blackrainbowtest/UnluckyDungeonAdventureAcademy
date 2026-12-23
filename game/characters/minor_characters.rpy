@@ -1,0 +1,5 @@
+define -10 unknown_student_name = _("Незнакомка")
+define -10 tv_presenter_name = _("Телеведущий")
+define -10 commercial_name = _("Реклама")
+define -10 merchant_name = _("Торговец")
+define -10 instructor_name = _("Инструктор")
