@@ -1,3 +1,5 @@
+define momo_sprite_aliases = {"happy": "smile"}
+
 init python:
     def day01_play_sound(path):
         if renpy.loadable(path):
@@ -27,6 +29,8 @@ init python:
                     return candidate
             return None
 
+        if character_id == "momo":
+            emotion = momo_sprite_aliases.get(emotion, emotion)
         asset = asset_for(emotion) or asset_for("neutral")
         if asset:
             return Transform(

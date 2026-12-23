@@ -29,7 +29,6 @@
 
 | Файл | Кадр |
 | --- | --- |
-| `game/images/characters/momo/sprites/momo_showing_compass.png` | Момо показывает раскрытый компас. Прозрачный кадр с тем же масштабом и положением корпуса, что у `momo_presenting.png`. |
 | `game/images/ui/story/momo_compass_closeup.png` | Компас крупно, с читаемой стрелкой. Прозрачный квадрат 512 × 512. |
 | `game/images/items/small/momo_magic_compass.png` | Иконка того же компаса для сумки. Прозрачный квадрат 256 × 256. |
 | `game/images/locations/forest_bus_interior.png` | Салон автобуса, переднее сиденье и открывающееся окно. |

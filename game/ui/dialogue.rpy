@@ -30,6 +30,15 @@ init python:
                 if character_registry[npc_id]["character"] is speaker:
                     return path
 
+    def momo_dialogue_portrait():
+        attributes = renpy.get_attributes("day01_momo_sprite")
+        if attributes:
+            emotion = momo_sprite_aliases.get(attributes[0], attributes[0])
+            path = "images/characters/momo/sprites/momo_" + emotion + ".webp"
+            if renpy.loadable(path):
+                return Transform(path, crop=(150, 0, 760, 760), xzoom=-1.0)
+        return npc_dialogue_portraits.get("momo")
+
 
 define 20 npc_dialogue_portraits = {
     key: data["portrait"] for key, data in character_registry.items() if data["portrait"]
