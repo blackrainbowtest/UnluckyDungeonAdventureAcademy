@@ -133,6 +133,7 @@ define item_database = {
     },
 
     "guild_exit_permit": {
+        "icons": {"small": "images/items/small/guild_exit_permit.webp"},
         "name": _("Пропуск гильдии"),
         "description": _("Именной пропуск для выхода через главные ворота академии на гильдейские вылазки."),
         "type": "key",
@@ -145,12 +146,23 @@ define item_database = {
         "max_stack": 1,
         "icons": {"small": "images/items/small/momo_magic_compass.png"},
     },
-    "forest_pebble": {"name": _("Камешек"), "type": "resource", "rarity": "common", "max_stack": 5},
-    "forest_twig": {"name": _("Сухая ветка"), "type": "resource", "rarity": "common", "max_stack": 5},
-    "forest_dry_leaf": {"name": _("Сухой лист"), "type": "resource", "rarity": "common", "max_stack": 5},
-    "forest_mushroom": {"name": _("Сумеречный гриб"), "type": "resource", "rarity": "uncommon", "max_stack": 5},
-    "forest_amber": {"name": _("Лесной янтарь"), "type": "resource", "rarity": "rare", "max_stack": 5},
+    "forest_pebble": {
+        "icons": {"small": "images/items/small/forest_pebble.webp"},
+        "name": _("Камешек"), "type": "resource", "rarity": "common", "max_stack": 5},
+    "forest_twig": {
+        "icons": {"small": "images/items/small/forest_twig.webp"},
+        "name": _("Сухая ветка"), "type": "resource", "rarity": "common", "max_stack": 5},
+    "forest_dry_leaf": {
+        "icons": {"small": "images/items/small/forest_dry_leaf.webp"},
+        "name": _("Сухой лист"), "type": "resource", "rarity": "common", "max_stack": 5},
+    "forest_mushroom": {
+        "icons": {"small": "images/items/small/forest_mushroom.webp"},
+        "name": _("Сумеречный гриб"), "type": "resource", "rarity": "uncommon", "max_stack": 5},
+    "forest_amber": {
+        "icons": {"small": "images/items/small/forest_amber.webp"},
+        "name": _("Лесной янтарь"), "type": "resource", "rarity": "rare", "max_stack": 5},
     "silverleaf": {
+        "icons": {"small": "images/items/small/silverleaf.webp"},
         "name": _("Серебролист"),
         "description": _("Трава с парными листьями, серебристыми снизу. Заказ для перевязочной приюта."),
         "type": "quest",

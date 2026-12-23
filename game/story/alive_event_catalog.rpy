@@ -43,7 +43,7 @@ define alive_events = {
 
 init python:
     def alive_pick_event(location):
-        if not day_01_completed or location not in alive_events_by_location:
+        if not day_01_completed:
             return None
         day = calendar_elapsed_days()
         if day < 2 and not day_02_after_classes_done:

@@ -100,25 +100,24 @@ define quest_definitions = {
         "category": "lesson", "source": "academy_board", "location": "quest_board", "waypoint": "training_grounds", "waypoint_button": "training_entry",
         "objectives": (("deliver", "slime", academy_order_slime),),
         "rewards": {"gold": academy_order_gold},
-        "cancel": True,
     },
     "test_slimes": {
         "title": _("Победа над слизнем"), "description": _("Победи слизня в учебном подземелье."),
         "category": "daily", "source": "academy_board", "repeat": "daily", "waypoint": "training_grounds", "waypoint_button": "training_entry",
         "objectives": (("kill", "slime", 1),), "rewards": {"gold": 3},
-        "test": True, "cancel": True,
+        "test": True,
     },
     "test_copper": {
         "title": _("Медная жила"), "description": _("Добудь медную руду и передай её на доске."),
         "category": "weekly", "source": "academy_board", "repeat": "weekly", "waypoint": "training_grounds", "waypoint_button": "starter_cave_entry",
         "objectives": (("gather", "copper_ore", 2), ("deliver", "copper_ore", 2)),
-        "rewards": {"xp": 3, "items": {"lockpick": 1}}, "test": True, "cancel": True,
+        "rewards": {"xp": 3, "items": {"lockpick": 1}}, "test": True,
     },
     "test_cooking": {
         "title": _("Хлеб с вареньем"), "description": _("Приготовь блюдо после принятия задания."), "waypoint": "dormitory_5_kitchen", "waypoint_button": "kitchen_counter",
         "category": "side", "source": "academy_board",
         "objectives": (("cook", "bread_with_jam", 1),),
-        "rewards": {"items": {"apple": 1}}, "test": True, "cancel": True,
+        "rewards": {"items": {"apple": 1}}, "test": True,
     },
     "test_lesson": {
         "title": _("Учебный день"), "description": _("Заверши любое занятие академии."), "waypoint": "academy_classroom", "waypoint_button": "academy_visit_lesson",
@@ -225,6 +224,6 @@ define quest_definitions = {
         "title": _("Сундук в пещере"), "description": _("Открой сундук с добычей в Начальной пещере."), "waypoint": "training_grounds", "waypoint_button": "starter_cave_entry",
         "category": "side", "source": "academy_board", "time_limit_hours": 48,
         "objectives": (("chest", None, 1),), "rewards": {"gold": 3},
-        "test": True, "cancel": True,
+        "test": True,
     },
 }

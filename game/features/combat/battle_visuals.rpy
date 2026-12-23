@@ -29,6 +29,10 @@ init python:
         files = [path for path in renpy.list_files()
                  if path.startswith(prefix) and "/" not in path[len(prefix):]
                  and path.lower().endswith((".png", ".webp", ".jpg", ".jpeg"))]
+        for suffix in location_period_suffixes[game_calendar["time_of_day"]]:
+            matching = [path for path in files if path.rsplit(".", 1)[0].endswith(suffix)]
+            if matching:
+                return renpy.random.choice(sorted(matching))
         variations = sorted(path for path in files if re.search(r"_\d+\.[^.]+$", path))
         if variations:
             return renpy.random.choice(variations)

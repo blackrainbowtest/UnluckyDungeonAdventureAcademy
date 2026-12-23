@@ -50,7 +50,7 @@ screen aurelia_food_donation():
                 spacing 20
                 textbutton _("Пожертвовать"):
                     id "aurelia_food_confirm"
-                    style "inventory_action_button"
+                    style "modal_primary_button"
                     sensitive points >= aurelia_food_goal
                     action Return({item_id: count for item_id, count in portions.items() if count})
                 textbutton _("Назад"):
