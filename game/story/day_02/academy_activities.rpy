@@ -57,6 +57,7 @@ label academy_trader:
     jump academy_location
 
 label expedition_trader:
+    $ nyra_meet_character("merchant")
     window hide
     call screen academy_shop(expedition=True)
     jump academy_location

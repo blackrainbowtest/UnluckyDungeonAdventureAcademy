@@ -12,7 +12,7 @@ define liriel_avatars = {}
 
 define -5 liriel_profile = {
     "name": liriel_name,
-    "description": "",
+    "description": _("Ведёт регистрацию в гильдии и принимает отчёты об экспедициях."),
     "details": "",
     "revealed_details": "",
     "likes": ("trail_sandwich", "cheese_toast", "mint_lemonade"),
@@ -56,7 +56,7 @@ define 5 liriel_data = character_data(
     short_name=liriel_short_name,
     avatars=liriel_avatars,
     profile=liriel_profile,
-    relationships=False,
+    relationships=True,
     required_poses="neutral greeting explaining serious",
     fallbacks={"warm_smile": "greeting", "presenting_contract": "explaining", "checking_herbs": "explaining"},
 )

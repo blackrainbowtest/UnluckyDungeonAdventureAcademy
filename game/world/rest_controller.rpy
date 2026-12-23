@@ -75,9 +75,9 @@ screen nyra_bed_menu(first_night=False):
                 style "nyra_bed_button"
                 action Return("back")
 
-style nyra_bed_button is academy_activity_button:
+style nyra_bed_button is modal_action_button:
     xfill True
     insensitive_background Solid("#31243A")
 
-style nyra_bed_button_text is academy_activity_button_text:
+style nyra_bed_button_text is modal_action_button_text:
     insensitive_color "#B6A5BF"

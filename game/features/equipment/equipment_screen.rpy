@@ -69,7 +69,6 @@ screen nyra_equipment_contents(sheet, panel_width, panel_height, owner="nyra"):
                 xysize (136, 136)
                 padding (6, 6)
                 selected (sheet["equipment_slot"] == slot_id)
-                selected_background Frame(inventory_art + "slot_hover.webp", 22, 22)
                 alt slot_name
                 action [SetDict(sheet, "equipment_slot", slot_id), SetDict(sheet, "equipment_selected", None)]
                 fixed:
@@ -146,7 +145,7 @@ screen equipment_slot_choice(sheet, width, height, owner="nyra"):
 
         if selected:
             viewport:
-                xysize (width, 315)
+                xysize (width, 246 if renpy.variant("touch") else 315)
                 mousewheel True
                 draggable True
                 vbox:
@@ -168,14 +167,14 @@ screen equipment_slot_choice(sheet, width, height, owner="nyra"):
             if selected:
                 textbutton _("Экипировать"):
                     id "equipment_apply"
-                    style "inventory_action_button"
+                    style "modal_action_button"
                     text_size 38
                     sensitive (equipment_durability(selected) > 0 and selected != equipped and equipment_wearer(selected) in (None, owner) and (owner == "nyra" or squad_editable()))
                     action Function(equipment_set, slot, selected[2], owner)
             if equipped:
                 textbutton _("Снять"):
                     id "equipment_remove"
-                    style "inventory_action_button"
+                    style "modal_action_button"
                     text_size 38
                     sensitive (owner == "nyra" or squad_editable())
                     action Function(equipment_set, slot, None, owner)

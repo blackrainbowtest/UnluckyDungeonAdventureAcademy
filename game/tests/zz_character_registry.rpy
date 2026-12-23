@@ -1,5 +1,5 @@
 testcase character_registry_smoke:
-    assert eval set(character_profiles) == {"momo", "aurelia", "ironclad"}
+    assert eval set(character_profiles) == {"momo", "aurelia", "ironclad", "director", "unknown_student", "liriel", "merchant", "instructor", "tv_presenter"}
     assert eval character_registry["director"]["character"] is academy_director
     assert eval character_registry["liriel"]["character"] is liriel
     assert eval quest_subject_name("talk", "liriel") == character_name("liriel")

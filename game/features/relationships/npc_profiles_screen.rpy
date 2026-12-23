@@ -65,13 +65,13 @@ screen character_profile(npc_id, in_visit=False, from_contacts=False):
     use nyra_player_panel(character_name(npc_id), _("Закрыть профиль"), close, (1640, 1090), close_id=close_id):
         hbox:
             xalign 0.5
-            ypos 136
+            ypos 124
             spacing 16
             for tab_id, title in (("profile", _("Профиль")), ("schedule", _("Расписание")), ("details", _("Подробности"))):
                 textbutton title:
                     id ("character_profile_" + tab_id)
                     style "inventory_tab_button"
-                    xysize (440, 78)
+                    xysize (440, 100 if renpy.variant("touch") else 78)
                     text_xalign 0.5
                     text_size 38
                     selected (tab == tab_id)
@@ -98,11 +98,18 @@ screen character_profile(npc_id, in_visit=False, from_contacts=False):
                     spacing 38
                     text renpy.translate_string(profile["description"]) size 43 color "#FFF1C1"
                     use character_relationship_meter(npc_id)
-                    if can_interact and character_can_act(npc_id, "gift"):
+                    if from_contacts and character_accepts_delivery(npc_id):
+                        textbutton (_("Передать угощение") if character_can_act(npc_id, "gift") else _("Сегодня уже угощали")):
+                            id "contact_send_food"
+                            style "modal_action_button"
+                            xfill True
+                            sensitive character_can_act(npc_id, "gift")
+                            action Show("character_food_picker", npc_id=npc_id, delivery=True)
+                    elif can_interact and character_can_act(npc_id, "gift"):
                         textbutton _("Угостить едой"):
                             id "character_profile_gift"
-                            style "inventory_action_button"
-                            text_size 38
+                            style "modal_action_button"
+                            xfill True
                             action Return("gift")
             elif tab == "schedule":
                 if npc_id in character_schedules:
@@ -119,7 +126,7 @@ screen character_profile(npc_id, in_visit=False, from_contacts=False):
                     vbox:
                         xsize 1330
                         spacing 18
-                        text renpy.translate_string(profile["details"]) size 38 color "#FFF1C1"
+                        text renpy.translate_string(profile["details"] or profile["description"]) size 38 color "#FFF1C1"
                         if npc_id == "aurelia" and aurelia_night_seen:
                             text renpy.translate_string(profile["revealed_details"]) size 35 color "#E9B2FF"
                         $ tasted = character_tasted_food.get(npc_id, {})
@@ -190,15 +197,35 @@ screen character_profile_schedule(npc_id):
             substitute False
 
 
-screen character_food_picker(npc_id):
+screen character_gift_reply(npc_id, line):
     modal True
-    zorder 150
+    zorder 155
+    $ close = Hide("character_gift_reply")
+    use nyra_player_panel(character_name(npc_id), _("Закрыть"), close, (1560, 750)):
+        vbox:
+            pos (120, 180)
+            xsize 1320
+            spacing 32
+            text renpy.translate_string(line) size 46 color "#FFF1C1" substitute False
+            use character_relationship_meter(npc_id, compact=True)
+        textbutton _("Закрыть"):
+            id "gift_reply_close"
+            style "modal_action_button"
+            xsize 520
+            align (0.5, 1.0)
+            yoffset -72
+            action close
+
+screen character_food_picker(npc_id, delivery=False):
+    modal True
+    zorder 154
     default selected_food = None
     $ food = [item_id for item_id, item in item_database.items() if item.get("edible") and inventory_has(item_id)]
     $ title = renpy.translate_string(_("Угощение · {name}")).format(name=character_name(npc_id))
     $ slot_size = 184 if renpy.variant("touch") else 176
 
-    use nyra_player_panel(title, _("Закрыть"), Return(), (1480, 1060)):
+    $ close = Hide("character_food_picker") if delivery else Return()
+    use nyra_player_panel(title, _("Закрыть"), close, (1480, 1120)):
         if food:
             vpgrid:
                 id "character_food_grid"
@@ -231,22 +258,29 @@ screen character_food_picker(npc_id):
                 if selected_food:
                     vbox:
                         spacing 26
-                        use inventory_item_details(selected_food, 42, 31)
-                        $ known = character_known_food_affinity(npc_id, selected_food)
-                        if known:
-                            $ delta = character_friendship_delta(npc_id, character_gift_points[known])
-                            text _("{amount:+d} п. п. к отношениям").format(amount=delta):
-                                id "character_food_preview"
-                                size 35
-                                color ("#FFB0A8" if delta < 0 else "#BEE9AE")
-                        else:
-                            text _("Реакция пока неизвестна.") id "character_food_preview" size 34 color "#E0C9EB"
+                        viewport:
+                            ysize 482
+                            mousewheel True
+                            draggable True
+                            scrollbars "vertical"
+                            vbox:
+                                xsize 540
+                                spacing 22
+                                use inventory_item_details(selected_food, 42, 31)
+                                $ known = character_known_food_affinity(npc_id, selected_food)
+                                if known:
+                                    $ delta = character_friendship_delta(npc_id, character_gift_points[known])
+                                    text _("{amount:+d} п. п. к отношениям").format(amount=delta):
+                                        id "character_food_preview"
+                                        size 35
+                                        color ("#FFB0A8" if delta < 0 else "#BEE9AE")
+                                else:
+                                    text _("Реакция пока неизвестна.") id "character_food_preview" size 34 color "#E0C9EB"
                         textbutton _("Угостить"):
                             id "character_food_confirm"
-                            style "inventory_action_button"
-                            yminimum 84
-                            text_size 36
-                            action Return(selected_food)
+                            style "modal_action_button"
+                            xfill True
+                            action (Function(character_send_food, npc_id, selected_food) if delivery else Return(selected_food))
                 else:
                     text _("Выбери еду из инвентаря.") size 36 color "#FFF1C1"
         else:

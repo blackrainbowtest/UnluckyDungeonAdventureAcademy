@@ -11,7 +11,7 @@ define merchant_avatars = {}
 
 define -5 merchant_profile = {
     "name": merchant_name,
-    "description": "",
+    "description": _("Торговец академии. Даже в обед редко отходит от прилавка."),
     "details": "",
     "revealed_details": "",
     "likes": ("fish_toast", "spiced_pear", "chickpea_salad"),
@@ -55,7 +55,7 @@ define 5 merchant_data = character_data(
     short_name=merchant_short_name,
     avatars=merchant_avatars,
     profile=merchant_profile,
-    relationships=False,
+    relationships=True,
     required_poses="neutral",
     fallbacks={},
 )

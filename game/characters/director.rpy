@@ -14,7 +14,7 @@ define director_avatars = {}
 
 define -5 director_profile = {
     "name": director_name,
-    "description": "",
+    "description": _("Директор академии. Ценит пунктуальность и тихие обеды в кабинете."),
     "details": "",
     "revealed_details": "",
     "likes": ("spiced_pear", "garden_salad", "fish_toast"),
@@ -58,7 +58,7 @@ define 5 director_data = character_data(
     short_name=director_short_name,
     avatars=director_avatars,
     profile=director_profile,
-    relationships=False,
+    relationships=True,
     required_poses="amused curious deadpan explaining giving_key neutral reading serious strict warm_smile",
     fallbacks={},
 )

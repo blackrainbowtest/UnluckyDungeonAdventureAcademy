@@ -27,12 +27,12 @@ testcase forge_workshop_smoke:
     click id "academy_to_academy_forge"
     click id "ironclad_visit"
     assert screen "character_relationship"
-    advance until screen "choice"
+    click pos (1280, 650) until screen "choice" timeout 15
     assert not screen "character_relationship"
     assert eval character_friendship("ironclad") == 25 and not forge_known
     click "Спросить о рецепте"
     click id "forge_tip_gear_leather_helm"
-    advance until screen "choice"
+    click pos (1280, 650) until screen "choice" timeout 15
     assert not screen "character_relationship"
     assert eval forge_known.get("gear_leather_helm") and not forge_completed
     click "Купить инструменты и материалы"
@@ -66,7 +66,8 @@ testcase forge_workshop_smoke:
     run Function(forge_smoke_hit_green, forge_job)
     run Function(forge_smoke_hit_green, forge_job)
     run Function(forge_smoke_hit_green, forge_job)
-    run Function(forge_smoke_hit_green, forge_job)
+    run Function(setattr, forge_job, "age", 14)
+    click id "forge_strike"
     pause until id "forge_result_close"
     assert eval inventory_has("gear_leather_helm") and forge_completed["gear_leather_helm"] and craft_mastery["forge"] == 1
     click id "forge_result_close"
@@ -75,14 +76,14 @@ testcase forge_workshop_smoke:
     click id "forge_start"
     assert id "forge_strike"
     run Function(setattr, forge_job, "round", forge_job.rounds - 1)
-    run Function(forge_job.next_beat)
+    run Function(setattr, forge_job, "age", forge_job.beat_ticks - 1)
     pause until id "forge_result_close"
     assert eval inventory_count("gear_leather_helm") == 1 and craft_mastery["forge"] == 1
     click id "forge_result_close"
     click id "player_panel_close"
     click "Подарить материал"
     click id "ironclad_gift_iron_ore"
-    advance until screen "choice"
+    click pos (1280, 650) until screen "choice" timeout 15
     assert eval character_friendship("ironclad") == 31 and not inventory_has("iron_ore")
     exit
 

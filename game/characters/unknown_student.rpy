@@ -11,7 +11,7 @@ define unknown_student_avatars = {}
 
 define -5 unknown_student_profile = {
     "name": unknown_student_name,
-    "description": "",
+    "description": _("Студентка, с которой Найра познакомилась в первый день."),
     "details": "",
     "revealed_details": "",
     "likes": ("berry_oatmeal", "strawberry_pancakes", "plum_compote"),
@@ -55,7 +55,7 @@ define 5 unknown_student_data = character_data(
     short_name=unknown_student_short_name,
     avatars=unknown_student_avatars,
     profile=unknown_student_profile,
-    relationships=False,
+    relationships=True,
     required_poses="laughing neutral",
     fallbacks={},
 )

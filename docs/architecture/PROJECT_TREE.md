@@ -187,6 +187,7 @@
 │   │   ├── zz_aurelia_holy_smoke.rpy
 │   │   ├── zz_cave_depth_smoke.rpy
 │   │   ├── zz_character_registry.rpy
+│   │   ├── zz_contact_delivery.rpy
 │   │   ├── zz_cheat_items_smoke.rpy
 │   │   ├── zz_combat_achievements_smoke.rpy
 │   │   ├── zz_combat_action_budget_smoke.rpy
@@ -223,6 +224,7 @@
 │   │   │   ├── alive_events.rpy
 │   │   │   ├── aurelia_aspect.rpy
 │   │   │   ├── aurelia_holy.rpy
+│   │   │   ├── contact_gifts.rpy
 │   │   │   ├── calendar.rpy
 │   │   │   ├── cave_bestiary.rpy
 │   │   │   ├── cheat_menu.rpy
@@ -254,6 +256,7 @@
 │   │   ├── dialogue.rpy
 │   │   ├── hud.rpy
 │   │   ├── player_panel.rpy
+│   │   ├── modal_buttons.rpy
 │   │   ├── scene_assets.rpy
 │   │   ├── story_media.rpy
 │   │   └── sprite_animations.rpy
@@ -1022,6 +1025,7 @@
 | `tests/zz_aurelia_holy_smoke.rpy` | Дневная встреча, пожертвования, сохранение, откат и прохождение канализации. |
 | `tests/zz_cave_depth_smoke.rpy` | Проверки `cave_depth_smoke`, `cave_aggression_smoke`, `cave_two_bosses_smoke`, `cave_effect_smoke`. |
 | `tests/zz_character_registry.rpy` | Проверки реестра, поз, блюд и очередей реплик. |
+| `tests/zz_contact_delivery.rpy` | Проверки передачи еды через контакты и приготовления зелий. |
 | `tests/zz_cheat_items_smoke.rpy` | Проверки `cheat_items_smoke`. |
 | `tests/zz_combat_achievements_smoke.rpy` | Проверки `cpa_achievements_rollback`, `cpa_achievements_journal`, `cpa_achievement_reload`, `cpa_asset_paths`, `cpa_visual_results`, `cpa_combat_input`. |
 | `tests/zz_combat_action_budget_smoke.rpy` | Проверки `combat_action_budget_equipment`, `combat_action_budget_ui`. |
@@ -1050,6 +1054,7 @@
 | `tl/english/alive_events.rpy` | Случайные события и общие надписи |
 | `tl/english/aurelia_aspect.rpy` | Реплики и аспекты Аурелии |
 | `tl/english/aurelia_holy.rpy` | Дневные встречи, канализация, награда и новые таланты. |
+| `tl/english/contact_gifts.rpy` | Профили знакомых и передача угощений. |
 | `tl/english/calendar.rpy` | Названия времени суток |
 | `tl/english/cave_bestiary.rpy` | Бестиарий и факты |
 | `tl/english/cheat_menu.rpy` | Инструменты разработчика |
@@ -1083,6 +1088,7 @@
 | `ui/dialogue.rpy` | Панель реплик, портреты и быстрые действия диалога. |
 | `ui/hud.rpy` | Общий HUD, календарь, панель ресурсов и видимость слоёв. |
 | `ui/player_panel.rpy` | Переиспользуемая рамка экранов листа персонажа. |
+| `ui/modal_buttons.rpy` | Общие стили кнопок модальных окон и размеры для сенсорных экранов. |
 | `ui/tutorial_focus.rpy` | Подсказка после промахов и прямоугольное выделение обязательного действия. |
 | `ui/scene_assets.rpy` | Общий поиск звука, фонов и спрайтов. |
 | `ui/story_media.rpy` | Переписка на телефоне и полноэкранная постановка телевизора. |

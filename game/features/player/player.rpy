@@ -63,7 +63,7 @@ default daily_food_bonuses = {}
 default nyra_adventure_stats = {}
 default nyra_met_characters = {}
 
-define nyra_discoverable_characters = ("unknown_student", "director", "momo", "aurelia", "ironclad")
+define 25 nyra_discoverable_characters = tuple(character_profiles)
 
 default player_points_tutorial = False
 default player_points_tutorial_seen = False
@@ -95,6 +95,12 @@ init python:
             return True
         if npc_id == "unknown_student" or npc_id == "director":
             return player.get("academy_registered", False) or day_01_completed
+        if npc_id == "liriel":
+            return guild_registered
+        if npc_id == "merchant":
+            return academy_trader_intro_seen
+        if npc_id == "instructor":
+            return academy_orientation_completed or bool(academy_completed_subjects)
         if npc_id == "aurelia":
             return day_02_aurelia_met
         return npc_id in player_contacts

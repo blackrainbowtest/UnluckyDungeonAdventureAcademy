@@ -242,9 +242,12 @@ screen academy_routes():
                 $ route = location_database[route_id]
                 $ destination = route.get("map_destination", route_id)
                 $ available = academy_location_available(route_id)
-                use travel_button("academy_route_" + route_id, route["name"],
-                                  [close_routes, SetDict(world_state, "current_location", destination), Jump("academy_location")],
-                                  route_width, enabled=available)
+                textbutton renpy.translate_string(route["name"]):
+                    id ("academy_route_" + route_id)
+                    style "modal_action_button"
+                    xysize (route_width, 154 if touch else 100)
+                    sensitive available
+                    action [close_routes, SetDict(world_state, "current_location", destination), Jump("academy_location")]
 
         vbar:
             style "nyra_inventory_scrollbar"
@@ -253,11 +256,13 @@ screen academy_routes():
             unscrollable "hide"
             value YScrollValue("academy_routes_grid")
 
-        fixed:
-            xalign 0.5
-            ypos (panel_size[1] - 150)
-            xysize (304, 104)
-            use travel_button("academy_routes_back", _("Назад"), close_routes, 304, direction="exit")
+        textbutton _("Назад"):
+            id "academy_routes_back"
+            style "modal_action_button"
+            xsize 460
+            align (0.5, 1.0)
+            yoffset -50
+            action close_routes
 
 
 screen academy_timetable_panel():
@@ -267,7 +272,7 @@ screen academy_timetable_panel():
     add "gui/overlay/confirm.png"
     use academy_timetable(academy_current_lesson())
     textbutton _("Закрыть"):
-        style "inventory_action_button"
+        style "modal_action_button"
         xalign 0.5
         yalign 0.93
         action Hide("academy_timetable_panel")
@@ -346,7 +351,7 @@ style academy_activity_button_text is button_text:
 style location_activity_button is travel_button:
     xfill True
 
-style location_activity_button_text is inventory_action_button_text:
+style location_activity_button_text is academy_activity_button_text:
     align (0.0, 0.5)
     size 32
 

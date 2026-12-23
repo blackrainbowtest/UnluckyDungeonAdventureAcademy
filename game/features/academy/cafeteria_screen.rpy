@@ -1,7 +1,7 @@
 screen academy_lunch_wait_button(wait_action, location_panel=False):
     textbutton _("Дождаться следующего занятия"):
         id "academy_lunch_wait"
-        style ("location_activity_button" if location_panel else "academy_activity_button")
+        style ("location_activity_button" if location_panel else "modal_action_button")
         action wait_action
 
 screen academy_cafeteria_shop(feedback=None):
@@ -20,7 +20,7 @@ screen academy_cafeteria_table():
         padding (36, 28)
         background Solid("#21152BF5")
         vbox:
-            xsize 780
+            xsize 1000
             spacing 18
             text "{:02d}:00".format(game_calendar["hour"]) size 36 color "#E9B2FF"
             if academy_aurelia_at_table():
@@ -28,26 +28,26 @@ screen academy_cafeteria_table():
                 text _("Разговор и угощение занимают по 1 ч.") size 30 color "#E9B2FF"
                 textbutton _("Поговорить"):
                     id "academy_lunch_talk"
-                    style "academy_activity_button"
+                    style "modal_action_button"
                     action Return("talk")
                 textbutton _("О персонаже"):
                     id "academy_lunch_profile"
-                    style "academy_activity_button"
+                    style "modal_action_button"
                     action Return("profile")
                 if character_can_act("aurelia", "gift"):
                     textbutton _("Угостить едой"):
                         id "academy_lunch_gift"
-                        style "academy_activity_button"
+                        style "modal_action_button"
                         action Return("gift")
             if academy_lunch_is_open():
                 textbutton _("Перекусить"):
                     id "academy_lunch_snack"
-                    style "academy_activity_button"
+                    style "modal_action_button"
                     action Return("snack")
                 use academy_lunch_wait_button(Return("wait"))
             textbutton _("Встать из-за стола"):
                 id "academy_lunch_stand"
-                style "academy_activity_button"
+                style "modal_action_button"
                 action Return(False)
 
 screen academy_cafeteria_food():
@@ -99,5 +99,5 @@ screen academy_cafeteria_food():
             id "academy_lunch_food_back"
             xalign 0.5
             ypos 942
-            style "academy_activity_button"
+            style "modal_action_button"
             action Return(False)

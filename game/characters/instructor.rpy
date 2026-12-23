@@ -11,7 +11,7 @@ define instructor_avatars = {}
 
 define -5 instructor_profile = {
     "name": instructor_name,
-    "description": "",
+    "description": _("Инструктор академии. Между занятиями принимает угощения в преподавательской."),
     "details": "",
     "revealed_details": "",
     "likes": ("hunter_pita", "pepper_chicken", "walnut_porridge"),
@@ -55,7 +55,7 @@ define 5 instructor_data = character_data(
     short_name=instructor_short_name,
     avatars=instructor_avatars,
     profile=instructor_profile,
-    relationships=False,
+    relationships=True,
     required_poses="neutral",
     fallbacks={},
 )

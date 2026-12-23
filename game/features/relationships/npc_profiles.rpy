@@ -40,6 +40,35 @@ init python:
 
 
 init python:
+    def character_accepts_delivery(npc_id):
+        return (npc_id in character_profiles and npc_id not in ("momo", "aurelia", "ironclad")
+                and nyra_character_has_met(npc_id) and squad_battle is None)
+
+    def character_give_food(npc_id, item_id):
+        if (npc_id not in character_profiles or not character_can_act(npc_id, "gift")
+                or not item_database.get(item_id, {}).get("edible")
+                or not inventory_has(item_id) or not inventory_take_portion(item_id)):
+            return None
+        affinity = character_food_affinity(npc_id, item_id)
+        character_note_food(npc_id, item_id, affinity)
+        line = character_food_reply(npc_id, item_id, affinity)
+        points = character_gift_points[affinity]
+        if npc_id == "momo":
+            bond = momo_change_friendship("gift", points)
+        else:
+            character_change_friendship(npc_id, "gift", points)
+            bond = False
+        return affinity, line, bond
+
+    def character_send_food(npc_id, item_id):
+        if not character_accepts_delivery(npc_id):
+            return
+        result = character_give_food(npc_id, item_id)
+        renpy.hide_screen("character_food_picker")
+        if result:
+            renpy.show_screen("character_gift_reply", npc_id=npc_id, line=result[1])
+            renpy.retain_after_load()
+
     def character_friendship(npc_id):
         initial = 40 if npc_id == "momo" else (15 if npc_id == "aurelia" and day_02_aurelia_met else 0)
         return player_contacts.get(npc_id, {}).get("friendship", initial)

@@ -91,7 +91,6 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
             button:
                 id ("inventory_sort_" + field)
                 style "inventory_action_button"
-                selected_background Frame(inventory_art + "slot_hover.webp", 22, 22)
                 selected sort_field == field
                 action [SetLocalVariable("sort_field", field), SetDict(sheet, "inventory_selected", None),
                         Function(inventory_sort, tab, field, sort_descending)]
@@ -338,24 +337,12 @@ style nyra_inventory_scrollbar is vscrollbar:
     thumb_shadow None
     unscrollable "insensitive"
 
-style inventory_action_button is button:
-    background Frame(inventory_art + "slot_idle.webp", 22, 22)
-    hover_background Frame(inventory_art + "slot_hover.webp", 22, 22)
-    insensitive_background Transform(Frame(inventory_art + "slot_idle.webp", 22, 22), alpha=0.55)
-    padding (18, 10)
+style inventory_action_button is modal_button
+style inventory_action_button_text is modal_button_text
 
-style inventory_action_button_text is button_text:
-    align (0.5, 0.5)
-    color "#FFF1C1"
-    hover_color "#FFF8E8"
-    insensitive_color "#B6A5BF"
-
-style inventory_tab_button is button:
+style inventory_tab_button is modal_button:
     padding (20, 8)
-    background Solid("#482445")
-    hover_background Solid("#67365B")
-    selected_background Solid("#713865")
 
-style inventory_tab_button_text is button_text:
-    color "#E9B2FF"
+style inventory_tab_button_text is modal_button_text:
+    color "#E9C9FF"
     selected_color "#FFF1C1"

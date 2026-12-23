@@ -11,7 +11,7 @@ define tv_presenter_avatars = {}
 
 define -5 tv_presenter_profile = {
     "name": tv_presenter_name,
-    "description": "",
+    "description": _("Ведёт новости и прогноз погоды. Угощения можно передать в студию."),
     "details": "",
     "revealed_details": "",
     "likes": ("mint_lemonade", "honey_apple", "chicken_broth"),
@@ -55,7 +55,7 @@ define 5 tv_presenter_data = character_data(
     short_name=tv_presenter_short_name,
     avatars=tv_presenter_avatars,
     profile=tv_presenter_profile,
-    relationships=False,
+    relationships=True,
     required_poses="neutral",
     fallbacks={},
 )
