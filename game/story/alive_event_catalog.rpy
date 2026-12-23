@@ -3,7 +3,7 @@ define alive_events = {
         "label": "alive_momo_snack",
         "locations": ("dormitory_5_corridor", "dormitory_5_lounge", "dormitory_5_kitchen"),
         "cooldown": 3,
-        "condition": lambda: "momo" in player_contacts and momo_friendship() >= 30
+        "condition": lambda: "momo" in player_contacts and character_friendship("momo") >= 30
             and character_current_room("momo") is not None,
     },
     "lounge_dispute": {

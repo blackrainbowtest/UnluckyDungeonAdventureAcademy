@@ -14,7 +14,7 @@ label guild_late_registration:
 label guild_first_registration:
     scene expression day01_background("academy_corridor", _("Главный коридор"))
     show nyra neutral at nyra_courtyard_position
-    show aurelia greeting at day01_partner_position
+    show aurelia greeting at partner_position
     window auto
     if not day_02_aurelia_met:
         aurelia "Ты Найра? Я Аурелия Фоксблейд. Момо говорила, что ты сегодня училась читать следы."
@@ -37,7 +37,7 @@ label guild_first_registration:
     show expression guild_passer() as guild_hall_passer
     show nyra listening at nyra_courtyard_position
     show aurelia talking at guild_companion_position
-    show liriel greeting at day01_partner_position
+    show liriel greeting at partner_position
     liriel "Аурелия! Если это опять просьба добавить в бланк строку для молитвы, строка «Примечания» всё ещё в твоём распоряжении."
     aurelia "Сегодня я привела Найру. Хочу записаться с ней на сбор серебролиста."
     show liriel explaining
@@ -59,10 +59,10 @@ label guild_first_registration:
 
     scene expression day01_background("dormitory_05_corridor", _("Общежитие № 5"))
     show nyra relieved at nyra_courtyard_position
-    show aurelia farewell at day01_partner_position
+    show aurelia farewell at partner_position
     aurelia "Завтра после уроков пойдём к воротам вместе. А сегодня нам надо хорошенько отдохнуть."
     hide aurelia
-    show momo presenting at day01_partner_position, sprite_happy
+    show momo presenting at partner_position, sprite_happy
     $ inventory_add("energy_drink", allow_overflow=True)
     $ inventory_add("bread_with_jam", allow_overflow=True)
     momo "Держи энергетик на завтра и хлеб с вареньем на завтрак. Бонусные ячейки энергии трать в тот же день: утром они сгорают."
@@ -71,7 +71,7 @@ label guild_first_registration:
 
 label guild_liriel_visit:
     show nyra neutral at nyra_courtyard_position
-    show liriel greeting at day01_partner_position
+    show liriel greeting at partner_position
     window auto
     if quest_status(guild_herb_order) == "ready":
         show aurelia listening at guild_companion_position
@@ -131,7 +131,7 @@ label guild_board_visit:
 
 label guild_routes_visit:
     show nyra neutral at nyra_courtyard_position
-    show liriel explaining at day01_partner_position
+    show liriel explaining at partner_position
     window auto
     $ rank = guild_rank()
     liriel "Твой ранг — [rank]. Короткая тропа ведёт в Лес новичков. Для средней сложности нужен D. Для сложной — C."
@@ -163,11 +163,11 @@ label guild_herb_evening:
     $ guild_phone_headline = (_("Местная ассасинка обезвредила слизня. Слизень от комментариев отказался.") if beginner_forest_stream_fought
                              else _("Местная ассасинка завершила переговоры с липкой стороной."))
     $ guild_phone_messages = ((False, guild_phone_headline),)
-    call screen story_phone_chat(momo_name, character_portrait("momo"), guild_phone_messages, guild_evening_replies)
+    call screen story_phone_chat(character_name("momo"), character_portrait("momo"), guild_phone_messages, guild_evening_replies)
     $ guild_evening_answer = _return
     $ guild_phone_messages += ((True, dict(guild_evening_replies)[guild_evening_answer]),
                                (False, guild_evening_reactions[guild_evening_answer]))
-    call screen story_phone_chat(momo_name, character_portrait("momo"), guild_phone_messages, finished=True)
+    call screen story_phone_chat(character_name("momo"), character_portrait("momo"), guild_phone_messages, finished=True)
     hide nyra
     return
 

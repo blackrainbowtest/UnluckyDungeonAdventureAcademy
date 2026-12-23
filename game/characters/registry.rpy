@@ -12,24 +12,10 @@ define 20 character_profiles = {
     if data["profile"] is not None
 }
 
-# Старые имена изображений остаются доступны для сохранённых сцен.
-define 20 legacy_sprite_tags = {
-    "director": "day01_director_sprite",
-    "momo": "day01_momo_sprite",
-    "unknown_student": "day01_unknown_student_sprite",
-    "tv_presenter": "day01_tv_presenter_sprite",
-    "nyra": "day01_nyra_sprite",
-    "liriel": "guild_liriel_sprite",
-    "aurelia": "aurelia_dormitory_sprite",
-}
-
 init 30 python hide:
     for key, data in character_registry.items():
         for pose, fallback in data["fallbacks"].items():
-            actual = pose if pose in data["sprites"] else fallback
-            path = data["sprites"].get(actual) or data["sprites"].get("neutral")
-            files = (path,) if path and renpy.loadable(path) else character_sprite_files
-            sprite = day01_sprite(key, actual, data["name"], files)
+            actual = pose if character_has_sprite(key, pose) else fallback
+            path = character_sprite_path(key, actual) or character_sprite_path(key)
+            sprite = scene_sprite(key, actual, data["name"], (path,) if path else ())
             renpy.image((key, pose), sprite)
-            if key in legacy_sprite_tags:
-                renpy.image((legacy_sprite_tags[key], pose), sprite)

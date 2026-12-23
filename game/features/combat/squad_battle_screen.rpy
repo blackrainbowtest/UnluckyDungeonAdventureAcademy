@@ -19,7 +19,7 @@ define squad_battle_backgrounds = {
 }
 
 init python:
-    def squad_combat_art(character_id):
+    def enemy_combat_art(character_id):
         path = "images/characters/{0}/sprites/combat/{0}_combat.webp".format(character_id)
         return path if renpy.loadable(path) else None
 
@@ -33,16 +33,11 @@ init python:
 
     def squad_battle_sprite(battle, unit):
         if unit["side"] == "ally":
-            art = squad_combat_art(unit["entity"])
+            art = character_sprite_path(unit["entity"], "combat")
             if art:
                 return art
-            if unit["entity"] != "nyra":
-                npc_id = unit["entity"]
-                path = "images/characters/{0}/sprites/special/{0}_combat.webp".format(npc_id)
-                if renpy.loadable(path):
-                    return path
-                if not character_portrait(npc_id):
-                    return None
+            if unit["entity"] != "nyra" and not character_portrait(unit["entity"]):
+                return None
             return squad_sprite(unit["entity"])
         monster_id = unit["entity"]
         tag = dungeon_enemy_sprite_tag(monster_id)
@@ -52,7 +47,7 @@ init python:
             pose = "arm_broken" if monster_id == "stone_guardian" else "part_broken"
             if renpy.has_image((tag, pose), exact=True):
                 return tag + " " + pose
-        art = squad_combat_art(monster_id)
+        art = enemy_combat_art(monster_id)
         if art and monster_id != "cave_bat":
             return Transform(art, xzoom=-1)
         return dungeon_enemy_image(monster_id)
@@ -63,7 +58,7 @@ init python:
         if not targets:
             return None
         side = targets[0]["side"]
-        inspected = (battle.units.get(getattr(battle, "selected_enemy", None)) if side == "enemy"
+        inspected = (battle.units.get(battle.selected_enemy) if side == "enemy"
                      else battle.inspected_unit(side))
         if inspected in targets:
             return inspected
@@ -114,7 +109,7 @@ transform squad_battle_number_motion(duration=0.65):
 
 screen squad_battle_backdrop(battle):
     zorder -10
-    $ backdrop = getattr(battle, "background_file", None) or squad_battle_backgrounds.get(getattr(battle, "background_kind", None))
+    $ backdrop = battle.background_file or squad_battle_backgrounds.get(battle.background_kind)
     if backdrop and renpy.loadable(backdrop):
         add Transform(backdrop, xysize=(config.screen_width, config.screen_height), fit="contain") id "squad_battle_background"
 
@@ -152,7 +147,7 @@ screen squad_battle_scene(battle):
                 use squad_battle_numbers(unit, visual)
 
         $ order = [(combat_portrait(unit["side"], unit["entity"]), unit["name"]) for unit in (battle.units[key] for key in battle.preview(5))]
-        use combat_header(order, getattr(battle, "turn_number", 1),
+        use combat_header(order, battle.turn_number,
                           [SetField(battle, "target_mode", None), SetField(battle, "menu_group", "log")] if controlling else None, ShowMenu())
         $ hero_before = visual["before"][hero["key"]] if visual else (hero["hp"], hero["mp"])
         $ hero_hp, hero_mp = hero_before if visual and not visual["impact"] else (hero["hp"], hero["mp"])
@@ -433,10 +428,10 @@ screen squad_battle_controls(battle):
                     xfill True
                     spacing 12
                     if menu_group == "inspect":
-                        $ inspected = battle.inspected_unit(getattr(battle, "inspection_side", "enemy"))
+                        $ inspected = battle.inspected_unit(battle.inspection_side)
                         use squad_battle_details(battle, inspected)
                     elif menu_group == "log":
-                        use combat_log_lines(getattr(battle, "journal", ()))
+                        use combat_log_lines(battle.journal)
                     elif menu_group == "items":
                         if selected_action:
                             $ item_id = squad_potion_actions[selected_action][0]

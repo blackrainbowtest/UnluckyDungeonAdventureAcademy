@@ -76,7 +76,7 @@ screen dungeon_map_nodes(rooms, current_room, id_prefix, markers, origin):
 
 label dungeon_hide_expedition_scene:
     hide nyra
-    hide starter_cave_nyra
+    hide nyra
     hide screen starter_cave_map
     hide training_slime_sprite
     hide training_beetle_sprite

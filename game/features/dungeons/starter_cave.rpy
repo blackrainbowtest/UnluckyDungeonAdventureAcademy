@@ -173,21 +173,9 @@ init python:
             return layout.get(room_id)
         return room.get("finding")
 
-    def starter_cave_migrate_locks():
-        if "locks" not in starter_cave_state:
-            # Previously discovered chests were already accessible in older saves.
-            starter_cave_state["locks"] = {
-                finding_id: {"is_locked": False}
-                for finding_id in starter_cave_state["findings"]
-                if starter_cave_findings.get(finding_id, {}).get("lock")
-            }
-            if starter_cave_state["completed"]:
-                lockpicking_unlock(starter_cave_state["locks"], "guardian_chest")
-
-
     def starter_cave_finding_locked(finding_id):
         return bool(starter_cave_findings[finding_id].get("lock")
-                    and lockpicking_is_locked(starter_cave_state.get("locks", {}), finding_id))
+                    and lockpicking_is_locked(starter_cave_state["locks"], finding_id))
 
     def starter_cave_use_chest_key(finding_id):
         key = starter_cave_findings[finding_id].get("lock", {}).get("key")
@@ -472,10 +460,3 @@ init python:
             starter_cave_state["findings"][finding_id] = "depleted"
         if messages:
             renpy.notify(" · ".join(messages))
-
-    def starter_cave_restore_profile_counts():
-        nyra_adventure_stats.setdefault("chests_opened", len(starter_cave_state.get("chests", {})))
-        defeated = starter_cave_state.get("defeated", ())
-        other_bosses = sum(room.get("boss", False) and room.get("enemy") != "stone_guardian" and room_id in defeated
-                           for room_id, room in starter_cave_current_rooms().items())
-        nyra_adventure_stats.setdefault("other_bosses", other_bosses)

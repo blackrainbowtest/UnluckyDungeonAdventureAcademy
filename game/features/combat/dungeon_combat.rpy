@@ -93,7 +93,7 @@ init 1 python hide:
     png_files = renpy.list_files()
     for monster_id, enemy in deep_cave_enemies.items():
         renpy.image(dungeon_enemy_sprite_tag(monster_id),
-                    day01_sprite(monster_id, "neutral", enemy["name"], png_files,
+                    scene_sprite(monster_id, "neutral", enemy["name"], png_files,
                                  fallback=dungeon_enemy_placeholder()))
 
 init python:

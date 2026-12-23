@@ -105,13 +105,5 @@ init python:
         return None if room_id in training_run.get("bypassed", ()) else training_room_enemy(room_id)
 
     def training_record_encounter(room_id, outcome):
-        training_prepare_map(room_id)
         key = "bypassed" if outcome == "bypassed" else "resolved"
         training_run[key] = training_run.get(key, ()) + (room_id,)
-
-    def training_prepare_map(room_id):
-        if "room" not in training_run:
-            # An older save can resume at a return point of the linear route.
-            resolved = ("slime_hall",) if room_id == "fork" else ()
-            training_run.update(room=room_id, resolved=resolved, niche_checked=(room_id != "entrance"),
-                                side_open=False, side_collected=False)

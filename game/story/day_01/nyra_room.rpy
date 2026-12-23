@@ -12,7 +12,7 @@ label day_01_nyra_room:
     show screen hud(story_mode=True, location_title=_("Комната Найры"))
     with dissolve
     show nyra neutral at nyra_enter_courtyard
-    show momo neutral at day01_partner_enter
+    show momo neutral at partner_enter
     $ renpy.pause(1.25, hard=True)
     show nyra surprised
     nyra "Ого..."
@@ -94,7 +94,7 @@ screen day_01_room_bed():
 label day_01_momo_phone_chat:
     window hide
     $ day01_play_sound("audio/sfx/phone_notification.ogg")
-    $ phone_contact = momo_name
+    $ phone_contact = character_name("momo")
     $ phone_avatar = character_portrait("momo")
     $ phone_messages = ((False, _("Привееет!")),)
     call screen story_phone_chat(phone_contact, phone_avatar, phone_messages)

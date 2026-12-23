@@ -5,7 +5,7 @@ label day_01_dormitory_living_area:
     show screen hud(story_mode=True, location_title=location_database["dormitory_5_corridor"]["name"])
     with dissolve
     show nyra neutral at nyra_enter_courtyard
-    show momo neutral at day01_partner_enter
+    show momo neutral at partner_enter
     $ renpy.pause(1.25, hard=True)
     show momo presenting
     momo "Здесь наши комнаты. Большинство пока пустует."
@@ -35,7 +35,7 @@ label day_01_dormitory_lounge:
     show screen hud(story_mode=True, location_title=location_database["dormitory_5_lounge"]["name"])
     with dissolve
     show nyra neutral at nyra_enter_courtyard
-    show momo neutral at day01_partner_enter
+    show momo neutral at partner_enter
     $ renpy.pause(1.25, hard=True)
     show momo presenting
     momo "А здесь отдыхаем после занятий. Книги у окна, игры под телевизором."
@@ -87,7 +87,7 @@ label day_01_dormitory_kitchen:
     show screen hud(story_mode=True, location_title=location_database["dormitory_5_kitchen"]["name"])
     with dissolve
     show nyra neutral at nyra_enter_courtyard
-    show momo neutral at day01_partner_enter
+    show momo neutral at partner_enter
     $ renpy.pause(1.25, hard=True)
     show momo presenting
     momo "Добро пожаловать в сердце нашего общежития!"
@@ -133,7 +133,7 @@ label day_01_dormitory_bathroom:
     show screen hud(story_mode=True, location_title=location_database["dormitory_5_bathroom"]["name"])
     with dissolve
     show nyra neutral at nyra_enter_courtyard
-    show momo neutral at day01_partner_enter
+    show momo neutral at partner_enter
     $ renpy.pause(1.25, hard=True)
     show momo explaining
     momo "Здесь находятся туалеты и душевые."
@@ -147,7 +147,7 @@ label day_01_dormitory_bathroom:
     show screen hud(story_mode=True, location_title=location_database["dormitory_5_laundry"]["name"])
     with dissolve
     show nyra neutral at nyra_enter_courtyard
-    show momo neutral at day01_partner_enter
+    show momo neutral at partner_enter
     $ renpy.pause(1.25, hard=True)
     show momo pointing
     momo "А чуть дальше находится прачечная."
@@ -168,7 +168,7 @@ label day_01_momo_friendship:
     show screen hud(story_mode=True, location_title=location_database["dormitory_5_corridor"]["name"])
     with dissolve
     show nyra neutral at nyra_enter_courtyard
-    show momo neutral at day01_partner_enter
+    show momo neutral at partner_enter
     $ renpy.pause(1.25, hard=True)
     show nyra grateful
     nyra "Спасибо, Момо. Я думала, в первый вечер буду знать здесь только номер своей комнаты."
@@ -176,7 +176,7 @@ label day_01_momo_friendship:
     momo "Теперь ещё мой номер будешь знать."
     show momo holding_phone
     "Момо достаёт телефон, и они обмениваются контактами."
-    $ day01_add_momo_contact()
+    $ add_momo_contact()
     $ renpy.notify("Новый контакт: Момо")
     show momo happy
     momo "Всё. Если соскучишься, я в двух дверях отсюда. А если не соскучишься, я всё равно напишу."

@@ -19,8 +19,3 @@ label start:
         jump day_01_start
 
     return
-
-
-# Return point retained for saves made during the original introduction.
-label _call_academy_intro:
-    jump academy_courtyard

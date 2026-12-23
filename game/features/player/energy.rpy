@@ -7,13 +7,6 @@ init python:
     def _energy_initial_state():
         return {"regular": energy_capacity, "bonus": 0, "drinks": 0, "locked": False}
 
-    def _energy_migrate_save():
-        global nyra_energy
-        if "nyra_energy" not in globals():
-            nyra_energy = _energy_initial_state()
-            renpy.block_rollback()
-
-
     def energy_can_spend(amount=1):
         return (
             type(amount) is int and amount > 0 and not nyra_energy["locked"]

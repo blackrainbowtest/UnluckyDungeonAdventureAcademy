@@ -7,8 +7,8 @@ define sewer_weaver_enemy = {
 
 default aurelia_sewer_section = 0
 
-image dungeon_enemy_sewer_weaver = day01_sprite("sewer_weaver", "neutral", _("Ткачиха стоков"), renpy.list_files(), fallback=dungeon_enemy_placeholder())
-image dungeon_enemy_sewer_weaver heavy_attack = day01_sprite("sewer_weaver", "heavy_attack", _("Ткачиха стоков"), renpy.list_files(), fallback=dungeon_enemy_placeholder())
+image dungeon_enemy_sewer_weaver = scene_sprite("sewer_weaver", "neutral", _("Ткачиха стоков"), renpy.list_files(), fallback=dungeon_enemy_placeholder())
+image dungeon_enemy_sewer_weaver heavy_attack = scene_sprite("sewer_weaver", "heavy_attack", _("Ткачиха стоков"), renpy.list_files(), fallback=dungeon_enemy_placeholder())
 
 init python:
     def aurelia_sewer_award(encounter):

@@ -62,10 +62,6 @@ screen character_profile(npc_id, in_visit=False, from_contacts=False):
     $ close = Return() if can_interact else Hide("character_profile")
     $ close_id = "character_contact_profile_close" if from_contacts else "player_panel_close"
 
-    # Close profiles restored from old saves that opened them from the corridor.
-    if not in_visit and not from_contacts:
-        timer 0.01 action close
-
     use nyra_player_panel(character_name(npc_id), _("Закрыть профиль"), close, (1640, 1090), close_id=close_id):
         hbox:
             xalign 0.5

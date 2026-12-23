@@ -1,7 +1,7 @@
 label equipment_smoke_start:
     $ day_01_completed = True
     $ player["name"] = "Найра"
-    $ day01_add_momo_contact()
+    $ add_momo_contact()
     $ inventory_add("gear_iron_sword", 2)
     $ inventory_add("gear_light_rapier")
     $ inventory_add("gear_canvas_bag")

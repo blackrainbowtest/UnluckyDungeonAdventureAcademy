@@ -87,10 +87,3 @@ init python:
             run["pickpocketed"] = run.get("pickpocketed", ()) + (key,)
             run["gold"] += gold
         return gold
-
-    def combat_migrate_passives():
-        talents = player.setdefault("talents", {})
-        if "cat" in talents or talents.get("passive") not in combat_passives["nyra"]:
-            talents.pop("cat", None)
-            talents["passive"] = player_talent("passive")
-            renpy.block_rollback()

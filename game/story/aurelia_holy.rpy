@@ -1,5 +1,5 @@
 transform aurelia_cafeteria_position:
-    day01_partner_position
+    partner_position
     xalign 0.78
 
 label aurelia_holy_arrival:

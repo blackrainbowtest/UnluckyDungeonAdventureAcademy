@@ -194,7 +194,7 @@ screen create_nyra():
         pos (314, 591)
         spacing 44
 
-        for avatar_id, avatar_path in nyra_avatars.items():
+        for avatar_id, avatar_path in character_avatars("nyra").items():
             $ avatar_picked = player["avatar"] == avatar_id
             $ slot_art = nyra_creation_art + ("portraits/slot_selected.webp" if avatar_picked else "portraits/slot_empty.webp")
             button:

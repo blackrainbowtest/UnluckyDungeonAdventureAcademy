@@ -1,9 +1,9 @@
-image starter_cave_bat = day01_sprite("cave_bat", "neutral", "Пещерная летучая мышь", renpy.list_files(), fallback=dungeon_enemy_placeholder())
-image starter_cave_guardian = day01_sprite("stone_guardian", "neutral", "Каменный страж", renpy.list_files(), fallback=dungeon_enemy_placeholder())
+image starter_cave_bat = scene_sprite("cave_bat", "neutral", "Пещерная летучая мышь", renpy.list_files(), fallback=dungeon_enemy_placeholder())
+image starter_cave_guardian = scene_sprite("stone_guardian", "neutral", "Каменный страж", renpy.list_files(), fallback=dungeon_enemy_placeholder())
 image starter_cave_guardian neutral = "starter_cave_guardian"
-image starter_cave_guardian arm_broken = day01_sprite("stone_guardian", "arm_broken", "Каменный страж", renpy.list_files(), fallback=dungeon_enemy_placeholder())
-image starter_cave_guardian heavy_attack = day01_sprite("stone_guardian", "heavy_attack", "Каменный страж", renpy.list_files())
-image starter_cave_mimic = day01_sprite("cave_mimic", "neutral", "Мимик", renpy.list_files(), fallback=dungeon_enemy_placeholder())
+image starter_cave_guardian arm_broken = scene_sprite("stone_guardian", "arm_broken", "Каменный страж", renpy.list_files(), fallback=dungeon_enemy_placeholder())
+image starter_cave_guardian heavy_attack = scene_sprite("stone_guardian", "heavy_attack", "Каменный страж", renpy.list_files())
+image starter_cave_mimic = scene_sprite("cave_mimic", "neutral", "Мимик", renpy.list_files(), fallback=dungeon_enemy_placeholder())
 
 define stone_guardian_heavy_attack_available = renpy.loadable(
     "images/characters/stone_guardian/sprites/stone_guardian_heavy_attack.png"
@@ -13,7 +13,7 @@ define cave_bat_sprite_dir = "images/characters/cave_bat/sprites/"
 define cave_bat_idle_available = all(renpy.loadable(cave_bat_sprite_dir + "cave_bat_" + pose + ".webp")
                                     for pose in ("wings_up", "neutral", "wings_down"))
 
-image starter_cave_bat_wings_up = day01_sprite("cave_bat", "wings_up", "Пещерная летучая мышь", renpy.list_files())
+image starter_cave_bat_wings_up = scene_sprite("cave_bat", "wings_up", "Пещерная летучая мышь", renpy.list_files())
 # Align the downstroke with the neutral pose before applying battle scale and mirroring.
 image starter_cave_bat_wings_down = Transform(
     Composite((1330, 1330), (0, 48), cave_bat_sprite_dir + "cave_bat_wings_down.webp"),
@@ -74,7 +74,7 @@ label starter_cave_entry:
 
 label starter_cave_explore:
     scene expression starter_cave_backdrop(starter_cave_state["room"])
-    show starter_cave_nyra at nyra_courtyard_position
+    show nyra holding_map at nyra_courtyard_position
     show screen starter_cave_map
     window hide
     call screen starter_cave_actions
@@ -117,13 +117,13 @@ label starter_cave_explore:
             window auto
             $ cave_trap_kind = starter_cave_findings[cave_target].get("trap_kind")
             if cave_trap_kind == "rope":
-                show starter_cave_nyra trapped
+                show nyra trapped
                 nyra "Верёвки затянулись! И как я теперь до ножа дотянусь?" id starter_cave_rope_trap_nyra
             elif cave_trap_kind == "potion":
-                show starter_cave_nyra potion_trap
+                show nyra love_potion
                 nyra "Это точно не лечебное зелье… От розового дыма даже щёки горят." id starter_cave_potion_trap_nyra
             else:
-                show starter_cave_nyra startled
+                show nyra shocked
                 nyra "Ай! В следующий раз сперва проверю, что там спрятано." id starter_cave_plain_trap_nyra
             "Найра теряет 12 HP." id starter_cave_trap_triggered
             if not player["hp"]:
@@ -146,7 +146,7 @@ label starter_cave_explore:
 
 label starter_cave_fight:
     hide screen starter_cave_map
-    hide starter_cave_nyra
+    hide nyra
     window auto
     $ cave_battle_room = starter_cave_current_rooms()[starter_cave_state["room"]]
     call dungeon_combat(cave_target, difficulty=starter_cave_difficulty(), route_risk=cave_battle_room.get("route_risk"), support=squad_cave_pack(starter_cave_state["room"], cave_target, starter_cave_difficulty()), background_kind="boss_room" if cave_battle_room.get("boss") else "cave") from starter_cave_after_combat

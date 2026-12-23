@@ -3,17 +3,17 @@ label academy_guild_alchemy_lesson:
     if not guest_lesson:
         jump academy_location
     scene academy_classroom_bg
-    show expression academy_instructor_art["alchemy"] as lesson_instructor at day01_partner_position
+    show expression academy_instructor_art["alchemy"] as lesson_instructor at partner_position
     show nyra thinking at nyra_courtyard_position
     window auto
     "На подносе лежат два гербарных стебля. К каждому привязана бирка с одной и той же надписью: «Проверить»."
     show expression academy_instructor_art["alchemy"] as lesson_instructor at guild_companion_slide
-    show momo awkward at day01_partner_enter
+    show momo awkward at partner_enter
     momo "Я бы выбрала левый. Мне кажется, лекарственная трава должна выглядеть… уверенно."
     nyra "А трава справа что сделала такого, чтобы потерять твоё доверие?"
     momo "У неё листья круглые и лоснятся. Как будто она уже знает ответ и не хочет делиться."
     hide momo
-    show expression academy_instructor_art["alchemy"] as lesson_instructor at day01_partner_position
+    show expression academy_instructor_art["alchemy"] as lesson_instructor at partner_position
     instructor "У одного образца листья идут попарно. Переверните их. Что нужно искать у серебролиста?"
     menu (keep_question=True):
         "Парные листья с серебристой нижней стороной":
@@ -23,12 +23,12 @@ label academy_guild_alchemy_lesson:
             show nyra curious
             nyra "Теперь вижу. У второго и форма другая, и листья один за другим."
     hide lesson_instructor
-    show momo thinking at day01_partner_enter, sprite_happy
+    show momo thinking at partner_enter, sprite_happy
     momo "Значит, листья срезаем, корень оставляем. А когда я завариваю траву, почему дома говорят: не трогай чайник?"
     nyra "Может, он тоже должен отрасти."
     $ academy_finish_lesson(guest_lesson)
     if guild_school_morning_seen and calendar_elapsed_days() == 2:
-        show momo happy at day01_partner_position, sprite_happy
+        show momo happy at partner_position, sprite_happy
         momo "До боевой подготовки час. Заглянем в столовую? В это время Аурелия обычно сидит у окна."
     jump academy_location
 
@@ -38,7 +38,7 @@ label academy_guild_combat_lesson:
         jump academy_location
     scene academy_classroom_bg
     show expression academy_instructor_art["combat"] as lesson_instructor at guild_companion_position
-    show aurelia explaining at day01_partner_position
+    show aurelia explaining at partner_position
     show nyra listening at nyra_courtyard_position
     window auto
     "Инструктор разложил на полу маты. Узкая полоса между ними изображала ручей, два деревянных кружка — мокрые камни."
@@ -47,7 +47,7 @@ label academy_guild_combat_lesson:
     show aurelia confused
     aurelia "У меня больше одного натурного опыта, Найра."
     hide aurelia
-    show expression academy_instructor_art["combat"] as lesson_instructor at day01_partner_position
+    show expression academy_instructor_art["combat"] as lesson_instructor at partner_position
     instructor "Союзнице нужно дать пройти обратно. Где встанешь?"
     menu (keep_question=True):
         "На сухом берегу, сбоку от пути отхода":
@@ -55,7 +55,7 @@ label academy_guild_combat_lesson:
         "Рядом с союзницей на мокром камне":
             instructor "С камня вам придётся слезать вдвоём. Встань сбоку на берегу и оставь ей проход."
     hide lesson_instructor
-    show aurelia warm_smile at day01_partner_enter
+    show aurelia warm_smile at partner_enter
     aurelia "В лесу сделаем так же. Если придётся сражаться, я прикрою тебе отход и смогу тебя подлечить. Если можно просто уйти, уйдём."
     nyra "Мне нравится план, в котором часть плана — возможность его прекратить."
     $ academy_finish_lesson(guest_lesson)
@@ -67,27 +67,27 @@ label academy_guild_history_lesson:
         jump academy_location
     scene academy_classroom_bg
     show expression academy_instructor_art["history"] as lesson_instructor at guild_companion_position
-    show momo thinking at day01_partner_position
+    show momo thinking at partner_position
     show nyra curious at nyra_courtyard_position
     window auto
     "На старой карте у переправы виднелись две зарубки. Инструктор предложил отметить короткую дорогу к воротам."
     momo "Я бы нарисовала стрелку прямо на воротах. Чтобы уж точно не перепутать."
     nyra "Когда уже видишь ворота, половину работы стрелка, считай, пропустила."
     hide momo
-    show expression academy_instructor_art["history"] as lesson_instructor at day01_partner_position
+    show expression academy_instructor_art["history"] as lesson_instructor at partner_position
     if beginner_forest_stream_passed:
         nyra "В лесу я видела такие зарубки у ручья. Они заметны с воды, когда ищешь дорогу обратно."
         instructor "Так и есть. Эти метки ставили со стороны возвращения. Передайте карту дальше."
     else:
         instructor "Метки ставили на развилке со стороны возвращения. Запомните их расположение и поищите, если будете проходить мимо ручья."
     hide lesson_instructor
-    show momo proud at day01_partner_enter, sprite_happy
+    show momo proud at partner_enter, sprite_happy
     momo "Хорошо. Стрелку на нашей двери я всё равно нарисую. Если опоздаю к ужину, буду знать, кого будить."
     $ academy_finish_lesson(guest_lesson)
     if calendar_elapsed_days() == 2 and quest_current(guild_herb_order) and not quest_completed(guild_herb_order):
         hide momo
         hide lesson_instructor
-        show aurelia greeting at day01_partner_enter
+        show aurelia greeting at partner_enter
         aurelia "Найра, давай поторопимся, пока ходит автобус! Открой глобальную карту и нажми на главные ворота."
         $ guild_gate_tutorial = True
     jump academy_location

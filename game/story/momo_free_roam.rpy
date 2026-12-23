@@ -47,7 +47,7 @@ init python:
         return scenes[completed % len(scenes)]
 
     def momo_personal_topic(room):
-        friendship = momo_friendship()
+        friendship = character_friendship("momo")
         return next((topic for topic in momo_personal_topics
                      if topic["room"] == room and friendship >= topic["friendship"]
                      and topic["id"] not in momo_personal_talks), None)
@@ -60,7 +60,7 @@ label momo_free_roam_visit:
     $ momo_topic = momo_personal_topic(momo_room)
     $ momo_topic_title = momo_topic["title"] if momo_topic else ""
     $ momo_new_bond = False
-    show momo happy at day01_partner_position
+    show momo happy at partner_position
     if character_visit_is_busy("momo"):
         call character_visit_busy("momo") from momo_after_busy_visit
         jump momo_free_roam_exit
@@ -69,7 +69,7 @@ label momo_free_roam_visit:
 
 label momo_free_roam_menu:
     menu:
-        "Поговорить" if momo_can_act("talk"):
+        "Поговорить" if character_can_act("momo", "talk"):
             if momo_room == "dormitory_5_lounge" and not momo_lounge_followup_seen and "lounge_dispute" in alive_event_progress:
                 call momo_lounge_followup(alive_event_progress["lounge_dispute"]) from momo_after_lounge_followup
                 $ momo_lounge_followup_seen = True
@@ -78,7 +78,7 @@ label momo_free_roam_menu:
             $ momo_new_bond = _return
             $ momo_room_talks[momo_room] = momo_room_count + 1
 
-        "[momo_topic_title!t]" if momo_topic and momo_can_act("talk"):
+        "[momo_topic_title!t]" if momo_topic and character_can_act("momo", "talk"):
             call momo_talk(momo_topic["dialogue"]) from momo_after_personal_talk
             $ momo_new_bond = _return
             $ momo_personal_talks += (momo_topic["id"],)
@@ -89,14 +89,14 @@ label momo_free_roam_menu:
                 jump momo_free_roam_gift
             jump momo_free_roam_menu
 
-        "Угостить едой" if momo_can_act("gift"):
+        "Угостить едой" if character_can_act("momo", "gift"):
             jump momo_free_roam_gift
 
-        "Сыграть в три миски" if world_state["current_location"] == "dormitory_5_lounge" and momo_can_act("bowls"):
+        "Сыграть в три миски" if world_state["current_location"] == "dormitory_5_lounge" and character_can_act("momo", "bowls"):
             call momo_bowls from momo_after_bowls
             $ momo_new_bond = _return
 
-        "Сыграть в «Камень, ножницы, бумага»" if momo_room == "dormitory_5_lounge" and momo_can_act("rps"):
+        "Сыграть в «Камень, ножницы, бумага»" if momo_room == "dormitory_5_lounge" and character_can_act("momo", "rps"):
             call momo_rps_match(True) from momo_after_rps_match
             $ momo_new_bond = momo_change_friendship("rps", 5 if _return > 0 else 3 if _return < 0 else 4)
 
@@ -127,7 +127,7 @@ label aurelia_lounge_visit:
     if "aurelia" not in dormitory_guests(world_state["current_location"]):
         jump academy_location
 
-    show aurelia neutral at day01_partner_position
+    show aurelia neutral at partner_position
     if character_visit_is_busy("aurelia"):
         call character_visit_busy("aurelia") from aurelia_after_busy_visit
         jump aurelia_lounge_exit
@@ -173,7 +173,7 @@ label aurelia_lounge_gift:
 
 label momo_talk(momo_scene):
     momo "[momo_scene[0]!t]"
-    menu (question=renpy.translate_string(momo_scene[0]), question_speaker=momo_name, question_portrait=character_portrait("momo")):
+    menu (question=renpy.translate_string(momo_scene[0]), question_speaker=character_name("momo"), question_portrait=character_portrait("momo")):
         "[momo_scene[1]!t]":
             $ momo_new_bond = momo_change_friendship("talk", 8)
             show momo happy
@@ -201,7 +201,7 @@ define momo_bowls_miss = _("Пусто! Но у меня припасено ещ
 label momo_bowls:
     $ momo_hidden_bowl = renpy.random.randint(1, 3)
     momo "[momo_bowls_prompt!t]"
-    menu (question=renpy.translate_string(momo_bowls_prompt), question_speaker=momo_name, question_portrait=character_portrait("momo")):
+    menu (question=renpy.translate_string(momo_bowls_prompt), question_speaker=character_name("momo"), question_portrait=character_portrait("momo")):
         "Левая миска":
             $ momo_bowl_choice = 1
         "Средняя миска":

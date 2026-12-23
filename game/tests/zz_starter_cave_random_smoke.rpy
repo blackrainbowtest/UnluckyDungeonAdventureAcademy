@@ -56,11 +56,11 @@ testcase starter_cave_trap_ore_smoke:
     advance until id "starter_cave_harvest"
     click id "starter_cave_harvest"
     pause until eval renpy.get_screen("say") and "Верёвки затянулись" in renpy.get_screen_variable("what", "say")
-    assert eval "trapped" in (renpy.get_attributes("starter_cave_nyra") or ())
+    assert eval "trapped" in (renpy.get_attributes("nyra") or ())
     assert eval player["hp"] == 88
     assert eval starter_cave_state["findings"]["trapped_bundle"] == "depleted"
     advance until id "starter_cave_forward"
-    assert eval "trapped" not in (renpy.get_attributes("starter_cave_nyra") or ())
+    assert eval "trapped" not in (renpy.get_attributes("nyra") or ())
     exit
 
 testcase starter_cave_potion_trap_smoke:
@@ -72,10 +72,10 @@ testcase starter_cave_potion_trap_smoke:
     click id "starter_cave_forward"
     click id "starter_cave_harvest"
     pause until eval renpy.get_screen("say") and "pink smoke" in renpy.get_screen_variable("what", "say")
-    assert eval "potion_trap" in (renpy.get_attributes("starter_cave_nyra") or ())
+    assert eval "love_potion" in (renpy.get_attributes("nyra") or ())
     assert eval player["hp"] == 88 and not inventory_has("health_potion")
     advance until id "starter_cave_forward"
-    assert eval "potion_trap" not in (renpy.get_attributes("starter_cave_nyra") or ())
+    assert eval "love_potion" not in (renpy.get_attributes("nyra") or ())
     exit
 
 testcase starter_cave_observation_smoke:

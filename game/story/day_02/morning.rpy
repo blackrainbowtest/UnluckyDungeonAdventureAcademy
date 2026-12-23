@@ -21,7 +21,7 @@ label day_02_morning:
 
     $ day01_play_sound("audio/sfx/door_knock.ogg")
     "Момо дважды постучала в дверь."
-    show momo curious at day01_partner_position
+    show momo curious at partner_position
     momo "Найра, подъём! Если поторопимся, ещё успеем позавтракать до занятий."
     nyra "Уже утро? Я только на минутку закрыла глаза."
     momo "Это было вчера вечером."
@@ -37,7 +37,6 @@ label day_02_morning:
     jump academy_location
 
 
-# Keep the original scene labels as return points for older saves.
 label day_02_breakfast_at_counter:
     menu:
         "Открыть кухонный столик":
@@ -74,7 +73,7 @@ label day_02_breakfast_eating:
     $ world_state["current_location"] = "academy_courtyard"
     scene day01_bg_academy_main_square
     show nyra neutral at nyra_courtyard_position
-    show momo curious at day01_partner_position
+    show momo curious at partner_position
     with dissolve
     "На площади уже собирались студенты. Момо махнула Найре, и они вместе пересекли двор."
     momo "Вон главный корпус. Держись рядом, пока я не свернула за второй порцией варенья."
@@ -82,7 +81,7 @@ label day_02_breakfast_eating:
     $ world_state["current_location"] = "academy_hall"
     scene day01_bg_academy_main_hall
     show nyra relieved at nyra_courtyard_position
-    show momo curious at day01_partner_position
+    show momo curious at partner_position
     with dissolve
     nyra "Дошли. И даже раньше звонка."
     momo "Класс в левом корпусе. Я займу нам места, увидимся на занятиях!"

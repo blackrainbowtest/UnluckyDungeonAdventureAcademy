@@ -94,7 +94,7 @@ testcase cooking_and_trade_smoke:
     assert eval academy_shop_sale_offer("gear_iron_sword")[1] == 89
     run Function(inventory_add, "strawberries")
     run Function(inventory_consume_food, "strawberries")
-    run Function(day01_add_momo_contact)
+    run Function(add_momo_contact)
     run Function(character_change_friendship, "momo", "gift", 2)
     assert eval character_friendship("momo") == 43
     run Function(calendar_advance_hour)

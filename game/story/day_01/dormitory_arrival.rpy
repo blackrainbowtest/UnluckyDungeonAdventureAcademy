@@ -36,7 +36,7 @@ label day_01_meet_momo:
     $ renpy.pause(1.25, hard=True)
     show nyra curious
     nyra "Эй... Здесь есть кто-нибудь?"
-    show momo waving at day01_partner_position
+    show momo waving at partner_position
     with dissolve
     momo "ПРИВЕ-Е-ЕТ!"
     show nyra terrified
@@ -49,7 +49,7 @@ label day_01_meet_momo:
     momo "Ты новенькая?!"
     show nyra neutral
     nyra "Да, только сегодня приехала."
-    show momo celebrating at day01_partner_position, sprite_happy
+    show momo celebrating at partner_position, sprite_happy
     momo "УРА-А-А!"
     momo "Новая соседка! Я уже начала разговаривать с комнатными растениями."
     show nyra curious

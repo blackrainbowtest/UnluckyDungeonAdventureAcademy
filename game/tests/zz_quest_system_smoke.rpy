@@ -146,17 +146,19 @@ testcase quest_reward_types_smoke:
     assert eval quest_can_accept("test_chest")
     exit
 
-testcase quest_legacy_order_smoke:
+testcase quest_order_reload_smoke:
     run Language(None)
     run Start("quest_smoke_start")
-    run SetVariable("academy_slime_order_done", True)
+    run Function(inventory_add, "slime", academy_order_slime)
+    run Function(quest_accept, "academy_slime_order")
+    run Function(quest_claim, "academy_slime_order")
     run Function(renpy.retain_after_load)
-    run Function(renpy.save, "quest-legacy-order")
-    run Function(renpy.load, "quest-legacy-order")
+    run Function(renpy.save, "quest-order-reload")
+    run Function(renpy.load, "quest-order-reload")
     pause until id "academy_order"
     assert eval quest_completed("academy_slime_order") and not quest_can_accept("academy_slime_order")
     run Function(quest_claim, "academy_slime_order")
-    assert eval inventory["gold"] == 0
+    assert eval inventory["gold"] == academy_order_gold
     exit
 
 label quest_rollback_start:

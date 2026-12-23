@@ -1,6 +1,6 @@
 label alive_snack_smoke_start:
     $ day_01_completed = True
-    $ day01_add_momo_contact()
+    $ add_momo_contact()
     $ calendar_start_day(4, 1)
     $ calendar_set_hour(12)
     $ alive_base_chance = 0
@@ -27,7 +27,7 @@ testcase alive_snack_smoke:
 label alive_dispute_smoke_start:
     $ day_01_completed = True
     $ day_02_aurelia_met = True
-    $ day01_add_momo_contact()
+    $ add_momo_contact()
     $ calendar_start_day(6, 1)
     $ calendar_set_hour(17)
     $ alive_base_chance = 100

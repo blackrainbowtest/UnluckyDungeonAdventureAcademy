@@ -21,7 +21,7 @@ label day_01_arrival:
 
 # Незнакомая студентка
 label day_01_unknown_student:
-    show unknown_student neutral at day01_partner_position
+    show unknown_student neutral at partner_position
     with dissolve
     $ nyra_meet_character("unknown_student")
     unknown_student "Привет! Тебе помочь?"

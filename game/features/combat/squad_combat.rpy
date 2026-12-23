@@ -18,6 +18,8 @@ init python:
         return stats
 
     class SquadCombat:
+        background_kind = None
+        background_file = None
         inspection_side = "enemy"
         selected_enemy = None
         aim_part = False
@@ -26,7 +28,6 @@ init python:
         outcome = None
         resource_changes = None
         selection = None
-        pending_command = None
         formation_rules = True
         action_budget = None
         turn_delay_action = None
@@ -34,6 +35,8 @@ init python:
 
         def __init__(self, monster_id, starting_hp, difficulty, route_risk, support, roster=None):
             self.units = {}
+            self.journal = ()
+            self.turn_number = 1
             self.difficulty = difficulty
             self.feedback = ""
             self.retreat = False
@@ -111,13 +114,10 @@ init python:
             return result
 
         def inspect(self, key):
-            if not hasattr(self, "inspected_units"):
-                self.inspected_units = {"ally": "nyra", "enemy": "enemy_0"}
             self.inspected_units[self.units[key]["side"]] = key
 
         def inspected_unit(self, side):
-            fallback = "nyra" if side == "ally" else "enemy_0"
-            return self.units[getattr(self, "inspected_units", {}).get(side, fallback)]
+            return self.units[self.inspected_units[side]]
 
         def stat(self, unit, key):
             value = unit["stats"][key] + combat_talent_bonuses.get(unit.get("buff"), {}).get(key, 0)

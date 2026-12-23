@@ -139,7 +139,7 @@ testcase cpa_achievements_journal:
     run Function(renpy.unlink_save, "cpa-progress")
     exit
 
-testcase cpa_achievement_migration:
+testcase cpa_achievement_reload:
     run Language(None)
     run Start("quest_smoke_start")
     run SetDict(monster_victory_counts, "slime", 10)
@@ -147,15 +147,15 @@ testcase cpa_achievement_migration:
     run SetDict(craft_mastery, "cooking", 25)
     run SetDict(inventory, "gold", 100)
     run Function(renpy.retain_after_load)
-    run Function(renpy.save, "cpa-migration")
-    run Function(renpy.load, "cpa-migration")
+    run Function(renpy.save, "cpa-reload")
+    run Function(renpy.load, "cpa-reload")
     pause until id "hud_inventory"
     assert eval [achievement_rank(key) for key in ("ACH-01", "ACH-04", "ACH-07", "ACH-10")] == [2, 1, 3, 1]
     assert eval "locks_picked" not in nyra_adventure_stats and "items_sold" not in nyra_adventure_stats
-    run Function(renpy.load, "cpa-migration")
+    run Function(renpy.load, "cpa-reload")
     pause until id "hud_inventory"
     assert eval total_monster_victories() == 10 and achievement_rank("ACH-01") == 2
-    run Function(renpy.unlink_save, "cpa-migration")
+    run Function(renpy.unlink_save, "cpa-reload")
     exit
 
 testcase cpa_asset_paths:

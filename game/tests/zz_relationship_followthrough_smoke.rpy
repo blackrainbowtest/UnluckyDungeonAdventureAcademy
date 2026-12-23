@@ -5,7 +5,7 @@ label room_desktop_smoke_start:
     jump academy_location
 
 label momo_food_discovery_smoke_start:
-    $ day01_add_momo_contact()
+    $ add_momo_contact()
     $ inventory_add("baked_apple", 2)
     call character_offer_food("momo") from momo_after_discovery_test_gift
     call screen character_food_picker("momo")

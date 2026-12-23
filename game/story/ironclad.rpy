@@ -3,7 +3,7 @@ default ironclad_respect_seen = False
 
 label ironclad_visit:
     window auto
-    show ironclad neutral at day01_partner_position
+    show ironclad neutral at partner_position
     show screen character_relationship("ironclad")
     if "ironclad" not in player_contacts:
         $ player_contacts["ironclad"] = {"friendship": forge_initial_friendship()}

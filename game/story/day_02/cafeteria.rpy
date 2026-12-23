@@ -11,7 +11,7 @@ init python:
 label day_02_first_cafeteria:
     $ momo_morning_stage = "cafeteria_lunch"
     show nyra curious at nyra_courtyard_position
-    show momo presenting at day01_partner_position
+    show momo presenting at partner_position
     window auto
     momo "Смотри, в меню сверху стандартный студенческий обед. Каждая студентка может взять его бесплатно один раз в день, на большой перемене с двенадцати до двух."
     momo "Нажми «Купить обед», а у самой верхней строки выбери бесплатную порцию."
@@ -29,7 +29,7 @@ label academy_first_cafeteria_lunch:
         $ quest_begin_story("academy_story_monsters")
         $ momo_morning_stage = "monsters_route"
         show nyra smile at nyra_courtyard_position
-        show momo happy at day01_partner_position
+        show momo happy at partner_position
         window auto
         momo "Получилось! Держи обед в сумке, если сейчас не голодна. Перед монстроведением вернёмся в класс."
     jump academy_location
@@ -43,7 +43,7 @@ label academy_cafeteria_sit:
     show nyra neutral at nyra_courtyard_position
     if academy_aurelia_at_table() and not day_02_aurelia_met:
         hide aurelia_seated
-        show momo curious at day01_partner_position
+        show momo curious at partner_position
         show aurelia greeting at aurelia_cafeteria_position
         window auto
         "Девушка за столом убрала белый плащ со свободного стула и подвинулась." id academy_cafeteria_sit_aeab9b8a
@@ -59,8 +59,8 @@ label academy_cafeteria_sit:
         hide aurelia
 
 label academy_cafeteria_table:
-    if academy_aurelia_at_table() and renpy.loadable(aurelia_cafeteria_seated_art):
-        show expression Transform(aurelia_cafeteria_seated_art, xysize=(config.screen_width, config.screen_height)) as aurelia_seated
+    if academy_aurelia_at_table() and character_has_sprite("aurelia", "cafeteria_seated"):
+        show expression Transform(character_sprite_path("aurelia", "cafeteria_seated"), xysize=(config.screen_width, config.screen_height)) as aurelia_seated
     else:
         hide aurelia_seated
     window hide

@@ -1,5 +1,3 @@
-# Keep the former introductory entry point for saves and rollback.
-label academy_first_classes:
 label academy_daily_lesson:
     $ orientation_slot = academy_classroom_lesson("orientation")
     if not orientation_slot:
@@ -7,7 +5,7 @@ label academy_daily_lesson:
 
     $ classroom = location_database["academy_classroom"]
     scene expression location_backdrop(classroom["background"], classroom["name"], fallback=classroom["fallback_background"])
-    show expression academy_instructor_art["orientation"] as lesson_instructor at day01_partner_position
+    show expression academy_instructor_art["orientation"] as lesson_instructor at partner_position
     show nyra thinking at nyra_courtyard_position
     window auto
     if academy_orientation_completed:
@@ -54,9 +52,6 @@ label academy_trader:
         merchant "Есть зелья, продукты и инструменты. Покажи, что лежит в сумке, и я скажу, что могу выкупить." id academy_trader_94d68ede
         $ academy_trader_intro_seen = True
 
-# Both labels are entry points in older saves.
-label academy_trader_menu:
-label academy_trader_supplies:
     window hide
     call screen academy_shop
     jump academy_location
@@ -65,21 +60,6 @@ label expedition_trader:
     window hide
     call screen academy_shop(expedition=True)
     jump academy_location
-
-label academy_slime_order:
-    window auto
-    if academy_slime_order_done:
-        "Этот заказ уже выполнен."
-        jump academy_location
-    "Лазарет академии просит принести слизь для занятий по алхимии."
-    menu:
-        "Сдать слизь: [academy_order_slime] шт. за [academy_order_gold] золота":
-            $ order_result = academy_turn_in_slime_order()
-            "[order_result!t]"
-        "Уйти":
-            pass
-    jump academy_location
-
 
 label academy_library_clean:
     window auto
@@ -92,7 +72,7 @@ label academy_library_clean:
 label academy_ivar_quests:
     window auto
     show nyra neutral at nyra_courtyard_position
-    show expression academy_instructor_art["orientation"] as lesson_instructor at day01_partner_position
+    show expression academy_instructor_art["orientation"] as lesson_instructor at partner_position
     instructor "Полки в порядке. Теперь можешь заходить в библиотеку сама."
     $ quest_claim("academy_library_dust")
     jump academy_location

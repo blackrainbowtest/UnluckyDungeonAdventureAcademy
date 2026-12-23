@@ -8,7 +8,7 @@ init python:
         fallback_path = "images/locations/{}.webp".format(fallback) if fallback else None
         return location_backdrop(path, title, period=period, fallback=fallback_path)
 
-    def day01_sprite(character_id, emotion, name, sprite_files, mirror=None, fallback=None):
+    def scene_sprite(character_id, emotion, name, sprite_files, mirror=None, fallback=None):
         path = "images/characters/" + character_id + "/sprites/"
         if mirror is None:
             mirror = character_id != "nyra"

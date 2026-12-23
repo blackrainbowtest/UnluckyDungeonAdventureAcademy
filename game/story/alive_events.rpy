@@ -1,6 +1,6 @@
 label alive_momo_snack:
     window auto
-    show momo happy at day01_partner_position
+    show momo happy at partner_position
     if character_current_room("momo") != world_state["current_location"]:
         "За спиной послышался знакомый топот. Момо остановилась рядом с Найрой, прижимая к груди свёрток."
         momo "Вот ты где! Я сначала на кухне тебя искала." id alive_momo_snack_48572f12
@@ -30,7 +30,7 @@ label alive_momo_snack:
 label alive_lounge_dispute:
     window auto
     show momo explaining at nyra_courtyard_position
-    show aurelia neutral at day01_partner_position
+    show aurelia neutral at partner_position
     "На общем столе конспекты Аурелии упирались в раскрытую коробку Момо."
     aurelia "Я оставила тетрадь раскрытой, чтобы дописать схему. Мне нужна ещё четверть часа." id alive_lounge_dispute_e84aea7f
     momo "А я всем сказала, что начнём, как только разложу карточки. Найра, ты бы где села?" id alive_lounge_dispute_a1b041d8
@@ -57,7 +57,7 @@ label alive_lounge_dispute:
 
 label alive_ironclad_ore:
     window auto
-    show ironclad neutral at day01_partner_position
+    show ironclad neutral at partner_position
     ironclad "Найра, ты в пещеру ещё собираешься? Принеси кусок медной руды, если попадётся."
     ironclad "Для урока нужен образец, который можно передать по рядам. Я обычно сразу отправляю руду в плавку, вот и не оставила ни куска."
     menu:
@@ -89,7 +89,7 @@ label alive_ironclad_deliver_ore:
 label alive_aurelia_night_game:
     window auto
     show momo awkward at nyra_courtyard_position
-    show aurelia neutral at day01_partner_position
+    show aurelia neutral at partner_position
     aurelia "Если я выиграю, ты громко прочитаешь своё приглашение на вечер игр. Глядя на меня, а не в листок." id alive_aurelia_night_game_d5bc3e92
     momo "Там написано «Буду рада вас видеть». Это ведь просто приглашение." id alive_aurelia_night_game_a7d9eec3
     aurelia "Вот именно. А ты уже три раза его сложила, чтобы я не увидела. Найра, как думаешь, на что поставить мне?" id alive_aurelia_night_game_41cdbb90
@@ -113,7 +113,7 @@ label alive_aurelia_night_game:
 
 label alive_ironclad_quick_repair:
     window auto
-    show ironclad neutral at day01_partner_position
+    show ironclad neutral at partner_position
     ironclad "Стой. Покажи, с чем собралась в следующий бой. Видишь, как кромка замялась? Дай сюда, поправлю за пару ударов."
     nyra "Сколько с меня?"
     ironclad "Нисколько. Серьёзный ремонт оплачивала бы по смете. Тут работы на два удара."

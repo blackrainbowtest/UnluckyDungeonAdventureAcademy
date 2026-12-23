@@ -72,7 +72,7 @@ testcase aurelia_aspect_combat_smoke:
 label aurelia_alive_smoke_start:
     $ day_01_completed = True
     $ day_02_aurelia_met = True
-    $ day01_add_momo_contact()
+    $ add_momo_contact()
     $ calendar_start_day(6, 1)
     $ calendar_set_hour(18)
     $ alive_last_seen["momo_snack"] = calendar_elapsed_days()

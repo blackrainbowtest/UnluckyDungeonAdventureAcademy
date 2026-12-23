@@ -166,7 +166,7 @@ testcase cib_battle_background:
     assert eval (config.screen_width, config.screen_height) == (2560, 1440)
     if eval not renpy.loadable(squad_battle_backgrounds["cave"]):
         assert not id "squad_battle_background"
-    assert eval squad_combat_art("nyra") and squad_battle_sprite_size(squad_battle.units["nyra"]) == squad_battle_sprite_size(squad_battle.units["enemy_0"])
+    assert eval squad_battle_sprite(squad_battle, squad_battle.units["nyra"]) and squad_battle_sprite_size(squad_battle.units["nyra"]) == squad_battle_sprite_size(squad_battle.units["enemy_0"])
     run SetDict(squad_battle_backgrounds, "cave", "images/locations/training_dungeon.webp")
     assert id "squad_battle_background"
     click id "squad_menu_defense"
@@ -182,20 +182,17 @@ testcase cib_battle_background:
     assert eval renpy.showing("training_dungeon_bg")
     exit
 
-testcase cib_inventory_migration:
+testcase cib_inventory_reload:
     run Language(None)
     run Start("cib_inventory_start")
     run Function(equipment_set, "bag", 1)
     run SetDict(equipment_condition, 1, 17)
-    run SetDict(inventory, "slots", {"resources": inventory["slots"]["resources"] + inventory["slots"]["equipment"],
-                                     "keys": [("academy_key", 1)] * 201, "quest": []})
-    run Function(renpy.save, "cib-legacy-inventory")
-    run Function(renpy.load, "cib-legacy-inventory")
+    run Function(renpy.retain_after_load)
+    run Function(renpy.save, "cib-inventory")
+    run Function(renpy.load, "cib-inventory")
     pause until id "hud_inventory"
     assert eval inventory_count("gear_canvas_bag") == 1 and equipment_durability(equipment_stack(1)) == 17
     assert eval nyra_equipped["bag"] == 1 and inventory_resource_capacity() == 38
-    assert eval inventory_occupied("resources") == 2 and inventory_count("academy_key") == 201
-    assert eval inventory_visible_slot_count("keys", 3) == 201
     exit
 
 label cib_rollback_start:

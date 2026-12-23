@@ -59,7 +59,7 @@ init python:
         return character_name(npc_id)
 
     def squad_sprite(npc_id):
-        return "dungeon_nyra" if npc_id == "nyra" else squad_roles[npc_id][1]
+        return character_sprite("nyra", "combat") if npc_id == "nyra" else squad_roles[npc_id][1]
 
     def squad_allied_stats(npc_id, position=None):
         if npc_id == "nyra":

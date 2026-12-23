@@ -27,7 +27,7 @@ label day_01_director_office:
     show screen hud(story_mode=True, location_title=_("Кабинет директора"))
     with dissolve
     show nyra neutral at nyra_enter_courtyard
-    show director reading at day01_partner_enter
+    show director reading at partner_enter
     $ renpy.pause(1.25, hard=True)
     "Директор изучает документы."
     show director neutral

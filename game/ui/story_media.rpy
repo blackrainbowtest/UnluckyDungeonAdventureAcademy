@@ -23,7 +23,7 @@ screen story_television(channel):
                 color "#FFE6AC"
         else:
             add Solid("#253C57" if channel == "weather" else "#1C3451")
-            add Transform("images/characters/tv_presenter/sprites/tv_presenter_neutral.webp",
+            add Transform(character_sprite_path("tv_presenter") or character_sprite("tv_presenter"),
                           xysize=(1040, 1040), fit="contain", xalign=0.5, yalign=1.0) id "story_tv_presenter"
 
 screen story_phone_chat(contact, avatar, messages, replies=(), finished=False):

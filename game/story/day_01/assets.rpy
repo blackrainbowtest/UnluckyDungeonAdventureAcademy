@@ -1,4 +1,4 @@
-transform day01_partner_position:
+transform partner_position:
     xcenter 1840
     yalign 1.0
 
