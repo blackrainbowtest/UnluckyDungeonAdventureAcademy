@@ -10,3 +10,8 @@ testcase character_registry_smoke:
     assert eval character_has_sprite("nyra", "trapped") and character_has_sprite("nyra", "love_potion")
     assert eval character_sprite("nyra", "holding_map") == "nyra holding_map"
     assert eval character_avatars("nyra") and character_short_name("aurelia")
+    assert eval all(set(data) == set(nyra_data) for data in character_registry.values())
+    assert eval all(set(data["profile"]) == set(ironclad_profile) for data in character_registry.values())
+    assert eval all(set(data["profile"][field]) == {"liked", "neutral", "disliked"} for data in character_registry.values() for field in ("replies", "night_replies", "new_food_replies"))
+    assert eval not liriel_profile["likes"] and not momo_profile["materials"] and "mithril_ore" in ironclad_profile["materials"]
+    assert eval character_food_affinity("momo", "lemon") == "disliked" and character_food_affinity("ironclad", "hunter_pita") == "liked"

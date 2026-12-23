@@ -9,27 +9,6 @@ define character_heart = "images/ui/relationships/heart.webp"
 default npc_action_dates = {}
 default character_tasted_food = {}
 
-define character_extra_food_tastes = {
-    "momo": {"baked_apple": "liked", "lemon": "disliked"},
-    "aurelia": {"mushroom_stew": "liked", "berry_preserves": "disliked"},
-    "ironclad": {"hunter_pita": "liked", "mint_lemonade": "disliked"},
-}
-
-define character_new_food_replies = {
-    "momo": {
-        "liked": _("Ой, какое вкусное! Запомни, в следующий раз я попрошу добавки."),
-        "disliked": _("Спасибо, что поделилась. В другой раз мне лучше что-нибудь другое."),
-    },
-    "aurelia": {
-        "liked": _("Как вкусно, Найра. Если ещё будешь готовить, позови меня."),
-        "disliked": _("Спасибо, что предложила. Мне этот вкус не по душе."),
-    },
-    "ironclad": {
-        "liked": _("Вот это удачная проба. Ещё порцию я бы взяла и завтра."),
-        "disliked": _("Не моё. В другой раз оставь себе, а я возьму что-нибудь другое."),
-    },
-}
-
 init python:
     def character_friendship(npc_id):
         initial = 40 if npc_id == "momo" else (15 if npc_id == "aurelia" and day_02_aurelia_met else 0)
@@ -71,7 +50,7 @@ init python:
             return "liked"
         if item_id in profile["dislikes"]:
             return "disliked"
-        return character_extra_food_tastes.get(npc_id, {}).get(item_id, "neutral")
+        return profile["extra_food_tastes"].get(item_id, "neutral")
 
 init python:
     def forge_initial_friendship():

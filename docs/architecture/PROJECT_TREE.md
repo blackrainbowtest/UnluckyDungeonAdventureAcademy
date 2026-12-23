@@ -28,14 +28,19 @@
 ├── game/
 │   ├── characters/
 │   │   ├── aurelia.rpy
+│   │   ├── commercial.rpy
 │   │   ├── director.rpy
+│   │   ├── eileen.rpy
 │   │   ├── functions.rpy
+│   │   ├── instructor.rpy
 │   │   ├── ironclad.rpy
 │   │   ├── liriel.rpy
-│   │   ├── minor_characters.rpy
+│   │   ├── merchant.rpy
 │   │   ├── momo.rpy
 │   │   ├── nyra.rpy
-│   │   └── registry.rpy
+│   │   ├── registry.rpy
+│   │   ├── tv_presenter.rpy
+│   │   └── unknown_student.rpy
 │   ├── core/
 │   │   ├── calendar.rpy
 │   │   ├── game_music.rpy

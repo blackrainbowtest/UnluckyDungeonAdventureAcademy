@@ -14,7 +14,7 @@ label character_offer_food(npc_id):
     if gift_item in gift_profile["likes"] or gift_item in gift_profile["dislikes"] or gift_affinity == "neutral":
         $ gift_line = gift_replies[gift_affinity]
     else:
-        $ gift_line = character_new_food_replies[npc_id][gift_affinity]
+        $ gift_line = gift_profile["new_food_replies"][gift_affinity]
     if npc_id == "momo":
         $ gift_new_bond = momo_change_friendship("gift", gift_points)
         if gift_affinity == "liked":
