@@ -279,8 +279,10 @@
 │   ├── script.rpy
 │   └── ui_helpers.rpy
 ├── .gitignore
+├── android-downloading.jpg
 ├── android-icon_background.png
 ├── android-icon_foreground.png
+├── android-presplash.jpg
 ├── android.json
 ├── android.keystore
 └── bundle.keystore
