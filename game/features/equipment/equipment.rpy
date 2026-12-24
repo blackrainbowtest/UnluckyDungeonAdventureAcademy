@@ -1,22 +1,15 @@
 default equipment_serial = 0
-default equipment_condition = {}
-default equipment_max_condition = {}
-default equipment_craft_qualities = {}
 default nyra_equipped = {}
 
 init python:
     def equipment_new_stack(item_id, instance=None):
         global equipment_serial
+        if instance is None:
+            instance = power_generate(item_id, "grant")
+        if not instance or instance["template_id"] != item_id:
+            return None
         equipment_serial += 1
-        equipment_condition[equipment_serial] = item_database[item_id]["durability"]
-        if instance:
-            gear_install(equipment_serial,instance)
-        else:
-            row = item_database[item_id]
-            gear_instances[equipment_serial] = dict(template_id=item_id,instance_id=equipment_serial,
-                source_type="fixed",generation_version=1,rarity=row.get("rarity","common"),item_level=row.get("level_min",1),
-                stats=dict(row["stats"]),negative_stats={},effects=[],quality_pct=55,reference_vp=academy_item_value(item_id),
-                durability_max=row["durability"],durability_current=row["durability"],bound=row.get("bound",False))
+        gear_install(equipment_serial, instance)
         return item_id, 1, equipment_serial
 
     def equipment_slot_type(slot):
@@ -28,7 +21,7 @@ init python:
     def equipment_stack(serial):
         if serial is not None:
             slots = inventory.get("slots", {})
-            return next((stack for stack in slots.get("equipment", slots.get("resources", ()))
+            return next((stack for stack in slots["equipment"]
                          if equipment_is_unit(stack) and stack[2] == serial), None)
 
     def equipment_loadout(owner="nyra"):
@@ -46,32 +39,17 @@ init python:
         return equipment_wearer(stack) is not None
 
     def equipment_durability(stack):
-        return equipment_condition.get(stack[2], 0) if stack else 0
+        return gear_data(stack).get("durability_current", 0)
 
     def equipment_max_durability(stack):
-        return equipment_max_condition.get(stack[2], item_database[stack[0]]["durability"])
+        return gear_data(stack)["durability_max"]
 
     def equipment_craft_quality(stack):
-        return equipment_craft_qualities.get(stack[2])
+        return gear_data(stack)["quality_pct"]
 
     def equipment_item_stats(stack):
-        item = item_database[stack[0]]
         data = gear_data(stack)
-        if data and data.get("source_type")!="fixed":
-            return dict(data["stats"],**data["negative_stats"])
-        base = item["stats"]
-        if item["slot"] == "bag":
-            base = dict(base, slots=inventory_capacity_with_bag(stack) - inventory_resource_slots)
-        fixed_stats = ("slots", "main_actions", "bonus_actions")
-        quality = equipment_craft_quality(stack)
-        if quality is None or 75 <= quality < 80:
-            return base
-        if quality < 75:
-            return {key: value * quality // 100 if value > 0 and key not in fixed_stats else value
-                    for key, value in base.items()}
-        boost = quality - 75
-        return {key: value + max(1, value * boost // 100) if value > 0 and key not in fixed_stats else value
-                for key, value in base.items()}
+        return dict(data["stats"], **data["negative_stats"])
 
     def equipment_modifiers(stack):
         if equipment_durability(stack) > 0:
@@ -127,18 +105,16 @@ init python:
         broken = []
         worn = tuple(nyra_equipped.values()) + tuple(serial for owner in allies for serial in equipment_loadout(owner).values())
         for serial in worn:
-            condition = equipment_condition.get(serial, 0)
-            if not condition:
+            data = gear_instances[serial]
+            if not data["durability_enabled"] or not data["durability_current"]:
                 continue
-            equipment_condition[serial] = max(0, condition - amount)
-            if serial in gear_instances:
-                gear_instances[serial]["durability_current"] = equipment_condition[serial]
-            if equipment_condition[serial] == 0:
+            data["durability_current"] = max(0, data["durability_current"] - amount)
+            if not data["durability_current"]:
                 stack = equipment_stack(serial)
                 if stack:
                     broken.append(renpy.translate_string(item_database[stack[0]]["name"]))
+        player_sync_mana_capacity()
         if broken:
-            player_sync_mana_capacity()
             notice = renpy.translate_string(_("Экипировка сломалась · {items}"))
             renpy.notify(notice.format(items=", ".join(broken)))
 

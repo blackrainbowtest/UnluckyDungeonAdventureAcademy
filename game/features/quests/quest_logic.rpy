@@ -298,7 +298,7 @@ init python:
         for item, count in delivered.items():
             inventory_remove(item, count)
         for item, amount in items.items():
-            inventory_add(item, amount,instance=rewards.get("instances",{}).get(item))
+            inventory_add(item, amount,source="quest",instance=rewards.get("instances",{}).get(item))
         inventory_gain_gold(rewards.get("gold", 0))
         earned_xp, points = gain_player_exp(rewards.get("xp", 0))
         companion_gain(squad_members,earned_xp)

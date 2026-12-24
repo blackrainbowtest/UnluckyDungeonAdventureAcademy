@@ -8,7 +8,6 @@
 
 # Игра начинается здесь:
 label start:
-    $ power_revision = 2
     $ market_refresh_all()
 
     $ start_game_music(remember_start=True)

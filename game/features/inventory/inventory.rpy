@@ -29,10 +29,7 @@ init python:
         return inventory_capacity_with_bag(equipment_stack(nyra_equipped.get("bag")))
 
     def inventory_capacity_with_bag(stack):
-        if gear_data(stack).get("generation_version")==2:
-            return inventory_resource_slots + gear_data(stack)["stats"].get("slots",0)
-        level = item_database[stack[0]].get("bag_level", 1) if stack else 0
-        return inventory_resource_slots + inventory_bag_bonuses[level]
+        return inventory_resource_slots + (equipment_item_stats(stack)["slots"] if stack else 0)
 
     def inventory_capacity(category):
         return inventory_resource_capacity() if category == "resources" else inventory_category_limit
@@ -92,7 +89,7 @@ init python:
             amount -= added
         return True
 
-    def inventory_add(item_id, amount=1, allow_overflow=False, food_quality=100, instance=None):
+    def inventory_add(item_id, amount=1, allow_overflow=False, food_quality=100, instance=None, source="grant"):
         if instance and (amount!=1 or instance["template_id"]!=item_id):
             return False
         if item_id not in item_database or type(amount) is not int or amount <= 0:
@@ -108,9 +105,12 @@ init python:
         if not _inventory_place(draft, item_id, amount, item_database[item_id]["max_stack"], limit, metadata):
             return False
         if item_id in nyra_equipment_items:
-            for index, stack in enumerate(draft):
-                if stack == (item_id, 1):
-                    draft[index] = equipment_new_stack(item_id,instance)
+            indices = [i for i, stack in enumerate(draft) if stack == (item_id, 1)]
+            items = [instance] if instance else [power_generate(item_id, source) for i in indices]
+            if len(items) != len(indices) or not all(items):
+                return False
+            for index, data in zip(indices, items):
+                draft[index] = equipment_new_stack(item_id, data)
         elif "uses" in item_database[item_id]:
             for index, stack in enumerate(draft):
                 if stack == (item_id, 1):
@@ -185,9 +185,6 @@ init python:
         left = stack[1] - amount
         if equipment_is_unit(stack):
             gear_instances.pop(stack[2],None)
-            equipment_condition.pop(stack[2], None)
-            equipment_max_condition.pop(stack[2], None)
-            equipment_craft_qualities.pop(stack[2], None)
         slots[index] = (stack[0], left) + stack[2:] if left else None
 
     def inventory_remove(item_id, amount=1):

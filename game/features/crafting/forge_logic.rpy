@@ -150,9 +150,7 @@ init python:
         if not quote or repair_price(stack)!=quote or inventory["gold"]<quote:
             return _("Ремонт недоступен.")
         inventory_spend_gold(quote)
-        equipment_condition[serial] = equipment_max_durability(stack)
-        if serial in gear_instances:
-            gear_instances[serial]["durability_current"] = equipment_condition[serial]
+        gear_instances[serial]["durability_current"] = equipment_max_durability(stack)
         player_sync_mana_capacity()
         return _("Прочность восстановлена.")
 
@@ -184,9 +182,6 @@ init python:
         if getattr(job,"settled",False) or getattr(job,"tx",craft_transaction)!=craft_transaction:
             return _("Работа уже завершена.")
         job.settled = True
-        if job.repair_serial is not None:
-            equipment_condition[job.repair_serial] = equipment_max_durability(equipment_stack(job.repair_serial))
-            return _("Прочность восстановлена.")
         key = job.item_id
         q = craft_quality(job.stages) if getattr(job,"stages",None) else job.chance()
         plan = getattr(job,"plan",None)

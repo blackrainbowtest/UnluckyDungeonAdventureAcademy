@@ -1,6 +1,5 @@
 default craft_mastery = {}
 default craft_successes = {}
-default craft_legacy_auto = {}
 default craft_history = {}
 default craft_counts = {}
 default craft_level = 1
@@ -52,7 +51,7 @@ init python:
         return kitchen_mastery(key) if key in kitchen_recipes else sum(craft_successes.get(key,0)>=n for n in craft_star_counts)
 
     def craft_auto(key):
-        return craft_legacy_auto.get(key,False) or craft_stars(key)>=5
+        return craft_stars(key)>=5
 
     def craft_predict(key):
         values = sorted(craft_history.get(key,())) or [60]
