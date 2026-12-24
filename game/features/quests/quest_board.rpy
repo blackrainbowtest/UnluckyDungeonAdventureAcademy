@@ -83,6 +83,9 @@ screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_b
                 selected tab_id == tab
                 action [SetDict(view, "tab", tab_id), SetDict(view, "selected", None)]
 
+        if quest_pending_bonus:
+            textbutton _("Забрать бонусы") style "inventory_tab_button" action Function(quest_collect_bonus)
+
     viewport:
         id "quest_list"
         pos (90, 250 + top)
@@ -176,6 +179,14 @@ screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_b
                 text _("Награды") size 34 color "#E9B2FF"
                 $ reward = quest_reward(quest_id,run)
                 use reward_grid(reward)
+                if reward.get("bonus"):
+                    text _("Дополнительные цели · по желанию") size 32 color "#E9B2FF"
+                    for i, offer in enumerate(reward["bonus"]):
+                        $ got = run.get("bonus_counts",{}).get(i,0) if run else 0
+                        $ need = offer["required"]
+                        $ caption = renpy.translate_string(offer["title"])
+                        text "[caption] · [got]/[need]" size 28 color ("#99EBA8" if got>=need else "#FFF1C1")
+                        use reward_grid(offer["reward"])
                 for dish in reward.get("recipes", ()):
                     text renpy.translate_string(_("Рецепт · {name}")).format(name=quest_subject_name("cook", dish)) size 31
                 for npc, amount in reward.get("friendship", {}).items():

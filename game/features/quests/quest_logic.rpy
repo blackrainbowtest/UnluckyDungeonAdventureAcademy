@@ -267,6 +267,7 @@ init python:
             if quest_id not in quest_definitions or not runs or runs[-1]["state"] != "accepted":
                 continue
             run = runs[-1]
+            quest_bonus_event(run,kind,subject,amount)
             for index, (goal, target, required) in enumerate(quest_definitions[quest_id]["objectives"]):
                 if goal != kind or goal in quest_live_objectives or (target is not None and target != subject):
                     continue
@@ -302,6 +303,7 @@ init python:
         inventory_gain_gold(rewards.get("gold", 0))
         earned_xp, points = gain_player_exp(rewards.get("xp", 0))
         companion_gain(squad_members,earned_xp)
+        quest_pay_bonus(quest_current(quest_id))
         notify_player_level(points)
         for dish in rewards.get("recipes", ()):
             kitchen_learned_recipes[dish] = True
