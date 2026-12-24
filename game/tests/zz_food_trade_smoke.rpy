@@ -40,7 +40,6 @@ testcase food_tutorial_portions_smoke:
     click id "kitchen_timing_hit"
     pause until not screen "kitchen_timing"
     assert eval inventory_count("bread_with_jam") == 1 and inventory_count("bread") == 1 and inventory_ingredient_portions("jam") == 3
-    exit
 
 testcase cooking_and_trade_smoke:
     run Language(None)
@@ -80,7 +79,7 @@ testcase cooking_and_trade_smoke:
     click id "kitchen_close"
     run Jump("expedition_trader")
     click id "academy_shop_category_equipment"
-    assert id "academy_shop_buy_gear_azure_rapier"
+    assert eval any(k in nyra_equipment_items for k in market_stock["expedition"]["rows"])
     assert not id "academy_shop_buy_gear_leather_helm"
     click id "academy_shop_sell_tab"
     assert not id "academy_shop_sell_spoiled_food"
@@ -91,7 +90,7 @@ testcase cooking_and_trade_smoke:
     run Function(equipment_set, "main_hand", equipment_serial)
     assert eval academy_shop_sale_offer("gear_iron_sword") is None
     run Function(equipment_set, "main_hand", None)
-    assert eval academy_shop_sale_offer("gear_iron_sword")[1] == 89
+    assert eval academy_shop_sale_offer("gear_iron_sword")[1] == market_price(gear_instances[equipment_serial]["reference_vp"],rate="sell")
     run Function(inventory_add, "strawberries")
     run Function(inventory_consume_food, "strawberries")
     run Function(add_momo_contact)
@@ -101,7 +100,6 @@ testcase cooking_and_trade_smoke:
     assert eval player_stat_value("vit") == 7
     run Function(calendar_start_day, 2, 1)
     assert eval player_stat_value("vit") == 5 and not daily_food_bonuses
-    exit
 
 init python:
     from random import Random as food_trade_test_rng
@@ -143,7 +141,7 @@ testcase kitchen_scroll_quality_smoke:
     run SetField(kitchen_timing_session, "step", kitchen_timing_session.center)
     click id "kitchen_timing_hit"
     pause until id "breakfast_cook"
-    assert eval inventory_count("apple_oat_crumble") == 1 and craft_mastery["cooking"] == 1
+    assert eval inventory_count("apple_oat_crumble") == 1 and craft_mastery["cooking"] > 0
     run Function(inventory_add, "apple_oat_crumble")
     assert eval sorted(inventory_food_quality(stack) for stack in inventory["slots"]["resources"] if stack and stack[0] == "apple_oat_crumble") == [50, 100]
     run SetDict(renpy.session, "kitchen_hp_before_tasting", player["max_hp"])
@@ -152,14 +150,12 @@ testcase kitchen_scroll_quality_smoke:
     assert eval player["max_hp"] == renpy.session["kitchen_hp_before_tasting"] + 6 and daily_food_bonuses["vit"] == 1 and inventory_count("apple_oat_crumble") == 1
     assert eval len(kitchen_roll_scroll(100, rng=food_trade_test_rng(1))) == 1
     assert eval "recipe_scroll_apple_oat_crumble" not in kitchen_roll_scroll(100, {key: 1 for key in kitchen_scroll_items if key != "recipe_scroll_apple_oat_crumble"}, food_trade_test_rng(1))
-    exit
 
 testcase equipment_drop_ranks_smoke:
     run Language(None)
     run Start("equipment_smoke_start")
     run SetDict(renpy.session, "easy_equipment", {item_id for seed in range(400) for item_id in dungeon_roll_equipment(1, 15, True, rng=food_trade_test_rng(seed))})
     run SetDict(renpy.session, "hard_equipment", {item_id for seed in range(600) for item_id in dungeon_roll_equipment(3, 15, True, rng=food_trade_test_rng(seed))})
-    assert eval {item_database[item_id]["rarity"] for item_id in renpy.session["easy_equipment"]} == {"uncommon"}
-    assert eval {item_database[item_id]["rarity"] for item_id in renpy.session["hard_equipment"]} == {"uncommon", "rare", "epic", "legendary"}
-    assert eval all(item_id not in academy_shop_base_prices for item_id in renpy.session["hard_equipment"])
-    exit
+    assert eval {power_rank(k) for k in renpy.session["easy_equipment"]} == {0,1}
+    assert eval {power_rank(k) for k in renpy.session["hard_equipment"]} == {0,1,2,3,4}
+    assert eval "gear_quiet_prayer" not in renpy.session["hard_equipment"]

@@ -36,7 +36,6 @@ testcase starter_cave_random_smoke:
     click id "starter_cave_forward"
     assert id "starter_cave_map_current_guardian_hall"
     assert eval starter_cave_room_enemy("guardian_hall") == "stone_guardian"
-    exit
 
 testcase starter_cave_trap_ore_smoke:
     run Language(None)
@@ -61,7 +60,6 @@ testcase starter_cave_trap_ore_smoke:
     assert eval starter_cave_state["findings"]["trapped_bundle"] == "depleted"
     advance until id "starter_cave_forward"
     assert eval "trapped" not in (renpy.get_attributes("nyra") or ())
-    exit
 
 testcase starter_cave_potion_trap_smoke:
     run Language("english")
@@ -76,7 +74,6 @@ testcase starter_cave_potion_trap_smoke:
     assert eval player["hp"] == 88 and not inventory_has("health_potion")
     advance until id "starter_cave_forward"
     assert eval "love_potion" not in (renpy.get_attributes("nyra") or ())
-    exit
 
 testcase starter_cave_observation_smoke:
     run Language("english")
@@ -94,7 +91,6 @@ testcase starter_cave_observation_smoke:
     advance until "Inspect the find anyway" timeout 15
     click "Inspect the find anyway"
     assert eval player["hp"] == 88 and not inventory_has("health_potion")
-    exit
 
 testcase daily_food_smoke:
     run Language(None)
@@ -123,4 +119,3 @@ testcase daily_food_smoke:
     run Function(calendar_advance_hour)
     assert eval player["max_hp"] == 100 and player["max_mp"] == 50 and player["hp"] == 100 and player["mp"] == 50
     assert eval not daily_food_bonuses
-    exit

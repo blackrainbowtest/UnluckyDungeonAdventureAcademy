@@ -36,7 +36,7 @@ init python:
     def combat_portrait(side, entity):
         if side == "enemy":
             path = encyclopedia_art + entity + ".webp"
-            return path if renpy.loadable(path) else None
+            return game_art(path)
         return character_portrait(entity)
 
     def combat_forecast_text(forecast):
@@ -157,7 +157,7 @@ screen combat_item_row(item_id, amount, button_action, widget_id, available):
         yminimum 88
         hbox:
             spacing 16
-            add Transform(item["icons"]["small"], xysize=(60, 60), fit="contain") yalign 0.5
+            add Transform(equipment_icon(item_id), xysize=(60, 60), fit="contain") yalign 0.5
             vbox:
                 spacing 2
                 text "{}  ×{}".format(renpy.translate_string(item["name"]), amount) size 30 color combat_ink substitute False

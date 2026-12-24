@@ -1,5 +1,4 @@
 default guild_school_morning_seen = False
-default guild_quest_tutorial = False
 
 label guild_school_morning:
     $ guild_school_morning_seen = True
@@ -7,53 +6,38 @@ label guild_school_morning:
     show nyra yawning at nyra_courtyard_position
     show momo curious at partner_position
     window auto
-    momo "Постой, Найра! Остановку пока отложим, а то опять потеряешься. Сначала завтрак и уроки."
-    momo "После завтрака я отмечу в журнале алхимию. В «Активных» можешь сменить задание или снять отслеживание, а пройденные лежат в «Завершённых»."
-    momo "И позавтракай. Можешь съесть хлеб с вареньем, который я принесла вчера, или приготовить себе порцию на кухне."
-    if not inventory_has("bread_with_jam") and not (inventory_has("bread") and inventory_has("jam")):
-        $ inventory_add("bread_with_jam", allow_overflow=True)
-    if not inventory_has("bread"):
-        $ inventory_add("bread", allow_overflow=True)
-    if not inventory_has("jam"):
-        $ inventory_add("jam", allow_overflow=True)
-    menu:
-        "Съесть вчерашний хлеб с вареньем" if inventory_has("bread_with_jam"):
-            window hide
-            call screen nyra_inventory(tutorial_food="bread_with_jam")
-            if not _return:
-                jump guild_school_breakfast
-        "Позавтракать на кухне":
-            jump guild_school_breakfast
-    jump guild_school_breakfast_done
-
-label guild_school_breakfast:
+    momo "В журнале открой «Активные». Выбери задание и нажми «Отслеживать». А всё, что уже сделала, найдёшь в «Завершённых»."
+    momo "Давай проверим. Что у тебя первым делом?"
+    window hide
+    call screen breakfast_journal
+    window auto
+    nyra "Завтрак? Момо, ты и его записала в задания?"
+    momo "Иначе ты бы уже бежала на урок! Пойдём на кухню."
     $ world_state["current_location"] = "dormitory_5_kitchen"
+    $ quest_visit("dormitory_5_kitchen")
     scene day01_bg_dormitory_05_kitchen
     show nyra neutral at nyra_courtyard_position
+    show momo happy at partner_position
+    if inventory_has("student_lunch"):
+        momo "Помнишь бесплатный обед из столовой академии? Ты его вчера так и не распаковала. Доставай!"
+    else:
+        nyra "Я вчера съела весь обед из столовой. Даже крошек не осталось."
+        $ inventory_add("student_lunch", allow_overflow=True)
+        momo "Тогда держи мою запасную порцию. Хорошо, что я взяла с собой две!"
     window hide
-    while True:
-        call screen day_02_breakfast_cooking
-        if _return != "cook":
-            if inventory_has("bread_with_jam"):
-                call screen nyra_inventory(tutorial_food="bread_with_jam")
-                if _return:
-                    jump guild_school_breakfast_done
-            jump guild_school_breakfast
-        $ kitchen_timing_session = KitchenTiming(tutorial=True)
-        call screen kitchen_timing(kitchen_timing_session)
-        if day_02_cook_breakfast(tutorial=True, quality=_return):
-            $ calendar_advance_hour()
-            call screen nyra_inventory(tutorial_food="bread_with_jam")
-            if _return:
-                jump guild_school_breakfast_done
-            while not _return:
-                call screen nyra_inventory(tutorial_food="bread_with_jam")
-            jump guild_school_breakfast_done
-        $ renpy.notify(_("Для завтрака нужно больше 30%. Попробуй ещё раз."))
-
-
-label guild_school_breakfast_done:
+    call screen nyra_inventory(tutorial_food="student_lunch")
+    while not _return:
+        call screen nyra_inventory(tutorial_food="student_lunch")
     $ quest_complete_story("momo_guild_breakfast")
     $ quest_begin_story("academy_story_alchemy")
-    $ guild_quest_tutorial = True
+    window auto
+    momo "Вот теперь идём в академию. Первой у нас алхимия!"
+    $ world_state["current_location"] = "academy_courtyard"
     jump academy_location
+
+screen breakfast_journal():
+    modal True
+    zorder 156
+    $ panel = (2180, 1250) if renpy.variant("touch") else (2020, 1170)
+    use nyra_player_panel(_("Журнал заданий"), _("Закрыть"), Return(True), panel, close_id="quest_board_close"):
+        use academy_quest_contents(panel, journal=True)

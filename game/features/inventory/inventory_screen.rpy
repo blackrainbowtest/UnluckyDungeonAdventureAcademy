@@ -196,6 +196,9 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                 if selected_stack:
                     $ item_id = selected_stack[0]
                     use inventory_item_details(item_id, 48 if touch else 38, 36 if touch else 30, inventory_food_quality(selected_stack))
+                    if (item_id in tonic_items or item_id in ("health_potion","mana_potion","energy_drink")) and len(selected_stack)>2:
+                        $ strength, turns, extra = selected_stack[2]
+                        text _("Сила [strength]% · доп. ходов [turns] · бонус [extra]") size 28 color "#91F5DE"
                     if equipment_is_unit(selected_stack):
                         use equipment_item_attributes(selected_stack)
                     elif item.get("uses"):
@@ -207,13 +210,13 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                     $ usable = True
                     if item_id == "energy_drink":
                         text _("Использовано за день: [nyra_energy['drinks']]/[energy_drink_daily_limit]") size (36 if touch else 30) color "#E0C9EB"
-                        $ use_item = Function(inventory_drink_action, item_id == tutorial_food)
+                        $ use_item = Function(inventory_drink_action, item_id == tutorial_food, selected)
                         $ usable = energy_can_use_drink()
                     elif item_id == "health_potion":
-                        $ use_item = Function(inventory_health_potion_action)
+                        $ use_item = Function(inventory_health_potion_action, selected)
                         $ usable = health_potion_can_use()
                     elif item_id == "mana_potion":
-                        $ use_item = Function(inventory_mana_potion_action)
+                        $ use_item = Function(inventory_mana_potion_action, selected)
                         $ usable = mana_potion_can_use()
                     elif item.get("edible"):
                         $ use_label = _("Употребить")
@@ -233,7 +236,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                         $ potion = next((key for key, spec in squad_potion_actions.items() if spec[0] == item_id), None)
                         if potion:
                             $ usable = battle.available(potion) and battle.units["nyra"] in battle.targets(potion)
-                            $ use_item = [Hide(owner), Return((potion, "nyra", False))]
+                            $ use_item = [Hide(owner), Return((potion, "nyra", False, selected))]
                         elif item.get("edible") or item_id == "energy_drink":
                             $ usable = battle.available("inventory_use") and usable
                             $ use_item = [Hide(owner), Return(("inventory_use", (item_id, selected), False))]
@@ -262,8 +265,7 @@ screen inventory_control_caption(icon, title, font_size, text_style="inventory_a
     hbox:
         align (0.5, 0.5)
         spacing 7
-        if renpy.loadable(path):
-            add Transform(path, xysize=(32, 32), fit="contain") yalign 0.5
+        add Transform(game_art(path), xysize=(32, 32), fit="contain") yalign 0.5
         text renpy.translate_string(title) style text_style size font_size yalign 0.5
 
 screen inventory_item_details(item_id, name_size, body_size, food_quality=100):
@@ -289,21 +291,12 @@ screen inventory_slot(stack, show_drag_handle=True, show_amount=True, slot_size=
     if stack:
         $ item_id, amount = stack[:2]
         $ item = item_database.get(item_id, {})
-        $ icon = next((path for path in item.get("icons", {}).values() if renpy.loadable(path)), None)
+        $ icon = equipment_icon(item_id)
         if rarity_tint:
             $ rank_label, tint = item_rarity(item_id)
             add Solid(tint + "40", xysize=(slot_size - 16, slot_size - 16)) align (0.5, 0.5)
-        if icon:
-            $ icon_size = slot_size * 135 // inventory_slot_size
-            add Transform(icon, xysize=(icon_size, icon_size), fit="contain") align (0.5, 0.5)
-        else:
-            text renpy.translate_string(item.get("name", item_id)):
-                align (0.5, 0.5)
-                xsize (slot_size - 24)
-                text_align 0.5
-                size (max(18, slot_size // 8))
-                color "#FFF1C1"
-                substitute False
+        $ icon_size = slot_size * 135 // inventory_slot_size
+        add Transform(icon, xysize=(icon_size, icon_size), fit="contain") align (0.5, 0.5)
 
         if show_amount:
             $ slot_amount = amount_label or ("{}/{}".format(inventory_tool_uses(stack), item["uses"]) if item.get("uses") else str(amount))
@@ -319,10 +312,7 @@ screen inventory_slot(stack, show_drag_handle=True, show_amount=True, slot_size=
 
         if show_drag_handle:
             $ drag_icon = inventory_art + "drag_handle.webp"
-            if renpy.loadable(drag_icon):
-                add Transform(drag_icon, xysize=(handle_size, handle_size))
-            else:
-                text "≡" pos (16, 9) size 35 color "#FFF1C1"
+            add Transform(game_art(drag_icon), xysize=(handle_size, handle_size))
         if equipment_is_worn(stack):
             text _("Экипировано"):
                 id ("inventory_equipped_" + str(stack[2]))

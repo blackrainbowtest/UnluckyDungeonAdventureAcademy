@@ -1,4 +1,5 @@
 label combat_controls_smoke_start:
+    $ generated_equipment_save = True
     $ training_permit = True
     $ calendar_start_day(3, 1)
     $ calendar_set_hour(12)
@@ -20,7 +21,6 @@ testcase combat_enemy_inspection:
     assert eval squad_battle.inspected_unit("enemy")["arm"] == 8
     assert eval squad_battle.inspected_unit("enemy")["hp"] == 60
     assert not id "squad_confirm"
-    exit
 
 testcase combat_controls_desktop:
     if eval not renpy.variant("touch"):
@@ -71,7 +71,6 @@ testcase combat_controls_desktop:
         click id "squad_confirm"
         pause until id "squad_menu_attack"
         assert eval squad_battle.units["enemy_0"]["hp"] == 45
-        exit
 
 testcase combat_controls_touch:
     if eval renpy.variant("touch"):
@@ -103,9 +102,9 @@ testcase combat_controls_touch:
         assert not screen "nyra_character_sheet"
         assert eval squad_battle.actions_left("bonus") == 0 and squad_battle.actions_left("main") == 1
         assert eval squad_battle.units["nyra"]["max_hp"] == 105 and not inventory_has("bread")
-        exit
 
 label combat_redesign_save_start:
+    $ generated_equipment_save = True
     $ hud_collapsed = True
     jump combat_controls_smoke_start
 
@@ -130,7 +129,6 @@ testcase combat_redesign_save_smoke:
     assert eval squad_battle is None and hud_collapsed
     assert not id "hud_inventory"
     run Function(renpy.unlink_save, "combat-ui13-smoke")
-    exit
 
 testcase ui13_rollback_smoke:
     run Language(None)
@@ -146,4 +144,3 @@ testcase ui13_rollback_smoke:
     pause until id "squad_menu_attack"
     assert eval squad_battle.units["enemy_0"]["hp"] == 60 and squad_battle.units["nyra"]["first_strike"]
     assert eval squad_battle.units["nyra"]["time"] == renpy.session["ui13_before_attack_time"]
-    exit

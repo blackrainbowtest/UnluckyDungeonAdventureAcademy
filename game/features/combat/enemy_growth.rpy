@@ -7,12 +7,12 @@ define enemy_role_ids = {
 }
 # Прирост в десятых долях за уровень. Округление один раз после суммирования.
 define enemy_growth = {
-    "brute": (_("Штурмовик"), (95,26,8,8,5,12,3,3)),
-    "swift": (_("Ловкий охотник"), (65,18,5,4,7,10,8,12)),
+    "brute": (_("Штурмовик"), (115,26,8,8,5,12,3,3)),
+    "swift": (_("Ловкий охотник"), (82,18,5,4,7,10,8,12)),
     "tank": (_("Защитник"), (130,15,21,14,10,8,2,0)),
-    "caster": (_("Заклинатель"), (75,12,6,4,17,26,4,5)),
+    "caster": (_("Заклинатель"), (90,12,6,4,17,26,4,5)),
     "sustain": (_("Живучий"), (120,16,10,18,12,15,2,1)),
-    "guardian": (_("Страж"), (165,22,18,14,14,15,3,2)),
+    "guardian": (_("Страж"), (190,22,18,14,14,15,3,2)),
 }
 define enemy_growth_fields = ("hp","attack","armor","endurance","magic_defense","magic_attack","speed","evasion")
 
@@ -44,4 +44,24 @@ init python:
             enemy["mp"] = 6
         if enemy.get("spells"):
             enemy["mp"] = enemy.get("mp",0)+steps*(3 if role=="caster" else 1)
+        return enemy
+
+    def encounter_reward(amount, level, base):
+        return round(amount * (1 + .05 * min(20, max(0, level - base))))
+
+    def squad_gear_pressure(roster):
+        members = ["nyra"] + [key for key in roster if key]
+        total = 0
+        for owner in members:
+            bonuses = gear_totals(equipment_loadout(owner))
+            total += sum(power_cost(k, n) for k,n in bonuses.items()
+                         if n > 0 and k not in field_affixes and k not in ("slots", "luck_percent", "web_ward"))
+        return min(15, total // (40 * len(members)))
+
+    def adapt_enemy(enemy, roster):
+        run = starter_cave_run or training_run
+        pressure = run["pressure"] if run else squad_gear_pressure(roster)
+        for key in ("hp", "attack", "magic_attack", "charged_attack"):
+            if key in enemy:
+                enemy[key] += enemy[key] * pressure // (100 if key == "hp" else 200)
         return enemy

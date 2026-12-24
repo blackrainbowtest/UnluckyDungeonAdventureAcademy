@@ -43,6 +43,7 @@ init python:
             self.target_mode = None
             self.menu_group = None
             roster = tuple(squad_members if roster is None else roster)
+            self.roster = roster
             support = tuple(support)
             has_allies = any(roster)
             # Keep the existing encounter balance while both rosters use the same turn loop.
@@ -63,7 +64,7 @@ init python:
 
         def add_ally(self, key, cell):
             stats = squad_allied_stats(key, cell if self.formation_rules else None)
-            maximum_hp = player["max_hp"] if key == "nyra" else 48 + stats["vit"] * 5 + 3 * (member_level(key) - 1)
+            maximum_hp = player["max_hp"] if key == "nyra" else 48 + equipment_bonus("max_hp",key) + stats["vit"] * 5 + 3 * (member_level(key) - 1)
             maximum_mp = player["max_mp"] if key == "nyra" else 20 + stats["mana"] * 5
             saved = (player["hp"], player["mp"]) if key == "nyra" else squad_expedition_vitals.get(key, (maximum_hp, maximum_mp))
             time = dungeon_turn_gap(stats["spd"])
@@ -75,7 +76,7 @@ init python:
 
         def add_enemy(self, index, monster_id, difficulty, risk, starting_hp, single=False):
             key = "enemy_{}".format(index)
-            data = dungeon_enemy_stats(monster_id, difficulty, risk)
+            data = dungeon_enemy_stats(monster_id, difficulty, risk, self.roster)
             if index:
                 data["hp"] = max(1, data["hp"] * 3 // 4)
             depth = 2 if data.get("spells") else 0 if data.get("armor", 0) >= 3 else 1
@@ -104,6 +105,9 @@ init python:
         def preview(self, count=5):
             times = {unit["key"]: unit["time"] for unit in self.living()}
             result = []
+            if self.actor in times and count and getattr(self,"bonus_active",False):
+                result.append(self.actor)
+                count -= 1
             for index in range(count):
                 if not times:
                     break
@@ -121,6 +125,7 @@ init python:
 
         def stat(self, unit, key):
             value = unit["stats"][key] + combat_talent_bonuses.get(unit.get("buff"), {}).get(key, 0)
+            value += unit.get("tonics",{}).get(key,(0,0))[0]
             if key == "def" and "armor_break" in unit["effects"]:
                 return value * 80 // 100
             if key == "atk" and "rally" in unit["effects"]:
@@ -138,6 +143,8 @@ init python:
         def targets(self, action):
             if action in squad_attack_actions:
                 return [unit for unit in self.living("enemy") if action != "part" or unit["arm"]]
+            if action in tonic_items:
+                return self.living("ally")
             if action == "heal" or action in squad_potion_actions:
                 stat = "mp" if action == "potion_mp" else "hp"
                 return [unit for unit in self.units.values() if unit["side"] == "ally"
@@ -207,6 +214,18 @@ init python:
             self.feedback = renpy.translate_string(phrase).format(**kwargs)
 
         def change(self, unit, stat, delta):
+            if stat=="hp" and unit["side"]=="ally":
+                if delta<0:
+                    absorb = min(-delta,unit.get("barrier",0))
+                    unit["barrier"] = unit.get("barrier",0)-absorb
+                    delta += absorb
+                    if unit["hp"] and unit["hp"]+delta<=0 and not unit.get("revived"):
+                        revive = gear_reaction(unit,"once")
+                        if revive:
+                            unit["revived"] = True
+                            delta = max(1,unit["max_hp"]*revive//100)-unit["hp"]
+                elif delta>0:
+                    delta += delta*battle_bonus(unit,"healing_bonus")//100
             before = unit[stat]
             unit[stat] = max(0, min(unit["max_" + stat], before + delta))
             change = unit[stat] - before
@@ -278,7 +297,9 @@ init python:
                 return self.forgebreaker_damage(actor, target, True), 0
             return dungeon_attack_values(
                 "normal" if action == "part" else action, lambda stat: self.stat(actor, stat),
-                self.stat(target, "def"), self.stat(target, "vit"), self.stat(target, "eva"), self.stat(target, "mdef"),
+                max(0,self.stat(target,"def")-battle_bonus(actor,"armor_penetration")),
+                self.stat(target,"vit"), self.stat(target,"eva"),
+                max(0,self.stat(target,"mdef")-battle_bonus(actor,"magic_penetration")),
                 spell_bonus=5 if action == "spell" and self.dark_aspect(actor) else 0,
                 accuracy=equipment_bonus("accuracy", actor["key"]),
             )
@@ -297,8 +318,9 @@ init python:
             passive = combat_passive_selected(actor["key"])
             if combat_passive_effect(actor["key"], passive) == "critical":
                 critical = combat_passive_roll(actor["key"], passive) or critical
+            critical = critical or gear_roll(battle_bonus(actor,"critical_chance"))
             if critical:
-                damage = damage * 3 // 2 + 1
+                damage = damage * (150+battle_bonus(actor,"critical_damage")) // 100 + 1
             self.outcome = (action, target["key"], "critical" if critical else None)
             if action == "part" or aim_part:
                 if not self.formation_rules and combat_passive_effect(actor["key"], passive) == "pickpocket":
@@ -314,6 +336,11 @@ init python:
                 self.feedback = "{} {}".format(note, self.feedback).strip() if not self.formation_rules else note
             else:
                 dealt = -self.change(target, "hp", -damage)
+                if dealt:
+                    total = actor.get("drain_credit",0)+dealt*battle_bonus(actor,"lifesteal")
+                    recovered,actor["drain_credit"] = divmod(total,100)
+                    if recovered:
+                        self.change(actor,"hp",recovered)
                 if shadow_spell and target["hp"]:
                     target["effects"]["slow"] = max(2, target["effects"].get("slow", 0))
                     self.note(_("Теневой удар → {target}: {damage} урона и −2 к скорости."), target=target["name"], damage=damage)
@@ -361,7 +388,7 @@ init python:
                 return False
             self.open_inventory()
             if item_id == "energy_drink":
-                used = energy_use_drink()
+                used = energy_use_drink(slot)
             else:
                 used = inventory_consume_food(item_id, slot)
                 if used:
@@ -379,17 +406,21 @@ init python:
         def end_ally_turn(self, actor):
             if not self.retreat and (self.formation_rules or self.living("enemy")):
                 self.advance(actor, self.turn_delay_action, skip_talent_tick=self.turn_used_talent)
+            if actor.pop("extra_pending",False) and actor["hp"]:
+                self.bonus_actor = actor["key"]
             self.action_budget = None
             self.turn_delay_action = None
             self.turn_used_talent = False
 
-        def ally_turn(self, action, target_key=None, aim_part=False):
+        def ally_turn(self, action, target_key=None, aim_part=False, potion_index=None):
             actor = self.units[self.actor]
             if not self.available(action):
                 return False
             self.prepare_actor()
             if action == "end_turn":
                 self.feedback = ""
+                if "stun" in actor["effects"]:
+                    self.note(_("{actor} пропускает ход из-за оглушения."),actor=actor["name"])
                 self.end_ally_turn(actor)
                 return True
             target = None if action == "inventory_use" else self.units.get(target_key)
@@ -415,11 +446,24 @@ init python:
                 light_bonus = 5 if actor["key"] == "aurelia" else 0
                 restored = self.change(target, "hp", 8 + 3 * self.stat(actor, "matk") // 2 + light_bonus)
                 self.note(_("{target}: восстановлено {amount} HP."), target=target["name"], amount=restored)
+            elif action in tonic_items:
+                traits = inventory_take_potion(action,potion_index)
+                if not traits:
+                    return False
+                amount,turns = tonic_apply(target,action,traits)
+                self.note(_("{target} · {title} +{amount} на {turns} ход."),target=target["name"],
+                          title=forge_item_name(action),amount=amount,turns=turns)
             elif action in squad_potion_actions:
                 item, stat, amount = squad_potion_actions[action]
-                if not inventory_remove(item):
+                traits = inventory_take_potion(item,potion_index)
+                if not traits:
                     return False
-                restored = self.change(target, stat, amount)
+                strength, turns, extra = traits
+                restored = self.change(target, stat, amount * strength // 100)
+                if turns:
+                    target.setdefault("infusions",{})[stat] = turns
+                if extra:
+                    self.change(target,"mp" if stat=="hp" else "hp",3)
                 self.note(_("{target}: зелье восстановило {amount} {resource}."), target=target["name"], amount=restored, resource=stat.upper())
             elif action in ("guard", "evade"):
                 self.outcome = (action, actor["key"], "ready")
@@ -466,9 +510,12 @@ init python:
             self.inspect(actor["key"])
             spells = data.get("spells", ())
             charging = actor["charging"]
-            if "stun" in actor["effects"]:
+            if "stun" in actor["effects"] or "freeze" in actor["effects"]:
                 actor["charging"] = None
-                self.note(_("{actor} пропускает ход из-за оглушения."), actor=actor["name"])
+                if "freeze" in actor["effects"]:
+                    self.note(_("{actor} пропускает ход из-за заморозки."),actor=actor["name"])
+                else:
+                    self.note(_("{actor} пропускает ход из-за оглушения."), actor=actor["name"])
             elif actor["staggered"]:
                 actor["staggered"] = False
                 self.note(_("{actor} пропускает ход после поломки части тела."), actor=actor["name"])
@@ -488,12 +535,12 @@ init python:
                 self.outcome = ("spell", target["key"], "block" if target["guard"] == "guard" else None)
                 mitigation = self.stat(target, "mdef") * (1.4 if target["guard"] == "guard" else 0.9)
                 damage = self.enemy_damage(actor, self.stat(actor,"matk") - mitigation)
-                self.change(target, "hp", -damage)
+                damage = self.receive_hit(actor,target,damage,"lightning")
                 gear_wear_action(target,"armor")
-                if target["hp"] or not self.formation_rules:
+                if target["hp"] and not self.resisted(target,"shock"):
                     target["effects"]["shock"] = 2
                 target["guard"] = None
-                self.note(_("{actor} поражает {target} током: {damage} урона и −3 к скорости."), actor=actor["name"], target=target["name"], damage=damage)
+                self.note(_("{actor} поражает {target} током: {damage} урона."), actor=actor["name"], target=target["name"], damage=damage)
             elif not charging and data.get("charged_attack") and (not data.get("arm_hp") or actor["arm"]) and actor["turns"] % 3 == 2:
                 actor["charging"] = target["key"]
                 self.outcome = ("charge", actor["key"], None)
@@ -504,16 +551,36 @@ init python:
                     target = marked_target
                 self.inspect(target["key"])
                 regenerated = self.change(actor, "hp", data.get("regen", 0)) if not self.formation_rules else 0
-                if charging and actor["entity"] == "stone_guardian" and stone_guardian_heavy_attack_available:
+                if charging and actor["entity"] == "stone_guardian":
                     self.heavy_pose = actor["key"]
                 self.enemy_strike(actor, target, bool(charging))
                 if regenerated:
                     self.feedback += " " + dungeon_combat_note(_("Противник восстанавливает {hp} HP."), hp=regenerated)
                 actor["charging"] = None
-            self.advance(actor, "charge" if actor["charging"] else None)
+            if actor["hp"]:
+                self.advance(actor, "charge" if actor["charging"] else None)
 
         def enemy_damage(self, actor, damage):
             return max(1, int(damage * (0.75 if "fear" in actor["effects"] else 1.0)))
+
+        def resisted(self,target,effect):
+            kind = {"shock":"lightning","burn":"fire","slow":"ice","freeze":"ice","web":"stun",
+                    "stun":"stun","poison":"poison","fear":"dark","blind":"holy"}.get(effect)
+            chance = battle_bonus(target,"status_resistance")
+            if kind:
+                chance += battle_bonus(target,kind+"_resistance")
+            return gear_roll(min(90,chance))
+
+        def receive_hit(self,actor,target,damage,element):
+            reduction = min(75,battle_bonus(target,"damage_reduction")+battle_bonus(target,element+"_resistance"))
+            damage = max(1,damage*(100-reduction)//100)
+            before = target["hp"]
+            self.change(target,"hp",-damage)
+            if target["hp"] and actor["hp"]:
+                counter = gear_reaction(target,"damage")
+                if counter:
+                    self.change(actor,"hp",-counter)
+            return max(0,before-target["hp"])
 
         def enemy_strike(self, actor, target, charged):
             data = actor["data"]
@@ -524,7 +591,7 @@ init python:
             evasion += 28 if target["guard"] == "evade" else 0
             defense, endurance = self.stat(target, "def"), self.stat(target, "vit")
             mitigation = 0.75 * defense + 0.35 * endurance
-            blocked = target["guard"] == "guard"
+            blocked = target["guard"] == "guard" or gear_roll(battle_bonus(target,"block_chance"))
             if blocked:
                 mitigation += 0.9 * defense + 0.65 * endurance
             target["guard"] = None
@@ -535,9 +602,15 @@ init python:
                 return
             self.outcome = (action, target["key"], "block" if blocked else None)
             gear_wear_action(target,"guard" if blocked else "armor")
-            damage = self.enemy_damage(actor, attack - mitigation)
-            self.change(target, "hp", -damage)
+            damage = self.enemy_damage(actor, max(attack * (0.05 if blocked else 0.15), attack - mitigation))
             effect = data.get("effect")
+            element = {"ember_lizard":"fire","ash_salamander":"fire","frost_crawler":"ice",
+                       "mana_wisp":"holy","cave_mimic":"dark","venom_spider":"poison"}.get(actor["entity"],"physical")
+            damage = self.receive_hit(actor,target,damage,element)
+            if effect and self.resisted(target,effect):
+                effect = None
+            if charged and target["hp"] and gear_roll(35) and not self.resisted(target,"stun"):
+                self.add_effect(target,"stun")
             ward = False
             if target["hp"] and effect == "drain":
                 self.change(target, "mp", -4)
@@ -553,15 +626,23 @@ init python:
                 self.feedback += " " + renpy.translate_string(_("Венец рассеивает паутину."))
 
         def advance(self, actor, action, skip_talent_tick=False):
-            actor["time"] += self.gap(actor, action)
+            if not getattr(self,"bonus_active",False):
+                actor["time"] += self.gap(actor, action)
             if action == "charge":
                 actor["time"] = max(actor["time"], min(unit["time"] for unit in self.living("ally")) + int(self.formation_rules))
             back = 3 if self.formation_rules and actor.get("line", actor["cell"][0]) == 2 else 0
             if actor["side"] == "ally":
+                for resource, remaining in tuple(actor.get("infusions",{}).items()):
+                    self.change(actor,resource,2)
+                    if remaining <= 1:
+                        del actor["infusions"][resource]
+                    else:
+                        actor["infusions"][resource] -= 1
                 regen = daily_food_bonuses.get("combat_hp_regen", 0) if actor["key"] == "nyra" else 0
-                regen += equipment_bonus("combat_hp_regen", actor["key"])
+                regen += battle_bonus(actor,"combat_hp_regen")
                 self.change(actor, "hp", back + self.stat(actor, "vit") // 4 + regen)
-                self.change(actor, "mp", back + self.stat(actor, "mana") // 3)
+                self.change(actor, "mp", back + self.stat(actor, "mana") // 3 + battle_bonus(actor,"mp_regen"))
+
                 if not skip_talent_tick and actor["buff_turns"]:
                     actor["buff_turns"] -= 1
                     if not actor["buff_turns"] and self.formation_rules:
@@ -570,20 +651,32 @@ init python:
                 self.change(actor, "hp", back + actor["data"].get("regen", 0))
                 self.change(actor, "mp", back)
             for effect, turns in tuple(actor["effects"].items()):
-                self.change(actor, "hp", -dungeon_effect_specs[effect][2])
+                tick = dungeon_effect_specs[effect][2]
+                if tick and actor["hp"]:
+                    resist = battle_bonus(actor,"fire_resistance" if effect=="burn" else "poison_resistance") if effect in ("burn","poison") else 0
+                    self.change(actor,"hp",-max(1,tick*(100-min(75,resist))//100))
                 if turns == 1:
                     del actor["effects"][effect]
                 else:
                     actor["effects"][effect] = turns - 1
 
+            if actor["side"]=="ally":
+                actor["tonics"] = {k:(n,t-1) for k,(n,t) in actor.get("tonics",{}).items() if t>1}
+
         def update_actor(self):
-            self.actor = self.next_actor()
+            bonus = getattr(self,"bonus_actor",None)
+            self.bonus_active = bool(bonus)
+            self.actor = bonus or self.next_actor()
+            self.bonus_actor = None
             self.heavy_pose = None
             if self.actor is not None:
                 self.inspect(self.actor)
 
         def prepare_actor(self):
             if self.action_budget is None:
+                if "stun" in self.units[self.actor]["effects"]:
+                    self.action_budget = {pool:(0,0) for pool in squad_action_base}
+                    return
                 self.action_budget = {pool: (limit, limit) for pool in squad_action_base
                                       for limit in (self.action_limit(pool),)}
             if not self.formation_rules and self.actor == "nyra":

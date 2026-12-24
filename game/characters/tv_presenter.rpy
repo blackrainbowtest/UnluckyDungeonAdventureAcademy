@@ -57,5 +57,4 @@ define 5 tv_presenter_data = character_data(
     profile=tv_presenter_profile,
     relationships=True,
     required_poses="neutral",
-    fallbacks={},
 )

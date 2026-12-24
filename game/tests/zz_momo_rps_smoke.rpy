@@ -34,7 +34,6 @@ testcase momo_rps_smoke:
     advance until id "shared_room_to_corridor"
     assert eval game_calendar["hour"] == 14 and not character_can_act("momo", "bowls")
     assert not id "momo_visit"
-    exit
 
 label dormitory_guests_smoke_start:
     $ day_01_completed = True
@@ -77,7 +76,6 @@ testcase contact_profile_smoke:
     click id "character_contact_profile_close"
     assert id "nyra_contact_aurelia"
     assert eval inventory_has("bread_with_jam") and character_can_act("momo", "gift")
-    exit
 
 testcase dormitory_guests_smoke:
     run Language(None)
@@ -153,7 +151,6 @@ testcase dormitory_guests_smoke:
     run Function(calendar_set_hour, 22)
     assert not id "momo_visit"
     assert not id "momo_in_room"
-    exit
 
 testcase momo_monday_kitchen_smoke:
     run Language(None)
@@ -173,7 +170,6 @@ testcase momo_monday_kitchen_smoke:
     assert eval character_next_meeting("momo") == (0, 12, "dormitory_5_corridor")
     assert not id "momo_in_room"
     assert not id "momo_visit"
-    exit
 
 label cafeteria_aurelia_profile_smoke_start:
     $ day_01_completed = True
@@ -201,4 +197,19 @@ testcase cafeteria_aurelia_profile_smoke:
     assert eval character_friendship("aurelia") == 21 and not inventory_has("vegetable_soup")
     assert eval game_calendar["hour"] == 13
     assert not id "academy_lunch_gift"
-    exit
+
+label momo_daily_prize_start:
+    $ momo_match_prize(1,1)
+    $ momo_match_prize(0,2)
+    $ momo_match_prize(2,1)
+    $ momo_match_prize(3,0)
+    $ first_prize = (inventory_count("bread"),inventory_count("jam"))
+    $ calendar_sleep_next_day()
+    $ momo_match_prize(2,0)
+    "Завтра."
+    return
+
+testcase momo_daily_prize:
+    run Start("momo_daily_prize_start")
+    assert eval first_prize == (2,1)
+    assert eval inventory_count("bread")==4 and inventory_count("jam")==2

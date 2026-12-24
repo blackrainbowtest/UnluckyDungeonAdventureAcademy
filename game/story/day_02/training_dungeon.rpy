@@ -60,13 +60,11 @@ label training_dungeon_explore:
             $ training_run["side_open"] = True
         $ training_run["room"] = training_target
     elif training_action == "niche":
-        $ training_run["niche_checked"] = True
-        $ training_run["slime"] += training_search_slime
+        $ training_search(False)
         window auto
         "Найра собирает слизь со стенок ниши."
     elif training_action == "search_side":
-        $ training_run["side_collected"] = True
-        $ training_run["slime"] += training_side_slime
+        $ training_search(True)
         window auto
         "За дверью Найра находит ещё немного слизи. Теперь можно вернуться к развилке."
     jump training_dungeon_explore
@@ -135,9 +133,11 @@ label training_dungeon_exit:
     hide screen training_dungeon_map
     hide screen hud
     call training_show_grounds from training_exit_grounds
+    show nyra happy at nyra_outing_jump
     "Добыча вылазки — золото: [outing_gold], слизь в сумке: [outing_slime]."
     if outing_waiting:
         "У инструктора осталось слизи: [outing_waiting] шт. Её можно забрать, когда в сумке появится место."
+    call outing_shower_hint
     jump academy_location
 
 label training_dungeon_defeat:

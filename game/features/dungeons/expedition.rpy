@@ -5,10 +5,12 @@ init python:
 
     def dungeon_reset_day():
         global starter_cave_state
+        renpy.store.outings_since_shower = 0
         training_daily_progress.clear()
         starter_cave_state = starter_cave_initial_state()
 
     def dungeon_return_to_grounds(period, defeated):
+        renpy.store.outings_since_shower += 1
         calendar_set_period("evening" if period == "day" else "night")
         world_state["current_location"] = "training_grounds"
         if defeated and player["hp"] < 1:
@@ -43,3 +45,21 @@ init python:
             parts.append(message.format(loot=", ".join(spoils)))
         renpy.notify(" · ".join(parts))
         notify_player_level(points)
+
+default outings_since_shower = 0
+default shower_hint_day = -1
+
+transform nyra_outing_jump:
+    nyra_courtyard_position
+    yoffset 0
+    easeout .24 yoffset -135
+    easein .23 yoffset 0
+    easeout .14 yoffset -36
+    easein .14 yoffset 0
+
+label outing_shower_hint:
+    if outings_since_shower >= 2 and nyra_energy["regular"] + nyra_energy["bonus"] <= 2 and shower_hint_day != calendar_elapsed_days():
+        $ shower_hint_day = calendar_elapsed_days()
+        show nyra exhausted at nyra_courtyard_position
+        nyra "Уф… У меня даже в волосах пещерная пыль. Вот бы сейчас в душ, в общежитие."
+    return

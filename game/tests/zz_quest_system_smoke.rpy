@@ -1,4 +1,5 @@
 label quest_smoke_start:
+    $ generated_equipment_save = True
     $ day_01_completed = True
     $ dungeon_combat_taught = True
     $ world_state["current_location"] = "academy_hall"
@@ -64,7 +65,6 @@ testcase quest_board_smoke:
     click id "quest_claim"
     click "Да"
     assert eval quest_completed("academy_slime_order") and not inventory_has("slime")
-    exit
 
 testcase quest_inventory_period_smoke:
     run Language("english")
@@ -104,7 +104,6 @@ testcase quest_inventory_period_smoke:
     assert eval quest_can_accept("test_copper")
     run Function(calendar_start_day, 3, 1)
     assert eval quest_can_accept("test_copper") and quest_completed("test_copper")
-    exit
 
 testcase quest_save_deadline_smoke:
     run Language(None)
@@ -124,7 +123,6 @@ testcase quest_save_deadline_smoke:
     assert eval quest_progress("test_copper", 0) == 1
     run Function(quest_claim, "test_lesson")
     assert eval player["exp"] == academy_daily_lesson_xp + 3
-    exit
 
 label quest_reward_types_start:
     $ item_database = dict(item_database, quest_fixture={"name": "Token", "type": "quest", "max_stack": 1})
@@ -144,7 +142,6 @@ testcase quest_reward_types_smoke:
     assert eval inventory_occupied("quest") == 1 and inventory_occupied("resources") == 0
     assert eval kitchen_knows_recipe("honey_apple") and character_friendship("momo") == 44
     assert eval quest_can_accept("test_chest")
-    exit
 
 testcase quest_order_reload_smoke:
     run Language(None)
@@ -159,7 +156,6 @@ testcase quest_order_reload_smoke:
     assert eval quest_completed("academy_slime_order") and not quest_can_accept("academy_slime_order")
     run Function(quest_claim, "academy_slime_order")
     assert eval inventory["gold"] == academy_order_gold
-    exit
 
 label quest_rollback_start:
     $ quest_accept("test_slimes")
@@ -177,7 +173,6 @@ testcase quest_rollback_smoke:
     keysym "K_PAGEUP"
     pause until eval quest_status("test_slimes") == "accepted"
     assert eval inventory["gold"] == 0 and monster_victories("slime") == 0
-    exit
 
 testcase quest_copper_source_smoke:
     run Language(None)
@@ -192,4 +187,3 @@ testcase quest_copper_source_smoke:
     run SetDict(starter_cave_state, "mining_yields", {"ore_vein": 2})
     click id "starter_cave_harvest"
     assert eval inventory_count("copper_ore") == 2 and quest_status("test_copper") == "ready"
-    exit

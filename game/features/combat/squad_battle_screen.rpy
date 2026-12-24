@@ -33,12 +33,7 @@ init python:
 
     def squad_battle_sprite(battle, unit):
         if unit["side"] == "ally":
-            art = character_sprite_path(unit["entity"], "combat")
-            if art:
-                return art
-            if unit["entity"] != "nyra" and not character_portrait(unit["entity"]):
-                return None
-            return squad_sprite(unit["entity"])
+            return game_art(character_sprite_path(unit["entity"], "combat"))
         monster_id = unit["entity"]
         tag = dungeon_enemy_sprite_tag(monster_id)
         if battle.heavy_pose == unit["key"]:
@@ -47,10 +42,11 @@ init python:
             pose = "arm_broken" if monster_id == "stone_guardian" else "part_broken"
             if renpy.has_image((tag, pose), exact=True):
                 return tag + " " + pose
+            return missing_art
         art = enemy_combat_art(monster_id)
-        if art and monster_id != "cave_bat":
-            return Transform(art, xzoom=-1)
-        return dungeon_enemy_image(monster_id)
+        if monster_id == "cave_bat":
+            return dungeon_enemy_image(monster_id)
+        return Transform(art, xzoom=-1) if art else missing_art
 
     def squad_battle_target(battle):
         action = battle.target_mode or "normal"
@@ -71,7 +67,9 @@ init python:
         damage, miss = battle.ally_attack_values(actor, target, action)
         if action == "forgebreaker":
             return damage, 100, 0
-        return combat_attack_forecast(damage, miss, actor["first_strike"], actor["key"])
+        damage,hit,critical = combat_attack_forecast(damage,miss,actor["first_strike"],actor["key"])
+        extra = min(100,battle_bonus(actor,"critical_chance"))
+        return damage,hit,round(critical+(100-critical)*extra/100.)
 
     def squad_battle_title(battle, actor, action, title):
         if action == "spell":
@@ -110,8 +108,7 @@ transform squad_battle_number_motion(duration=0.65):
 screen squad_battle_backdrop(battle):
     zorder -10
     $ backdrop = battle.background_file or squad_battle_backgrounds.get(battle.background_kind)
-    if backdrop and renpy.loadable(backdrop):
-        add Transform(backdrop, xysize=(config.screen_width, config.screen_height), fit="contain") id "squad_battle_background"
+    add Transform(game_art(backdrop), xysize=(config.screen_width, config.screen_height)) id "squad_battle_background"
 
 screen squad_battle_scene(battle):
     zorder 145
@@ -183,6 +180,16 @@ screen squad_battle_details(battle, display):
         $ effects = ", ".join(renpy.translate_string(dungeon_effect_specs[key][0]) for key in display["effects"])
         if effects:
             text effects size 27 color combat_muted substitute False
+        if display.get("barrier"):
+            text _("Барьер") + " · " + str(display["barrier"]) size 26 color combat_gold
+        if display.get("tonics"):
+            viewport:
+                ymaximum 144
+                mousewheel True
+                draggable True
+                vbox:
+                    for attr, (strength, duration) in display["tonics"].items():
+                        text "{} +{} · {} ход.".format(forge_item_name("tonic_"+attr),strength,duration) size 25 color combat_gold
         if display.get("data", {}).get("arm_hp"):
             $ part = renpy.translate_string(dungeon_part_name(display["data"]))
             text "{} · {}/{} HP".format(part, display["arm"], display["data"]["arm_hp"]) size 27 color combat_muted
@@ -443,9 +450,15 @@ screen squad_battle_controls(battle):
                             text _("Боевой инвентарь") size 36 color combat_gold
                             if not carried:
                                 text _("Нет боевых предметов") size 30 color combat_muted
-                            for action, item_id, count in carried:
-                                use combat_item_row(item_id, count, SetField(battle, "target_mode", action),
-                                                    "squad_action_" + action, battle.available(action))
+                            if carried:
+                                viewport:
+                                    ymaximum 520
+                                    draggable True
+                                    mousewheel True
+                                    vbox:
+                                        for action, item_id, count in carried:
+                                            use combat_item_row(item_id, count, SetField(battle, "target_mode", action),
+                                                                "squad_action_" + action, battle.available(action))
                             if not battle.formation_rules:
                                 textbutton _("Инвентарь"):
                                     id "squad_full_inventory"

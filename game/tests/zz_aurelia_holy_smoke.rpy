@@ -1,4 +1,5 @@
 label aurelia_holy_visit_test_start:
+    $ generated_equipment_save = True
     $ day_01_completed = True
     $ day_02_aurelia_met = True
     $ calendar_start_day(5, 1)
@@ -24,7 +25,6 @@ testcase aurelia_holy_visit_smoke:
     assert eval inventory["gold"] == 0 and character_friendship("aurelia") == 23
     advance until id "aurelia_visit"
     assert eval game_calendar["hour"] == 11 and not character_can_act("aurelia", "temple_donation")
-    exit
 
 label aurelia_holy_model_test_start:
     $ day_01_completed = True
@@ -77,7 +77,6 @@ label aurelia_holy_model_test_start:
 testcase aurelia_holy_model_smoke:
     run Start("aurelia_holy_model_test_start")
     assert eval quest_completed(aurelia_toy_quest)
-    exit
 
 label aurelia_holy_search_test_start:
     $ day_01_completed = True
@@ -127,7 +126,6 @@ testcase aurelia_holy_search_smoke:
     click pos (1280, 650)
     pause until screen "choice"
     assert eval quest_completed(aurelia_search_quest) and not inventory_has("gear_quiet_prayer")
-    exit
 
 label aurelia_sewer_route_test_start:
     $ day_01_completed = True
@@ -164,7 +162,6 @@ testcase aurelia_sewer_route_smoke:
     advance until id "hud_inventory" timeout 15
     assert eval quest_status(aurelia_toy_quest) == "ready"
     assert eval monster_victories("cave_rat") == 2 and monster_victories("sewer_weaver") == 1
-    exit
 
 label aurelia_food_screen_test_start:
     $ day_01_completed = True
@@ -191,4 +188,3 @@ testcase aurelia_food_screen_smoke:
     click id "aurelia_food_more_bread"
     click id "aurelia_food_confirm"
     assert eval not inventory_has("bread") and character_friendship("aurelia") == 25
-    exit

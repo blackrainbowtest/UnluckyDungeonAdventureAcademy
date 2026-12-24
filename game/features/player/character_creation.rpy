@@ -182,13 +182,7 @@ screen create_nyra():
         anchor (0.5, 0.5)
         xysize (400, 310)
 
-        if selected_avatar and renpy.loadable(selected_avatar):
-            add Transform(selected_avatar, xysize=(400, 310), fit="contain"):
-                align (0.5, 0.5)
-        else:
-            text player["avatar"]:
-                align (0.5, 0.5)
-                size 32
+        add Transform(game_art(selected_avatar), xysize=(400, 310), fit="contain") align (0.5, 0.5)
 
     hbox:
         pos (314, 591)
@@ -206,13 +200,7 @@ screen create_nyra():
                 selected avatar_picked
                 action SetDict(player, "avatar", avatar_id)
 
-                if renpy.loadable(avatar_path):
-                    add Transform(avatar_path, xysize=(88, 88), fit="contain"):
-                        align (0.5, 0.65)
-                else:
-                    text avatar_id:
-                        align (0.5, 0.5)
-                        size 22
+                add Transform(game_art(avatar_path), xysize=(88, 88), fit="contain") align (0.5, 0.65)
 
     text _("Имя героини"):
         pos (540, 731)
@@ -314,11 +302,17 @@ screen create_nyra():
                     yalign 0.5
 
                 use nyra_creation_stat_button(stat_key, stat_label, True, 522)
-        textbutton renpy.translate_string(growth_roles[player["role"]][0]):
-            style "modal_action_button"
-            xysize (608,82)
-            text_size 32
+        button:
+            id "create_class"
+            xysize (608, 82)
+            padding (0, 0)
+            background Transform(nyra_creation_art + "stats/stat_row_bg.webp", xysize=(608, 82))
+            hover_background Transform(nyra_creation_art + "stats/stat_row_bg.webp", xysize=(608, 82), matrixcolor=BrightnessMatrix(.12))
             action Show("nyra_role_picker")
+            fixed:
+                text _("Класс") xpos 24 yalign 0.5 size 34 color "#FFF1DA"
+                add Transform(nyra_creation_art + "stats/stat_value.webp", xysize=(388, 56)) xpos 196 yalign 0.5
+                text renpy.translate_string(growth_roles[player["role"]][0]) xcenter 390 yalign 0.5 size 31 color "#FFE2A0"
 
     add Transform(nyra_creation_art + "panels/panel_subheader.webp", xysize=(450, 66)) xalign 0.5 ypos 881
     text _("Таланты") xalign 0.5 ycenter 914 size 35 color "#FFF1CB"
@@ -462,8 +456,14 @@ screen create_nyra_tutorial():
                         action button_action
     else:
         $ stat_index = step - 3
-        $ last_step = stat_index == len(nyra_stat_labels)
-        if 0 <= stat_index < len(nyra_stat_labels):
+        $ last_step = stat_index == len(nyra_stat_labels) + 1
+        if stat_index == len(nyra_stat_labels):
+            $ stat_key = "class"
+            $ title = _("Класс")
+            $ explanation = _("Нажми «Класс», чтобы выбрать бойца, мага или танка. Класс влияет на рост характеристик. Твои очки сохранятся.")
+            $ area = (1700, 719, 608, 82)
+            $ panel_position = (730, 830)
+        elif 0 <= stat_index < len(nyra_stat_labels):
             $ stat_key, title = nyra_stat_labels[stat_index]
             $ explanation = nyra_creation_stat_help[stat_key]
             $ area = (960 + (stat_index // 5) * 740, 295 + (stat_index % 5) * 106, 608, 82)

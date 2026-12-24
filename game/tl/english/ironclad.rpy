@@ -7,12 +7,6 @@ translate english ironclad_visit_d89e3420:
 translate english ironclad_visit_949c4efc:
     ironclad "You've got skinny arms. Widen your stance and drop your shoulders. Try again. I'll hold the far end."
 
-translate english ironclad_menu_fc8744cc:
-    ironclad "[tip_name]. Get these three materials ready: [tip_text]. Pick the fuel to match the rarity."
-
-translate english ironclad_menu_24936337:
-    ironclad "You'll need [tip_base_name] to make the upgrade. If you're wearing it, the upgraded piece stays in the same slot."
-
 translate english ironclad_after_arm_wrestle_d8df947c:
     ironclad "Now that's good material! I'll show the class what it does under the hammer. I owe you one."
 

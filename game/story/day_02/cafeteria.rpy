@@ -59,8 +59,8 @@ label academy_cafeteria_sit:
         hide aurelia
 
 label academy_cafeteria_table:
-    if academy_aurelia_at_table() and character_has_sprite("aurelia", "cafeteria_seated"):
-        show expression Transform(character_sprite_path("aurelia", "cafeteria_seated"), xysize=(config.screen_width, config.screen_height)) as aurelia_seated
+    if academy_aurelia_at_table():
+        show expression Transform(game_art(character_sprite_path("aurelia", "cafeteria_seated")), xysize=(config.screen_width, config.screen_height)) as aurelia_seated
     else:
         hide aurelia_seated
     window hide

@@ -123,9 +123,7 @@ label alive_ironclad_quick_repair:
             if ironclad_weapon:
                 $ ironclad_weapon_serial = ironclad_weapon[2]
                 $ ironclad_restored = min(6, equipment_max_durability(ironclad_weapon) - equipment_durability(ironclad_weapon))
-                $ equipment_condition[ironclad_weapon_serial] = equipment_durability(ironclad_weapon) + ironclad_restored
-                if ironclad_weapon_serial in gear_instances:
-                    $ gear_instances[ironclad_weapon_serial]["durability_current"] = equipment_condition[ironclad_weapon_serial]
+                $ gear_instances[ironclad_weapon_serial]["durability_current"] += ironclad_restored
                 $ player_sync_mana_capacity()
                 $ alive_event_progress["ironclad_quick_repair"] = "complete"
                 $ renpy.notify(renpy.translate_string(_("Айронклад восстановила {amount} прочности оружия.")).format(amount=ironclad_restored))

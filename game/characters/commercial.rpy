@@ -56,5 +56,4 @@ define 5 commercial_data = character_data(
     profile=commercial_profile,
     relationships=False,
     required_poses="",
-    fallbacks={},
 )

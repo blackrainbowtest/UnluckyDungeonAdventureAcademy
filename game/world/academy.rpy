@@ -33,7 +33,7 @@ init python:
         extensions = (extension,)
         if extension in ("png", "webp"):
             extensions = (extension, "png" if extension == "webp" else "webp")
-        suffixes = location_period_suffixes[period] + ("", "_day", "_noon", "_morning", "_evening", "_night")
+        suffixes = location_period_suffixes[period] + ("",)
         for suffix in dict.fromkeys(suffixes):
             for candidate_extension in extensions:
                 candidate = "{}{}.{}".format(stem, suffix, candidate_extension)
@@ -46,17 +46,7 @@ init python:
             period = getattr(renpy.store, "game_calendar", {}).get("time_of_day", "morning")
 
         selected = location_background_file(path, period)
-        if selected is None and fallback:
-            selected = location_background_file(fallback, period)
-        if selected:
-            return selected, None
-
-        status = renpy.translate_string(_("Фон локации пока в разработке."))
-        return Fixed(
-            Solid("#21152B"),
-            Text(renpy.translate_string(title) + "\n\n" + status,
-                 align=(0.5, 0.5), text_align=0.5, size=48, color="#FFF1C1"),
-        ), None
+        return selected or missing_art, None
 
     def location_backdrop(path, title, period=None, fallback=None):
         return Transform(
@@ -85,7 +75,17 @@ transform nyra_enter_courtyard:
     easeout 1.25 xpos 710
 
 
+default liriel_farewell_pending = False
+
 label academy_location:
+    if liriel_farewell_pending and world_state["current_location"] != "academy_guild":
+        $ liriel_farewell_pending = False
+        show liriel greeting at partner_position
+        window auto
+        liriel "Минуточку, Найра! Ты уже домой?"
+        nyra "А что, я опять забыла где-то расписаться?"
+        liriel "Нет, всё в порядке. Просто хотела сказать тебе спасибо. В отчёте для этого нет графы."
+        hide liriel
     $ location_id = world_state["current_location"]
     if location_id == "main_gate":
         $ guild_gate_tutorial = False
@@ -101,11 +101,15 @@ label academy_location:
     $ exit_scene_sprites()
     scene expression location_backdrop(location_background, location_title, fallback=destination.get("fallback_background"))
 
+    if location_id == "academy_alchemy":
+        show morvel neutral at partner_position
+    elif location_id == "academy_forge":
+        show ironclad neutral at partner_position
     if location_id == "academy_guild":
         show expression guild_passer() as guild_hall_passer
 
-    if location_id == "dining_hall" and academy_aurelia_at_table() and character_has_sprite("aurelia", "cafeteria_seated"):
-        show expression Transform(character_sprite_path("aurelia", "cafeteria_seated"), xysize=(config.screen_width, config.screen_height)) as aurelia_seated
+    if location_id == "dining_hall" and academy_aurelia_at_table():
+        show expression Transform(game_art(character_sprite_path("aurelia", "cafeteria_seated")), xysize=(config.screen_width, config.screen_height)) as aurelia_seated
 
     if renpy.get_screen("academy_time_cover"):
         hide screen academy_time_cover

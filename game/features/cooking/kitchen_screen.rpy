@@ -35,12 +35,8 @@ screen kitchen_workspace(initial_dish):
                 xysize (705, 805)
                 clipping True
                 add Solid("#211429")
-                if renpy.loadable("images/ui/kitchen/station.webp"):
-                    add Transform("images/ui/kitchen/station.webp", xysize=(705, 805), fit="cover") align (0.5, 0.5)
-                if renpy.loadable("images/ui/kitchen/pot.webp"):
-                    add Transform("images/ui/kitchen/pot.webp", xysize=(455, 410), fit="contain") align (0.5, 0.44)
-                else:
-                    use kitchen_item_picture(dish, 370, (0.5, 0.44))
+                add Transform(game_art("images/ui/kitchen/station.webp"), xysize=(705, 805)) align (0.5, 0.5)
+                add Transform(game_art("images/ui/kitchen/pot.webp"), xysize=(455, 410), fit="contain") align (0.5, 0.44)
                 text (_("Можно приготовить") if ready else _("Нужны ингредиенты")):
                     align (0.5, 0.88)
                     size 36
@@ -150,7 +146,7 @@ define kitchen_recipe_art = {
 
 screen kitchen_item_picture(item_id, edge, alignment=(0.0, 0.5)):
     $ recipe_art = kitchen_recipe_art.get(item_id)
-    $ art = "images/ui/kitchen/" + recipe_art if recipe_art else next((path for path in item_database[item_id].get("icons", {}).values() if renpy.loadable(path)), None)
+    $ art = "images/ui/kitchen/" + recipe_art if recipe_art else equipment_icon(item_id)
     fixed:
         align alignment
         xysize (edge, edge)
@@ -181,6 +177,6 @@ screen kitchen_action(button_id, title, icon, action, enabled=True):
         hbox:
             align (0.5, 0.5)
             spacing 12
-            if path and renpy.loadable(path):
-                add Transform(path, xysize=(42, 42)) yalign 0.5
+            if path:
+                add Transform(game_art(path), xysize=(42, 42)) yalign 0.5
             text title yalign 0.5 text_align 0.5 xmaximum (375 if path else 410) size (40 if renpy.variant("touch") else 33) color ("#FFF1C1" if enabled else "#B6A5BF")

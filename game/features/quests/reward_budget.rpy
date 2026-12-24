@@ -92,6 +92,7 @@ init python:
                 remaining -= value
         rewards = dict(d["rewards"],gold=gold+remaining+reimbursement,xp=max(1,round(points*.25*scale)),items=items,reward_level=level,
             instances=instances,qp=points,rank=qp_ranks[rank],reimbursement=reimbursement)
+        rewards["bonus"] = quest_bonus_offers(key,level)
         quest_publications[key] = dict(period=period,rewards=rewards)
 
     def quest_reward(key,run=None):
@@ -100,7 +101,10 @@ init python:
             return run.get("rewards",original)
         if key in quest_publications:
             return quest_publications[key]["rewards"]
-        return quest_fixed_reward(quest_definitions[key])
+        rewards = quest_fixed_reward(quest_definitions[key])
+        if key in quest_bonus_goals:
+            rewards["bonus"] = quest_bonus_offers(key,rewards.get("reward_level",player["level"]))
+        return rewards
 
     def reward_cells(rewards):
         cells = [(k,rewards[k]) for k in ("gold","xp") if rewards.get(k)]

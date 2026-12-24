@@ -94,13 +94,13 @@ init python:
                 raise renpy.IgnoreEvent()
 
     def forest_gathering_store_loot(slots):
-        gold = 0
-        for key, count in slots:
-            if key in ("forest_pebble", "forest_dry_leaf"):
-                continue
-            if key == "forest_twig":
-                gold += count
-            elif inventory_add(key, count):
+        twigs = sum(n for k,n in slots if k=="forest_twig")
+        harvest = [(k,n) for k,n in slots if k not in ("forest_pebble","forest_dry_leaf","forest_twig")]
+        harvest.sort(key=lambda pair:pair[0]!="forest_amber")
+        # Содержимое корзины уже заработано в мини-игре. Бюджет ограничивает только добавочную добычу.
+        gold,items = exploration_loot("explore",harvest,twigs,bonus=bool(harvest),guaranteed=True)
+        for key,count in items.items():
+            if inventory_add(key, count):
                 quest_event("gather", key, count)
             else:
                 renpy.notify(_("Для части добычи не хватило места в сумке."))

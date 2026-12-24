@@ -1,4 +1,5 @@
 label social_smoke_start:
+    $ generated_equipment_save = True
     $ nyra_meet_character("director")
     call screen nyra_character_sheet(initial_tab="contacts")
     return
@@ -57,4 +58,3 @@ testcase social_smoke:
     pause until screen "academy_quests"
     assert eval quest_status("test_visit") == "cancelled" and not nyra_treat_opinions["spiced_pear"]
     run Function(renpy.unlink_save, "social-smoke")
-    exit

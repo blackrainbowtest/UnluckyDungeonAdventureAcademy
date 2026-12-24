@@ -22,7 +22,6 @@ testcase alive_snack_smoke:
     click id "corridor_dormitory_5_kitchen"
     assert eval alive_event_day == calendar_elapsed_days() and inventory_count("bread_with_jam") == 1
     assert eval not alive_available_events("dormitory_5_lounge", calendar_elapsed_days() + 1, {"momo"})
-    exit
 
 label alive_dispute_smoke_start:
     $ day_01_completed = True
@@ -48,7 +47,6 @@ testcase alive_dispute_smoke:
     click "Поговорить"
     advance until screen "choice"
     assert eval momo_lounge_followup_seen
-    exit
 
 label alive_ore_smoke_start:
     $ day_01_completed = True
@@ -77,4 +75,3 @@ testcase alive_ore_smoke:
     assert eval alive_event_progress["ironclad_ore"] == "complete"
     assert eval not inventory_has("copper_ore") and inventory["gold"] == 8
     assert not "Медная руда для урока"
-    exit

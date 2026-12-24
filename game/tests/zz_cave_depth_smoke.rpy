@@ -116,7 +116,6 @@ testcase cave_depth_smoke:
     click id "starter_cave_leave"
     advance until screen "say"
     assert eval sum(inventory_count(item) for item in dungeon_material_groups["crystal_crab"]) == 1
-    exit
 
 testcase cave_aggression_smoke:
     run Language(None)
@@ -150,7 +149,6 @@ testcase cave_aggression_smoke:
     assert eval starter_cave_can_move(renpy.session["cave_side_room"], "forward")
     click id "starter_cave_forward"
     assert eval starter_cave_state["room"] != renpy.session["cave_side_room"]
-    exit
 
 label cave_two_bosses_smoke_start:
     $ training_permit = True
@@ -192,7 +190,6 @@ testcase cave_two_bosses_smoke:
     assert eval starter_cave_room_finding("basalt_hall") == "basalt_chest"
     assert eval monster_victories("stone_guardian") == monster_victories("basalt_construct") == 1
     assert eval nyra_boss_victories() == 2
-    exit
 
 label cave_effect_smoke_start:
     $ dungeon_combat_taught = True
@@ -215,4 +212,33 @@ testcase cave_effect_smoke:
     run Function(squad_battle.advance, squad_battle.units["nyra"], "guard")
     assert eval squad_battle.units["nyra"]["hp"] == renpy.session["cave_hp_before_poison"] - 3
     assert eval squad_battle.units["nyra"]["effects"]["poison"] == 2
-    exit
+
+label cave_exit_shower_start:
+    $ day_01_completed = True
+    $ training_permit = True
+    $ calendar_start_day(4,1)
+    $ calendar_set_hour(12)
+    $ starter_cave_enter()
+    $ starter_cave_state["room"] = "guardian_hall"
+    $ starter_cave_win("guardian_hall")
+    $ outings_since_shower = 1
+    $ nyra_energy["regular"] = 2
+    jump starter_cave_explore
+
+testcase cave_exit_shower:
+    run Start("cave_exit_shower_start")
+    assert id "starter_cave_back"
+    click id "starter_cave_fast_exit"
+    pause until screen "say"
+    assert eval starter_cave_run is None and renpy.showing("nyra happy")
+    advance until id "hud_inventory"
+    assert eval shower_hint_day == calendar_elapsed_days()
+    run SetDict(world_state,"current_location","dormitory_5_bathroom")
+    run Jump("academy_location")
+    click id "take_shower"
+    pause until id "take_shower"
+    assert eval nyra_energy["regular"]==4 and outings_since_shower==0
+    run SetDict(nyra_energy,"regular",energy_capacity-1)
+    click id "take_shower"
+    pause until id "take_shower"
+    assert eval nyra_energy["regular"]==energy_capacity

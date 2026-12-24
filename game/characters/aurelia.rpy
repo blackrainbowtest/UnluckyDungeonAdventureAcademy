@@ -2,9 +2,6 @@
 # Эмоции и позы с собственным изображением
 # combat, confused, curious, explaining, farewell, greeting, listening, neutral, talking,
 # thinking, warm_smile, worried
-# Позы с заменой
-# devout → explaining, healing → worried, holding_food_basket → talking, praying → thinking,
-# relieved → warm_smile, sad → worried
 
 define -10 aurelia_name = _("Аурелия Фоксблейд")
 define -10 aurelia_short_name = _("Аурелия")
@@ -80,6 +77,5 @@ define 5 aurelia_data = character_data(
     avatars=aurelia_avatars,
     profile=aurelia_profile,
     relationships=True,
-    required_poses="neutral greeting warm_smile thinking talking listening explaining curious confused worried farewell",
-    fallbacks={"healing": "worried", "praying": "thinking", "devout": "explaining", "holding_food_basket": "talking", "sad": "worried", "relieved": "warm_smile"},
+    required_poses="neutral greeting warm_smile thinking talking listening explaining curious confused worried farewell healing praying devout holding_food_basket sad relieved",
 )

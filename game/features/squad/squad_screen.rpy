@@ -245,11 +245,11 @@ screen nyra_role_picker():
     modal True
     zorder 210
     key "game_menu" action Hide("nyra_role_picker")
-    use nyra_player_panel(_("Роль Найры"), _("Закрыть"), Hide("nyra_role_picker"), (1800,1050)):
+    use nyra_player_panel(_("Класс Найры"), _("Закрыть"), Hide("nyra_role_picker"), (1800,1050)):
         vbox:
             pos (95,175)
             spacing 26
-            text _("Роль задаёт стартовые характеристики и прирост за уровень. Твои очки сохранятся.") size 32 xmaximum 1560
+            text _("Класс задаёт стартовые характеристики и прирост за уровень. Твои очки сохранятся.") size 32 xmaximum 1560
             for role in ("fighter","mage","tank"):
                 button:
                     style "modal_action_button"

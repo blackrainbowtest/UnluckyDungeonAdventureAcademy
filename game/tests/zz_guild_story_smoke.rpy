@@ -30,7 +30,6 @@ testcase guild_registration_smoke:
     assert eval inventory_has("guild_exit_permit")
     assert eval quest_waiting_for_departure(guild_herb_order) and quest_waypoint() is None
     assert eval quest_status(guild_herb_order) == "accepted" and world_state["current_location"] == "dormitory_5"
-    exit
 
 label guild_hall_smoke_start:
     $ day_01_completed = True
@@ -49,10 +48,10 @@ testcase guild_hall_smoke:
     click id "academy_shop_close"
     click id "guild_board"
     assert screen "academy_quests"
-    exit
 
 
 label guild_forest_smoke_start:
+    $ generated_equipment_save = True
     $ day_01_completed = True
     $ day_02_aurelia_met = True
     $ guild_registered = True
@@ -108,7 +107,6 @@ testcase guild_forest_smoke:
     assert eval guild_herb_report == "bypass_joke"
     click id "guild_herb_report"
     click pos (1280, 650) until eval renpy.get_screen("say") and "Разошлись по взаимному согласию." in renpy.get_screen_variable("what", "say") timeout 15
-    exit
 
 label guild_rank_smoke_start:
     $ guild_registered = True
@@ -129,7 +127,6 @@ label guild_rank_smoke_start:
 testcase guild_rank_smoke:
     run Start("guild_rank_smoke_start")
     assert eval guild_cave_difficulty_allowed(3)
-    exit
 
 label guild_lessons_smoke_start:
     $ day_01_completed = True
@@ -161,7 +158,6 @@ testcase guild_lessons_smoke:
     click pos (1280, 650) until id "academy_timetable_open" timeout 15
     assert eval "history" in academy_completed_subjects and game_calendar["hour"] == 15
     assert eval player["exp"] == 60 and quest_completed("academy_story_history")
-    exit
 
 testcase guild_forest_combat_smoke:
     run Language(None)
@@ -191,4 +187,21 @@ testcase guild_forest_combat_smoke:
     click pos (1280, 650) until screen "forest_gathering" timeout 15
     assert eval world_state["current_location"] == "beginner_forest" and squad_battle is None
     assert eval nyra_adventure_stats["gold_spent"] == 20
-    exit
+
+label guild_farewell_start:
+    $ day_01_completed = True
+    $ guild_registered = True
+    $ world_state["current_location"] = "academy_guild"
+    $ quest_begin_story(guild_herb_order)
+    $ inventory_add("silverleaf",3)
+    $ quest_claim(guild_herb_order)
+    jump academy_location
+
+testcase guild_farewell:
+    run Start("guild_farewell_start")
+    assert eval liriel_farewell_pending
+    click id "academy_to_academy_hall"
+    pause until screen "say"
+    assert eval renpy.showing("liriel") and not liriel_farewell_pending
+    advance until id "hud_inventory"
+    assert eval world_state["current_location"]=="academy_hall"

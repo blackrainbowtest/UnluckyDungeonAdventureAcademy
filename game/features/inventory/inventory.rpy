@@ -29,10 +29,7 @@ init python:
         return inventory_capacity_with_bag(equipment_stack(nyra_equipped.get("bag")))
 
     def inventory_capacity_with_bag(stack):
-        if gear_data(stack).get("generation_version")==2:
-            return inventory_resource_slots + gear_data(stack)["stats"].get("slots",0)
-        level = item_database[stack[0]].get("bag_level", 1) if stack else 0
-        return inventory_resource_slots + inventory_bag_bonuses[level]
+        return inventory_resource_slots + (equipment_item_stats(stack)["slots"] if stack else 0)
 
     def inventory_capacity(category):
         return inventory_resource_capacity() if category == "resources" else inventory_category_limit
@@ -92,8 +89,8 @@ init python:
             amount -= added
         return True
 
-    def inventory_add(item_id, amount=1, allow_overflow=False, food_quality=100, instance=None):
-        if instance and (amount!=1 or instance["template_id"]!=item_id):
+    def inventory_add(item_id, amount=1, allow_overflow=False, food_quality=100, instance=None, source="grant", potion=None):
+        if instance is not None and (amount!=1 or instance.get("template_id")!=item_id or instance.get("generation_version")!=2):
             return False
         if item_id not in item_database or type(amount) is not int or amount <= 0:
             return False
@@ -105,12 +102,17 @@ init python:
         if limit is not None and inventory_occupied(category) > limit:
             return False
         metadata = (food_quality,) if food_quality < 100 and item_id in kitchen_recipes else ()
+        if potion is not None:
+            metadata = (potion,)
         if not _inventory_place(draft, item_id, amount, item_database[item_id]["max_stack"], limit, metadata):
             return False
         if item_id in nyra_equipment_items:
-            for index, stack in enumerate(draft):
-                if stack == (item_id, 1):
-                    draft[index] = equipment_new_stack(item_id,instance)
+            indices = [i for i, stack in enumerate(draft) if stack == (item_id, 1)]
+            items = [instance] if instance else [power_generate(item_id, source) for i in indices]
+            if len(items) != len(indices) or not all(items):
+                return False
+            for index, data in zip(indices, items):
+                draft[index] = equipment_new_stack(item_id, data)
         elif "uses" in item_database[item_id]:
             for index, stack in enumerate(draft):
                 if stack == (item_id, 1):
@@ -185,9 +187,6 @@ init python:
         left = stack[1] - amount
         if equipment_is_unit(stack):
             gear_instances.pop(stack[2],None)
-            equipment_condition.pop(stack[2], None)
-            equipment_max_condition.pop(stack[2], None)
-            equipment_craft_qualities.pop(stack[2], None)
         slots[index] = (stack[0], left) + stack[2:] if left else None
 
     def inventory_remove(item_id, amount=1):
@@ -278,3 +277,13 @@ init python:
             slots.append(None)
         slots[source], slots[target] = slots[target], slots[source]
         return True
+
+init python:
+    def inventory_take_potion(key,index=None):
+        slots = inventory["slots"]["resources"]
+        choices = range(len(slots)-1,-1,-1) if index is None else (index,)
+        for i in choices:
+            if 0 <= i < len(slots) and slots[i] and slots[i][0] == key:
+                stack = slots[i]
+                inventory_remove_at(slots,i)
+                return stack[2] if len(stack)>2 else (100,0,0)

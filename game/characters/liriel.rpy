@@ -57,6 +57,5 @@ define 5 liriel_data = character_data(
     avatars=liriel_avatars,
     profile=liriel_profile,
     relationships=True,
-    required_poses="neutral greeting explaining serious",
-    fallbacks={"warm_smile": "greeting", "presenting_contract": "explaining", "checking_herbs": "explaining"},
+    required_poses="neutral greeting explaining serious warm_smile presenting_contract checking_herbs",
 )

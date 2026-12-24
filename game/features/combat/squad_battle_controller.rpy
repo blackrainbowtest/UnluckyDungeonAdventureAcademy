@@ -43,6 +43,8 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
             $ squad_battle.turn_number = squad_battle.turn_number + 1
     $ squad_outcome = squad_battle.result()
     $ achievement_unfinished_battle(squad_battle, squad_outcome)
+    if starter_cave_run is not None and squad_outcome == "victory":
+        $ starter_cave_capture_rewards(squad_battle)
     $ squad_defeated_support = squad_battle.finish(squad_outcome)
     $ squad_battle_rewards = squad_defeated_support if squad_outcome == "victory" else ()
     hide screen squad_battle_scene

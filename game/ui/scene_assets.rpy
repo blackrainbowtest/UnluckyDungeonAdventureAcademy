@@ -1,4 +1,18 @@
-define momo_sprite_aliases = {"happy": "smile"}
+define -90 missing_art = "gui/shared/missing.svg"
+
+init -80 python:
+    def game_art(path):
+        return path if path and renpy.loadable(path) else missing_art
+
+    def missing_art_file(filename):
+        if filename != missing_art and filename.lower().endswith((".webp",".png",".jpg",".jpeg",".svg",".avif")):
+            return im.Image(missing_art)
+
+    def missing_art_show(name, what, layer):
+        return Image(missing_art)
+
+    config.missing_image_callback = missing_art_file
+    config.missing_show = missing_art_show
 
 init python:
     def day01_play_sound(path):
@@ -29,9 +43,7 @@ init python:
                     return candidate
             return None
 
-        if character_id == "momo":
-            emotion = momo_sprite_aliases.get(emotion, emotion)
-        asset = asset_for(emotion) or asset_for("neutral")
+        asset = asset_for(emotion)
         if asset:
             return Transform(
                 asset,
@@ -41,13 +53,7 @@ init python:
                 xzoom=-1.0 if mirror else 1.0,
             )
 
-        if fallback is not None:
-            return fallback
-        return Fixed(
-            Text(name, size=44, color="#E9B2FF", align=(0.5, 0.35),
-                 outlines=[(2, "#160D22", 0, 0)]),
-            xysize=(500, 1020),
-        )
+        return Transform(missing_art, xysize=(500, 860), yalign=1.0)
 
 
 init python:
@@ -55,7 +61,7 @@ init python:
         paths = sorted(path for path in renpy.list_files()
                        if path.startswith("images/locations/guild_passers/") and path.lower().endswith((".png", ".webp")))
         if not paths:
-            return Null()
+            return Image(missing_art)
         renpy.random.shuffle(paths)
         sprites = tuple(guild_passer_steps(Transform(path, xysize=(320, 480), fit="contain")) for path in paths)
         return DynamicDisplayable(_guild_passer_frame, sprites, renpy.random.uniform(9.0, 15.0))

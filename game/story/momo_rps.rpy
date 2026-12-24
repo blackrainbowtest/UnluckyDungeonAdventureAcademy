@@ -5,7 +5,18 @@ define day_02_rps_moves = {
 }
 define day_02_rps_beats = {"rock": "scissors", "scissors": "paper", "paper": "rock"}
 
+default momo_prize_day = -1
 default momo_rps_in_lounge = False
+
+init python:
+    def momo_match_prize(nyra_score, momo_score):
+        global momo_prize_day
+        if nyra_score <= momo_score or momo_prize_day == calendar_elapsed_days():
+            return False
+        inventory_add("bread", 2, allow_overflow=True)
+        inventory_add("jam", allow_overflow=True)
+        momo_prize_day = calendar_elapsed_days()
+        return True
 
 label momo_rps_match(momo_rps_in_lounge=False):
     $ rps_round = 1
@@ -32,6 +43,9 @@ label momo_rps_match(momo_rps_in_lounge=False):
         $ rps_round += 1
 
     "Итог матча · Найра [rps_nyra_score]:[rps_momo_score] Момо." id day_02_short_break_d2dce26a
+    $ momo_prize_received = momo_match_prize(rps_nyra_score, rps_momo_score)
+    if momo_prize_received:
+        momo "Держи два хлеба и банку джема. А за следующим призом приходи завтра!"
     if momo_rps_in_lounge:
         return rps_nyra_score - rps_momo_score
 

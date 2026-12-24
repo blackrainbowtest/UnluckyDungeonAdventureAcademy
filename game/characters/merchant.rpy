@@ -57,5 +57,4 @@ define 5 merchant_data = character_data(
     profile=merchant_profile,
     relationships=True,
     required_poses="neutral",
-    fallbacks={},
 )

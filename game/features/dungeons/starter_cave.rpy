@@ -201,6 +201,8 @@ init python:
     def starter_cave_enemy_aggressive(enemy_id, room_id=None):
         if not enemy_id:
             return False
+        if starter_cave_state.get("sneak",{}).get(room_id):
+            return False
         support = starter_cave_current_rooms()[room_id].get("group_support", ()) if room_id is not None else ()
         return any(dungeon_enemies[member].get("aggressive", False) for member in (enemy_id,) + support)
 
@@ -226,6 +228,19 @@ init python:
                 starter_cave_roll_room_background(destination, previous_background)
                 starter_cave_state["entry_from"] = room_id
                 starter_cave_state["room"] = destination
+                visited = starter_cave_run.setdefault("visited",["entrance"])
+                if destination not in visited:
+                    visited.append(destination)
+                    quest_event("room",destination)
+                    if (len(visited)-1)%4==0:
+                        _,items = exploration_loot("explore",(),difficulty=starter_cave_difficulty(),bonus=True)
+                        for key,n in items.items():
+                            bag = starter_cave_run["loot"]
+                            bag[key] = bag.get(key,0)+n
+                            renpy.notify(_("Исследование") + " · " + forge_item_name(key))
+                sneak = starter_cave_state.setdefault("sneak",{})
+                if destination not in sneak and not starter_cave_current_rooms()[destination].get("boss"):
+                    sneak[destination] = gear_roll(equipment_bonus("stealth"))
                 break
 
     def starter_cave_enter(difficulty=1):
@@ -235,6 +250,7 @@ init python:
             return False
         squad_begin_expedition()
         starter_cave_run = {"period": game_calendar["time_of_day"], "gold": 0, "loot": {}}
+        starter_cave_run["pressure"] = squad_gear_pressure(squad_members)
         starter_cave_state = starter_cave_initial_state()
         two_bosses = difficulty > 1 and renpy.random.randrange(100) < starter_cave_two_boss_chance
         rooms = starter_cave_generate_rooms(difficulty, player.get("level", 1), two_bosses)
@@ -286,15 +302,26 @@ init python:
             reserved.update(chest["items"])
         return reserved
 
+    def starter_cave_capture_rewards(battle):
+        # Спутники и Найра получают награду за тех же врагов даже при повышении уровня между выдачами.
+        starter_cave_run["victory_rewards"] = {
+            u["entity"]: {k:u["data"][k] for k in ("level","xp","gold")}
+            for u in battle.units.values() if u["side"]=="enemy" and not u["hp"]
+        }
+
     def starter_cave_award_enemy(enemy_id, boss=False):
-        enemy = dungeon_enemies[enemy_id]
+        enemy = dungeon_enemies[enemy_id].copy()
+        reward = starter_cave_run.get("victory_rewards",{}).get(enemy_id)
+        enemy.update(reward or dungeon_enemy_stats(enemy_id,starter_cave_difficulty()))
         difficulty = starter_cave_difficulty()
         gold = enemy.get("gold", training_gold_range[0])
         xp = enemy.get("xp", training_victory_xp)
         starter_cave_run["gold"] += gold
         loot = starter_cave_run["loot"]
         spoils = enemy.get("loot", {}).copy()
-        level = dungeon_enemy_stats(enemy_id, difficulty)["level"]
+        level = enemy["level"]
+        if boss:
+            alchemy_learn("mist")
         profile = "boss" if boss else enemy.get("loot_rank","normal")
         budget = loot_budget(profile,level,difficulty)
         for material,n in dungeon_roll_material(enemy_id,difficulty,budget).items():
@@ -370,6 +397,8 @@ init python:
                 and not starter_cave_finding_problem(finding_id))
 
     def starter_cave_harvest(finding_id):
+        if not starter_cave_run or starter_cave_state["findings"].get(finding_id)=="depleted":
+            return
         if starter_cave_state["findings"].get(finding_id) != "found" or starter_cave_finding_locked(finding_id):
             return
         finding = starter_cave_findings[finding_id]
@@ -390,15 +419,15 @@ init python:
                 return "trap"
             return "mimic"
         if finding.get("loot_profile"):
-            starter_cave_open_chest(finding_id, finding)
-            return
+            return starter_cave_open_chest(finding_id, finding)
         item_id = finding.get("item")
         amount = finding.get("amount", 0)
         uses_left = None
+        gold = finding.get("gold",0)
         if tool:
             yields = starter_cave_state.setdefault("mining_yields", {})
             if finding_id not in yields:
-                bonus = int(renpy.random.random() < 0.1)
+                bonus = int(gear_roll(10+equipment_bonus("mining_bonus")))
                 loot_bonus = daily_food_bonuses.get("loot", 0)
                 extra = int(bool(loot_bonus) and renpy.random.randrange(100) < loot_bonus)
                 yields[finding_id] = renpy.random.randint(1, 2) + bonus + extra
@@ -411,16 +440,27 @@ init python:
                 return
             nyra_record_stat("ore_mined", amount)
             quest_event("gather", item_id, amount)
-        elif item_id and (not power_available(item_id,"cache") or not inventory_add(item_id, amount)):
-            renpy.notify(_("В сумке нет места для находки."))
-            return
+        else:
+            rolls = starter_cave_state.setdefault("cache_rolls",{})
+            if finding_id not in rolls:
+                pool = ((item_id,amount),) if item_id else ()
+                rolls[finding_id] = exploration_loot("cache",pool,gold,starter_cave_difficulty(),True)
+            gold,items = rolls[finding_id]
+            if not inventory_can_exchange({},items):
+                renpy.notify(_("В сумке нет места для находки."))
+                return
+            for key,count in items.items():
+                inventory_add(key,count)
+            if item_id:
+                amount = items.get(item_id,0)
         if finding["energy"]:
             energy_spend(finding["energy"])
-        gold = finding.get("gold", 0)
         starter_cave_run["gold"] += gold
         starter_cave_state["findings"][finding_id] = "depleted"
         messages = []
-        if item_id:
+        if not tool:
+            messages.extend("{} ×{}".format(forge_item_name(k),n) for k,n in items.items())
+        elif item_id:
             message = renpy.translate_string(_("Получено: {item} ×{amount}."))
             name = renpy.translate_string(item_database[item_id]["name"])
             messages.append(message.format(item=name, amount=amount))
@@ -434,6 +474,7 @@ init python:
     def starter_cave_open_chest(finding_id, finding):
         chests = starter_cave_state.setdefault("chests", {})
         if finding_id not in chests:
+            alchemy_learn("rose")
             room = starter_cave_current_rooms()[starter_cave_state["room"]]
             guardian = dungeon_enemies.get(room.get("enemy"), {})
             contents = chest_loot_generate(
@@ -479,3 +520,5 @@ init python:
             starter_cave_state["findings"][finding_id] = "depleted"
         if messages:
             renpy.notify(" · ".join(messages))
+
+        return ("chest", gold, items)

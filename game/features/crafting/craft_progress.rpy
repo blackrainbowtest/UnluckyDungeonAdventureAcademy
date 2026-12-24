@@ -1,6 +1,5 @@
 default craft_mastery = {}
 default craft_successes = {}
-default craft_legacy_auto = {}
 default craft_history = {}
 default craft_counts = {}
 default craft_level = 1
@@ -52,7 +51,7 @@ init python:
         return kitchen_mastery(key) if key in kitchen_recipes else sum(craft_successes.get(key,0)>=n for n in craft_star_counts)
 
     def craft_auto(key):
-        return craft_legacy_auto.get(key,False) or craft_stars(key)>=5
+        return craft_stars(key)>=5
 
     def craft_predict(key):
         values = sorted(craft_history.get(key,())) or [60]
@@ -67,7 +66,7 @@ init python:
             craft_history[key] = (craft_history.get(key,[])+[q])[-5:]
         repeats = craft_counts.get(key,0)
         novelty = max(.1,1-.05*repeats) if difficulty<=1 else 1.
-        xp = max(1,round(item_database[key].get("base_xp",10)*difficulty*(.5+q/100.)*novelty))
+        xp = max(1,round(item_database.get(key,{}).get("base_xp",10)*difficulty*(.5+q/100.)*novelty))
         craft_counts[key] = repeats+1
         craft_gain(skill,xp)
         return xp

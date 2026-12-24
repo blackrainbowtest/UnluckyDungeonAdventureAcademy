@@ -59,8 +59,6 @@ screen academy_quests(journal=False, board="academy_board", claim_at=None):
 
 
 screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_board", claim_at=None):
-    if journal and guild_quest_tutorial:
-        timer 0.1 action SetVariable("guild_quest_tutorial", False)
     default view = {"tab": "active" if journal or claim_at else "available", "selected": None}
     $ tab = view["tab"]
     $ selected = view["selected"]
@@ -83,6 +81,9 @@ screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_b
                 selected tab_id == tab
                 action [SetDict(view, "tab", tab_id), SetDict(view, "selected", None)]
 
+        if quest_pending_bonus:
+            textbutton _("Забрать бонусы") style "inventory_tab_button" action Function(quest_collect_bonus)
+
     viewport:
         id "quest_list"
         pos (90, 250 + top)
@@ -103,7 +104,7 @@ screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_b
                         spacing 6
                         hbox:
                             spacing 10
-                            if quest_tracked == quest_id and tab == "active" and renpy.loadable("images/ui/quests/tracked.webp"):
+                            if quest_tracked == quest_id and tab == "active":
                                 add Transform("images/ui/quests/tracked.webp", xysize=(34, 34), fit="contain") yalign 0.5
                             text quest_name(quest_id) size (35 if touch else 30) color "#FFF1C1"
                         $ category = renpy.translate_string(quest_categories[quest_definitions[quest_id]["category"]])
@@ -137,7 +138,7 @@ screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_b
                 spacing 19
                 hbox:
                     spacing 15
-                    if not journal and renpy.loadable("images/ui/actions/academy_order.webp"):
+                    if not journal:
                         add Transform("images/ui/actions/academy_order.webp", xysize=(56, 56), fit="contain") yalign 0.5
                     text quest_name(quest_id) size (53 if touch else 47) color "#FFF1C1"
                 if definition.get("test"):
@@ -176,6 +177,14 @@ screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_b
                 text _("Награды") size 34 color "#E9B2FF"
                 $ reward = quest_reward(quest_id,run)
                 use reward_grid(reward)
+                if reward.get("bonus"):
+                    text _("Дополнительные цели · по желанию") size 32 color "#E9B2FF"
+                    for i, offer in enumerate(reward["bonus"]):
+                        $ got = run.get("bonus_counts",{}).get(i,0) if run else 0
+                        $ need = offer["required"]
+                        $ caption = renpy.translate_string(offer["title"])
+                        text "[caption] · [got]/[need]" size 28 color ("#99EBA8" if got>=need else "#FFF1C1")
+                        use reward_grid(offer["reward"])
                 for dish in reward.get("recipes", ()):
                     text renpy.translate_string(_("Рецепт · {name}")).format(name=quest_subject_name("cook", dish)) size 31
                 for npc, amount in reward.get("friendship", {}).items():

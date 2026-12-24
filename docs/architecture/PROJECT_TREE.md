@@ -39,6 +39,7 @@
 │   │   ├── liriel.rpy
 │   │   ├── merchant.rpy
 │   │   ├── momo.rpy
+│   │   ├── morvel.rpy
 │   │   ├── nyra.rpy
 │   │   ├── registry.rpy
 │   │   ├── tv_presenter.rpy
@@ -78,7 +79,10 @@
 │   │   │   ├── forge_catalog.rpy
 │   │   │   ├── forge_controller.rpy
 │   │   │   ├── forge_logic.rpy
-│   │   │   └── forge_screen.rpy
+│   │   │   ├── forge_screen.rpy
+│   │   │   ├── masters.rpy
+│   │   │   ├── stages.rpy
+│   │   │   └── tonics.rpy
 │   │   ├── dungeons/
 │   │   │   ├── aurelia_sewer.rpy
 │   │   │   ├── beginner_forest.rpy
@@ -183,6 +187,7 @@
 │   │   ├── momo_dialogues.rpy
 │   │   ├── momo_free_roam.rpy
 │   │   ├── momo_rps.rpy
+│   │   ├── morvel.rpy
 │   │   ├── npc_food_gifts.rpy
 │   │   ├── social_topics.rpy
 │   │   └── world_events.rpy
@@ -214,9 +219,11 @@
 │   │   ├── zz_momo_rps_smoke.rpy
 │   │   ├── zz_quest_system_smoke.rpy
 │   │   ├── zz_social.rpy
+│   │   ├── zz_rpg_smoke.rpy
 │   │   ├── zz_satiety_smoke.rpy
 │   │   ├── zz_squad_smoke.rpy
-│   │   └── zz_starter_cave_random_smoke.rpy
+│   │   ├── zz_starter_cave_random_smoke.rpy
+│   │   └── zz_suite.rpy
 │   ├── tl/
 │   │   ├── english/
 │   │   │   ├── story/
@@ -935,7 +942,10 @@
 | `features/crafting/forge_catalog.rpy` | Материалы, инструменты и рецепты кузницы и алхимии. |
 | `features/crafting/forge_controller.rpy` | Контроллер кузницы, ремонта и алхимического верстака. |
 | `features/crafting/forge_logic.rpy` | Подготовка, покупка материалов, успех и качество работы, варка. |
-| `features/crafting/forge_screen.rpy` | Кузница, ремонт, материалы и экраны мини-игры. |
+| `features/crafting/forge_screen.rpy` | Кузница, ремонт, материалы, стол алхимии и закупки. |
+| `features/crafting/masters.rpy` | Платное обучение, лимиты, инструменты и лавка Морвель. |
+| `features/crafting/stages.rpy` | Нагрев и шитьё. |
+| `features/crafting/tonics.rpy` | Размеры, эффекты и рецепты боевых зелий. |
 | `features/dungeons/cave_bestiary.rpy` | Данные глубоких пещер, материалы и справочные факты. |
 | `features/dungeons/cave_packs.rpy` | Генерация и запрос поддержки врага в пещере. |
 | `features/dungeons/dungeon_map.rpy` | Карта обеих пещер, разметка проходов и очистка постановки перед боем. |
@@ -1024,6 +1034,7 @@
 | `story/day_02/morning.rpy` | Утренние реплики, выдача ингредиентов и обучение завтраку. |
 | `story/day_02/school_day.rpy` | Первая перемена, уроки, обеденный звонок и завершение дня. |
 | `story/day_02/training_dungeon.rpy` | Сценарий вступительной учебной вылазки и столкновений. |
+| `story/morvel.rpy` | Знакомство и разговоры с Морвель. |
 | `story/ironclad.rpy` | Сцены Айронклада, разговоры и армрестлинг. |
 | `story/kitchen_entry.rpy` | Выбор входа в учебную или обычную кухню. |
 | `story/momo_dialogues.rpy` | Дополнительные реплики и личные темы Момо. |
@@ -1041,7 +1052,7 @@
 | `tests/zz_contact_delivery.rpy` | Проверки передачи еды через контакты и приготовления зелий. |
 | `tests/zz_cheat_items_smoke.rpy` | Проверки `cheat_items_smoke`. |
 | `tests/zz_combat_achievements_smoke.rpy` | Проверки `cpa_achievements_rollback`, `cpa_achievements_journal`, `cpa_achievement_reload`, `cpa_asset_paths`, `cpa_visual_results`, `cpa_combat_input`. |
-| `tests/zz_combat_action_budget_smoke.rpy` | Проверки `combat_action_budget_equipment`, `combat_action_budget_ui`. |
+| `tests/zz_combat_action_budget_smoke.rpy` | Проверки `combat_action_budget_ui`. |
 | `tests/zz_combat_controls_smoke.rpy` | Проверки `combat_enemy_inspection`, `combat_controls_desktop`, `combat_controls_touch`, `combat_redesign_save_smoke`, `ui13_rollback_smoke`. |
 | `tests/zz_combat_passives_smoke.rpy` | Проверки `combat_passives_smoke`. |
 | `tests/zz_cooking_inventory_battle_smoke.rpy` | Проверки `cib_kitchen_progress`, `cib_atomic_purchase`, `cib_recipe_experiment`, `cib_inventory`, `cib_battle_background`, `cib_inventory_reload`, `cib_rollback`, `cib_window_aspects`. |
@@ -1049,9 +1060,9 @@
 | `tests/zz_dialogue_skip_smoke.rpy` | Проверки `dialogue_skip_smoke`, `redesign_choice_modes_smoke`. |
 | `tests/zz_dungeon_reveal_smoke.rpy` | Проверки `dungeon_reveal_smoke`. |
 | `tests/zz_dungeon_talents_smoke.rpy` | Проверки `dungeon_talents_world`, `training_invisibility_smoke`, `dungeon_talent_creation`, `dungeon_talent_combat`, `dungeon_mimic_smoke`, `dungeon_quick_dash_smoke`. |
-| `tests/zz_equipment_smoke.rpy` | Проверки `equipment_smoke`, `equipment_speed_smoke`, `equipment_shop_smoke`, `hard_enemy_magic_smoke`, `equipment_defeat_smoke`. |
+| `tests/zz_equipment_smoke.rpy` | Проверки `equipment_smoke`, `equipment_shop_smoke`. |
 | `tests/zz_food_trade_smoke.rpy` | Проверки `food_tutorial_portions_smoke`, `cooking_and_trade_smoke`, `kitchen_scroll_quality_smoke`, `equipment_drop_ranks_smoke`. |
-| `tests/zz_forge_smoke.rpy` | Проверки `forge_workshop_smoke`, `forge_rules_smoke`, `forge_quality_smoke`, `forge_purchase_smoke`. |
+| `tests/zz_forge_smoke.rpy` | Проверка ковки и ремонта `forge_rules_smoke`. |
 | `tests/zz_guild_story_smoke.rpy` | Регистрация, уроки, сбор трав, сохранение, временный отряд и ранги. |
 | `tests/zz_guild_followup_smoke.rpy` | Ветки контракта о табличках и вечерняя переписка Момо. |
 | `tests/zz_ironclad_character_smoke.rpy` | Проверки `ironclad_character_smoke`, `ironclad_forgebreaker_smoke`. |
@@ -1060,6 +1071,8 @@
 | `tests/zz_momo_rps_smoke.rpy` | Проверки `momo_rps_smoke`, `contact_profile_smoke`, `dormitory_guests_smoke`, `momo_monday_kitchen_smoke`, `cafeteria_aurelia_profile_smoke`. |
 | `tests/zz_quest_system_smoke.rpy` | Проверки `quest_board_smoke`, `quest_inventory_period_smoke`, `quest_save_deadline_smoke`, `quest_reward_types_smoke`, `quest_order_reload_smoke`, `quest_rollback_smoke`, `quest_copper_source_smoke`. |
 | `tests/zz_social.rpy` | Проверка бесед, угощений, встреч и отмены поручений. |
+| `tests/zz_rpg_smoke.rpy` | Генерация, зелья, закупка, бонусные цели, боевые реакции и старт. |
+| `tests/zz_suite.rpy` | Сброс состояния между сценариями. |
 | `tests/zz_satiety_smoke.rpy` | Проверки сытости, кормления союзников, смены дня, сохранения и rollback. |
 | `tests/zz_squad_smoke.rpy` | Проверки `squad_management_battle_smoke`, `squad_timeline_smoke`, `squad_cave_group_smoke`, `ui13_compositions_smoke`, `ui13_downed_ally_smoke`. |
 | `tests/zz_starter_cave_random_smoke.rpy` | Проверки `starter_cave_random_smoke`, `starter_cave_trap_ore_smoke`, `daily_food_smoke`. |

@@ -20,20 +20,36 @@ testcase creation_tutorial_smoke:
     click id "creation_tutorial_back"
     assert not id "creation_tutorial_stat_atk"
     click id "creation_tutorial_next"
+    assert id "creation_tutorial_stat_atk"
     click id "creation_tutorial_next"
+    assert id "creation_tutorial_stat_def"
     click id "creation_tutorial_next"
+    assert id "creation_tutorial_stat_matk"
     click id "creation_tutorial_next"
+    assert id "creation_tutorial_stat_mdef"
+    pause 0.1
     click id "creation_tutorial_next"
+    assert id "creation_tutorial_stat_eva"
     click id "creation_tutorial_next"
+    assert id "creation_tutorial_stat_spd"
     click id "creation_tutorial_next"
+    assert id "creation_tutorial_stat_vit"
     click id "creation_tutorial_next"
     assert id "creation_tutorial_stat_mana"
     click id "creation_tutorial_next"
     assert id "creation_tutorial_stat_luck"
+    pause 0.1
+    click id "creation_tutorial_next"
+    assert id "creation_tutorial_stat_class"
+    assert id "create_class"
     click id "creation_tutorial_next"
     click id "creation_tutorial_next"
     assert not screen "create_nyra_tutorial"
 
+    click id "create_class"
+    assert screen "nyra_role_picker"
+    click "Боевой маг"
+    assert eval player["role"] == "mage"
     click id "create_avatar_nyra_02"
     assert eval player["avatar"] == "nyra_02"
     click id "create_talent_physical"
@@ -47,12 +63,12 @@ testcase creation_tutorial_smoke:
     assert eval valid_nyra_name("Анна-Мария") and not valid_nyra_name("Найра2")
     run SetDict(player, "free_points", 1)
     click id "stat_plus_atk"
-    assert eval player["free_points"] == 0 and player["stats"]["atk"] == 6
+    assert eval player["free_points"] == 0 and player["stats"]["atk"] == role_stats(player["role"])["atk"]+1
     click id "create_nyra_confirm"
     assert eval player["name"] == "Найра"
-    exit
 
 label skills_allocation_smoke_start:
+    $ generated_equipment_save = True
     $ day_01_completed = True
     $ player["free_points"] = 2
     jump academy_location
@@ -77,4 +93,3 @@ testcase skills_allocation_smoke:
     run Function(renpy.load, "skills-allocation")
     pause until id "hud_skills"
     assert eval player["free_points"] == 0 and player_base_stat("atk") == 6 and player_base_stat("mana") == 6
-    exit

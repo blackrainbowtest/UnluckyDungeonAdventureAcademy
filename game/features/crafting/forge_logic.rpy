@@ -142,7 +142,7 @@ init python:
     def repair_price(stack):
         if not stack or equipment_durability(stack)>=equipment_max_durability(stack):
             return 0
-        vp = gear_data(stack).get("reference_vp",academy_item_value(stack[0]))
+        vp = gear_data(stack)["reference_vp"]
         return max(1,math.ceil(vp*.35*(1-equipment_durability(stack)/float(equipment_max_durability(stack)))))
 
     def repair_commit(serial,quote):
@@ -150,9 +150,7 @@ init python:
         if not quote or repair_price(stack)!=quote or inventory["gold"]<quote:
             return _("Ремонт недоступен.")
         inventory_spend_gold(quote)
-        equipment_condition[serial] = equipment_max_durability(stack)
-        if serial in gear_instances:
-            gear_instances[serial]["durability_current"] = equipment_condition[serial]
+        gear_instances[serial]["durability_current"] = equipment_max_durability(stack)
         player_sync_mana_capacity()
         return _("Прочность восстановлена.")
 
@@ -184,11 +182,10 @@ init python:
         if getattr(job,"settled",False) or getattr(job,"tx",craft_transaction)!=craft_transaction:
             return _("Работа уже завершена.")
         job.settled = True
-        if job.repair_serial is not None:
-            equipment_condition[job.repair_serial] = equipment_max_durability(equipment_stack(job.repair_serial))
-            return _("Прочность восстановлена.")
         key = job.item_id
         q = craft_quality(job.stages) if getattr(job,"stages",None) else job.chance()
+        if q>30 and not job.automatic:
+            q = min(100,q+equipment_bonus("crafting_bonus"))
         plan = getattr(job,"plan",None)
         old = equipment_stack(job.base_serial)
         if job.base_serial is not None and (not old or (equipment_is_worn(old) and (getattr(job,"level",1)>gear_owner_limit(equipment_wearer(old)) or item_database[old[0]]["slot"]=="bag"))):
@@ -268,7 +265,22 @@ init python:
             self.score = max(0, self.score + self.mark)
             return self.next_beat()
 
-    def alchemy_brew(item_id,automatic=False,errors=0):
+    def alchemy_properties(key,score,tails):
+        budget = min(45, sum(resource_vp(k)*n for k,n in alchemy_recipes[key])//2)
+        turns = min(tails,budget//5)
+        bonus = int(turns>=2 and budget>=turns*5+8)
+        potency = min(100+budget-5*turns-8*bonus, 70+score//2+10*int(key in alchemy_variants))
+        return potency, turns, bonus
+
+    def alchemy_auto_brew(recipe):
+        alchemy_brew(recipe,automatic=True)
+
+    def alchemy_brew(item_id,automatic=False,errors=0,shape=None):
+        if not alchemy_known(item_id) or (not automatic and not shape):
+            return False
+        if alchemy_missing_tools(item_id):
+            renpy.notify(_("Сначала купи инструменты у Морвель."))
+            return False
         if automatic and not craft_auto(item_id):
             return
         ingredients = alchemy_recipes[item_id]
@@ -279,14 +291,18 @@ init python:
         for key, amount in ingredients:
             for portion_index in range(amount):
                 inventory_take_portion(key)
-        if not inventory_add(item_id):
+        output = alchemy_variants[item_id][0] if item_id in alchemy_variants else item_id
+        score, tails = (craft_predict(item_id),0) if automatic else shape
+        traits = alchemy_properties(item_id,score,tails)
+        if not inventory_add(output,potion=traits):
             slots[:] = before
             renpy.notify(_("В сумке нет места для результата."))
             return
-        stage = craft_stage(craft_predict(item_id) if automatic else max(31,100-10*errors),True,errors)
-        xp = craft_record("alchemy",item_id,stage["score"],automatic)
+        stage = craft_stage(score,True,errors)
+        xp = craft_record("alchemy",item_id,stage["score"],automatic,difficulty=1.25 if item_id in alchemy_variants else 1.)
         renpy.retain_after_load()
-        renpy.notify("{} · {}% · +{} XP".format(forge_item_name(item_id),stage["score"],xp))
+        renpy.notify("{} · {}% · +{} XP".format(alchemy_name(item_id),stage["score"],xp))
+        return True
 
 define forge_blank_center = (1125, 585)
 define forge_blank_size = 630

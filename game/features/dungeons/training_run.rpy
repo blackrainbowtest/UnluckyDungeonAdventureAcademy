@@ -27,6 +27,7 @@ init python:
             "room": "entrance", "resolved": (), "niche_checked": False,
             "side_open": False, "side_collected": False,
             **training_daily_progress,
+            "pressure": squad_gear_pressure(squad_members),
         }
         return True
 
@@ -64,6 +65,8 @@ init python:
         if enemy_id == "beetle":
             quest_event("dungeon", "training_dungeon")
         gold = renpy.random.randint(*training_gold_range)
+        opponent = dungeon_enemy_stats(enemy_id)
+        gold = encounter_reward(round(gold*(1+equipment_bonus("gold_bonus")/100.)), opponent["level"], training_enemies[enemy_id]["level"])
         slime = training_enemies[enemy_id]["slime"]
         training_run["gold"] += gold
         training_run["slime"] += slime
@@ -72,7 +75,7 @@ init python:
         materials.update(kitchen_roll_scroll(8, {**starter_cave_waiting_loot, **spoils}))
         for item_id, amount in materials.items():
             spoils[item_id] = spoils.get(item_id, 0) + amount
-        dungeon_reward_victory(enemy_id, training_victory_xp, gold, {"slime": slime, **materials})
+        dungeon_reward_victory(enemy_id, opponent["xp"], gold, {"slime": slime, **materials})
 
 define training_dungeon_rooms = {
     "entrance": {
@@ -107,3 +110,16 @@ init python:
     def training_record_encounter(room_id, outcome):
         key = "bypassed" if outcome == "bypassed" else "resolved"
         training_run[key] = training_run.get(key, ()) + (room_id,)
+
+    def training_search(side):
+        flag = "side_collected" if side else "niche_checked"
+        if not training_run or training_run.get(flag):
+            return
+        count = training_side_slime if side else training_search_slime
+        _,items = exploration_loot("explore" if side else "cache",(("slime",count),),bonus=True)
+        training_run[flag] = True
+        training_run["slime"] += items.pop("slime",0)
+        bag = training_run.setdefault("materials",{})
+        for key,n in items.items():
+            bag[key] = bag.get(key,0)+n
+            renpy.notify(forge_item_name(key)+" ×"+str(n))

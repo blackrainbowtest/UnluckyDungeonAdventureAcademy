@@ -65,6 +65,7 @@ init python:
         return None
 
     def academy_finish_lesson(lesson):
+        renpy.store.last_class_day = calendar_elapsed_days()
         global academy_orientation_completed, academy_completed_subjects, academy_lesson_credit
         _start, end, subject = lesson
         xp, points = 0, 0
@@ -77,6 +78,8 @@ init python:
             academy_orientation_completed = True
         if subject not in academy_completed_subjects:
             academy_completed_subjects += (subject,)
+        if subject=="alchemy":
+            market_refresh_all()
         quest_event("lesson", subject, unique=(calendar_elapsed_days(), subject))
         calendar_set_hour(end)
 

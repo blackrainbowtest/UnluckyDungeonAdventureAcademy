@@ -11,6 +11,8 @@ default combat_dash_day = None
 
 define dungeon_part_names = {"arm": _("Рука"), "claw": _("Клешня"), "leg": _("Нога")}
 define dungeon_effect_specs = {
+    "bleed": (_("Кровотечение"),3,4),
+    "freeze": (_("Заморозка"),1,0),
     "poison": (_("Отравление"), 3, 3),
     "burn": (_("Ожог"), 2, 5),
     "slow": (_("Замедление"), 2, 0),
@@ -45,12 +47,7 @@ init python:
         return tag
 
     def dungeon_enemy_placeholder():
-        return Fixed(
-            Transform(Solid("#AF7CC7"), align=(0.5, 0.72), xysize=(284, 284)),
-            Transform(Solid("#23172F"), align=(0.5, 0.72), xysize=(268, 268)),
-            Text("?", size=180, bold=True, color="#E9B2FF", align=(0.5, 0.68)),
-            xysize=(960, 1020),
-        )
+        return Transform(missing_art, xysize=(500, 860), yalign=1.0)
 
     def dungeon_part_name(enemy):
         return dungeon_part_names[enemy.get("part", "arm")]
@@ -60,14 +57,14 @@ init python:
 
     def dungeon_attack_values(action, stat, armor, endurance, evasion, magic_defense, spell_bonus=0, accuracy=0):
         if action == "spell":
-            return max(1, int(8 + 1.6 * stat("matk") + spell_bonus - 0.8 * magic_defense)), 0
+            return max(1, int(8 + 1.85 * stat("matk") + spell_bonus - 0.8 * magic_defense)), 0
         attack = stat("atk")
         if action == "quick":
             power = 0.9 * attack + 0.45 * (stat("spd") + stat("eva"))
         elif action == "heavy":
             power = 2.15 * attack + 0.85 * stat("vit")
         else:
-            power = 2.2 * attack
+            power = 2.0 * attack
         mitigation = 0.8 * armor + 0.3 * endurance
         miss = evasion + {"quick": -12, "normal": 0, "heavy": 25}[action] - accuracy
         return max(1, int(power - mitigation)), max(0, min(85, miss))
@@ -97,18 +94,23 @@ init 1 python hide:
                                  fallback=dungeon_enemy_placeholder()))
 
 init python:
-    def dungeon_enemy_stats(enemy_id, difficulty=1, route_risk=None):
+    def dungeon_enemy_stats(enemy_id, difficulty=1, route_risk=None, roster=None):
         enemy = dungeon_enemies[enemy_id].copy()
         base_level = enemy["level"]
         level = player.get("level", 1)
-        enemy["level"] += max(0, (level - base_level) // 2)
+        enemy["level"] += max(0, 2 * (level - base_level) // 3)
         if route_risk is not None:
             enemy["level"] = max(base_level, level + difficulty - 2, difficulty + 1) + route_risk
         elif difficulty == 3:
             enemy["level"] = max(enemy["level"], level + 1)
         if difficulty == 3 and enemy_id in dungeon_hard_spellbooks:
             enemy["mp"], enemy["spells"] = dungeon_hard_spellbooks[enemy_id]
-        return enemy_apply_growth(enemy_id,enemy,base_level,difficulty,route_risk or 0)
+        enemy["xp"] = encounter_reward(enemy.get("xp", training_victory_xp), enemy["level"], base_level)
+        enemy["gold"] = encounter_reward(enemy.get("gold", training_gold_range[0]), enemy["level"], base_level)
+        for field,bonus in (("xp","experience_bonus"),("gold","gold_bonus")):
+            enemy[field] = round(enemy[field]*(1+equipment_bonus(bonus)/100.))
+        enemy_apply_growth(enemy_id,enemy,base_level,difficulty,route_risk or 0)
+        return adapt_enemy(enemy, squad_members if roster is None else roster)
 
     def dungeon_enemy_damage(enemy, bypass=False, charged=False):
         if bypass:

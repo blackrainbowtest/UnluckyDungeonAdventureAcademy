@@ -136,6 +136,10 @@ init python:
         return player["talents"].get(category)
 
     def player_sync_mana_capacity():
+        hp_bonus = equipment_bonus("max_hp")
+        player["max_hp"] += hp_bonus-player.get("gear_hp",0)
+        player["gear_hp"] = hp_bonus
+        player["hp"] = min(player["hp"],player["max_hp"])
         player["max_mp"] = (player_start_max_mp + 4 * (player_stat_value("mana") - 5)
                             + daily_food_bonuses.get("max_mp", 0))
         player["mp"] = min(player["mp"], player["max_mp"])
@@ -210,20 +214,32 @@ init python:
         maximum = player.get("max_hp", player_start_max_hp)
         return player.get("hp", maximum) < maximum and inventory_has("health_potion")
 
-    def health_potion_use():
-        if not health_potion_can_use() or not inventory_remove("health_potion"):
+    def health_potion_use(index=None):
+        if not health_potion_can_use():
             return False
-        change_player_hp(health_potion_healing)
+        traits = inventory_take_potion("health_potion",index)
+        if not traits:
+            return False
+        strength, turns, extra = traits
+        change_player_hp(health_potion_healing * strength // 100 + 2*turns)
+        if extra:
+            change_player_mp(3)
         return True
 
     def mana_potion_can_use():
         maximum = player.get("max_mp", player_start_max_mp)
         return player.get("mp", maximum) < maximum and inventory_has("mana_potion")
 
-    def mana_potion_use():
-        if not mana_potion_can_use() or not inventory_remove("mana_potion"):
+    def mana_potion_use(index=None):
+        if not mana_potion_can_use():
             return False
-        change_player_mp(mana_potion_healing)
+        traits = inventory_take_potion("mana_potion",index)
+        if not traits:
+            return False
+        strength, turns, extra = traits
+        change_player_mp(mana_potion_healing * strength // 100 + 2*turns)
+        if extra:
+            change_player_hp(3)
         return True
 
 default nyra_starting_strength = None

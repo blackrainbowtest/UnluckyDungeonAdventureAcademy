@@ -17,29 +17,6 @@ label ironclad_visit:
 label ironclad_menu:
     hide screen character_relationship
     menu:
-        "Спросить о рецепте":
-            window hide
-            call screen forge_recipe_tips
-            $ forge_tip = _return
-            if forge_tip:
-                $ forge_known[forge_tip] = True
-                $ tip_name = forge_item_name(forge_tip)
-                $ tip_base, tip_ingredients, tip_fuel, tip_quantity, _tip_tools, _tip_points = forge_required(forge_tip)
-                $ tip_text = forge_ingredient_text(tip_ingredients)
-                show screen character_relationship("ironclad")
-                window auto
-                ironclad "[tip_name]. Подготовь три материала: [tip_text]. Топливо подбирай по редкости."
-                if tip_base:
-                    $ tip_base_name = forge_item_name(tip_base)
-                    ironclad "Основа для улучшения — [tip_base_name]. Если она надета, улучшенная вещь останется в том же слоте."
-        "Купить инструменты и материалы":
-            window hide
-            call screen forge_supply_shop
-            window auto
-        "Работать у наковальни":
-            window hide
-            call ironclad_workshop from ironclad_workshop_return
-            window auto
         "Поговорить" if character_can_act("ironclad", "talk"):
             if character_visit_is_busy("ironclad"):
                 call character_visit_busy("ironclad") from ironclad_after_busy_visit

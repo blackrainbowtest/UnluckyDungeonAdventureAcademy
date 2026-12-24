@@ -18,31 +18,43 @@ init python:
             self.radius = max(64,90-int(7*d))
             self.accuracy = 0.
             self.pointer = None
-            self.missed = False
-            self.outside = self.distance = 0.
-            count = min(24,max(6,round(6*d)))
             self.points = []
-            for i in range(count):
-                row,col = divmod(i,8)
-                self.points.append((.08+.12*(7-col if row%2 else col),.17+.32*row+.05*math.sin(i*d)))
+            if self.sew:
+                count = min(24,max(6,round(6*d)))
+                self.grace = max(1.15, 2.15-.25*d)
+                rows = math.ceil(count/8)
+                columns = math.ceil(count/rows)
+                reverse = renpy.random.choice((True,False))
+                for i in range(count):
+                    row,col = divmod(i,columns)
+                    x = (col-(columns-1)/2)*184
+                    y = (row-(rows-1)/2)*238
+                    y += (-1 if col%2 else 1)*renpy.random.randint(34,57)
+                    self.points.append((790+(-x if bool(row%2)^reverse else x)+renpy.random.randint(-13,13),390+y))
 
         def point(self,i):
-            x,y = self.points[i]
-            return round(1580*x),round(780*y)
+            return self.points[i]
+
+        def stitch_delay(self):
+            return min(1.,max(0.,(self.elapsed-self.grace)/2.))
 
         def render(self,w,h,st,at):
             rv = renpy.Render(1580,780)
             canvas = rv.canvas()
             canvas.rect("#27172F",(0,0,1580,780))
             if self.sew:
-                for i in range(1,len(self.points)):
-                    canvas.line("#86EAC7" if i<self.index else "#795875",self.point(i-1),self.point(i),10)
-                for i in range(len(self.points)):
-                    color = "#86EAC7" if i<self.index else "#FFD381" if i==self.index else "#795875"
-                    canvas.circle(color,self.point(i),self.radius,7)
-                    canvas.circle(color,self.point(i),14)
+                for i in range(self.index):
+                    if i:
+                        canvas.line("#A67E99" if i%2==0 else "#FFE1A6",self.point(i-1),self.point(i),7)
+                    canvas.circle("#FFD897",self.point(i),10)
                 if self.pointer and self.index:
                     canvas.line("#FBE2A4",self.point(self.index-1),self.pointer,6)
+                t = self.stitch_delay()
+                color = "#%02x%02x%02x" % (min(255,90+int(t*330)),235-int(160*max(0,2*t-1)),166-int(80*t))
+                target = self.point(self.index)
+                canvas.circle(color,target,self.radius,7)
+                canvas.circle(color,target,17)
+                canvas.circle("#27172F",target,8)
             else:
                 canvas.rect("#844558",(200,80,500,620))
                 canvas.rect("#F48B4A",(200,700-int(self.heat*6.2),500,int(self.heat*6.2)))
@@ -56,14 +68,19 @@ init python:
 
         def pause(self):
             self.paused = not self.paused
-            self.last = None
+            self.last = self.pointer = None
             self.dragging = self.armed = False
 
         def tick(self):
             now = craft_clock()
             dt = 0 if self.last is None else now-self.last
             self.last = now
-            if self.paused or self.sew or dt<0 or dt>.5 or not pygame.key.get_focused():
+            if self.paused or dt<0 or dt>.5 or not pygame.key.get_focused():
+                return
+            if self.sew:
+                if self.index:
+                    self.elapsed += dt
+                    renpy.redraw(self,0)
                 return
             self.elapsed += dt
             self.heat = max(0,self.heat-self.cooling*dt)
@@ -90,35 +107,23 @@ init python:
 
         def stitch(self,x,y,down):
             tx,ty = self.point(self.index)
-            dist = math.hypot(tx-x,ty-y)
-            if dist<=self.radius:
-                self.accuracy += 1-dist/self.radius
-                self.index += 1
-                self.missed = False
-                if self.index==len(self.points):
-                    consistency = 1-self.outside/max(1,self.distance)
-                    return craft_stage(60+30*self.accuracy/self.index+10*consistency-3*self.errors,True,self.errors)
-            else:
-                outside = True
-                if self.index:
-                    a,b = self.point(self.index-1)
-                    dx,dy = tx-a,ty-b
-                    t = max(0,min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy)))
-                    outside = math.hypot(x-a-t*dx,y-b-t*dy)>self.radius
-                if self.pointer:
-                    step = math.hypot(x-self.pointer[0],y-self.pointer[1])
-                    self.distance += step
-                    if outside:
-                        self.outside += step
-                if (down or outside) and not self.missed:
+            if math.hypot(tx-x,ty-y)>self.radius:
+                if down:
                     self.errors += 1
-                    self.missed = True
+                return
+            self.accuracy += 1-self.stitch_delay()
+            self.elapsed = 0.
+            self.last = craft_clock()
+            self.index += 1
+            if self.index==len(self.points):
+                return craft_stage(60+40*self.accuracy/self.index-3*self.errors,True,self.errors)
 
         def event(self,ev,x,y,st):
             if self.paused:
                 return
             if self.sew and ev.type==pygame.KEYDOWN and ev.key in (pygame.K_SPACE,pygame.K_RETURN):
                 result = self.stitch(*self.point(self.index),True)
+                renpy.restart_interaction()
                 renpy.redraw(self,0)
                 if result:
                     return result
@@ -127,7 +132,6 @@ init python:
             up = ev.type==pygame.MOUSEBUTTONUP and ev.button==1
             if down and 0<=x<1580 and 0<=y<780:
                 self.dragging = True
-                self.missed = False
             if not self.dragging or ev.type not in (pygame.MOUSEMOTION,pygame.MOUSEBUTTONDOWN,pygame.MOUSEBUTTONUP):
                 return
             if up:
@@ -135,7 +139,10 @@ init python:
                 self.pointer = None
             else:
                 if self.sew:
+                    before = (self.index,self.errors)
                     result = self.stitch(x,y,down)
+                    if before != (self.index,self.errors):
+                        renpy.restart_interaction()
                     if result:
                         return result
                 elif y<240 or y>530:
@@ -151,15 +158,15 @@ screen craft_gesture(job):
     key "game_menu" action Function(gesture.pause)
     key "K_UP" action Function(gesture.pump,True)
     key "K_DOWN" action Function(gesture.pump,False)
-    if not gesture.sew:
-        timer .045 repeat True action Function(gesture.tick)
+    timer .045 repeat True action Function(gesture.tick, _update_screens=not gesture.sew)
     use nyra_player_panel(_("Шитьё") if gesture.sew else _("Нагрев"),_("Отмена"),Return(False),(2100,1300)):
         vbox:
-            pos (240,165)
+            pos (260,165)
             spacing 15
             if gesture.sew:
-                text _("Веди нить по золотым точкам или нажимай их по очереди.") size 36
-                text "{}/{}   × {}".format(gesture.index,len(gesture.points),gesture.errors) size 33
+                text _("Веди нить к новой точке или нажми на неё, пока она зелёная.") size 36
+                $ total = len(gesture.points)
+                text _("Стежки [gesture.index] / [total]    Промахи [gesture.errors]") size 33 color "#FFD992"
             else:
                 text _("Проведи вверх и вниз или нажимай ↑ ↓. Удерживай жар в зелёной зоне.") size 34
                 $ state = _("Холодно") if gesture.heat<65-gesture.width else _("Перегрев") if gesture.heat>65+gesture.width else _("В норме")

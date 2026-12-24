@@ -38,18 +38,13 @@ screen academy_time_cover():
 screen nyra_bed_menu(first_night=False):
     modal True
     zorder 150
-    key "game_menu" action Return("back")
-
-    add "gui/overlay/confirm.png"
-
-    frame:
-        align (0.5, 0.5)
-        padding (28, 28)
-        background Solid("#21152B")
-
+    $ height = 550 if first_night else 930
+    use nyra_player_panel(_("Отдых"), _("Назад"), Return("back"), (920, height), "bed_close"):
         vbox:
-            xsize 500
-            spacing 14
+            xalign 0.5
+            ypos 155
+            xsize 700
+            spacing 20
 
             if not first_night:
                 textbutton _("Вздремнуть"):
@@ -77,7 +72,16 @@ screen nyra_bed_menu(first_night=False):
 
 style nyra_bed_button is modal_action_button:
     xfill True
-    insensitive_background Solid("#31243A")
+    ysize (156 if renpy.variant("touch") else 120)
 
 style nyra_bed_button_text is modal_action_button_text:
     insensitive_color "#B6A5BF"
+
+label academy_shower:
+    $ shower_gain = _energy_fill("regular", 2)
+    $ outings_since_shower = 0
+    if shower_gain:
+        $ renpy.notify(renpy.translate_string(_("После душа · энергия +{}")).format(shower_gain))
+    else:
+        $ renpy.notify(_("Найра смыла с себя пыль. Энергия не изменилась."))
+    jump academy_location

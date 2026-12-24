@@ -35,6 +35,7 @@ define forge_material_items = {
 }
 
 define forge_supply_ids = (
+    "slime_gel", "mana_dust", "silver_ore", "blue_steel_ingot", "mithril_ingot",
     "brushwood", "wood", "charcoal", "fire_slime", "worn_leather", "leather_strip",
     "linen_cloth", "rough_twine", "root_fiber", "soft_resin", "fine_down", "stone",
     "copper_ore", "tin_ore", "iron_ore", "copper_ingot", "iron_ingot", "bronze_ingot", "quartz", "chitin",
@@ -126,3 +127,20 @@ define alchemy_symbols = {
     "mana_potion": (_("Стрелка"), (6, 0, 2, 0, 10)),
     "energy_drink": (_("Молния"), (1, 9, 3, 7)),
 }
+
+define alchemy_variants = {
+    "rose": ("health_potion", _("Розовый настой")),
+    "mist": ("mana_potion", _("Лунный настой")),
+    "spark": ("energy_drink", _("Искра")),
+}
+init 1 python:
+    alchemy_recipes.update({
+        "rose": (("slime_gel",1),("peppermint",1),("honey",1)),
+        "mist": (("mana_dust",1),("peppermint",1),("lemon",1)),
+        "spark": (("honey",1),("lemon",1),("root_fiber",1),("peppermint",1)),
+    })
+    alchemy_symbols.update({
+        "rose": (_("Ромб"),(0,3,6,9,0)),
+        "mist": (_("Звезда"),(0,5,10,2,7,0)),
+        "spark": (_("Зигзаг"),(0,9,3,8,5)),
+    })

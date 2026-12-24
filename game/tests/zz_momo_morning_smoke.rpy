@@ -71,4 +71,3 @@ testcase momo_morning_guide_smoke:
     assert not id "academy_timetable"
     assert not id "quest_tracker"
     assert eval game_calendar["hour"] == 9
-    exit

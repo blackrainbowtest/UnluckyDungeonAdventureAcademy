@@ -1,6 +1,5 @@
 default gear_instances = {}
 default gear_gap = 5
-default power_revision = 0
 
 init python:
     import math
@@ -16,16 +15,16 @@ init python:
         scout=dict(spd=35,stealth=20,accuracy=25,eva=20), traveler=dict(slots=50,max_energy=30,hunger_reduction=20),
         artisan=dict(crafting_bonus=35,mining_bonus=35,slots=30))
     power_profiles["tank"]["def"] = power_profiles["tank"].pop("defense")
-    power_prices = dict(attack=5,magic_attack=5,defense=4,magic_defense=4,max_hp=1,max_mp=2,speed=12,accuracy=12,
+    power_prices = dict(vitality=12,luck_percent=2,web_ward=35,attack=5,magic_attack=5,defense=4,magic_defense=4,max_hp=1,max_mp=2,speed=12,accuracy=12,
         evasion=20,critical_chance=20,critical_damage=8,block_chance=15,armor_penetration=8,magic_penetration=8,
         hp_regen=15,mp_regen=25,lifesteal=35,healing_bonus=12,damage_reduction=40,fire_resistance=8,ice_resistance=8,
         lightning_resistance=8,poison_resistance=8,dark_resistance=10,holy_resistance=10,status_resistance=20,
-        inventory_capacity=15,max_energy=150,energy_recovery=15,hunger_reduction=12,stealth=15,loot_bonus=30,
+        inventory_capacity=6,max_energy=150,energy_recovery=15,hunger_reduction=12,stealth=15,loot_bonus=30,
         mining_bonus=10,crafting_bonus=15,cooking_bonus=12,experience_bonus=35,gold_bonus=30)
     power_curves = {k: (v, v*1.5, v*2.5, v*4) for k,v in power_prices.items()
                     if k in ("evasion","critical_chance","speed","lifesteal","damage_reduction","loot_bonus","experience_bonus")}
     # Внутренний ключ, количество единиц на шаг, предел шага на предмет и от комплекта одежды.
-    power_keys = {"atk":("attack",1,10,24),"matk":("magic_attack",1,10,24),"def":("defense",1,8,24),
+    power_keys = {"vit":("vitality",1,5,12),"luck_percent":("luck_percent",1,25,25),"web_ward":("web_ward",1,1,1),"atk":("attack",1,10,24),"matk":("magic_attack",1,10,24),"def":("defense",1,8,24),
         "mdef":("magic_defense",1,8,24),"mana":("max_mp",5,6,20),"spd":("speed",1,4,12),
         "accuracy":("accuracy",1,12,35),"eva":("evasion",3,6,12),"combat_hp_regen":("hp_regen",1,2,3),
         "slots":("inventory_capacity",1,12,12)}
@@ -63,6 +62,8 @@ init python:
         ctx = context or {}
         item = item_database[key]
         rules = item.get("availability",{})
+        if source=="shop" and not market_unlocked(key,ctx.get("shop")):
+            return False
         if source == "shop" and not item.get("tradeable",item.get("sellable",True)):
             return False
         if rules.get("story_sources") and source in rules["story_sources"]:
@@ -100,7 +101,7 @@ init python:
         row = item_database[key]
         slot = row["slot"]
         shield = "buckler" in key
-        primary = next((s for s,v in row["stats"].items() if v>0 and s in power_keys),None)
+        primary = next((s for s in row["affinities"] if s in power_keys),None)
         profile = row.get("archetype_id",{"atk":"assassin","matk":"mage","mana":"healer","spd":"scout","eva":"scout","slots":"traveler"}.get(primary,"tank"))
         family = row.get("material_family",next((m for m in power_materials if m in key),""))
         if not family and key in sewing_recipes:
@@ -120,13 +121,14 @@ init python:
         rng = power_random.Random(seed)
         q = rng.randint(40,85) if quality is None else max(0,min(100,int(quality)))
         t = power_template(key)
-        r = power_rank(key)
+        crown = key == "gear_quiet_prayer"
+        r = 2 if crown else power_rank(key)
         base = (100<<r)*(level+9)*t["factor"]*(7000+55*q)//10000000
         low,high,emin,emax = power_counts[r]
         profile = power_profiles[t["profile"]]
         primary = t["primary"]
-        weights = {s:profile.get(s,6)*rng.uniform(.8,1.2) for s in power_keys if
-            (s in profile or s in row["stats"] or s in ("accuracy","mdef","combat_hp_regen")) and
+        weights = {s:profile.get(s,2 if s in affix_labels else 6)*rng.uniform(.8,1.2) for s in power_keys if
+            (s in profile or s in row["affinities"] or s in affix_labels or s in ("accuracy","mdef","combat_hp_regen")) and
             s not in row.get("excluded_stats",()) and s in row.get("allowed_stats",power_keys) and t["slot"] in power_registry[power_keys[s][0]]["slots"]}
         negatives = {}
         odds,comp,cap,lo,hi,nmax = power_debuffs[r]
@@ -137,8 +139,8 @@ init python:
                     negatives[s] = -rng.choice(choices)
                     weights.pop(s,None)
         debt = sum(power_cost(s,n) for s,n in negatives.items())
-        refund = sum(power_cost(s,n)*comp*(.7 if s in profile else .4) for s,n in negatives.items())
-        total = math.floor(base-.2*debt+min(refund,.2*debt+base*cap)+1e-8)
+        refund = sum(power_cost(s,n)*comp*(1 if s in row["affinities"] else .75 if s in profile else .35) for s,n in negatives.items())
+        total = math.floor(base-.2*debt+min(refund,.75*debt,.2*debt+base*cap)+1e-8)
         reserve = base*power_reserves[r]//100 if t["set_id"] else 0
         left = total-reserve
         stats = {}
@@ -146,11 +148,15 @@ init python:
         if primary=="eva" and left<power_cost("eva",1):
             primary = "spd" if "spd" in weights else "mdef"
         if primary:
-            count = min(left//15,12,inventory_bag_bonuses[row.get("bag_level",1)]) if primary=="slots" else 1
+            count = min(left//power_cost("slots",1),12,inventory_bag_bonuses[row.get("bag_level",1)]) if primary=="slots" else 1
             if not count or primary not in weights or power_cost(primary,count)>left:
                 return None
             stats[primary] = count
             left -= power_cost(primary,count)
+        if crown:
+            stats.update(web_ward=1, luck_percent=25)
+            left -= power_cost("web_ward",1) + power_cost("luck_percent",25)
+            high = max(high, len(stats))
         effects = []
         pool = [k for k,e in power_effects.items() if e["enabled"] and k in row.get("allowed_effects",power_effects)]
         rng.shuffle(pool)
@@ -160,11 +166,18 @@ init python:
                 effects.append(dict(effect))
                 left -= effect["cost"]
         limit = rng.randint(low,high)
+        # Выбираем одно дополнительное свойство по профилю до распределения остатка.
+        eligible = [s for s in weights if s in affix_labels and power_cost(s,1)<=left]
+        if eligible and len(stats)<limit and rng.random()<min(.9,.35+.15*r):
+            chosen = rng.choices(eligible,weights=[weights[s] for s in eligible])[0]
+            stats[chosen] = 1
+            left -= power_cost(chosen,1)
+        weights = {s:w for s,w in weights.items() if s not in affix_labels or s in stats}
         for i in range(sum(v[2] for v in power_keys.values())):
             options = {}
             for s,w in weights.items():
                 n = stats.get(s,0)
-                if s=="slots" or n>=min(power_keys[s][2],max(1,row["stats"].get(s,0)+1+(level-1)//10)) or (not n and len(stats)>=limit):
+                if s=="slots" or n>=min(power_keys[s][2],power_keys[s][2] if s in affix_labels else 1 + (s == primary) + (s in row["affinities"]) + r + (level-1)//10) or (not n and len(stats)>=limit):
                     continue
                 price = power_cost(s,n+1)-power_cost(s,n)
                 if price<=left:
@@ -189,21 +202,18 @@ init python:
         if source=="craft" and key in forge_recipes:
             ingredients = craft_plan(key,level)["ingredients"]
         materials = sum(resource_vp(k)*n for k,n in ingredients)
-        value = round((academy_item_value(key)+materials+max(0,spent-debt)*.25+row.get("utility_value",0)+row.get("crafting_labor",0))*
+        value = round((academy_item_value(key)+materials+max(0,spent-debt)*.20+row.get("utility_value",0)+row.get("crafting_labor",0))*
             row.get("difficulty_coef",1)*row.get("scarcity_coef",1))
         if budget is not None and value>budget:
             return None
-        return dict(template_id=key,rarity=power_ranks[r],item_level=level,quality_pct=q,stats=stats,negative_stats=negatives,
+        return dict(template_id=key,rarity=row.get("rarity","common"),item_level=level,quality_pct=q,stats=stats,negative_stats=negatives,
             effects=effects,set_id=t["set_id"],base_pp=base,spent_pp=spent,reserved_set_pp=reserve,reference_vp=value,
+            resale_limit=math.floor(materials*.9) if source=="craft" and materials else None,
             source_type=source,generation_seed=seed,generation_version=2,bound=row.get("bound",False),quest_locked=False,
             durability_enabled=bool(t["base"]),durability_max=maximum,durability_current=current)
 
     def gear_install(serial,data):
         gear_instances[serial] = dict(data,instance_id=serial)
-        equipment_condition[serial] = data["durability_current"]
-        equipment_max_condition[serial] = data["durability_max"]
-        equipment_craft_qualities[serial] = data["quality_pct"]
-
     def gear_data(stack):
         return gear_instances.get(stack[2],{}) if stack else {}
 
@@ -212,18 +222,17 @@ init python:
         return level+max(5,min(15,gear_gap))
 
     def gear_level_ok(stack,owner):
-        return gear_data(stack).get("item_level",1)<=gear_owner_limit(owner)
+        return gear_data(stack)["item_level"]<=gear_owner_limit(owner)
 
     def gear_totals(loadout):
-        fixed, rolled, sets = {}, {}, {}
+        rolled, sets = {}, {}
         for serial in set(loadout.values()):
             stack = equipment_stack(serial)
             if not stack or not equipment_durability(stack):
                 continue
             data = gear_data(stack)
-            group = rolled if data.get("generation_version")==2 else fixed
             for key,value in equipment_modifiers(stack).items():
-                group[key] = group.get(key,0)+value
+                rolled[key] = rolled.get(key,0)+value
             name = data.get("set_id")
             if name:
                 sets.setdefault(name,{})[item_database[stack[0]]["slot"]] = data["reserved_set_pp"]
@@ -235,9 +244,7 @@ init python:
                     break
                 for k,v in bonuses.items():
                     rolled[k] = rolled.get(k,0)+v
-        for k,v in rolled.items():
-            fixed[k] = fixed.get(k,0)+min(power_keys[k][3],v)
-        return fixed
+        return {k:min(power_keys[k][3],v) for k,v in rolled.items()}
 
     def gear_preview(owner,slot,stack):
         draft = {k:v for k,v in equipment_loadout(owner).items() if v!=stack[2]}
@@ -268,14 +275,19 @@ init python:
             return
         before = gear_totals(equipment_loadout(owner))
         serial = renpy.random.choice(candidates)
-        equipment_condition[serial] -= 1
-        if serial in gear_instances:
-            gear_instances[serial]["durability_current"] = equipment_condition[serial]
+        gear_instances[serial]["durability_current"] -= 1
         after = gear_totals(equipment_loadout(owner))
         for key in unit["stats"]:
             unit["stats"][key] = max(0,unit["stats"][key]+after.get(key,0)-before.get(key,0))
-        if not equipment_condition[serial]:
+        if not gear_instances[serial]["durability_current"]:
             renpy.notify(_("Экипировка сломалась"))
+        delta_hp = after.get("max_hp",0)-before.get("max_hp",0)
+        if owner!="nyra":
+            delta_hp += 5*(after.get("vit",0)-before.get("vit",0))
+        if delta_hp:
+            unit["max_hp"] += delta_hp
+            unit["hp"] = min(unit["hp"],unit["max_hp"])
+            player_sync_mana_capacity()
         if before.get("mana")!=after.get("mana"):
             player_sync_mana_capacity()
             unit["max_mp"] = player["max_mp"] if owner=="nyra" else 20+5*unit["stats"]["mana"]
@@ -284,15 +296,27 @@ init python:
     def gear_on_hit(battle,actor,target):
         state = actor.setdefault("gear_procs",{})
         for serial in equipment_loadout(actor["key"]).values():
-            if not equipment_condition.get(serial):
+            if not gear_instances[serial]["durability_current"]:
                 continue
             for e in gear_instances.get(serial,{}).get("effects",()):
+                if e["trigger"]!="attack":
+                    continue
                 key = (serial,e["effect_id"])
                 count,last = state.get(key,(0,None))
                 if count>=e["max_activations"] or last==actor["time"] or renpy.random.random()>=e["chance"]:
                     continue
                 name = e["effect_id"]
-                if name in ("heal","restore_mp"):
+                if name in special_proc_names:
+                    if name=="shield":
+                        actor["barrier"] = min(24,actor.get("barrier",0)+e["magnitude"])
+                    elif name=="extra_attack" and target["hp"]:
+                        battle.change(target,"hp",-e["magnitude"])
+                    elif name=="extra_turn" and not actor.get("extra_used"):
+                        actor["extra_used"] = actor["extra_pending"] = True
+                    else:
+                        continue
+                    message = renpy.translate_string(special_proc_names[name])
+                elif name in ("heal","restore_mp"):
                     stat = "hp" if name=="heal" else "mp"
                     amount = battle.change(actor,stat,e["magnitude"])
                     if not amount:
@@ -301,8 +325,8 @@ init python:
                 else:
                     if not target["hp"] or name in target["effects"] or name in target["data"].get("immunities",()):
                         continue
-                    if name=="stun":
-                        if target.get("gear_stunned") or target["data"].get("boss"):
+                    if name in ("stun","freeze"):
+                        if target.get("gear_stunned") or target["data"].get("boss") or enemy_role_ids.get(target["entity"])=="guardian":
                             continue
                         target["gear_stunned"] = True
                     battle.add_effect(target,name)
@@ -310,25 +334,3 @@ init python:
                 state[key] = (count+1,actor["time"])
                 battle.feedback += " " + message
         gear_wear_action(actor,"attack")
-
-    def power_migrate():
-        global power_revision
-        if power_revision>=2:
-            return
-        for stack in inventory["slots"]["equipment"]:
-            if not equipment_is_unit(stack) or gear_data(stack):
-                continue
-            key,quantity,serial = stack
-            row = item_database[key]
-            equipment_condition.setdefault(serial,equipment_max_durability(stack))
-            gear_instances[serial] = dict(template_id=key,instance_id=serial,generation_version=1,source_type="legacy",
-                rarity=row.get("rarity","common"),stats=dict(equipment_item_stats(stack)),negative_stats={},effects=[],
-                item_level=row.get("level_min",1),quality_pct=equipment_craft_qualities.get(serial,55),
-                reference_vp=academy_item_value(key),durability_max=equipment_max_durability(stack),durability_current=equipment_durability(stack))
-        craft_counts["cooking_total"] = sum(kitchen_recipe_successes.values())
-        for key,n in kitchen_recipe_successes.items():
-            if n>=10:
-                craft_legacy_auto[key] = True
-        for key,n in craft_mastery.items():
-            craft_mastery[key] = max(n,craft_thresholds[min(4,n//5)])
-        power_revision = 2

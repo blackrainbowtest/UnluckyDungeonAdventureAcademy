@@ -1,11 +1,10 @@
 ﻿define story_monitor_art = "images/ui/computer/monitor.webp"
-define story_phone_frame_art = "images/ui/phone/frame.png"
+define story_phone_frame_art = "gui/shared/phone.svg"
 
 screen story_television(channel):
     zorder -10
     add Solid("#141D2C")
-    if renpy.loadable(story_monitor_art):
-        add Transform(story_monitor_art, xysize=(2560, 1440)) id "story_tv_monitor"
+    add Transform(game_art(story_monitor_art), xysize=(2560, 1440)) id "story_tv_monitor"
 
     fixed:
         pos (290, 160)
@@ -14,7 +13,7 @@ screen story_television(channel):
         if renpy.loadable(broadcast):
             add Transform(broadcast, xysize=(1980, 1120), fit="contain", align=(0.5, 0.5)) id "story_tv_frame"
         elif channel == "ad":
-            add Solid("#35264F")
+            add Transform(missing_art, xysize=(1980, 1120))
             text _("Магический компас"):
                 xalign 0.5
                 ypos 410
@@ -22,7 +21,7 @@ screen story_television(channel):
                 bold True
                 color "#FFE6AC"
         else:
-            add Solid("#253C57" if channel == "weather" else "#1C3451")
+            add Transform(missing_art, xysize=(1980, 1120))
             add Transform(character_sprite_path("tv_presenter") or character_sprite("tv_presenter"),
                           xysize=(1040, 1040), fit="contain", xalign=0.5, yalign=1.0) id "story_tv_presenter"
 
@@ -36,16 +35,13 @@ screen story_phone_chat(contact, avatar, messages, replies=(), finished=False):
     fixed:
         align (0.5, 0.5)
         xysize (850, 1240)
-        add Solid("#151928") id "story_phone"
-        add Solid("#252C43") pos (16, 16) xysize (818, 116)
-
-        if avatar and renpy.loadable(avatar):
-            add Transform(avatar, xysize=(74, 74), fit="contain") pos (44, 38)
-        text contact pos (143, 50) size 47 bold True color "#FFF1DB"
+        add story_phone_frame_art id "story_phone"
+        add Transform(game_art(avatar), xysize=(74, 74), fit="contain") pos (58, 77)
+        text contact pos (156, 83) size 47 bold True color "#FFF1DB"
 
         viewport:
-            pos (38, 155)
-            xysize (774, 710 if replies else 916)
+            pos (38, 183)
+            xysize (774, 682 if replies else 888)
             mousewheel True
             draggable True
             yinitial 1.0
@@ -63,12 +59,9 @@ screen story_phone_chat(contact, avatar, messages, replies=(), finished=False):
                             color "#FFF2DF"
                             substitute False
 
-        if renpy.loadable(story_phone_frame_art):
-            add Transform(story_phone_frame_art, xysize=(850, 1240))
-
         vbox:
             xpos 38
-            ypos (891 if replies else 1100)
+            ypos (891 if replies else 1084)
             xsize 774
             spacing 11
             if replies:

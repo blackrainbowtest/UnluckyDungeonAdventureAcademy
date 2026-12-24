@@ -17,6 +17,8 @@ init python:
                 ("room_computer", _("Компьютер"), Show("nyra_computer_desktop")),
                 ("room_bookshelf", _("Книжная полка"), None),
             ))
+        elif location == "dormitory_5_bathroom":
+            activities.append(("take_shower", _("Принять душ"), Jump("academy_shower")))
         elif location == "dormitory_5_kitchen" and day_02_breakfast_cooked:
             activities.append(("kitchen_counter", _("Кухонный столик"), Jump("dormitory_5_cook")))
         elif location == "academy_courtyard":
@@ -28,9 +30,19 @@ init python:
                 ("academy_order", _("Доска заданий"), Show("academy_quests") if academy_location_available("quest_board") else None),
             ))
         elif location == "academy_forge":
-            activities.append(("ironclad_visit", _("Поговорить с Айронклад"), Jump("ironclad_visit")))
+            activities.extend((
+                ("ironclad_visit", _("Поговорить с Айронклад"), Jump("ironclad_visit")),
+                ("forge_anvil", _("Работать у наковальни"), Jump("forge_anvil")),
+                ("forge_recipes", _("Спросить о рецепте"), Jump("forge_lessons")),
+                ("forge_supply", _("Купить инструменты и материалы"), Jump("forge_supplies")),
+            ))
         elif location == "academy_alchemy":
-            activities.append(("academy_use_alchemy", _("Алхимический стол"), Jump("academy_use_alchemy")))
+            activities.extend((
+                ("morvel_visit", _("Поговорить с Морвель"), Jump("morvel_visit")),
+                ("academy_use_alchemy", _("Алхимический стол"), Jump("academy_use_alchemy")),
+                ("morvel_recipes", _("Спросить о рецепте"), Jump("morvel_lessons")),
+                ("morvel_supply", _("Инструменты и зелья"), Jump("morvel_supplies")),
+            ))
         elif location == "academy_classroom":
             activities.append(("academy_timetable_open", _("Расписание"), Show("academy_timetable_panel")))
             if quest_status("academy_library_dust") == "ready":
@@ -172,17 +184,8 @@ screen academy_interaction_tile(button_id, title, activity, size, guided=False, 
             action activity
             alt label
             fixed:
-                if renpy.loadable(path):
-                    add Transform(path, xysize=(size - 20, size - 20), fit="contain",
-                                  alpha=(0.55 if show_lock and activity is None else 1.0)) align (0.5, 0.5)
-                else:
-                    text label:
-                        align (0.5, 0.5)
-                        text_align 0.5
-                        xmaximum (size - 18)
-                        size 25
-                        color ("#FFF1C1" if activity is not None else "#C6B6CC")
-                        substitute False
+                add Transform(game_art(path), xysize=(size - 20, size - 20), fit="contain",
+                              alpha=(0.55 if show_lock and activity is None else 1.0)) align (0.5, 0.5)
                 if show_lock and activity is None:
                     add Transform("images/ui/hud/ui_lock.webp", xysize=(76, 76), fit="contain") align (0.5, 0.5)
                 if guided and (momo_morning_stage or guild_gate_tutorial):

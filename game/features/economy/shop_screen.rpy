@@ -79,7 +79,7 @@ screen academy_shop(expedition=False, cafeteria=False, initial_feedback=None, gu
         $ buy_stock = academy_lunch_menu.items() if cafeteria else expedition_shop_buy_stock if expedition else academy_shop_buy_stock
         $ stock = [(item_id, shop_retail_price(value)) for item_id, value in buy_stock] if buying else academy_shop_owned_stock()
         if market and buying:
-            $ stock = [(k,v["price"]) for k,v in market_stock.get(market,{}).get("rows",{}).items() if v["left"]]
+            $ stock = [(k,v["price"]) for k,v in market_stock.get(market,{}).get("rows",{}).items() if v["left"] and power_available(k,"shop",dict(shop=market))]
         $ visible_stock = [(item_id, price) for item_id, price in stock if category == "all" or academy_shop_category(item_id) == category]
 
     add "gui/overlay/confirm.png"
@@ -285,7 +285,7 @@ screen academy_shop_row(item_id, price, buying, row_width, touch, cafeteria=Fals
 
                 if guided_item:
                     use tutorial_marker(button_size // 2, button_size // 2)
-                elif buying and renpy.loadable(academy_shop_buy_icon):
+                elif buying:
                     $ symbol_size = button_size * 2 // 3
                     add Transform(academy_shop_buy_icon, xysize=(symbol_size, symbol_size), fit="contain") align (0.5, 0.5)
                 else:

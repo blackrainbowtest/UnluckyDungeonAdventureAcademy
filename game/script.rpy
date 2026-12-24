@@ -8,7 +8,7 @@
 
 # Игра начинается здесь:
 label start:
-    $ power_revision = 2
+    $ generated_equipment_save = True
     $ market_refresh_all()
 
     $ start_game_music(remember_start=True)

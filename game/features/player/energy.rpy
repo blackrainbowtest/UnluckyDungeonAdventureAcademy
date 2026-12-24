@@ -20,11 +20,12 @@ init python:
         bonus_used = min(amount, nyra_energy["bonus"])
         nyra_energy["bonus"] -= bonus_used
         nyra_energy["regular"] -= amount - bonus_used
-        satiety_change("nyra", -2 * amount)
+        if not gear_roll(equipment_bonus("hunger_reduction")):
+            satiety_change("nyra", -2 * amount)
         return True
 
     def _energy_free_slots():
-        return energy_capacity - nyra_energy["regular"] - nyra_energy["bonus"]
+        return max(0,energy_capacity + equipment_bonus("max_energy") - nyra_energy["regular"] - nyra_energy["bonus"])
 
     def _energy_fill(kind, amount):
         if type(amount) is not int or amount <= 0 or nyra_energy["locked"]:
@@ -34,7 +35,7 @@ init python:
         return added
 
     def energy_restore(amount=1):
-        return _energy_fill("regular", amount)
+        return _energy_fill("regular", amount + int(gear_roll(equipment_bonus("energy_recovery"))))
 
     def energy_add_bonus(amount=1):
         return _energy_fill("bonus", amount)
@@ -48,21 +49,26 @@ init python:
             and (nyra_energy["drinks"] + 1 >= energy_drink_daily_limit or _energy_free_slots() > 0)
         )
 
-    def energy_use_drink():
-        if not energy_can_use_drink() or not inventory_remove("energy_drink"):
+    def energy_use_drink(index=None):
+        if not energy_can_use_drink():
+            return False
+        traits = inventory_take_potion("energy_drink",index)
+        if not traits:
             return False
 
         nyra_energy["drinks"] += 1
         if nyra_energy["drinks"] >= energy_drink_daily_limit:
             nyra_energy["locked"] = True
         else:
-            energy_add_bonus()
+            strength, turns, extra = traits
+            energy_add_bonus(1 + int(strength>=120))
+            satiety_change("nyra", turns + extra)
         quest_event("use", "energy_drink")
         return True
 
     def energy_capsules():
         if nyra_energy["locked"]:
-            return ("unavailable",) * energy_capacity
+            return ("unavailable",) * (energy_capacity+equipment_bonus("max_energy"))
         return (
             ("active",) * nyra_energy["regular"]
             + ("bonus",) * nyra_energy["bonus"]

@@ -52,8 +52,6 @@ init python:
             next_location = momo_morning_next_location()
             return next((key for key, _, destination, enabled, _ in academy_travel_options(world_state["current_location"])
                          if next_location and destination == next_location and enabled), None)
-        if guild_quest_tutorial:
-            return "hud_quests"
         if guild_gate_tutorial:
             return "hud_map"
 

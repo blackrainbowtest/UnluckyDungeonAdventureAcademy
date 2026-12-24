@@ -65,5 +65,4 @@ define 5 ironclad_data = character_data(
     profile=ironclad_profile,
     relationships=True,
     required_poses="neutral",
-    fallbacks={},
 )

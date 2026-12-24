@@ -67,6 +67,5 @@ define 5 nyra_data = character_data(
     avatars=nyra_avatars,
     profile=nyra_profile,
     relationships=False,
-    required_poses="neutral",
-    fallbacks={"trapped": "shocked", "love_potion": "shocked", "holding_map": "neutral"},
+    required_poses="neutral trapped love_potion holding_map",
 )
