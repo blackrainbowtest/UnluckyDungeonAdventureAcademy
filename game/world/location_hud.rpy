@@ -30,9 +30,19 @@ init python:
                 ("academy_order", _("Доска заданий"), Show("academy_quests") if academy_location_available("quest_board") else None),
             ))
         elif location == "academy_forge":
-            activities.append(("ironclad_visit", _("Поговорить с Айронклад"), Jump("ironclad_visit")))
+            activities.extend((
+                ("ironclad_visit", _("Поговорить с Айронклад"), Jump("ironclad_visit")),
+                ("forge_anvil", _("Работать у наковальни"), Jump("forge_anvil")),
+                ("forge_recipes", _("Спросить о рецепте"), Jump("forge_lessons")),
+                ("forge_supply", _("Купить инструменты и материалы"), Jump("forge_supplies")),
+            ))
         elif location == "academy_alchemy":
-            activities.append(("academy_use_alchemy", _("Алхимический стол"), Jump("academy_use_alchemy")))
+            activities.extend((
+                ("morvel_visit", _("Поговорить с Морвель"), Jump("morvel_visit")),
+                ("academy_use_alchemy", _("Алхимический стол"), Jump("academy_use_alchemy")),
+                ("morvel_recipes", _("Спросить о рецепте"), Jump("morvel_lessons")),
+                ("morvel_supply", _("Инструменты и зелья"), Jump("morvel_supplies")),
+            ))
         elif location == "academy_classroom":
             activities.append(("academy_timetable_open", _("Расписание"), Show("academy_timetable_panel")))
             if quest_status("academy_library_dust") == "ready":

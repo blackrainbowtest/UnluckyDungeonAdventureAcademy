@@ -277,28 +277,6 @@ screen forge_fuel_select(bench):
             xsize 480
             action SetDict(bench, "picker", None)
 
-screen forge_recipe_tips():
-    modal True
-    zorder 152
-    use nyra_player_panel(_("Рецепт от Айронклад"), _("Закрыть"), Return(False), (1740, 1180)):
-        viewport:
-            pos (80, 145)
-            xysize (1580, 940)
-            mousewheel True
-            draggable True
-            scrollbars "vertical"
-            vbox:
-                spacing 12
-                for item_id in forge_recipes:
-                    $ rank, color = equipment_rarity_labels[item_database[item_id].get("rarity", "common")]
-                    $ suffix = _(" · Рецепт известен") if item_id in forge_known else ""
-                    textbutton "{} · {}{}".format(forge_item_name(item_id), renpy.translate_string(rank), renpy.translate_string(suffix)):
-                        id ("forge_tip_" + item_id)
-                        style "modal_action_button"
-                        xfill True
-                        text_color color
-                        action Return(item_id)
-
 screen forge_supply_shop():
     modal True
     zorder 152
@@ -425,76 +403,125 @@ screen alchemy_icon(key):
 screen academy_alchemy_bench():
     modal True
     zorder 152
-    default recipe = None
+    default recipe = "health_potion"
+    default expanded = "common"
     default filled = ()
     default mixture = ()
-    $ experiment = next((k for k,v in alchemy_recipes.items() if sorted(mixture)==sorted(i for i,n in v)),None)
-    use nyra_player_panel(_("Алхимический стол"), _("Закрыть"), Return(False), (2100,1260)):
+    default portions = 1
+    $ touch = renpy.variant("touch")
+    use nyra_player_panel(_("Алхимический стол"), _("Выйти"), Return(False), (2300,1340)):
         hbox:
-            pos (90,178)
-            spacing 60
+            pos (80,160)
+            spacing 18
+            textbutton _("Варка") style "modal_action_button" xsize 362 selected (recipe is not None) action [SetScreenVariable("recipe","health_potion"),SetScreenVariable("filled",())]
+            textbutton _("Эксперимент") style "modal_action_button" xsize 362 selected (recipe is None) action [SetScreenVariable("recipe",None),SetScreenVariable("mixture",())]
+        viewport:
+            pos (80,330 if touch else 280)
+            xysize (760,930 if touch else 980)
+            mousewheel True
+            draggable True
+            scrollbars "vertical"
             vbox:
-                spacing 12
-                textbutton _("Эксперимент") style "modal_action_button" action [SetScreenVariable("recipe",None),SetScreenVariable("mixture",())]
-                viewport:
-                    xysize (790,855)
-                    mousewheel True
-                    draggable True
-                    scrollbars "vertical"
-                    vbox:
-                        spacing 10
-                        for grade in ("common","uncommon","rare"):
-                            $ group = [k for k in alchemy_recipes if alchemy_known(k) and alchemy_grade(k)==grade]
-                            if group:
-                                text forge_group_titles[grade] size 40 color "#FFD992"
-                                for key in group:
-                                    button:
-                                        xysize (740,102)
-                                        background Solid("#603D63" if key==recipe else "#34213F")
-                                        action [SetScreenVariable("recipe",key),SetScreenVariable("filled",())]
-                                        hbox:
-                                            spacing 20
-                                            use alchemy_icon(alchemy_variants[key][0] if key in alchemy_variants else key)
-                                            text alchemy_name(key) yalign .5 size 34 color "#FFF1DA"
+                spacing 10
+                for grade, heading in forge_group_titles.items():
+                    $ group = [k for k in alchemy_recipes if alchemy_known(k) and alchemy_grade(k)==grade]
+                    if group:
+                        $ opened = expanded==grade
+                        textbutton "{}  {}  ·  {}".format("−" if opened else "+",renpy.translate_string(heading),len(group)):
+                            id ("alchemy_group_"+grade)
+                            style "modal_action_button"
+                            text_color equipment_rarity_labels[grade][1]
+                            xsize 718
+                            selected opened
+                            action SetScreenVariable("expanded",None if opened else grade)
+                        if opened:
+                            for key in group:
+                                button:
+                                    id ("alchemy_recipe_"+key)
+                                    style "modal_action_button"
+                                    xsize 690
+                                    xalign 1.
+                                    selected (key==recipe)
+                                    action [SetScreenVariable("recipe",key),SetScreenVariable("filled",())]
+                                    hbox:
+                                        spacing 20
+                                        use kitchen_item_picture(alchemy_variants[key][0] if key in alchemy_variants else key,118)
+                                        text alchemy_name(key) yalign .5 xsize 490 size 33 color "#FFF1DA"
+        viewport:
+            pos (900,165)
+            xysize (1320,1090)
+            mousewheel True
+            draggable True
+            scrollbars "vertical"
             vbox:
-                spacing 16
-                xsize 1040
+                spacing 18
+                xsize 1250
                 if recipe:
-                    text alchemy_name(recipe) size 52 color "#FFE0A7"
-                    if recipe in tonic_items:
-                        text item_database[recipe]["effect"] size 30 color "#91F5DE"
+                    $ output = alchemy_variants[recipe][0] if recipe in alchemy_variants else recipe
+                    $ stars = craft_stars(recipe)
+                    $ tier = craft_mastery_level("alchemy")
+                    $ needed = alchemy_required_tools(recipe)
+                    $ missing = alchemy_missing_tools(recipe)
                     $ available = tuple(k for k,n in alchemy_recipes[recipe] if inventory_ingredient_portions(k)>=n)
-                    $ ready = len(available)==len(alchemy_recipes[recipe]) and set(available)==set(filled)
-                    for k,n in alchemy_recipes[recipe]:
-                        button:
-                            xysize (960,100)
-                            background Solid("#284940" if k in filled and k in available else "#392842")
-                            sensitive (k in available)
-                            action SetScreenVariable("filled",tuple(i for i in filled if i!=k) if k in filled else filled+(k,))
-                            hbox:
-                                spacing 25
-                                use alchemy_icon(k)
-                                text "{}  {}/{}".format(forge_item_name(k),inventory_ingredient_portions(k),n) size 34 yalign .5 color "#FFF1DA"
+                    $ ready = not missing and len(available)==len(alchemy_recipes[recipe]) and set(available)==set(filled)
+                    text alchemy_name(recipe) size 46 color "#FFF1C1"
+                    text _("Алхимия · ур. [tier] · [stars]/5 ★") size 34 color "#FFD992"
+                    text item_database[output].get("effect","") size 32 color "#91F5DE"
+                    text "   ".join(("○ " if t in missing else "✓ ")+renpy.translate_string(alchemy_tools[t][0]) for t in needed) size 31 color ("#FFBBBD" if missing else "#A8F8CF")
+                    if missing:
+                        text _("Недостающие инструменты продаёт Морвель.") size 30 color "#FFD992"
                     hbox:
-                        spacing 15
-                        textbutton _("Автозаполнение") style "modal_action_button" action SetScreenVariable("filled",available)
-                        textbutton _("Докупить") style "modal_action_button" sensitive bool(market_alchemy_quote(recipe)) action Show("alchemy_order",recipe=recipe)
-                    textbutton _("Начертить знак") style "modal_primary_button" sensitive ready action Show("alchemy_drawing",potion=recipe)
-                    if craft_auto(recipe):
-                        textbutton _("Автоматически") style "modal_action_button" sensitive ready action Function(alchemy_auto_brew,recipe)
+                        spacing 12
+                        for k,n in alchemy_recipes[recipe]:
+                            button:
+                                id ("alchemy_slot_"+k)
+                                style "modal_action_button"
+                                xysize (292,290)
+                                selected (k in filled and k in available)
+                                sensitive (k in available)
+                                action SetScreenVariable("filled",tuple(i for i in filled if i!=k) if k in filled else filled+(k,))
+                                vbox:
+                                    align (.5,.5)
+                                    spacing 6
+                                    use kitchen_item_picture(k,110,(.5,.5))
+                                    text forge_item_name(k) size 28 xalign .5 text_align .5 color "#FFF1DA"
+                                    text "{}{}/{}".format("✓ " if k in filled and k in available else "",inventory_ingredient_portions(k),n) xalign .5 size 31 color ("#91F5DE" if k in available else "#FFABAE")
+                    hbox:
+                        spacing 18
+                        textbutton _("Автозаполнение") id "alchemy_fill" style "modal_action_button" action SetScreenVariable("filled",available)
+                        textbutton _("Докупить · +5%") style "modal_action_button" sensitive bool(market_alchemy_quote(recipe)) action Show("alchemy_order",recipe=recipe)
+                    hbox:
+                        spacing 18
+                        textbutton _("Начертить знак") id ("alchemy_brew_"+recipe) style "modal_primary_button" sensitive ready action Show("alchemy_drawing",potion=recipe)
+                        if craft_auto(recipe):
+                            textbutton _("Автоматически") style "modal_action_button" sensitive ready action Function(alchemy_auto_brew,recipe)
                 else:
-                    if "alchemy" not in academy_completed_subjects:
-                        text _("Пройди урок алхимии в академии для базовых рецептов.") size 32 color "#FFD992"
-                    else:
-                        text _("Выбери сочетание материалов. Повторное нажатие убирает ингредиент.") size 34 color "#FFF1DA"
+                    $ experiment = next((k for k,v in alchemy_recipes.items() if sorted(v)==sorted((i,portions) for i in mixture)),None)
+                    text _("Подбери состав и число порций каждого ингредиента.") size 35 color "#FFF1DA"
+                    hbox:
+                        spacing 20
+                        for qty in (1,2,3):
+                            textbutton "×[qty]" style "modal_action_button" selected (qty==portions) action [SetScreenVariable("portions",qty),SetScreenVariable("mixture",())]
+                    grid 2 3:
+                        spacing 12
                         for k in sorted(set(i for v in alchemy_recipes.values() for i,n in v)):
                             textbutton forge_item_name(k):
                                 style "modal_action_button"
+                                xsize 565
                                 selected (k in mixture)
-                                sensitive (inventory_ingredient_portions(k)>0)
+                                sensitive (inventory_ingredient_portions(k)>=portions)
                                 action SetScreenVariable("mixture",tuple(i for i in mixture if i!=k) if k in mixture else mixture+(k,))
-                        if experiment:
-                            textbutton alchemy_name(experiment) style "modal_primary_button" action [Function(alchemy_learn,experiment),SetScreenVariable("recipe",experiment),SetScreenVariable("filled",mixture)]
+                    if experiment:
+                        $ known = alchemy_known(experiment)
+                        $ fee, block = recipe_access(experiment,True)
+                        $ open_mix = [SetScreenVariable("recipe",experiment),SetScreenVariable("filled",mixture),SetScreenVariable("expanded",alchemy_grade(experiment))]
+                        text alchemy_name(experiment) size 38 color "#FFD992"
+                        if known:
+                            textbutton _("К рецепту") style "modal_primary_button" action open_mix
+                        elif block:
+                            text block size 32 color "#FFBBBD"
+                        else:
+                            textbutton _("Изучить у Морвель · [fee] зол.") style "modal_primary_button" action [Function(study_recipe,experiment,True)] + open_mix
 
 screen alchemy_order(recipe):
     modal True

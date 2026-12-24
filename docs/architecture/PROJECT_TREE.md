@@ -39,6 +39,7 @@
 │   │   ├── liriel.rpy
 │   │   ├── merchant.rpy
 │   │   ├── momo.rpy
+│   │   ├── morvel.rpy
 │   │   ├── nyra.rpy
 │   │   ├── registry.rpy
 │   │   ├── tv_presenter.rpy
@@ -78,7 +79,10 @@
 │   │   │   ├── forge_catalog.rpy
 │   │   │   ├── forge_controller.rpy
 │   │   │   ├── forge_logic.rpy
-│   │   │   └── forge_screen.rpy
+│   │   │   ├── forge_screen.rpy
+│   │   │   ├── masters.rpy
+│   │   │   ├── stages.rpy
+│   │   │   └── tonics.rpy
 │   │   ├── dungeons/
 │   │   │   ├── aurelia_sewer.rpy
 │   │   │   ├── beginner_forest.rpy
@@ -183,6 +187,7 @@
 │   │   ├── momo_dialogues.rpy
 │   │   ├── momo_free_roam.rpy
 │   │   ├── momo_rps.rpy
+│   │   ├── morvel.rpy
 │   │   ├── npc_food_gifts.rpy
 │   │   ├── social_topics.rpy
 │   │   └── world_events.rpy
@@ -937,7 +942,10 @@
 | `features/crafting/forge_catalog.rpy` | Материалы, инструменты и рецепты кузницы и алхимии. |
 | `features/crafting/forge_controller.rpy` | Контроллер кузницы, ремонта и алхимического верстака. |
 | `features/crafting/forge_logic.rpy` | Подготовка, покупка материалов, успех и качество работы, варка. |
-| `features/crafting/forge_screen.rpy` | Кузница, ремонт, материалы и экраны мини-игры. |
+| `features/crafting/forge_screen.rpy` | Кузница, ремонт, материалы, стол алхимии и закупки. |
+| `features/crafting/masters.rpy` | Платное обучение, лимиты, инструменты и лавка Морвель. |
+| `features/crafting/stages.rpy` | Нагрев и шитьё. |
+| `features/crafting/tonics.rpy` | Размеры, эффекты и рецепты боевых зелий. |
 | `features/dungeons/cave_bestiary.rpy` | Данные глубоких пещер, материалы и справочные факты. |
 | `features/dungeons/cave_packs.rpy` | Генерация и запрос поддержки врага в пещере. |
 | `features/dungeons/dungeon_map.rpy` | Карта обеих пещер, разметка проходов и очистка постановки перед боем. |
@@ -1026,6 +1034,7 @@
 | `story/day_02/morning.rpy` | Утренние реплики, выдача ингредиентов и обучение завтраку. |
 | `story/day_02/school_day.rpy` | Первая перемена, уроки, обеденный звонок и завершение дня. |
 | `story/day_02/training_dungeon.rpy` | Сценарий вступительной учебной вылазки и столкновений. |
+| `story/morvel.rpy` | Знакомство и разговоры с Морвель. |
 | `story/ironclad.rpy` | Сцены Айронклада, разговоры и армрестлинг. |
 | `story/kitchen_entry.rpy` | Выбор входа в учебную или обычную кухню. |
 | `story/momo_dialogues.rpy` | Дополнительные реплики и личные темы Момо. |

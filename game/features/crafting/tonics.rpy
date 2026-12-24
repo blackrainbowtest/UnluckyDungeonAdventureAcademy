@@ -26,23 +26,32 @@ define -1 tonic_specs = {
     "mp_regen": (_("Звёздная роса"),4,("mana_dust","peppermint","root_fiber")),
 }
 
+define -1 tonic_sizes = (
+    ("", _("малое"), 1, 1.0),
+    ("_medium", _("среднее"), 2, 1.5),
+    ("_large", _("большое"), 3, 2.0),
+)
+define -1 tonic_catalog = {
+    "tonic_"+attr+suffix:(attr,title,size,round(amount*factor),materials,count)
+    for attr,(title,amount,materials) in tonic_specs.items()
+    for suffix,size,count,factor in tonic_sizes
+}
 define -1 tonic_items = {
-    "tonic_"+k:dict(name=row[0],type="consumable",max_stack=10,
-        rarity="rare" if len(row[2])==3 else "uncommon",
-        icons={"small":"images/items/small/"+"tonic_"+k+".webp"})
-    for k,row in tonic_specs.items()
+    key:dict(name=title+" · "+size,type="consumable",max_stack=10,
+        rarity=("uncommon","rare","epic","legendary")[len(materials)+count-3],
+        icons={"small":"images/items/small/"+key+".webp"})
+    for key,(attr,title,size,amount,materials,count) in tonic_catalog.items()
 }
 
 init 2 python:
-    for _attr,(_title,_amount,_materials) in tonic_specs.items():
-        _id = "tonic_"+_attr
+    for _id,(_attr,_title,_size,_amount,_materials,_count) in tonic_catalog.items():
         _rare = len(_materials)==3
         _label = dict(tuple(nyra_stat_labels)+equipment_stat_labels)[_attr]
         item_database[_id]["effect"] = _("В бою · {stat} +{n} · 3 хода цели").format(stat=_label,n=_amount)
-        item_database[_id]["value"] = (26 if _rare else 16) + (12 if "mana_dust" in _materials else 0)
-        item_database[_id]["availability"] = {"min_player_level":3 if _rare else 1}
-        alchemy_recipes[_id] = tuple((k,1) for k in _materials)
-        alchemy_symbols[_id] = alchemy_symbols["rose" if _rare else "health_potion"]
+        item_database[_id]["value"] = _count*((26 if _rare else 16) + (12 if "mana_dust" in _materials else 0))
+        item_database[_id]["availability"] = {"min_player_level":(3 if _rare else 1)+2*(_count-1)}
+        alchemy_recipes[_id] = tuple((k,_count) for k in _materials)
+        alchemy_symbols[_id] = alchemy_symbols[("rose" if _rare else "health_potion","mist","spark")[_count-1]]
         squad_potion_actions[_id] = (_id,_attr,_amount)
 
     def tonic_apply(unit,key,traits):

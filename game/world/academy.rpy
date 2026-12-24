@@ -101,6 +101,10 @@ label academy_location:
     $ exit_scene_sprites()
     scene expression location_backdrop(location_background, location_title, fallback=destination.get("fallback_background"))
 
+    if location_id == "academy_alchemy":
+        show morvel neutral at partner_position
+    elif location_id == "academy_forge":
+        show ironclad neutral at partner_position
     if location_id == "academy_guild":
         show expression guild_passer() as guild_hall_passer
 

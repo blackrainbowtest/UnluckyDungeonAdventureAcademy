@@ -278,6 +278,9 @@ init python:
     def alchemy_brew(item_id,automatic=False,errors=0,shape=None):
         if not alchemy_known(item_id) or (not automatic and not shape):
             return False
+        if alchemy_missing_tools(item_id):
+            renpy.notify(_("Сначала купи инструменты у Морвель."))
+            return False
         if automatic and not craft_auto(item_id):
             return
         ingredients = alchemy_recipes[item_id]

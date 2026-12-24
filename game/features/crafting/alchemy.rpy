@@ -9,11 +9,8 @@ init python:
         return "rare" if key in alchemy_variants else "common"
 
     def alchemy_known(key):
-        if key in tonic_items:
-            return key in alchemy_discovered or ("alchemy" in academy_completed_subjects and
-                (len(alchemy_recipes[key])==2 or craft_mastery_level("alchemy")>=2))
-        return ("alchemy" in academy_completed_subjects if key in ("health_potion","mana_potion","energy_drink")
-                else key in alchemy_discovered)
+        return (key in ("health_potion","mana_potion") or key in alchemy_discovered
+                or (key == "energy_drink" and "alchemy" in academy_completed_subjects))
 
     def alchemy_learn(key):
         if key not in alchemy_discovered:
@@ -23,9 +20,12 @@ init python:
     def alchemy_name(key):
         return renpy.translate_string(alchemy_variants[key][1]) if key in alchemy_variants else forge_item_name(key)
 
+    def circle_node(i, size):
+        angle = i * math.pi / 6
+        return (round(size*(.5+.42*math.sin(angle))),round(size*(.5-.42*math.cos(angle))))
+
     def alchemy_reference(key):
-        return [(200 + round(168*math.sin(i*math.pi/6)), 200 - round(168*math.cos(i*math.pi/6)))
-                for i in alchemy_symbols[key][1]]
+        return [circle_node(i,400) for i in alchemy_symbols[key][1]]
 
     def alchemy_vertices(points, tolerance):
         # Разбиение ломаной по максимальному расстоянию до отрезка.
@@ -53,15 +53,24 @@ init python:
         # Все попарные расстояния сохраняют развороты, ветвления и замыкания.
         def signature(path):
             lengths = [math.hypot(x-u,y-v) for i,(x,y) in enumerate(path) for u,v in path[:i]]
-            return [n/max(lengths) for n in lengths]
+            scale = max(lengths) or 1
+            return [n/scale for n in lengths]
         target = alchemy_reference(key)
         n = len(target)
-        expected = signature(target)
+        closed = target[0]==target[-1]
+        expected = [signature(target)]
+        if closed:
+            ring = target[:-1]
+            expected = [signature(ring[i:]+ring[:i+1]) for i in range(len(ring))]
         error = 1.
         for i in range(len(vertices)-n+1):
             part = vertices[i:i+n]
+            if closed and math.dist(part[0],part[-1]) > .15*span:
+                continue
             for path in (part,part[::-1]):
-                error = min(error,sum(abs(a-b) for a,b in zip(signature(path),expected))/len(expected))
+                actual = signature(path)
+                for pattern in expected:
+                    error = min(error,sum(abs(a-b) for a,b in zip(actual,pattern))/len(pattern))
         if error > .24:
             return None
         return max(31,round(100-260*error)), min(3,len(vertices)-n)
@@ -72,6 +81,8 @@ init python:
             self.potion = potion
             self.preview = preview
             self.points = alchemy_reference(potion) if preview else []
+            self.nodes = []
+            self.origin = None
             self.result = None
             self.settled = False
 
@@ -82,11 +93,19 @@ init python:
             center = (size//2,size//2)
             canvas.circle("#21132F",center,size//2)
             canvas.circle("#EABE78",center,size//2-4,4)
+            for i in range(12):
+                canvas.circle("#976BAF",circle_node(i,size),8 if self.preview else 22)
             for a,b in zip(self.points,self.points[1:]):
                 canvas.line("#91F5DE",a,b,8)
             if self.points:
                 canvas.circle("#FFD992",self.points[0],12)
             return rv
+
+        def clear(self):
+            self.nodes = []
+            self.points = []
+            self.result = None
+            renpy.redraw(self,0)
 
         def finish(self):
             if self.result and not self.settled:
@@ -102,6 +121,7 @@ init python:
             if down:
                 if math.hypot(x-500,y-500)>500:
                     return
+                self.origin = (x,y)
                 self.points = []
                 self.result = None
                 renpy.display.focus.set_grab(self)
@@ -112,6 +132,14 @@ init python:
                     self.points.append((int(x),int(y)))
             if up:
                 renpy.display.focus.set_grab(None)
+                # Короткое касание выбирает узел, жест остаётся свободной линией.
+                if all(math.dist(self.origin,p)<32 for p in self.points) and math.dist(self.origin,(x,y))<32:
+                    node = min((circle_node(i,1000) for i in range(12)),key=lambda p:math.dist(p,(x,y)))
+                    if math.dist(node,(x,y))<=56 and len(self.nodes)<12 and (not self.nodes or self.nodes[-1]!=node):
+                        self.nodes.append(node)
+                    self.points = self.nodes[:]
+                else:
+                    self.nodes = []
                 self.result = alchemy_shape(self.potion,self.points)
                 renpy.restart_interaction()
             renpy.redraw(self,0)
@@ -129,10 +157,15 @@ screen alchemy_drawing(potion):
             spacing 24
             text alchemy_symbols[potion][0] size 48 color "#FFE0A7"
             add AlchemyCircle(potion,True) xalign .5
-            text _("Начни с золотой метки. Нарисуй знак одним движением в любом месте круга. Добавь штрихи на конце для длительного эффекта.") size 32 color "#FFF1DA"
+            text _("Рисуй одним движением или нажимай метки по очереди. Начни с любой метки. Для треугольника пропускай по три точки и замкни контур.") size 32 color "#FFF1DA"
             if circle.result:
                 $ quality, turns, extra = alchemy_properties(potion,*circle.result)
                 text _("Сила [quality]% · доп. ходов [turns] · бонус [extra]") size 32 color "#91F5DE"
+            elif circle.nodes:
+                text _("Продолжай соединять метки.") size 32 color "#FFD992"
             elif circle.points:
                 text _("Знак не распознан. Нарисуй ещё раз.") size 32 color "#FFABAE"
-            textbutton _("Сварить") style "modal_primary_button" sensitive bool(circle.result) action Function(circle.finish)
+            hbox:
+                spacing 20
+                textbutton _("Стереть") id "alchemy_clear" style "modal_action_button" action Function(circle.clear)
+                textbutton _("Сварить") id "alchemy_confirm" style "modal_primary_button" sensitive bool(circle.result) action Function(circle.finish)

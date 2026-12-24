@@ -14,7 +14,7 @@ init python:
         return True
 
     def rpg_tonic_check():
-        assert len(tonic_items)==24
+        assert len(tonic_items)==72
         assert len({tuple(sorted(v)) for v in alchemy_recipes.values()})==len(alchemy_recipes)
         for key in alchemy_recipes:
             points = [(600-y,100+x) for x,y in alchemy_reference(key)]
@@ -25,6 +25,8 @@ init python:
         alchemy_learn(key)
         for k,n in alchemy_recipes[key]:
             assert inventory_add(k,n)
+        assert not alchemy_brew(key,shape=(100,0))
+        alchemy_owned_tools.update({k:True for k in alchemy_required_tools(key)})
         assert alchemy_brew(key,shape=(100,0))
         battle = SquadCombat("slime",None,1,None,(),roster=())
         battle.actor = "nyra"

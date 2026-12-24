@@ -41,3 +41,32 @@ label academy_use_alchemy:
     window hide
     call screen academy_alchemy_bench
     jump academy_location
+
+label forge_anvil:
+    window hide
+    call ironclad_workshop from ironclad_workshop_return
+    jump academy_location
+
+label forge_lessons:
+    window hide
+    call screen master_lessons(False)
+    jump academy_location
+
+label forge_supplies:
+    window hide
+    $ market_refresh_all()
+    call screen forge_supply_shop
+    jump academy_location
+
+label morvel_lessons:
+    $ nyra_meet_character("morvel")
+    window hide
+    call screen master_lessons(True)
+    jump academy_location
+
+label morvel_supplies:
+    $ nyra_meet_character("morvel")
+    $ market_refresh("morvel")
+    window hide
+    call screen morvel_store
+    jump academy_location

@@ -2,7 +2,7 @@ default market_stock = {}
 default market_factor = 1.0
 
 init python:
-    market_profiles = {"forge":(1,20,(.45,.35,.15,.045,.005,0)),"academy":(1,12,(.75,.20,.05,0,0,0)), "expedition":(4,14,(.25,.35,.25,.12,.03,0)),
+    market_profiles = {"morvel":(1,18,(.25,.36,.24,.12,.03,0)),"forge":(1,20,(.45,.35,.15,.045,.005,0)),"academy":(1,12,(.75,.20,.05,0,0,0)), "expedition":(4,14,(.25,.35,.25,.12,.03,0)),
                        "elite":(10,10,(.15,.30,.35,.15,.048,.002))}
     market_amounts = ((10,30),(5,15),(2,5),(1,2),(1,1),(1,1))
     market_rates = dict(normal=1.25,expensive=1.50,sale=1.05,sell=.4,specialist=.55,reputation=.65)
@@ -40,6 +40,8 @@ init python:
         if shop=="expedition":
             level = min(50,max(level,player["level"]-1))
         catalog = academy_shop_buy_stock if shop=="academy" else expedition_shop_buy_stock
+        if shop=="morvel":
+            catalog = [(k,resource_vp(k)) for k in ("health_potion","mana_potion","energy_drink",*tonic_items)]
         if shop=="forge":
             catalog = [(k,resource_vp(k)) for k in forge_supply_ids]
         ctx = dict(shop=shop)
@@ -53,10 +55,12 @@ init python:
             if day>=entry["until"]:
                 del rows[key]
         pool = [k for k in dict(catalog) if k not in rows and power_available(k,"shop",ctx)]
-        staples = [k for k in pool if academy_shop_category(k) not in ("equipment","resource")]
+        staples = ([k for k in pool if k not in tonic_items] if shop=="morvel" else
+                   [k for k in pool if academy_shop_category(k) not in ("equipment","resource")])
         pool = [k for k in pool if k not in staples]
         selected = list(staples)
-        vacancies = max(0,count-sum(academy_shop_category(k) in ("equipment","resource") for k in rows))
+        occupied = sum(k in tonic_items if shop=="morvel" else academy_shop_category(k) in ("equipment","resource") for k in rows)
+        vacancies = max(0,count-occupied)
         for i in range(vacancies):
             ranks = sorted(set(power_rank(k) for k in pool if weights[power_rank(k)]))
             if not ranks:
