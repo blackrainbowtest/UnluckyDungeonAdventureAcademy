@@ -14,7 +14,8 @@ label academy_daily_lesson:
     else:
         instructor "На карте подземелья белые кружки с номерами обозначают метки на стенах. По ним можно понять, где вы находитесь." id academy_daily_lesson_9fc92983
         instructor "Представь, что стоишь у развилки. Рядом белая метка, а на карте таких развилок две. Как понять, какая из них твоя?" id academy_daily_lesson_6a7cdc80
-        menu (keep_question=True):
+        $ lesson_flip = renpy.random.choice((False, True))
+        menu (keep_question=True, reverse_answers=lesson_flip):
             "Сверить номер метки и число проходов с картой.":
                 instructor "Верно." id academy_daily_lesson_94fd5129
             "Выбрать развилку, которая на карте ближе к выходу.":

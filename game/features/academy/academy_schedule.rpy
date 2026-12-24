@@ -65,6 +65,7 @@ init python:
         return None
 
     def academy_finish_lesson(lesson):
+        renpy.store.last_class_day = calendar_elapsed_days()
         global academy_orientation_completed, academy_completed_subjects, academy_lesson_credit
         _start, end, subject = lesson
         xp, points = 0, 0

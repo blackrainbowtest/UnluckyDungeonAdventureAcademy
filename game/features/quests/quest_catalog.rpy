@@ -36,9 +36,9 @@ define quest_definitions = {
         "objectives": (("visit", "dining_hall", 1), ("obtain", "student_lunch", 1)), "rewards": {},
     },
     "momo_guild_breakfast": {
-        "title": _("Завтрак перед вылазкой"), "description": _("Съешь хлеб с вареньем от Момо или приготовь свежую порцию."),
+        "title": _("Завтрак перед вылазкой"), "description": _("Съешь обед из академии на общей кухне."),
         "category": "lesson", "source": "story", "npc": "momo", "hidden": True,
-        "objectives": (("use", "bread_with_jam", 1),), "rewards": {},
+        "objectives": (("use", "student_lunch", 1),), "rewards": {},
     },
     "momo_morning_wash": {
         "title": _("Утро с Момо"), "description": _("Найди душевые и выпей энергетик, который даст Момо."),

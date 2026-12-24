@@ -294,6 +294,8 @@ init python:
             renpy.notify(_("Освободи место для награды или проверь предметы для сдачи."))
             return
         quest_close_run(quest_id, "claimed")
+        if definition["source"] == "guild_board" and world_state["current_location"] == "academy_guild":
+            renpy.store.liriel_farewell_pending = True
         if quest_tracked == quest_id:
             quest_track(None)
         for item, count in delivered.items():

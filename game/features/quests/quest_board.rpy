@@ -59,8 +59,6 @@ screen academy_quests(journal=False, board="academy_board", claim_at=None):
 
 
 screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_board", claim_at=None):
-    if journal and guild_quest_tutorial:
-        timer 0.1 action SetVariable("guild_quest_tutorial", False)
     default view = {"tab": "active" if journal or claim_at else "available", "selected": None}
     $ tab = view["tab"]
     $ selected = view["selected"]

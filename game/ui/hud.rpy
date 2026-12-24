@@ -57,7 +57,7 @@ screen hud(story_mode=False, location_title=None):
             action ToggleVariable("hud_collapsed")
             sensitive (not momo_morning_stage)
 
-        if not hud_collapsed or momo_morning_stage or guild_gate_tutorial or guild_quest_tutorial:
+        if not hud_collapsed or momo_morning_stage or guild_gate_tutorial:
             use hud_calendar(location_title)
 
             $ avatar_path = character_portrait("nyra")
@@ -136,7 +136,7 @@ screen hud(story_mode=False, location_title=None):
                 ):
                     $ tutorial_inventory = button_id == "hud_inventory" and momo_morning_stage in ("drink", "eat", "first_drink")
                     $ shortcut_action = Return(True) if tutorial_inventory and momo_morning_stage == "first_drink" else Jump("momo_morning_inventory") if tutorial_inventory else shortcut
-                    $ guided = tutorial_inventory or (button_id == "hud_map" and guild_gate_tutorial) or (button_id == "hud_quests" and guild_quest_tutorial) or (button_id == "hud_skills" and player_points_tutorial and not momo_morning_stage)
+                    $ guided = tutorial_inventory or (button_id == "hud_map" and guild_gate_tutorial) or (button_id == "hud_skills" and player_points_tutorial and not momo_morning_stage)
                     $ icon_size = (shortcut_size[0] * 3 // 4, shortcut_size[1] * 3 // 4)
                     $ icon_path = "images/ui/hud/hud_icon_" + icon + ".webp"
                     $ hover_icon_path = "images/ui/hud/hud_icon_quests_hover.webp" if icon == "quests" else icon_path

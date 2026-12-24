@@ -190,7 +190,9 @@ style input:
 
 define dialogue_choice_art = "gui/choice/"
 
-screen choice(items, question=None, question_speaker=None, question_portrait=None, keep_question=False):
+screen choice(items, question=None, question_speaker=None, question_portrait=None, keep_question=False, reverse_answers=False):
+    if reverse_answers:
+        $ items = items[::-1]
     if keep_question:
         $ previous_line = renpy.last_say()
         $ question = previous_line.what

@@ -105,11 +105,15 @@ testsuite school_followthrough:
     testcase breakfast_and_tracking:
         run Language(None)
         run Start("school_guild_morning_test")
-        click pos (1280, 650) until "Съесть вчерашний хлеб с вареньем" timeout 12
+        advance until id "quest_board_close" timeout 12
         assert eval nyra_energy["bonus"] == 0 and quest_tracked == "momo_guild_breakfast"
-        click "Съесть вчерашний хлеб с вареньем"
+        click id "quest_board_close"
+        advance until id "inventory_select_tutorial"
+        assert eval inventory_has("student_lunch") and world_state["current_location"]=="dormitory_5_kitchen"
         click id "inventory_select_tutorial"
         click id "inventory_consume"
+        advance until id "hud_quests"
+        assert eval not inventory_has("student_lunch")
         click id "hud_quests"
         assert screen "nyra_character_sheet"
         assert eval quest_completed("momo_guild_breakfast") and quest_tracked == "academy_story_alchemy"

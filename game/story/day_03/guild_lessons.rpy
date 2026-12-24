@@ -15,7 +15,8 @@ label academy_guild_alchemy_lesson:
     hide momo
     show expression academy_instructor_art["alchemy"] as lesson_instructor at partner_position
     instructor "У одного образца листья идут попарно. Переверните их. Что нужно искать у серебролиста?"
-    menu (keep_question=True):
+    $ lesson_flip = renpy.random.choice((False, True))
+    menu (keep_question=True, reverse_answers=lesson_flip):
         "Парные листья с серебристой нижней стороной":
             instructor "Верно. И на растении отметьте, где вы срежете листья, чтобы оно отросло."
         "Круглые листья по одному вдоль стебля":
@@ -49,7 +50,8 @@ label academy_guild_combat_lesson:
     hide aurelia
     show expression academy_instructor_art["combat"] as lesson_instructor at partner_position
     instructor "Союзнице нужно дать пройти обратно. Где встанешь?"
-    menu (keep_question=True):
+    $ lesson_flip = renpy.random.choice((False, True))
+    menu (keep_question=True, reverse_answers=lesson_flip):
         "На сухом берегу, сбоку от пути отхода":
             instructor "Хорошо. Она видит тебя и может отступить."
         "Рядом с союзницей на мокром камне":

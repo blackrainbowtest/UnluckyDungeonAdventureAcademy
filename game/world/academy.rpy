@@ -75,7 +75,17 @@ transform nyra_enter_courtyard:
     easeout 1.25 xpos 710
 
 
+default liriel_farewell_pending = False
+
 label academy_location:
+    if liriel_farewell_pending and world_state["current_location"] != "academy_guild":
+        $ liriel_farewell_pending = False
+        show liriel greeting at partner_position
+        window auto
+        liriel "Минуточку, Найра! Ты уже домой?"
+        nyra "А что, я опять забыла где-то расписаться?"
+        liriel "Нет, всё в порядке. Просто хотела сказать тебе спасибо. В отчёте для этого нет графы."
+        hide liriel
     $ location_id = world_state["current_location"]
     if location_id == "main_gate":
         $ guild_gate_tutorial = False
