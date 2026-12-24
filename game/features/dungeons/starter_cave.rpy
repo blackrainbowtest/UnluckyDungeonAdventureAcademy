@@ -287,8 +287,17 @@ init python:
             reserved.update(chest["items"])
         return reserved
 
+    def starter_cave_capture_rewards(battle):
+        # Спутники и Найра получают награду за тех же врагов даже при повышении уровня между выдачами.
+        starter_cave_run["victory_rewards"] = {
+            u["entity"]: {k:u["data"][k] for k in ("level","xp","gold")}
+            for u in battle.units.values() if u["side"]=="enemy" and not u["hp"]
+        }
+
     def starter_cave_award_enemy(enemy_id, boss=False):
-        enemy = dungeon_enemy_stats(enemy_id, starter_cave_difficulty())
+        enemy = dungeon_enemies[enemy_id].copy()
+        reward = starter_cave_run.get("victory_rewards",{}).get(enemy_id)
+        enemy.update(reward or dungeon_enemy_stats(enemy_id,starter_cave_difficulty()))
         difficulty = starter_cave_difficulty()
         gold = enemy.get("gold", training_gold_range[0])
         xp = enemy.get("xp", training_victory_xp)

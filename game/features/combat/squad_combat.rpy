@@ -362,7 +362,7 @@ init python:
                 return False
             self.open_inventory()
             if item_id == "energy_drink":
-                used = energy_use_drink()
+                used = energy_use_drink(slot)
             else:
                 used = inventory_consume_food(item_id, slot)
                 if used:
@@ -384,7 +384,7 @@ init python:
             self.turn_delay_action = None
             self.turn_used_talent = False
 
-        def ally_turn(self, action, target_key=None, aim_part=False):
+        def ally_turn(self, action, target_key=None, aim_part=False, potion_index=None):
             actor = self.units[self.actor]
             if not self.available(action):
                 return False
@@ -418,7 +418,7 @@ init python:
                 self.note(_("{target}: восстановлено {amount} HP."), target=target["name"], amount=restored)
             elif action in squad_potion_actions:
                 item, stat, amount = squad_potion_actions[action]
-                traits = inventory_take_potion(item)
+                traits = inventory_take_potion(item,potion_index)
                 if not traits:
                     return False
                 strength, turns, extra = traits

@@ -236,7 +236,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                         $ potion = next((key for key, spec in squad_potion_actions.items() if spec[0] == item_id), None)
                         if potion:
                             $ usable = battle.available(potion) and battle.units["nyra"] in battle.targets(potion)
-                            $ use_item = [Hide(owner), Return((potion, "nyra", False))]
+                            $ use_item = [Hide(owner), Return((potion, "nyra", False, selected))]
                         elif item.get("edible") or item_id == "energy_drink":
                             $ usable = battle.available("inventory_use") and usable
                             $ use_item = [Hide(owner), Return(("inventory_use", (item_id, selected), False))]
