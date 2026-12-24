@@ -72,7 +72,7 @@ init python:
                 condition, maximum = inventory_food_quality(stack), 100
             else:
                 condition, maximum = 1, 1
-            reference = gear_data(stack).get("reference_vp",value) if equipment_is_unit(stack) else value
+            reference = gear_data(stack)["reference_vp"] if equipment_is_unit(stack) else value
             price = market_price(reference,condition/float(maximum),"sell")
             if not price:
                 continue

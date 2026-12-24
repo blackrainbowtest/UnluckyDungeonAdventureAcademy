@@ -201,7 +201,7 @@ screen equipment_slot_choice(sheet, width, height, owner="nyra"):
 screen equipment_item_attributes(stack, show_stats=True):
     $ stats = equipment_item_stats(stack)
     $ data = gear_data(stack)
-    $ quality = data.get("quality_pct",equipment_craft_quality(stack))
+    $ quality = equipment_craft_quality(stack)
     $ condition = equipment_durability(stack)
     vbox:
         spacing 5

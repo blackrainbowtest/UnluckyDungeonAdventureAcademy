@@ -90,7 +90,7 @@ init python:
         return True
 
     def inventory_add(item_id, amount=1, allow_overflow=False, food_quality=100, instance=None, source="grant", potion=None):
-        if instance and (amount!=1 or instance["template_id"]!=item_id):
+        if instance is not None and (amount!=1 or instance.get("template_id")!=item_id or instance.get("generation_version")!=2):
             return False
         if item_id not in item_database or type(amount) is not int or amount <= 0:
             return False

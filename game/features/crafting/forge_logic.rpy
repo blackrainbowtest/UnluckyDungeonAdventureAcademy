@@ -142,7 +142,7 @@ init python:
     def repair_price(stack):
         if not stack or equipment_durability(stack)>=equipment_max_durability(stack):
             return 0
-        vp = gear_data(stack).get("reference_vp",academy_item_value(stack[0]))
+        vp = gear_data(stack)["reference_vp"]
         return max(1,math.ceil(vp*.35*(1-equipment_durability(stack)/float(equipment_max_durability(stack)))))
 
     def repair_commit(serial,quote):

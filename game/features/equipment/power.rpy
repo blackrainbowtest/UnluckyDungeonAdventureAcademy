@@ -212,7 +212,7 @@ init python:
         return level+max(5,min(15,gear_gap))
 
     def gear_level_ok(stack,owner):
-        return gear_data(stack).get("item_level",1)<=gear_owner_limit(owner)
+        return gear_data(stack)["item_level"]<=gear_owner_limit(owner)
 
     def gear_totals(loadout):
         rolled, sets = {}, {}

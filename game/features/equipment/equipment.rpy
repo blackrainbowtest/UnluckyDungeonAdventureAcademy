@@ -6,7 +6,7 @@ init python:
         global equipment_serial
         if instance is None:
             instance = power_generate(item_id, "grant")
-        if not instance or instance["template_id"] != item_id:
+        if not instance or instance.get("template_id") != item_id or instance.get("generation_version") != 2:
             return None
         equipment_serial += 1
         gear_install(equipment_serial, instance)
