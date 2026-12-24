@@ -32,6 +32,7 @@ label guild_school_morning:
     $ quest_begin_story("academy_story_alchemy")
     window auto
     momo "Вот теперь идём в академию. Первой у нас алхимия!"
+    $ world_state["current_location"] = "academy_courtyard"
     jump academy_location
 
 screen breakfast_journal():

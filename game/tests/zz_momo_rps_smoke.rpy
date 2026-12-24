@@ -197,3 +197,19 @@ testcase cafeteria_aurelia_profile_smoke:
     assert eval character_friendship("aurelia") == 21 and not inventory_has("vegetable_soup")
     assert eval game_calendar["hour"] == 13
     assert not id "academy_lunch_gift"
+
+label momo_daily_prize_start:
+    $ momo_match_prize(1,1)
+    $ momo_match_prize(0,2)
+    $ momo_match_prize(2,1)
+    $ momo_match_prize(3,0)
+    $ first_prize = (inventory_count("bread"),inventory_count("jam"))
+    $ calendar_sleep_next_day()
+    $ momo_match_prize(2,0)
+    "Завтра."
+    return
+
+testcase momo_daily_prize:
+    run Start("momo_daily_prize_start")
+    assert eval first_prize == (2,1)
+    assert eval inventory_count("bread")==4 and inventory_count("jam")==2

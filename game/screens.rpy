@@ -191,8 +191,6 @@ style input:
 define dialogue_choice_art = "gui/choice/"
 
 screen choice(items, question=None, question_speaker=None, question_portrait=None, keep_question=False, reverse_answers=False):
-    if reverse_answers:
-        $ items = items[::-1]
     if keep_question:
         $ previous_line = renpy.last_say()
         $ question = previous_line.what
@@ -230,7 +228,7 @@ screen choice(items, question=None, question_speaker=None, question_portrait=Non
                     vbox:
                         xfill True
                         spacing 8
-                        for index, item in enumerate(items):
+                        for index, item in enumerate(items[::-1] if reverse_answers else items):
                             textbutton item.caption:
                                 id ("choice_option_" + str(index))
                                 style "choice_button"

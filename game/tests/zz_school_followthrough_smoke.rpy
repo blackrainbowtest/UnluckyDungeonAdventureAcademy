@@ -113,7 +113,7 @@ testsuite school_followthrough:
         click id "inventory_select_tutorial"
         click id "inventory_consume"
         advance until id "hud_quests"
-        assert eval not inventory_has("student_lunch")
+        assert eval not inventory_has("student_lunch") and world_state["current_location"]=="academy_courtyard"
         click id "hud_quests"
         assert screen "nyra_character_sheet"
         assert eval quest_completed("momo_guild_breakfast") and quest_tracked == "academy_story_alchemy"

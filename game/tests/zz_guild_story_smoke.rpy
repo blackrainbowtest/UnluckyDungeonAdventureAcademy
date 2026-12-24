@@ -187,3 +187,21 @@ testcase guild_forest_combat_smoke:
     click pos (1280, 650) until screen "forest_gathering" timeout 15
     assert eval world_state["current_location"] == "beginner_forest" and squad_battle is None
     assert eval nyra_adventure_stats["gold_spent"] == 20
+
+label guild_farewell_start:
+    $ day_01_completed = True
+    $ guild_registered = True
+    $ world_state["current_location"] = "academy_guild"
+    $ quest_begin_story(guild_herb_order)
+    $ inventory_add("silverleaf",3)
+    $ quest_claim(guild_herb_order)
+    jump academy_location
+
+testcase guild_farewell:
+    run Start("guild_farewell_start")
+    assert eval liriel_farewell_pending
+    click id "academy_to_academy_hall"
+    pause until screen "say"
+    assert eval renpy.showing("liriel") and not liriel_farewell_pending
+    advance until id "hud_inventory"
+    assert eval world_state["current_location"]=="academy_hall"
