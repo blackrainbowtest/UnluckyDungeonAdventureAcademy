@@ -5,6 +5,7 @@ init python:
 
     def dungeon_reset_day():
         global starter_cave_state
+        renpy.store.outings_since_shower = 0
         training_daily_progress.clear()
         starter_cave_state = starter_cave_initial_state()
 

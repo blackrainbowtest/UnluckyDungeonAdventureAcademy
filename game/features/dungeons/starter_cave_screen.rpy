@@ -22,16 +22,9 @@ screen starter_cave_actions(interactive=True):
             text renpy.translate_string(room["name"]) size 48 color "#FFF1C1" xalign 0.5
             add Solid("#A48F6B") xysize (travel_width, 2)
 
-            for direction in sorted(room["links"], key=lambda d: {"forward":0,"back":2}.get(d,1)):
-                $ destination = room["links"][direction]
-                $ can_move = interactive and starter_cave_can_move(room_id, direction)
-                $ direction_label = dungeon_direction_names[direction]
-                $ risk = room.get("route_risks", {}).get(direction)
-                if risk is not None and len(set(room["route_risks"].values())) > 1:
-                    $ route_label = _("короткий путь") if risk == max(room["route_risks"].values()) else (_("усиленные враги") if risk else _("длинный путь"))
-                    $ direction_label = "{} · {}".format(renpy.translate_string(direction_label), renpy.translate_string(route_label))
-                use travel_button("starter_cave_" + direction, direction_label,
-                                  Return(("move", destination)), travel_width, direction=direction, enabled=can_move)
+            for direction in ("forward","left","right"):
+                if direction in room["links"]:
+                    use cave_travel_link(room_id,room,direction,travel_width,interactive)
 
             if enemy_id:
                 $ enemy_level = dungeon_enemy_stats(enemy_id, starter_cave_difficulty(), room.get("route_risk"))["level"]
@@ -65,6 +58,9 @@ screen starter_cave_actions(interactive=True):
             elif total_bosses > 1:
                 text _("Боссы побеждены · [defeated_bosses]/[total_bosses]") id "starter_cave_boss_progress" size 30 color "#FFD891"
 
+
+            if "back" in room["links"]:
+                use cave_travel_link(room_id,room,"back",travel_width,interactive)
 
     if interactive and not blocker and (finding_id or room.get("searchable") or room_id in ("ore_corridor", "inner_passage")):
         use starter_cave_finding_actions(room_id, finding_id, finding_status)
@@ -166,3 +162,14 @@ style starter_cave_button is academy_activity_button:
 
 style starter_cave_button_text is academy_activity_button_text:
     align (0.5, 0.5)
+
+screen cave_travel_link(room_id,room,direction,travel_width,interactive):
+    $ destination = room["links"][direction]
+    $ can_move = interactive and starter_cave_can_move(room_id, direction)
+    $ direction_label = dungeon_direction_names[direction]
+    $ risk = room.get("route_risks", {}).get(direction)
+    if risk is not None and len(set(room["route_risks"].values())) > 1:
+        $ route_label = _("короткий путь") if risk == max(room["route_risks"].values()) else (_("усиленные враги") if risk else _("длинный путь"))
+        $ direction_label = "{} · {}".format(renpy.translate_string(direction_label), renpy.translate_string(route_label))
+    use travel_button("starter_cave_" + direction, direction_label,
+                      Return(("move", destination)), travel_width, direction=direction, enabled=can_move)

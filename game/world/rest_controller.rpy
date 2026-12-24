@@ -80,9 +80,8 @@ style nyra_bed_button_text is modal_action_button_text:
 label academy_shower:
     $ shower_gain = _energy_fill("regular", 2)
     $ outings_since_shower = 0
-    window auto
     if shower_gain:
-        "После душа Найра чувствует себя бодрее. Энергия +[shower_gain]."
+        $ renpy.notify(renpy.translate_string(_("После душа · энергия +{}")).format(shower_gain))
     else:
-        "Найра смыла с себя пыль. Энергия не изменилась."
+        $ renpy.notify(_("Найра смыла с себя пыль. Энергия не изменилась."))
     jump academy_location

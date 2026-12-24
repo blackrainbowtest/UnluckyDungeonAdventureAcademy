@@ -20,14 +20,9 @@ screen training_dungeon_actions():
             text renpy.translate_string(room["name"]) size 48 color "#FFF1C1" xalign 0.5
             add Solid("#A48F6B") xysize (travel_width, 2)
 
-            for direction in sorted(room["links"], key=lambda d: {"forward":0,"back":2}.get(d,1)):
-                $ destination = room["links"][direction]
-                $ title = renpy.translate_string(dungeon_direction_names[direction])
-                if destination == "side_room" and not training_run["side_open"]:
-                    $ title = renpy.translate_string(_("Направо · {cost} ед. энергии")).format(cost=training_side_cost)
-                $ can_move = not (blocker and direction == room.get("blocked"))
-                use travel_button("training_move_" + direction, title, Return(("move", destination)),
-                                  travel_width, direction=direction, enabled=can_move)
+            for direction in ("forward","left","right"):
+                if direction in room["links"]:
+                    use training_travel_link(room,blocker,direction,travel_width)
 
             if room_id == "slime_hall" and not blocker and not training_run["niche_checked"]:
                 textbutton _("Осмотреть нишу"):
@@ -45,3 +40,14 @@ screen training_dungeon_actions():
             if room.get("exit") and not blocker:
                 use travel_button("training_room_exit", _("Выйти с добычей"), Return(("leave", None)),
                                   travel_width, direction="exit")
+            if "back" in room["links"]:
+                use training_travel_link(room,blocker,"back",travel_width)
+
+screen training_travel_link(room,blocker,direction,travel_width):
+    $ destination = room["links"][direction]
+    $ title = renpy.translate_string(dungeon_direction_names[direction])
+    if destination == "side_room" and not training_run["side_open"]:
+        $ title = renpy.translate_string(_("Направо · {cost} ед. энергии")).format(cost=training_side_cost)
+    $ can_move = not (blocker and direction == room.get("blocked"))
+    use travel_button("training_move_" + direction, title, Return(("move", destination)),
+                      travel_width, direction=direction, enabled=can_move)

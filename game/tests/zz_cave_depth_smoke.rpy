@@ -212,3 +212,33 @@ testcase cave_effect_smoke:
     run Function(squad_battle.advance, squad_battle.units["nyra"], "guard")
     assert eval squad_battle.units["nyra"]["hp"] == renpy.session["cave_hp_before_poison"] - 3
     assert eval squad_battle.units["nyra"]["effects"]["poison"] == 2
+
+label cave_exit_shower_start:
+    $ day_01_completed = True
+    $ training_permit = True
+    $ calendar_start_day(4,1)
+    $ calendar_set_hour(12)
+    $ starter_cave_enter()
+    $ starter_cave_state["room"] = "guardian_hall"
+    $ starter_cave_win("guardian_hall")
+    $ outings_since_shower = 1
+    $ nyra_energy["regular"] = 2
+    jump starter_cave_explore
+
+testcase cave_exit_shower:
+    run Start("cave_exit_shower_start")
+    assert id "starter_cave_back"
+    click id "starter_cave_fast_exit"
+    pause until screen "say"
+    assert eval starter_cave_run is None and renpy.showing("nyra happy")
+    advance until id "hud_inventory"
+    assert eval shower_hint_day == calendar_elapsed_days()
+    run SetDict(world_state,"current_location","dormitory_5_bathroom")
+    run Jump("academy_location")
+    click id "take_shower"
+    pause until id "take_shower"
+    assert eval nyra_energy["regular"]==4 and outings_since_shower==0
+    run SetDict(nyra_energy,"regular",energy_capacity-1)
+    click id "take_shower"
+    pause until id "take_shower"
+    assert eval nyra_energy["regular"]==energy_capacity
