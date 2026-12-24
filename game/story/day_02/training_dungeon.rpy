@@ -60,13 +60,11 @@ label training_dungeon_explore:
             $ training_run["side_open"] = True
         $ training_run["room"] = training_target
     elif training_action == "niche":
-        $ training_run["niche_checked"] = True
-        $ training_run["slime"] += training_search_slime
+        $ training_search(False)
         window auto
         "Найра собирает слизь со стенок ниши."
     elif training_action == "search_side":
-        $ training_run["side_collected"] = True
-        $ training_run["slime"] += training_side_slime
+        $ training_search(True)
         window auto
         "За дверью Найра находит ещё немного слизи. Теперь можно вернуться к развилке."
     jump training_dungeon_explore

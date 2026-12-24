@@ -60,3 +60,27 @@ init python:
         extra = renpy.random.random()<daily_food_bonuses.get("loot",0)/100.
         key,count = loot_resource(group,"monster",loot_budget("normal",1,difficulty) if budget is None else budget,1+int(extra))
         return {key:count} if key else {}
+
+    def exploration_loot(profile,items,gold=0,difficulty=1,bonus=False,guaranteed=False):
+        # Сначала обещанные находки, затем один бросок из остатка.
+        left = loot_budget(profile,player["level"],difficulty)
+        coins = min(left,gold)
+        left -= coins
+        result = {}
+        for key,count in items:
+            if guaranteed or key=="silverleaf":
+                if key!="silverleaf":
+                    left = max(0,left-count*resource_vp(key))
+                result[key] = result.get(key,0)+count
+                continue
+            item,qty = loot_resource((key,),profile,left,count)
+            if item and qty:
+                result[item] = result.get(item,0)+qty
+                left -= qty*resource_vp(item)
+        if bonus and gear_roll(20+equipment_bonus("loot_bonus")):
+            pool = ["slime_gel","root_fiber","peppermint"]
+            pool.extend(k for k in tonic_items if power_rank(k)<=difficulty)
+            item,qty = loot_resource(pool,profile,left,1)
+            if item:
+                result[item] = result.get(item,0)+qty
+        return coins,result

@@ -110,3 +110,16 @@ init python:
     def training_record_encounter(room_id, outcome):
         key = "bypassed" if outcome == "bypassed" else "resolved"
         training_run[key] = training_run.get(key, ()) + (room_id,)
+
+    def training_search(side):
+        flag = "side_collected" if side else "niche_checked"
+        if not training_run or training_run.get(flag):
+            return
+        count = training_side_slime if side else training_search_slime
+        _,items = exploration_loot("explore" if side else "cache",(("slime",count),),bonus=True)
+        training_run[flag] = True
+        training_run["slime"] += items.pop("slime",0)
+        bag = training_run.setdefault("materials",{})
+        for key,n in items.items():
+            bag[key] = bag.get(key,0)+n
+            renpy.notify(forge_item_name(key)+" ×"+str(n))

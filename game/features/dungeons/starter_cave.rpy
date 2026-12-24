@@ -228,6 +228,16 @@ init python:
                 starter_cave_roll_room_background(destination, previous_background)
                 starter_cave_state["entry_from"] = room_id
                 starter_cave_state["room"] = destination
+                visited = starter_cave_run.setdefault("visited",["entrance"])
+                if destination not in visited:
+                    visited.append(destination)
+                    quest_event("room",destination)
+                    if (len(visited)-1)%4==0:
+                        _,items = exploration_loot("explore",(),difficulty=starter_cave_difficulty(),bonus=True)
+                        for key,n in items.items():
+                            bag = starter_cave_run["loot"]
+                            bag[key] = bag.get(key,0)+n
+                            renpy.notify(_("Исследование") + " · " + forge_item_name(key))
                 sneak = starter_cave_state.setdefault("sneak",{})
                 if destination not in sneak and not starter_cave_current_rooms()[destination].get("boss"):
                     sneak[destination] = gear_roll(equipment_bonus("stealth"))
@@ -387,6 +397,8 @@ init python:
                 and not starter_cave_finding_problem(finding_id))
 
     def starter_cave_harvest(finding_id):
+        if not starter_cave_run or starter_cave_state["findings"].get(finding_id)=="depleted":
+            return
         if starter_cave_state["findings"].get(finding_id) != "found" or starter_cave_finding_locked(finding_id):
             return
         finding = starter_cave_findings[finding_id]
@@ -412,6 +424,7 @@ init python:
         item_id = finding.get("item")
         amount = finding.get("amount", 0)
         uses_left = None
+        gold = finding.get("gold",0)
         if tool:
             yields = starter_cave_state.setdefault("mining_yields", {})
             if finding_id not in yields:
@@ -428,16 +441,27 @@ init python:
                 return
             nyra_record_stat("ore_mined", amount)
             quest_event("gather", item_id, amount)
-        elif item_id and (not power_available(item_id,"cache") or not inventory_add(item_id, amount)):
-            renpy.notify(_("В сумке нет места для находки."))
-            return
+        else:
+            rolls = starter_cave_state.setdefault("cache_rolls",{})
+            if finding_id not in rolls:
+                pool = ((item_id,amount),) if item_id else ()
+                rolls[finding_id] = exploration_loot("cache",pool,gold,starter_cave_difficulty(),True)
+            gold,items = rolls[finding_id]
+            if not inventory_can_exchange({},items):
+                renpy.notify(_("В сумке нет места для находки."))
+                return
+            for key,count in items.items():
+                inventory_add(key,count)
+            if item_id:
+                amount = items.get(item_id,0)
         if finding["energy"]:
             energy_spend(finding["energy"])
-        gold = finding.get("gold", 0)
         starter_cave_run["gold"] += gold
         starter_cave_state["findings"][finding_id] = "depleted"
         messages = []
-        if item_id:
+        if not tool:
+            messages.extend("{} ×{}".format(forge_item_name(k),n) for k,n in items.items())
+        elif item_id:
             message = renpy.translate_string(_("Получено: {item} ×{amount}."))
             name = renpy.translate_string(item_database[item_id]["name"])
             messages.append(message.format(item=name, amount=amount))
