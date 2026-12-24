@@ -20,7 +20,8 @@ screen training_dungeon_actions():
             text renpy.translate_string(room["name"]) size 48 color "#FFF1C1" xalign 0.5
             add Solid("#A48F6B") xysize (travel_width, 2)
 
-            for direction, destination in room["links"].items():
+            for direction in sorted(room["links"], key=lambda d: {"forward":0,"back":2}.get(d,1)):
+                $ destination = room["links"][direction]
                 $ title = renpy.translate_string(dungeon_direction_names[direction])
                 if destination == "side_room" and not training_run["side_open"]:
                     $ title = renpy.translate_string(_("Направо · {cost} ед. энергии")).format(cost=training_side_cost)

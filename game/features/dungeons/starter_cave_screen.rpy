@@ -22,7 +22,8 @@ screen starter_cave_actions(interactive=True):
             text renpy.translate_string(room["name"]) size 48 color "#FFF1C1" xalign 0.5
             add Solid("#A48F6B") xysize (travel_width, 2)
 
-            for direction, destination in room["links"].items():
+            for direction in sorted(room["links"], key=lambda d: {"forward":0,"back":2}.get(d,1)):
+                $ destination = room["links"][direction]
                 $ can_move = interactive and starter_cave_can_move(room_id, direction)
                 $ direction_label = dungeon_direction_names[direction]
                 $ risk = room.get("route_risks", {}).get(direction)
@@ -55,6 +56,9 @@ screen starter_cave_actions(interactive=True):
 
             if room_id == "entrance":
                 use travel_button("starter_cave_leave", _("Выйти на площадку"), Return(("flee", None)),
+                                  travel_width, direction="exit", enabled=interactive)
+            elif starter_cave_state["completed"]:
+                use travel_button("starter_cave_fast_exit", _("Идти на выход"), Return(("flee", None)),
                                   travel_width, direction="exit", enabled=interactive)
             if room.get("boss") and starter_cave_state["completed"]:
                 text _("Пещера пройдена") id "starter_cave_completed" size 36 color "#A6E2B9"

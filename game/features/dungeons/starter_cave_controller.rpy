@@ -110,7 +110,9 @@ label starter_cave_explore:
             if not _return:
                 jump starter_cave_explore
         $ cave_hazard = starter_cave_harvest(cave_target)
-        if cave_hazard == "trap":
+        if isinstance(cave_hazard, tuple) and cave_hazard[0] == "chest":
+            call screen chest_arrival(cave_hazard[1], cave_hazard[2])
+        elif cave_hazard == "trap":
             window auto
             $ cave_trap_kind = starter_cave_findings[cave_target].get("trap_kind")
             if cave_trap_kind == "rope":
@@ -178,9 +180,11 @@ label starter_cave_exit:
     hide screen hud
     call training_show_grounds from starter_cave_exit_grounds
     window auto
+    show nyra happy at nyra_outing_jump
     "Добыча из пещеры · золото: [cave_gold], предметы в сумке: [cave_items]."
     if starter_cave_waiting_loot:
         "Часть добычи оставлена у инструктора. За ней можно вернуться, освободив место в сумке."
+    call outing_shower_hint
     jump academy_location
 
 label starter_cave_defeat:

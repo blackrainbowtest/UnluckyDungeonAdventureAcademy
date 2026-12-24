@@ -76,3 +76,13 @@ style nyra_bed_button is modal_action_button:
 
 style nyra_bed_button_text is modal_action_button_text:
     insensitive_color "#B6A5BF"
+
+label academy_shower:
+    $ shower_gain = _energy_fill("regular", 2)
+    $ outings_since_shower = 0
+    window auto
+    if shower_gain:
+        "После душа Найра чувствует себя бодрее. Энергия +[shower_gain]."
+    else:
+        "Найра смыла с себя пыль. Энергия не изменилась."
+    jump academy_location

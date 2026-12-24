@@ -419,8 +419,7 @@ init python:
                 return "trap"
             return "mimic"
         if finding.get("loot_profile"):
-            starter_cave_open_chest(finding_id, finding)
-            return
+            return starter_cave_open_chest(finding_id, finding)
         item_id = finding.get("item")
         amount = finding.get("amount", 0)
         uses_left = None
@@ -521,3 +520,5 @@ init python:
             starter_cave_state["findings"][finding_id] = "depleted"
         if messages:
             renpy.notify(" · ".join(messages))
+
+        return ("chest", gold, items)

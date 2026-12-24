@@ -133,9 +133,11 @@ label training_dungeon_exit:
     hide screen training_dungeon_map
     hide screen hud
     call training_show_grounds from training_exit_grounds
+    show nyra happy at nyra_outing_jump
     "Добыча вылазки — золото: [outing_gold], слизь в сумке: [outing_slime]."
     if outing_waiting:
         "У инструктора осталось слизи: [outing_waiting] шт. Её можно забрать, когда в сумке появится место."
+    call outing_shower_hint
     jump academy_location
 
 label training_dungeon_defeat:

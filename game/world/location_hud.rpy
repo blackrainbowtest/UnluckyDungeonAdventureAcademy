@@ -17,6 +17,8 @@ init python:
                 ("room_computer", _("Компьютер"), Show("nyra_computer_desktop")),
                 ("room_bookshelf", _("Книжная полка"), None),
             ))
+        elif location == "dormitory_5_bathroom":
+            activities.append(("take_shower", _("Принять душ"), Jump("academy_shower")))
         elif location == "dormitory_5_kitchen" and day_02_breakfast_cooked:
             activities.append(("kitchen_counter", _("Кухонный столик"), Jump("dormitory_5_cook")))
         elif location == "academy_courtyard":
