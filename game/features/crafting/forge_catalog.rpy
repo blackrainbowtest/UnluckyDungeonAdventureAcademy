@@ -35,6 +35,7 @@ define forge_material_items = {
 }
 
 define forge_supply_ids = (
+    "slime_gel", "mana_dust", "silver_ore", "blue_steel_ingot", "mithril_ingot",
     "brushwood", "wood", "charcoal", "fire_slime", "worn_leather", "leather_strip",
     "linen_cloth", "rough_twine", "root_fiber", "soft_resin", "fine_down", "stone",
     "copper_ore", "tin_ore", "iron_ore", "copper_ingot", "iron_ingot", "bronze_ingot", "quartz", "chitin",

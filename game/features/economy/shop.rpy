@@ -22,11 +22,15 @@ define academy_shop_buy_stock = (
     ("pickaxe", academy_pickaxe_price),
     ("lockpick", academy_lockpick_price),
     *nyra_equipment_prices.items(),
+    *((k,item_database[k]["value"]) for k in tonic_items if item_database[k]["rarity"]=="uncommon"),
 )
 define expedition_shop_buy_stock = tuple((item_id, item_database[item_id]["value"]) for item_id in (
     "gear_bronze_helm", "gear_ranger_boots", "gear_silver_buckler", "gear_azure_rapier", "gear_sapphire_ring",
-    "blue_steel_ingot", "silver_wire", "lapis_lazuli",
-))
+    "blue_steel_ingot", "silver_wire", "lapis_lazuli", "mana_dust", "silver_ore",
+    "gear_ranger_cloak","gear_blue_vest","gear_blue_legs","gear_blue_shoulders",
+    "gear_moonweave_cloak","gear_moonweave_legs","gear_ember_ring","gear_ember_amulet",
+    "gear_starblade","gear_nightmantle","gear_echo_ring",
+)) + tuple((k,item_database[k]["value"]) for k in tonic_items if item_database[k]["rarity"]=="rare")
 define academy_shop_base_prices = dict(academy_shop_buy_stock)
 define academy_shop_categories = (
     ("all", _("Всё")),
@@ -74,6 +78,9 @@ init python:
                 condition, maximum = 1, 1
             reference = gear_data(stack)["reference_vp"] if equipment_is_unit(stack) else value
             price = market_price(reference,condition/float(maximum),"sell")
+            cap = resale_limit(item_id,stack)
+            if cap is not None:
+                price = min(price,cap)
             if not price:
                 continue
             offers.append((price, index))

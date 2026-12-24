@@ -62,6 +62,8 @@ init python:
         ctx = context or {}
         item = item_database[key]
         rules = item.get("availability",{})
+        if source=="shop" and not market_unlocked(key,ctx.get("shop")):
+            return False
         if source == "shop" and not item.get("tradeable",item.get("sellable",True)):
             return False
         if rules.get("story_sources") and source in rules["story_sources"]:
@@ -199,6 +201,7 @@ init python:
             return None
         return dict(template_id=key,rarity=row.get("rarity","common"),item_level=level,quality_pct=q,stats=stats,negative_stats=negatives,
             effects=effects,set_id=t["set_id"],base_pp=base,spent_pp=spent,reserved_set_pp=reserve,reference_vp=value,
+            resale_limit=math.floor(materials*.9) if source=="craft" and materials else None,
             source_type=source,generation_seed=seed,generation_version=2,bound=row.get("bound",False),quest_locked=False,
             durability_enabled=bool(t["base"]),durability_max=maximum,durability_current=current)
 

@@ -77,6 +77,8 @@ init python:
             academy_orientation_completed = True
         if subject not in academy_completed_subjects:
             academy_completed_subjects += (subject,)
+        if subject=="alchemy":
+            market_refresh_all()
         quest_event("lesson", subject, unique=(calendar_elapsed_days(), subject))
         calendar_set_hour(end)
 

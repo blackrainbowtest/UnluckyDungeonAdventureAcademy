@@ -1,4 +1,5 @@
 label ironclad_workshop:
+    $ market_refresh_all()
     $ forge_last_repair = False
     $ craft_level = 1
     while True:

@@ -53,12 +53,14 @@ label academy_trader:
         $ academy_trader_intro_seen = True
 
     window hide
+    $ market_refresh_all()
     call screen academy_shop
     jump academy_location
 
 label expedition_trader:
     $ nyra_meet_character("merchant")
     window hide
+    $ market_refresh_all()
     call screen academy_shop(expedition=True)
     jump academy_location
 
