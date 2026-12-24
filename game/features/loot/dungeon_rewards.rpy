@@ -1,45 +1,62 @@
+default cave_gear_queue = {}
+
 init python:
-    def dungeon_roll_equipment(difficulty, level, boss=False, reserved=None, rng=None):
+    loot_profiles = dict(normal=(.8,.17,.029,.001,0,0),elite=(.5,.35,.12,.028,.002,0),
+        mini=(.25,.4,.25,.09,.01,0),boss=(.1,.2,.35,.25,.09,.01))
+    loot_budgets = dict(normal=20,strong=50,elite=100,mini=300,boss=1000,world=5000,chest=300,ore=20,cache=50,explore=100)
+    loot_chances = dict(normal=.12,strong=.2,elite=.3,mini=.4,boss=.6,world=1.,chest=.26)
+    def loot_budget(profile,level,difficulty):
+        return round(loot_budgets[profile]*(1+.1*(level-1))*difficulty)
+
+    def dungeon_roll_equipment(difficulty, level, boss=False, reserved=None, rng=None, pending=None, profile=None, remaining=None):
         rng = renpy.random if rng is None else rng
-        chance_scale = 1.0 if boss else 0.55
-        luck = player_loot_luck()
-        reserved = reserved or {}
-        roll = rng.random() * 100
-        cumulative = 0
-        # Roll rank first to keep the rarest ranks rare regardless of collection size.
-        for rarity, minimum, min_level, chance in (
-                ("legendary", 3, 10, 1), ("epic", 3, 5, 4), ("rare", 2, 3, 9), ("uncommon", 1, 1, 16)):
-            if difficulty < minimum or level < min_level:
+        profile = profile or ("boss" if boss else "normal")
+        chance = loot_chances[profile]*(1+player_loot_luck()/32.)*(1+.12*(difficulty-1))
+        if rng.random()>=max(0,min(1,chance)):
+            return {}
+        weights = loot_profiles[dict(chest="elite",strong="normal",world="boss").get(profile,profile)]
+        rank = rng.choices(range(6),weights=weights)[0]
+        source = "chest" if profile=="chest" else "monster"
+        budget = loot_budget(profile,level,difficulty) if remaining is None else remaining
+        for r in range(rank,-1,-1):
+            if level<(1,1,3,5,10,20)[r] or difficulty<(1,1,2,3,3,3)[r]:
                 continue
-            cumulative += chance * (chance_scale + 0.12 * (difficulty - 1) + luck / 32.0)
-            if roll >= cumulative:
-                continue
-            candidates = [item_id for item_id, row in dungeon_equipment_catalog.items() if row[3] == rarity]
-            weights = [(4 if not inventory_has(item_id) and not reserved.get(item_id) else 1)
-                       / item_database[item_id]["value"] for item_id in candidates]
-            return {rng.choices(candidates, weights=weights)[0]: 1}
+            pool = [k for k in nyra_equipment_items if power_rank(k)==r and power_available(k,source)]
+            rng.shuffle(pool)
+            pool.sort(key=lambda k: bool((reserved or {}).get(k)))
+            for key in pool:
+                data = power_generate(key,source,min(level,50),seed=rng.randrange(2**31),budget=budget)
+                if data:
+                    if pending is not None:
+                        pending.setdefault(key,[]).append(data)
+                    return {key:1}
         return {}
 
 init python:
-    def dungeon_roll_forge_material(difficulty, rng=None):
+    def loot_resource(pool,source,budget,count,rng=None):
         rng = renpy.random if rng is None else rng
-        odds = {
-            "common": 54 + 4 * difficulty, "uncommon": 26 + 4 * difficulty,
-            "rare": 10 + 4 * difficulty, "epic": 2 + 2 * difficulty, "legendary": 1,
-        }
-        luck = player_loot_luck()
-        ranks = tuple(odds)[:3 + min(2, max(0, difficulty - 1))]
-        weights = [odds[rank] + (luck / 2 if rank in ("rare", "epic", "legendary") else 0) for rank in ranks]
-        rank = rng.choices(ranks, weights=weights)[0]
-        item_id = rng.choice(forge_chest_materials[rank])
-        return item_id, rng.randint(1, 3) if rank == "common" else rng.randint(1, 2) if rank == "uncommon" else 1
+        eligible = [k for k in pool if power_available(k,source) and 0<resource_vp(k)<=budget]
+        if not eligible:
+            return None,0
+        key = rng.choice(eligible)
+        return key,min(count,budget//resource_vp(key))
 
-init python:
-    def dungeon_roll_material(enemy_id, difficulty=1):
+    def dungeon_roll_forge_material(difficulty, rng=None, remaining=None):
+        rng = renpy.random if rng is None else rng
+        budget = remaining if remaining is not None else loot_budget("chest",1,difficulty)
+        rank = rng.choices(range(6),weights=loot_profiles["elite"])[0]
+        for r in range(min(rank,difficulty+1),-1,-1):
+            key,n = loot_resource(forge_chest_materials.get(power_ranks[r],()),"chest",budget,
+                                  rng.randint(1,max(1,3-r)),rng)
+            if key:
+                return key,n
+        return None,0
+
+    def dungeon_roll_material(enemy_id, difficulty=1, budget=None):
         group = dungeon_material_groups[enemy_id]
-        luck = player_loot_luck()
-        if renpy.random.randrange(100) >= 6 + 4 * difficulty + luck:
+        chance = (.06+.04*difficulty)*(1+player_loot_luck()/32.)
+        if renpy.random.random()>=max(0,min(1,chance)):
             return {}
-        loot_bonus = daily_food_bonuses.get("loot", 0)
-        extra = loot_bonus and renpy.random.randrange(100) < loot_bonus
-        return {renpy.random.choice(tuple(group)): 1 + int(extra)}
+        extra = renpy.random.random()<daily_food_bonuses.get("loot",0)/100.
+        key,count = loot_resource(group,"monster",loot_budget("normal",1,difficulty) if budget is None else budget,1+int(extra))
+        return {key:count} if key else {}

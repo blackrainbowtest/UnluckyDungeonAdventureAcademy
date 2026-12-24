@@ -45,17 +45,8 @@ default player = {
         "passive": "critical_hit"
     },
 
-    "stats": {
-        "atk": 5, # Атака
-        "def": 5, # Защита
-        "matk": 5, # Магическая атака
-        "mdef": 5, # Магическая защита
-        "eva": 5, # Уклонение
-        "spd": 5, # Скорость
-        "vit": 5, # Выносливость
-        "mana": 5, # Магический запас
-        "luck": 5
-    }
+    "role": "fighter",
+    "stats": role_stats("fighter")
 }
 
 default monster_victory_counts = {}
@@ -118,11 +109,13 @@ init python:
     def player_base_stat(stat):
         return player["stats"].get(stat, 5)
 
-    def player_stat_value(stat, pending_points=0):
+    def player_stat_value(stat, pending_points=0, gear=None):
+        def equipped(key):
+            return equipment_bonus(key) if gear is None else gear.get(key,0)
         bonus = momo_bond_attack if stat == "atk" and momo_bond_earned else 0
-        value = player_base_stat(stat) + pending_points + bonus + equipment_bonus(stat) + daily_food_bonuses.get(stat, 0) + satiety_bonus("nyra", stat)
+        value = player_base_stat(stat) + pending_points + bonus + equipped(stat) + daily_food_bonuses.get(stat, 0) + satiety_bonus("nyra", stat)
         if stat == "luck":
-            value = value * (100 + equipment_bonus("luck_percent")) // 100
+            value = value * (100 + equipped("luck_percent")) // 100
         return max(0, value)
 
     def player_save_stat_allocation(draft):
@@ -182,6 +175,7 @@ init python:
         points = (level - previous_level) * player_level_stat_points
         if points:
             player["level"] = level
+            advance_nyra(previous_level,level)
             player["free_points"] = player.get("free_points", 0) + points
         return points
 
@@ -191,8 +185,8 @@ init python:
             player_points_tutorial = True
             player_points_tutorial_seen = True
         if points:
-            message = renpy.translate_string(_("Уровень {level} · +{points} очк. характеристик"))
-            renpy.notify(message.format(level=player["level"], points=points))
+            message = renpy.translate_string(_("Уровень {level} · характеристики +{points} · навыки +{skills}"))
+            renpy.notify(message.format(level=player["level"], points=points, skills=points//player_level_stat_points))
 
     def gain_player_exp(amount):
         if type(amount) is not int or amount <= 0:

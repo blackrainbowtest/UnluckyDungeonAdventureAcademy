@@ -71,12 +71,15 @@ screen academy_shop(expedition=False, cafeteria=False, initial_feedback=None, gu
     $ list_width = panel_width - 2 * inset - 53
     $ list_height = panel_height - list_y - 152
     $ shop_title = _("Припасы Айронклад") if forge_vendor else _("Столовая академии") if cafeteria else _("Лавка экспедиций") if expedition else _("Магазин академии")
+    $ market = None if cafeteria or forge_vendor else "expedition" if expedition else "academy"
     if forge_vendor:
         $ tools_tab = category != "materials"
-        $ visible_stock = [(tool, shop_retail_price(value)) for tool, (_, value) in forge_tools.items()] if tools_tab else [(material, forge_material_buy_price(material)) for material in forge_supply_ids]
+        $ visible_stock = [(tool, shop_retail_price(value)) for tool, (_, value) in forge_tools.items()] if tools_tab else [(material, forge_material_buy_price(material)) for material in forge_supply_ids if market_supply(material,("forge",))]
     else:
         $ buy_stock = academy_lunch_menu.items() if cafeteria else expedition_shop_buy_stock if expedition else academy_shop_buy_stock
         $ stock = [(item_id, shop_retail_price(value)) for item_id, value in buy_stock] if buying else academy_shop_owned_stock()
+        if market and buying:
+            $ stock = [(k,v["price"]) for k,v in market_stock.get(market,{}).get("rows",{}).items() if v["left"]]
         $ visible_stock = [(item_id, price) for item_id, price in stock if category == "all" or academy_shop_category(item_id) == category]
 
     add "gui/overlay/confirm.png"
@@ -163,7 +166,7 @@ screen academy_shop(expedition=False, cafeteria=False, initial_feedback=None, gu
                 if cafeteria:
                     use academy_shop_row("student_lunch", 0, True, list_width, touch, cafeteria=True, guided_lunch=guided_lunch)
                 for item_id, price in visible_stock:
-                    use academy_shop_row(item_id, price, buying, list_width, touch, cafeteria=cafeteria, guided_lunch=guided_lunch, forge_vendor=forge_vendor)
+                    use academy_shop_row(item_id, price, buying, list_width, touch, cafeteria=cafeteria, guided_lunch=guided_lunch, forge_vendor=forge_vendor, market=market)
                 if not visible_stock:
                     text _("В этой категории товаров нет."):
                         id "academy_shop_empty"
@@ -189,7 +192,7 @@ screen academy_shop(expedition=False, cafeteria=False, initial_feedback=None, gu
         use tutorial_focus("academy_shop", "academy_buy_student_lunch")
 
 
-screen academy_shop_row(item_id, price, buying, row_width, touch, cafeteria=False, guided_lunch=False, forge_vendor=False):
+screen academy_shop_row(item_id, price, buying, row_width, touch, cafeteria=False, guided_lunch=False, forge_vendor=False, market=None):
     $ guided_item = guided_lunch and item_id == "student_lunch"
     $ icon_size, price_width, button_size = (156, 236, 152) if touch else (124, 185, 94)
     $ details_width = row_width - icon_size - price_width - button_size - 108
@@ -231,6 +234,17 @@ screen academy_shop_row(item_id, price, buying, row_width, touch, cafeteria=Fals
                 else:
                     use inventory_item_details(item_id, 46 if touch else 38, 34 if touch else 29,
                         inventory_food_quality(sale_stack) if sale_stack else 100)
+                if equipment_is_unit(sale_stack) and gear_data(sale_stack):
+                    use gear_offer(gear_data(sale_stack))
+                if forge_vendor and not tool:
+                    $ available = market_stock["forge"]["rows"][item_id]["left"]
+                    text _("Осталось ×[available]") size 28 color "#FFD992"
+                if market and buying:
+                    $ entry = market_stock[market]["rows"][item_id]
+                    $ available = entry["left"]
+                    text _("Осталось ×[available]") size 28 color "#FFD992"
+                    if entry["instance"]:
+                        use gear_offer(entry["instance"])
                 if not tool:
                     hbox:
                         spacing 24
@@ -266,7 +280,7 @@ screen academy_shop_row(item_id, price, buying, row_width, touch, cafeteria=Fals
                 elif forge_vendor:
                     action Function(forge_buy_tool if tool else forge_buy_material, item_id)
                 else:
-                    action Function(academy_shop_trade, buying, item_id, price)
+                    action Function(academy_shop_trade, buying, item_id, price, market)
                 sensitive (academy_can_take_free_lunch() if item_id == "student_lunch" else not owned_tool and inventory["gold"] >= price if forge_vendor else buying or sale_offer is not None)
 
                 if guided_item:

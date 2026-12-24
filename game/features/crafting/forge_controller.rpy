@@ -1,17 +1,37 @@
 label ironclad_workshop:
     $ forge_last_repair = False
+    $ craft_level = 1
     while True:
         call screen forge_workshop(forge_last_repair)
         if not _return:
+            $ craft_level = 1
             return
         $ forge_last_repair = _return[1] is not None
-        $ forge_job = forge_begin(*_return)
-        if forge_job:
-            call screen forge_minigame(forge_job)
-            $ work_chance = forge_job.chance()
-            $ work_result = forge_resolve(forge_job)
-            $ forge_job = None
-            call screen forge_result(work_result, work_chance, forge_last_repair)
+        if forge_last_repair:
+            $ renpy.notify(repair_commit(_return[1],_return[2]))
+        else:
+            $ forge_job = forge_begin(*_return)
+            if forge_job:
+                if forge_job.automatic:
+                    $ forge_job.stages = [(craft_stage(craft_predict(forge_job.item_id)),1)]
+                else:
+                    call screen craft_gesture(forge_job)
+                    if not _return:
+                        $ forge_job = None
+                    elif forge_job.item_id in sewing_recipes:
+                        $ forge_job.stages = [(_return,1)]
+                    else:
+                        $ forge_job.stages = [(_return,35)]
+                        call screen forge_minigame(forge_job)
+                        if _return == "cancel":
+                            $ forge_job = None
+                        else:
+                            $ forge_job.stages.append((craft_stage(forge_job.chance(),True,forge_job.errors),65))
+                if forge_job:
+                    $ work_chance = craft_quality(forge_job.stages)
+                    $ work_result = forge_resolve(forge_job)
+                    $ forge_job = None
+                    call screen forge_result(work_result, work_chance, forge_last_repair)
 
 label academy_use_alchemy:
     window hide

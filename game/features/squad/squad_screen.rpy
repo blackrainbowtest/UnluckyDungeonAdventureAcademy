@@ -30,6 +30,7 @@ screen nyra_squad_contents(panel_width, panel_height):
                     action [SetDict(squad_view, "selected", index), SetDict(squad_view, "picker", index if npc_id is None else None)]
                     fixed:
                         if npc_id:
+                            text "Lv. {}".format(member_level(npc_id)) size 26 color "#FFD992" pos (4,6)
                             $ portrait = character_portrait(npc_id)
                             if portrait and renpy.loadable(portrait):
                                 add Transform(portrait, xysize=(153, 158), fit="contain") align (0.5, 0.0)
@@ -125,10 +126,14 @@ screen squad_formation_editor(squad_view, roster, locked):
         vbox:
             pos (1220, 573)
             xsize 690
-            spacing 14
-            text squad_display_name(active_id) size 41 color "#FFF1DA" substitute False
-            if active_id != "nyra":
-                text squad_roles[active_id][0] size 29 color "#DDBBFA"
+            spacing 7
+            $ points = (player if active_id=="nyra" else companion_progress[active_id])["free_points"]
+            $ skills = character_skill_points[active_id]
+            textbutton _("Развитие · [points] / [skills]"):
+                style "modal_action_button"
+                xysize (670,106)
+                text_size 33
+                action Show("member_growth",owner=active_id)
             hbox:
                 spacing 18
                 text renpy.translate_string(_("Сытость: {value}%")).format(value=satiety_value(active_id)) size 28 color "#FFD992" yalign 0.5
@@ -139,7 +144,6 @@ screen squad_formation_editor(squad_view, roster, locked):
                         text_size 26
                         sensitive (squad_battle is None)
                         action Show("squad_feed_picker", npc_id=active_id)
-            text _("Выбери клетку, чтобы переставить бойца.") size 28 color "#E9DCEF"
             grid 2 5:
                 allow_underfull True
                 spacing 12
@@ -230,4 +234,97 @@ screen squad_passive_picker(npc_id):
                         text renpy.translate_string(name) size 36 color ("#FFE2A3" if passive == chosen else "#FFF1DA")
                         text summary size 29 color "#DDBBFA" substitute False
                         text renpy.translate_string(description) size 29 color "#E9DCEF"
-            text _("Талант растёт от подходящих попаданий. За уровень его шанс повышается на 2 процентных пункта.") size 28 color "#E9DCEF"
+            $ available_skills = character_skill_points[npc_id]
+            textbutton _("Вложить очки навыков · [available_skills]"):
+                style "modal_action_button"
+                xsize 1250
+                ysize 112
+                action Show("member_growth",owner=npc_id,open_skills=True)
+
+screen nyra_role_picker():
+    modal True
+    zorder 210
+    key "game_menu" action Hide("nyra_role_picker")
+    use nyra_player_panel(_("Роль Найры"), _("Закрыть"), Hide("nyra_role_picker"), (1800,1050)):
+        vbox:
+            pos (95,175)
+            spacing 26
+            text _("Роль задаёт стартовые характеристики и прирост за уровень. Твои очки сохранятся.") size 32 xmaximum 1560
+            for role in ("fighter","mage","tank"):
+                button:
+                    style "modal_action_button"
+                    xysize (1580,188)
+                    selected (player["role"]==role)
+                    action [Function(creation_role,role),Hide("nyra_role_picker")]
+                    vbox:
+                        align (.5,.5)
+                        spacing 10
+                        text renpy.translate_string(growth_roles[role][0]) size 40 color "#FFE2A3" xalign .5
+                        text role_summary(role) size 32 color "#FFF1DA" xalign .5
+
+screen member_growth(owner,open_skills=False):
+    modal True
+    zorder 165
+    default draft = {}
+    default skills_tab = open_skills
+    key "game_menu" action Hide("member_growth")
+    $ record = player if owner=="nyra" else companion_progress[owner]
+    $ level = member_level(owner)
+    $ role = member_role(owner)
+    $ title = "{} · {} · Lv. {}".format(squad_display_name(owner),renpy.translate_string(growth_roles[role][0]),level)
+    $ stats_left = record["free_points"]-sum(draft.get(k,0) for k,label in nyra_stat_labels)
+    $ skill_left = character_skill_points[owner]-sum(draft.get(k,0) for k in combat_passives[owner])
+    $ stats = squad_allied_stats(owner)
+    $ xp = record["exp"]-player_exp_for_level(level)
+    $ needed = player_exp_for_level(level+1)-player_exp_for_level(level)
+    $ can_edit = growth_can_edit(owner)
+    use nyra_player_panel(title,_("Закрыть"),Hide("member_growth"),(2040,1310)):
+        vbox:
+            pos (110,165)
+            spacing 16
+            text role_summary(role) size 32 color "#FFD992"
+            hbox:
+                spacing 30
+                bar value StaticValue(xp,needed) xysize (1370,28) yalign .5
+                text "[xp] / [needed] XP" size 32 color "#FFF1DA"
+            hbox:
+                spacing 20
+                textbutton _("Характеристики · [stats_left]") style "modal_action_button" xysize (830,118) selected (not skills_tab) action SetScreenVariable("skills_tab",False)
+                textbutton _("Навыки · [skill_left]") style "modal_action_button" xysize (830,118) selected skills_tab action SetScreenVariable("skills_tab",True)
+            viewport:
+                id "growth_scroll"
+                xysize (1810,615)
+                draggable True
+                mousewheel True
+                scrollbars "vertical"
+                vbox:
+                    spacing 14
+                    if skills_tab:
+                        text _("Очко даёт +2 п.п. к шансу. Практика тоже повышает шанс. Действует выбранный талант.") size 29 color "#DDBBFA" xmaximum 1680
+                        for key,(name,description,base,effect) in combat_passives[owner].items():
+                            $ equipped = combat_passive_selected(owner)==key
+                            $ invested = character_skill_ranks.get(key,0)+draft.get(key,0)
+                            $ chance = combat_passive_chance(owner,key)+2*draft.get(key,0)
+                            hbox:
+                                spacing 20
+                                vbox:
+                                    xsize 1120
+                                    text "{}{} · {}/{} · {}%".format("✓ " if equipped else "",renpy.translate_string(name),invested,growth_skill_cap,chance) size 36 color "#FFE2A3"
+                                    text renpy.translate_string(description) size 29 color "#E9DCEF"
+                                use growth_controls(owner,draft,key,can_edit,skill_left>0 and invested<growth_skill_cap)
+                    else:
+                        for key,label in nyra_stat_labels:
+                            hbox:
+                                spacing 20
+                                text renpy.translate_string(label) size 36 color "#FFF1DA" xsize 800 yalign .5
+                                text str(stats[key]+draft.get(key,0)) size 40 color "#FFE2A3" xsize 300 yalign .5
+                                use growth_controls(owner,draft,key,can_edit,stats_left>0)
+            hbox:
+                spacing 22
+                textbutton _("Сохранить") style "modal_primary_button" xysize (750,122) sensitive (can_edit and sum(draft.values())>0) action Function(growth_save,owner,draft)
+                textbutton _("Сбросить изменения") style "modal_action_button" xysize (850,122) action Function(draft.clear)
+
+screen growth_controls(owner,draft,key,can_edit,available):
+    textbutton "−" style "modal_action_button" xysize (175,120) sensitive (can_edit and draft.get(key,0)>0) action Function(growth_adjust,owner,draft,key,-1)
+    text "+{}".format(draft.get(key,0)) size 34 color "#A9EDC2" yalign .5 xsize 100
+    textbutton "+" style "modal_action_button" xysize (175,120) sensitive (can_edit and available) action Function(growth_adjust,owner,draft,key,1)

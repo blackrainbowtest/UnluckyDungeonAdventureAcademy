@@ -96,7 +96,7 @@ screen day_02_breakfast_counter(wrong_recipe, tutorial, freeform=False, target=N
                         action Function(kitchen_select_recipe, kitchen_active_recipe)
                     if purchasable:
                         $ price_text = renpy.translate_string(_("Докупить за {cost} зол.")).format(cost=cost)
-                        $ prices = {item_id: shop_retail_price(academy_shop_base_prices[item_id]) for item_id in purchasable}
+                        $ prices = {item_id: market_stock["academy"]["rows"][item_id]["price"] for item_id in purchasable}
                         textbutton price_text:
                             id "kitchen_purchase_missing"
                             style "cooking_button"

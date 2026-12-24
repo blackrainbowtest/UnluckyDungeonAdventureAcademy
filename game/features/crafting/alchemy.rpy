@@ -10,6 +10,8 @@ init python:
             super(AlchemyCircle, self).__init__()
             self.potion = potion
             self.preview = preview
+            self.errors = 0
+            self.settled = False
             self.size = 400 if preview else 1000
             center = self.size // 2
             radius = 168 if preview else 420
@@ -55,17 +57,19 @@ init python:
                 edge = tuple(sorted((self.last, node)))
                 self.edges.add(edge)
                 self.wrong = edge not in self.target
+                if self.wrong:
+                    self.errors = getattr(self,"errors",0)+1
             self.last = node
 
         def event(self, ev, x, y, st):
-            if self.preview:
+            if self.preview or getattr(self,"settled",False):
                 return
             down = ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1
             up = ev.type == pygame.MOUSEBUTTONUP and ev.button == 1
             if not down and (self.pointer is None or not (up or ev.type == pygame.MOUSEMOTION)):
                 return
             # У ребра стрелки до соседней точки всего 56 пикселей.
-            hit_radius = 48 if ev.type == pygame.MOUSEMOTION else 78
+            hit_radius = 48 if ev.type == pygame.MOUSEMOTION else 78+3*(craft_mastery_level("alchemy")-1)
             node = next((i for i, (nx, ny) in enumerate(self.nodes)
                          if (x - nx)**2 + (y - ny)**2 <= hit_radius**2), None)
             if down:
@@ -83,7 +87,8 @@ init python:
                 if self.edges == self.target:
                     self.clear()
                     renpy.hide_screen("alchemy_drawing")
-                    alchemy_brew(self.potion)
+                    self.settled = True
+                    alchemy_brew(self.potion,errors=getattr(self,"errors",0))
                 renpy.restart_interaction()
             raise renpy.IgnoreEvent()
 

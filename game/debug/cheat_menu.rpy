@@ -41,15 +41,24 @@ init python:
 
         lost_points = (current_level - new_level) * player_level_stat_points
         # Reclaim invested points only when the unspent balance cannot cover the lost levels.
+        floors = role_stats(player["role"],current_level)
         for stat in reversed(player["stats"]):
             if player["free_points"] >= lost_points:
                 break
-            while player["free_points"] < lost_points and player["stats"][stat] > 5:
+            while player["free_points"] < lost_points and player["stats"][stat] > floors[stat]:
                 change_nyra_stat(stat, -1)
 
         player["free_points"] = max(0, player["free_points"] - lost_points)
         player["exp"] = new_xp
         player["level"] = new_level
+        if new_level<current_level:
+            advance_nyra(current_level,new_level)
+            player["hp"] = max(1,player["hp"])
+            for passive in combat_passives["nyra"]:
+                refund = min(character_skill_ranks.get(passive,0),max(0,-character_skill_points["nyra"]))
+                if refund:
+                    character_skill_ranks[passive] -= refund
+                    character_skill_points["nyra"] += refund
 
     def cheat_apply(action, *args):
         action(*args)

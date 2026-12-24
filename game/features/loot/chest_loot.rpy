@@ -7,11 +7,12 @@ init python:
         min_budget, max_budget = profile["item_budget"]
         budget = min(max_budget, min_budget + score)
         min_price, max_price = profile["unit_price"]
-        shop_prices = dict(academy_shop_buy_stock)
         regular = []
         bonus = {}
 
         for item_id, entry in profile["items"].items():
+            if not power_available(item_id,"chest"):
+                continue
             rarity = item_database[item_id].get("rarity")
             low, high = entry["quantity"]
             rule = chest_bonus_drop_rules.get(rarity, {})
@@ -24,7 +25,7 @@ init python:
                     bonus[item_id] = rng.randint(low, high)
                 continue
 
-            price = shop_prices.get(item_id, entry.get("value"))
+            price = resource_vp(item_id)
             if price and min_price <= price <= max_price:
                 regular.append((item_id, price, low, high, chance))
 
@@ -48,7 +49,7 @@ init python:
                 if total + price * quantity <= budget
             }
         if not any(minimum <= total for total in reachable[0]):
-            raise ValueError("Chest loot pool cannot meet its minimum item budget.")
+            return {}
 
         items = {}
         spent = 0
@@ -69,7 +70,7 @@ init python:
         contents["gold"] = 0
         taken = {}
         for item_id, quantity in list(contents["items"].items()):
-            delivered = dungeon_deliver_item(item_id, quantity)
+            delivered = dungeon_deliver_item(item_id, quantity,contents.get("gear"))
             if delivered:
                 taken[item_id] = delivered
             if delivered == quantity:

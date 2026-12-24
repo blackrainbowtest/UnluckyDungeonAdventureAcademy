@@ -29,6 +29,8 @@ init python:
         return inventory_capacity_with_bag(equipment_stack(nyra_equipped.get("bag")))
 
     def inventory_capacity_with_bag(stack):
+        if gear_data(stack).get("generation_version")==2:
+            return inventory_resource_slots + gear_data(stack)["stats"].get("slots",0)
         level = item_database[stack[0]].get("bag_level", 1) if stack else 0
         return inventory_resource_slots + inventory_bag_bonuses[level]
 
@@ -90,7 +92,9 @@ init python:
             amount -= added
         return True
 
-    def inventory_add(item_id, amount=1, allow_overflow=False, food_quality=100):
+    def inventory_add(item_id, amount=1, allow_overflow=False, food_quality=100, instance=None):
+        if instance and (amount!=1 or instance["template_id"]!=item_id):
+            return False
         if item_id not in item_database or type(amount) is not int or amount <= 0:
             return False
 
@@ -106,7 +110,7 @@ init python:
         if item_id in nyra_equipment_items:
             for index, stack in enumerate(draft):
                 if stack == (item_id, 1):
-                    draft[index] = equipment_new_stack(item_id)
+                    draft[index] = equipment_new_stack(item_id,instance)
         elif "uses" in item_database[item_id]:
             for index, stack in enumerate(draft):
                 if stack == (item_id, 1):
@@ -180,6 +184,7 @@ init python:
         stack = slots[index]
         left = stack[1] - amount
         if equipment_is_unit(stack):
+            gear_instances.pop(stack[2],None)
             equipment_condition.pop(stack[2], None)
             equipment_max_condition.pop(stack[2], None)
             equipment_craft_qualities.pop(stack[2], None)

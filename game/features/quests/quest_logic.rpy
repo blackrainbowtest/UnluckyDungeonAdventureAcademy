@@ -115,6 +115,7 @@ init python:
         if runs and runs[-1]["state"] == "cancelled" and runs[-1]["period"] == quest_period(definition, now):
             runs.pop()
         runs.append({
+            "rewards":quest_reward(quest_id),
             "state": "accepted", "period": quest_period(definition, now), "progress": {},
             "deadline": now + duration if duration else None,
         })
@@ -134,6 +135,7 @@ init python:
         if quest_tracked == quest_id:
             quest_track(None)
         quest_event("quest", quest_id)
+        quest_refresh_clock()
         renpy.retain_after_load()
         renpy.notify(renpy.translate_string(_("Задание выполнено: {name}")).format(name=quest_name(quest_id)))
 
@@ -235,6 +237,8 @@ init python:
         global quest_clock_high
         now = quest_now()
         quest_clock_high = now
+        for publication_id in quest_definitions:
+            quest_publish(publication_id)
         for quest_id, runs in quest_runs.items():
             if quest_id not in quest_definitions or not runs:
                 continue
@@ -282,7 +286,7 @@ init python:
         if quest_status(quest_id) != "ready":
             return
         definition = quest_definitions[quest_id]
-        rewards = definition["rewards"]
+        rewards = quest_reward(quest_id,quest_current(quest_id))
         delivered = quest_delivery(definition)
         items = rewards.get("items", {})
         if not inventory_can_exchange(delivered, items):
@@ -294,9 +298,10 @@ init python:
         for item, count in delivered.items():
             inventory_remove(item, count)
         for item, amount in items.items():
-            inventory_add(item, amount)
+            inventory_add(item, amount,instance=rewards.get("instances",{}).get(item))
         inventory_gain_gold(rewards.get("gold", 0))
         earned_xp, points = gain_player_exp(rewards.get("xp", 0))
+        companion_gain(squad_members,earned_xp)
         notify_player_level(points)
         for dish in rewards.get("recipes", ()):
             kitchen_learned_recipes[dish] = True
@@ -306,5 +311,6 @@ init python:
         if quest_id == "academy_library_dust" and "library" not in world_state["unlocked_locations"]:
             world_state["unlocked_locations"].append("library")
         quest_event("quest", quest_id)
+        quest_refresh_clock()
         renpy.retain_after_load()
         renpy.notify(_("Награда получена."))

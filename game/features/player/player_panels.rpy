@@ -268,7 +268,7 @@ screen nyra_skills_content(draft):
         ypos 1102
         spacing 36
         for skill, title in craft_mastery_labels:
-            text "{} · {} · {}/5 XP".format(renpy.translate_string(title), craft_mastery_level(skill), craft_mastery.get(skill, 0) % 5):
+            text "{} · {} · {} XP".format(renpy.translate_string(title), craft_mastery_level(skill), craft_mastery.get(skill, 0)):
                 id ("craft_mastery_" + skill)
                 size 29
                 color "#E9B2FF"

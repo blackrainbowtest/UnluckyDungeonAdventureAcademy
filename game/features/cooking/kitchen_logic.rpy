@@ -1,7 +1,7 @@
 default kitchen_learned_recipes = {}
 default kitchen_recipe_successes = {}
 default kitchen_open = False
-define kitchen_mastery_thresholds = (1, 5, 10)
+define kitchen_mastery_thresholds = (1, 3, 6, 12, 20)
 
 init python:
     def kitchen_mastery(dish):
@@ -46,8 +46,12 @@ init python:
             if item_id in prices:
                 portions = item_database[item_id].get("uses", 1)
                 units = (missing + portions - 1) // portions
+                entry = market_supply(item_id,("academy",))
+                if not entry or entry["left"]<units:
+                    unavailable[item_id] = missing
+                    continue
                 available[item_id] = units
-                cost += shop_retail_price(prices[item_id]) * units
+                cost += entry["price"] * units
             else:
                 unavailable[item_id] = missing
         return available, unavailable, cost
@@ -74,6 +78,8 @@ init python:
                     draft, item_id, units, item["max_stack"], limit, metadata):
                 renpy.notify(_("В сумке нет места для всей покупки."))
                 return
+        if not market_reserve_order(available,("academy",)):
+            return
         slots[:] = draft
         inventory_spend_gold(cost)
         for item_id, amount in available.items():
@@ -88,7 +94,7 @@ init python:
             self.use_recipe = use_recipe
             self.settled = False
 
-        def finish(self, quality):
+        def finish(self, quality, automatic=False):
             if self.settled:
                 return False
             self.settled = True
@@ -96,7 +102,8 @@ init python:
                 kitchen_select_recipe(self.dish, retain=False)
             if kitchen_selected_dish() != self.dish:
                 return False
-            return day_02_cook_breakfast(quality=quality)
+            self.stage = craft_stage(quality,True,int(quality<100))
+            return day_02_cook_breakfast(quality=self.stage["score"],automatic=automatic)
 
     class KitchenTiming:
         step_size = 2
@@ -111,6 +118,7 @@ init python:
                 "common": (1, 13), "uncommon": (1, 11), "rare": (2, 9),
                 "epic": (2, 7), "legendary": (3, 6), "mythical": (3, 5),
             }[rank]
+            self.target_radius += 0 if tutorial else craft_mastery_level("cooking")-1
             self.radius = 14 if tutorial else self.target_radius
             self.center = 50 if tutorial else renpy.random.randint(self.radius, 100 - self.radius)
             self.step = 0
@@ -187,7 +195,7 @@ init python:
         if retain:
             renpy.retain_after_load()
 
-    def day_02_cook_breakfast(tutorial=False, quality=100):
+    def day_02_cook_breakfast(tutorial=False, quality=100, automatic=False):
         global day_02_breakfast_slots
         dish = kitchen_selected_dish(tutorial)
         if not dish:
@@ -209,8 +217,7 @@ init python:
         if dish != "spoiled_food":
             if not kitchen_knows_recipe(dish):
                 kitchen_learned_recipes[dish] = True
-            craft_gain("cooking")
-            kitchen_recipe_successes[dish] = kitchen_recipe_successes.get(dish, 0) + 1
+            craft_record("cooking",dish,quality,automatic)
             quest_event("cook", dish)
         return dish
 

@@ -174,13 +174,8 @@ screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_b
                     text renpy.translate_string(_("Срок в игровых часах: {hours}")).format(
                         hours=definition["time_limit_hours"]) size 29 color "#FFC891"
                 text _("Награды") size 34 color "#E9B2FF"
-                $ reward = definition["rewards"]
-                if reward.get("gold"):
-                    text renpy.translate_string(_("Золото: {amount}")).format(amount=reward["gold"]) size 31
-                if reward.get("xp"):
-                    text "+{} XP".format(reward["xp"]) size 31
-                for item, amount in reward.get("items", {}).items():
-                    text "{} ×{}".format(quest_subject_name("obtain", item), amount) size 31
+                $ reward = quest_reward(quest_id,run)
+                use reward_grid(reward)
                 for dish in reward.get("recipes", ()):
                     text renpy.translate_string(_("Рецепт · {name}")).format(name=quest_subject_name("cook", dish)) size 31
                 for npc, amount in reward.get("friendship", {}).items():

@@ -1,0 +1,47 @@
+define enemy_role_ids = {
+    "slime":"sustain", "beetle":"tank", "stone_guardian":"guardian", "cave_bat":"swift",
+    "cave_mimic":"brute", "venom_spider":"swift", "ember_lizard":"brute", "cave_moth":"swift",
+    "moss_slug":"sustain", "cave_rat":"swift", "rootling":"sustain", "frost_crawler":"caster",
+    "crystal_crab":"tank", "mana_wisp":"caster", "sporecap":"sustain", "basalt_construct":"guardian",
+    "ash_salamander":"brute", "blade_stalker":"swift", "acid_centipede":"brute", "sewer_weaver":"guardian",
+}
+# Прирост в десятых долях за уровень. Округление один раз после суммирования.
+define enemy_growth = {
+    "brute": (_("Штурмовик"), (95,26,8,8,5,12,3,3)),
+    "swift": (_("Ловкий охотник"), (65,18,5,4,7,10,8,12)),
+    "tank": (_("Защитник"), (130,15,21,14,10,8,2,0)),
+    "caster": (_("Заклинатель"), (75,12,6,4,17,26,4,5)),
+    "sustain": (_("Живучий"), (120,16,10,18,12,15,2,1)),
+    "guardian": (_("Страж"), (165,22,18,14,14,15,3,2)),
+}
+define enemy_growth_fields = ("hp","attack","armor","endurance","magic_defense","magic_attack","speed","evasion")
+
+init python:
+    def enemy_apply_growth(enemy_id,enemy,base_level,difficulty,risk):
+        role = enemy_role_ids.get(enemy_id,"brute")
+        enemy["role"] = role
+        danger = max(0,difficulty-1)
+        gained = max(0,enemy["level"]-base_level)
+        steps = gained+danger
+        enemy.setdefault("magic_attack",12+round(base_level*1.5))
+        enemy.setdefault("speed",5)
+        original_attack = enemy["attack"]
+        for key,rate in zip(enemy_growth_fields,enemy_growth[role][1]):
+            enemy[key] = enemy.get(key,0)+steps*rate//10
+        enemy["speed"] = min(25,enemy["speed"])
+        enemy["evasion"] = min(60,enemy["evasion"])
+        enemy["hp"] += risk*7+danger*max(1,enemy["hp"]//15)
+        enemy["attack"] += risk*2
+        enemy["armor"] += risk
+        if "charged_attack" in enemy:
+            enemy["charged_attack"] += enemy["attack"]-original_attack+steps
+        if enemy.get("arm_hp"):
+            enemy["arm_hp"] += steps
+        if enemy.get("regen"):
+            enemy["regen"] += steps//3
+        if role=="caster" and not enemy.get("spells"):
+            enemy["spells"] = ("shock",)
+            enemy["mp"] = 6
+        if enemy.get("spells"):
+            enemy["mp"] = enemy.get("mp",0)+steps*(3 if role=="caster" else 1)
+        return enemy

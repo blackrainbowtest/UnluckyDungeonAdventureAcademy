@@ -78,4 +78,5 @@ init python:
 
         monster = dungeon_enemy_stats(monster_id)
         pattern = _("Уровень: {level} · Здоровье: {hp} · Атака: {attack} · Броня: {armor}")
-        return renpy.translate_string(pattern).format(**monster)
+        role = renpy.translate_string(enemy_growth[monster["role"]][0])
+        return role+" · "+renpy.translate_string(pattern).format(**monster)

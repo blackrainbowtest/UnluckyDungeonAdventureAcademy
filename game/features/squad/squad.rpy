@@ -1,7 +1,7 @@
 define 25 squad_roles = {
-    "momo": (_("Боец ближнего боя"), character_sprite("momo"), ("spd", "eva", "atk", "vit")),
+    "momo": (_("Боец ближнего боя"), character_sprite("momo"), ("atk", "spd", "eva", "vit")),
     "aurelia": (_("Паладин"), character_sprite("aurelia"), ("matk", "mana", "mdef", "spd")),
-    "ironclad": (_("Воин-кузнец"), character_sprite("ironclad"), ("def", "vit", "atk", "mdef")),
+    "ironclad": (_("Воин-кузнец"), character_sprite("ironclad"), ("def", "vit", "mdef", "atk")),
 }
 define squad_lines = (_("Передний ряд"), _("Средний ряд"), _("Задний ряд"))
 define squad_line_bonuses = ({"def": 3, "mdef": 1}, {"atk": 2, "matk": 2}, {"eva": 2, "spd": 2})
@@ -61,19 +61,16 @@ init python:
     def squad_sprite(npc_id):
         return character_sprite("nyra", "combat") if npc_id == "nyra" else squad_roles[npc_id][1]
 
-    def squad_allied_stats(npc_id, position=None):
+    def squad_allied_stats(npc_id, position=None, gear=None):
+        if gear is None:
+            gear = gear_totals(equipment_loadout(npc_id))
         if npc_id == "nyra":
-            stats = {key: player_stat_value(key) for key, _label in nyra_stat_labels}
+            stats = {key: player_stat_value(key,gear=gear) for key, _label in nyra_stat_labels}
         else:
-            primary = squad_roles[npc_id][2]
-            stats = {key: 5 for key, _label in nyra_stat_labels}
-            stats[primary[0]] += 3
-            stats[primary[1]] += 2
-            points = (player["level"] - 1) * player_level_stat_points
-            cycle = (primary[0], primary[1], primary[0], primary[2], primary[1], primary[3])
-            for index in range(points):
-                stats[cycle[index % len(cycle)]] += 1
-            stats = {key: max(0, value + equipment_bonus(key, npc_id) + satiety_bonus(npc_id, key)) for key, value in stats.items()}
+            stats = role_stats(member_role(npc_id),member_level(npc_id))
+            for key,amount in companion_progress[npc_id]["assigned"].items():
+                stats[key] += amount
+            stats = {key: max(0, value + gear.get(key,0) + satiety_bonus(npc_id, key)) for key, value in stats.items()}
         if position is not None:
             for key, amount in squad_line_bonuses[position[0]].items():
                 stats[key] += amount
