@@ -437,26 +437,35 @@ screen academy_alchemy_bench():
             pos (90,178)
             spacing 60
             vbox:
-                xsize 780
                 spacing 12
-                for rare in (False,True):
-                    text (_("Редкие") if rare else _("Обычные")) size 40 color "#FFD992"
-                    for key in alchemy_recipes:
-                        if (key in alchemy_variants)==rare and alchemy_known(key):
-                            button:
-                                xysize (760,102)
-                                background Solid("#603D63" if key==recipe else "#34213F")
-                                action [SetScreenVariable("recipe",key),SetScreenVariable("filled",())]
-                                hbox:
-                                    spacing 20
-                                    use alchemy_icon(alchemy_variants[key][0] if rare else key)
-                                    text alchemy_name(key) yalign .5 size 36 color "#FFF1DA"
                 textbutton _("Эксперимент") style "modal_action_button" action [SetScreenVariable("recipe",None),SetScreenVariable("mixture",())]
+                viewport:
+                    xysize (790,855)
+                    mousewheel True
+                    draggable True
+                    scrollbars "vertical"
+                    vbox:
+                        spacing 10
+                        for grade in ("common","uncommon","rare"):
+                            $ group = [k for k in alchemy_recipes if alchemy_known(k) and alchemy_grade(k)==grade]
+                            if group:
+                                text forge_group_titles[grade] size 40 color "#FFD992"
+                                for key in group:
+                                    button:
+                                        xysize (740,102)
+                                        background Solid("#603D63" if key==recipe else "#34213F")
+                                        action [SetScreenVariable("recipe",key),SetScreenVariable("filled",())]
+                                        hbox:
+                                            spacing 20
+                                            use alchemy_icon(alchemy_variants[key][0] if key in alchemy_variants else key)
+                                            text alchemy_name(key) yalign .5 size 34 color "#FFF1DA"
             vbox:
                 spacing 16
                 xsize 1040
                 if recipe:
                     text alchemy_name(recipe) size 52 color "#FFE0A7"
+                    if recipe in tonic_items:
+                        text item_database[recipe]["effect"] size 30 color "#91F5DE"
                     $ available = tuple(k for k,n in alchemy_recipes[recipe] if inventory_ingredient_portions(k)>=n)
                     $ ready = len(available)==len(alchemy_recipes[recipe]) and set(available)==set(filled)
                     for k,n in alchemy_recipes[recipe]:

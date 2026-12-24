@@ -3,7 +3,15 @@ default alchemy_discovered = []
 init python:
     import pygame_sdl2 as pygame
 
+    def alchemy_grade(key):
+        if key in tonic_items:
+            return item_database[key]["rarity"]
+        return "rare" if key in alchemy_variants else "common"
+
     def alchemy_known(key):
+        if key in tonic_items:
+            return key in alchemy_discovered or ("alchemy" in academy_completed_subjects and
+                (len(alchemy_recipes[key])==2 or craft_mastery_level("alchemy")>=2))
         return ("alchemy" in academy_completed_subjects if key in ("health_potion","mana_potion","energy_drink")
                 else key in alchemy_discovered)
 
@@ -124,7 +132,7 @@ screen alchemy_drawing(potion):
             text _("Начни с золотой метки. Нарисуй знак одним движением в любом месте круга. Добавь штрихи на конце для длительного эффекта.") size 32 color "#FFF1DA"
             if circle.result:
                 $ quality, turns, extra = alchemy_properties(potion,*circle.result)
-                text _("Сила [quality]% · ходов [turns] · бонус [extra]") size 32 color "#91F5DE"
+                text _("Сила [quality]% · доп. ходов [turns] · бонус [extra]") size 32 color "#91F5DE"
             elif circle.points:
                 text _("Знак не распознан. Нарисуй ещё раз.") size 32 color "#FFABAE"
             textbutton _("Сварить") style "modal_primary_button" sensitive bool(circle.result) action Function(circle.finish)

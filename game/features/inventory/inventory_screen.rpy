@@ -196,9 +196,9 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                 if selected_stack:
                     $ item_id = selected_stack[0]
                     use inventory_item_details(item_id, 48 if touch else 38, 36 if touch else 30, inventory_food_quality(selected_stack))
-                    if item_id in ("health_potion","mana_potion","energy_drink") and len(selected_stack)>2:
+                    if (item_id in tonic_items or item_id in ("health_potion","mana_potion","energy_drink")) and len(selected_stack)>2:
                         $ strength, turns, extra = selected_stack[2]
-                        text _("Сила [strength]% · ходов [turns] · бонус [extra]") size 28 color "#91F5DE"
+                        text _("Сила [strength]% · доп. ходов [turns] · бонус [extra]") size 28 color "#91F5DE"
                     if equipment_is_unit(selected_stack):
                         use equipment_item_attributes(selected_stack)
                     elif item.get("uses"):

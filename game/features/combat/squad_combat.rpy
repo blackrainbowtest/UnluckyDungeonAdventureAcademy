@@ -140,6 +140,8 @@ init python:
         def targets(self, action):
             if action in squad_attack_actions:
                 return [unit for unit in self.living("enemy") if action != "part" or unit["arm"]]
+            if action in tonic_items:
+                return self.living("ally")
             if action == "heal" or action in squad_potion_actions:
                 stat = "mp" if action == "potion_mp" else "hp"
                 return [unit for unit in self.units.values() if unit["side"] == "ally"
@@ -436,6 +438,13 @@ init python:
                 light_bonus = 5 if actor["key"] == "aurelia" else 0
                 restored = self.change(target, "hp", 8 + 3 * self.stat(actor, "matk") // 2 + light_bonus)
                 self.note(_("{target}: восстановлено {amount} HP."), target=target["name"], amount=restored)
+            elif action in tonic_items:
+                traits = inventory_take_potion(action,potion_index)
+                if not traits:
+                    return False
+                amount,turns = tonic_apply(target,action,traits)
+                self.note(_("{target} · {title} +{amount} на {turns} ход."),target=target["name"],
+                          title=forge_item_name(action),amount=amount,turns=turns)
             elif action in squad_potion_actions:
                 item, stat, amount = squad_potion_actions[action]
                 traits = inventory_take_potion(item,potion_index)
@@ -617,10 +626,10 @@ init python:
                     else:
                         actor["infusions"][resource] -= 1
                 regen = daily_food_bonuses.get("combat_hp_regen", 0) if actor["key"] == "nyra" else 0
-                regen += equipment_bonus("combat_hp_regen", actor["key"])
+                regen += battle_bonus(actor,"combat_hp_regen")
                 self.change(actor, "hp", back + self.stat(actor, "vit") // 4 + regen)
                 self.change(actor, "mp", back + self.stat(actor, "mana") // 3 + battle_bonus(actor,"mp_regen"))
-                actor["tonics"] = {k:(n,t-1) for k,(n,t) in actor.get("tonics",{}).items() if t>1}
+
                 if not skip_talent_tick and actor["buff_turns"]:
                     actor["buff_turns"] -= 1
                     if not actor["buff_turns"] and self.formation_rules:
@@ -637,6 +646,9 @@ init python:
                     del actor["effects"][effect]
                 else:
                     actor["effects"][effect] = turns - 1
+
+            if actor["side"]=="ally":
+                actor["tonics"] = {k:(n,t-1) for k,(n,t) in actor.get("tonics",{}).items() if t>1}
 
         def update_actor(self):
             self.actor = self.next_actor()

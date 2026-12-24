@@ -22,6 +22,7 @@
 # Общий каталог предметов.
 define item_database = {
     **forge_material_items,
+    **tonic_items,
     **nyra_equipment_items,
     **expanded_food_items,
     **kitchen_scroll_items,

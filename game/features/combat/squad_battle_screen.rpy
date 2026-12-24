@@ -183,6 +183,16 @@ screen squad_battle_details(battle, display):
         $ effects = ", ".join(renpy.translate_string(dungeon_effect_specs[key][0]) for key in display["effects"])
         if effects:
             text effects size 27 color combat_muted substitute False
+        if display.get("barrier"):
+            text _("Барьер") + " · " + str(display["barrier"]) size 26 color combat_gold
+        if display.get("tonics"):
+            viewport:
+                ymaximum 144
+                mousewheel True
+                draggable True
+                vbox:
+                    for attr, (strength, duration) in display["tonics"].items():
+                        text "{} +{} · {} ход.".format(forge_item_name("tonic_"+attr),strength,duration) size 25 color combat_gold
         if display.get("data", {}).get("arm_hp"):
             $ part = renpy.translate_string(dungeon_part_name(display["data"]))
             text "{} · {}/{} HP".format(part, display["arm"], display["data"]["arm_hp"]) size 27 color combat_muted
@@ -443,9 +453,15 @@ screen squad_battle_controls(battle):
                             text _("Боевой инвентарь") size 36 color combat_gold
                             if not carried:
                                 text _("Нет боевых предметов") size 30 color combat_muted
-                            for action, item_id, count in carried:
-                                use combat_item_row(item_id, count, SetField(battle, "target_mode", action),
-                                                    "squad_action_" + action, battle.available(action))
+                            if carried:
+                                viewport:
+                                    ymaximum 520
+                                    draggable True
+                                    mousewheel True
+                                    vbox:
+                                        for action, item_id, count in carried:
+                                            use combat_item_row(item_id, count, SetField(battle, "target_mode", action),
+                                                                "squad_action_" + action, battle.available(action))
                             if not battle.formation_rules:
                                 textbutton _("Инвентарь"):
                                     id "squad_full_inventory"
