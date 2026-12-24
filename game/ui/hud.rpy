@@ -102,9 +102,10 @@ screen hud(story_mode=False, location_title=None):
 
                     hbox:
                         yalign 0.5
-                        spacing 18
+                        $ capsules = energy_capsules()
+                        spacing max(3,(398-34*len(capsules))//max(1,len(capsules)-1))
 
-                        for capsule in energy_capsules():
+                        for capsule in capsules:
                             add Transform(
                                 "images/ui/hud/energy/energy_" + capsule + ".webp",
                                 xysize=(34, 76),

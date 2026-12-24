@@ -166,6 +166,13 @@ init python:
                 effects.append(dict(effect))
                 left -= effect["cost"]
         limit = rng.randint(low,high)
+        # Выбираем одно дополнительное свойство по профилю до распределения остатка.
+        eligible = [s for s in weights if s in affix_labels and power_cost(s,1)<=left]
+        if eligible and len(stats)<limit and rng.random()<min(.9,.35+.15*r):
+            chosen = rng.choices(eligible,weights=[weights[s] for s in eligible])[0]
+            stats[chosen] = 1
+            left -= power_cost(chosen,1)
+        weights = {s:w for s,w in weights.items() if s not in affix_labels or s in stats}
         for i in range(sum(v[2] for v in power_keys.values())):
             options = {}
             for s,w in weights.items():
@@ -275,6 +282,8 @@ init python:
         if not gear_instances[serial]["durability_current"]:
             renpy.notify(_("Экипировка сломалась"))
         delta_hp = after.get("max_hp",0)-before.get("max_hp",0)
+        if owner!="nyra":
+            delta_hp += 5*(after.get("vit",0)-before.get("vit",0))
         if delta_hp:
             unit["max_hp"] += delta_hp
             unit["hp"] = min(unit["hp"],unit["max_hp"])

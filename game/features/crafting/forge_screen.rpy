@@ -392,7 +392,7 @@ screen forge_minigame(job):
             size 34
             color "#FFF1C1"
         if job.repair_serial is None:
-            text _("До 30% — провал · 31–74% — слабые бонусы · 75–79% — обычные · 80–100% — повышенные"):
+            text _("До 30% — провал. Выше 30% качество увеличивает бюджет свойств и прочность."):
                 align (0.5, 0.95)
                 size 29
                 color "#FFD992"

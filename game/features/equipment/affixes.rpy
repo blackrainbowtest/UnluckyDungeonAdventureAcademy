@@ -23,8 +23,7 @@ init 1 python:
     power_prices["stun_resistance"] = 12
     power_pairs.update(mana=("atk",),vit=("spd",),mdef=("atk",),accuracy=("def",))
     power_sets.update(moonweave={2:{"mana":2,"magic_penetration":2}},
-                      ranger={2:{"spd":1,"accuracy":2}}, ember={2:{"matk":2,"fire_resistance":5}})
-    power_sets["bronze"][7] = {"max_hp":10}
+                      ranger={2:{"max_hp":6,"mdef":1}}, ember={2:{"matk":2,"fire_resistance":5}})
     power_sets["blue"][3]["block_chance"] = 1
     power_sets["bronze"][2]["max_hp"] = 2
     field_affixes = ("max_energy","energy_recovery","hunger_reduction","stealth","loot_bonus",

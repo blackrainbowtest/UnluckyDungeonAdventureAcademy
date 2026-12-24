@@ -105,6 +105,9 @@ init python:
         def preview(self, count=5):
             times = {unit["key"]: unit["time"] for unit in self.living()}
             result = []
+            if self.actor in times and count and getattr(self,"bonus_active",False):
+                result.append(self.actor)
+                count -= 1
             for index in range(count):
                 if not times:
                     break
@@ -334,7 +337,10 @@ init python:
             else:
                 dealt = -self.change(target, "hp", -damage)
                 if dealt:
-                    self.change(actor,"hp",dealt*battle_bonus(actor,"lifesteal")//100)
+                    total = actor.get("drain_credit",0)+dealt*battle_bonus(actor,"lifesteal")
+                    recovered,actor["drain_credit"] = divmod(total,100)
+                    if recovered:
+                        self.change(actor,"hp",recovered)
                 if shadow_spell and target["hp"]:
                     target["effects"]["slow"] = max(2, target["effects"].get("slow", 0))
                     self.note(_("Теневой удар → {target}: {damage} урона и −2 к скорости."), target=target["name"], damage=damage)
@@ -401,7 +407,7 @@ init python:
             if not self.retreat and (self.formation_rules or self.living("enemy")):
                 self.advance(actor, self.turn_delay_action, skip_talent_tick=self.turn_used_talent)
             if actor.pop("extra_pending",False) and actor["hp"]:
-                actor["time"] = min(a["time"] for a in self.living())-1
+                self.bonus_actor = actor["key"]
             self.action_budget = None
             self.turn_delay_action = None
             self.turn_used_talent = False
@@ -413,6 +419,8 @@ init python:
             self.prepare_actor()
             if action == "end_turn":
                 self.feedback = ""
+                if "stun" in actor["effects"]:
+                    self.note(_("{actor} пропускает ход из-за оглушения."),actor=actor["name"])
                 self.end_ally_turn(actor)
                 return True
             target = None if action == "inventory_use" else self.units.get(target_key)
@@ -504,7 +512,10 @@ init python:
             charging = actor["charging"]
             if "stun" in actor["effects"] or "freeze" in actor["effects"]:
                 actor["charging"] = None
-                self.note(_("{actor} пропускает ход из-за оглушения."), actor=actor["name"])
+                if "freeze" in actor["effects"]:
+                    self.note(_("{actor} пропускает ход из-за заморозки."),actor=actor["name"])
+                else:
+                    self.note(_("{actor} пропускает ход из-за оглушения."), actor=actor["name"])
             elif actor["staggered"]:
                 actor["staggered"] = False
                 self.note(_("{actor} пропускает ход после поломки части тела."), actor=actor["name"])
@@ -546,7 +557,8 @@ init python:
                 if regenerated:
                     self.feedback += " " + dungeon_combat_note(_("Противник восстанавливает {hp} HP."), hp=regenerated)
                 actor["charging"] = None
-            self.advance(actor, "charge" if actor["charging"] else None)
+            if actor["hp"]:
+                self.advance(actor, "charge" if actor["charging"] else None)
 
         def enemy_damage(self, actor, damage):
             return max(1, int(damage * (0.75 if "fear" in actor["effects"] else 1.0)))
@@ -597,7 +609,7 @@ init python:
             damage = self.receive_hit(actor,target,damage,element)
             if effect and self.resisted(target,effect):
                 effect = None
-            if charged and target["hp"] and not self.resisted(target,"stun"):
+            if charged and target["hp"] and gear_roll(35) and not self.resisted(target,"stun"):
                 self.add_effect(target,"stun")
             ward = False
             if target["hp"] and effect == "drain":
@@ -614,7 +626,8 @@ init python:
                 self.feedback += " " + renpy.translate_string(_("Венец рассеивает паутину."))
 
         def advance(self, actor, action, skip_talent_tick=False):
-            actor["time"] += self.gap(actor, action)
+            if not getattr(self,"bonus_active",False):
+                actor["time"] += self.gap(actor, action)
             if action == "charge":
                 actor["time"] = max(actor["time"], min(unit["time"] for unit in self.living("ally")) + int(self.formation_rules))
             back = 3 if self.formation_rules and actor.get("line", actor["cell"][0]) == 2 else 0
@@ -651,7 +664,10 @@ init python:
                 actor["tonics"] = {k:(n,t-1) for k,(n,t) in actor.get("tonics",{}).items() if t>1}
 
         def update_actor(self):
-            self.actor = self.next_actor()
+            bonus = getattr(self,"bonus_actor",None)
+            self.bonus_active = bool(bonus)
+            self.actor = bonus or self.next_actor()
+            self.bonus_actor = None
             self.heavy_pose = None
             if self.actor is not None:
                 self.inspect(self.actor)

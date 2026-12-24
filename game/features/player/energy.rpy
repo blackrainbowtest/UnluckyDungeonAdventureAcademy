@@ -68,7 +68,7 @@ init python:
 
     def energy_capsules():
         if nyra_energy["locked"]:
-            return ("unavailable",) * energy_capacity
+            return ("unavailable",) * (energy_capacity+equipment_bonus("max_energy"))
         return (
             ("active",) * nyra_energy["regular"]
             + ("bonus",) * nyra_energy["bonus"]

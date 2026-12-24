@@ -31,6 +31,8 @@ label ironclad_workshop:
                 if forge_job:
                     $ work_chance = craft_quality(forge_job.stages)
                     $ work_result = forge_resolve(forge_job)
+                    if craft_result:
+                        $ work_chance = craft_result["quality_pct"]
                     $ forge_job = None
                     call screen forge_result(work_result, work_chance, forge_last_repair)
 

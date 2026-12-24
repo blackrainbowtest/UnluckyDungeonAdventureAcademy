@@ -231,6 +231,10 @@ screen gear_description(data):
         if data.get("set_id"):
             $ title = gear_set_names[data["set_id"]]
             text _("Комплект · [title]") size 28 color "#99EBA8"
+            $ labels = dict(tuple(nyra_stat_labels)+equipment_stat_labels)
+            for threshold, bonuses in sorted(power_sets[data["set_id"]].items()):
+                $ line = ", ".join("{} +{}".format(renpy.translate_string(labels[k]),v) for k,v in bonuses.items())
+                text _("Предметов [threshold] · [line]") size 24 color "#C5B4DB"
         for effect in data["effects"]:
             $ gauge = "HP" if effect["effect_id"]=="heal" else "MP"
             $ probability = round(effect["chance"]*100)

@@ -71,7 +71,9 @@ init python:
         damage, miss = battle.ally_attack_values(actor, target, action)
         if action == "forgebreaker":
             return damage, 100, 0
-        return combat_attack_forecast(damage, miss, actor["first_strike"], actor["key"])
+        damage,hit,critical = combat_attack_forecast(damage,miss,actor["first_strike"],actor["key"])
+        extra = min(100,battle_bonus(actor,"critical_chance"))
+        return damage,hit,round(critical+(100-critical)*extra/100.)
 
     def squad_battle_title(battle, actor, action, title):
         if action == "spell":
