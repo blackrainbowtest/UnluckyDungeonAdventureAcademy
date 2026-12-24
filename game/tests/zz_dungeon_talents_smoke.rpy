@@ -36,7 +36,6 @@ testcase dungeon_talents_world:
     assert eval 14 <= starter_cave_run["gold"] <= 19
     assert eval any(inventory_has(item_id) for item_id in chest_loot_profiles["guardian_chest"]["items"])
     assert id "dungeon_room_enemy"
-    exit
 
 label training_invisibility_smoke_start:
     $ training_permit = True
@@ -64,7 +63,6 @@ testcase training_invisibility_smoke:
     click id "training_move_back"
     assert id "dungeon_room_enemy"
     assert id "training_inspect_niche"
-    exit
 
 label start_talent_preview:
     call screen create_nyra
@@ -77,7 +75,6 @@ testcase dungeon_talent_creation:
     assert id "create_select_endurance"
     click id "create_select_damage"
     assert eval player_talent("physical") == "damage"
-    exit
 
 testcase dungeon_talent_combat:
     run Language(None)
@@ -126,7 +123,6 @@ testcase dungeon_talent_combat:
     click id "squad_end_turn"
     advance until id "squad_menu_attack"
     assert eval squad_battle.units["nyra"]["hp"] > 40 and squad_battle.units["nyra"]["mp"] == 42
-    exit
 
 label dungeon_mimic_smoke_start:
     $ training_permit = True
@@ -155,7 +151,6 @@ testcase dungeon_mimic_smoke:
     advance until screen "say"
     assert eval squad_battle is None
     assert eval monster_victories("cave_mimic") == 1 and not starter_cave_state["completed"]
-    exit
 
 testcase dungeon_quick_dash_smoke:
     run Language(None)
@@ -172,4 +167,3 @@ testcase dungeon_quick_dash_smoke:
     advance until screen "say"
     assert eval player["hp"] == 1 and combat_dash_day == (1, 3)
     assert eval not dungeon_try_emergency_dash() and squad_battle is None
-    exit

@@ -110,7 +110,6 @@ testcase cpa_achievements_rollback:
     assert eval achievement_rank("ACH-01") == 0
     advance until eval achievement_rank("ACH-01") == 3
     assert eval total_monster_victories() == 25
-    exit
 
 testcase cpa_achievements_journal:
     run Language("english")
@@ -137,7 +136,6 @@ testcase cpa_achievements_journal:
     scroll id "achievement_list" amount 4
     assert id "ACH-07"
     run Function(renpy.unlink_save, "cpa-progress")
-    exit
 
 testcase cpa_achievement_reload:
     run Language(None)
@@ -156,7 +154,6 @@ testcase cpa_achievement_reload:
     pause until id "hud_inventory"
     assert eval total_monster_victories() == 10 and achievement_rank("ACH-01") == 2
     run Function(renpy.unlink_save, "cpa-reload")
-    exit
 
 testcase cpa_asset_paths:
     run Language(None)
@@ -167,7 +164,6 @@ testcase cpa_asset_paths:
     assert eval all(renpy.image_size("images/ui/inventory/tab_" + name + ".webp") == (256, 256) for name in ("resources", "equipment"))
     run SetDict(renpy.session, "cpa_dishes", ("apple_oat_crumble", "berry_dessert", "blueberry_curd", "cheese_flatbread", "chickpea_chowder", "cooked_chicken", "forest_cream_soup", "hunter_pita", "lemon_fish_salad", "mint_lemonade", "pepper_chicken", "plum_cheese_toast", "plum_compote", "rosemary_potatoes", "strawberry_pancakes", "tomato_flatbread"))
     assert eval all(renpy.image_size(item_database[dish]["icons"]["small"]) == (256, 256) for dish in renpy.session["cpa_dishes"])
-    exit
 
 testcase cpa_visual_results:
     run Language(None)
@@ -176,7 +172,6 @@ testcase cpa_visual_results:
     run Function(inventory_add, "mana_potion")
     run Function(cpa_check_visual_events)
     assert eval not inventory_has("mana_potion")
-    exit
 
 testcase cpa_combat_input:
     run Language("english")
@@ -213,4 +208,3 @@ testcase cpa_combat_input:
     assert id "squad_hp_nyra"
     assert id "squad_mp_nyra"
     assert not id "squad_mp_enemy_0"
-    exit

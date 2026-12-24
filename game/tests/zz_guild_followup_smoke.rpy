@@ -40,7 +40,6 @@ testcase guild_spider_reroute_smoke:
     assert eval quest_completed(guild_spider_order) and inventory["gold"] == 32
     click id "guild_routes"
     click pos (1280, 650) until eval renpy.get_screen("say") and "теперь это его дом" in renpy.get_screen_variable("what", "say") timeout 15
-    exit
 
 testcase guild_spider_fight_smoke:
     run Language(None)
@@ -58,7 +57,6 @@ testcase guild_spider_fight_smoke:
     click pos (1280, 650) until id "hud_inventory" timeout 15
     assert eval beginner_spider_signs_outcome == "recovered" and monster_victories("venom_spider") == 1
     assert eval quest_status(guild_spider_order) == "ready"
-    exit
 
 label guild_evening_chat_smoke_start:
     $ day_01_completed = True
@@ -78,4 +76,3 @@ testcase guild_evening_chat_smoke:
     assert eval guild_evening_answer == "B" and "пожелавшая остаться буквой" in renpy.get_screen_variable("messages", "story_phone_chat")[-1][1]
     click id "story_phone_next"
     assert eval guild_herb_evening_seen
-    exit

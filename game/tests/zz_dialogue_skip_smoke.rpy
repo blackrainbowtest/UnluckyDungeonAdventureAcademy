@@ -39,7 +39,6 @@ testcase dialogue_skip_smoke:
     assert eval dialogue_skip_test_position("say") == renpy.session["dialogue_skip_test_placement"]
     advance until eval renpy.get_widget("quick_menu", "dialogue_quick_skip") is not None
     assert eval dialogue_skip_test_position("quick_menu") == renpy.session["dialogue_skip_test_placement"]
-    exit
 label redesign_choice_smoke_start:
     $ hud_collapsed = True
     show screen hud(story_mode=True)
@@ -88,4 +87,3 @@ testcase redesign_choice_modes_smoke:
     advance until eval squad_battle is None
     assert eval hud_collapsed
     assert not id "hud_inventory"
-    exit

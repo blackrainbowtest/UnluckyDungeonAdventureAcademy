@@ -1,4 +1,5 @@
 label lockpicking_smoke_start:
+    $ generated_equipment_save = True
     $ training_permit = True
     $ dungeon_combat_taught = True
     $ calendar_start_day(3, 1)
@@ -68,7 +69,6 @@ testcase lockpicking_rules_smoke:
     assert not id "starter_cave_harvest"
     assert eval not starter_cave_finding_locked("guardian_chest")
     assert eval nyra_adventure_stats.get("locks_picked") == nyra_adventure_stats.get("chests_opened") == 1
-    exit
 
 testcase lockpicking_key_smoke:
     run Language("english")
@@ -99,7 +99,6 @@ testcase lockpicking_key_smoke:
     run Function(inventory_add, "guardian_chest_key")
     assert eval not starter_cave_use_chest_key("guardian_chest") and inventory_count("guardian_chest_key") == 1
     assert eval not nyra_adventure_stats.get("locks_picked") and nyra_adventure_stats.get("chests_opened") == 1
-    exit
 
 testcase boss_key_drop_smoke:
     run Language(None)
@@ -117,7 +116,6 @@ testcase boss_key_drop_smoke:
     assert eval inventory_count("guardian_chest_key") == 2
     run Function(starter_cave_use_chest_key, "basalt_chest", _update_screens=False)
     assert eval not starter_cave_finding_locked("basalt_chest") and inventory_count("guardian_chest_key") == 1
-    exit
 
 testcase chest_loot_full_bag:
     run Language(None)
@@ -142,7 +140,6 @@ testcase chest_loot_full_bag:
     pause until eval starter_cave_state["findings"]["guardian_chest"] == "depleted"
     assert eval all(inventory_count(item) == amount + (20 if item == "lockpick" else 0) for item, amount in renpy.session["chest_loot_pending"].items())
     assert eval starter_cave_run["gold"] == renpy.session["chest_loot_gold"]
-    exit
 
 testcase lockpicking_save_smoke:
     run Language(None)
@@ -166,4 +163,3 @@ testcase lockpicking_save_smoke:
     assert eval inventory_count("lockpick") == 1
     click id "lockpicking_stop"
     run Function(renpy.unlink_save, "lockpicking-smoke-state")
-    exit

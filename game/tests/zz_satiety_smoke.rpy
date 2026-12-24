@@ -1,4 +1,5 @@
 label satiety_smoke_start:
+    $ generated_equipment_save = True
     $ day_01_completed = True
     $ squad_members = ("momo", None, None, None)
     $ inventory_add("bread", 2)
@@ -44,7 +45,6 @@ testcase satiety_smoke:
     assert eval satiety_value() == 65 and satiety_value("momo") == 50
     run Language("english")
     assert eval renpy.translate_string(_("Сытость: {value}%")) == "Fullness: {value}%"
-    exit
 
 label satiety_rollback_start:
     $ inventory_add("bread")
@@ -64,4 +64,3 @@ testcase satiety_rollback_smoke:
     keysym "K_PAGEUP"
     pause until screen "choice"
     assert eval satiety_value() == 100 and inventory_has("bread")
-    exit

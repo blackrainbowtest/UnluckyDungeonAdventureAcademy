@@ -23,7 +23,6 @@ testcase contact_delivery:
     assert eval not character_can_act("director", "gift")
     run Function(character_send_food, "director", "spiced_pear")
     assert eval inventory_count("spiced_pear") == 1
-    exit
 
 label alchemy_controls_start:
     $ inventory_add("slime_gel")
@@ -47,7 +46,6 @@ testcase alchemy_controls:
     click pos (820, 330)
     assert not screen "alchemy_drawing"
     assert eval inventory_count("health_potion") == 1 and not inventory_has("slime_gel")
-    exit
 
 testcase alchemy_other_symbols:
     run Language(None)
@@ -72,4 +70,3 @@ testcase alchemy_other_symbols:
     click pos (400, 750)
     click pos (1030, 386)
     assert eval inventory_has("energy_drink") and not inventory_has("root_fiber")
-    exit

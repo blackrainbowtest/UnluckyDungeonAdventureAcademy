@@ -80,8 +80,7 @@ testcase squad_management_battle_smoke:
     click id "squad_confirm"
     pause until id "hud_inventory"
     assert eval squad_smoke_result == "victory" and squad_battle_rewards == ("cave_bat",)
-    assert eval equipment_condition[1] == 29 and squad_expedition_vitals["momo"][0] >= 72
-    exit
+    assert eval 0 < gear_instances[1]["durability_current"] <= gear_instances[1]["durability_max"] and squad_expedition_vitals["momo"][0] >= 72
 
 testcase squad_timeline_smoke:
     run Language(None)
@@ -93,7 +92,6 @@ testcase squad_timeline_smoke:
     run Function(squad_move_member, 4, (2, 1))
     assert eval squad_members == (None, None, None, "momo") and squad_formation[4] == (2, 1)
     assert eval squad_allied_stats("momo", (2, 1))["spd"] == squad_allied_stats("momo")["spd"] + 2
-    exit
 
 label squad_cave_group_smoke_start:
     $ training_permit = True
@@ -128,7 +126,6 @@ testcase squad_cave_group_smoke:
     click id "squad_confirm"
     advance until id "starter_cave_inspect"
     assert eval monster_victories(squad_smoke_cave_support) == squad_smoke_support_wins_before + 1 and squad_battle is None
-    exit
 label ui13_compositions_start:
     $ dungeon_combat_taught = True
     $ player["stats"]["spd"] = 100
@@ -185,7 +182,6 @@ testcase ui13_compositions_smoke:
     click id "squad_confirm"
     pause until id "hud_inventory"
     assert eval squad_battle is None and ui13_case == 5
-    exit
 
 label ui13_downed_ally_start:
     $ dungeon_combat_taught = True
@@ -211,4 +207,3 @@ testcase ui13_downed_ally_smoke:
     click id "squad_confirm"
     pause until id "squad_menu_items"
     assert eval squad_battle.units["momo"]["hp"] > 0 and inventory_count("health_potion") == 0
-    exit

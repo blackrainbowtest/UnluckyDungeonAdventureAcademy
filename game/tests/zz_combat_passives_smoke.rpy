@@ -72,4 +72,3 @@ testcase combat_passives_smoke:
     run Language(None)
     run Start("combat_passives_smoke_start")
     assert id "hud_inventory"
-    exit

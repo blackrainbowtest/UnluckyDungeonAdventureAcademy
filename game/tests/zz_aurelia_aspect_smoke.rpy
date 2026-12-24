@@ -36,7 +36,6 @@ testcase aurelia_aspect_smoke:
     click "Поговорить"
     advance until id "aurelia_visit"
     assert eval aurelia_day_followup_seen
-    exit
 
 label aurelia_aspect_combat_smoke_start:
     $ squad_members = ("aurelia", None, None, None)
@@ -67,7 +66,6 @@ testcase aurelia_aspect_combat_smoke:
     run Language(None)
     run Start("aurelia_aspect_combat_smoke_start")
     assert id "hud_inventory"
-    exit
 
 label aurelia_alive_smoke_start:
     $ day_01_completed = True
@@ -90,4 +88,3 @@ testcase aurelia_alive_smoke:
     click "Оставить решение Момо"
     advance until id "aurelia_visit"
     assert eval alive_event_progress["aurelia_night_game"] == "complete"
-    exit

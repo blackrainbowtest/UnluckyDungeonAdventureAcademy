@@ -12,7 +12,7 @@ testcase cheat_items_smoke:
     keysym "K_BACKSPACE"
     type "3"
     click id "cheat_grant_item"
-    assert eval inventory_count("gear_iron_sword") == 5 and equipment_durability(equipment_stack(7)) == 30
+    assert eval inventory_count("gear_iron_sword") == 5 and equipment_durability(equipment_stack(7)) == equipment_max_durability(equipment_stack(7))
     run Function(renpy.set_screen_variable, "item_search", "кирка", screen="academy_cheat_menu")
     click id "cheat_select_item_pickaxe"
     run Function(renpy.set_screen_variable, "item_amount", "1", screen="academy_cheat_menu")
@@ -35,4 +35,3 @@ testcase cheat_items_smoke:
     assert eval forge_available_base("gear_bronze_ring") == equipment_serial
     click id "cheat_close"
     assert id "hud_inventory"
-    exit

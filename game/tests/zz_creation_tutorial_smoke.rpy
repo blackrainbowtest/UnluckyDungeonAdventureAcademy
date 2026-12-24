@@ -47,12 +47,12 @@ testcase creation_tutorial_smoke:
     assert eval valid_nyra_name("Анна-Мария") and not valid_nyra_name("Найра2")
     run SetDict(player, "free_points", 1)
     click id "stat_plus_atk"
-    assert eval player["free_points"] == 0 and player["stats"]["atk"] == 6
+    assert eval player["free_points"] == 0 and player["stats"]["atk"] == role_stats(player["role"])["atk"]+1
     click id "create_nyra_confirm"
     assert eval player["name"] == "Найра"
-    exit
 
 label skills_allocation_smoke_start:
+    $ generated_equipment_save = True
     $ day_01_completed = True
     $ player["free_points"] = 2
     jump academy_location
@@ -77,4 +77,3 @@ testcase skills_allocation_smoke:
     run Function(renpy.load, "skills-allocation")
     pause until id "hud_skills"
     assert eval player["free_points"] == 0 and player_base_stat("atk") == 6 and player_base_stat("mana") == 6
-    exit

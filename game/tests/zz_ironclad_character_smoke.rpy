@@ -7,7 +7,7 @@ label ironclad_character_smoke_start:
     $ alive_max_chance = 100
     $ inventory_add("gear_iron_sword")
     $ equipment_set("main_hand", equipment_serial)
-    $ equipment_condition[equipment_serial] = 4
+    $ gear_instances[equipment_serial]["durability_current"] = 4
     $ inventory_add("vegetable_soup")
     $ world_state["current_location"] = "academy_forge"
     jump academy_location
@@ -18,7 +18,7 @@ testcase ironclad_character_smoke:
     advance until screen "choice"
     click "Доверить оружие Айронклад"
     advance until id "ironclad_visit"
-    assert eval equipment_condition[equipment_serial] == 10 and inventory["gold"] == 0
+    assert eval gear_instances[equipment_serial]["durability_current"] == 10 and inventory["gold"] == 0
     assert eval alive_event_progress["ironclad_quick_repair"] == "complete"
     click id "ironclad_visit"
     click "Вызвать Айронклад на армрестлинг"
@@ -37,7 +37,6 @@ testcase ironclad_character_smoke:
     advance until screen "choice"
     assert eval character_friendship("ironclad") == 54 and not inventory_has("vegetable_soup")
     assert not "Подарить материал"
-    exit
 
 label ironclad_forgebreaker_smoke_start:
     $ squad_members = ("ironclad", None, None, None)
@@ -85,4 +84,3 @@ testcase ironclad_forgebreaker_smoke:
     assert eval squad_battle.stat(ironclad_test_diagonal, "def") == 8
     run Function(squad_battle.advance, ironclad_test_diagonal, None)
     assert eval squad_battle.stat(ironclad_test_diagonal, "def") == 10
-    exit

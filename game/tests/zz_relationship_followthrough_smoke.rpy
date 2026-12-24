@@ -5,6 +5,7 @@ label room_desktop_smoke_start:
     jump academy_location
 
 label momo_food_discovery_smoke_start:
+    $ generated_equipment_save = True
     $ add_momo_contact()
     $ inventory_add("baked_apple", 2)
     call character_offer_food("momo") from momo_after_discovery_test_gift
@@ -22,7 +23,6 @@ testcase momo_question_smoke:
     assert eval "печенье" in renpy.get_widget("choice", "what").text[0]
     click id "choice_option_0"
     assert screen "say"
-    exit
 
 testcase room_desktop_smoke:
     run Language(None)
@@ -37,7 +37,6 @@ testcase room_desktop_smoke:
     assert screen "monster_encyclopedia"
     keysym "K_ESCAPE"
     assert screen "nyra_computer_desktop"
-    exit
 
 testcase momo_food_discovery_smoke:
     run Language(None)
@@ -58,7 +57,6 @@ testcase momo_food_discovery_smoke:
     advance until id "character_food_baked_apple"
     click id "character_food_baked_apple"
     assert eval "+6" in str(renpy.get_widget("character_food_picker", "character_food_preview").text)
-    exit
 
 testcase momo_repeated_visit_smoke:
     run Language(None)
@@ -83,4 +81,3 @@ testcase momo_repeated_visit_smoke:
     click id "momo_visit"
     assert screen "say"
     assert eval character_visit_is_busy("momo")
-    exit

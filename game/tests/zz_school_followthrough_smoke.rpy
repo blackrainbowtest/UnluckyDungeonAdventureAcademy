@@ -13,6 +13,7 @@ label school_cafeteria_test:
     jump academy_location
 
 label school_card_test:
+    $ generated_equipment_save = True
     $ day_01_completed = True
     $ guild_registered = True
     $ inventory_gain_gold(30)
@@ -22,6 +23,7 @@ label school_card_test:
     jump academy_location
 
 label school_gather_test:
+    $ generated_equipment_save = True
     call forest_gathering_run from school_after_gather_test
     $ school_gather_result = _return
     "Проверка результата."
@@ -43,6 +45,7 @@ label school_guild_morning_test:
     jump academy_location
 
 label school_first_cafeteria_test:
+    $ generated_equipment_save = True
     $ day_01_completed = True
     $ calendar_start_day(2, 1)
     $ calendar_set_hour(11)
@@ -73,7 +76,6 @@ testsuite school_followthrough:
         assert eval world_state["current_location"] == "academy_classroom"
         click id "map_main_gate"
         assert eval world_state["current_location"] == "main_gate" and not guild_gate_tutorial
-        exit
 
     testcase first_cafeteria:
         run Language(None)
@@ -99,7 +101,6 @@ testsuite school_followthrough:
         run Function(renpy.load, "first-cafeteria-guidance")
         pause until id "academy_lunch_buy"
         assert eval quest_tracked == "momo_first_cafeteria" and not inventory_has("student_lunch")
-        exit
 
     testcase breakfast_and_tracking:
         run Language(None)
@@ -115,7 +116,6 @@ testsuite school_followthrough:
         assert eval quest_waypoint() == "academy_classroom" and quest_next_step("dormitory_5") == "dormitory_5_corridor"
         click id "quest_track"
         assert eval quest_tracked is None and quest_waypoint() is None
-        exit
 
     testcase long_dialogue:
         run Language(None)
@@ -126,7 +126,6 @@ testsuite school_followthrough:
         assert eval renpy.get_widget("say", "dialogue_scroll").yadjustment.value > 0
         assert not eval getattr(renpy.store, "school_long_line_done", False)
         click pos (1280, 650) until eval getattr(renpy.store, "school_long_line_done", False) timeout 10
-        exit
 
     testcase cafeteria:
         run Language(None)
@@ -142,7 +141,6 @@ testsuite school_followthrough:
         assert id "academy_shop_feedback"
         click id "academy_shop_close"
         assert id "academy_lunch_sit"
-        exit
 
     testcase guild_card:
         run Language(None)
@@ -158,7 +156,6 @@ testsuite school_followthrough:
         assert eval guild_rank() == "F" and inventory["gold"] == 30
         click id "guild_promote"
         assert eval guild_rank() == "E"
-        exit
 
     testcase basket:
         run Language(None)
@@ -178,4 +175,3 @@ testsuite school_followthrough:
         assert eval forest_gathering_session.count("forest_twig") == 1
         click id "forest_gather_finish"
         assert eval dict(school_gather_result)["forest_twig"] == 1
-        exit

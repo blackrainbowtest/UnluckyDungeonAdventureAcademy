@@ -88,4 +88,3 @@ testcase dungeon_reveal_smoke:
     assert not id "dungeon_room_enemy"
     click id "starter_cave_forward"
     assert not id "dungeon_room_enemy"
-    exit

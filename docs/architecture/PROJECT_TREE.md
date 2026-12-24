@@ -214,9 +214,11 @@
 │   │   ├── zz_momo_rps_smoke.rpy
 │   │   ├── zz_quest_system_smoke.rpy
 │   │   ├── zz_social.rpy
+│   │   ├── zz_rpg_smoke.rpy
 │   │   ├── zz_satiety_smoke.rpy
 │   │   ├── zz_squad_smoke.rpy
-│   │   └── zz_starter_cave_random_smoke.rpy
+│   │   ├── zz_starter_cave_random_smoke.rpy
+│   │   └── zz_suite.rpy
 │   ├── tl/
 │   │   ├── english/
 │   │   │   ├── story/
@@ -1041,7 +1043,7 @@
 | `tests/zz_contact_delivery.rpy` | Проверки передачи еды через контакты и приготовления зелий. |
 | `tests/zz_cheat_items_smoke.rpy` | Проверки `cheat_items_smoke`. |
 | `tests/zz_combat_achievements_smoke.rpy` | Проверки `cpa_achievements_rollback`, `cpa_achievements_journal`, `cpa_achievement_reload`, `cpa_asset_paths`, `cpa_visual_results`, `cpa_combat_input`. |
-| `tests/zz_combat_action_budget_smoke.rpy` | Проверки `combat_action_budget_equipment`, `combat_action_budget_ui`. |
+| `tests/zz_combat_action_budget_smoke.rpy` | Проверки `combat_action_budget_ui`. |
 | `tests/zz_combat_controls_smoke.rpy` | Проверки `combat_enemy_inspection`, `combat_controls_desktop`, `combat_controls_touch`, `combat_redesign_save_smoke`, `ui13_rollback_smoke`. |
 | `tests/zz_combat_passives_smoke.rpy` | Проверки `combat_passives_smoke`. |
 | `tests/zz_cooking_inventory_battle_smoke.rpy` | Проверки `cib_kitchen_progress`, `cib_atomic_purchase`, `cib_recipe_experiment`, `cib_inventory`, `cib_battle_background`, `cib_inventory_reload`, `cib_rollback`, `cib_window_aspects`. |
@@ -1049,9 +1051,9 @@
 | `tests/zz_dialogue_skip_smoke.rpy` | Проверки `dialogue_skip_smoke`, `redesign_choice_modes_smoke`. |
 | `tests/zz_dungeon_reveal_smoke.rpy` | Проверки `dungeon_reveal_smoke`. |
 | `tests/zz_dungeon_talents_smoke.rpy` | Проверки `dungeon_talents_world`, `training_invisibility_smoke`, `dungeon_talent_creation`, `dungeon_talent_combat`, `dungeon_mimic_smoke`, `dungeon_quick_dash_smoke`. |
-| `tests/zz_equipment_smoke.rpy` | Проверки `equipment_smoke`, `equipment_speed_smoke`, `equipment_shop_smoke`, `hard_enemy_magic_smoke`, `equipment_defeat_smoke`. |
+| `tests/zz_equipment_smoke.rpy` | Проверки `equipment_smoke`, `equipment_shop_smoke`. |
 | `tests/zz_food_trade_smoke.rpy` | Проверки `food_tutorial_portions_smoke`, `cooking_and_trade_smoke`, `kitchen_scroll_quality_smoke`, `equipment_drop_ranks_smoke`. |
-| `tests/zz_forge_smoke.rpy` | Проверки `forge_workshop_smoke`, `forge_rules_smoke`, `forge_quality_smoke`, `forge_purchase_smoke`. |
+| `tests/zz_forge_smoke.rpy` | Проверка ковки и ремонта `forge_rules_smoke`. |
 | `tests/zz_guild_story_smoke.rpy` | Регистрация, уроки, сбор трав, сохранение, временный отряд и ранги. |
 | `tests/zz_guild_followup_smoke.rpy` | Ветки контракта о табличках и вечерняя переписка Момо. |
 | `tests/zz_ironclad_character_smoke.rpy` | Проверки `ironclad_character_smoke`, `ironclad_forgebreaker_smoke`. |
@@ -1060,6 +1062,8 @@
 | `tests/zz_momo_rps_smoke.rpy` | Проверки `momo_rps_smoke`, `contact_profile_smoke`, `dormitory_guests_smoke`, `momo_monday_kitchen_smoke`, `cafeteria_aurelia_profile_smoke`. |
 | `tests/zz_quest_system_smoke.rpy` | Проверки `quest_board_smoke`, `quest_inventory_period_smoke`, `quest_save_deadline_smoke`, `quest_reward_types_smoke`, `quest_order_reload_smoke`, `quest_rollback_smoke`, `quest_copper_source_smoke`. |
 | `tests/zz_social.rpy` | Проверка бесед, угощений, встреч и отмены поручений. |
+| `tests/zz_rpg_smoke.rpy` | Генерация, зелья, закупка, бонусные цели, боевые реакции и старт. |
+| `tests/zz_suite.rpy` | Сброс состояния между сценариями. |
 | `tests/zz_satiety_smoke.rpy` | Проверки сытости, кормления союзников, смены дня, сохранения и rollback. |
 | `tests/zz_squad_smoke.rpy` | Проверки `squad_management_battle_smoke`, `squad_timeline_smoke`, `squad_cave_group_smoke`, `ui13_compositions_smoke`, `ui13_downed_ally_smoke`. |
 | `tests/zz_starter_cave_random_smoke.rpy` | Проверки `starter_cave_random_smoke`, `starter_cave_trap_ore_smoke`, `daily_food_smoke`. |

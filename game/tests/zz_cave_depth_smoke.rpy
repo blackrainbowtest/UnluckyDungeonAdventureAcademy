@@ -116,7 +116,6 @@ testcase cave_depth_smoke:
     click id "starter_cave_leave"
     advance until screen "say"
     assert eval sum(inventory_count(item) for item in dungeon_material_groups["crystal_crab"]) == 1
-    exit
 
 testcase cave_aggression_smoke:
     run Language(None)
@@ -150,7 +149,6 @@ testcase cave_aggression_smoke:
     assert eval starter_cave_can_move(renpy.session["cave_side_room"], "forward")
     click id "starter_cave_forward"
     assert eval starter_cave_state["room"] != renpy.session["cave_side_room"]
-    exit
 
 label cave_two_bosses_smoke_start:
     $ training_permit = True
@@ -192,7 +190,6 @@ testcase cave_two_bosses_smoke:
     assert eval starter_cave_room_finding("basalt_hall") == "basalt_chest"
     assert eval monster_victories("stone_guardian") == monster_victories("basalt_construct") == 1
     assert eval nyra_boss_victories() == 2
-    exit
 
 label cave_effect_smoke_start:
     $ dungeon_combat_taught = True
@@ -215,4 +212,3 @@ testcase cave_effect_smoke:
     run Function(squad_battle.advance, squad_battle.units["nyra"], "guard")
     assert eval squad_battle.units["nyra"]["hp"] == renpy.session["cave_hp_before_poison"] - 3
     assert eval squad_battle.units["nyra"]["effects"]["poison"] == 2
-    exit

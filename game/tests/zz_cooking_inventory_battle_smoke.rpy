@@ -1,4 +1,6 @@
 label cib_kitchen_start:
+    $ generated_equipment_save = True
+    $ market_refresh_all()
     $ day_01_completed = True
     $ day_02_breakfast_cooked = True
     $ world_state["current_location"] = "dormitory_5_kitchen"
@@ -34,12 +36,12 @@ testcase cib_kitchen_progress:
     click id "kitchen_timing_hit"
     pause until id "breakfast_cook"
     assert eval kitchen_mastery("bread_with_jam") == 2 and kitchen_mastery("baked_apple") == 0
-    run SetDict(kitchen_recipe_successes, "bread_with_jam", 9)
+    run SetDict(kitchen_recipe_successes, "bread_with_jam", 19)
     click id "breakfast_cook"
     run Function(food_smoke_center_marker, kitchen_timing_session)
     click id "kitchen_timing_hit"
     pause until id "breakfast_cook"
-    assert eval kitchen_mastery("bread_with_jam") == 3
+    assert eval kitchen_mastery("bread_with_jam") == 5
     assert id "breakfast_cook"
     click id "kitchen_auto"
     assert not screen "kitchen_timing"
@@ -48,11 +50,10 @@ testcase cib_kitchen_progress:
     run SetDict(kitchen_recipe_successes, "bread_with_jam", 0)
     run Function(renpy.load, "cib-kitchen")
     pause until id "kitchen_auto"
-    assert eval kitchen_recipe_successes["bread_with_jam"] == 11
+    assert eval kitchen_recipe_successes["bread_with_jam"] == 21
     assert eval achievement_rank("ACH-07") == 2 and achievement_rank("ACH-08") == 1
     click id "kitchen_close"
     assert eval not kitchen_open and hud_collapsed and game_calendar["hour"] == 12
-    exit
 
 testcase cib_atomic_purchase:
     run Language(None)
@@ -72,7 +73,6 @@ testcase cib_atomic_purchase:
     click id "kitchen_purchase_missing"
     click id "kitchen_confirm_purchase"
     assert eval inventory["gold"] == 100 and not inventory_has("apple") and not inventory_has("cinnamon")
-    exit
 
 testcase cib_recipe_experiment:
     run Language(None)
@@ -95,9 +95,9 @@ testcase cib_recipe_experiment:
     assert eval kitchen_knows_recipe("honey_apple") and kitchen_mastery("honey_apple") == 1
     click id "kitchen_recipes"
     assert id "kitchen_recipe_honey_apple"
-    exit
 
 label cib_inventory_start:
+    $ generated_equipment_save = True
     $ day_01_completed = True
     $ inventory_add("bread", 2)
     $ inventory_add("apple", 3)
@@ -148,7 +148,6 @@ testcase cib_inventory:
     click id "inventory_tab_quest"
     click id "inventory_tab_keys"
     assert id "inventory_capacity"
-    exit
 
 label cib_battle_background_start:
     $ dungeon_combat_taught = True
@@ -180,20 +179,17 @@ testcase cib_battle_background:
     pause until eval squad_battle is None
     assert not screen "squad_battle_scene"
     assert eval renpy.showing("training_dungeon_bg")
-    exit
 
 testcase cib_inventory_reload:
     run Language(None)
     run Start("cib_inventory_start")
     run Function(equipment_set, "bag", 1)
-    run SetDict(equipment_condition, 1, 17)
     run Function(renpy.retain_after_load)
     run Function(renpy.save, "cib-inventory")
     run Function(renpy.load, "cib-inventory")
     pause until id "hud_inventory"
-    assert eval inventory_count("gear_canvas_bag") == 1 and equipment_durability(equipment_stack(1)) == 17
+    assert eval inventory_count("gear_canvas_bag") == 1 and not gear_instances[1]["durability_enabled"]
     assert eval nyra_equipped["bag"] == 1 and inventory_resource_capacity() == 38
-    exit
 
 label cib_rollback_start:
     $ inventory_add("bread", 2)
@@ -212,7 +208,6 @@ testcase cib_rollback:
     keysym "K_PAGEUP"
     pause until eval not kitchen_recipe_successes.get("bread_with_jam")
     assert eval not inventory_has("bread_with_jam") and inventory_count("bread") == 2
-    exit
 
 testcase cib_window_aspects:
     run Language(None)
@@ -232,4 +227,3 @@ testcase cib_window_aspects:
     assert id "breakfast_cook"
     click id "kitchen_close"
     assert eval not kitchen_open
-    exit

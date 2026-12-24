@@ -1,4 +1,5 @@
 label day01_media_smoke_start:
+    $ generated_equipment_save = True
     scene day01_bg_nyra_room_evening
     show nyra neutral at nyra_courtyard_position
     jump day_01_watch_tv
@@ -36,7 +37,6 @@ testcase day01_media_smoke:
     assert "Убрать телефон"
     click id "story_phone_next"
     assert not screen "story_phone_chat"
-    exit
 
 testcase day01_story_flow_smoke:
     run Language(None)
@@ -66,4 +66,3 @@ testcase day01_story_flow_smoke:
     click id "room_bed"
     click id "bed_sleep"
     click pos (1280, 720) until eval day_01_completed timeout 20
-    exit
