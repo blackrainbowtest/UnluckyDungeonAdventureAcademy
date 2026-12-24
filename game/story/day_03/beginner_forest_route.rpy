@@ -71,13 +71,9 @@ label forest_bus_with_momo(aurelia_travels):
     if aurelia_travels:
         show aurelia thinking at guild_companion_slide
 
-    if character_has_sprite("momo", "showing_compass"):
-        show momo showing_compass at partner_enter
-    else:
-        show momo presenting at partner_enter, sprite_happy
+    show momo showing_compass at partner_enter
     momo "Смотри, я купила тот самый компас из рекламы. Стрелка показывает туда, о чём думаешь."
-    if renpy.loadable("images/ui/story/momo_compass_closeup.png"):
-        show expression Transform("images/ui/story/momo_compass_closeup.png", xysize=(480, 480), fit="contain") as forest_compass at truecenter
+    show expression Transform("images/ui/story/momo_compass_closeup.png", xysize=(480, 480), fit="contain") as forest_compass at truecenter
     "Стрелка повернулась в сторону общежития."
     nyra "Ты думаешь о доме?"
     momo "О печенье. Оно дома."

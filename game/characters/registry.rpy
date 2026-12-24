@@ -14,8 +14,7 @@ define 20 character_profiles = {
 
 init 30 python hide:
     for key, data in character_registry.items():
-        for pose, fallback in data["fallbacks"].items():
-            actual = pose if character_has_sprite(key, pose) else fallback
-            path = character_sprite_path(key, actual) or character_sprite_path(key)
-            sprite = scene_sprite(key, actual, data["name"], (path,) if path else ())
+        for pose in data["poses"]:
+            path = character_sprite_path(key, pose)
+            sprite = scene_sprite(key, pose, data["name"], (path,) if path else ())
             renpy.image((key, pose), sprite)

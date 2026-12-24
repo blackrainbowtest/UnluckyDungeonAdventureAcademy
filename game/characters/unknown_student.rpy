@@ -57,5 +57,4 @@ define 5 unknown_student_data = character_data(
     profile=unknown_student_profile,
     relationships=True,
     required_poses="laughing neutral",
-    fallbacks={},
 )

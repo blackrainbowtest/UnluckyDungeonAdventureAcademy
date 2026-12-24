@@ -331,7 +331,7 @@ init python:
         kind = forge_blank_kind(item_id)
         if kind:
             return forge_art + kind + "_blank.webp"
-        return next((path for path in item_database[item_id].get("icons", {}).values() if renpy.loadable(path)), None)
+        return equipment_icon(item_id)
 
 screen forge_minigame(job):
     modal True
@@ -350,10 +350,7 @@ screen forge_minigame(job):
     fixed:
         align (0.5, 0.5)
         xysize (2250, 1140)
-        if renpy.loadable(forge_art + "forge_timing_background.webp"):
-            add Transform(forge_art + "forge_timing_background.webp", xysize=(2250, 1140), fit="cover")
-        else:
-            add Frame(inventory_art + "inventory_panel.webp", 85, 85)
+        add Transform(game_art(forge_art + "forge_timing_background.webp"), xysize=(2250, 1140))
         add Solid("#160D18A0", xysize=(2250, 262))
         add Solid("#160D18AD", xysize=(2250, 170)) yalign 1.0
         if blank:

@@ -47,12 +47,7 @@ init python:
         return tag
 
     def dungeon_enemy_placeholder():
-        return Fixed(
-            Transform(Solid("#AF7CC7"), align=(0.5, 0.72), xysize=(284, 284)),
-            Transform(Solid("#23172F"), align=(0.5, 0.72), xysize=(268, 268)),
-            Text("?", size=180, bold=True, color="#E9B2FF", align=(0.5, 0.68)),
-            xysize=(960, 1020),
-        )
+        return Transform(missing_art, xysize=(500, 860), yalign=1.0)
 
     def dungeon_part_name(enemy):
         return dungeon_part_names[enemy.get("part", "arm")]

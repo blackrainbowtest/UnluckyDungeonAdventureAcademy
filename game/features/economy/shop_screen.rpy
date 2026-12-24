@@ -285,7 +285,7 @@ screen academy_shop_row(item_id, price, buying, row_width, touch, cafeteria=Fals
 
                 if guided_item:
                     use tutorial_marker(button_size // 2, button_size // 2)
-                elif buying and renpy.loadable(academy_shop_buy_icon):
+                elif buying:
                     $ symbol_size = button_size * 2 // 3
                     add Transform(academy_shop_buy_icon, xysize=(symbol_size, symbol_size), fit="contain") align (0.5, 0.5)
                 else:

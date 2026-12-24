@@ -104,7 +104,6 @@ screen starter_cave_finding_actions(room_id, finding_id, status):
 
 screen starter_cave_finding_tile(button_id, title, art_name, tile_action, enabled, size):
     $ art_path = "images/ui/dungeon_findings/" + art_name + ".webp"
-    $ has_art = renpy.loadable(art_path)
     button:
         id button_id
         style "inventory_action_button"
@@ -116,12 +115,10 @@ screen starter_cave_finding_tile(button_id, title, art_name, tile_action, enable
         sensitive enabled
         fixed:
             xysize (size - 20, size - 20)
-            if has_art:
-                add Transform(art_path, xysize=(size - 22, size - 78), fit="contain"):
-                    align (0.5, 0.0)
+            add Transform(game_art(art_path), xysize=(size - 22, size - 78), fit="contain") align (0.5, 0.0)
             text renpy.translate_string(title):
                 style "starter_cave_finding_status"
-                align (0.5, 1.0 if has_art else 0.5)
+                align (0.5, 1.0)
                 xmaximum (size - 20)
                 text_align 0.5
                 color ("#FFF1C1" if enabled else "#B6A5BF")
@@ -155,10 +152,7 @@ screen starter_cave_map_icon(room_id, filename, symbol, tint, offset, opacity=1.
         pos offset
         xysize (34, 34)
         at Transform(alpha=opacity)
-        if renpy.loadable(path):
-            add Transform(path, xysize=(34, 34), fit="contain")
-        else:
-            text symbol align (0.5, 0.5) size 30 color tint
+        add Transform(game_art(path), xysize=(34, 34), fit="contain")
 
 style starter_cave_button is academy_activity_button:
     xfill True

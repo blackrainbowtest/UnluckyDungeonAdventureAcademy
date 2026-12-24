@@ -265,8 +265,7 @@ screen inventory_control_caption(icon, title, font_size, text_style="inventory_a
     hbox:
         align (0.5, 0.5)
         spacing 7
-        if renpy.loadable(path):
-            add Transform(path, xysize=(32, 32), fit="contain") yalign 0.5
+        add Transform(game_art(path), xysize=(32, 32), fit="contain") yalign 0.5
         text renpy.translate_string(title) style text_style size font_size yalign 0.5
 
 screen inventory_item_details(item_id, name_size, body_size, food_quality=100):
@@ -292,21 +291,12 @@ screen inventory_slot(stack, show_drag_handle=True, show_amount=True, slot_size=
     if stack:
         $ item_id, amount = stack[:2]
         $ item = item_database.get(item_id, {})
-        $ icon = next((path for path in item.get("icons", {}).values() if renpy.loadable(path)), None)
+        $ icon = equipment_icon(item_id)
         if rarity_tint:
             $ rank_label, tint = item_rarity(item_id)
             add Solid(tint + "40", xysize=(slot_size - 16, slot_size - 16)) align (0.5, 0.5)
-        if icon:
-            $ icon_size = slot_size * 135 // inventory_slot_size
-            add Transform(icon, xysize=(icon_size, icon_size), fit="contain") align (0.5, 0.5)
-        else:
-            text renpy.translate_string(item.get("name", item_id)):
-                align (0.5, 0.5)
-                xsize (slot_size - 24)
-                text_align 0.5
-                size (max(18, slot_size // 8))
-                color "#FFF1C1"
-                substitute False
+        $ icon_size = slot_size * 135 // inventory_slot_size
+        add Transform(icon, xysize=(icon_size, icon_size), fit="contain") align (0.5, 0.5)
 
         if show_amount:
             $ slot_amount = amount_label or ("{}/{}".format(inventory_tool_uses(stack), item["uses"]) if item.get("uses") else str(amount))
@@ -322,10 +312,7 @@ screen inventory_slot(stack, show_drag_handle=True, show_amount=True, slot_size=
 
         if show_drag_handle:
             $ drag_icon = inventory_art + "drag_handle.webp"
-            if renpy.loadable(drag_icon):
-                add Transform(drag_icon, xysize=(handle_size, handle_size))
-            else:
-                text "≡" pos (16, 9) size 35 color "#FFF1C1"
+            add Transform(game_art(drag_icon), xysize=(handle_size, handle_size))
         if equipment_is_worn(stack):
             text _("Экипировано"):
                 id ("inventory_equipped_" + str(stack[2]))

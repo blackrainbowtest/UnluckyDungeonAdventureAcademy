@@ -56,5 +56,4 @@ define 5 eileen_data = character_data(
     profile=eileen_profile,
     relationships=False,
     required_poses="",
-    fallbacks={},
 )

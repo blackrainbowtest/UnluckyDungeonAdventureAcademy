@@ -30,7 +30,7 @@ init python:
         return Transform(line, rotate=math.degrees(math.atan2(dy, dx)), rotate_pad=False, subpixel=True)
 
     def equipment_icon(item_id):
-        return next((path for path in item_database[item_id].get("icons", {}).values() if renpy.loadable(path)), None)
+        return next((path for path in item_database[item_id].get("icons", {}).values() if renpy.loadable(path)), missing_art)
 
 transform equipment_connection_glow:
     alpha 0.75
@@ -61,7 +61,7 @@ screen nyra_equipment_contents(sheet, panel_width, panel_height, owner="nyra"):
             anchor (0.5, 0.5)
             xysize (400, 510)
             add Frame(inventory_art + "slot_idle.webp", 22, 22)
-            $ portrait = character_sprite_path("nyra", "equipment") or character_sprite("nyra")
+            $ portrait = game_art(character_sprite_path("nyra", "equipment"))
             if owner != "nyra":
                 $ portrait = squad_sprite(owner)
             add Transform(portrait, xysize=(372, 482), fit="contain") align (0.5, 0.5)

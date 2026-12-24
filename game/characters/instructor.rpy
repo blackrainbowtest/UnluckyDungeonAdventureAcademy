@@ -57,5 +57,4 @@ define 5 instructor_data = character_data(
     profile=instructor_profile,
     relationships=True,
     required_poses="neutral",
-    fallbacks={},
 )

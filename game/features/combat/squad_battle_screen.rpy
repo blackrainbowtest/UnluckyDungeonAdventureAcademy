@@ -33,12 +33,7 @@ init python:
 
     def squad_battle_sprite(battle, unit):
         if unit["side"] == "ally":
-            art = character_sprite_path(unit["entity"], "combat")
-            if art:
-                return art
-            if unit["entity"] != "nyra" and not character_portrait(unit["entity"]):
-                return None
-            return squad_sprite(unit["entity"])
+            return game_art(character_sprite_path(unit["entity"], "combat"))
         monster_id = unit["entity"]
         tag = dungeon_enemy_sprite_tag(monster_id)
         if battle.heavy_pose == unit["key"]:
@@ -47,10 +42,11 @@ init python:
             pose = "arm_broken" if monster_id == "stone_guardian" else "part_broken"
             if renpy.has_image((tag, pose), exact=True):
                 return tag + " " + pose
+            return missing_art
         art = enemy_combat_art(monster_id)
-        if art and monster_id != "cave_bat":
-            return Transform(art, xzoom=-1)
-        return dungeon_enemy_image(monster_id)
+        if monster_id == "cave_bat":
+            return dungeon_enemy_image(monster_id)
+        return Transform(art, xzoom=-1) if art else missing_art
 
     def squad_battle_target(battle):
         action = battle.target_mode or "normal"
@@ -112,8 +108,7 @@ transform squad_battle_number_motion(duration=0.65):
 screen squad_battle_backdrop(battle):
     zorder -10
     $ backdrop = battle.background_file or squad_battle_backgrounds.get(battle.background_kind)
-    if backdrop and renpy.loadable(backdrop):
-        add Transform(backdrop, xysize=(config.screen_width, config.screen_height), fit="contain") id "squad_battle_background"
+    add Transform(game_art(backdrop), xysize=(config.screen_width, config.screen_height)) id "squad_battle_background"
 
 screen squad_battle_scene(battle):
     zorder 145

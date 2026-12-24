@@ -172,17 +172,8 @@ screen academy_interaction_tile(button_id, title, activity, size, guided=False, 
             action activity
             alt label
             fixed:
-                if renpy.loadable(path):
-                    add Transform(path, xysize=(size - 20, size - 20), fit="contain",
-                                  alpha=(0.55 if show_lock and activity is None else 1.0)) align (0.5, 0.5)
-                else:
-                    text label:
-                        align (0.5, 0.5)
-                        text_align 0.5
-                        xmaximum (size - 18)
-                        size 25
-                        color ("#FFF1C1" if activity is not None else "#C6B6CC")
-                        substitute False
+                add Transform(game_art(path), xysize=(size - 20, size - 20), fit="contain",
+                              alpha=(0.55 if show_lock and activity is None else 1.0)) align (0.5, 0.5)
                 if show_lock and activity is None:
                     add Transform("images/ui/hud/ui_lock.webp", xysize=(76, 76), fit="contain") align (0.5, 0.5)
                 if guided and (momo_morning_stage or guild_gate_tutorial):

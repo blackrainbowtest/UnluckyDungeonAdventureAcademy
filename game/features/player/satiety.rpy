@@ -44,7 +44,7 @@ init python:
             renpy.notify(hunger_notification)
 
 screen hunger_toast():
-    $ portrait = character_sprite_path("nyra", "hungry") or character_sprite("nyra", "angry")
+    $ portrait = game_art(character_sprite_path("nyra", "hungry"))
     frame at notify_appear:
         id "hunger_toast"
         xalign 0.5

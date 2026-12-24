@@ -1,9 +1,6 @@
 # Директор
 # Эмоции и позы с собственным изображением
 # neutral
-# Позы с заменой
-# amused → neutral, curious → neutral, deadpan → neutral, explaining → neutral,
-# giving_key → neutral, reading → neutral, serious → neutral, strict → neutral, warm_smile → neutral
 
 define -10 director_name = _("Директор")
 define -10 director_short_name = None
@@ -60,5 +57,4 @@ define 5 director_data = character_data(
     profile=director_profile,
     relationships=True,
     required_poses="amused curious deadpan explaining giving_key neutral reading serious strict warm_smile",
-    fallbacks={},
 )

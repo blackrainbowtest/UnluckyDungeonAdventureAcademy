@@ -77,10 +77,7 @@ screen monster_encyclopedia():
                     hbox:
                         align (0.5, 0.5)
                         spacing 14
-                        if renpy.loadable(encyclopedia_art + "search.webp"):
-                            add Transform(encyclopedia_art + "search.webp", xysize=(45, 45), fit="contain") yalign 0.5
-                        elif renpy.loadable("images/ui/dungeon_findings/inspect.webp"):
-                            add Transform("images/ui/dungeon_findings/inspect.webp", xysize=(45, 45), fit="contain") yalign 0.5
+                        add Transform(game_art(encyclopedia_art + "search.webp"), xysize=(45, 45), fit="contain") yalign 0.5
                         text _("Найти") style "encyclopedia_control_text" yalign 0.5
 
             viewport:
@@ -179,11 +176,7 @@ screen encyclopedia_monster_summary(monster_id, portrait_size):
 screen encyclopedia_glyph(filename, symbol, side, tint):
     fixed:
         xysize (side, side)
-        if renpy.loadable(encyclopedia_art + filename):
-            add Transform(encyclopedia_art + filename, xysize=(side, side), fit="contain")
-        else:
-            text symbol align (0.5, 0.5) size (int(side * 0.85)) color tint
-
+        add Transform(game_art(encyclopedia_art + filename), xysize=(side, side), fit="contain")
 
 style encyclopedia_control is button:
     yminimum 78

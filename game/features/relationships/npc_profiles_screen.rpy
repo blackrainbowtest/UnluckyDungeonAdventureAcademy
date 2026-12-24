@@ -5,10 +5,7 @@ screen character_relationship_meter(npc_id, compact=False):
         spacing 12
         hbox:
             spacing 12
-            if renpy.loadable(character_heart):
-                add Transform(character_heart, xysize=(42, 42), fit="contain") yalign 0.5
-            else:
-                text "♥" color "#FF88C9" size 40 yalign 0.5
+            add Transform(game_art(character_heart), xysize=(42, 42), fit="contain") yalign 0.5
             text renpy.translate_string(level) size (31 if compact else 42) color "#FFF1C1" yalign 0.5
         bar:
             id "character_relationship_bar"

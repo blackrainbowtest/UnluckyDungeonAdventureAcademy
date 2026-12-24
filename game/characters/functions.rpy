@@ -6,7 +6,7 @@ define 1 character_sprite_files = sorted(
 
 init python:
     def character_data(key, name, speaker, role, short_name, avatars, profile,
-                       relationships, required_poses, fallbacks):
+                       relationships, required_poses):
         folder = "images/characters/{}/sprites/".format(key)
         sprites = {}
         prefix = key + "_"
@@ -15,17 +15,15 @@ init python:
             if path.startswith(folder) and filename.startswith(prefix):
                 sprites.setdefault(filename[len(prefix):].rsplit(".", 1)[0], path)
 
-        variants = dict.fromkeys(required_poses.split(), "neutral") if role != "voice" else {}
-        variants.update(dict.fromkeys(sprites, "neutral"))
-        variants.update(fallbacks)
+        poses = tuple(dict.fromkeys(required_poses.split() + list(sprites))) if role != "voice" else ()
         avatar = "images/characters/{0}/avatars/{0}.webp".format(key)
         return {
-            "portrait": avatar if renpy.loadable(avatar) else None,
+            "portrait": game_art(avatar),
             "short_name": short_name,
             "id": key, "name": name, "character": speaker, "type": role,
             "profile": profile, "relationships": relationships,
             "avatars": avatars, "sprite_folder": folder,
-            "sprites": sprites, "fallbacks": variants,
+            "sprites": sprites, "poses": poses,
         }
 
     def character_name(key):
@@ -57,14 +55,11 @@ init python:
         if not data:
             return None
         if data["type"] == "player":
-            return data["avatars"].get(player.get("avatar"))
-        portrait = data["portrait"]
-        if portrait:
-            return portrait
-        return data["sprites"].get("neutral")
+            return game_art(data["avatars"].get(player.get("avatar")))
+        return data["portrait"]
 
     def character_sprite(key, pose="neutral"):
-        variants = character_registry[key]["fallbacks"]
+        variants = character_registry[key]["poses"]
         if not variants:
             return None
-        return key + " " + (pose if pose in variants else "neutral")
+        return key + " " + pose if pose in variants else missing_art

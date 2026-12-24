@@ -37,5 +37,5 @@ define -5 morvel_profile = {
 define 5 morvel_data = character_data(
     key="morvel", name=morvel_name, speaker=morvel, role="npc",
     short_name=morvel_short_name, avatars=morvel_avatars, profile=morvel_profile,
-    relationships=True, required_poses="neutral", fallbacks={},
+    relationships=True, required_poses="neutral",
 )

@@ -29,7 +29,7 @@ define -1 tonic_specs = {
 define -1 tonic_items = {
     "tonic_"+k:dict(name=row[0],type="consumable",max_stack=10,
         rarity="rare" if len(row[2])==3 else "uncommon",
-        icons={"small":"images/items/small/"+("mana_potion" if "mana_dust" in row[2] else "health_potion")+".webp"})
+        icons={"small":"images/items/small/"+"tonic_"+k+".webp"})
     for k,row in tonic_specs.items()
 }
 

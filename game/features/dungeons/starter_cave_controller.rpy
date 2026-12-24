@@ -5,9 +5,6 @@ image starter_cave_guardian arm_broken = scene_sprite("stone_guardian", "arm_bro
 image starter_cave_guardian heavy_attack = scene_sprite("stone_guardian", "heavy_attack", "Каменный страж", renpy.list_files())
 image starter_cave_mimic = scene_sprite("cave_mimic", "neutral", "Мимик", renpy.list_files(), fallback=dungeon_enemy_placeholder())
 
-define stone_guardian_heavy_attack_available = renpy.loadable(
-    "images/characters/stone_guardian/sprites/stone_guardian_heavy_attack.png"
-)
 
 define cave_bat_sprite_dir = "images/characters/cave_bat/sprites/"
 define cave_bat_idle_available = all(renpy.loadable(cave_bat_sprite_dir + "cave_bat_" + pose + ".webp")
@@ -18,7 +15,7 @@ image starter_cave_bat_wings_up = scene_sprite("cave_bat", "wings_up", "Пеще
 image starter_cave_bat_wings_down = Transform(
     Composite((1330, 1330), (0, 48), cave_bat_sprite_dir + "cave_bat_wings_down.webp"),
     xysize=(960, 1020), fit="contain", yalign=1.0, xzoom=-1.0,
-) if cave_bat_idle_available else "starter_cave_bat"
+) if cave_bat_idle_available else missing_art
 image starter_cave_bat_idle:
     "starter_cave_bat_wings_up"
     pause 0.12
@@ -30,7 +27,7 @@ image starter_cave_bat_idle:
     pause 0.12
     repeat
 
-image starter_cave_bat flying = "starter_cave_bat_idle" if cave_bat_idle_available else "starter_cave_bat"
+image starter_cave_bat flying = "starter_cave_bat_idle" if cave_bat_idle_available else missing_art
 
 label starter_cave_entry:
     window auto

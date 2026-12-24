@@ -61,7 +61,7 @@ screen achievement_card(key, spec, width):
 
 screen achievement_icon(spec, edge):
     $ icon = "images/" + spec["icon"]
-    add Transform(icon if renpy.loadable(icon) else "images/ui/encyclopedia/star_filled.webp", xysize=(edge, edge), fit="contain")
+    add Transform(game_art(icon), xysize=(edge, edge), fit="contain")
 
 transform achievement_toast_motion:
     alpha 0.0

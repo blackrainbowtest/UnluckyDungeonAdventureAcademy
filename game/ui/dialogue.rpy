@@ -33,10 +33,11 @@ init python:
     def momo_dialogue_portrait():
         attributes = renpy.get_attributes("day01_momo_sprite")
         if attributes:
-            emotion = momo_sprite_aliases.get(attributes[0], attributes[0])
+            emotion = attributes[0]
             path = "images/characters/momo/sprites/momo_" + emotion + ".webp"
             if renpy.loadable(path):
                 return Transform(path, crop=(150, 0, 760, 760), xzoom=-1.0)
+            return missing_art
         return npc_dialogue_portraits.get("momo")
 
 
@@ -53,7 +54,7 @@ screen dialogue_panel(who, what, is_nyra=False, portrait=None, on_dismiss=None, 
     if is_nyra:
         $ portrait = character_portrait("nyra")
     elif who is not None and portrait is None:
-        $ portrait = SideImage()
+        $ portrait = current_npc_dialogue_portrait() or missing_art
 
     window:
         id "window"
@@ -153,13 +154,7 @@ screen dialogue_quick_button(icon, title, short_title, button_action, button_siz
         alt title
         action button_action
         alternate alternate_action
-        if renpy.loadable(path):
-            add Transform(path, xysize=(button_size - 20, button_size - 20), fit="contain"):
-                align (0.5, 0.5)
-        else:
-            text short_title:
-                style "dialogue_quick_label"
-                size (22 if button_size >= 100 else 18)
+        add Transform(game_art(path), xysize=(button_size - 20, button_size - 20), fit="contain") align (0.5, 0.5)
 
 
 style dialogue_quick_label:

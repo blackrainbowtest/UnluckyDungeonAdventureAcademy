@@ -4,8 +4,6 @@
 # follow_me, giggling, happy, holding_cookie, holding_phone, laughing, neutral,
 # offering_cookie, pointing, presenting, proud, showing_phone, smile, surprised, teasing,
 # thinking, very_happy, waving, worried
-# Позы с заменой
-# showing_compass → neutral
 
 define -10 momo_name = _("Момо")
 define -10 momo_short_name = None
@@ -71,5 +69,4 @@ define 5 momo_data = character_data(
     profile=momo_profile,
     relationships=True,
     required_poses="affectionate awkward celebrating confident curious excited explaining follow_me giggling happy holding_cookie holding_phone laughing neutral offering_cookie pointing presenting proud showing_compass showing_phone smile surprised teasing thinking very_happy waving worried",
-    fallbacks={},
 )

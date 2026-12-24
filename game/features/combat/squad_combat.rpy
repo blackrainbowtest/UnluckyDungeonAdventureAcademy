@@ -551,7 +551,7 @@ init python:
                     target = marked_target
                 self.inspect(target["key"])
                 regenerated = self.change(actor, "hp", data.get("regen", 0)) if not self.formation_rules else 0
-                if charging and actor["entity"] == "stone_guardian" and stone_guardian_heavy_attack_available:
+                if charging and actor["entity"] == "stone_guardian":
                     self.heavy_pose = actor["key"]
                 self.enemy_strike(actor, target, bool(charging))
                 if regenerated:
