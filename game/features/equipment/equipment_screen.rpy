@@ -11,6 +11,15 @@ define equipment_stat_labels = (
 init python:
     import math
 
+    def gear_indicator(delta):
+        return ("▲", "#83F2AE") if delta > 0 else ("▼", "#FF929D") if delta < 0 else ("−", "#FFD660")
+
+    def gear_comparison(owner, bonuses):
+        return dict(bonuses, **squad_allied_stats(owner, gear=bonuses))
+
+    def gear_score_delta(before, after):
+        return sum((after.get(k,0)-before.get(k,0))*power_cost(k,1) for k in power_keys)
+
     def equipment_slot_center(index):
         angle = math.tau * index / len(nyra_equipment_slots) - math.pi / 2
         return round(585 + 462 * math.cos(angle)), round(450 + 364 * math.sin(angle))
@@ -115,31 +124,37 @@ screen equipment_slot_choice(sheet, width, height, owner="nyra"):
         spacing 13
         text dict(nyra_equipment_slots)[slot] size 46 color "#FFD992"
         text renpy.translate_string(_("Сейчас · {item}")).format(item=worn_name) size 33 color "#FFF1D3"
+        $ current_stats = gear_comparison(owner, gear_totals(equipment_loadout(owner)))
         if equipped:
-            use equipment_item_attributes(equipped, show_stats=False)
+            text "{}/{}".format(equipment_durability(equipped), equipment_max_durability(equipped)) size 26 color "#FFD992"
         if choices:
-            viewport:
+            $ columns = max(1, width // 110)
+            vpgrid:
                 id "equipment_eligible_items"
-                xysize (width, min(196, len(choices) * 66))
+                cols columns
+                spacing 6
+                xysize (width, 214)
                 mousewheel True
                 draggable True
-                vbox:
-                    spacing 8
-                    for stack in choices:
-                        $ serial = stack[2]
-                        $ name = renpy.translate_string(item_database[stack[0]]["name"])
-                        $ condition = equipment_durability(stack)
-                        $ wearer = equipment_wearer(stack)
-                        $ status = " · " + squad_display_name(wearer) if wearer else ""
-                        $ title = "{} · {}/{}{}".format(name, condition, equipment_max_durability(stack), status)
-                        textbutton title:
-                            id ("equipment_candidate_" + str(serial))
-                            style "inventory_tab_button"
-                            xfill True
-                            ysize 58
-                            text_size 28
-                            selected (sheet["equipment_selected"] == serial)
-                            action SetDict(sheet, "equipment_selected", serial)
+                for stack in choices:
+                    $ serial = stack[2]
+                    $ preview = gear_comparison(owner, gear_preview(owner,slot,stack))
+                    $ mark, tint = gear_indicator(gear_score_delta(current_stats,preview))
+                    $ icon = equipment_icon(stack[0])
+                    button:
+                        id ("equipment_candidate_" + str(serial))
+                        xysize (104,104)
+                        padding (4,4)
+                        background Solid("#755437" if selected == stack else "#392846")
+                        hover_background Solid("#5E426E")
+                        action SetDict(sheet, "equipment_selected", serial)
+                        fixed:
+                            if icon:
+                                add icon xysize (78,78) align (.5,.5)
+                            else:
+                                text forge_item_name(stack[0]) size 16
+                            text mark align (1.,0.) size 32 color tint outlines [(2,"#160F20",0,0)]
+                            text str(equipment_durability(stack)) yalign 1. size 20 color "#FFFFFF" outlines [(2,"#160F20",0,0)]
         else:
             text _("В инвентаре нет вещей для этого слота.") size 32 color "#E0C9EB"
 
@@ -152,20 +167,20 @@ screen equipment_slot_choice(sheet, width, height, owner="nyra"):
                     spacing 9
                     use inventory_item_details(selected[0], 36, 28)
                     use equipment_item_attributes(selected, show_stats=False)
-                    $ current_stats = gear_totals(equipment_loadout(owner))
-                    $ next_stats = gear_preview(owner,slot,selected)
-                    $ current_stats.update(squad_allied_stats(owner,gear=current_stats))
-                    $ next_stats.update(squad_allied_stats(owner,gear=next_stats))
+                    $ next_stats = gear_comparison(owner, gear_preview(owner,slot,selected))
+                    if equipment_wearer(selected):
+                        text squad_display_name(equipment_wearer(selected)) size 26 color "#FFD992"
                     if not gear_level_ok(selected,owner):
                         text _("Недостаточный уровень персонажа.") color "#FF929D" size 30
                     for key, label in tuple(nyra_stat_labels) + equipment_stat_labels:
-                        if current_stats.get(key,0)!=next_stats.get(key,0):
+                        if key in current_stats or key in next_stats:
                             $ before, after = current_stats.get(key, 0), next_stats.get(key, 0)
                             hbox:
                                 spacing 16
                                 text renpy.translate_string(label) xsize 350 size 28 color "#FFF1D3"
                                 text "{:+d} → {:+d}".format(before, after) size 28 color "#E0C9EB"
-                                text "{:+d}".format(after - before) id ("equipment_delta_" + key) size 28 color ("#83F2AE" if after > before else ("#FF929D" if after < before else "#E0C9EB"))
+                                $ arrow, shade = gear_indicator(after-before)
+                                text arrow id ("equipment_delta_" + key) size 28 color shade
         hbox:
             spacing 14
             if selected:
