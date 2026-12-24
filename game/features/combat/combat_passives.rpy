@@ -46,7 +46,7 @@ init python:
 
     def combat_passive_rank(passive):
         hits = combat_passive_practice.get(passive, 0)
-        return 1 + sum(hits >= threshold for threshold in combat_passive_rank_hits)
+        return 1 + character_skill_ranks.get(passive,0) + sum(hits >= threshold for threshold in combat_passive_rank_hits)
 
     def combat_passive_chance(npc_id, passive):
         return combat_passives[npc_id][passive][2] + 2 * (combat_passive_rank(passive) - 1)

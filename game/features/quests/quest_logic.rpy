@@ -301,6 +301,7 @@ init python:
             inventory_add(item, amount,instance=rewards.get("instances",{}).get(item))
         inventory_gain_gold(rewards.get("gold", 0))
         earned_xp, points = gain_player_exp(rewards.get("xp", 0))
+        companion_gain(squad_members,earned_xp)
         notify_player_level(points)
         for dish in rewards.get("recipes", ()):
             kitchen_learned_recipes[dish] = True

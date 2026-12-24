@@ -74,7 +74,7 @@ init python:
                 return
 
         elif amount == -1:
-            if current <= 5:
+            if current <= role_stats(player["role"],player["level"])[stat]:
                 return
 
         else:
@@ -124,7 +124,7 @@ screen nyra_creation_stat_button(stat_key, stat_label, increase, x, button_actio
     $ action_label = _("Повысить: {}") if increase else _("Понизить: {}")
     $ button_art = nyra_creation_art + "stats/stat_button_bg.webp"
     if enabled is None:
-        $ enabled = player["free_points"] > 0 if increase else player_base_stat(stat_key) > 5
+        $ enabled = player["free_points"] > 0 if increase else player_base_stat(stat_key) > role_stats(player["role"])[stat_key]
     button:
         id ("stat_" + icon + "_" + stat_key)
         xpos x
@@ -314,7 +314,11 @@ screen create_nyra():
                     yalign 0.5
 
                 use nyra_creation_stat_button(stat_key, stat_label, True, 522)
-        null
+        textbutton renpy.translate_string(growth_roles[player["role"]][0]):
+            style "modal_action_button"
+            xysize (608,82)
+            text_size 32
+            action Show("nyra_role_picker")
 
     add Transform(nyra_creation_art + "panels/panel_subheader.webp", xysize=(450, 66)) xalign 0.5 ypos 881
     text _("Таланты") xalign 0.5 ycenter 914 size 35 color "#FFF1CB"

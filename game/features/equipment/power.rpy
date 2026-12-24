@@ -208,7 +208,7 @@ init python:
         return gear_instances.get(stack[2],{}) if stack else {}
 
     def gear_owner_limit(owner):
-        level = getattr(renpy.store,"squad_levels",{}).get(owner,player["level"])
+        level = member_level(owner)
         return level+max(5,min(15,gear_gap))
 
     def gear_level_ok(stack,owner):

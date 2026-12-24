@@ -168,7 +168,8 @@ screen squad_battle_scene(battle):
 screen squad_battle_details(battle, display):
     vbox:
         spacing 9
-        text display["name"] size 38 color combat_gold substitute False
+        $ role_title = enemy_growth[display["data"]["role"]][0] if display["side"]=="enemy" else growth_roles[member_role(display["key"])][0]
+        text "{} · {}".format(display["name"],renpy.translate_string(role_title)) size 31 color combat_gold substitute False
         $ vitals = "{}/{} HP".format(display["hp"], display["max_hp"])
         if display["max_mp"]:
             $ vitals += "  ·  {}/{} MP".format(display["mp"], display["max_mp"])

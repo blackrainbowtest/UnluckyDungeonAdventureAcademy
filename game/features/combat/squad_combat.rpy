@@ -11,7 +11,7 @@ init python:
     def squad_enemy_stats(data, line=None):
         stats = {"atk": data["attack"], "def": data["armor"], "spd": data.get("speed", 5),
                  "eva": data.get("evasion", 0), "vit": data.get("endurance", 0),
-                 "mdef": data.get("magic_defense", 0), "matk": data["attack"], "mana": 0}
+                 "mdef": data.get("magic_defense", 0), "matk": data.get("magic_attack",data["attack"]), "mana": data.get("mp",0)}
         if line is not None:
             for stat, value in squad_line_bonuses[line].items():
                 stats[stat] += value
@@ -63,14 +63,14 @@ init python:
 
         def add_ally(self, key, cell):
             stats = squad_allied_stats(key, cell if self.formation_rules else None)
-            maximum_hp = player["max_hp"] if key == "nyra" else 48 + stats["vit"] * 5 + 3 * (player["level"] - 1)
+            maximum_hp = player["max_hp"] if key == "nyra" else 48 + stats["vit"] * 5 + 3 * (member_level(key) - 1)
             maximum_mp = player["max_mp"] if key == "nyra" else 20 + stats["mana"] * 5
             saved = (player["hp"], player["mp"]) if key == "nyra" else squad_expedition_vitals.get(key, (maximum_hp, maximum_mp))
             time = dungeon_turn_gap(stats["spd"])
             self.units[key] = dict(key=key, entity=key, name=squad_display_name(key), side="ally", cell=cell,
                                    stats=stats, hp=min(saved[0], maximum_hp), max_hp=maximum_hp,
                                    mp=min(saved[1], maximum_mp), max_mp=maximum_mp, time=time, effects={},
-                                   level=player["level"], guard=None, buff=None, buff_turns=0, used_talent=False,
+                                   level=member_level(key), guard=None, buff=None, buff_turns=0, used_talent=False,
                                    first_strike=key == "nyra" and player_talent("stealth") == "silent_step")
 
         def add_enemy(self, index, monster_id, difficulty, risk, starting_hp, single=False):
@@ -487,7 +487,7 @@ init python:
                 self.change(actor, "mp", -dungeon_enemy_spell_cost["shock"])
                 self.outcome = ("spell", target["key"], "block" if target["guard"] == "guard" else None)
                 mitigation = self.stat(target, "mdef") * (1.4 if target["guard"] == "guard" else 0.9)
-                damage = self.enemy_damage(actor, 12 + actor["level"] * 1.5 - mitigation)
+                damage = self.enemy_damage(actor, self.stat(actor,"matk") - mitigation)
                 self.change(target, "hp", -damage)
                 gear_wear_action(target,"armor")
                 if target["hp"] or not self.formation_rules:
@@ -605,6 +605,11 @@ init python:
                 if unit["side"] == "ally" and unit["key"] != "nyra":
                     allies.append(unit["key"])
                     squad_expedition_vitals[unit["key"]] = (unit["hp"], unit["mp"])
+            if result=="victory" and not getattr(self,"experience_paid",False):
+                self.experience_paid = True
+                earned = sum(u["data"].get("xp",training_victory_xp) for u in self.units.values()
+                             if u["side"]=="enemy" and u["hp"]==0)
+                companion_gain(allies,earned)
             hero = self.units["nyra"]
             player["hp"] = hero["hp"] if result == "defeated" else max(1, hero["hp"])
             player["mp"] = hero["mp"]

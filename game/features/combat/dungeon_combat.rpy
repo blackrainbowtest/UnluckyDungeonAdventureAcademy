@@ -106,17 +106,9 @@ init python:
             enemy["level"] = max(base_level, level + difficulty - 2, difficulty + 1) + route_risk
         elif difficulty == 3:
             enemy["level"] = max(enemy["level"], level + 1)
-        extra_levels = enemy["level"] - base_level
-        risk = route_risk or 0
-        danger = difficulty - 1
-        enemy["hp"] += extra_levels * max(3, enemy["hp"] // 7) + danger * max(3, enemy["hp"] // 8) + risk * 7
-        enemy["attack"] += extra_levels + 2 * danger + risk * 2
-        enemy["armor"] += extra_levels // 2 + risk
-        if "charged_attack" in enemy:
-            enemy["charged_attack"] += 2 * (extra_levels + danger + risk)
         if difficulty == 3 and enemy_id in dungeon_hard_spellbooks:
             enemy["mp"], enemy["spells"] = dungeon_hard_spellbooks[enemy_id]
-        return enemy
+        return enemy_apply_growth(enemy_id,enemy,base_level,difficulty,route_risk or 0)
 
     def dungeon_enemy_damage(enemy, bypass=False, charged=False):
         if bypass:
