@@ -48,15 +48,20 @@ init python:
             and (nyra_energy["drinks"] + 1 >= energy_drink_daily_limit or _energy_free_slots() > 0)
         )
 
-    def energy_use_drink():
-        if not energy_can_use_drink() or not inventory_remove("energy_drink"):
+    def energy_use_drink(index=None):
+        if not energy_can_use_drink():
+            return False
+        traits = inventory_take_potion("energy_drink",index)
+        if not traits:
             return False
 
         nyra_energy["drinks"] += 1
         if nyra_energy["drinks"] >= energy_drink_daily_limit:
             nyra_energy["locked"] = True
         else:
-            energy_add_bonus()
+            strength, turns, extra = traits
+            energy_add_bonus(1 + int(strength>=120))
+            satiety_change("nyra", turns + extra)
         quest_event("use", "energy_drink")
         return True
 

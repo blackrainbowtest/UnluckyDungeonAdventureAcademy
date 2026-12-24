@@ -263,7 +263,16 @@ init python:
             self.score = max(0, self.score + self.mark)
             return self.next_beat()
 
-    def alchemy_brew(item_id,automatic=False,errors=0):
+    def alchemy_properties(key,score,tails):
+        budget = min(45, sum(resource_vp(k)*n for k,n in alchemy_recipes[key])//2)
+        turns = min(tails,budget//5)
+        bonus = int(turns>=2 and budget>=turns*5+8)
+        potency = min(100+budget-5*turns-8*bonus, 70+score//2+10*int(key in alchemy_variants))
+        return potency, turns, bonus
+
+    def alchemy_brew(item_id,automatic=False,errors=0,shape=None):
+        if not alchemy_known(item_id) or (not automatic and not shape):
+            return False
         if automatic and not craft_auto(item_id):
             return
         ingredients = alchemy_recipes[item_id]
@@ -274,14 +283,18 @@ init python:
         for key, amount in ingredients:
             for portion_index in range(amount):
                 inventory_take_portion(key)
-        if not inventory_add(item_id):
+        output = alchemy_variants[item_id][0] if item_id in alchemy_variants else item_id
+        score, tails = (craft_predict(item_id),0) if automatic else shape
+        traits = alchemy_properties(item_id,score,tails)
+        if not inventory_add(output,potion=traits):
             slots[:] = before
             renpy.notify(_("В сумке нет места для результата."))
             return
-        stage = craft_stage(craft_predict(item_id) if automatic else max(31,100-10*errors),True,errors)
-        xp = craft_record("alchemy",item_id,stage["score"],automatic)
+        stage = craft_stage(score,True,errors)
+        xp = craft_record("alchemy",item_id,stage["score"],automatic,difficulty=1.25 if item_id in alchemy_variants else 1.)
         renpy.retain_after_load()
-        renpy.notify("{} · {}% · +{} XP".format(forge_item_name(item_id),stage["score"],xp))
+        renpy.notify("{} · {}% · +{} XP".format(alchemy_name(item_id),stage["score"],xp))
+        return True
 
 define forge_blank_center = (1125, 585)
 define forge_blank_size = 630

@@ -196,6 +196,9 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                 if selected_stack:
                     $ item_id = selected_stack[0]
                     use inventory_item_details(item_id, 48 if touch else 38, 36 if touch else 30, inventory_food_quality(selected_stack))
+                    if item_id in ("health_potion","mana_potion","energy_drink") and len(selected_stack)>2:
+                        $ strength, turns, extra = selected_stack[2]
+                        text _("Сила [strength]% · ходов [turns] · бонус [extra]") size 28 color "#91F5DE"
                     if equipment_is_unit(selected_stack):
                         use equipment_item_attributes(selected_stack)
                     elif item.get("uses"):
@@ -207,13 +210,13 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                     $ usable = True
                     if item_id == "energy_drink":
                         text _("Использовано за день: [nyra_energy['drinks']]/[energy_drink_daily_limit]") size (36 if touch else 30) color "#E0C9EB"
-                        $ use_item = Function(inventory_drink_action, item_id == tutorial_food)
+                        $ use_item = Function(inventory_drink_action, item_id == tutorial_food, selected)
                         $ usable = energy_can_use_drink()
                     elif item_id == "health_potion":
-                        $ use_item = Function(inventory_health_potion_action)
+                        $ use_item = Function(inventory_health_potion_action, selected)
                         $ usable = health_potion_can_use()
                     elif item_id == "mana_potion":
-                        $ use_item = Function(inventory_mana_potion_action)
+                        $ use_item = Function(inventory_mana_potion_action, selected)
                         $ usable = mana_potion_can_use()
                     elif item.get("edible"):
                         $ use_label = _("Употребить")

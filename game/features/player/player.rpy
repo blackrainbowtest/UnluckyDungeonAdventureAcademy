@@ -210,20 +210,32 @@ init python:
         maximum = player.get("max_hp", player_start_max_hp)
         return player.get("hp", maximum) < maximum and inventory_has("health_potion")
 
-    def health_potion_use():
-        if not health_potion_can_use() or not inventory_remove("health_potion"):
+    def health_potion_use(index=None):
+        if not health_potion_can_use():
             return False
-        change_player_hp(health_potion_healing)
+        traits = inventory_take_potion("health_potion",index)
+        if not traits:
+            return False
+        strength, turns, extra = traits
+        change_player_hp(health_potion_healing * strength // 100 + 2*turns)
+        if extra:
+            change_player_mp(3)
         return True
 
     def mana_potion_can_use():
         maximum = player.get("max_mp", player_start_max_mp)
         return player.get("mp", maximum) < maximum and inventory_has("mana_potion")
 
-    def mana_potion_use():
-        if not mana_potion_can_use() or not inventory_remove("mana_potion"):
+    def mana_potion_use(index=None):
+        if not mana_potion_can_use():
             return False
-        change_player_mp(mana_potion_healing)
+        traits = inventory_take_potion("mana_potion",index)
+        if not traits:
+            return False
+        strength, turns, extra = traits
+        change_player_mp(mana_potion_healing * strength // 100 + 2*turns)
+        if extra:
+            change_player_hp(3)
         return True
 
 default nyra_starting_strength = None

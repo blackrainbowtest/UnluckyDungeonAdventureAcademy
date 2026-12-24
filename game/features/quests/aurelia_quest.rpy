@@ -43,5 +43,7 @@ init python:
             if not inventory_add("gear_quiet_prayer", source="quest"):
                 return False
             character_change_friendship("aurelia", "lost_toy_reward", 15)
+        if quest_id == aurelia_search_quest:
+            alchemy_learn("spark")
         quest_complete_story(quest_id)
         return True

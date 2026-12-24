@@ -296,6 +296,8 @@ init python:
         loot = starter_cave_run["loot"]
         spoils = enemy.get("loot", {}).copy()
         level = enemy["level"]
+        if boss:
+            alchemy_learn("mist")
         profile = "boss" if boss else enemy.get("loot_rank","normal")
         budget = loot_budget(profile,level,difficulty)
         for material,n in dungeon_roll_material(enemy_id,difficulty,budget).items():
@@ -435,6 +437,7 @@ init python:
     def starter_cave_open_chest(finding_id, finding):
         chests = starter_cave_state.setdefault("chests", {})
         if finding_id not in chests:
+            alchemy_learn("rose")
             room = starter_cave_current_rooms()[starter_cave_state["room"]]
             guardian = dungeon_enemies.get(room.get("enemy"), {})
             contents = chest_loot_generate(

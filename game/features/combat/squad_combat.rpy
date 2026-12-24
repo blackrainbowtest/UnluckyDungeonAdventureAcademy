@@ -418,9 +418,15 @@ init python:
                 self.note(_("{target}: восстановлено {amount} HP."), target=target["name"], amount=restored)
             elif action in squad_potion_actions:
                 item, stat, amount = squad_potion_actions[action]
-                if not inventory_remove(item):
+                traits = inventory_take_potion(item)
+                if not traits:
                     return False
-                restored = self.change(target, stat, amount)
+                strength, turns, extra = traits
+                restored = self.change(target, stat, amount * strength // 100)
+                if turns:
+                    target.setdefault("infusions",{})[stat] = turns
+                if extra:
+                    self.change(target,"mp" if stat=="hp" else "hp",3)
                 self.note(_("{target}: зелье восстановило {amount} {resource}."), target=target["name"], amount=restored, resource=stat.upper())
             elif action in ("guard", "evade"):
                 self.outcome = (action, actor["key"], "ready")
@@ -559,6 +565,12 @@ init python:
                 actor["time"] = max(actor["time"], min(unit["time"] for unit in self.living("ally")) + int(self.formation_rules))
             back = 3 if self.formation_rules and actor.get("line", actor["cell"][0]) == 2 else 0
             if actor["side"] == "ally":
+                for resource, remaining in tuple(actor.get("infusions",{}).items()):
+                    self.change(actor,resource,2)
+                    if remaining <= 1:
+                        del actor["infusions"][resource]
+                    else:
+                        actor["infusions"][resource] -= 1
                 regen = daily_food_bonuses.get("combat_hp_regen", 0) if actor["key"] == "nyra" else 0
                 regen += equipment_bonus("combat_hp_regen", actor["key"])
                 self.change(actor, "hp", back + self.stat(actor, "vit") // 4 + regen)
