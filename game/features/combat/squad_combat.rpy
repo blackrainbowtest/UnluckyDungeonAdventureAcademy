@@ -43,6 +43,7 @@ init python:
             self.target_mode = None
             self.menu_group = None
             roster = tuple(squad_members if roster is None else roster)
+            self.roster = roster
             support = tuple(support)
             has_allies = any(roster)
             # Keep the existing encounter balance while both rosters use the same turn loop.
@@ -75,7 +76,7 @@ init python:
 
         def add_enemy(self, index, monster_id, difficulty, risk, starting_hp, single=False):
             key = "enemy_{}".format(index)
-            data = dungeon_enemy_stats(monster_id, difficulty, risk)
+            data = dungeon_enemy_stats(monster_id, difficulty, risk, self.roster)
             if index:
                 data["hp"] = max(1, data["hp"] * 3 // 4)
             depth = 2 if data.get("spells") else 0 if data.get("armor", 0) >= 3 else 1

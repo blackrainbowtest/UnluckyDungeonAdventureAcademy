@@ -235,6 +235,7 @@ init python:
             return False
         squad_begin_expedition()
         starter_cave_run = {"period": game_calendar["time_of_day"], "gold": 0, "loot": {}}
+        starter_cave_run["pressure"] = squad_gear_pressure(squad_members)
         starter_cave_state = starter_cave_initial_state()
         two_bosses = difficulty > 1 and renpy.random.randrange(100) < starter_cave_two_boss_chance
         rooms = starter_cave_generate_rooms(difficulty, player.get("level", 1), two_bosses)

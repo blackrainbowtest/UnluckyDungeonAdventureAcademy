@@ -97,7 +97,7 @@ init 1 python hide:
                                  fallback=dungeon_enemy_placeholder()))
 
 init python:
-    def dungeon_enemy_stats(enemy_id, difficulty=1, route_risk=None):
+    def dungeon_enemy_stats(enemy_id, difficulty=1, route_risk=None, roster=None):
         enemy = dungeon_enemies[enemy_id].copy()
         base_level = enemy["level"]
         level = player.get("level", 1)
@@ -110,7 +110,8 @@ init python:
             enemy["mp"], enemy["spells"] = dungeon_hard_spellbooks[enemy_id]
         enemy["xp"] = encounter_reward(enemy.get("xp", training_victory_xp), enemy["level"], base_level)
         enemy["gold"] = encounter_reward(enemy.get("gold", training_gold_range[0]), enemy["level"], base_level)
-        return enemy_apply_growth(enemy_id,enemy,base_level,difficulty,route_risk or 0)
+        enemy_apply_growth(enemy_id,enemy,base_level,difficulty,route_risk or 0)
+        return adapt_enemy(enemy, squad_members if roster is None else roster)
 
     def dungeon_enemy_damage(enemy, bypass=False, charged=False):
         if bypass:

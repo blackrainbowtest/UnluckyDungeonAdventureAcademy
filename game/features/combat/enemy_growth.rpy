@@ -48,3 +48,20 @@ init python:
 
     def encounter_reward(amount, level, base):
         return round(amount * (1 + .05 * min(20, max(0, level - base))))
+
+    def squad_gear_pressure(roster):
+        members = ["nyra"] + [key for key in roster if key]
+        total = 0
+        for owner in members:
+            bonuses = gear_totals(equipment_loadout(owner))
+            total += sum(power_cost(k, n) for k,n in bonuses.items()
+                         if n > 0 and k not in ("slots", "luck_percent", "web_ward"))
+        return min(15, total // (40 * len(members)))
+
+    def adapt_enemy(enemy, roster):
+        run = starter_cave_run or training_run
+        pressure = run["pressure"] if run else squad_gear_pressure(roster)
+        for key in ("hp", "attack", "magic_attack", "charged_attack"):
+            if key in enemy:
+                enemy[key] += enemy[key] * pressure // (100 if key == "hp" else 200)
+        return enemy

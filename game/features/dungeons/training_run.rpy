@@ -27,6 +27,7 @@ init python:
             "room": "entrance", "resolved": (), "niche_checked": False,
             "side_open": False, "side_collected": False,
             **training_daily_progress,
+            "pressure": squad_gear_pressure(squad_members),
         }
         return True
 
