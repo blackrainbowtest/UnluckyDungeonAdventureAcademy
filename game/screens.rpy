@@ -197,7 +197,7 @@ screen choice(items, question=None, question_speaker=None, question_portrait=Non
         $ question_speaker = getattr(previous_line.who, "name", None)
         $ question_portrait = current_npc_dialogue_portrait()
     $ touch = renpy.variant("touch")
-    $ width = 1080 if touch else 960
+    $ width = 1620 if touch else 1440
     $ speaker_on_right = any(tag in character_registry and tag != "nyra" for tag in renpy.get_showing_tags())
     frame:
         xalign (0.0 if speaker_on_right else 1.0)
@@ -217,7 +217,7 @@ screen choice(items, question=None, question_speaker=None, question_portrait=Non
                 viewport:
                     id "choice_scroll"
                     xfill True
-                    ysize min((410 if touch else 455) if question else 745, sum(max(130 if touch else 100, 42 * (1 + len(item.caption) // 42) + 34) + 8 for item in items))
+                    ysize min((410 if touch else 455) if question else 745, sum(max(195 if touch else 150, 54 * (1 + len(item.caption) // 48) + 44) + 8 for item in items))
                     mousewheel True
                     draggable True
                     scrollbars "vertical"
@@ -234,8 +234,8 @@ screen choice(items, question=None, question_speaker=None, question_portrait=Non
                                 style "choice_button"
                                 action item.action
                                 xfill True
-                                yminimum (130 if touch else 100)
-                                text_size (46 if touch else 40)
+                                yminimum (195 if touch else 150)
+                                text_size (54 if touch else 48)
 
     if question:
         use dialogue_panel(question_speaker, question, portrait=question_portrait)
