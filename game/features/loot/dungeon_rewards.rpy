@@ -11,7 +11,7 @@ init python:
     def dungeon_roll_equipment(difficulty, level, boss=False, reserved=None, rng=None, pending=None, profile=None, remaining=None):
         rng = renpy.random if rng is None else rng
         profile = profile or ("boss" if boss else "normal")
-        chance = loot_chances[profile]*(1+player_loot_luck()/32.)*(1+.12*(difficulty-1))
+        chance = loot_chances[profile]*(1+equipment_bonus("loot_bonus")/100.)*(1+player_loot_luck()/32.)*(1+.12*(difficulty-1))
         if rng.random()>=max(0,min(1,chance)):
             return {}
         weights = loot_profiles[dict(chest="elite",strong="normal",world="boss").get(profile,profile)]

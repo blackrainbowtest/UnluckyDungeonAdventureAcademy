@@ -201,6 +201,8 @@ init python:
     def starter_cave_enemy_aggressive(enemy_id, room_id=None):
         if not enemy_id:
             return False
+        if starter_cave_state.get("sneak",{}).get(room_id):
+            return False
         support = starter_cave_current_rooms()[room_id].get("group_support", ()) if room_id is not None else ()
         return any(dungeon_enemies[member].get("aggressive", False) for member in (enemy_id,) + support)
 
@@ -226,6 +228,9 @@ init python:
                 starter_cave_roll_room_background(destination, previous_background)
                 starter_cave_state["entry_from"] = room_id
                 starter_cave_state["room"] = destination
+                sneak = starter_cave_state.setdefault("sneak",{})
+                if destination not in sneak and not starter_cave_current_rooms()[destination].get("boss"):
+                    sneak[destination] = gear_roll(equipment_bonus("stealth"))
                 break
 
     def starter_cave_enter(difficulty=1):
@@ -410,7 +415,7 @@ init python:
         if tool:
             yields = starter_cave_state.setdefault("mining_yields", {})
             if finding_id not in yields:
-                bonus = int(renpy.random.random() < 0.1)
+                bonus = int(gear_roll(10+equipment_bonus("mining_bonus")))
                 loot_bonus = daily_food_bonuses.get("loot", 0)
                 extra = int(bool(loot_bonus) and renpy.random.randrange(100) < loot_bonus)
                 yields[finding_id] = renpy.random.randint(1, 2) + bonus + extra

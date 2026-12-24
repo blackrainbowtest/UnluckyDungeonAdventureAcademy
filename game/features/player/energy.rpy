@@ -20,11 +20,12 @@ init python:
         bonus_used = min(amount, nyra_energy["bonus"])
         nyra_energy["bonus"] -= bonus_used
         nyra_energy["regular"] -= amount - bonus_used
-        satiety_change("nyra", -2 * amount)
+        if not gear_roll(equipment_bonus("hunger_reduction")):
+            satiety_change("nyra", -2 * amount)
         return True
 
     def _energy_free_slots():
-        return energy_capacity - nyra_energy["regular"] - nyra_energy["bonus"]
+        return max(0,energy_capacity + equipment_bonus("max_energy") - nyra_energy["regular"] - nyra_energy["bonus"])
 
     def _energy_fill(kind, amount):
         if type(amount) is not int or amount <= 0 or nyra_energy["locked"]:
@@ -34,7 +35,7 @@ init python:
         return added
 
     def energy_restore(amount=1):
-        return _energy_fill("regular", amount)
+        return _energy_fill("regular", amount + int(gear_roll(equipment_bonus("energy_recovery"))))
 
     def energy_add_bonus(amount=1):
         return _energy_fill("bonus", amount)

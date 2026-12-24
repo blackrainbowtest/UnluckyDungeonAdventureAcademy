@@ -11,6 +11,8 @@ default combat_dash_day = None
 
 define dungeon_part_names = {"arm": _("Рука"), "claw": _("Клешня"), "leg": _("Нога")}
 define dungeon_effect_specs = {
+    "bleed": (_("Кровотечение"),3,4),
+    "freeze": (_("Заморозка"),1,0),
     "poison": (_("Отравление"), 3, 3),
     "burn": (_("Ожог"), 2, 5),
     "slow": (_("Замедление"), 2, 0),
@@ -110,6 +112,8 @@ init python:
             enemy["mp"], enemy["spells"] = dungeon_hard_spellbooks[enemy_id]
         enemy["xp"] = encounter_reward(enemy.get("xp", training_victory_xp), enemy["level"], base_level)
         enemy["gold"] = encounter_reward(enemy.get("gold", training_gold_range[0]), enemy["level"], base_level)
+        for field,bonus in (("xp","experience_bonus"),("gold","gold_bonus")):
+            enemy[field] = round(enemy[field]*(1+equipment_bonus(bonus)/100.))
         enemy_apply_growth(enemy_id,enemy,base_level,difficulty,route_risk or 0)
         return adapt_enemy(enemy, squad_members if roster is None else roster)
 

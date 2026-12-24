@@ -201,6 +201,8 @@ init python:
         if not dish:
             return False
 
+        if quality>30 and not automatic:
+            quality = min(100,quality+equipment_bonus("cooking_bonus"))
         if quality <= 30:
             if tutorial:
                 return False

@@ -125,20 +125,20 @@ init python:
         low,high,emin,emax = power_counts[r]
         profile = power_profiles[t["profile"]]
         primary = t["primary"]
-        weights = {s:profile.get(s,6)*rng.uniform(.8,1.2) for s in power_keys if
-            (s in profile or s in row["affinities"] or s in ("accuracy","mdef","combat_hp_regen")) and
+        weights = {s:profile.get(s,2 if s in affix_labels else 6)*rng.uniform(.8,1.2) for s in power_keys if
+            (s in profile or s in row["affinities"] or s in affix_labels or s in ("accuracy","mdef","combat_hp_regen")) and
             s not in row.get("excluded_stats",()) and s in row.get("allowed_stats",power_keys) and t["slot"] in power_registry[power_keys[s][0]]["slots"]}
         negatives = {}
         odds,comp,cap,lo,hi,nmax = power_debuffs[r]
-        if primary != "eva" and rng.random()<odds:
+        if rng.random()<odds:
             for s in power_pairs.get(primary,())[:rng.randint(1,nmax)]:
                 choices = [n for n in range(1,power_keys[s][2]+1) if base*lo<=100*power_cost(s,n)<=base*hi]
                 if choices:
                     negatives[s] = -rng.choice(choices)
                     weights.pop(s,None)
         debt = sum(power_cost(s,n) for s,n in negatives.items())
-        refund = sum(power_cost(s,n)*comp*(.7 if s in profile else .4) for s,n in negatives.items())
-        total = math.floor(base-.2*debt+min(refund,.2*debt+base*cap)+1e-8)
+        refund = sum(power_cost(s,n)*comp*(1 if s in row["affinities"] else .75 if s in profile else .35) for s,n in negatives.items())
+        total = math.floor(base-.2*debt+min(refund,.75*debt,.2*debt+base*cap)+1e-8)
         reserve = base*power_reserves[r]//100 if t["set_id"] else 0
         left = total-reserve
         stats = {}
@@ -168,7 +168,7 @@ init python:
             options = {}
             for s,w in weights.items():
                 n = stats.get(s,0)
-                if s=="slots" or n>=min(power_keys[s][2],1 + (s == primary) + (s in row["affinities"]) + r + (level-1)//10) or (not n and len(stats)>=limit):
+                if s=="slots" or n>=min(power_keys[s][2],power_keys[s][2] if s in affix_labels else 1 + (s == primary) + (s in row["affinities"]) + r + (level-1)//10) or (not n and len(stats)>=limit):
                     continue
                 price = power_cost(s,n+1)-power_cost(s,n)
                 if price<=left:
@@ -271,6 +271,11 @@ init python:
             unit["stats"][key] = max(0,unit["stats"][key]+after.get(key,0)-before.get(key,0))
         if not gear_instances[serial]["durability_current"]:
             renpy.notify(_("Экипировка сломалась"))
+        delta_hp = after.get("max_hp",0)-before.get("max_hp",0)
+        if delta_hp:
+            unit["max_hp"] += delta_hp
+            unit["hp"] = min(unit["hp"],unit["max_hp"])
+            player_sync_mana_capacity()
         if before.get("mana")!=after.get("mana"):
             player_sync_mana_capacity()
             unit["max_mp"] = player["max_mp"] if owner=="nyra" else 20+5*unit["stats"]["mana"]
@@ -282,12 +287,24 @@ init python:
             if not gear_instances[serial]["durability_current"]:
                 continue
             for e in gear_instances.get(serial,{}).get("effects",()):
+                if e["trigger"]!="attack":
+                    continue
                 key = (serial,e["effect_id"])
                 count,last = state.get(key,(0,None))
                 if count>=e["max_activations"] or last==actor["time"] or renpy.random.random()>=e["chance"]:
                     continue
                 name = e["effect_id"]
-                if name in ("heal","restore_mp"):
+                if name in special_proc_names:
+                    if name=="shield":
+                        actor["barrier"] = min(24,actor.get("barrier",0)+e["magnitude"])
+                    elif name=="extra_attack" and target["hp"]:
+                        battle.change(target,"hp",-e["magnitude"])
+                    elif name=="extra_turn" and not actor.get("extra_used"):
+                        actor["extra_used"] = actor["extra_pending"] = True
+                    else:
+                        continue
+                    message = renpy.translate_string(special_proc_names[name])
+                elif name in ("heal","restore_mp"):
                     stat = "hp" if name=="heal" else "mp"
                     amount = battle.change(actor,stat,e["magnitude"])
                     if not amount:
@@ -296,8 +313,8 @@ init python:
                 else:
                     if not target["hp"] or name in target["effects"] or name in target["data"].get("immunities",()):
                         continue
-                    if name=="stun":
-                        if target.get("gear_stunned") or target["data"].get("boss"):
+                    if name in ("stun","freeze"):
+                        if target.get("gear_stunned") or target["data"].get("boss") or enemy_role_ids.get(target["entity"])=="guardian":
                             continue
                         target["gear_stunned"] = True
                     battle.add_effect(target,name)

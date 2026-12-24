@@ -136,6 +136,10 @@ init python:
         return player["talents"].get(category)
 
     def player_sync_mana_capacity():
+        hp_bonus = equipment_bonus("max_hp")
+        player["max_hp"] += hp_bonus-player.get("gear_hp",0)
+        player["gear_hp"] = hp_bonus
+        player["hp"] = min(player["hp"],player["max_hp"])
         player["max_mp"] = (player_start_max_mp + 4 * (player_stat_value("mana") - 5)
                             + daily_food_bonuses.get("max_mp", 0))
         player["mp"] = min(player["mp"], player["max_mp"])

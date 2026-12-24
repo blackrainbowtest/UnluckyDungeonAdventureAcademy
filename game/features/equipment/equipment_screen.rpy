@@ -229,13 +229,16 @@ screen gear_description(data):
         $ vp = data["reference_vp"]
         text _("Ур. [lv] · нужен ур. [req] · [vp] VP") size 28 color "#FFD992"
         if data.get("set_id"):
-            $ title = _("Бронза") if data["set_id"]=="bronze" else _("Синяя сталь")
+            $ title = gear_set_names[data["set_id"]]
             text _("Комплект · [title]") size 28 color "#99EBA8"
         for effect in data["effects"]:
             $ gauge = "HP" if effect["effect_id"]=="heal" else "MP"
             $ probability = round(effect["chance"]*100)
             $ gain = effect["magnitude"]
-            if effect["effect_id"] in dungeon_effect_specs:
+            if effect["effect_id"] in special_proc_names:
+                $ proc = special_proc_names[effect["effect_id"]]
+                text _("[proc] · [probability]% · [gain]") size 28 color "#99EBA8"
+            elif effect["effect_id"] in dungeon_effect_specs:
                 $ effect_name = renpy.translate_string(dungeon_effect_specs[effect["effect_id"]][0])
                 $ duration = effect["duration_turns"]
                 text _("[effect_name] · [probability]% · [duration] ход.") size 28 color "#99EBA8"

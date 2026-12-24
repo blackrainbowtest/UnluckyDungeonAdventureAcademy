@@ -184,6 +184,8 @@ init python:
         job.settled = True
         key = job.item_id
         q = craft_quality(job.stages) if getattr(job,"stages",None) else job.chance()
+        if q>30 and not job.automatic:
+            q = min(100,q+equipment_bonus("crafting_bonus"))
         plan = getattr(job,"plan",None)
         old = equipment_stack(job.base_serial)
         if job.base_serial is not None and (not old or (equipment_is_worn(old) and (getattr(job,"level",1)>gear_owner_limit(equipment_wearer(old)) or item_database[old[0]]["slot"]=="bag"))):

@@ -66,7 +66,7 @@ init python:
             quest_event("dungeon", "training_dungeon")
         gold = renpy.random.randint(*training_gold_range)
         opponent = dungeon_enemy_stats(enemy_id)
-        gold = encounter_reward(gold, opponent["level"], training_enemies[enemy_id]["level"])
+        gold = encounter_reward(round(gold*(1+equipment_bonus("gold_bonus")/100.)), opponent["level"], training_enemies[enemy_id]["level"])
         slime = training_enemies[enemy_id]["slime"]
         training_run["gold"] += gold
         training_run["slime"] += slime
