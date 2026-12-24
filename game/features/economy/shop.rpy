@@ -39,7 +39,7 @@ define academy_shop_categories = (
 
 init python:
     def shop_retail_price(value):
-        return (value * 135 + 99) // 100
+        return market_price(value)
 
     def academy_shop_category(item_id):
         item = item_database[item_id]
@@ -54,22 +54,28 @@ init python:
 
     def academy_shop_sale_offer(item_id):
         item = item_database[item_id]
-        if item["type"] in ("key", "quest") or not item.get("sellable", True):
+        if item["type"] in ("key", "quest") or not item.get("tradeable", True) or not item.get("sellable", True):
             return None
-        value = academy_item_value(item_id)
+        value = resource_vp(item_id)
         offers = []
         for index, stack in enumerate(inventory["slots"][inventory_category(item_id)]):
             if not stack or stack[0] != item_id or equipment_is_worn(stack):
                 continue
             if equipment_is_unit(stack):
-                condition, maximum = equipment_durability(stack), item["durability"]
+                data = gear_data(stack)
+                if data.get("bound") or data.get("quest_locked") or item.get("bound"):
+                    continue
+                condition, maximum = equipment_durability(stack), equipment_max_durability(stack)
             elif item.get("uses"):
                 condition, maximum = inventory_tool_uses(stack), item["uses"]
             elif item_id in kitchen_recipes:
                 condition, maximum = inventory_food_quality(stack), 100
             else:
                 condition, maximum = 1, 1
-            price = max(1, value * 4 * condition // (5 * maximum))
+            reference = gear_data(stack).get("reference_vp",value) if equipment_is_unit(stack) else value
+            price = market_price(reference,condition/float(maximum),"sell")
+            if not price:
+                continue
             offers.append((price, index))
         if offers:
             price, index = min(offers)
@@ -84,9 +90,9 @@ init python:
                 result.append((item_id, offer[1]))
         return result
 
-    def academy_shop_trade(buying, item_id, price):
+    def academy_shop_trade(buying, item_id, price, shop=None):
         gold_before = inventory["gold"]
-        feedback = academy_buy_item(item_id, price) if buying else academy_sell_item(item_id)
+        feedback = market_buy(shop,item_id,price) if buying and shop else academy_buy_item(item_id, price) if buying else academy_sell_item(item_id)
         if inventory["gold"] != gold_before:
             renpy.retain_after_load()
         renpy.set_screen_variable("feedback", feedback, screen="academy_shop")

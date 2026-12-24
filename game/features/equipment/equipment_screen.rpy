@@ -152,10 +152,14 @@ screen equipment_slot_choice(sheet, width, height, owner="nyra"):
                     spacing 9
                     use inventory_item_details(selected[0], 36, 28)
                     use equipment_item_attributes(selected, show_stats=False)
-                    $ current_stats = equipment_modifiers(equipped)
-                    $ next_stats = equipment_modifiers(selected)
+                    $ current_stats = gear_totals(equipment_loadout(owner))
+                    $ next_stats = gear_preview(owner,slot,selected)
+                    $ current_stats.update(squad_allied_stats(owner,gear=current_stats))
+                    $ next_stats.update(squad_allied_stats(owner,gear=next_stats))
+                    if not gear_level_ok(selected,owner):
+                        text _("Недостаточный уровень персонажа.") color "#FF929D" size 30
                     for key, label in tuple(nyra_stat_labels) + equipment_stat_labels:
-                        if key in current_stats or key in next_stats:
+                        if current_stats.get(key,0)!=next_stats.get(key,0):
                             $ before, after = current_stats.get(key, 0), next_stats.get(key, 0)
                             hbox:
                                 spacing 16
@@ -169,7 +173,7 @@ screen equipment_slot_choice(sheet, width, height, owner="nyra"):
                     id "equipment_apply"
                     style "modal_action_button"
                     text_size 38
-                    sensitive (equipment_durability(selected) > 0 and selected != equipped and equipment_wearer(selected) in (None, owner) and (owner == "nyra" or squad_editable()))
+                    sensitive (gear_level_ok(selected,owner) and equipment_durability(selected) > 0 and selected != equipped and equipment_wearer(selected) in (None, owner) and (owner == "nyra" or squad_editable()))
                     action Function(equipment_set, slot, selected[2], owner)
             if equipped:
                 textbutton _("Снять"):
@@ -181,15 +185,18 @@ screen equipment_slot_choice(sheet, width, height, owner="nyra"):
 
 screen equipment_item_attributes(stack, show_stats=True):
     $ stats = equipment_item_stats(stack)
-    $ quality = equipment_craft_quality(stack)
+    $ data = gear_data(stack)
+    $ quality = data.get("quality_pct",equipment_craft_quality(stack))
     $ condition = equipment_durability(stack)
     vbox:
         spacing 5
         text renpy.translate_string(_("Прочность · {now}/{maximum}")).format(now=condition, maximum=equipment_max_durability(stack)):
             size 30
             color ("#FFD992" if condition else "#FF929D")
+        bar value StaticValue(condition,equipment_max_durability(stack)) xsize 400 ysize 16
+        use gear_description(data)
         if quality is not None:
-            text _("Качество ковки: [quality]%") size 28 color "#FFD992"
+            text _("Качество: [quality]%") size 28 color "#FFD992"
         if not condition:
             text _("Сломано") size 28 color "#FF929D"
         if equipment_is_worn(stack):
@@ -199,3 +206,34 @@ screen equipment_item_attributes(stack, show_stats=True):
                 if key in stats:
                     $ value = stats[key]
                     text "{} {:+d}".format(renpy.translate_string(label), value) size 29 color ("#83F2AE" if value > 0 else "#FF929D" if value < 0 else "#E0C9EB")
+
+screen gear_description(data):
+    if data:
+        $ lv = data["item_level"]
+        $ req = max(1,lv-max(5,min(15,gear_gap)))
+        $ vp = data["reference_vp"]
+        text _("Ур. [lv] · нужен ур. [req] · [vp] VP") size 28 color "#FFD992"
+        if data.get("set_id"):
+            $ title = _("Бронза") if data["set_id"]=="bronze" else _("Синяя сталь")
+            text _("Комплект · [title]") size 28 color "#99EBA8"
+        for effect in data["effects"]:
+            $ gauge = "HP" if effect["effect_id"]=="heal" else "MP"
+            $ probability = round(effect["chance"]*100)
+            $ gain = effect["magnitude"]
+            if effect["effect_id"] in dungeon_effect_specs:
+                $ effect_name = renpy.translate_string(dungeon_effect_specs[effect["effect_id"]][0])
+                $ duration = effect["duration_turns"]
+                text _("[effect_name] · [probability]% · [duration] ход.") size 28 color "#99EBA8"
+            else:
+                text _("При атаке [probability]% · +[gain] [gauge]") size 28 color "#99EBA8"
+
+screen gear_offer(data):
+    use gear_description(data)
+    $ q = data["quality_pct"]
+    $ cur = data["durability_current"]
+    $ mx = data["durability_max"]
+    text _("Качество [q]% · [cur]/[mx]") size 28 color "#FFF1C1"
+    $ values = dict(data["stats"],**data["negative_stats"])
+    for stat, label in tuple(nyra_stat_labels)+equipment_stat_labels:
+        if stat in values:
+            text "{} {:+d}".format(renpy.translate_string(label),values[stat]) size 27 color ("#99EBA8" if values[stat]>0 else "#FF929D")

@@ -294,10 +294,14 @@ init python:
         starter_cave_run["gold"] += gold
         loot = starter_cave_run["loot"]
         spoils = enemy.get("loot", {}).copy()
-        spoils.update(dungeon_roll_material(enemy_id, difficulty))
-        if boss:
-            level = dungeon_enemy_stats(enemy_id, difficulty)["level"]
-            spoils.update(dungeon_roll_equipment(difficulty, level, boss=True, reserved=starter_cave_reserved_gear()))
+        level = dungeon_enemy_stats(enemy_id, difficulty)["level"]
+        profile = "boss" if boss else enemy.get("loot_rank","normal")
+        budget = loot_budget(profile,level,difficulty)
+        for material,n in dungeon_roll_material(enemy_id,difficulty,budget).items():
+            spoils[material] = spoils.get(material,0)+n
+            budget -= n*resource_vp(material)
+        spoils.update(dungeon_roll_equipment(difficulty, level, boss=boss, reserved=starter_cave_reserved_gear(),
+            pending=starter_cave_run.setdefault("gear",{}),profile=profile,remaining=budget))
         spoils.update(kitchen_roll_scroll((25 + 5 * difficulty) if boss else (10 + 4 * difficulty), starter_cave_reserved_gear()))
         for item_id, amount in spoils.items():
             loot[item_id] = loot.get(item_id, 0) + amount
@@ -306,7 +310,7 @@ init python:
     def starter_cave_collect_loot():
         collected = 0
         for item_id, amount in list(starter_cave_waiting_loot.items()):
-            delivered = dungeon_deliver_item(item_id, amount)
+            delivered = dungeon_deliver_item(item_id, amount,cave_gear_queue)
             collected += delivered
             if delivered == amount:
                 del starter_cave_waiting_loot[item_id]
@@ -323,8 +327,14 @@ init python:
             return 0, 0
         inventory_gain_gold(run["gold"])
         for chest in starter_cave_state.get("chests", {}).values():
+            for key,entries in chest.get("gear",{}).items():
+                run.setdefault("gear",{}).setdefault(key,[]).extend(entries)
             for item_id, amount in chest["items"].items():
                 run["loot"][item_id] = run["loot"].get(item_id, 0) + amount
+            chest["items"].clear()
+            chest.get("gear",{}).clear()
+        for key,entries in run.get("gear",{}).items():
+            cave_gear_queue.setdefault(key,[]).extend(entries)
         for item_id, amount in run["loot"].items():
             starter_cave_waiting_loot[item_id] = starter_cave_waiting_loot.get(item_id, 0) + amount
         return run["gold"], starter_cave_collect_loot()
@@ -392,14 +402,16 @@ init python:
                 loot_bonus = daily_food_bonuses.get("loot", 0)
                 extra = int(bool(loot_bonus) and renpy.random.randrange(100) < loot_bonus)
                 yields[finding_id] = renpy.random.randint(1, 2) + bonus + extra
-            amount = yields[finding_id]
+            item_id,amount = loot_resource((item_id,),"ore",loot_budget("ore",player["level"],starter_cave_difficulty()),yields[finding_id])
+            if not item_id:
+                return
             uses_left = inventory_use_tool(tool, item_id, amount)
             if uses_left is None:
                 renpy.notify(_("В сумке нет места для находки."))
                 return
             nyra_record_stat("ore_mined", amount)
             quest_event("gather", item_id, amount)
-        elif item_id and not inventory_add(item_id, amount):
+        elif item_id and (not power_available(item_id,"cache") or not inventory_add(item_id, amount)):
             renpy.notify(_("В сумке нет места для находки."))
             return
         if finding["energy"]:
@@ -431,12 +443,19 @@ init python:
             )
             difficulty = starter_cave_difficulty()
             level = max(guardian.get("level", 0), player.get("level", 1) + difficulty - 1)
-            contents["items"].update(dungeon_roll_equipment(difficulty, level, reserved=starter_cave_reserved_gear()))
+            budget = max(0,loot_budget("chest",level,difficulty)-sum(resource_vp(k)*v for k,v in contents["items"].items()))
+            contents["items"].update(dungeon_roll_equipment(difficulty, level, reserved=starter_cave_reserved_gear(),pending=contents.setdefault("gear",{}),profile="chest",remaining=budget))
+            budget -= sum(d["reference_vp"] for entries in contents["gear"].values() for d in entries)
             if renpy.random.randrange(100) < 30 + daily_food_bonuses.get("loot", 0):
                 ingredient = renpy.random.choice(("blueberries", "walnuts", "dried_mushrooms", "honey", "bread"))
-                contents["items"][ingredient] = contents["items"].get(ingredient, 0) + 1
+                if power_available(ingredient,"chest") and resource_vp(ingredient)<=budget:
+                    contents["items"][ingredient] = contents["items"].get(ingredient, 0) + 1
+                    budget -= resource_vp(ingredient)
             for material_roll in range(2 if guardian else 1):
-                material, amount = dungeon_roll_forge_material(difficulty)
+                material, amount = dungeon_roll_forge_material(difficulty,remaining=budget)
+                if not material:
+                    break
+                budget -= resource_vp(material)*amount
                 contents["items"][material] = contents["items"].get(material, 0) + amount
             contents["items"].update(kitchen_roll_scroll(20 + 6 * difficulty, starter_cave_reserved_gear()))
             chests[finding_id] = contents

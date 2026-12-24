@@ -40,7 +40,7 @@ screen forge_workshop(default_repair=False):
                 spacing 10
                 if not selection:
                     text (_("В сумке нет повреждённой экипировки.") if repair else _("Спроси Айронклад о рецепте.")) size 34 color "#E9DCEF"
-                for rank, heading in forge_group_titles.items():
+                for rank, heading in tuple(forge_group_titles.items()) + (("unique",_("Уникальные")),("mythical",_("Мифические"))):
                     $ rows = [(key, unit) for key, unit in selection if item_database[key].get("rarity", "common") == rank]
                     if rows:
                         $ opened = expanded == rank
@@ -76,7 +76,21 @@ screen forge_workshop(default_repair=False):
                                         use kitchen_item_picture(row_item, 118)
                                         text entry_name size (38 if touch else 34) xsize 500 yalign 0.5 color "#FFF1DA"
         if item_id:
-            if bench["picker"] is None:
+            if serial is not None:
+                $ repair_stack = equipment_stack(serial)
+                $ quote = repair_price(repair_stack)
+                vbox:
+                    pos (910,190)
+                    spacing 22
+                    text forge_item_name(item_id) size 44 color "#FFF1C1"
+                    use equipment_item_attributes(repair_stack)
+                    text _("Восстановить до максимума за [quote] зол.?") size 36
+                    textbutton _("Подтвердить ремонт"):
+                        style "modal_primary_button"
+                        xsize 780
+                        sensitive (quote>0 and inventory["gold"]>=quote)
+                        action Return((item_id,serial,quote))
+            elif bench["picker"] is None:
                 use forge_work_details(bench)
             elif bench["picker"] == "fuel":
                 use forge_fuel_select(bench)
@@ -103,6 +117,35 @@ screen forge_work_details(bench):
             spacing 13
             text forge_item_name(item_id) size 46 color "#FFF1C1"
             text rank_name size 31 color rank_color
+            $ skill = craft_skill(item_id)
+            $ tier = craft_mastery_level(skill)
+            $ title = renpy.translate_string(craft_titles[tier-1])
+            $ stars = craft_stars(item_id)
+            $ lo, hi = craft_limits(item_id)
+            $ plan = craft_plan(item_id,craft_level)
+            $ cost_energy, cost_hours = plan["energy"],plan["hours"]
+            $ difficulty = round(plan["difficulty"],2)
+            $ points = min((3+3*max(minimum,bench["fuel"]))*12,round(points*min(1.35,difficulty)))
+            $ profession = renpy.translate_string(dict(craft_mastery_labels)[skill])
+            text "[profession] · [title] · [stars]/5 ★" size 34 color "#FFD992"
+            hbox:
+                spacing 20
+                textbutton "−" style "modal_action_button" xsize 165 sensitive (craft_level>lo) action Function(craft_adjust,bench,-1)
+                text _("Уровень [craft_level] · [lo]–[hi]") size 38 yalign .5
+                textbutton "+" style "modal_action_button" xsize 165 sensitive (craft_level<hi) action Function(craft_adjust,bench,1)
+            if craft_level>=hi:
+                $ reason = _("Мастерство") if hi==craft_level_caps[tier-1] else _("Мастерская") if hi==craft_station_cap else _("Материалы") if hi==craft_material_cap else _("Рецепт")
+                text _("Предел · [reason]") size 30
+            $ stat_min,stat_max = power_counts[power_rank(item_id)][:2]
+            text _("Энергия [cost_energy] · [cost_hours] ч · сложность [difficulty] · до [stat_max] свойств") size 30
+            text _("Отмена без затрат. При качестве до 30% материалы сгорают, основа остаётся.") size 28 color "#FFC1CF"
+            if craft_auto(item_id):
+                $ predict = craft_predict(item_id)
+                textbutton _("Автоматически · [predict]%"):
+                    style "modal_action_button"
+                    xsize 760
+                    sensitive (not problem)
+                    action Return((item_id,None,tuple(bench["materials"]),bench["fuel"],True))
             if base:
                 $ base_serial = forge_available_base(base)
                 $ base_status = _("в сумке") if base_serial is not None else _("нет в сумке")
@@ -114,14 +157,16 @@ screen forge_work_details(bench):
                     $ selected_item, selected_amount = bench["materials"][index]
                     use forge_input_slot("forge_slot_" + str(index), forge_item_name(needed_item), selected_item,
                         selected_amount, amount, inventory_count(needed_item), SetDict(bench, "picker", index))
-                use forge_input_slot("forge_fuel_slot", _("Топливо"), fuel if bench["fuel"] else None,
-                    bench["fuel"], minimum, fuel_stock, SetDict(bench, "picker", "fuel"))
-            $ tool_line = ", ".join("{} {}".format("✓" if tool in forge_owned_tools else "○", renpy.translate_string(forge_tools[tool][0])) for tool in tools)
-            text renpy.translate_string(_("Инструменты · {tools}")).format(tools=tool_line) size (36 if touch else 30) color "#E9DCEF"
-            $ fuel_line = renpy.translate_string(_("Топливо · {fuel} · в сумке {stock} · нужно от {minimum}")).format(fuel=forge_item_name(fuel), stock=fuel_stock, minimum=minimum)
-            text fuel_line size (36 if touch else 30) color "#FFD992"
-            $ points_line = renpy.translate_string(_("До 100% · {points} очков")).format(points=points)
-            text points_line size (36 if touch else 30) color "#E9DCEF"
+                if minimum:
+                    use forge_input_slot("forge_fuel_slot", _("Топливо"), fuel if bench["fuel"] else None,
+                        bench["fuel"], minimum, fuel_stock, SetDict(bench, "picker", "fuel"))
+            if minimum:
+                $ tool_line = ", ".join("{} {}".format("✓" if tool in forge_owned_tools else "○", renpy.translate_string(forge_tools[tool][0])) for tool in tools)
+                text renpy.translate_string(_("Инструменты · {tools}")).format(tools=tool_line) size (36 if touch else 30) color "#E9DCEF"
+                $ fuel_line = renpy.translate_string(_("Топливо · {fuel} · в сумке {stock} · нужно от {minimum}")).format(fuel=forge_item_name(fuel), stock=fuel_stock, minimum=minimum)
+                text fuel_line size (36 if touch else 30) color "#FFD992"
+                $ points_line = renpy.translate_string(_("До 100% · {points} очков")).format(points=points)
+                text points_line size (36 if touch else 30) color "#E9DCEF"
             if problem:
                 text problem size (36 if touch else 30) color "#FFC1CF"
             if unavailable:
@@ -131,7 +176,7 @@ screen forge_work_details(bench):
     hbox:
         pos (900, 1090)
         spacing 18
-        textbutton (_("Начать ремонт") if serial is not None else _("Начать ковку")):
+        textbutton (_("Начать шитьё") if skill=="sewing" else _("Начать ковку")):
             id "forge_start"
             style "modal_primary_button"
             xsize 418
@@ -146,7 +191,7 @@ screen forge_work_details(bench):
                 action Function(forge_quick_fill, bench)
         if purchasable:
             $ stock = forge_purchase_stock()
-            $ prices = {material: shop_retail_price(stock[material]) for material in purchasable}
+            $ prices = {material: stock[material] for material in purchasable}
             $ buy = Function(forge_purchase_missing, bench, (purchasable, purchase_cost))
             textbutton _("Купить недостающее"):
                 id "forge_purchase_missing"
@@ -291,7 +336,8 @@ init python:
 screen forge_minigame(job):
     modal True
     zorder 180
-    key "game_menu" action NullAction()
+    key "game_menu" action Return("cancel")
+    key "K_SPACE" action Function(job.hit)
     add "gui/overlay/confirm.png"
     timer 0.05 repeat True action Function(job.tick)
     $ chance = job.chance()
@@ -354,10 +400,23 @@ screen forge_minigame(job):
 screen forge_result(message, chance, repair=False):
     modal True
     zorder 152
-    use nyra_player_panel(_("Результат работы"), _("Закрыть"), Return(False), (1440, 650)):
-        text message align (0.5, 0.43) size 44 color "#FFF1C1"
-        text (_("Шанс успеха: [chance]%") if repair else _("Качество ковки: [chance]%")) align (0.5, 0.58) size 34 color "#FFD992"
-        textbutton _("Продолжить") align (0.5, 0.79) style "modal_primary_button" xsize 640 action Return(False) id "forge_result_close"
+    use nyra_player_panel(_("Результат работы"), _("Закрыть"), Return(False), (1600, 1160)):
+        viewport:
+            pos (110,175)
+            xysize (1360,735)
+            mousewheel True
+            draggable True
+            vbox:
+                spacing 15
+                text message size 40 color "#FFF1C1"
+                if craft_result:
+                    use kitchen_item_picture(craft_result["template_id"],130)
+                    $ rarity = equipment_rarity_labels[craft_result["rarity"]]
+                    text renpy.translate_string(rarity[0]) color rarity[1] size 33
+                    use gear_offer(craft_result)
+                else:
+                    text _("Качество [chance]%") size 34
+        textbutton _("Продолжить") align (0.5, 0.91) style "modal_primary_button" xsize 640 action Return(False) id "forge_result_close"
 
 screen academy_alchemy_bench():
     modal True
@@ -386,6 +445,10 @@ screen academy_alchemy_bench():
                                 yalign 0.5
                                 spacing 6
                                 text forge_item_name(item_id) size 48 color "#FFF1C1"
+                                $ stars = craft_stars(item_id)
+                                text "[stars]/5 ★" size 30 color "#FFD992"
+                                if craft_auto(item_id):
+                                    textbutton _("Автоматически") style "modal_action_button" sensitive ready action Function(alchemy_brew,item_id,True)
                                 for key, amount in ingredients:
                                     $ count = inventory_ingredient_portions(key)
                                     text "{}   {}/{}".format(forge_item_name(key), count, amount):

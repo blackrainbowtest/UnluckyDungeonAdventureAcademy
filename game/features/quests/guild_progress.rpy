@@ -53,6 +53,7 @@ init python:
         inventory_spend_gold(guild_promotions[rank][1])
         nyra_guild_rank = guild_rank_steps[guild_rank_steps.index(rank) + 1]
         guild_rank_baseline = guild_completed_contracts(nyra_guild_rank)
+        quest_refresh_clock()
         renpy.notify(renpy.translate_string(_("Ранг гильдии повышен до {rank}.")).format(rank=nyra_guild_rank))
 
     def guild_contract_available(rank):

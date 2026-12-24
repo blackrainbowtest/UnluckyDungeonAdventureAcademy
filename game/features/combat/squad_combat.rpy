@@ -328,6 +328,8 @@ init python:
                 target["effects"]["armor_break"] = dungeon_effect_specs["armor_break"][1]
                 self.feedback += " " + renpy.translate_string(_("Сокрушительная сила пробивает броню."))
 
+            gear_on_hit(self,actor,target)
+
         def forgebreaker_damage(self, actor, target, main_target):
             attack = self.stat(actor, "atk")
             power = 2.5 * attack if main_target else attack
@@ -348,6 +350,7 @@ init python:
                     self.add_effect(enemy, "armor_break")
             self.note(_("Сокрушитель наковален поражает целей: {count}."), count=len(struck))
             self.attack_passive(actor, target, dealt, combat_passive_selected(actor["key"]))
+            gear_on_hit(self,actor,target)
 
         def use_inventory_item(self, selection):
             if not selection:
@@ -486,6 +489,7 @@ init python:
                 mitigation = self.stat(target, "mdef") * (1.4 if target["guard"] == "guard" else 0.9)
                 damage = self.enemy_damage(actor, 12 + actor["level"] * 1.5 - mitigation)
                 self.change(target, "hp", -damage)
+                gear_wear_action(target,"armor")
                 if target["hp"] or not self.formation_rules:
                     target["effects"]["shock"] = 2
                 target["guard"] = None
@@ -530,6 +534,7 @@ init python:
                 self.note(_("{target} уклоняется."), target=target["name"])
                 return
             self.outcome = (action, target["key"], "block" if blocked else None)
+            gear_wear_action(target,"guard" if blocked else "armor")
             damage = self.enemy_damage(actor, attack - mitigation)
             self.change(target, "hp", -damage)
             effect = data.get("effect")
@@ -603,6 +608,5 @@ init python:
             hero = self.units["nyra"]
             player["hp"] = hero["hp"] if result == "defeated" else max(1, hero["hp"])
             player["mp"] = hero["mp"]
-            equipment_wear(5 if result == "defeated" else 1, tuple(allies))
             return tuple(unit["entity"] for unit in self.units.values()
                          if unit["side"] == "enemy" and unit["key"] != "enemy_0" and unit["hp"] == 0)

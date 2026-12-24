@@ -1,0 +1,87 @@
+default market_stock = {}
+default market_factor = 1.0
+
+init python:
+    market_profiles = {"forge":(1,20,(.45,.35,.15,.045,.005,0)),"academy":(1,12,(.75,.20,.05,0,0,0)), "expedition":(4,8,(.45,.35,.15,.045,.005,0)),
+                       "elite":(10,10,(.15,.30,.35,.15,.048,.002))}
+    market_amounts = ((10,30),(5,15),(2,5),(1,2),(1,1),(1,1))
+    market_rates = dict(normal=1.25,expensive=1.50,sale=1.05,sell=.4,specialist=.55,reputation=.65)
+    def market_price(value,ratio=1,rate="normal"):
+        price = value*(.2+.8*ratio)*max(.8,min(1.5,market_factor))*market_rates[rate]
+        if market_rates[rate]<1:
+            return max(0,min(math.floor(price),math.floor(value*.8*1.05*(.2+.8*ratio))))
+        return math.ceil(price)
+
+    def market_refresh(shop):
+        day = quest_now()//24
+        level,count,weights = market_profiles[shop]
+        catalog = academy_shop_buy_stock if shop=="academy" else expedition_shop_buy_stock
+        if shop=="forge":
+            catalog = [(k,resource_vp(k)) for k in forge_supply_ids]
+        ctx = dict(shop=shop)
+        state = market_stock.setdefault(shop,{})
+        if state.get("day",-1)>=day:
+            return
+        rows = state.setdefault("rows",{})
+        for key,entry in list(rows.items()):
+            if day>=entry["until"]:
+                del rows[key]
+        pool = [k for k in dict(catalog) if k not in rows and power_available(k,"shop",ctx)]
+        staples = [k for k in pool if academy_shop_category(k) not in ("equipment","resource")]
+        pool = [k for k in pool if k not in staples]
+        selected = list(staples)
+        vacancies = max(0,count-sum(academy_shop_category(k) in ("equipment","resource") for k in rows))
+        for i in range(vacancies):
+            ranks = sorted(set(power_rank(k) for k in pool if weights[power_rank(k)]))
+            if not ranks:
+                break
+            rank = renpy.random.choices(ranks,weights=[weights[r] for r in ranks])[0]
+            key = renpy.random.choice([k for k in pool if power_rank(k)==rank])
+            selected.append(key)
+            pool.remove(key)
+        for key in selected:
+            rank = power_rank(key)
+            rules = item_database[key].get("availability",{})
+            instance = None
+            amount = renpy.random.randint(*market_amounts[rank])
+            value = resource_vp(key)
+            if key in nyra_equipment_items:
+                instance = power_generate(key,"shop",level,context=ctx)
+                if not instance:
+                    continue
+                value,amount = instance["reference_vp"],1
+            weekly = rules.get("refresh_type","weekly" if rank else "daily")=="weekly"
+            rows[key] = dict(stock_id=(shop,day,key),left=min(amount,rules.get("stock_limit",amount)),instance=instance,
+                             price=market_price(value),until=day+(7-(day-1)%7 if weekly else 1))
+        state["day"] = day
+
+    def market_buy(shop,key,quote):
+        entry = market_stock.get(shop,{}).get("rows",{}).get(key)
+        if not entry or not entry["left"] or entry["price"]!=quote or entry["until"]<=quest_now()//24 or not power_available(key,"shop",dict(shop=shop)):
+            return _("Товар недоступен.")
+        if inventory["gold"]<quote:
+            return _("Не хватает золота.")
+        if not inventory_add(key,instance=entry["instance"]):
+            return _("В сумке нет места для покупки.")
+        inventory_spend_gold(quote)
+        entry["left"] -= 1
+        quest_event("buy",key)
+        return _("Покупка добавлена в сумку.")
+
+    def market_refresh_all():
+        for shop in ("academy","expedition","forge"):
+            market_refresh(shop)
+
+    def market_supply(key,shops):
+        for shop in shops:
+            entry = market_stock.get(shop,{}).get("rows",{}).get(key)
+            if entry and entry["left"] and entry["until"]>quest_now()//24 and power_available(key,"shop",dict(shop=shop)):
+                return entry
+
+    def market_reserve_order(order,shops):
+        entries = [(market_supply(k,shops),amount) for k,amount in order.items()]
+        if any(not row or row["left"]<amount for row,amount in entries):
+            return False
+        for row,amount in entries:
+            row["left"] -= amount
+        return True

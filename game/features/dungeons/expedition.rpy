@@ -14,9 +14,12 @@ init python:
         if defeated and player["hp"] < 1:
             change_player_hp(1 - player["hp"])
 
-    def dungeon_deliver_item(item_id, amount):
+    def dungeon_deliver_item(item_id, amount, pending=None):
         delivered = 0
-        while delivered < amount and inventory_add(item_id):
+        queue = (pending or {}).get(item_id,[])
+        while delivered < amount and inventory_add(item_id,instance=queue[0] if queue else None):
+            if queue:
+                queue.pop(0)
             delivered += 1
         return delivered
 

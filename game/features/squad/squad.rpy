@@ -61,9 +61,11 @@ init python:
     def squad_sprite(npc_id):
         return character_sprite("nyra", "combat") if npc_id == "nyra" else squad_roles[npc_id][1]
 
-    def squad_allied_stats(npc_id, position=None):
+    def squad_allied_stats(npc_id, position=None, gear=None):
+        if gear is None:
+            gear = gear_totals(equipment_loadout(npc_id))
         if npc_id == "nyra":
-            stats = {key: player_stat_value(key) for key, _label in nyra_stat_labels}
+            stats = {key: player_stat_value(key,gear=gear) for key, _label in nyra_stat_labels}
         else:
             primary = squad_roles[npc_id][2]
             stats = {key: 5 for key, _label in nyra_stat_labels}
@@ -73,7 +75,7 @@ init python:
             cycle = (primary[0], primary[1], primary[0], primary[2], primary[1], primary[3])
             for index in range(points):
                 stats[cycle[index % len(cycle)]] += 1
-            stats = {key: max(0, value + equipment_bonus(key, npc_id) + satiety_bonus(npc_id, key)) for key, value in stats.items()}
+            stats = {key: max(0, value + gear.get(key,0) + satiety_bonus(npc_id, key)) for key, value in stats.items()}
         if position is not None:
             for key, amount in squad_line_bonuses[position[0]].items():
                 stats[key] += amount

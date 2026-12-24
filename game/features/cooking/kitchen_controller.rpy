@@ -20,13 +20,13 @@ label kitchen_finish_attempt(dish, automatic=False, use_recipe=True):
     $ kitchen_preparation = KitchenPreparation(dish, use_recipe)
     if dish == "spoiled_food":
         $ kitchen_result_quality = 0
-    elif automatic and kitchen_mastery(dish) == 3:
-        $ kitchen_result_quality = 100
+    elif automatic and craft_auto(dish):
+        $ kitchen_result_quality = craft_predict(dish)
     else:
         $ kitchen_timing_session = KitchenTiming(dish=dish)
         call screen kitchen_timing(kitchen_timing_session)
         $ kitchen_result_quality = _return
-    $ prepared_dish = kitchen_preparation.finish(kitchen_result_quality)
+    $ prepared_dish = kitchen_preparation.finish(kitchen_result_quality,automatic)
     if prepared_dish == "spoiled_food":
         $ renpy.notify(_("Блюдо испортилось."))
     elif prepared_dish:

@@ -12,6 +12,7 @@ init python:
             player_reset_food()
         quest_refresh_clock()
         if changed:
+            market_refresh_all()
             achievement_event("calendar")
 
     def calendar_sleep_until(day, month):

@@ -96,11 +96,11 @@ screen kitchen_workspace(initial_dish):
                 use kitchen_action("kitchen_purchase_missing", _("Купить недостающее"), "buy",
                     SetScreenVariable("purchase", (None, (available, unavailable, cost))), bool(available) and not unavailable)
                 use kitchen_action("breakfast_cook", _("Приготовить"), None, Return(("cook", dish)), ready)
-                if kitchen_mastery(dish) == 3:
+                if craft_auto(dish):
                     use kitchen_action("kitchen_auto", _("Автоготовка"), None, Return(("auto", dish)), ready)
         else:
             $ ingredient, (units, rejected, total) = purchase
-            $ prices = {item_id: shop_retail_price(academy_shop_base_prices[item_id]) for item_id in units}
+            $ prices = {item_id: market_stock["academy"]["rows"][item_id]["price"] for item_id in units}
             use shop_purchase_summary(units, prices, total, "kitchen_confirm_purchase",
                 [Function(kitchen_purchase_missing, dish, ingredient, (units, total)), cancel], cancel)
 
@@ -166,9 +166,9 @@ screen kitchen_mastery_stars(dish):
     $ rank = kitchen_mastery(dish)
     hbox:
         spacing 8
-        for index in range(3):
+        for index in range(5):
             add Transform("images/ui/encyclopedia/star_" + ("filled" if index < rank else "empty") + ".webp", xysize=(42, 42))
-        text renpy.translate_string(_("Мастерство {rank}/3")).format(rank=rank) size 28 yalign 0.5
+        text renpy.translate_string(_("Мастерство {rank}/5")).format(rank=rank) size 28 yalign 0.5
 
 screen kitchen_action(button_id, title, icon, action, enabled=True):
     $ path = "images/ui/kitchen/" + icon + ".webp" if icon else None

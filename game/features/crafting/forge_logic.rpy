@@ -17,23 +17,25 @@ init python:
         renpy.retain_after_load()
 
     def forge_buy_material(item_id):
-        renpy.notify(academy_buy_item(item_id, forge_material_buy_price(item_id)))
+        renpy.notify(market_buy("forge",item_id,forge_material_buy_price(item_id)))
         renpy.retain_after_load()
 
     def forge_material_buy_price(item_id):
-        return shop_retail_price(item_database[item_id]["value"])
+        entry = market_supply(item_id,("forge",))
+        return entry["price"] if entry else shop_retail_price(resource_vp(item_id))
 
     def forge_material_requirements(ingredients, fuel, fuel_count):
         needed = Counter()
         for item_id, amount in ingredients:
             needed[item_id] += amount
-        needed[fuel] += fuel_count
+        if fuel_count:
+            needed[fuel] += fuel_count
         return needed
 
     def forge_purchase_stock():
         stock = dict(academy_shop_buy_stock + expedition_shop_buy_stock)
         stock.update((item_id, item_database[item_id]["value"]) for item_id in forge_supply_ids)
-        return stock
+        return {k:market_supply(k,("forge","expedition","academy"))["price"] for k in stock if market_supply(k,("forge","expedition","academy"))}
 
     def forge_missing_purchase(item_id, repair, fuel_selected):
         _base, ingredients, fuel, minimum, _tools, _points = forge_required(item_id, repair)
@@ -45,9 +47,9 @@ init python:
             missing = amount - inventory_count(material)
             if missing <= 0:
                 continue
-            if material in stock:
+            if material in stock and market_supply(material,("forge","expedition","academy"))["left"]>=missing:
                 available[material] = missing
-                cost += missing * shop_retail_price(stock[material])
+                cost += missing * stock[material]
             else:
                 unavailable[material] = missing
         return available, unavailable, cost
@@ -69,6 +71,8 @@ init python:
             if not _inventory_place(draft, material, amount, item_database[material]["max_stack"], limit):
                 renpy.notify(_("В сумке нет места для всей покупки."))
                 return
+        if not market_reserve_order(available,("forge","expedition","academy")):
+            return
         slots[:] = draft
         inventory_spend_gold(cost)
         for item_id, amount in available.items():
@@ -83,13 +87,15 @@ init python:
         fuel, minimum, tools, points = forge_tiers[rank]
         if repair:
             return None, ((ingredients[0][0], 1),), fuel, max(1, minimum - 1), tools, max(27, points // 2)
-        return base, ingredients, fuel, minimum, tools, points
+        plan = craft_plan(item_id,craft_level)
+        sewing = item_id in sewing_recipes
+        return base, plan["ingredients"], fuel, 0 if sewing else minimum, () if sewing else tools, points
 
     def forge_available_base(base):
         if base is None:
             return None
         candidates = [stack for stack in inventory["slots"]["equipment"]
-                      if equipment_is_unit(stack) and stack[0] == base]
+                      if equipment_is_unit(stack) and stack[0] == base and not gear_data(stack).get("bound") and not gear_data(stack).get("quest_locked")]
         return min(candidates, key=lambda stack: (equipment_is_worn(stack), equipment_durability(stack)))[2] if candidates else None
 
     def forge_start_problem(item_id, repair_serial, materials, fuel_count):
@@ -97,17 +103,31 @@ init python:
         if item_id not in forge_recipes or (not repair and item_id not in forge_known):
             return _("Сначала спроси Айронклад о рецепте.")
         base, ingredients, fuel, minimum, tools, _points = forge_required(item_id, repair)
+        if not repair:
+            lo,hi = craft_limits(item_id)
+            if not lo<=craft_level<=hi or not power_available(item_id,"craft"):
+                return _("Уровень или рецепт пока недоступен.")
+            plan = craft_plan(item_id,craft_level)
+            if not energy_can_spend(plan["energy"]):
+                return _("Недостаточно энергии.")
+            if game_calendar["hour"]+plan["hours"]>=24:
+                return _("До полуночи недостаточно времени.")
         if not repair and base is None and inventory_occupied("equipment") >= inventory_capacity("equipment"):
             return _("В сумке нет места для готового предмета.")
         if not all(tool in forge_owned_tools for tool in tools):
             return _("Не хватает инструментов.")
         if Counter(dict(ingredients)) != Counter(dict((key, amount) for key, amount in materials if key)):
             return _("Заполни все слоты подходящими материалами и количеством.")
-        if not minimum <= fuel_count <= minimum + 3:
+        if not minimum <= fuel_count <= (minimum + 3 if minimum else 0):
             return _("Добавь нужное количество топлива.")
         needed = forge_material_requirements(ingredients, fuel, fuel_count)
         if any(inventory_count(key) < amount for key, amount in needed.items()):
             return _("Не хватает материалов или топлива в сумке.")
+        if base and forge_available_base(base) is not None:
+            old = equipment_stack(forge_available_base(base))
+            owner = equipment_wearer(old)
+            if owner and (craft_level>gear_owner_limit(owner) or item_database[base]["slot"]=="bag"):
+                return _("Сними основу перед улучшением.")
         if base and forge_available_base(base) is None:
             return renpy.translate_string(_("В сумке нет основы: {item}.")).format(item=forge_item_name(base))
         if repair:
@@ -116,66 +136,95 @@ init python:
                 return _("Эта вещь не нуждается в ремонте.")
         return None
 
-    def forge_begin(item_id, repair_serial, materials, fuel_count):
-        problem = forge_start_problem(item_id, repair_serial, materials, fuel_count)
+    def forge_repair_max(current,maximum,chance):
+        return maximum
+
+    def repair_price(stack):
+        if not stack or equipment_durability(stack)>=equipment_max_durability(stack):
+            return 0
+        vp = gear_data(stack).get("reference_vp",academy_item_value(stack[0]))
+        return max(1,math.ceil(vp*.35*(1-equipment_durability(stack)/float(equipment_max_durability(stack)))))
+
+    def repair_commit(serial,quote):
+        stack = equipment_stack(serial)
+        if not quote or repair_price(stack)!=quote or inventory["gold"]<quote:
+            return _("Ремонт недоступен.")
+        inventory_spend_gold(quote)
+        equipment_condition[serial] = equipment_max_durability(stack)
+        if serial in gear_instances:
+            gear_instances[serial]["durability_current"] = equipment_condition[serial]
+        player_sync_mana_capacity()
+        return _("Прочность восстановлена.")
+
+    def forge_begin(item_id, repair_serial, materials, fuel_count, automatic=False):
+        global craft_transaction,craft_result
+        if repair_serial is not None or (automatic and not craft_auto(item_id)):
+            return None
+        problem = forge_start_problem(item_id,None,materials,fuel_count)
         if problem:
             renpy.notify(problem)
             return None
-        base, ingredients, fuel, _minimum, _tools, points = forge_required(item_id, repair_serial is not None)
-        needed = forge_material_requirements(ingredients, fuel, fuel_count)
-        base_serial = forge_available_base(base)
-        for key, amount in needed.items():
-            inventory_remove(key, amount)
-        return ForgeSession(item_id, repair_serial, base_serial, points, fuel_count)
-
-    def forge_repair_max(current, maximum, chance):
-        best = max(1, maximum - 2)
-        worst = max(1, maximum // 2)
-        restored = worst + (best - worst) * chance // 100
-        return max(min(maximum, current + 1), restored)
+        base, ingredients, fuel, minimum, tools, points = forge_required(item_id)
+        plan = craft_plan(item_id,craft_level)
+        job = ForgeSession(item_id,None,forge_available_base(base),points,fuel_count)
+        craft_transaction += 1
+        craft_result = None
+        job.tx = craft_transaction
+        job.target = min(job.rounds*12,round(points*min(1.35,plan["difficulty"])))
+        job.plan = plan
+        job.level = craft_level
+        job.automatic = automatic
+        job.reserved = dict(forge_material_requirements(ingredients,fuel,fuel_count))
+        job.stages = []
+        job.errors = 0
+        return job
 
     def forge_resolve(job):
-        chance = job.chance()
-        is_repair = job.repair_serial is not None
-        success = renpy.random.randrange(100) < chance if is_repair else chance > 30
-        rank = item_database[job.item_id].get("rarity", "common")
-        if is_repair:
-            stack = equipment_stack(job.repair_serial)
-            target = forge_repair_max(equipment_durability(stack), equipment_max_durability(stack), chance)
-            equipment_max_condition[stack[2]] = target
-            equipment_condition[stack[2]] = target
-            player_sync_mana_capacity()
-            message = _("Удачный ремонт. Прочность {value}/{value}.") if success else _("Частичный ремонт. Прочность {value}/{value}.")
-            result = renpy.translate_string(message).format(value=target)
-        elif success:
-            if job.base_serial is not None:
+        global craft_result
+        if getattr(job,"settled",False) or getattr(job,"tx",craft_transaction)!=craft_transaction:
+            return _("Работа уже завершена.")
+        job.settled = True
+        if job.repair_serial is not None:
+            equipment_condition[job.repair_serial] = equipment_max_durability(equipment_stack(job.repair_serial))
+            return _("Прочность восстановлена.")
+        key = job.item_id
+        q = craft_quality(job.stages) if getattr(job,"stages",None) else job.chance()
+        plan = getattr(job,"plan",None)
+        old = equipment_stack(job.base_serial)
+        if job.base_serial is not None and (not old or (equipment_is_worn(old) and (getattr(job,"level",1)>gear_owner_limit(equipment_wearer(old)) or item_database[old[0]]["slot"]=="bag"))):
+            return _("Сними основу перед улучшением.")
+        if not old and inventory_occupied("equipment")>=inventory_capacity("equipment"):
+            return _("В сумке нет места для готового предмета.")
+        if plan and (not energy_can_spend(plan["energy"]) or game_calendar["hour"]+plan["hours"]>=24 or
+                     any(inventory_count(k)<n for k,n in job.reserved.items())):
+            return _("Условия изменились. Расходы отменены.")
+        data = power_generate(key,"craft",getattr(job,"level",1),q) if q>30 else None
+        if q>30 and not data:
+            return _("Недостаточно бюджета для предмета. Расходы отменены.")
+        if data:
+            if old:
                 slots = inventory["slots"]["equipment"]
-                old = equipment_stack(job.base_serial)
-                if old is None:
-                    return _("Основа для улучшения исчезла из сумки.")
-                slots[slots.index(old)] = (job.item_id, 1, job.base_serial)
-                equipment_condition[job.base_serial] = item_database[job.item_id]["durability"]
-                equipment_max_condition.pop(job.base_serial, None)
-                serial = job.base_serial
-            else:
-                if not inventory_add(job.item_id):
-                    return _("В сумке нет места для готового предмета.")
-                serial = equipment_serial
-            equipment_craft_qualities[serial] = chance
-            if job.base_serial is not None:
+                slots[slots.index(old)] = (key,1,job.base_serial)
+                gear_install(job.base_serial,data)
                 player_sync_mana_capacity()
-            nyra_adventure_stats["equipment_forged"] = achievement_forged() + 1
-            forge_completed[job.item_id] = True
-            achievement_event("forge")
-            message = _("Выковано: {item}.")
-            result = renpy.translate_string(message).format(item=forge_item_name(job.item_id))
-        else:
-            result = _("Ковка не удалась. Топливо и материалы израсходованы.")
-        if success:
-            craft_gain("forge", 1 if is_repair else tuple(forge_tiers).index(rank) + 1)
-        return result
+            elif not inventory_add(key,instance=data):
+                return _("В сумке нет места для готового предмета.")
+        if plan:
+            for k,n in job.reserved.items():
+                inventory_remove(k,n)
+            energy_spend(plan["energy"])
+            for hour in range(plan["hours"]):
+                calendar_advance_hour()
+        if not data:
+            return _("Работа не удалась. Материалы израсходованы.")
+        craft_result = data
+        xp = craft_record(craft_skill(key),key,q,getattr(job,"automatic",False),plan["difficulty"] if plan else None)
+        nyra_adventure_stats["equipment_forged"] = achievement_forged()+1
+        forge_completed[key] = True
+        achievement_event("forge")
+        return "{} · {} · +{} XP".format(forge_item_name(key),renpy.translate_string(craft_grade(q)),xp)
 
-    class ForgeSession:
+    class ForgeSession(renpy.python.RevertableObject):
         beat_ticks = 28
         phases = ((6, "#100B16D0", -6), (10, "#CB4054D5", -3), (14, "#E3BD54DF", 5),
                   (20, "#54D887E8", 12), (24, "#E3BD54DF", 5), (28, "#CB4054D5", -3))
@@ -215,10 +264,13 @@ init python:
         def hit(self):
             self.last_strike = (self.x, self.y)
             self.mark = self.phase()[2]
+            self.errors = getattr(self,"errors",0)+int(self.mark<0)
             self.score = max(0, self.score + self.mark)
             return self.next_beat()
 
-    def alchemy_brew(item_id):
+    def alchemy_brew(item_id,automatic=False,errors=0):
+        if automatic and not craft_auto(item_id):
+            return
         ingredients = alchemy_recipes[item_id]
         slots = inventory["slots"]["resources"]
         if any(inventory_ingredient_portions(key) < amount for key, amount in ingredients):
@@ -231,9 +283,10 @@ init python:
             slots[:] = before
             renpy.notify(_("В сумке нет места для результата."))
             return
-        craft_gain("alchemy")
+        stage = craft_stage(craft_predict(item_id) if automatic else max(31,100-10*errors),True,errors)
+        xp = craft_record("alchemy",item_id,stage["score"],automatic)
         renpy.retain_after_load()
-        renpy.notify(renpy.translate_string(_("Приготовлено: {dish}.")).format(dish=forge_item_name(item_id)))
+        renpy.notify("{} · {}% · +{} XP".format(forge_item_name(item_id),stage["score"],xp))
 
 define forge_blank_center = (1125, 585)
 define forge_blank_size = 630
@@ -261,16 +314,17 @@ init python:
                  cy + round((y - 256) * forge_blank_size / 512)) for x, y in points]
 
     def forge_select_work(bench, item_id, serial=None):
+        global craft_level
+        craft_level = craft_limits(item_id)[0] if item_id else 1
         bench.update(item=item_id, serial=serial, picker=None, fuel=0, materials=[(None, 0)] * 3)
-        if serial is not None:
-            forge_quick_fill(bench)
+
 
     def forge_quick_fill(bench):
         item_id, serial = bench["item"], bench["serial"]
         _base, ingredients, fuel, minimum, _tools, _points = forge_required(item_id, serial is not None)
         supplied = [(key, amount) if inventory_has(key, amount) else (None, 0) for key, amount in ingredients]
         bench["materials"] = supplied + [(None, 0)] * (3 - len(supplied))
-        bench["fuel"] = min(max(minimum, bench["fuel"]), forge_fuel_stock(fuel, supplied))
+        bench["fuel"] = 0 if not minimum else min(max(minimum, bench["fuel"]), forge_fuel_stock(fuel, supplied))
         bench["picker"] = None
 
     def forge_fuel_stock(fuel, materials):
@@ -279,13 +333,13 @@ init python:
 
     def forge_set_ingredient(bench, index, item_id, amount):
         bench["materials"][index] = (item_id, amount)
-        fuel = forge_required(bench["item"], bench["serial"] is not None)[2]
-        bench["fuel"] = min(bench["fuel"], forge_fuel_stock(fuel, bench["materials"]))
+        fuel,minimum = forge_required(bench["item"], bench["serial"] is not None)[2:4]
+        bench["fuel"] = 0 if not minimum else min(bench["fuel"], forge_fuel_stock(fuel, bench["materials"]))
         bench["picker"] = None
 
     def forge_work_list(repair):
         if not repair:
             return [(item_id, None) for item_id in forge_recipes if item_id in forge_known]
         return [(stack[0], stack[2]) for stack in inventory["slots"]["equipment"]
-                if equipment_is_unit(stack) and stack[0] in forge_recipes
+                if equipment_is_unit(stack) and stack[0] in nyra_equipment_items
                 and equipment_durability(stack) < equipment_max_durability(stack)]

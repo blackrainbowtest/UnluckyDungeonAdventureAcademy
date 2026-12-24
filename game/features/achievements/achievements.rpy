@@ -20,8 +20,8 @@ define achievement_catalog = {
     "ACH-04": dict(title=_("Искатель сокровищ"), description=_("Открывайте сундуки с добычей."), category="exploration", icon="ui/starter_cave/chest.webp", event="chest", source=lambda: nyra_adventure_stats.get("chests_opened", 0), thresholds=(5, 10, 25, 50, 100)),
     "ACH-05": dict(title=_("Взломщик"), description=_("Успешно взламывайте замки отмычкой."), category="exploration", icon="ui/lockpicking/lock_core.webp", event="lockpick", source=lambda: nyra_adventure_stats.get("locks_picked", 0), thresholds=(5, 10, 25, 50, 100)),
     "ACH-06": dict(title=_("Шахтёр"), description=_("Добывайте единицы руды из жил."), category="exploration", icon="items/small/copper_ore.webp", event="ore_mined", source=lambda: nyra_adventure_stats.get("ore_mined", 0), thresholds=(10, 25, 50, 100, 250)),
-    "ACH-07": dict(title=_("Мастер кухни"), description=_("Успешно готовьте блюда вручную или автоматически."), category="craft", icon="ui/kitchen/pot.webp", event="cook", source=lambda: max(craft_mastery.get("cooking", 0), sum(kitchen_recipe_successes.values())), thresholds=(5, 10, 25, 50, 100)),
-    "ACH-08": dict(title=_("Шеф-повар"), description=_("Осваивайте разные рецепты до трёх звёзд."), category="craft", icon="ui/kitchen/recipes.webp", event="cook", source=achievement_mastered_recipes, thresholds=(1, 3, 5, 10, 20)),
+    "ACH-07": dict(title=_("Мастер кухни"), description=_("Успешно готовьте блюда вручную или автоматически."), category="craft", icon="ui/kitchen/pot.webp", event="cook", source=lambda: craft_counts.get("cooking_total",0) + sum(v for k,v in craft_counts.items() if k in kitchen_recipes), thresholds=(5, 10, 25, 50, 100)),
+    "ACH-08": dict(title=_("Шеф-повар"), description=_("Осваивайте разные рецепты до пяти звёзд."), category="craft", icon="ui/kitchen/recipes.webp", event="cook", source=achievement_mastered_recipes, thresholds=(1, 3, 5, 10, 20)),
     "ACH-09": dict(title=_("Торговец"), description=_("Продавайте предметы. Учитывается каждая единица."), category="trade", icon="ui/kitchen/buy.webp", event="sell", source=lambda: nyra_adventure_stats.get("items_sold", 0), thresholds=(10, 25, 50, 100, 250)),
     "ACH-10": dict(title=_("Богач"), description=_("Накопите указанное количество золота одновременно."), category="trade", icon="items/small/gold_ingot.webp", event="gold", source=lambda: achievement_gold_peak, thresholds=(100, 500, 1000, 5000, 10000)),
     "ACH-11": dict(title=_("Прилежный ученик"), description=_("Посещайте занятия в академии."), category="academy", icon="items/small/academy_key.webp", event="lesson", source=achievement_lessons, thresholds=(5, 10, 25, 50, 100)),
@@ -40,7 +40,7 @@ init -1 python:
         return nyra_boss_victories() + nyra_adventure_stats.get("bosses_in_unfinished_battles", 0)
 
     def achievement_mastered_recipes():
-        return sum(kitchen_mastery(dish) == len(kitchen_mastery_thresholds) for dish in kitchen_recipe_successes)
+        return sum(craft_auto(dish) for dish in kitchen_recipe_successes)
 
     def achievement_lessons():
         return sum(kind == "lesson" for kind, subject, event_id in quest_seen_events)
