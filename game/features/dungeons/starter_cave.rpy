@@ -287,14 +287,14 @@ init python:
         return reserved
 
     def starter_cave_award_enemy(enemy_id, boss=False):
-        enemy = dungeon_enemies[enemy_id]
+        enemy = dungeon_enemy_stats(enemy_id, starter_cave_difficulty())
         difficulty = starter_cave_difficulty()
         gold = enemy.get("gold", training_gold_range[0])
         xp = enemy.get("xp", training_victory_xp)
         starter_cave_run["gold"] += gold
         loot = starter_cave_run["loot"]
         spoils = enemy.get("loot", {}).copy()
-        level = dungeon_enemy_stats(enemy_id, difficulty)["level"]
+        level = enemy["level"]
         profile = "boss" if boss else enemy.get("loot_rank","normal")
         budget = loot_budget(profile,level,difficulty)
         for material,n in dungeon_roll_material(enemy_id,difficulty,budget).items():

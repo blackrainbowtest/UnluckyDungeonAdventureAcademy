@@ -535,7 +535,7 @@ init python:
                 return
             self.outcome = (action, target["key"], "block" if blocked else None)
             gear_wear_action(target,"guard" if blocked else "armor")
-            damage = self.enemy_damage(actor, attack - mitigation)
+            damage = self.enemy_damage(actor, max(attack * (0.05 if blocked else 0.15), attack - mitigation))
             self.change(target, "hp", -damage)
             effect = data.get("effect")
             ward = False

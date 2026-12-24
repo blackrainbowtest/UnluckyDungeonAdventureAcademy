@@ -19,7 +19,7 @@ init python:
         evasion=20,critical_chance=20,critical_damage=8,block_chance=15,armor_penetration=8,magic_penetration=8,
         hp_regen=15,mp_regen=25,lifesteal=35,healing_bonus=12,damage_reduction=40,fire_resistance=8,ice_resistance=8,
         lightning_resistance=8,poison_resistance=8,dark_resistance=10,holy_resistance=10,status_resistance=20,
-        inventory_capacity=15,max_energy=150,energy_recovery=15,hunger_reduction=12,stealth=15,loot_bonus=30,
+        inventory_capacity=6,max_energy=150,energy_recovery=15,hunger_reduction=12,stealth=15,loot_bonus=30,
         mining_bonus=10,crafting_bonus=15,cooking_bonus=12,experience_bonus=35,gold_bonus=30)
     power_curves = {k: (v, v*1.5, v*2.5, v*4) for k,v in power_prices.items()
                     if k in ("evasion","critical_chance","speed","lifesteal","damage_reduction","loot_bonus","experience_bonus")}
@@ -146,7 +146,7 @@ init python:
         if primary=="eva" and left<power_cost("eva",1):
             primary = "spd" if "spd" in weights else "mdef"
         if primary:
-            count = min(left//15,12,inventory_bag_bonuses[row.get("bag_level",1)]) if primary=="slots" else 1
+            count = min(left//power_cost("slots",1),12,inventory_bag_bonuses[row.get("bag_level",1)]) if primary=="slots" else 1
             if not count or primary not in weights or power_cost(primary,count)>left:
                 return None
             stats[primary] = count
@@ -193,7 +193,7 @@ init python:
         if source=="craft" and key in forge_recipes:
             ingredients = craft_plan(key,level)["ingredients"]
         materials = sum(resource_vp(k)*n for k,n in ingredients)
-        value = round((academy_item_value(key)+materials+max(0,spent-debt)*.25+row.get("utility_value",0)+row.get("crafting_labor",0))*
+        value = round((academy_item_value(key)+materials+max(0,spent-debt)*.20+row.get("utility_value",0)+row.get("crafting_labor",0))*
             row.get("difficulty_coef",1)*row.get("scarcity_coef",1))
         if budget is not None and value>budget:
             return None

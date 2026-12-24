@@ -60,14 +60,14 @@ init python:
 
     def dungeon_attack_values(action, stat, armor, endurance, evasion, magic_defense, spell_bonus=0, accuracy=0):
         if action == "spell":
-            return max(1, int(8 + 1.6 * stat("matk") + spell_bonus - 0.8 * magic_defense)), 0
+            return max(1, int(8 + 1.85 * stat("matk") + spell_bonus - 0.8 * magic_defense)), 0
         attack = stat("atk")
         if action == "quick":
             power = 0.9 * attack + 0.45 * (stat("spd") + stat("eva"))
         elif action == "heavy":
             power = 2.15 * attack + 0.85 * stat("vit")
         else:
-            power = 2.2 * attack
+            power = 2.0 * attack
         mitigation = 0.8 * armor + 0.3 * endurance
         miss = evasion + {"quick": -12, "normal": 0, "heavy": 25}[action] - accuracy
         return max(1, int(power - mitigation)), max(0, min(85, miss))
@@ -101,13 +101,15 @@ init python:
         enemy = dungeon_enemies[enemy_id].copy()
         base_level = enemy["level"]
         level = player.get("level", 1)
-        enemy["level"] += max(0, (level - base_level) // 2)
+        enemy["level"] += max(0, 2 * (level - base_level) // 3)
         if route_risk is not None:
             enemy["level"] = max(base_level, level + difficulty - 2, difficulty + 1) + route_risk
         elif difficulty == 3:
             enemy["level"] = max(enemy["level"], level + 1)
         if difficulty == 3 and enemy_id in dungeon_hard_spellbooks:
             enemy["mp"], enemy["spells"] = dungeon_hard_spellbooks[enemy_id]
+        enemy["xp"] = encounter_reward(enemy.get("xp", training_victory_xp), enemy["level"], base_level)
+        enemy["gold"] = encounter_reward(enemy.get("gold", training_gold_range[0]), enemy["level"], base_level)
         return enemy_apply_growth(enemy_id,enemy,base_level,difficulty,route_risk or 0)
 
     def dungeon_enemy_damage(enemy, bypass=False, charged=False):
