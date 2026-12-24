@@ -99,10 +99,10 @@ screen hud(story_mode=False, location_title=None):
                              bold=True, color="#E9B2FF", substitute=False, layout="nobreak"),
                         xysize=(420, 76), fit="scale-down",
                     ) yalign 0.5
+                    $ capsules = energy_capsules()
 
                     hbox:
                         yalign 0.5
-                        $ capsules = energy_capsules()
                         spacing max(3,(398-34*len(capsules))//max(1,len(capsules)-1))
 
                         for capsule in capsules:
