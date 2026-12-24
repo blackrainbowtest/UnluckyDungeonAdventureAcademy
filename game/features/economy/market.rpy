@@ -85,3 +85,46 @@ init python:
         for row,amount in entries:
             row["left"] -= amount
         return True
+
+    def market_alchemy_quote(recipe,only=None):
+        order = []
+        for key,need in alchemy_recipes[recipe]:
+            if only and only!=key:
+                continue
+            missing = need-inventory_ingredient_portions(key)
+            if missing<=0:
+                continue
+            entry = market_supply(key,("academy","forge","expedition"))
+            stock = entry["left"] if entry else 0
+            price = (entry["price"]*105+99)//100 if entry else 0
+            count = min(stock,math.ceil(missing/item_database[key].get("uses",1)))
+            order.append((key,stock,price,count))
+        return tuple(order)
+
+    def market_alchemy_buy(recipe,quote,only=None):
+        if not alchemy_known(recipe) or quote!=market_alchemy_quote(recipe,only):
+            renpy.notify(_("Покупка изменилась. Проверь количество и стоимость."))
+            return
+        order = {k:n for k,left,p,n in quote if n}
+        cost = sum(p*n for k,left,p,n in quote)
+        if not order:
+            return
+        if inventory["gold"]<cost:
+            renpy.notify(_("Не хватает золота."))
+            return
+        slots = inventory["slots"]["resources"]
+        draft = slots[:]
+        for key,count in order.items():
+            row = item_database[key]
+            meta = (row["uses"],) if "uses" in row else ()
+            if not _inventory_place(draft,key,count,row["max_stack"],inventory_resource_capacity(),meta):
+                renpy.notify(_("В сумке нет места для всей покупки."))
+                return
+        if not market_reserve_order(order,("academy","forge","expedition")):
+            return
+        slots[:] = draft
+        inventory_spend_gold(cost)
+        for key,count in order.items():
+            quest_event("buy",key,count)
+            quest_event("obtain",key,count)
+        renpy.retain_after_load()

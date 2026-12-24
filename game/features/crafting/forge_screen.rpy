@@ -418,46 +418,93 @@ screen forge_result(message, chance, repair=False):
                     text _("Качество [chance]%") size 34
         textbutton _("Продолжить") align (0.5, 0.91) style "modal_primary_button" xsize 640 action Return(False) id "forge_result_close"
 
+screen alchemy_icon(key):
+    $ art = equipment_icon(key)
+    if art:
+        add art xysize (76,76)
+    else:
+        text "◆" size 48 color "#FFD992" xsize 76
+
 screen academy_alchemy_bench():
     modal True
     zorder 152
-    $ touch = renpy.variant("touch")
-    use nyra_player_panel(_("Алхимический стол"), _("Закрыть"), Return(False), (2100, 1260)):
-        viewport:
-            pos (90, 178)
-            xysize (1920, 1000)
-            draggable True
-            mousewheel True
+    default recipe = None
+    default filled = ()
+    default mixture = ()
+    $ experiment = next((k for k,v in alchemy_recipes.items() if sorted(mixture)==sorted(i for i,n in v)),None)
+    use nyra_player_panel(_("Алхимический стол"), _("Закрыть"), Return(False), (2100,1260)):
+        hbox:
+            pos (90,178)
+            spacing 60
             vbox:
-                spacing 20
-                for item_id, ingredients in alchemy_recipes.items():
-                    $ ready = all(inventory_ingredient_portions(key) >= amount for key, amount in ingredients)
-                    frame:
-                        xysize (1920, 310)
-                        padding (30, 20)
-                        background Solid("#2B1834")
-                        hbox:
-                            spacing 30
-                            yalign 0.5
-                            use kitchen_item_picture(item_id, 176)
-                            vbox:
-                                xsize 1080
-                                yalign 0.5
-                                spacing 6
-                                text forge_item_name(item_id) size 48 color "#FFF1C1"
-                                $ stars = craft_stars(item_id)
-                                text "[stars]/5 ★" size 30 color "#FFD992"
-                                if craft_auto(item_id):
-                                    textbutton _("Автоматически") style "modal_action_button" sensitive ready action Function(alchemy_brew,item_id,True)
-                                for key, amount in ingredients:
-                                    $ count = inventory_ingredient_portions(key)
-                                    text "{}   {}/{}".format(forge_item_name(key), count, amount):
-                                        size (37 if touch else 32)
-                                        color ("#B9E6AC" if count >= amount else "#FFC3AE")
-                            textbutton _("Начертить знак"):
-                                id ("alchemy_brew_" + item_id)
-                                style "modal_primary_button"
-                                yalign 0.5
-                                xysize (536, 178 if touch else 124)
-                                sensitive ready
-                                action Show("alchemy_drawing", potion=item_id)
+                xsize 780
+                spacing 12
+                for rare in (False,True):
+                    text (_("Редкие") if rare else _("Обычные")) size 40 color "#FFD992"
+                    for key in alchemy_recipes:
+                        if (key in alchemy_variants)==rare and alchemy_known(key):
+                            button:
+                                xysize (760,102)
+                                background Solid("#603D63" if key==recipe else "#34213F")
+                                action [SetScreenVariable("recipe",key),SetScreenVariable("filled",())]
+                                hbox:
+                                    spacing 20
+                                    use alchemy_icon(alchemy_variants[key][0] if rare else key)
+                                    text alchemy_name(key) yalign .5 size 36 color "#FFF1DA"
+                textbutton _("Эксперимент") style "modal_action_button" action [SetScreenVariable("recipe",None),SetScreenVariable("mixture",())]
+            vbox:
+                spacing 16
+                xsize 1040
+                if recipe:
+                    text alchemy_name(recipe) size 52 color "#FFE0A7"
+                    $ available = tuple(k for k,n in alchemy_recipes[recipe] if inventory_ingredient_portions(k)>=n)
+                    $ ready = len(available)==len(alchemy_recipes[recipe]) and set(available)==set(filled)
+                    for k,n in alchemy_recipes[recipe]:
+                        button:
+                            xysize (960,100)
+                            background Solid("#284940" if k in filled and k in available else "#392842")
+                            sensitive (k in available)
+                            action SetScreenVariable("filled",tuple(i for i in filled if i!=k) if k in filled else filled+(k,))
+                            hbox:
+                                spacing 25
+                                use alchemy_icon(k)
+                                text "{}  {}/{}".format(forge_item_name(k),inventory_ingredient_portions(k),n) size 34 yalign .5 color "#FFF1DA"
+                    hbox:
+                        spacing 15
+                        textbutton _("Автозаполнение") style "modal_action_button" action SetScreenVariable("filled",available)
+                        textbutton _("Докупить") style "modal_action_button" sensitive bool(market_alchemy_quote(recipe)) action Show("alchemy_order",recipe=recipe)
+                    textbutton _("Начертить знак") style "modal_primary_button" sensitive ready action Show("alchemy_drawing",potion=recipe)
+                    if craft_auto(recipe):
+                        textbutton _("Автоматически") style "modal_action_button" sensitive ready action Function(alchemy_auto_brew,recipe)
+                else:
+                    if "alchemy" not in academy_completed_subjects:
+                        text _("Пройди урок алхимии в академии для базовых рецептов.") size 32 color "#FFD992"
+                    else:
+                        text _("Выбери сочетание материалов. Повторное нажатие убирает ингредиент.") size 34 color "#FFF1DA"
+                        for k in sorted(set(i for v in alchemy_recipes.values() for i,n in v)):
+                            textbutton forge_item_name(k):
+                                style "modal_action_button"
+                                selected (k in mixture)
+                                sensitive (inventory_ingredient_portions(k)>0)
+                                action SetScreenVariable("mixture",tuple(i for i in mixture if i!=k) if k in mixture else mixture+(k,))
+                        if experiment:
+                            textbutton alchemy_name(experiment) style "modal_primary_button" action [Function(alchemy_learn,experiment),SetScreenVariable("recipe",experiment),SetScreenVariable("filled",mixture)]
+
+screen alchemy_order(recipe):
+    modal True
+    zorder 155
+    $ quote = market_alchemy_quote(recipe)
+    $ total = sum(p*n for k,left,p,n in quote)
+    use nyra_player_panel(_("Закупка · комиссия 5%"), _("Закрыть"), Hide("alchemy_order"), (1900,1100)):
+        vbox:
+            pos (90,180)
+            spacing 30
+            text _("Золото: [inventory['gold']]") size 38 color "#FFD992"
+            for k,left,p,n in quote:
+                hbox:
+                    spacing 24
+                    use alchemy_icon(k)
+                    text forge_item_name(k) size 34 xsize 460 color "#FFF1DA"
+                    text _("Остаток [left] · цена [p]") size 32 xsize 470 color "#FFD992"
+                    textbutton _("Купить ×[n]") style "modal_action_button" sensitive bool(n) action Function(market_alchemy_buy,recipe,((k,left,p,n),),k)
+            textbutton _("Купить всё доступное · [total]") style "modal_primary_button" sensitive bool(total) action Function(market_alchemy_buy,recipe,quote)

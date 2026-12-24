@@ -34,6 +34,7 @@ label ironclad_workshop:
                     call screen forge_result(work_result, work_chance, forge_last_repair)
 
 label academy_use_alchemy:
+    $ market_refresh_all()
     window hide
     call screen academy_alchemy_bench
     jump academy_location

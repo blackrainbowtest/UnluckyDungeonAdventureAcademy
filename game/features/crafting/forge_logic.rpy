@@ -270,6 +270,9 @@ init python:
         potency = min(100+budget-5*turns-8*bonus, 70+score//2+10*int(key in alchemy_variants))
         return potency, turns, bonus
 
+    def alchemy_auto_brew(recipe):
+        alchemy_brew(recipe,automatic=True)
+
     def alchemy_brew(item_id,automatic=False,errors=0,shape=None):
         if not alchemy_known(item_id) or (not automatic and not shape):
             return False
