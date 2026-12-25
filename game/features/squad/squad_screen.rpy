@@ -291,12 +291,13 @@ screen nyra_role_picker():
                         text renpy.translate_string(growth_roles[role][0]) size 40 color "#FFE2A3" xalign .5
                         text role_summary(role) size 32 color "#FFF1DA" xalign .5
 
-screen member_growth(owner,open_skills=False):
+screen member_growth(owner,open_skills=False,lesson=False):
+    $ close_growth = Return() if lesson else Hide("member_growth")
     modal True
     zorder 165
     default draft = {}
     default skills_tab = open_skills
-    key "game_menu" action Hide("member_growth")
+    key "game_menu" action close_growth
     $ record = player if owner=="nyra" else companion_progress[owner]
     $ level = member_level(owner)
     $ role = member_role(owner)
@@ -307,7 +308,7 @@ screen member_growth(owner,open_skills=False):
     $ xp = record["exp"]-player_exp_for_level(level)
     $ needed = player_exp_for_level(level+1)-player_exp_for_level(level)
     $ can_edit = growth_can_edit(owner)
-    use nyra_player_panel(title,_("Закрыть"),Hide("member_growth"),(2040,1310)):
+    use nyra_player_panel(title,_("Закрыть"),close_growth,(2040,1310)):
         vbox:
             pos (110,165)
             spacing 16

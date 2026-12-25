@@ -71,7 +71,7 @@ screen kitchen_timing(timing):
                 $ hits = timing.hits
                 $ required = timing.required_hits
                 text _("Попадания: [hits]/[required]") xalign 0.5 ypos 192 size 30 color "#FFD381"
-            text (_("Только зелёный сектор засчитывает попадание. Промах снижает качество блюда.") if timing.required_hits > 1
+            text (_("Пять точных бросков. Промах можно повторить.") if timing.required_hits == 5 else _("Только зелёный сектор засчитывает попадание. Промах снижает качество блюда.") if timing.required_hits > 1
                   else _("Зелёный участок даёт 100%. При 30% и ниже нужно повторить попытку.") if timing.tutorial
                   else _("Зелёный участок даёт 100%. При 30% и ниже блюдо портится.")):
                 align (0.5, 0.91)

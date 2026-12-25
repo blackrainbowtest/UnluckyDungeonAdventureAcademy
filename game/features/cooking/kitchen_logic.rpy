@@ -195,7 +195,7 @@ init python:
         if retain:
             renpy.retain_after_load()
 
-    def day_02_cook_breakfast(tutorial=False, quality=100, automatic=False):
+    def day_02_cook_breakfast(tutorial=False, quality=100, automatic=False, story_meal=False):
         global day_02_breakfast_slots
         dish = kitchen_selected_dish(tutorial)
         if not dish:
@@ -212,7 +212,7 @@ init python:
         for item_id in day_02_breakfast_slots:
             if item_id is not None:
                 inventory_take_portion(item_id)
-        if not inventory_add(dish, allow_overflow=tutorial, food_quality=quality):
+        if not inventory_add(dish, allow_overflow=tutorial or story_meal, food_quality=quality):
             resource_slots[:] = previous_slots
             return False
         day_02_breakfast_slots = (None,) * len(day_02_breakfast_slots)
@@ -244,3 +244,18 @@ init python:
         if not lines and quality < 100:
             lines.append(renpy.translate_string(_("У этой порции нет бонусов.")))
         return "\n".join(lines)
+
+init 1 python:
+    class GuildBreakfastTiming(KitchenTiming):
+        def __init__(self):
+            super(GuildBreakfastTiming,self).__init__(dish="walnut_porridge")
+            self.required_hits = 5
+            self.radius = 14
+            self.center = renpy.random.randint(14,86)
+
+        def complete_toss(self,rating):
+            if rating != 100:
+                self.step = 0
+                return
+            self.target_radius = 12-2*self.hits
+            return super(GuildBreakfastTiming,self).complete_toss(rating)
