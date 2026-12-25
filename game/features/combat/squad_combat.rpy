@@ -54,6 +54,8 @@ init python:
                     self.add_ally(npc_id, cell)
             for index, enemy_id in enumerate((monster_id,) + support[:8]):
                 self.add_enemy(index, enemy_id, difficulty, route_risk, starting_hp if index == 0 else None, single=not support)
+            if monster_id=="vishap":
+                dragon_init(self.units["enemy_0"])
             if self.units["nyra"]["first_strike"]:
                 first_enemy = min((unit["time"] for unit in self.living("enemy")), default=None)
                 if first_enemy is not None:
@@ -126,6 +128,10 @@ init python:
         def stat(self, unit, key):
             value = unit["stats"][key] + combat_talent_bonuses.get(unit.get("buff"), {}).get(key, 0)
             value += unit.get("tonics",{}).get(key,(0,0))[0]
+            if unit["key"]=="nyra" and bus_training==(calendar_elapsed_days(),key):
+                value += 2
+            if key=="atk" and unit["entity"]=="vishap":
+                value -= 2*len(unit["broken"].intersection((3,5)))
             if key == "def" and "armor_break" in unit["effects"]:
                 return value * 80 // 100
             if key == "atk":
@@ -298,7 +304,7 @@ init python:
         def ally_attack_values(self, actor, target, action):
             if action == "forgebreaker":
                 return self.forgebreaker_damage(actor, target, True), 0
-            return dungeon_attack_values(
+            damage, miss = dungeon_attack_values(
                 "normal" if action == "part" else action, lambda stat: self.stat(actor, stat),
                 max(0,self.stat(target,"def")-battle_bonus(actor,"armor_penetration")),
                 self.stat(target,"vit"), self.stat(target,"eva"),
@@ -306,6 +312,10 @@ init python:
                 spell_bonus=5 if action == "spell" and self.dark_aspect(actor) else 0,
                 accuracy=equipment_bonus("accuracy", actor["key"]),
             )
+
+            if target["entity"]=="vishap":
+                damage = dragon_damage(target,damage)
+            return damage, miss
 
         def ally_attack(self, actor, target, action, aim_part=False):
             shadow_spell = action == "spell" and self.dark_aspect(actor)
@@ -318,6 +328,8 @@ init python:
                 self.outcome = (action, target["key"], "evade")
                 self.note(_("{target} уклоняется."), target=target["name"])
                 return
+            if target["entity"]=="vishap":
+                dragon_damage(target,damage,True)
             passive = combat_passive_selected(actor["key"])
             if combat_passive_effect(actor["key"], passive) == "critical":
                 critical = combat_passive_roll(actor["key"], passive) or critical
@@ -522,6 +534,8 @@ init python:
             elif actor["staggered"]:
                 actor["staggered"] = False
                 self.note(_("{actor} пропускает ход после поломки части тела."), actor=actor["name"])
+            elif actor["entity"]=="vishap":
+                dragon_turn(self,actor,target)
             elif not charging and "heal" in spells and actor["mp"] >= dungeon_enemy_spell_cost["heal"] and actor["hp"] * 2 <= actor["max_hp"]:
                 self.change(actor, "mp", -dungeon_enemy_spell_cost["heal"])
                 healing = max(8, actor["max_hp"] // 4) if self.formation_rules else 7 + actor["level"] * 2

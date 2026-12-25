@@ -9,6 +9,8 @@ init python:
         return renpy.translate_string(quest_definitions[quest_id]["title"])
 
     def quest_subject_name(kind, subject):
+        if kind == "episode":
+            return renpy.translate_string(location_database[subject]["name"])
         if subject is None or kind == "minigame":
             return ""
         catalog = {

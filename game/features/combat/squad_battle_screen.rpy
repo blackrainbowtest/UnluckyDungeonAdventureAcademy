@@ -29,7 +29,7 @@ init python:
         return x + (96, 0, -82)[lane], 790 + 147 * lane - 40 * depth
 
     def squad_battle_sprite_size(unit):
-        return 515, 590
+        return (1110,850) if unit["entity"]=="vishap" else (515,590)
 
     def squad_battle_sprite(battle, unit):
         if unit["side"] == "ally":
@@ -440,6 +440,18 @@ screen squad_battle_controls(battle):
         key "game_menu" action (back if menu_group else ShowMenu())
 
         use squad_action_budget(battle)
+        $ boss = battle.units["enemy_0"]
+        if boss["entity"]=="vishap" and not menu_group and not selected_action:
+            $ aim_title = _("Фаза {} · Цель · {}").format(dragon_phase(boss),renpy.translate_string(dragon_parts[boss["aim"]]))
+            if boss["warning"] is not None:
+                $ aim_title += _(" · Сбей замах · {}").format(renpy.translate_string(dragon_parts[boss["warning"]]))
+            textbutton aim_title:
+                id "dragon_aim_button"
+                align (.5,.28)
+                background Solid("#732f48ef" if boss["warning"] is not None else "#36204bef")
+                padding (22,16)
+                text_color "#ffdf9b"
+                action Show("dragon_aim",boss=boss)
 
         hbox:
             xalign 1.0

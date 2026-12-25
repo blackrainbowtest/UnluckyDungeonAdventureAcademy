@@ -8,6 +8,7 @@ define quest_categories = {
 }
 
 define quest_objective_labels = {
+    "episode": _("Место встречи"),
     "kill": _("Победить"), "boss": _("Победить босса"), "obtain": _("Получить"),
     "gather": _("Добыть"), "possess": _("Иметь в сумке"), "deliver": _("Передать"),
     "use": _("Употребить"), "cook": _("Приготовить"), "mastery": _("Освоить рецепт"), "buy": _("Купить"),
@@ -20,6 +21,7 @@ define quest_objective_labels = {
 
 # Each objective is (event or live condition, subject ID or None, required amount).
 define quest_definitions = {
+    **bus_quests,
     "momo_first_drink": {
         "title": _("Энергетик от Момо"), "description": _("Открой инвентарь, выбери энергетик и выпей его."),
         "category": "lesson", "source": "story", "npc": "momo", "hidden": True,

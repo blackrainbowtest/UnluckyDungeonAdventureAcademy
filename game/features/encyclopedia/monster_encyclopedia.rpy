@@ -8,6 +8,8 @@ define encyclopedia_fact_rarities = {
 }
 
 define encyclopedia_monsters = {
+    "vishap":{"rarity":_("Легендарный"),"rank":"A","facts":{"basic":("common",_("Свод шахты покоился на его спине четырнадцать лет. Удар по голове срывает выдох."))}},
+    "shade_hound":{"rarity":_("Редкий"),"rank":"E","facts":{"basic":("common",_("Тень отделилась от гончей у колокола. Сама гончая охраняет детей."))}},
     "forest_queen":{"rarity":_("Редкий"),"rank":"E","facts":{"basic":("common",_("Опутывает цель. Когда здоровье падает до половины, атака возрастает на 4."))}},
     "silk_spider":{"rarity":_("Обычный"),"rank":"F","facts":{"basic":("common",_("Опутывает добычу, снижая скорость на 3."))}},
     **deep_cave_encyclopedia,

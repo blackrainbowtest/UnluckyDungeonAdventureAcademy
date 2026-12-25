@@ -1,4 +1,5 @@
 define enemy_role_ids = {
+    "vishap":"guardian", "shade_hound":"swift",
     "forest_queen":"guardian", "silk_spider":"swift",
     "slime":"sustain", "beetle":"tank", "stone_guardian":"guardian", "cave_bat":"swift",
     "cave_mimic":"brute", "venom_spider":"swift", "ember_lizard":"brute", "cave_moth":"swift",
