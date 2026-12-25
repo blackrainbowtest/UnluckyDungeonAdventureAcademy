@@ -177,15 +177,19 @@ init python:
         job.errors = 0
         return job
 
+    def forge_quality(job):
+        q = craft_quality(job.stages) if getattr(job,"stages",None) else job.chance()
+        if q>30 and not job.automatic:
+            q = min(100,q+equipment_bonus("crafting_bonus"))
+        return q
+
     def forge_resolve(job):
         global craft_result
         if getattr(job,"settled",False) or getattr(job,"tx",craft_transaction)!=craft_transaction:
             return _("Работа уже завершена.")
         job.settled = True
         key = job.item_id
-        q = craft_quality(job.stages) if getattr(job,"stages",None) else job.chance()
-        if q>30 and not job.automatic:
-            q = min(100,q+equipment_bonus("crafting_bonus"))
+        q = forge_quality(job)
         plan = getattr(job,"plan",None)
         old = equipment_stack(job.base_serial)
         if job.base_serial is not None and (not old or (equipment_is_worn(old) and (getattr(job,"level",1)>gear_owner_limit(equipment_wearer(old)) or item_database[old[0]]["slot"]=="bag"))):
@@ -195,7 +199,10 @@ init python:
         if plan and (not energy_can_spend(plan["energy"]) or game_calendar["hour"]+plan["hours"]>=24 or
                      any(inventory_count(k)<n for k,n in job.reserved.items())):
             return _("Условия изменились. Расходы отменены.")
-        data = power_generate(key,"craft",getattr(job,"level",1),q) if q>30 else None
+        data = job.preview if hasattr(job,"preview") else power_generate(key,"craft",getattr(job,"level",1),q) if q>30 else None
+        essence = getattr(job,"essence",None)
+        if data and data.get("aw_slots") and (len(data["effects"])!=data["aw_slots"] or (essence and essence not in aw_options(key))):
+            return _("Пробуждение не завершено. Расходы отменены.")
         if q>30 and not data:
             return _("Недостаточно бюджета для предмета. Расходы отменены.")
         if data:
@@ -206,6 +213,8 @@ init python:
                 player_sync_mana_capacity()
             elif not inventory_add(key,instance=data):
                 return _("В сумке нет места для готового предмета.")
+        if data and essence:
+            inventory_remove("essence_"+essence)
         if plan:
             for k,n in job.reserved.items():
                 inventory_remove(k,n)

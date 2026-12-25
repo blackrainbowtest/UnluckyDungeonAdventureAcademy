@@ -4,6 +4,9 @@ label ironclad_workshop:
     $ craft_level = 1
     while True:
         call screen forge_workshop(forge_last_repair)
+        if _return=="manage":
+            call aw_manage
+            jump ironclad_workshop
         if not _return:
             $ craft_level = 1
             return
@@ -13,6 +16,9 @@ label ironclad_workshop:
         else:
             $ forge_job = forge_begin(*_return)
             if forge_job:
+                if aw_options(forge_job.item_id):
+                    call screen aw_essence(forge_job.item_id)
+                    $ forge_job.essence = _return
                 if forge_job.automatic:
                     $ forge_job.stages = [(craft_stage(craft_predict(forge_job.item_id)),1)]
                 else:
@@ -30,6 +36,8 @@ label ironclad_workshop:
                             $ forge_job.stages.append((craft_stage(forge_job.chance(),True,forge_job.errors),65))
                 if forge_job:
                     $ work_chance = craft_quality(forge_job.stages)
+                    if forge_quality(forge_job)>30 and power_rank(forge_job.item_id):
+                        call aw_forge(forge_job)
                     $ work_result = forge_resolve(forge_job)
                     if craft_result:
                         $ work_chance = craft_result["quality_pct"]

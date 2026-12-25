@@ -30,9 +30,10 @@ screen forge_workshop(default_repair=False):
             spacing 18
             textbutton _("Ковка") style "modal_action_button" xsize 362 selected (not repair) action [SetScreenVariable("repair", False), SetScreenVariable("expanded", None), Function(forge_select_work, bench, None)]
             textbutton _("Ремонт") style "modal_action_button" xsize 362 selected repair action [SetScreenVariable("repair", True), SetScreenVariable("expanded", None), Function(forge_select_work, bench, None)] id "forge_repair_tab"
+        textbutton _("Перековка и разбор") pos (80,1170) xsize 740 style "modal_action_button" action Return("manage")
         viewport:
             pos (80, 330 if touch else 280)
-            xysize (760, 930 if touch else 980)
+            xysize (760, 820 if touch else 870)
             mousewheel True
             draggable True
             scrollbars "vertical"
@@ -40,7 +41,7 @@ screen forge_workshop(default_repair=False):
                 spacing 10
                 if not selection:
                     text (_("В сумке нет повреждённой экипировки.") if repair else _("Спроси Айронклад о рецепте.")) size 34 color "#E9DCEF"
-                for rank, heading in tuple(forge_group_titles.items()) + (("unique",_("Уникальные")),("mythical",_("Мифические"))):
+                for rank, heading in tuple(forge_group_titles.items()) + (("unique",_("Уникальные")),):
                     $ rows = [(key, unit) for key, unit in selection if item_database[key].get("rarity", "common") == rank]
                     if rows:
                         $ opened = expanded == rank
