@@ -18,7 +18,7 @@ label ironclad_workshop:
             if forge_job:
                 if aw_options(forge_job.item_id):
                     call screen aw_essence(forge_job.item_id)
-                    $ forge_job.essence = _return
+                    $ forge_job.essence = _return or None
                 if forge_job.automatic:
                     $ forge_job.stages = [(craft_stage(craft_predict(forge_job.item_id)),1)]
                 else:
