@@ -10,7 +10,7 @@ label academy_location_story_events:
         if game_calendar["hour"]>=22 and not web_reminded:
             $ web_reminded = True
             nyra "Уже десять. Пора спать, завтра тяжёлый день."
-    if location_id == "dormitory_5" and calendar_elapsed_days() == 2 and guild_registered and not guild_school_morning_seen:
+    if location_id == "dormitory_5" and guild_breakfast_pending():
         jump guild_school_morning
 
     if location_id == "academy_classroom" and day_02_short_break_pending():

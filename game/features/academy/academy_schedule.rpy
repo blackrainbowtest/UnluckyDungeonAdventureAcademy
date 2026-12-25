@@ -145,7 +145,11 @@ init python:
         tracked = quest_tracked == key
         quest_complete_story(key)
         next_slot = academy_attendable_slot()
-        if next_slot and not (subject == "magic" and momo_morning_stage == "magic_lesson"):
+        # В другой день недели следующий урок в расписании может быть из другой цепочки.
+        if subject in ("alchemy", "combat"):
+            following = "combat" if subject == "alchemy" else "history"
+            quest_begin_story("academy_story_" + following, track=tracked)
+        elif next_slot and not (subject == "magic" and momo_morning_stage == "magic_lesson"):
             quest_begin_story("academy_story_" + next_slot[2], track=tracked)
         elif subject == "history" and tracked:
             quest_track(guild_herb_order)

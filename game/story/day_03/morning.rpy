@@ -1,5 +1,15 @@
 default guild_school_morning_seen = False
 
+default guild_break_invite_seen = False
+default guild_gate_hint_seen = False
+
+init python:
+    def guild_breakfast_pending():
+        return (guild_registered and not guild_school_morning_seen and calendar_elapsed_days() >= 2
+                and calendar_period_start_hours["morning"] <= game_calendar["hour"] < academy_lesson_hours[0][1]
+                and not beginner_forest_first_ride and not web_stage
+                and quest_status(guild_herb_order) in ("accepted", "progress"))
+
 label guild_school_morning:
     $ guild_school_morning_seen = True
     $ quest_begin_story("momo_guild_breakfast")
@@ -19,9 +29,9 @@ label guild_school_morning:
     show nyra neutral at nyra_courtyard_position
     show momo happy at partner_position
     if inventory_has("student_lunch"):
-        momo "Помнишь бесплатный обед из столовой академии? Ты его вчера так и не распаковала. Доставай!"
+        momo "Помнишь бесплатный обед из столовой академии? Ты его так и не распаковала. Доставай!"
     else:
-        nyra "Я вчера съела весь обед из столовой. Даже крошек не осталось."
+        nyra "Я уже съела весь обед из столовой. Даже крошек не осталось."
         $ inventory_add("student_lunch", allow_overflow=True)
         momo "Тогда держи мою запасную порцию. Хорошо, что я взяла с собой две!"
     window hide
@@ -31,7 +41,10 @@ label guild_school_morning:
     $ quest_complete_story("momo_guild_breakfast")
     $ quest_begin_story("academy_story_alchemy")
     window auto
-    momo "Вот теперь идём в академию. Первой у нас алхимия!"
+    if academy_attendable_slot() and academy_attendable_slot()[2] == "alchemy":
+        momo "Вот теперь идём в академию. Первой у нас алхимия!"
+    else:
+        momo "Заглянем в академию и сверимся с расписанием. Алхимию можно пройти во вторник или в четверг."
     $ world_state["current_location"] = "academy_courtyard"
     jump academy_location
 

@@ -383,3 +383,36 @@ testcase forest_bus_hours:
     assert eval game_calendar["hour"]==6 and beginner_forest_can_return() and guild_gate_open()
     click id "academy_to_bus_stop"
     assert eval world_state["current_location"]=="bus_stop"
+
+label guild_delayed_school_start:
+    $ day_01_completed = True
+    $ guild_registered = True
+    $ world_state["current_location"] = "academy_classroom"
+    $ calendar_start_day(2,1)
+    $ quest_begin_story(guild_herb_order)
+    $ assert not guild_breakfast_pending()
+    $ calendar_start_day(12,1)
+    $ assert guild_breakfast_pending()
+    $ calendar_set_hour(11)
+    $ assert not guild_breakfast_pending()
+    $ guild_school_morning_seen = True
+    $ quest_begin_story("academy_story_alchemy")
+    $ academy_finish_lesson(academy_classroom_lesson("alchemy"))
+    $ assert quest_tracked == "academy_story_combat"
+    $ calendar_start_day(13,1)
+    $ calendar_set_hour(14)
+    $ academy_finish_lesson(academy_classroom_lesson("combat"))
+    $ assert quest_tracked == "academy_story_history"
+    $ calendar_start_day(17,1)
+    $ assert not guild_breakfast_pending()
+    $ calendar_set_hour(14)
+    $ alive_event_day = calendar_elapsed_days()
+    jump academy_guild_history_lesson
+
+testcase guild_delayed_school:
+    run Start("guild_delayed_school_start")
+    advance until id "hud_map" timeout 20
+    assert eval guild_gate_hint_seen and guild_gate_tutorial and quest_completed("academy_story_history")
+    click id "hud_map"
+    click id "map_main_gate"
+    assert eval not guild_gate_tutorial and guild_gate_hint_seen
