@@ -242,3 +242,30 @@ testcase cave_exit_shower:
     click id "take_shower"
     pause until id "take_shower"
     assert eval nyra_energy["regular"]==energy_capacity
+
+label cave_boss_bonus_start:
+    $ training_permit = True
+    $ calendar_set_hour(12)
+    python:
+        assert starter_cave_enter()
+        rooms = starter_cave_current_rooms()
+        path = cave_paths_to_goal(rooms,"entrance","guardian_hall")[0]
+        previous = path[-2]
+        starter_cave_state["room"] = previous
+        starter_cave_state["defeated"] = [previous]
+        starter_cave_run["visited"] = list(path[:3]) + [previous]
+        original_loot = exploration_loot
+        try:
+            exploration_loot = lambda *args, **kwargs: (0, {"slime_gel": 1})
+            starter_cave_move("guardian_hall")
+            starter_cave_move(previous)
+            starter_cave_move("guardian_hall")
+        finally:
+            exploration_loot = original_loot
+    "Проверка входа в зал босса."
+    return
+
+testcase cave_boss_bonus:
+    run Start("cave_boss_bonus_start")
+    pause until screen "say"
+    assert eval starter_cave_state["room"]=="guardian_hall" and starter_cave_run["loot"]=={"slime_gel":1}

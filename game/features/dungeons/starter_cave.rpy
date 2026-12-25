@@ -233,7 +233,7 @@ init python:
                     visited.append(destination)
                     quest_event("room",destination)
                     if (len(visited)-1)%4==0:
-                        _,items = exploration_loot("explore",(),difficulty=starter_cave_difficulty(),bonus=True)
+                        _coins, items = exploration_loot("explore",(),difficulty=starter_cave_difficulty(),bonus=True)
                         for key,n in items.items():
                             bag = starter_cave_run["loot"]
                             bag[key] = bag.get(key,0)+n
