@@ -28,6 +28,12 @@ init python:
             return renpy.translate_string(starter_cave_findings.get(subject, {}).get("name", subject))
         return renpy.translate_string(catalog.get(subject, {}).get("name", subject))
 
+    def quest_board_rank(row):
+        key, run, status = row
+        definition = quest_definitions[key]
+        return (definition.get("guild_rank") or (run or {}).get("rewards",{}).get("rank")
+                or qp_ranks[quest_rank_index(quest_points(definition))])
+
     def quest_rows(tab, journal, board="academy_board", claim_at=None):
         rows = []
         for key, definition in quest_definitions.items():
@@ -66,6 +72,11 @@ screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_b
     $ preferred = selected or (quest_tracked if journal and tab == "active" else None)
     $ chosen = next((row for row in rows if row[0] == preferred), rows[0] if rows else None)
     $ touch = renpy.variant("touch")
+    $ groups = {}
+    python:
+        for row in rows:
+            groups.setdefault(quest_board_rank(row), []).append(row)
+    $ opened = view.get("opened") if view.get("opened") is not None else (quest_board_rank(chosen) if chosen else None)
     $ tabs = (("active", _("Активные")), ("archive", _("Завершённые")))
     $ tabs = tabs if journal or claim_at else (("available", _("Доступные")),) + tabs
 
@@ -79,7 +90,7 @@ screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_b
                 text_size (37 if touch else 32)
                 yminimum 94
                 selected tab_id == tab
-                action [SetDict(view, "tab", tab_id), SetDict(view, "selected", None)]
+                action [SetDict(view, "tab", tab_id), SetDict(view, "selected", None), SetDict(view, "opened", None)]
 
         if quest_pending_bonus:
             textbutton _("Забрать бонусы") style "inventory_tab_button" action Function(quest_collect_bonus)
@@ -92,30 +103,41 @@ screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_b
         draggable True
         vbox:
             spacing 12
-            for quest_id, run, status in rows:
-                button:
-                    id ("quest_row_" + quest_id)
-                    style "inventory_tab_button"
-                    xsize 708
-                    yminimum (116 if touch else 104)
-                    selected bool(chosen and chosen[0] == quest_id)
-                    action SetDict(view, "selected", quest_id)
-                    vbox:
-                        spacing 6
-                        hbox:
-                            spacing 10
-                            if quest_tracked == quest_id and tab == "active":
-                                add Transform("images/ui/quests/tracked.webp", xysize=(34, 34), fit="contain") yalign 0.5
-                            text quest_name(quest_id) size (35 if touch else 30) color "#FFF1C1"
-                        $ category = renpy.translate_string(quest_categories[quest_definitions[quest_id]["category"]])
-                        $ badge = renpy.translate_string(_("Тест")) + " · " if quest_definitions[quest_id].get("test") else ""
-                        if quest_tracked == quest_id and tab == "active":
-                            $ badge += renpy.translate_string(_("Отслеживается")) + " · "
-                        $ source = quest_definitions[quest_id]["source"]
-                        $ rank = quest_definitions[quest_id].get("guild_rank")
-                        $ issuer = _("Гильдия") if source == "guild_board" else _("Академия") if source == "academy_board" else None
-                        $ issuer_label = " · " + renpy.translate_string(issuer) + (" " + rank if rank else "") if issuer else ""
-                        text "{}{} · {}{}".format(badge, category, renpy.translate_string(quest_status_labels[status]), issuer_label) size 26 color "#E0C9EB"
+            for tier in qp_ranks:
+                if tier in groups:
+                    $ group_rows = groups[tier]
+                    textbutton "{}  {}  ·  {}".format("−" if opened==tier else "+", _("Ранг [tier]"), len(group_rows)):
+                        id ("quest_rank_" + tier)
+                        style "modal_action_button"
+                        xysize (708, 90)
+                        text_size 34
+                        selected (opened == tier)
+                        action [SetDict(view,"opened","" if opened==tier else tier), SetDict(view,"selected",group_rows[0][0])]
+                    if opened == tier:
+                        for quest_id, run, status in group_rows:
+                            button:
+                                id ("quest_row_" + quest_id)
+                                style "inventory_tab_button"
+                                xsize 708
+                                yminimum (116 if touch else 104)
+                                selected bool(chosen and chosen[0] == quest_id)
+                                action SetDict(view, "selected", quest_id)
+                                vbox:
+                                    spacing 6
+                                    hbox:
+                                        spacing 10
+                                        if quest_tracked == quest_id and tab == "active":
+                                            add Transform("images/ui/quests/tracked.webp", xysize=(34, 34), fit="contain") yalign 0.5
+                                        text quest_name(quest_id) size (35 if touch else 30) color "#FFF1C1"
+                                    $ category = renpy.translate_string(quest_categories[quest_definitions[quest_id]["category"]])
+                                    $ badge = renpy.translate_string(_("Тест")) + " · " if quest_definitions[quest_id].get("test") else ""
+                                    if quest_tracked == quest_id and tab == "active":
+                                        $ badge += renpy.translate_string(_("Отслеживается")) + " · "
+                                    $ source = quest_definitions[quest_id]["source"]
+                                    $ rank = quest_definitions[quest_id].get("guild_rank")
+                                    $ issuer = _("Гильдия") if source == "guild_board" else _("Академия") if source == "academy_board" else None
+                                    $ issuer_label = " · " + renpy.translate_string(issuer) + (" " + rank if rank else "") if issuer else ""
+                                    text "{}{} · {}{}".format(badge, category, renpy.translate_string(quest_status_labels[status]), issuer_label) size 26 color "#E0C9EB"
             if not rows:
                 text _("Здесь пока нет заданий.") size 32 color "#E0C9EB"
 
@@ -210,7 +232,7 @@ screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_b
                     xsize action_width
                     text_size (36 if touch else 31)
                     yminimum 100
-                    action [Function(quest_accept, quest_id), SetDict(view, "selected", quest_id), SetDict(view, "tab", "active")]
+                    action [Function(quest_accept, quest_id), SetDict(view, "selected", quest_id), SetDict(view, "tab", "active"), SetDict(view,"opened",None)]
             elif tab == "active":
                 $ handoff = definition.get("location")
                 $ can_claim_here = (board == "academy_board" and handoff in (None, "quest_board") or (claim_at is not None and claim_at == handoff))
