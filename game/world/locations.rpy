@@ -130,6 +130,12 @@ init python:
                 direction = "left"
             add("academy_to_" + destination if destination else None, title, destination, enabled, direction)
 
+        if location=="academy_courtyard" and not momo_morning_stage:
+            for route in academy_courtyard_destinations:
+                if academy_location_available(route):
+                    row = location_database[route]
+                    add("academy_route_"+route,row["name"],row.get("map_destination",route))
+
         if academy_courtyard_return_available(location):
             add("academy_route_return", _("Выйти на площадь академии"), "academy_courtyard", direction="exit")
         return options
