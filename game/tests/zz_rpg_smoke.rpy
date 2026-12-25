@@ -47,7 +47,7 @@ init python:
         quote = market_alchemy_quote("tonic_spd")
         assert len(quote)==2 and all(n==1 for k,left,p,n in quote), quote
         for k,left,p,n in quote:
-            assert p==math.ceil(market_supply(k,("academy",))["price"]*105/100.)
+            assert p==math.ceil(market_supply(k,("morvel","academy","forge","expedition"))["price"]*105/100.)
         market_alchemy_buy("tonic_spd",quote)
         market_alchemy_buy("tonic_spd",quote)
         assert inventory["gold"]==10000-sum(p for k,left,p,n in quote), quote
