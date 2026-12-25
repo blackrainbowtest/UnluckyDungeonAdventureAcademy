@@ -253,7 +253,10 @@ label web_checks_start:
                 assert web_pack(k)
             stack = next(s for s in inventory["slots"]["equipment"] if s and s[0]==k)
             equipment_set(item_database[k]["slot"],stack[2])
-        assert gear_totals(equipment_loadout())["spd"]>=3
+        # Random compensating penalties may reduce total speed below the set bonus.
+        equipped = equipment_loadout()
+        raw_speed = sum(equipment_modifiers(equipment_stack(serial)).get("spd",0) for serial in set(equipped.values()))
+        assert gear_totals(equipped)["spd"] == min(power_keys["spd"][3],raw_speed+3)
     jump room_books
 
 testcase web_contract_rewards:
