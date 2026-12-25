@@ -243,7 +243,9 @@ screen gear_description(data):
             $ gauge = "HP" if effect["effect_id"]=="heal" else "MP"
             $ probability = round(effect["chance"]*100)
             $ gain = effect["magnitude"]
-            if effect["effect_id"] in special_proc_names:
+            if effect.get("awakened"):
+                text aw_description(effect) size 26 color aw_colors[effect["tier"]]
+            elif effect["effect_id"] in special_proc_names:
                 $ proc = special_proc_names[effect["effect_id"]]
                 text _("[proc] · [probability]% · [gain]") size 28 color "#99EBA8"
             elif effect["effect_id"] in dungeon_effect_specs:

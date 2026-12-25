@@ -46,11 +46,15 @@ init python:
     def field_search_text(key):
         words = [encyclopedia_name(key)]+[renpy.translate_string(row[0]) for row in guide_records(key)]
         items = list(dungeon_material_groups[key])+list(dungeon_enemies[key].get("loot",{}))
+        if key in essence_sources:
+            items.append("essence_"+key)
         items.extend(route[3] for route in field_routes.values() if route[1]==key)
         return " ".join(words+[forge_item_name(k) for k in items]).casefold()
 
     def guide_odds(key,d,mode):
         notes = []
+        if key in essence_sources:
+            notes.append("{} · {}%".format(forge_item_name("essence_"+key),essence_sources[key][1]))
         budget = None
         if mode in ("cave","boss"):
             data = dungeon_enemy_stats(key,d)

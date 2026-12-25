@@ -172,6 +172,13 @@ init python:
             left -= flame["cost"]
             emax = 1
         pool = [k for k,e in power_effects.items() if e["enabled"] and k in row.get("allowed_effects",power_effects)]
+        aw_slots = emax if source=="craft" and (context or {}).get("awakening") and not effects else 0
+        aw_cap = min(260,left//(aw_slots+1)) if aw_slots else 0
+        if aw_slots:
+            if aw_cap<1:
+                return None
+            pool = []
+            left -= aw_cap*aw_slots
         rng.shuffle(pool)
         for name in pool[:max(0,rng.randint(emin,emax)-len(effects))]:
             effect = power_effects[name]
@@ -203,7 +210,7 @@ init python:
             stats[s] = stats.get(s,0)+1
             left -= options[s][1]
         spent = total-left
-        actual = sum(power_cost(k,n) for k,n in stats.items())+sum(e["cost"] for e in effects)+reserve
+        actual = sum(power_cost(k,n) for k,n in stats.items())+sum(e["cost"] for e in effects)+reserve+aw_cap*aw_slots
         if (not stats or spent!=actual or spent>total or set(stats).intersection(negatives) or len(stats)>high
             or len(effects)>emax or any(not e["enabled"] for e in effects)
             or any(n<1 or n>power_keys[k][2] for k,n in stats.items())):
@@ -220,7 +227,7 @@ init python:
         if budget is not None and value>budget:
             return None
         return dict(template_id=key,rarity=row.get("rarity","common"),item_level=level,quality_pct=q,stats=stats,negative_stats=negatives,
-            effects=effects,set_id=t["set_id"],base_pp=base,spent_pp=spent,reserved_set_pp=reserve,reference_vp=value,
+            aw_cap=aw_cap,aw_slots=aw_slots,effects=effects,set_id=t["set_id"],base_pp=base,spent_pp=spent,reserved_set_pp=reserve,reference_vp=value,
             resale_limit=math.floor(materials*.9) if source=="craft" and materials else None,
             source_type=source,generation_seed=seed,generation_version=2,bound=row.get("bound",False),quest_locked=False,
             durability_enabled=bool(t["base"]),durability_max=maximum,durability_current=current)
@@ -306,7 +313,7 @@ init python:
             unit["max_mp"] = player["max_mp"] if owner=="nyra" else 20+5*unit["stats"]["mana"]
             unit["mp"] = min(unit["mp"],unit["max_mp"])
 
-    def gear_on_hit(battle,actor,target):
+    def gear_on_hit(battle,actor,target,action=None):
         state = actor.setdefault("gear_procs",{})
         worn = equipment_loadout(actor["key"])
         silk = {item_database[gear_instances[s]["template_id"]]["slot"] for s in worn.values()
@@ -325,7 +332,20 @@ init python:
                 if count>=e["max_activations"] or last==actor["time"] or renpy.random.random()>=chance:
                     continue
                 name = e["effect_id"]
-                if name in special_proc_names:
+                if name=="dragon_fire":
+                    if not target["hp"] or "burn" in target["data"].get("immunities",()):
+                        continue
+                    battle.add_effect(target,"burn")
+                    battle.change(target,"hp",-5)
+                    message = aw_names[name]
+                elif name=="drain":
+                    amount = min(target.get("mp",0),e["magnitude"],actor["max_mp"]-actor["mp"])
+                    if not amount:
+                        continue
+                    battle.change(target,"mp",-amount)
+                    battle.change(actor,"mp",amount)
+                    message = aw_names[name]
+                elif name in special_proc_names:
                     if name=="shield":
                         actor["barrier"] = min(24,actor.get("barrier",0)+e["magnitude"])
                     elif name=="extra_attack" and target["hp"]:
@@ -352,4 +372,5 @@ init python:
                     message = "{} · {}".format(target["name"],renpy.translate_string(dungeon_effect_specs[name][0]))
                 state[key] = (count+1,actor["time"])
                 battle.feedback += " " + message
+        aw_combo(battle,actor,target,action)
         gear_wear_action(actor,"attack")

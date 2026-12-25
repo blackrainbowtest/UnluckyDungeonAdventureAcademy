@@ -11,6 +11,7 @@ default combat_dash_day = None
 
 define dungeon_part_names = {"arm": _("Рука"), "claw": _("Клешня"), "leg": _("Нога")}
 define dungeon_effect_specs = {
+    "wet": (_("Промокание"),2,0),
     "bleed": (_("Кровотечение"),3,4),
     "freeze": (_("Заморозка"),1,0),
     "poison": (_("Отравление"), 3, 3),

@@ -191,10 +191,10 @@ init python:
             if action == "inventory_use":
                 return actor["key"] == "nyra" and not self.formation_rules
             if action == "spell":
-                return actor["key"] in ("nyra", "aurelia") and actor["mp"] >= training_spell_cost
+                return actor["key"] in ("nyra", "aurelia") and actor["mp"] >= aw_mana(actor,training_spell_cost)
             if action == "heal":
                 return (actor["key"] in ("nyra", "aurelia") and not self.dark_aspect(actor)
-                        and actor["mp"] >= combat_heal_cost and bool(self.targets(action)))
+                        and actor["mp"] >= aw_mana(actor,combat_heal_cost) and bool(self.targets(action)))
             if action == "talent":
                 return actor["key"] == "nyra" and not actor["used_talent"]
             if action == "forgebreaker":
@@ -323,7 +323,7 @@ init python:
             actor["first_strike"] = False
             damage, miss = self.ally_attack_values(actor, target, action)
             if action == "spell":
-                self.change(actor, "mp", -training_spell_cost)
+                self.change(actor, "mp", -aw_mana(actor,training_spell_cost))
             elif not critical and renpy.random.randrange(100) < miss:
                 self.outcome = (action, target["key"], "evade")
                 self.note(_("{target} уклоняется."), target=target["name"])
@@ -370,7 +370,7 @@ init python:
                 target["effects"]["armor_break"] = dungeon_effect_specs["armor_break"][1]
                 self.feedback += " " + renpy.translate_string(_("Сокрушительная сила пробивает броню."))
 
-            gear_on_hit(self,actor,target)
+            gear_on_hit(self,actor,target,action)
 
         def forgebreaker_damage(self, actor, target, main_target):
             attack = self.stat(actor, "atk")
@@ -457,7 +457,7 @@ init python:
             elif action in squad_attack_actions:
                 self.ally_attack(actor, target, action, aim_part)
             elif action == "heal":
-                self.change(actor, "mp", -combat_heal_cost)
+                self.change(actor, "mp", -aw_mana(actor,combat_heal_cost))
                 light_bonus = 5 if actor["key"] == "aurelia" else 0
                 restored = self.change(target, "hp", 8 + 3 * self.stat(actor, "matk") // 2 + light_bonus)
                 self.note(_("{target}: восстановлено {amount} HP."), target=target["name"], amount=restored)
@@ -474,7 +474,7 @@ init python:
                 if not traits:
                     return False
                 strength, turns, extra = traits
-                restored = self.change(target, stat, amount * strength // 100)
+                restored = self.change(target, stat, amount * strength * (100+battle_bonus(actor,"potion_power")) // 10000)
                 if turns:
                     target.setdefault("infusions",{})[stat] = turns
                 if extra:
@@ -581,6 +581,8 @@ init python:
             return max(1, int(damage * (0.75 if "fear" in actor["effects"] else 1.0)))
 
         def resisted(self,target,effect):
+            if effect=="slow" and battle_bonus(target,"slow_ward"):
+                return True
             kind = {"shock":"lightning","burn":"fire","slow":"ice","freeze":"ice","web":"stun",
                     "stun":"stun","poison":"poison","fear":"dark","blind":"holy"}.get(effect)
             chance = battle_bonus(target,"status_resistance")

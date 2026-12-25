@@ -1,5 +1,6 @@
 label field_guide_checks:
     $ calendar_start_day(6,1)
+    $ alive_event_day = calendar_elapsed_days()
     $ calendar_set_hour(12)
     $ guild_test_unlock("F")
     $ day_01_completed = True

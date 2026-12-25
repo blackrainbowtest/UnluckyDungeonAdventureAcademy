@@ -74,6 +74,8 @@ init python:
                                 items[renpy.random.choice(web_set)] = 1
                         elif gear_roll(25):
                             items[renpy.random.choice(web_set[1:])] = 1
+            if enemy in essence_sources and gear_roll(essence_sources[enemy][1]):
+                items["essence_"+enemy] = 1
             if gold:
                 items["gold"] = gold
             self.slots[slot] = (enemy,xp,items)

@@ -21,6 +21,7 @@
 
 # Общий каталог предметов.
 define item_database = {
+    **awakening_materials,
     "queen_eye": {"name":_("Глаз королевы пауков"),"description":_("Доказательство зачистки логова для Лириэль."),
         "type":"quest","max_stack":1,"sellable":False,"icons":{"small":"images/items/small/queen_eye.webp"}},
     **forge_material_items,

@@ -34,6 +34,7 @@ define dungeon_equipment_catalog = {
     "gear_ember_amulet": (_("Амулет тлеющего угля"), _("Тёплый камень питает атакующую магию."), "amulet", "epic", 64, ('matk', 'mana')),
     "gear_moonweave_legs": (_("Поножи из лунной ткани"), _("Гибкие вставки почти не мешают шагу."), "legs", "epic", 60, ('spd', 'eva')),
     "gear_obsidian_shoulders": (_("Обсидиановые наплечники"), _("Чёрные пластины отводят тяжёлые удары."), "shoulders", "epic", 66, ('def', 'vit')),
+    "gear_dragonstar": (_("Сердце Полярной звезды"), _("В остывшем клинке бьётся огонь."), "main_hand", "mythical", 120, ("atk","matk","spd")),
     "gear_starblade": (_("Клинок Полярной звезды"), _("Тонкая серебряная линия на клинке светится в темноте."), "main_hand", "legendary", 105, ('atk', 'matk', 'spd')),
     "gear_suncrest_amulet": (_("Амулет солнечного венца"), _("Тёплый золотой обод защищает от магии."), "amulet", "legendary", 100, ('mdef', 'mana')),
     "gear_nightmantle": (_("Мантия ночной дымки"), _("Полупрозрачная ткань скрывает движение владельца."), "cloak", "legendary", 98, ('eva', 'spd')),
@@ -50,7 +51,7 @@ define equipment_rarity_labels = {
     "unique": (_("Уникальная"), "#FF7F86"),
 }
 
-define equipment_value_scale = {"uncommon": 650, "rare": 1000, "epic": 2000, "legendary": 4200}
+define equipment_value_scale = {"uncommon": 650, "rare": 1000, "epic": 2000, "legendary": 4200, "mythical": 6500}
 define dungeon_bag_levels = {"gear_leather_pack": 1, "gear_prospectors_pack": 2}
 
 define nyra_equipment_items = {

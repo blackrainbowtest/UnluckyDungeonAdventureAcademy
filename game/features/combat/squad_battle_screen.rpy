@@ -81,22 +81,22 @@ init python:
         if action == "spell":
             if actor["key"] == "aurelia":
                 title = _("Теневой удар") if battle.dark_aspect(actor) else _("Вспышка Света")
-            return "{} · {} MP".format(renpy.translate_string(title), training_spell_cost)
+            return "{} · {} MP".format(renpy.translate_string(title), aw_mana(actor,training_spell_cost))
         if action == "heal":
             if actor["key"] == "aurelia" and not battle.dark_aspect(actor):
                 title = _("Исцеление Светом")
-            return "{} · {} MP".format(renpy.translate_string(title), combat_heal_cost)
+            return "{} · {} MP".format(renpy.translate_string(title), aw_mana(actor,combat_heal_cost))
         return renpy.translate_string(title)
 
     def squad_battle_action_note(battle, actor, action):
         if not battle.actions_left(battle.action_pool(action)):
             return _("Действие потрачено")
-        if action == "spell" and actor["mp"] < training_spell_cost:
+        if action == "spell" and actor["mp"] < aw_mana(actor,training_spell_cost):
             return _("Мало маны")
         if action == "heal":
             if battle.dark_aspect(actor):
                 return _("Закрыто")
-            if actor["mp"] < combat_heal_cost:
+            if actor["mp"] < aw_mana(actor,combat_heal_cost):
                 return _("Мало маны")
         if action in ("heal", "part"):
             return _("Нет подходящей цели")

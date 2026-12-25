@@ -49,7 +49,12 @@ init python:
 
     def equipment_item_stats(stack):
         data = gear_data(stack)
-        return dict(data["stats"], **data["negative_stats"])
+        stats = dict(data["stats"], **data["negative_stats"])
+        for e in data["effects"]:
+            if e["trigger"]=="passive":
+                k = e["effect_id"]
+                stats[k] = stats.get(k,0)+e["magnitude"]
+        return stats
 
     def equipment_modifiers(stack):
         if equipment_durability(stack) > 0:
