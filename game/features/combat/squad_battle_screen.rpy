@@ -251,7 +251,7 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
             else:
                 add art align (0.5, 1.0)
 
-    $ focused = key == battle.inspected_units[battle.inspection_side] if battle.menu_group == "inspect" else (selected if battle.target_mode else active)
+    $ focused = selected if battle.target_mode else key == battle.inspected_units[battle.inspection_side] if battle.menu_group == "inspect" or (battle.selection and battle.selection[0]) else active
     if living and focused:
         $ accent = "#FFE292" if active else "#8FF5FF"
         fixed:
@@ -459,7 +459,7 @@ screen squad_battle_controls(battle):
                 action Return(("end_turn", None, False))
 
         if menu_group:
-            $ panel_width = 776 if menu_group in ("inspect", "log") else 1110
+            $ panel_width = 860 if menu_group in ("inspect", "log") else 1190
             frame:
                 align (.5,.47)
                 xsize panel_width
@@ -470,6 +470,13 @@ screen squad_battle_controls(battle):
                     spacing 12
                     if menu_group == "inspect":
                         $ inspected = battle.inspected_unit(battle.inspection_side)
+                        hbox:
+                            spacing 15
+                            $ candidates = battle.living()
+                            $ chosen_index = candidates.index(inspected) if inspected in candidates else 0
+                            textbutton "◀" style "inventory_tab_button" xysize (90,70) action Function(squad_select_on_field,battle,candidates[chosen_index-1]["key"],False)
+                            text _("Осмотр · {} / {}").format(chosen_index+1,len(candidates)) size 33 color combat_gold yalign .5 xsize 480 textalign .5
+                            textbutton "▶" style "inventory_tab_button" xysize (90,70) action Function(squad_select_on_field,battle,candidates[(chosen_index+1)%len(candidates)]["key"],False)
                         use squad_battle_details(battle, inspected)
                     elif menu_group == "log":
                         use combat_log_lines(battle.journal)
@@ -547,7 +554,13 @@ screen squad_battle_controls(battle):
                     $ legal = battle.targets(selected_action) if selected_action else []
                     $ aim_part = False
                     if legal and target in legal:
-                        text target["name"] size 30 color combat_gold substitute False
+                        hbox:
+                            spacing 22
+                            if len(legal)>1:
+                                textbutton "◀" style "inventory_tab_button" xysize (90,68) action Function(squad_select_on_field,battle,legal[legal.index(target)-1]["key"],True)
+                            text target["name"] size 30 color combat_gold substitute False yalign .5
+                            if len(legal)>1:
+                                textbutton "▶" style "inventory_tab_button" xysize (90,68) action Function(squad_select_on_field,battle,legal[(legal.index(target)+1)%len(legal)]["key"],True)
                         $ forecast = squad_battle_forecast(battle, selected_action, target)
                         if forecast:
                             text combat_forecast_text(forecast) size 30 color combat_ink substitute False
@@ -596,6 +609,8 @@ init python:
                 poses = dict(normal="attack",quick="fast_attack",heavy="heavy_attack",part="attack",
                     guard="defend",evade="dodge",spell="cast_magic",heal="heal",talent="buff",
                     forgebreaker="skill",potion_hp="heal",potion_mp="buff",inventory_use="buff")
+                if action in ("normal","quick","heavy") and "critical" in visual["reactions"].values():
+                    return "combat_critical"
                 if action in poses or action in tonic_items:
                     return "combat_"+poses.get(action,"buff")
             reaction = visual["reactions"].get(key)

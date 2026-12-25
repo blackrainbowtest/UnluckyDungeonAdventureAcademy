@@ -249,7 +249,10 @@ screen gear_description(data):
             elif effect["effect_id"] in dungeon_effect_specs:
                 $ effect_name = renpy.translate_string(dungeon_effect_specs[effect["effect_id"]][0])
                 $ duration = effect["duration_turns"]
-                text _("[effect_name] · [probability]% · [duration] ход.") size 28 color "#99EBA8"
+                if effect.get("luck_scaling"):
+                    text _("[effect_name] · 20% + удача, максимум 25% · [duration] ход.") size 26 color "#99EBA8"
+                else:
+                    text _("[effect_name] · [probability]% · [duration] ход.") size 28 color "#99EBA8"
             else:
                 text _("При атаке [probability]% · +[gain] [gauge]") size 28 color "#99EBA8"
 
