@@ -105,6 +105,8 @@ label academy_location:
 
     if location_id == "director_office":
         show director neutral at partner_position
+        if bus_ready() and bus_day==5:
+            jump last_bus
         academy_director "Найра, я сейчас занята. Пожалуйста, не мешай мне."
     elif location_id == "academy_alchemy":
         show morvel neutral at partner_position

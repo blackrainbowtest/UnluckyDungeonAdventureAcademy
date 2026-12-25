@@ -114,6 +114,7 @@ label web_report:
         liriel "Освободи в сумке место для зелий. Я придержу награду."
         jump academy_location
     $ web_stage = "done"
+    $ bus_queue()
     $ liriel_farewell_pending = False
     $ web_bond = min(5,100-character_friendship("liriel"))
     $ player_contacts.setdefault("liriel",{})["friendship"] = character_friendship("liriel")+web_bond

@@ -65,6 +65,8 @@ define academy_building_links = {
         (_("В главный коридор"), "academy_hall"),
     ),
     "director_office": ((_("В правый корпус"), "academy_right_wing"),),
+    "gym": ((_("В правый корпус"), "academy_right_wing"),),
+    "school_shower": ((_("В правый корпус"), "academy_right_wing"),),
     "academy_classroom": ((_("В левый корпус"), "academy_left_wing"),),
     "academy_guild": ((_("В главный коридор"), "academy_hall"),),
     "bus_stop": ((_("Вернуться к главным воротам"), "main_gate"),),
@@ -190,6 +192,8 @@ define location_database = {
         "background": "images/locations/academy_right_wing.webp",
     },
     "director_office": {"name": _("Кабинет директора"), "background": "images/locations/director_office.webp"},
+    "gym": {"name": _("Спортзал"), "background": "images/locations/gym.webp"},
+    "school_shower": {"name": _("Душевая"), "background": "images/locations/school_shower.webp"},
     "academy_classroom": {
         "name": _("Класс"),
         "background": "images/locations/academy_classroom.webp",
@@ -280,6 +284,8 @@ define location_database = {
 
 init python:
     def academy_refusal(target):
+        if bus_day>5 and target in ("gym","school_shower"):
+            return None
         if not momo_morning_stage and game_calendar["hour"] >= academy_lesson_hours[-1][1]:
             if target == "academy_classroom" and quest_status("academy_library_dust") != "ready":
                 return _("Уроки закончились. Я сегодня не дежурная, что мне там делать?")

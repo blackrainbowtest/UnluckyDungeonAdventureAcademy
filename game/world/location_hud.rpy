@@ -17,7 +17,7 @@ init python:
                 ("room_computer", _("Компьютер"), Show("nyra_computer_desktop")),
                 ("room_bookshelf", _("Книжная полка"), Jump("room_books")),
             ))
-        elif location == "dormitory_5_bathroom":
+        elif location in ("dormitory_5_bathroom","school_shower"):
             activities.append(("take_shower", _("Принять душ"), Jump("academy_shower")))
         elif location == "dormitory_5_kitchen" and day_02_breakfast_cooked:
             activities.append(("kitchen_counter", _("Кухонный столик"), Jump("dormitory_5_cook")))
@@ -110,6 +110,7 @@ init python:
                 activities.append(("starter_cave_claim", _("Забрать предметы"), Jump("starter_cave_claim_loot")))
         if location in ("academy_hall", "dining_hall") and guild_can_register():
             activities.append(("guild_first_invitation", _("Пойти с Аурелией в гильдию"), Jump("guild_late_registration")))
+        bus_actions(location, activities)
         return activities
 
 screen academy_activity_buttons(guests):
