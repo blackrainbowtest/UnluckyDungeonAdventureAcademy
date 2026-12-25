@@ -33,7 +33,8 @@ init python:
 
     def squad_battle_sprite(battle, unit):
         if unit["side"] == "ally":
-            return game_art(character_sprite_path(unit["entity"], "combat"))
+            pose = combat_pose(battle.visual, unit)
+            return game_art(character_sprite_path(unit["entity"], pose))
         monster_id = unit["entity"]
         tag = dungeon_enemy_sprite_tag(monster_id)
         if battle.heavy_pose == unit["key"]:
@@ -176,20 +177,27 @@ screen squad_battle_details(battle, display):
             for stat, title in (("atk", _("Атака")), ("def", _("Защита")), ("spd", _("Скорость")),
                                 ("matk", _("Маг. атака")), ("mdef", _("Маг. защита")), ("eva", _("Уклонение"))):
                 $ value = battle.effective_speed(display) if stat == "spd" else battle.stat(display, stat)
-                text "{} · {}".format(renpy.translate_string(title), value) size 27 color combat_ink xminimum 266
-        $ effects = ", ".join(renpy.translate_string(dungeon_effect_specs[key][0]) for key in display["effects"])
-        if effects:
-            text effects size 27 color combat_muted substitute False
-        if display.get("barrier"):
-            text _("Барьер") + " · " + str(display["barrier"]) size 26 color combat_gold
-        if display.get("tonics"):
+                hbox:
+                    spacing 10
+                    add combat_symbol("stats",stat) xysize (36,36)
+                    text "{} · {}".format(renpy.translate_string(title), value) size 27 color combat_ink xminimum 266
+        $ statuses = combat_statuses(display)
+        text _("Эффекты · {}").format(len(statuses)) size 32 color combat_gold
+        if statuses:
             viewport:
-                ymaximum 144
+                ymaximum 232
                 mousewheel True
                 draggable True
+                scrollbars "vertical"
                 vbox:
-                    for attr, (strength, duration) in display["tonics"].items():
-                        text "{} +{} · {} ход.".format(forge_item_name("tonic_"+attr),strength,duration) size 25 color combat_gold
+                    spacing 7
+                    for symbol, caption, duration, positive in statuses:
+                        hbox:
+                            spacing 10
+                            add combat_symbol("effects",symbol) xysize (40,40)
+                            text caption xsize 510 size 25 color ("#A7F0C4" if positive else "#FFB5AB") substitute False
+                            text ("×{}".format(duration) if duration else "—") size 26 color combat_gold
+            text _("× — осталось ходов носителя") size 23 color combat_muted
         if display.get("data", {}).get("arm_hp"):
             $ part = renpy.translate_string(dungeon_part_name(display["data"]))
             text "{} · {}/{} HP".format(part, display["arm"], display["data"]["arm_hp"]) size 27 color combat_muted
@@ -243,6 +251,17 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
             else:
                 add art align (0.5, 1.0)
 
+    $ focused = key == battle.inspected_units[battle.inspection_side] if battle.menu_group == "inspect" else (selected if battle.target_mode else active)
+    if living and focused:
+        $ accent = "#FFE292" if active else "#8FF5FF"
+        fixed:
+            xcenter x
+            yanchor 1.0
+            ypos y
+            xysize (262,310)
+            for edge in (0.,1.):
+                add Solid(accent) xysize (262,4) yalign edge
+                add Solid(accent) xysize (4,310) xalign edge
     if living and (active or selected or targetable or affected):
         $ marker, color = ("▼", combat_gold) if selected else ("◆", "#AEE7EC") if active else ("◇", "#F3AE79") if affected else ("·", combat_muted)
         text marker xcenter (x - 111) ycenter (y - 13) size 37 color color outlines [(2, "#21152B", 0, 0)]
@@ -292,6 +311,21 @@ screen squad_battle_unit_status(battle, unit, selected, targetable, affected, da
             ypos (y + 3)
             xysize (252, 100)
             use squad_vitals_card(unit, hp, mp, before, damage, active, selected, targetable, affected)
+    if active and hp:
+        $ badges = combat_statuses(unit)
+        if badges:
+            hbox:
+                xcenter x
+                ypos (y+93)
+                spacing 4
+                for symbol, caption, duration, positive in badges[:6]:
+                    fixed:
+                        xysize (38,38)
+                        add combat_symbol("effects",symbol) xysize (36,36)
+                        if duration:
+                            text str(duration) align (1.,1.) size 21 outlines [(2,"#150921",0,0)]
+                if len(badges)>6:
+                    text "+{}".format(len(badges)-6) size 23
     if unit.get("charging"):
         text "!" pos (x + 104, y - 102) size 47 color "#FFD36C" outlines [(3, "#21152B", 0, 0)]
 
@@ -427,11 +461,10 @@ screen squad_battle_controls(battle):
         if menu_group:
             $ panel_width = 776 if menu_group in ("inspect", "log") else 1110
             frame:
-                xpos (config.screen_width - combat_edge - panel_width if selected_action in squad_potion_actions or selected_action == "heal" else combat_edge)
-                ypos 190
+                align (.5,.47)
                 xsize panel_width
-                padding (22, 18)
-                background Solid(combat_panel_fill)
+                padding (46,46)
+                background Frame(inventory_art+"inventory_panel.webp",85,85)
                 vbox:
                     xfill True
                     spacing 12
@@ -547,3 +580,51 @@ screen squad_battle_controls(battle):
                                 yminimum 80
                                 sensitive valid
                                 action Return((selected_action, target["key"] if needs_target and target in legal else None, aim_part))
+
+init python:
+    def combat_symbol(group, key):
+        path = "images/ui/combat/{}/{}".format(group,key)
+        return game_art(path+".webp" if renpy.loadable(path+".webp") else path+".png")
+
+    def combat_pose(visual, unit):
+        key = unit["key"]
+        if not unit["hp"]:
+            return "combat_defeated"
+        if visual:
+            if key == visual["actor"]:
+                action = visual.get("action")
+                poses = dict(normal="attack",quick="fast_attack",heavy="heavy_attack",part="attack",
+                    guard="defend",evade="dodge",spell="cast_magic",heal="heal",talent="buff",
+                    forgebreaker="skill",potion_hp="heal",potion_mp="buff",inventory_use="buff")
+                if action in poses or action in tonic_items:
+                    return "combat_"+poses.get(action,"buff")
+            reaction = visual["reactions"].get(key)
+            if visual["impact"] and reaction in ("hit","critical","block","evade"):
+                return "combat_"+dict(hit="hurt",critical="hurt",block="defend",evade="dodge")[reaction]
+        for effect,pose in (("stun","stunned"),("freeze","frozen"),("web","webbed"),("shock","paralyzed"),
+                            ("burn","burning"),("poison","poisoned"),("fear","fear"),("blind","confused"),
+                            ("slow","debuff"),("armor_break","debuff"),("bleed","debuff")):
+            if effect in unit["effects"]:
+                return "combat_"+pose
+        return "combat"
+
+    def combat_statuses(unit):
+        rows = []
+        for key,turns in unit["effects"].items():
+            name,_,tick = dungeon_effect_specs[key]
+            title = renpy.translate_string(name)
+            if tick:
+                title += " · −{} HP/ход".format(tick)
+            rows.append((key,title,turns,key=="rally"))
+        for key,(amount,turns) in unit.get("tonics",{}).items():
+            rows.append(("tonic_"+key,forge_item_name("tonic_"+key)+" +{}".format(amount),turns,True))
+        for key,turns in unit.get("infusions",{}).items():
+            rows.append((key,_("Восстановление ")+key.upper(),turns,True))
+        if unit.get("buff"):
+            for k,n in combat_talent_bonuses.get(unit["buff"],{}).items():
+                rows.append((k,"{} {:+}".format(renpy.translate_string(dict(nyra_stat_labels).get(k,k)),n),unit["buff_turns"],True))
+        if unit.get("barrier"):
+            rows.append(("barrier",_("Барьер · {} HP").format(unit["barrier"]),None,True))
+        if unit.get("guard"):
+            rows.append((unit["guard"],_("Блок до удара") if unit["guard"]=="guard" else _("Уклонение до удара"),None,True))
+        return rows

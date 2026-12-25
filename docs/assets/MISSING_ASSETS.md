@@ -473,3 +473,7 @@
 ### Академия и Момо
 - Момо — отсутствует кадр радости `game/images/characters/momo/sprites/momo_happy.webp`. Отдельная поза very_happy уже есть.
 - Для разговора с Айронклад нужен `game/images/ui/actions/ironclad_talk.webp`. Рисунок ironclad_visit используется для работы у наковальни.
+
+### Бой у ручья
+- Для миниатюр нужны WebP или PNG в `game/images/ui/combat/stats/` (atk, def, spd, matk, mdef, eva) и `effects/` (bleed, freeze, poison, burn, slow, web, shock, armor_break, stun, blind, fear, rally, guard, evade, barrier, hp, mp, ключи характеристик талантов и tonic_*). До поставки используется фиолетовый вопрос.
+- В `images/characters/<id>/sprites/combat/` ожидаются <id>_combat и варианты с суффиксами attack, fast_attack, heavy_attack, cast_magic, heal, skill, buff, defend, dodge, hurt, defeated, stunned, frozen, webbed, paralyzed, burning, poisoned, fear, confused, debuff. Образец — Момо.

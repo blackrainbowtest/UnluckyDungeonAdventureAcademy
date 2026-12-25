@@ -110,7 +110,7 @@ init python:
             return used
         if not reactions:
             hold = battle_visual_timing["feedback"]
-        battle.visual = dict(actor=actor, target=target, before=before, impact=False,
+        battle.visual = dict(actor=actor, action=command[0] if command else action, target=target, before=before, impact=False,
                              approach=approach, hold=hold, windup=windup,
                              dx=dx, dy=dy, back_x=back_x, back_y=back_y, shake=shake,
                              numbers=numbers, reactions=reactions)
