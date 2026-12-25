@@ -2,7 +2,15 @@ default last_class_day = 0
 default class_reminder_day = -1
 
 label academy_location_story_events:
-    if location_id == "dormitory_5" and calendar_elapsed_days() == 2 and guild_registered and not guild_school_morning_seen:
+    if web_stage in ("evening","books"):
+        if location_id in ("dormitory_5_corridor","dormitory_5") and web_stage=="evening":
+            call web_book_gift
+        if calendar_elapsed_days()>web_day and location_id in ("dormitory_5","dormitory_5_corridor"):
+            jump web_morning
+        if game_calendar["hour"]>=22 and not web_reminded:
+            $ web_reminded = True
+            nyra "Уже десять. Пора спать, завтра тяжёлый день."
+    if location_id == "dormitory_5" and guild_breakfast_pending():
         jump guild_school_morning
 
     if location_id == "academy_classroom" and day_02_short_break_pending():

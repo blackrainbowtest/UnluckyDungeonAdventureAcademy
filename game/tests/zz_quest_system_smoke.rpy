@@ -5,6 +5,7 @@ label quest_smoke_start:
     $ world_state["current_location"] = "academy_hall"
     $ world_state["unlocked_locations"].append("quest_board")
     $ calendar_start_day(3, 1)
+    $ last_class_day = calendar_elapsed_days()
     jump academy_location
 
 testcase quest_board_smoke:
@@ -43,6 +44,7 @@ testcase quest_board_smoke:
     assert id "inventory_close"
     click id "inventory_close"
     click id "academy_order"
+    click id "quest_rank_E"
     click id "quest_row_test_chest"
     click id "quest_accept"
     click id "quest_cancel"
@@ -52,6 +54,7 @@ testcase quest_board_smoke:
     assert not screen "confirm"
     assert id "quest_tab_available"
     click id "quest_tab_available"
+    click id "quest_rank_E"
     click id "quest_row_test_chest"
     click id "quest_accept"
     assert eval quest_status("test_chest") == "accepted"

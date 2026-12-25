@@ -27,6 +27,6 @@ init python:
         assert academy_shop_sale_offer(key)[1]<=data["resale_limit"]
 
 testcase forge_rules_smoke:
-    assert eval set(forge_recipes) == set(nyra_equipment_items)-{"gear_quiet_prayer"}
+    assert eval set(forge_recipes) == {k for k,v in nyra_equipment_items.items() if not v.get("bound")}
     assert eval all(key in item_database for base,recipe in forge_recipes.values() for key,n in recipe)
     run Function(rpg_forge_cycle)

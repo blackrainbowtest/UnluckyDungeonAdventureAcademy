@@ -28,9 +28,10 @@ label academy_guild_alchemy_lesson:
     momo "Значит, листья срезаем, корень оставляем. А когда я завариваю траву, почему дома говорят: не трогай чайник?"
     nyra "Может, он тоже должен отрасти."
     $ academy_finish_lesson(guest_lesson)
-    if guild_school_morning_seen and calendar_elapsed_days() == 2:
+    if guild_school_morning_seen and not guild_break_invite_seen and not beginner_forest_first_ride and quest_status(guild_herb_order) in ("accepted", "progress"):
+        $ guild_break_invite_seen = True
         show momo happy at partner_position, sprite_happy
-        momo "До боевой подготовки час. Заглянем в столовую? В это время Аурелия обычно сидит у окна."
+        momo "Заглянем в столовую до следующего урока? В это время Аурелия обычно сидит у окна."
     jump academy_location
 
 label academy_guild_combat_lesson:
@@ -86,7 +87,8 @@ label academy_guild_history_lesson:
     show momo proud at partner_enter, sprite_happy
     momo "Хорошо. Стрелку на нашей двери я всё равно нарисую. Если опоздаю к ужину, буду знать, кого будить."
     $ academy_finish_lesson(guest_lesson)
-    if calendar_elapsed_days() == 2 and quest_current(guild_herb_order) and not quest_completed(guild_herb_order):
+    if not guild_gate_hint_seen and not beginner_forest_first_ride and beginner_forest_can_leave() and quest_completed("academy_story_history"):
+        $ guild_gate_hint_seen = True
         hide momo
         hide lesson_instructor
         show aurelia greeting at partner_enter

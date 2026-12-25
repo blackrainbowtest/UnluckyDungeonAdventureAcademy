@@ -3,12 +3,14 @@ default squad_battle_rewards = ()
 
 default squad_command_used = False
 
-label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, support, background_kind=None, roster=None):
+label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, support, background_kind=None, roster=None, reward_kind=None, patron=None):
     $ squad_battle = SquadCombat(monster_id, starting_hp, difficulty, route_risk, support, roster=roster)
+    $ squad_battle.spoils = RoomRewards(reward_kind,difficulty,patron) if reward_kind else None
     $ squad_battle.background_kind = background_kind
     $ squad_battle.background_file = battle_location_background(background_kind)
     call dungeon_hide_expedition_scene from dungeon_after_hiding_expedition_scene
-    call combat_intro from dungeon_after_combat_intro
+    if background_kind != "beginner_forest_stream":
+        call combat_intro from dungeon_after_combat_intro
     $ squad_previous_quick_menu = quick_menu
     show screen squad_battle_backdrop(squad_battle)
     show screen squad_battle_scene(squad_battle)
@@ -19,6 +21,11 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
             if not any(remaining for remaining, _ in squad_battle.action_budget.values()):
                 $ _return = ("end_turn", None, False)
             else:
+                if background_kind == "beginner_forest_stream" and not stream_briefed:
+                    show screen squad_battle_controls(squad_battle)
+                    call screen stream_training
+                    hide screen squad_battle_controls
+                    $ stream_briefed = dungeon_combat_taught = True
                 call screen squad_battle_controls(squad_battle)
             $ squad_battle.target_mode = None
             $ squad_battle.aim_part = False
@@ -41,12 +48,21 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
         if squad_turn_used:
             $ squad_battle.update_actor()
             $ squad_battle.turn_number = squad_battle.turn_number + 1
+        if squad_battle.spoils and not squad_battle.retreat:
+            $ falling_drops = squad_battle.spoils.fallen(squad_battle)
+            if falling_drops:
+                play sound "audio/sfx/treasure_fall.wav"
+                call screen room_fall(falling_drops)
     $ squad_outcome = squad_battle.result()
     $ achievement_unfinished_battle(squad_battle, squad_outcome)
-    if starter_cave_run is not None and squad_outcome == "victory":
-        $ starter_cave_capture_rewards(squad_battle)
     $ squad_defeated_support = squad_battle.finish(squad_outcome)
     $ squad_battle_rewards = squad_defeated_support if squad_outcome == "victory" else ()
+    if squad_outcome=="victory" and squad_battle.spoils:
+        hide screen squad_battle_scene
+        call room_open(squad_battle.spoils.items)
+        $ room_received = squad_battle.spoils.claim()
+        call room_absorb(squad_battle.spoils.items,room_received,reward_kind)
+        $ room_received = None
     hide screen squad_battle_scene
     hide screen squad_battle_backdrop
     $ quick_menu = squad_previous_quick_menu
@@ -57,8 +73,8 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
         return "retreat"
     return squad_outcome
 
-label dungeon_combat(monster_id, starting_hp=None, difficulty=1, route_risk=None, support=(), background_kind=None, roster=None):
+label dungeon_combat(monster_id, starting_hp=None, difficulty=1, route_risk=None, support=(), background_kind=None, roster=None, reward_kind=None, patron=None):
     $ squad_battle_rewards = ()
     $ combat_pickpockets = ()
-    call dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, support, background_kind, roster) from dungeon_after_squad_combat
+    call dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, support, background_kind, roster, reward_kind, patron) from dungeon_after_squad_combat
     return _return

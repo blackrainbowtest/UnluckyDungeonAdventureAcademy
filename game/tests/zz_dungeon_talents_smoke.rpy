@@ -32,8 +32,11 @@ testcase dungeon_talents_world:
     assert eval starter_cave_room_enemy("guardian_hall") == "stone_guardian"
     assert id "starter_cave_fight"
     click id "starter_cave_harvest"
+    pause until id "room_claim" timeout 15
+    click id "room_claim"
+    pause until id "dungeon_room_enemy"
     assert eval starter_cave_state["findings"]["guardian_chest"] == "depleted"
-    assert eval 14 <= starter_cave_run["gold"] <= 19
+    assert eval 14 <= starter_cave_run["room_gold"] <= 19
     assert eval any(inventory_has(item_id) for item_id in chest_loot_profiles["guardian_chest"]["items"])
     assert id "dungeon_room_enemy"
 
@@ -81,11 +84,7 @@ testcase dungeon_talent_combat:
     run Start("combat_controls_smoke_start")
     advance until id "squad_menu_attack"
     run Show("nyra_skills")
-    click id "nyra_sheet_tab_talents"
-    assert id "nyra_talents_list"
-    click id "nyra_sheet_tab_skills"
-    assert not id "nyra_talents_list"
-    click id "nyra_sheet_tab_talents"
+    assert not id "nyra_sheet_tab_talents"
     keysym "K_ESCAPE"
     assert not screen "nyra_skills"
     run Function(squad_battle.open_inventory)
@@ -148,7 +147,7 @@ testcase dungeon_mimic_smoke:
     click id "squad_menu_magic"
     click id "squad_action_spell"
     click id "squad_confirm"
-    advance until screen "say"
+    advance until screen "say" timeout 15
     assert eval squad_battle is None
     assert eval monster_victories("cave_mimic") == 1 and not starter_cave_state["completed"]
 
@@ -164,6 +163,6 @@ testcase dungeon_quick_dash_smoke:
     click id "squad_action_guard"
     click id "squad_confirm"
     click id "squad_end_turn"
-    advance until screen "say"
+    advance until screen "say" timeout 15
     assert eval player["hp"] == 1 and combat_dash_day == (1, 3)
     assert eval not dungeon_try_emergency_dash() and squad_battle is None

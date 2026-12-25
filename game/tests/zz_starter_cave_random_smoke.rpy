@@ -30,8 +30,11 @@ testcase starter_cave_random_smoke:
     assert eval lockpicking_session.rarity == "common" and lockpicking_session.difficulty["stages"] == 1
     run Function(lockpicking_session.set_angle, lockpicking_session.record["target_angle"])
     click id "lockpicking_turn"
+    pause until id "room_claim" timeout 15
+    click id "room_claim"
+    pause until id "starter_cave_forward"
     pause until eval starter_cave_state["findings"]["common_chest"] == "depleted"
-    assert eval 2 <= starter_cave_run["gold"] <= 4
+    assert eval 2 <= starter_cave_run["gold"]+starter_cave_run["room_gold"] <= 4
     assert eval nyra_adventure_stats.get("chests_opened") == 1
     click id "starter_cave_forward"
     assert id "starter_cave_map_current_guardian_hall"

@@ -17,7 +17,7 @@ screen world_map(story_mode=False):
         $ guided_location = quest_next_step(world_state["current_location"])
         for location_id, location in mapped_locations:
             $ x, y, width, height, icon_inset = location["map_plaque"]
-            $ available = academy_location_available(location_id)
+            $ available = not forest_map_blocked() and academy_location_available(location_id)
             $ target_id = location_id if story_mode else location.get("map_destination", location_id)
             $ location_name = renpy.translate_string(location["name"])
             $ name_center = (width + icon_inset) // 2
@@ -37,6 +37,8 @@ screen world_map(story_mode=False):
                 elif available and story_mode:
                     # Travel must not interrupt the scripted sequence.
                     action NullAction()
+                elif available and academy_refusal(target_id):
+                    action [Hide("world_map"), SetVariable("academy_stay_reason", academy_refusal(target_id)), Jump("academy_stay")]
                 elif available:
                     action [
                         Hide("world_map"),
@@ -85,6 +87,6 @@ screen world_map(story_mode=False):
 
     if blocked_location:
         use dialogue_panel(
-            player["name"], _("Мне пока туда нельзя."),
+            player["name"], (_("До шести утра автобусов нет. Можно переночевать на дереве у опушки.") if forest_map_blocked() and not forest_bus_running() else _("Сначала закончим сбор серебролиста.") if forest_map_blocked() else _("Мне пока туда нельзя.")),
             is_nyra=True, on_dismiss=SetScreenVariable("blocked_location", False)
         )

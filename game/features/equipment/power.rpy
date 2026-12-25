@@ -90,7 +90,7 @@ init python:
             row.get("difficulty_coef",1.15 if key=="iron_ore" else 1)*row.get("scarcity_coef",1)*
             row.get("utility_coef",1.2 if key=="iron_ore" else 1)*row.get("quality_coef",1))
 
-    power_sets = {"bronze":{2:{"def":1},3:{"mdef":1},4:{"atk":1},5:{"accuracy":1},6:{"def":2}},
+    power_sets = {"arachnid":{3:{"spd":3}},"bronze":{2:{"def":1},3:{"mdef":1},4:{"atk":1},5:{"accuracy":1},6:{"def":2}},
                   "blue":{2:{"mdef":2},3:{"def":2}}}
     power_debuffs = ((.6,.1,0,2,8,3),(.4,.3,.05,3,10,2),(.25,.45,.1,5,15,2),(.15,.6,.15,8,20,1),
                      (.10,.8,.2,12,30,1),(.05,1,.25,15,35,1))
@@ -120,6 +120,8 @@ init python:
         seed = renpy.random.randrange(2**31) if seed is None else seed
         rng = power_random.Random(seed)
         q = rng.randint(40,85) if quality is None else max(0,min(100,int(quality)))
+        if key=="gear_guild_torch":
+            q = max(40,q)  # 92 PP при первом уровне, из них 85 на поджог и 5 на атаку.
         t = power_template(key)
         crown = key == "gear_quiet_prayer"
         r = 2 if crown else power_rank(key)
@@ -132,7 +134,7 @@ init python:
             s not in row.get("excluded_stats",()) and s in row.get("allowed_stats",power_keys) and t["slot"] in power_registry[power_keys[s][0]]["slots"]}
         negatives = {}
         odds,comp,cap,lo,hi,nmax = power_debuffs[r]
-        if rng.random()<odds:
+        if key!="gear_guild_torch" and rng.random()<odds:
             for s in power_pairs.get(primary,())[:rng.randint(1,nmax)]:
                 choices = [n for n in range(1,power_keys[s][2]+1) if base*lo<=100*power_cost(s,n)<=base*hi]
                 if choices:
@@ -142,6 +144,8 @@ init python:
         refund = sum(power_cost(s,n)*comp*(1 if s in row["affinities"] else .75 if s in profile else .35) for s,n in negatives.items())
         total = math.floor(base-.2*debt+min(refund,.75*debt,.2*debt+base*cap)+1e-8)
         reserve = base*power_reserves[r]//100 if t["set_id"] else 0
+        if t["set_id"]=="arachnid":
+            reserve = max(32,reserve)
         left = total-reserve
         stats = {}
         # Один пункт eva соответствует сразу трём п.п. Дешёвый экземпляр получает резервный профиль.
@@ -158,9 +162,25 @@ init python:
             left -= power_cost("web_ward",1) + power_cost("luck_percent",25)
             high = max(high, len(stats))
         effects = []
+        if key=="gear_guild_torch":
+            flame = dict(power_effects["burn"],chance=.25,max_activations=99)
+            flame["cost"] = power_effect_cost(flame)
+            flame.update(chance=.20,luck_scaling=True)
+            if left<flame["cost"]:
+                return None
+            effects.append(flame)
+            left -= flame["cost"]
+            emax = 1
         pool = [k for k,e in power_effects.items() if e["enabled"] and k in row.get("allowed_effects",power_effects)]
+        aw_slots = emax if source=="craft" and (context or {}).get("awakening") and not effects else 0
+        aw_cap = min(260,left//(aw_slots+1)) if aw_slots else 0
+        if aw_slots:
+            if aw_cap<1:
+                return None
+            pool = []
+            left -= aw_cap*aw_slots
         rng.shuffle(pool)
-        for name in pool[:rng.randint(emin,emax)]:
+        for name in pool[:max(0,rng.randint(emin,emax)-len(effects))]:
             effect = power_effects[name]
             if effect["cost"]<=left:
                 effects.append(dict(effect))
@@ -190,7 +210,7 @@ init python:
             stats[s] = stats.get(s,0)+1
             left -= options[s][1]
         spent = total-left
-        actual = sum(power_cost(k,n) for k,n in stats.items())+sum(e["cost"] for e in effects)+reserve
+        actual = sum(power_cost(k,n) for k,n in stats.items())+sum(e["cost"] for e in effects)+reserve+aw_cap*aw_slots
         if (not stats or spent!=actual or spent>total or set(stats).intersection(negatives) or len(stats)>high
             or len(effects)>emax or any(not e["enabled"] for e in effects)
             or any(n<1 or n>power_keys[k][2] for k,n in stats.items())):
@@ -207,7 +227,7 @@ init python:
         if budget is not None and value>budget:
             return None
         return dict(template_id=key,rarity=row.get("rarity","common"),item_level=level,quality_pct=q,stats=stats,negative_stats=negatives,
-            effects=effects,set_id=t["set_id"],base_pp=base,spent_pp=spent,reserved_set_pp=reserve,reference_vp=value,
+            aw_cap=aw_cap,aw_slots=aw_slots,effects=effects,set_id=t["set_id"],base_pp=base,spent_pp=spent,reserved_set_pp=reserve,reference_vp=value,
             resale_limit=math.floor(materials*.9) if source=="craft" and materials else None,
             source_type=source,generation_seed=seed,generation_version=2,bound=row.get("bound",False),quest_locked=False,
             durability_enabled=bool(t["base"]),durability_max=maximum,durability_current=current)
@@ -293,9 +313,14 @@ init python:
             unit["max_mp"] = player["max_mp"] if owner=="nyra" else 20+5*unit["stats"]["mana"]
             unit["mp"] = min(unit["mp"],unit["max_mp"])
 
-    def gear_on_hit(battle,actor,target):
+    def gear_on_hit(battle,actor,target,action=None):
         state = actor.setdefault("gear_procs",{})
-        for serial in equipment_loadout(actor["key"]).values():
+        worn = equipment_loadout(actor["key"])
+        silk = {item_database[gear_instances[s]["template_id"]]["slot"] for s in worn.values()
+                if gear_instances[s]["durability_current"] and gear_instances[s].get("set_id")=="arachnid"}
+        if len(silk)>=3 and target["hp"] and "web" not in target["data"].get("immunities",()) and gear_roll(55):
+            battle.add_effect(target,"web")
+        for serial in worn.values():
             if not gear_instances[serial]["durability_current"]:
                 continue
             for e in gear_instances.get(serial,{}).get("effects",()):
@@ -303,10 +328,24 @@ init python:
                     continue
                 key = (serial,e["effect_id"])
                 count,last = state.get(key,(0,None))
-                if count>=e["max_activations"] or last==actor["time"] or renpy.random.random()>=e["chance"]:
+                chance = min(.25,.20+.01*battle.stat(actor,"luck")) if e.get("luck_scaling") else e["chance"]
+                if count>=e["max_activations"] or last==actor["time"] or renpy.random.random()>=chance:
                     continue
                 name = e["effect_id"]
-                if name in special_proc_names:
+                if name=="dragon_fire":
+                    if not target["hp"] or "burn" in target["data"].get("immunities",()):
+                        continue
+                    battle.add_effect(target,"burn")
+                    battle.change(target,"hp",-5)
+                    message = aw_names[name]
+                elif name=="drain":
+                    amount = min(target.get("mp",0),e["magnitude"],actor["max_mp"]-actor["mp"])
+                    if not amount:
+                        continue
+                    battle.change(target,"mp",-amount)
+                    battle.change(actor,"mp",amount)
+                    message = aw_names[name]
+                elif name in special_proc_names:
                     if name=="shield":
                         actor["barrier"] = min(24,actor.get("barrier",0)+e["magnitude"])
                     elif name=="extra_attack" and target["hp"]:
@@ -333,4 +372,5 @@ init python:
                     message = "{} · {}".format(target["name"],renpy.translate_string(dungeon_effect_specs[name][0]))
                 state[key] = (count+1,actor["time"])
                 battle.feedback += " " + message
+        aw_combo(battle,actor,target,action)
         gear_wear_action(actor,"attack")

@@ -15,9 +15,9 @@ init python:
             activities.extend((
                 ("room_bed", _("Кровать"), Jump("academy_room_rest")),
                 ("room_computer", _("Компьютер"), Show("nyra_computer_desktop")),
-                ("room_bookshelf", _("Книжная полка"), None),
+                ("room_bookshelf", _("Книжная полка"), Jump("room_books")),
             ))
-        elif location == "dormitory_5_bathroom":
+        elif location in ("dormitory_5_bathroom","school_shower"):
             activities.append(("take_shower", _("Принять душ"), Jump("academy_shower")))
         elif location == "dormitory_5_kitchen" and day_02_breakfast_cooked:
             activities.append(("kitchen_counter", _("Кухонный столик"), Jump("dormitory_5_cook")))
@@ -41,7 +41,7 @@ init python:
                 ("morvel_visit", _("Поговорить с Морвель"), Jump("morvel_visit")),
                 ("academy_use_alchemy", _("Алхимический стол"), Jump("academy_use_alchemy")),
                 ("morvel_recipes", _("Спросить о рецепте"), Jump("morvel_lessons")),
-                ("morvel_supply", _("Инструменты и зелья"), Jump("morvel_supplies")),
+                ("morvel_supply", _("Инструменты и материалы"), Jump("morvel_supplies")),
             ))
         elif location == "academy_classroom":
             activities.append(("academy_timetable_open", _("Расписание"), Show("academy_timetable_panel")))
@@ -62,6 +62,8 @@ init python:
             if quest_status("academy_library_dust") == "accepted":
                 activities.append(("library_dust", _("Протереть полки"), Jump("academy_library_clean")))
         elif location == "academy_guild":
+            if web_stage=="done":
+                activities.append(("field_patrol",_("Личные дела"),Jump("field_patrol")))
             activities.extend((
                 ("guild_liriel", _("Поговорить с Лириэль"), Jump("guild_liriel_visit")),
                 ("expedition_trade", _("Лавка экспедиций"), Jump("expedition_trader")),
@@ -73,16 +75,20 @@ init python:
                 activities.append(("guild_herb_report", _("Отчёт о первой вылазке"), Jump("guild_read_herb_report")))
         elif location == "main_gate":
             if guild_registered:
-                activities.append(("guild_forest_entry", _("Показать пропуск гильдии"), Jump("guild_gate_departure")))
+                activities.append(("guild_forest_entry", _("Показать пропуск гильдии") if guild_gate_open() else _("Ворота · 06:00–22:00"), Jump("guild_gate_departure") if guild_gate_open() else None))
         elif location == "bus_stop":
             if beginner_forest_can_travel():
                 title = renpy.translate_string(_("Лес новичков · {gold} золота")).format(gold=beginner_forest_fare)
                 activities.append(("guild_stop_forest", title, Jump("beginner_forest_bus")))
+            elif not forest_bus_running():
+                activities.append(("guild_stop_forest", _("Рейсы · 06:00–22:00"), None))
+            elif not quest_completed(guild_herb_order):
+                activities.append(("guild_stop_forest", _("Первая поездка · 15:00–18:00 по поручению"), None))
         elif location == "beginner_forest":
+            if not forest_bus_running():
+                activities.append(("forest_tree_rest", _("Ночевать на дереве до 06:00"), Jump("forest_tree_rest")))
             if quest_completed(guild_herb_order):
                 activities.append(("guild_forest_gather", _("Поляна · сбор ресурсов"), Jump("beginner_forest_free_gather")))
-            if guild_rank() in ("F", "E"):
-                activities.append(("guild_forest_edge", _("Окраина леса · лёгкая"), Jump("beginner_forest_edge_visit") if beginner_forest_can_return() else None))
             if quest_current(guild_herb_order) and quest_status(guild_herb_order) in ("accepted", "progress"):
                 action = Jump("beginner_forest_entry") if beginner_forest_can_leave() else None
                 activities.append(("guild_forest_trail", _("К поляне через ручей"), action))
@@ -106,6 +112,7 @@ init python:
                 activities.append(("starter_cave_claim", _("Забрать предметы"), Jump("starter_cave_claim_loot")))
         if location in ("academy_hall", "dining_hall") and guild_can_register():
             activities.append(("guild_first_invitation", _("Пойти с Аурелией в гильдию"), Jump("guild_late_registration")))
+        bus_actions(location, activities)
         return activities
 
 screen academy_activity_buttons(guests):
@@ -139,10 +146,12 @@ screen academy_activity_buttons(guests):
                     $ travel_action = Jump("momo_morning_remind_before_leaving")
                 elif momo_morning_stage and next_location is not None and destination != next_location:
                     $ travel_action = Jump("momo_morning_wrong_way")
+                elif academy_refusal(destination):
+                    $ travel_action = [SetVariable("academy_stay_reason", academy_refusal(destination)), Jump("academy_stay")]
                 else:
                     $ travel_action = [SetDict(world_state, "current_location", destination), Jump("academy_location")]
             use travel_button(button_id, title, travel_action, travel_width, direction=direction, enabled=enabled, guided=guided)
-    if activities or (not momo_morning_stage and location == "training_grounds"):
+    if activities or (not momo_morning_stage and location in ("training_grounds","beginner_forest")):
         vbox:
             xalign 0.49
             ycenter 0.69
@@ -152,6 +161,13 @@ screen academy_activity_buttons(guests):
             if location == "training_grounds":
                 use academy_dungeon_tiles(training_permit and period in ("day", "evening"), touch, suggested_action,
                                          can_wait=(training_permit and period == "morning"))
+            if location=="beginner_forest" and not momo_morning_stage:
+                $ forest_size = 290 if touch else 265
+                hbox:
+                    xalign .5
+                    spacing 18
+                    use academy_interaction_tile("web_nest", _("Логово пауков"), Jump("web_enter") if web_stage in ("hunt","done","loot") else None, forest_size, guided=(suggested_action=="web_nest"), show_lock=True)
+                    use academy_interaction_tile("guild_forest_edge", _("Окраина леса · лёгкая"), Jump("beginner_forest_edge_visit") if guild_rank() in ("F","E") and beginner_forest_route_clear() else None, forest_size, show_lock=True)
             if activities:
                 $ tile_size = 213 if touch else 193
                 for start in range(0, len(activities), 3):
@@ -165,6 +181,7 @@ screen academy_activity_buttons(guests):
 
 screen academy_interaction_tile(button_id, title, activity, size, guided=False, icon_id=None, show_lock=False):
     $ art_id = "academy_order" if button_id in ("academy_route_order", "guild_board") else (icon_id or button_id)
+    $ art_id = {"ironclad_visit": "ironclad_talk", "forge_anvil": "ironclad_visit"}.get(art_id, art_id)
     $ icon_base = "images/ui/actions/" + art_id
     $ path = icon_base + ".webp" if renpy.loadable(icon_base + ".webp") else icon_base + ".png"
     $ label = renpy.translate_string(title)
@@ -244,13 +261,13 @@ screen academy_routes():
             for route_id in (route for route in academy_courtyard_destinations if route != world_state["current_location"]):
                 $ route = location_database[route_id]
                 $ destination = route.get("map_destination", route_id)
-                $ available = academy_location_available(route_id)
+                $ available = not forest_map_blocked() and academy_location_available(route_id)
                 textbutton renpy.translate_string(route["name"]):
                     id ("academy_route_" + route_id)
                     style "modal_action_button"
                     xysize (route_width, 154 if touch else 100)
                     sensitive available
-                    action [close_routes, SetDict(world_state, "current_location", destination), Jump("academy_location")]
+                    action ([close_routes, SetVariable("academy_stay_reason", academy_refusal(destination)), Jump("academy_stay")] if academy_refusal(destination) else [close_routes, SetDict(world_state, "current_location", destination), Jump("academy_location")])
 
         vbar:
             style "nyra_inventory_scrollbar"

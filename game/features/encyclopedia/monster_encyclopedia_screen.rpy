@@ -51,18 +51,18 @@ screen monster_encyclopedia():
                     background Solid("#25273D")
                     hover_background Solid("#302C48")
                     action search_input.Enable()
-                    alt _("Поиск по имени монстра")
+                    alt _("Поиск по монстру, месту или материалу")
 
                     hbox:
                         yalign 0.5
                         spacing 30
-                        text _("Имя монстра") size 35 color "#C5B9D3" yalign 0.5
+                        text _("Монстр, место, материал") size 35 color "#C5B9D3" yalign 0.5
                         input:
                             id "encyclopedia_query"
                             value search_input
                             action submit_search
                             length 48
-                            pixel_width 1150
+                            pixel_width 980
                             size 43
                             color "#FFF1D3"
                             yalign 0.5
@@ -127,6 +127,7 @@ screen monster_encyclopedia():
                     spacing 20
 
                     use encyclopedia_monster_summary(selected_monster, 235)
+                    use field_guide(selected_monster)
                     text _("Известные сведения") size 43 color "#F6E6B9" bold True
 
                     for fact_id in encyclopedia_knowledge[selected_monster]:

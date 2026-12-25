@@ -50,7 +50,7 @@ init python:
                     findings = starter_cave_roll_findings(difficulty, rooms)
                     assert len(set(findings.values())) == len(findings)
         assert len(dungeon_materials) == 114
-        assert set(dungeon_material_groups) == set(dungeon_enemies) - {"sewer_weaver"}
+        assert set(dungeon_material_groups) == set(dungeon_enemies) == set(encyclopedia_monsters)
         assert all(item_database[item]["type"] == "resource" for item in dungeon_materials)
         base = "images/locations/dungeons/plain_forward"
         files = [base + suffix + ".png" for suffix in
@@ -103,7 +103,7 @@ testcase cave_depth_smoke:
     advance until screen "say"
     assert eval monster_victories("crystal_crab") == 1
     assert eval "ore_corridor" in starter_cave_state["defeated"]
-    assert eval sum(starter_cave_run["loot"].values()) == 1
+    assert eval starter_cave_run["room_items"] >= 1 and not starter_cave_run["loot"]
     advance until id "starter_cave_forward"
     run SetDict(renpy.session, "cave_previous_background", starter_cave_background_path("ore_corridor"))
     run SetDict(renpy.session, "cave_background_count", len(starter_cave_background_variants("images/locations/dungeons/plain_forward.webp", renpy.list_files())))
@@ -242,3 +242,30 @@ testcase cave_exit_shower:
     click id "take_shower"
     pause until id "take_shower"
     assert eval nyra_energy["regular"]==energy_capacity
+
+label cave_boss_bonus_start:
+    $ training_permit = True
+    $ calendar_set_hour(12)
+    python:
+        assert starter_cave_enter()
+        rooms = starter_cave_current_rooms()
+        path = cave_paths_to_goal(rooms,"entrance","guardian_hall")[0]
+        previous = path[-2]
+        starter_cave_state["room"] = previous
+        starter_cave_state["defeated"] = [previous]
+        starter_cave_run["visited"] = list(path[:3]) + [previous]
+        original_loot = exploration_loot
+        try:
+            exploration_loot = lambda *args, **kwargs: (0, {"slime_gel": 1})
+            starter_cave_move("guardian_hall")
+            starter_cave_move(previous)
+            starter_cave_move("guardian_hall")
+        finally:
+            exploration_loot = original_loot
+    "Проверка входа в зал босса."
+    return
+
+testcase cave_boss_bonus:
+    run Start("cave_boss_bonus_start")
+    pause until screen "say"
+    assert eval starter_cave_state["room"]=="guardian_hall" and starter_cave_run["loot"]=={"slime_gel":1}

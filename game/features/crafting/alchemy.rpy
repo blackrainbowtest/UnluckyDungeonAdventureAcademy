@@ -82,9 +82,13 @@ init python:
             self.preview = preview
             self.points = alchemy_reference(potion) if preview else []
             self.nodes = []
-            self.origin = None
+            self.stroke = []
             self.result = None
             self.settled = False
+
+        def per_interact(self):
+            if not self.preview:
+                renpy.redraw(self, 0)
 
         def render(self,width,height,st,at):
             size = 400 if self.preview else 1000
@@ -95,13 +99,19 @@ init python:
             canvas.circle("#EABE78",center,size//2-4,4)
             for i in range(12):
                 canvas.circle("#976BAF",circle_node(i,size),8 if self.preview else 22)
-            for a,b in zip(self.points,self.points[1:]):
-                canvas.line("#91F5DE",a,b,8)
-            if self.points:
-                canvas.circle("#FFD992",self.points[0],12)
+            path = self.stroke if len(self.stroke)>1 else self.points
+            for a,b in zip(path,path[1:]):
+                canvas.line("#91F5DE",a,b,10)
+                canvas.circle("#91F5DE",b,5)
+            if path:
+                canvas.circle("#FFD992",path[0],14)
+            if self.stroke:
+                canvas.circle("#FFFFFF",self.stroke[-1],10)
+                renpy.redraw(self, 1.0/60)
             return rv
 
         def clear(self):
+            self.stroke = []
             self.nodes = []
             self.points = []
             self.result = None
@@ -121,25 +131,26 @@ init python:
             if down:
                 if math.hypot(x-500,y-500)>500:
                     return
-                self.origin = (x,y)
-                self.points = []
-                self.result = None
+                self.stroke = [(int(x),int(y))]
                 renpy.display.focus.set_grab(self)
-            elif renpy.display.focus.get_grab() is not self or not (up or ev.type==pygame.MOUSEMOTION):
+            elif not self.stroke or not (up or ev.type==pygame.MOUSEMOTION):
                 return
-            if math.hypot(x-500,y-500)<=500 and len(self.points)<512:
-                if not self.points or math.hypot(x-self.points[-1][0],y-self.points[-1][1])>=6:
-                    self.points.append((int(x),int(y)))
+            point = (int(x),int(y))
+            if math.hypot(x-500,y-500)<=500 and (up or math.dist(point,self.stroke[-1])>=5):
+                if len(self.stroke)>=512:
+                    self.stroke = self.stroke[::2]
+                self.stroke.append(point)
             if up:
                 renpy.display.focus.set_grab(None)
-                # Короткое касание выбирает узел, жест остаётся свободной линией.
-                if all(math.dist(self.origin,p)<32 for p in self.points) and math.dist(self.origin,(x,y))<32:
-                    node = min((circle_node(i,1000) for i in range(12)),key=lambda p:math.dist(p,(x,y)))
-                    if math.dist(node,(x,y))<=56 and len(self.nodes)<12 and (not self.nodes or self.nodes[-1]!=node):
+                if all(math.dist(self.stroke[0],p)<32 for p in self.stroke) and math.dist(self.stroke[0],point)<32:
+                    node = min((circle_node(i,1000) for i in range(12)),key=lambda p:math.dist(p,point))
+                    if math.dist(node,point)<=56 and len(self.nodes)<13 and (not self.nodes or self.nodes[-1]!=node):
                         self.nodes.append(node)
-                    self.points = self.nodes[:]
+                        self.points = self.nodes[:]
                 else:
                     self.nodes = []
+                    self.points = self.stroke
+                self.stroke = []
                 self.result = alchemy_shape(self.potion,self.points)
                 renpy.restart_interaction()
             renpy.redraw(self,0)

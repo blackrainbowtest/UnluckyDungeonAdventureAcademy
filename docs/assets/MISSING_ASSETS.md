@@ -469,3 +469,17 @@
 | `game/audio/sfx/lockpicking/lockpick_break.ogg` | Поломка отмычки. |
 | `game/audio/sfx/lockpicking/lockpick_replace.ogg` | Установка новой отмычки. |
 | `game/audio/sfx/lockpicking/lock_open.ogg` | Финальное открытие замка. |
+
+### Академия и Момо
+- Момо — отсутствует кадр радости `game/images/characters/momo/sprites/momo_happy.webp`. Отдельная поза very_happy уже есть.
+- Для разговора с Айронклад нужен `game/images/ui/actions/ironclad_talk.webp`. Рисунок ironclad_visit используется для работы у наковальни.
+
+### Бой у ручья
+- Для миниатюр нужны WebP или PNG в `game/images/ui/combat/stats/` (atk, def, spd, matk, mdef, eva) и `effects/` (bleed, freeze, poison, burn, slow, web, shock, armor_break, stun, blind, fear, rally, guard, evade, barrier, hp, mp, ключи характеристик талантов и tonic_*). До поставки используется фиолетовый вопрос.
+- В `images/characters/<id>/sprites/combat/` ожидаются <id>_combat и варианты с суффиксами attack, fast_attack, heavy_attack, cast_magic, heal, skill, buff, defend, dodge, hurt, defeated, stunned, frozen, webbed, paralyzed, burning, poisoned, fear, confused, debuff. Образец — Момо.
+
+### Логово пауков и общежитие
+- Малая графика предметов в `images/items/small/` с расширением WebP — gear_guild_torch, gear_guild_guard, gear_guild_fists, gear_arachnid_buckler, gear_arachnid_vest, gear_arachnid_boots, queen_eye.
+- Для иконок боя см. выше. Для критического удара используется суффикс critical.
+- Новые противники — silk_spider и forest_queen, путь `images/characters/<id>/sprites/combat/<id>_combat.webp`. Кнопки леса в `images/ui/actions/` — web_nest и guild_forest_edge.
+- Для отдельной иллюстрации утреннего душа зарезервирована сцена web_morning. Пока используется фон душевой.

@@ -8,6 +8,7 @@ define quest_categories = {
 }
 
 define quest_objective_labels = {
+    "episode": _("Место встречи"),
     "kill": _("Победить"), "boss": _("Победить босса"), "obtain": _("Получить"),
     "gather": _("Добыть"), "possess": _("Иметь в сумке"), "deliver": _("Передать"),
     "use": _("Употребить"), "cook": _("Приготовить"), "mastery": _("Освоить рецепт"), "buy": _("Купить"),
@@ -20,6 +21,7 @@ define quest_objective_labels = {
 
 # Each objective is (event or live condition, subject ID or None, required amount).
 define quest_definitions = {
+    **bus_quests,
     "momo_first_drink": {
         "title": _("Энергетик от Момо"), "description": _("Открой инвентарь, выбери энергетик и выпей его."),
         "category": "lesson", "source": "story", "npc": "momo", "hidden": True,
@@ -154,6 +156,16 @@ define quest_definitions = {
         "forest_button": "guild_forest_trail",
         "objectives": (("deliver", "silverleaf", 3),),
         "rewards": {"gold": 12, "xp": 20},
+    },
+    "guild_web_nest": {
+        "title": _("Нить за серебролистом"),
+        "description": _("Встреться с Аурелией в общежитии. После занятий получите снаряжение у Лириэль, зачистите логово в Лесу новичков и принесите глаз королевы."),
+        "category":"main", "source":"guild_board", "guild_rank":"F", "requires":("guild_silverleaf_order",),
+        "available":lambda: web_stage=="board", "story_turn_in":True, "location":"academy_guild",
+        "npc":"liriel","ready_button":"guild_liriel","waypoint":"main_gate","waypoint_button":"guild_forest_entry",
+        "stop_button":"guild_stop_forest","forest_button":"web_nest",
+        "objectives":(("dungeon","web_nest",1),("deliver","queen_eye",1)),
+        "rewards":{"xp":65,"gold":55,"items":{"health_potion":3,"mana_potion":2}},
     },
     "guild_watchpost_order": {
         "title": _("Шорох под сторожкой"),

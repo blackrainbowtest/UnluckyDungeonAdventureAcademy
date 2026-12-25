@@ -53,17 +53,20 @@ define academy_building_links = {
     ),
     "academy_left_wing": (
         (_("Класс"), "academy_classroom"),
-        (_("Раздевалка"), None),
+        (_("Раздевалка"), "changing_room"),
         (_("Столовая"), "dining_hall"),
         (_("В главный коридор"), "academy_hall"),
     ),
     "academy_right_wing": (
-        (_("Кабинет директора"), None),
-        (_("Учительская"), None),
-        (_("Спортзал"), None),
-        (_("Душевая"), None),
+        (_("Кабинет директора"), "director_office"),
+        (_("Учительская"), "staff_room"),
+        (_("Спортзал"), "gym"),
+        (_("Душевая"), "school_shower"),
         (_("В главный коридор"), "academy_hall"),
     ),
+    "director_office": ((_("В правый корпус"), "academy_right_wing"),),
+    "gym": ((_("В правый корпус"), "academy_right_wing"),),
+    "school_shower": ((_("В правый корпус"), "academy_right_wing"),),
     "academy_classroom": ((_("В левый корпус"), "academy_left_wing"),),
     "academy_guild": ((_("В главный коридор"), "academy_hall"),),
     "bus_stop": ((_("Вернуться к главным воротам"), "main_gate"),),
@@ -89,6 +92,8 @@ define academy_lesson_unlocks = {
 
 init python:
     def academy_location_available(location_id):
+        if location_id == "bus_stop":
+            return guild_gate_open() and inventory_has("guild_exit_permit") and not forest_map_blocked()
         if location_id == "library" and quest_status("academy_library_dust") in ("accepted", "progress", "ready"):
             return True
         if location_id in world_state["unlocked_locations"]:
@@ -131,7 +136,7 @@ init python:
 
     def academy_courtyard_return_available(location_id):
         return (
-            location_id in academy_courtyard_destinations
+            location_id != "dining_hall" and location_id in academy_courtyard_destinations
             and location_database[location_id].get("map_destination", location_id) == location_id
         )
 
@@ -186,6 +191,9 @@ define location_database = {
         "name": _("Правый корпус"),
         "background": "images/locations/academy_right_wing.webp",
     },
+    "director_office": {"name": _("Кабинет директора"), "background": "images/locations/director_office.webp"},
+    "gym": {"name": _("Спортзал"), "background": "images/locations/gym.webp"},
+    "school_shower": {"name": _("Душевая"), "background": "images/locations/school_shower.webp"},
     "academy_classroom": {
         "name": _("Класс"),
         "background": "images/locations/academy_classroom.webp",
@@ -273,3 +281,23 @@ define location_database = {
         "map_plaque": (115, 642, 159, 53, 50),
     },
 }
+
+init python:
+    def academy_refusal(target):
+        if bus_day>5 and target in ("gym","school_shower"):
+            return None
+        if not momo_morning_stage and game_calendar["hour"] >= academy_lesson_hours[-1][1]:
+            if target == "academy_classroom" and quest_status("academy_library_dust") != "ready":
+                return _("Уроки закончились. Я сегодня не дежурная, что мне там делать?")
+            if target == "dining_hall":
+                return _("После уроков в столовой уже убирают. Неприлично сейчас туда заходить.")
+        return {
+            "staff_room": _("В учительскую? Пока совсем не хочется."),
+            "gym": _("Сегодня обойдусь без тренировки."),
+            "school_shower": _("Не хочу сейчас в душевую. Лучше приму душ в общежитии."),
+            "changing_room": _("Мне ещё рано переодеваться."),
+        }.get(target)
+
+label academy_stay:
+    nyra "[academy_stay_reason!t]"
+    jump academy_location_hud

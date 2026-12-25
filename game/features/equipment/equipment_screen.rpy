@@ -167,14 +167,16 @@ screen equipment_slot_choice(sheet, width, height, owner="nyra"):
                     spacing 9
                     use inventory_item_details(selected[0], 36, 28)
                     use equipment_item_attributes(selected, show_stats=False)
-                    $ next_stats = gear_comparison(owner, gear_preview(owner,slot,selected))
+                    $ before_item = equipment_modifiers(equipped) if equipped else {}
+                    $ after_item = equipment_modifiers(selected)
+                    $ compared = set(equipment_item_stats(selected)) | (set(equipment_item_stats(equipped)) if equipped else set())
                     if equipment_wearer(selected):
                         text squad_display_name(equipment_wearer(selected)) size 26 color "#FFD992"
                     if not gear_level_ok(selected,owner):
                         text _("Недостаточный уровень персонажа.") color "#FF929D" size 30
                     for key, label in tuple(nyra_stat_labels) + equipment_stat_labels:
-                        if key in current_stats or key in next_stats:
-                            $ before, after = current_stats.get(key, 0), next_stats.get(key, 0)
+                        if key in compared:
+                            $ before, after = before_item.get(key, 0), after_item.get(key, 0)
                             hbox:
                                 spacing 16
                                 text renpy.translate_string(label) xsize 350 size 28 color "#FFF1D3"
@@ -231,6 +233,8 @@ screen gear_description(data):
         if data.get("set_id"):
             $ title = gear_set_names[data["set_id"]]
             text _("Комплект · [title]") size 28 color "#99EBA8"
+            if data["set_id"]=="arachnid":
+                text _("3 предмета · 55% опутать цель на 2 хода") size 25 color "#99EBA8"
             $ labels = dict(tuple(nyra_stat_labels)+equipment_stat_labels)
             for threshold, bonuses in sorted(power_sets[data["set_id"]].items()):
                 $ line = ", ".join("{} +{}".format(renpy.translate_string(labels[k]),v) for k,v in bonuses.items())
@@ -239,13 +243,18 @@ screen gear_description(data):
             $ gauge = "HP" if effect["effect_id"]=="heal" else "MP"
             $ probability = round(effect["chance"]*100)
             $ gain = effect["magnitude"]
-            if effect["effect_id"] in special_proc_names:
+            if effect.get("awakened"):
+                text aw_description(effect) size 26 color aw_colors[effect["tier"]]
+            elif effect["effect_id"] in special_proc_names:
                 $ proc = special_proc_names[effect["effect_id"]]
                 text _("[proc] · [probability]% · [gain]") size 28 color "#99EBA8"
             elif effect["effect_id"] in dungeon_effect_specs:
                 $ effect_name = renpy.translate_string(dungeon_effect_specs[effect["effect_id"]][0])
                 $ duration = effect["duration_turns"]
-                text _("[effect_name] · [probability]% · [duration] ход.") size 28 color "#99EBA8"
+                if effect.get("luck_scaling"):
+                    text _("[effect_name] · 20% + удача, максимум 25% · [duration] ход.") size 26 color "#99EBA8"
+                else:
+                    text _("[effect_name] · [probability]% · [duration] ход.") size 28 color "#99EBA8"
             else:
                 text _("При атаке [probability]% · +[gain] [gauge]") size 28 color "#99EBA8"
 

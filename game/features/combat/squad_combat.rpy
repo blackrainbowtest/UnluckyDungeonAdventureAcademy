@@ -54,6 +54,8 @@ init python:
                     self.add_ally(npc_id, cell)
             for index, enemy_id in enumerate((monster_id,) + support[:8]):
                 self.add_enemy(index, enemy_id, difficulty, route_risk, starting_hp if index == 0 else None, single=not support)
+            if monster_id=="vishap":
+                dragon_init(self.units["enemy_0"])
             if self.units["nyra"]["first_strike"]:
                 first_enemy = min((unit["time"] for unit in self.living("enemy")), default=None)
                 if first_enemy is not None:
@@ -126,10 +128,17 @@ init python:
         def stat(self, unit, key):
             value = unit["stats"][key] + combat_talent_bonuses.get(unit.get("buff"), {}).get(key, 0)
             value += unit.get("tonics",{}).get(key,(0,0))[0]
+            if unit["key"]=="nyra" and bus_training==(calendar_elapsed_days(),key):
+                value += 2
+            if key=="atk" and unit["entity"]=="vishap":
+                value -= 2*len(unit["broken"].intersection((3,5)))
             if key == "def" and "armor_break" in unit["effects"]:
                 return value * 80 // 100
-            if key == "atk" and "rally" in unit["effects"]:
-                return value + 3
+            if key == "atk":
+                if "rally" in unit["effects"]:
+                    value += 3
+                if "burn" in unit["effects"]:
+                    value = value*9//10
             return value
 
         def effective_speed(self, unit):
@@ -182,10 +191,10 @@ init python:
             if action == "inventory_use":
                 return actor["key"] == "nyra" and not self.formation_rules
             if action == "spell":
-                return actor["key"] in ("nyra", "aurelia") and actor["mp"] >= training_spell_cost
+                return actor["key"] in ("nyra", "aurelia") and actor["mp"] >= aw_mana(actor,training_spell_cost)
             if action == "heal":
                 return (actor["key"] in ("nyra", "aurelia") and not self.dark_aspect(actor)
-                        and actor["mp"] >= combat_heal_cost and bool(self.targets(action)))
+                        and actor["mp"] >= aw_mana(actor,combat_heal_cost) and bool(self.targets(action)))
             if action == "talent":
                 return actor["key"] == "nyra" and not actor["used_talent"]
             if action == "forgebreaker":
@@ -295,7 +304,7 @@ init python:
         def ally_attack_values(self, actor, target, action):
             if action == "forgebreaker":
                 return self.forgebreaker_damage(actor, target, True), 0
-            return dungeon_attack_values(
+            damage, miss = dungeon_attack_values(
                 "normal" if action == "part" else action, lambda stat: self.stat(actor, stat),
                 max(0,self.stat(target,"def")-battle_bonus(actor,"armor_penetration")),
                 self.stat(target,"vit"), self.stat(target,"eva"),
@@ -304,17 +313,23 @@ init python:
                 accuracy=equipment_bonus("accuracy", actor["key"]),
             )
 
+            if target["entity"]=="vishap":
+                damage = dragon_damage(target,damage)
+            return damage, miss
+
         def ally_attack(self, actor, target, action, aim_part=False):
             shadow_spell = action == "spell" and self.dark_aspect(actor)
             critical = actor["first_strike"]
             actor["first_strike"] = False
             damage, miss = self.ally_attack_values(actor, target, action)
             if action == "spell":
-                self.change(actor, "mp", -training_spell_cost)
+                self.change(actor, "mp", -aw_mana(actor,training_spell_cost))
             elif not critical and renpy.random.randrange(100) < miss:
                 self.outcome = (action, target["key"], "evade")
                 self.note(_("{target} уклоняется."), target=target["name"])
                 return
+            if target["entity"]=="vishap":
+                dragon_damage(target,damage,True)
             passive = combat_passive_selected(actor["key"])
             if combat_passive_effect(actor["key"], passive) == "critical":
                 critical = combat_passive_roll(actor["key"], passive) or critical
@@ -355,7 +370,7 @@ init python:
                 target["effects"]["armor_break"] = dungeon_effect_specs["armor_break"][1]
                 self.feedback += " " + renpy.translate_string(_("Сокрушительная сила пробивает броню."))
 
-            gear_on_hit(self,actor,target)
+            gear_on_hit(self,actor,target,action)
 
         def forgebreaker_damage(self, actor, target, main_target):
             attack = self.stat(actor, "atk")
@@ -442,7 +457,7 @@ init python:
             elif action in squad_attack_actions:
                 self.ally_attack(actor, target, action, aim_part)
             elif action == "heal":
-                self.change(actor, "mp", -combat_heal_cost)
+                self.change(actor, "mp", -aw_mana(actor,combat_heal_cost))
                 light_bonus = 5 if actor["key"] == "aurelia" else 0
                 restored = self.change(target, "hp", 8 + 3 * self.stat(actor, "matk") // 2 + light_bonus)
                 self.note(_("{target}: восстановлено {amount} HP."), target=target["name"], amount=restored)
@@ -459,7 +474,7 @@ init python:
                 if not traits:
                     return False
                 strength, turns, extra = traits
-                restored = self.change(target, stat, amount * strength // 100)
+                restored = self.change(target, stat, amount * strength * (100+battle_bonus(actor,"potion_power")) // 10000)
                 if turns:
                     target.setdefault("infusions",{})[stat] = turns
                 if extra:
@@ -519,6 +534,8 @@ init python:
             elif actor["staggered"]:
                 actor["staggered"] = False
                 self.note(_("{actor} пропускает ход после поломки части тела."), actor=actor["name"])
+            elif actor["entity"]=="vishap":
+                dragon_turn(self,actor,target)
             elif not charging and "heal" in spells and actor["mp"] >= dungeon_enemy_spell_cost["heal"] and actor["hp"] * 2 <= actor["max_hp"]:
                 self.change(actor, "mp", -dungeon_enemy_spell_cost["heal"])
                 healing = max(8, actor["max_hp"] // 4) if self.formation_rules else 7 + actor["level"] * 2
@@ -564,6 +581,8 @@ init python:
             return max(1, int(damage * (0.75 if "fear" in actor["effects"] else 1.0)))
 
         def resisted(self,target,effect):
+            if effect=="slow" and battle_bonus(target,"slow_ward"):
+                return True
             kind = {"shock":"lightning","burn":"fire","slow":"ice","freeze":"ice","web":"stun",
                     "stun":"stun","poison":"poison","fear":"dark","blind":"holy"}.get(effect)
             chance = battle_bonus(target,"status_resistance")
@@ -584,7 +603,7 @@ init python:
 
         def enemy_strike(self, actor, target, charged):
             data = actor["data"]
-            attack = data["charged_attack"] if charged else self.stat(actor, "atk")
+            attack = data["charged_attack"] * (90 if "burn" in actor["effects"] else 100)//100 if charged else self.stat(actor, "atk")
             if actor["hp"] * 2 <= actor["max_hp"]:
                 attack += data.get("rage", 0)
             evasion = 5 + 3 * self.stat(target, "eva") - self.stat(actor, "spd")

@@ -129,7 +129,7 @@ screen hud(story_mode=False, location_title=None):
                 for button_id, icon, title, shortcut in (
                     ("hud_map", "world_map", _("Карта"), Show("world_map", story_mode=story_mode)),
                     ("hud_inventory", "inventory", _("Инвентарь"), Show("nyra_character_sheet", initial_tab="inventory")),
-                    ("hud_skills", "skills", _("Навыки"), Show("nyra_character_sheet", initial_tab="skills")),
+                    ("hud_skills", "skills", _("Характеристики"), Show("nyra_character_sheet", initial_tab="skills")),
                     ("hud_contacts", "contacts", _("Контакты"), Show("nyra_character_sheet", initial_tab="contacts")),
                     ("hud_quests", "quests", _("Задания"), Show("nyra_character_sheet", initial_tab="quests")),
                     ("hud_settings", "settings", _("Игровое меню"), ShowMenu()),

@@ -60,12 +60,7 @@ testcase equipment_smoke:
     run Function(renpy.unlink_save, "equipment-smoke")
     click id "hud_skills"
     assert id "skills_free_points"
-    click id "nyra_sheet_tab_talents"
-    assert id "nyra_talents_list"
-    assert not id "skills_free_points"
-    click id "nyra_sheet_tab_skills"
-    assert id "skills_free_points"
-
+    assert not id "nyra_sheet_tab_talents"
 label equipment_shop_smoke_start:
     $ inventory["gold"] = 1000
     $ market_refresh_all()

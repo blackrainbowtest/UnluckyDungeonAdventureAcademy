@@ -85,6 +85,8 @@ label academy_location:
         liriel "Минуточку, Найра! Ты уже домой?"
         nyra "А что, я опять забыла где-то расписаться?"
         liriel "Нет, всё в порядке. Просто хотела сказать тебе спасибо. В отчёте для этого нет графы."
+        if quest_completed(guild_herb_order) and not web_stage:
+            jump web_invitation
         hide liriel
     $ location_id = world_state["current_location"]
     if location_id == "main_gate":
@@ -101,7 +103,12 @@ label academy_location:
     $ exit_scene_sprites()
     scene expression location_backdrop(location_background, location_title, fallback=destination.get("fallback_background"))
 
-    if location_id == "academy_alchemy":
+    if location_id == "director_office":
+        show director neutral at partner_position
+        if bus_ready() and bus_day==5:
+            jump last_bus
+        academy_director "Найра, я сейчас занята. Пожалуйста, не мешай мне."
+    elif location_id == "academy_alchemy":
         show morvel neutral at partner_position
     elif location_id == "academy_forge":
         show ironclad neutral at partner_position

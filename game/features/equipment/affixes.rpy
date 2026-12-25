@@ -13,7 +13,7 @@ define affix_labels = {
     "crafting_bonus": _("Качество изделий"), "cooking_bonus": _("Качество еды"),
     "experience_bonus": _("Опыт, %"), "gold_bonus": _("Золото, %"),
 }
-define gear_set_names = {"bronze": _("Бронза"), "blue": _("Синяя сталь"), "moonweave": _("Лунная ткань"),
+define gear_set_names = {"arachnid": _("Паучий воин"), "bronze": _("Бронза"), "blue": _("Синяя сталь"), "moonweave": _("Лунная ткань"),
                          "ranger": _("Следопыт"), "ember": _("Тлеющий уголь")}
 define special_proc_names = {"shield": _("Барьер"), "counter": _("Контратака"), "extra_attack": _("Повторный удар"),
                              "resurrection": _("Возрождение"), "extra_turn": _("Дополнительный ход")}

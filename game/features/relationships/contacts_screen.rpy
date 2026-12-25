@@ -10,17 +10,18 @@ screen nyra_contacts_content(panel_width, panel_height):
         vbox:
             xfill True
             spacing 18
-            if not known:
-                text _("Здесь появятся знакомые Найры.") size 38 color "#E9DCEF"
-            for npc_id in known:
+            for npc_id in known + tuple(k for k in character_profiles if k not in known):
+                $ revealed = npc_id in known
+                $ display_name = character_name(npc_id) if revealed else _("Нет данных")
                 $ contact = character_profiles[npc_id]
-                $ portrait = character_portrait(npc_id)
+                $ portrait = character_portrait(npc_id) if revealed else missing_art
                 button:
-                    id ("nyra_contact_" + npc_id)
+                    id ("nyra_contact_" + npc_id if revealed else "unknown_contact_" + npc_id)
+                    sensitive revealed
                     style "modal_button"
                     xfill True
                     padding (28, 22)
-                    alt character_name(npc_id)
+                    alt display_name
                     action Show("character_profile", npc_id=npc_id, from_contacts=True)
                     hbox:
                         spacing 24
@@ -34,11 +35,12 @@ screen nyra_contacts_content(panel_width, panel_height):
                         vbox:
                             xsize 990
                             spacing 8
-                            text character_name(npc_id) size 42 color "#FFF1DA"
-                            text renpy.translate_string(contact["description"]) size 32 color "#E9DCEF"
+                            text display_name size 42 color "#FFF1DA"
+                            text (renpy.translate_string(contact["description"]) if revealed else _("Нет данных")) size 32 color "#E9DCEF"
                         fixed:
                             xysize (370, 146)
-                            use character_relationship_meter(npc_id, compact=True)
+                            if revealed:
+                                use character_relationship_meter(npc_id, compact=True)
     vbar:
         style "nyra_inventory_scrollbar"
         pos (panel_width - 100, 246)

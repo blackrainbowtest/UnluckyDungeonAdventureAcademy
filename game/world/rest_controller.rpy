@@ -78,9 +78,13 @@ style nyra_bed_button_text is modal_action_button_text:
     insensitive_color "#B6A5BF"
 
 label academy_shower:
+    if bus_day>5 and bus_shower_day==calendar_elapsed_days():
+        nyra "Сегодня уже освежилась. Пора дать горячей воде шанс дожить до Момо."
+        jump academy_location
     $ shower_gain = _energy_fill("regular", 2)
     $ outings_since_shower = 0
     if shower_gain:
+        $ bus_shower_day = calendar_elapsed_days()
         $ renpy.notify(renpy.translate_string(_("После душа · энергия +{}")).format(shower_gain))
     else:
         $ renpy.notify(_("Найра смыла с себя пыль. Энергия не изменилась."))

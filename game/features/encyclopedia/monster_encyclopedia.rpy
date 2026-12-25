@@ -8,6 +8,11 @@ define encyclopedia_fact_rarities = {
 }
 
 define encyclopedia_monsters = {
+    "sewer_weaver":{"rarity":_("Редкий"),"rank":"E","facts":{"basic":("common",_("Паутиной перекрывает стоки. Повреждение лапы срывает тяжёлый удар."))}},
+    "vishap":{"rarity":_("Легендарный"),"rank":"A","facts":{"basic":("common",_("Свод шахты покоился на его спине четырнадцать лет. Удар по голове срывает выдох."))}},
+    "shade_hound":{"rarity":_("Редкий"),"rank":"E","facts":{"basic":("common",_("Тень отделилась от гончей у колокола. Сама гончая охраняет детей."))}},
+    "forest_queen":{"rarity":_("Редкий"),"rank":"E","facts":{"basic":("common",_("Опутывает цель. Когда здоровье падает до половины, атака возрастает на 4."))}},
+    "silk_spider":{"rarity":_("Обычный"),"rank":"F","facts":{"basic":("common",_("Опутывает добычу, снижая скорость на 3."))}},
     **deep_cave_encyclopedia,
     "slime": {
         "rarity": _("Обычный"),
@@ -66,7 +71,7 @@ init python:
         query = query.strip().casefold()
         return [monster_id for monster_id in encyclopedia_monsters
                 if encyclopedia_knowledge.get(monster_id)
-                and query in encyclopedia_name(monster_id).casefold()]
+                and (not query or query in field_search_text(monster_id))]
 
     def encyclopedia_stars(monster_id):
         return min(len(encyclopedia_knowledge.get(monster_id, ())), encyclopedia_max_stars)

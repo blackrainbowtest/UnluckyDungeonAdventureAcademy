@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="245" viewBox="0 0 480 245">
+<defs>
+<linearGradient id="lip" x2="0" y2="1"><stop stop-color="#fff3a1"/><stop offset=".44" stop-color="#eda445"/><stop offset="1" stop-color="#874125"/></linearGradient>
+<linearGradient id="pit" x2="0" y2="1"><stop stop-color="#301326"/><stop offset=".65" stop-color="#9e4331"/><stop offset="1" stop-color="#ffc664"/></linearGradient>
+</defs>
+<path d="M42 184L17 38Q15 8 46 8H434Q465 8 463 38L438 184Z" fill="url(#lip)" stroke="#321529" stroke-width="9"/>
+<path d="M65 168L42 38H438L415 168Z" fill="#401333" stroke="#803525" stroke-width="9"/>
+<path d="M76 145L61 55H419L404 145Z" fill="url(#pit)" stroke="#d97c3e" stroke-width="4"/>
+<path d="M240 50L259 89L318 99L259 111L240 151L221 111L162 99L221 89Z" fill="url(#lip)"/>
+<path d="M8 239L43 165H437L472 239Z" fill="url(#lip)" stroke="#38192d" stroke-width="8"/>
+<path d="M36 230L59 178H421L444 230Z" fill="#4d1827"/>
+<path d="M42 231Q82 180 121 219Q146 184 171 194Q206 158 249 199Q277 180 307 214Q353 177 384 212Q405 189 441 231Z" fill="#fff6a4" stroke="#ffbf3b" stroke-width="7"/>
+</svg>

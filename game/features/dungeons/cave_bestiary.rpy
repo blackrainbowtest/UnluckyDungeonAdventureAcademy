@@ -1,5 +1,10 @@
-# Each enemy can yield one of its six crafting materials on a rare drop.
+# Material rolls select one eligible entry for this species.
 define -1 dungeon_material_groups = {
+    "silk_spider": dict(spider_silk=_("Паучий шёлк"),silk_cocoon=_("Шёлковый кокон"),cave_hair=_("Паучья щетина")),
+    "forest_queen": dict(spider_eye=_("Паучий глаз"),venom_gland=_("Ядовитая железа"),spider_fang=_("Паучье жало")),
+    "sewer_weaver": dict(spider_silk=_("Паучий шёлк"),silver_wire=_("Серебряная проволока")),
+    "shade_hound": dict(echo_stone=_("Камень эха"),bat_fang=_("Клык мыши")),
+    "vishap": dict(ember_scale=_("Огненная чешуя"),fire_opal=_("Огненный опал")),
     "slime": {
         "slime_gel": _("Слизистый гель"),
         "acid_salt": _("Кислотная соль"),

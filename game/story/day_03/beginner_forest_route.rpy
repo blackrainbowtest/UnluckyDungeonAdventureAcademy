@@ -27,8 +27,8 @@ label guild_gate_departure:
     if not guild_issue_exit_permit():
         "Найре нужно освободить место в отделении для ключей, чтобы получить пропуск."
         jump academy_location
-    if not beginner_forest_can_travel():
-        "Дежурный проверяет пропуск. На первую вылазку с Аурелией выйдете после уроков, с 15:00 до 18:00."
+    if not guild_gate_open():
+        "Выход к остановке открыт с 06:00 до 22:00."
         jump academy_location
     show nyra neutral at nyra_courtyard_position
     if beginner_forest_can_leave():
@@ -36,7 +36,7 @@ label guild_gate_departure:
         aurelia "Достань пропуск, Найра. Лириэль вписала меня сопровождающей. Дежурный сверит имена."
         "Найра показывает пропуск гильдии. Дежурный сверяет подписи и открывает калитку."
     else:
-        "Дежурный сверяет имя на пропуске с записью о поручении и открывает калитку."
+        "Дежурный проверяет печать гильдии на пропуске и открывает калитку."
     "За воротами дорога ведёт к автобусной остановке. На табличке указана цена поездки до Леса новичков."
     $ world_state["current_location"] = "bus_stop"
     jump academy_location
@@ -164,11 +164,10 @@ label beginner_forest_route(roster, shortcut=False):
             "Сразиться со слизнем вместе с Аурелией":
                 nyra "Давай расчистим берег. Он уже уходит с мокрых камней. Я зайду сбоку, а ты оставь нам проход назад."
                 aurelia "Хорошо. Если он юркнет под корни, за ним в воду не лезем. Скажешь «пора» — отходим вместе."
-                call dungeon_combat("slime", background_kind="beginner_forest_stream", roster=roster) from guild_after_forest_slime
+                call dungeon_combat("slime", background_kind="beginner_forest_stream", roster=roster, reward_kind="field") from guild_after_forest_slime
                 if _return != "victory":
                     jump beginner_forest_return
                 $ beginner_forest_stream_fought = True
-                $ dungeon_reward_victory("slime", 5, 0, {})
                 aurelia "Ты оставила мне проход у берега. На мокрых камнях я бы за тобой не успела."
                 nyra "Скажем Лириэль, что берег чист. И всё равно оставим обход на карте. Завтра здесь может оказаться другой слизень."
             "Обойти слизня по сухому берегу":
@@ -222,9 +221,8 @@ label beginner_watchpost_visit:
     window auto
     "Одна из подпорок сторожки покрыта свежими зарубками. Найра касается балки, и из-под настила выдвигаются челюсти пещерного жука."
     $ squad_begin_expedition()
-    call dungeon_combat("beetle", background_kind="beginner_watchpost") from guild_after_watchpost_battle
+    call dungeon_combat("beetle", background_kind="beginner_watchpost", reward_kind="field") from guild_after_watchpost_battle
     if _return == "victory":
-        $ dungeon_reward_victory("beetle", 5, 0, {})
         $ quest_event("dungeon", "beginner_watchpost")
         "Найра отмечает повреждённую балку на карте. Лириэль сможет прислать работников с новой подпоркой."
     elif not player["hp"]:
@@ -251,9 +249,8 @@ label beginner_spider_hollow_visit:
     menu:
         "Забрать таблички и сразиться с пауком":
             $ squad_begin_expedition()
-            call dungeon_combat("venom_spider", background_kind="beginner_spider_hollow") from guild_after_spider_hollow_battle
+            call dungeon_combat("venom_spider", background_kind="beginner_spider_hollow", reward_kind="field") from guild_after_spider_hollow_battle
             if _return == "victory":
-                $ dungeon_reward_victory("venom_spider", 10, 0, {})
                 $ beginner_spider_signs_outcome = "recovered"
                 "Найра отвязывает таблички и возвращает их к развилке, пока на тропе ещё светло."
             elif not player["hp"]:
@@ -289,7 +286,7 @@ label beginner_forest_free_gather:
 
 
 label beginner_forest_edge_visit:
-    if guild_rank() not in ("F", "E") or not beginner_forest_can_return():
+    if guild_rank() not in ("F", "E") or not beginner_forest_route_clear():
         jump academy_location
     scene beginner_forest_bg
     window auto
@@ -298,13 +295,27 @@ label beginner_forest_edge_visit:
     menu:
         "Осмотреть следы у тропы":
             $ squad_begin_expedition()
-            call dungeon_combat("slime", background_kind="beginner_forest_edge") from forest_after_edge_battle
+            call dungeon_combat("slime", background_kind="beginner_forest_edge", reward_kind="field") from forest_after_edge_battle
             if _return == "victory":
-                $ dungeon_reward_victory("slime", 5, 0, {})
                 $ quest_event("dungeon", "beginner_forest_edge")
             elif not player["hp"]:
                 $ change_player_hp(1)
             $ calendar_advance_hour()
         "Вернуться к указателям":
+            pass
+    jump academy_location
+
+label forest_tree_rest:
+    if world_state["current_location"] != "beginner_forest" or forest_bus_running():
+        jump academy_location
+    menu:
+        "Последний автобус ушёл. Устроиться на толстой ветке до шести утра?"
+        "Переночевать на дереве":
+            if game_calendar["hour"] >= 22:
+                $ calendar_sleep_next_day()
+            else:
+                $ calendar_set_hour(6)
+            nyra "Кажется, я нашла единственную ветку в лесу, у которой локтей больше, чем у меня."
+        "Остаться на опушке":
             pass
     jump academy_location

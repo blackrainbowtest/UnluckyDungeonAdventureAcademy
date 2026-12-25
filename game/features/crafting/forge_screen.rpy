@@ -30,9 +30,10 @@ screen forge_workshop(default_repair=False):
             spacing 18
             textbutton _("Ковка") style "modal_action_button" xsize 362 selected (not repair) action [SetScreenVariable("repair", False), SetScreenVariable("expanded", None), Function(forge_select_work, bench, None)]
             textbutton _("Ремонт") style "modal_action_button" xsize 362 selected repair action [SetScreenVariable("repair", True), SetScreenVariable("expanded", None), Function(forge_select_work, bench, None)] id "forge_repair_tab"
+        textbutton _("Перековка и разбор") pos (80,1170) xsize 740 style "modal_action_button" action Return("manage")
         viewport:
             pos (80, 330 if touch else 280)
-            xysize (760, 930 if touch else 980)
+            xysize (760, 820 if touch else 870)
             mousewheel True
             draggable True
             scrollbars "vertical"
@@ -40,7 +41,7 @@ screen forge_workshop(default_repair=False):
                 spacing 10
                 if not selection:
                     text (_("В сумке нет повреждённой экипировки.") if repair else _("Спроси Айронклад о рецепте.")) size 34 color "#E9DCEF"
-                for rank, heading in tuple(forge_group_titles.items()) + (("unique",_("Уникальные")),("mythical",_("Мифические"))):
+                for rank, heading in tuple(forge_group_titles.items()) + (("unique",_("Уникальные")),):
                     $ rows = [(key, unit) for key, unit in selection if item_database[key].get("rarity", "common") == rank]
                     if rows:
                         $ opened = expanded == rank
@@ -427,13 +428,19 @@ screen academy_alchemy_bench():
                     $ group = [k for k in alchemy_recipes if alchemy_known(k) and alchemy_grade(k)==grade]
                     if group:
                         $ opened = expanded==grade
-                        textbutton "{}  {}  ·  {}".format("−" if opened else "+",renpy.translate_string(heading),len(group)):
+                        $ tint = equipment_rarity_labels[grade][1]
+                        button:
                             id ("alchemy_group_"+grade)
                             style "modal_action_button"
-                            text_color equipment_rarity_labels[grade][1]
-                            xsize 718
+                            xfill True
                             selected opened
-                            action SetScreenVariable("expanded",None if opened else grade)
+                            action SetScreenVariable("expanded", None if opened else grade)
+                            hbox:
+                                yalign 0.5
+                                spacing 16
+                                text ("−" if opened else "+") size 54 color tint xsize 56 yalign 0.5
+                                text renpy.translate_string(heading) size 44 color tint xsize 474 yalign 0.5
+                                text str(len(group)) size 40 color "#FFE8BC" yalign 0.5
                         if opened:
                             for key in group:
                                 button:
@@ -473,19 +480,8 @@ screen academy_alchemy_bench():
                     hbox:
                         spacing 12
                         for k,n in alchemy_recipes[recipe]:
-                            button:
-                                id ("alchemy_slot_"+k)
-                                style "modal_action_button"
-                                xysize (292,290)
-                                selected (k in filled and k in available)
-                                sensitive (k in available)
-                                action SetScreenVariable("filled",tuple(i for i in filled if i!=k) if k in filled else filled+(k,))
-                                vbox:
-                                    align (.5,.5)
-                                    spacing 6
-                                    use kitchen_item_picture(k,110,(.5,.5))
-                                    text forge_item_name(k) size 28 xalign .5 text_align .5 color "#FFF1DA"
-                                    text "{}{}/{}".format("✓ " if k in filled and k in available else "",inventory_ingredient_portions(k),n) xalign .5 size 31 color ("#91F5DE" if k in available else "#FFABAE")
+                            $ toggle = SetScreenVariable("filled",tuple(i for i in filled if i!=k) if k in filled else filled+(k,))
+                            use forge_input_slot("alchemy_slot_"+k, forge_item_name(k), k, n if k in filled and k in available else 0, n, inventory_ingredient_portions(k), toggle if k in available else None)
                     hbox:
                         spacing 18
                         textbutton _("Автозаполнение") id "alchemy_fill" style "modal_action_button" action SetScreenVariable("filled",available)

@@ -23,13 +23,11 @@ init python:
         renpy.show(image_name, at_list=[placement, sprite_idle])
 
     def exit_scene_sprites():
-        exits = {
-            "nyra": nyra_exit_left,
-            "director": partner_exit_right,
-            "momo": partner_exit_right,
-            "unknown_student": partner_exit_right,
-            "tv_presenter": partner_exit_right,
-        }
+        exits = {key: partner_exit_right for key in character_registry}
+        exits["nyra"] = nyra_exit_left
+        for alias in ("aurelia_seated", "guild_hall_passer", "lesson_instructor"):
+            if renpy.showing(alias):
+                renpy.hide(alias)
         tags = [tag for tag in renpy.get_showing_tags(sort=True) if tag in exits]
         if not tags:
             return

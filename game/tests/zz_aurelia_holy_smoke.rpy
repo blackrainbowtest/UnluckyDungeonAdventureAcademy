@@ -45,8 +45,8 @@ label aurelia_holy_model_test_start:
     $ assert aurelia_toy_offer()
     $ quest_begin_story(aurelia_toy_quest)
     $ assert aurelia_sewer_available() and quest_waypoint() == "academy_courtyard"
-    $ aurelia_sewer_award("slime")
-    $ aurelia_sewer_award("sewer_weaver")
+    $ test_room_clear("sewer",("slime",))
+    $ test_room_clear("sewer",("sewer_weaver",))
     $ assert quest_status(aurelia_toy_quest) == "ready" and not aurelia_sewer_available()
     $ assert aurelia_complete_quest() and not aurelia_complete_quest()
     $ assert inventory_count("gear_quiet_prayer") == 1 and character_friendship("aurelia") == 65
@@ -115,7 +115,7 @@ testcase aurelia_holy_search_smoke:
     click pos (1280, 650)
     pause until "Попрощаться"
     assert eval quest_status(aurelia_search_quest) == "accepted" and aurelia_sewer_available()
-    run Function(aurelia_sewer_award, "sewer_weaver")
+    run Function(test_room_clear,"sewer",("sewer_weaver",))
     click "Попрощаться"
     click id "aurelia_visit"
     pause until eval renpy.get_screen("say") and "Я нашла её" in renpy.get_screen_variable("what", "say")

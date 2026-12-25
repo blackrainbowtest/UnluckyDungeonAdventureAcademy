@@ -61,9 +61,11 @@ testcase lockpicking_rules_smoke:
         keysym "K_RETURN"
     else:
         click id "lockpicking_turn"
+    pause until id "room_claim" timeout 15
+    click id "room_claim"
     pause until eval starter_cave_state["findings"]["guardian_chest"] == "depleted"
     assert eval inventory_count("lockpick") >= 1
-    assert eval 14 <= starter_cave_run["gold"] <= 19
+    assert eval 14 <= starter_cave_run["room_gold"] <= 19
     assert eval sum(inventory_count(item_id) for item_id in chest_loot_profiles["guardian_chest"]["items"]) > 1
     assert not id "starter_cave_lockpick"
     assert not id "starter_cave_harvest"
@@ -91,9 +93,11 @@ testcase lockpicking_key_smoke:
     assert eval not starter_cave_use_chest_key("guardian_chest")
     run Function(inventory_add, "guardian_chest_key")
     click id "starter_cave_unlock_key"
+    pause until id "room_claim" timeout 15
+    click id "room_claim"
     assert eval quest_status("test_chest") == "ready"
     assert eval starter_cave_state["findings"]["guardian_chest"] == "depleted"
-    assert eval 14 <= starter_cave_run["gold"] <= 19
+    assert eval 14 <= starter_cave_run["room_gold"] <= 19
     assert eval any(inventory_has(item_id) for item_id in chest_loot_profiles["guardian_chest"]["items"])
     assert eval not inventory_has("guardian_chest_key") and inventory_has("academy_key")
     run Function(inventory_add, "guardian_chest_key")
@@ -106,13 +110,13 @@ testcase boss_key_drop_smoke:
     assert eval 0 < starter_cave_boss_key_drop_chance < 100
     run SetDict(starter_cave_state, "rooms", starter_cave_generate_rooms(2, 1, True))
     run SetVariable("starter_cave_boss_key_drop_chance", 0)
-    run Function(starter_cave_win, "guardian_hall")
+    run Function(test_room_boss, "guardian_hall")
     assert eval not inventory_has("guardian_chest_key")
     run Function(inventory_add, "guardian_chest_key")
     run SetVariable("starter_cave_boss_key_drop_chance", 100)
-    run Function(starter_cave_win, "basalt_hall")
+    run Function(test_room_boss, "basalt_hall")
     assert eval inventory_count("guardian_chest_key") == 2
-    run Function(starter_cave_win, "basalt_hall")
+    run Function(test_room_boss, "basalt_hall")
     assert eval inventory_count("guardian_chest_key") == 2
     run Function(starter_cave_use_chest_key, "basalt_chest", _update_screens=False)
     assert eval not starter_cave_finding_locked("basalt_chest") and inventory_count("guardian_chest_key") == 1
@@ -124,22 +128,29 @@ testcase chest_loot_full_bag:
     run Function(inventory_add, "bread", 620)
     run Function(inventory_add, "guardian_chest_key")
     click id "starter_cave_unlock_key"
+    pause until id "room_claim" timeout 15
+    click id "room_claim"
     pause until id "starter_cave_harvest"
     assert eval starter_cave_state["chests"]["guardian_chest"]["items"]
     assert eval not inventory_has("guardian_chest_key") and not starter_cave_finding_locked("guardian_chest")
     assert eval starter_cave_state["chests"]["guardian_chest"]["gold"] == 0
-    assert eval 14 <= starter_cave_run["gold"] <= 19
+    assert eval 14 <= starter_cave_run["room_gold"] <= 19
     run SetDict(renpy.session, "chest_loot_pending", dict(starter_cave_state["chests"]["guardian_chest"]["items"]))
-    run SetDict(renpy.session, "chest_loot_gold", starter_cave_run["gold"])
+    run SetDict(renpy.session, "chest_loot_gold", starter_cave_run["room_gold"])
     run SetDict(player, "level", 10)
     click id "starter_cave_harvest"
+    pause until id "room_claim" timeout 15
+    click id "room_claim"
+    pause until id "starter_cave_harvest"
     assert eval starter_cave_state["chests"]["guardian_chest"]["items"] == renpy.session["chest_loot_pending"]
-    assert eval starter_cave_run["gold"] == renpy.session["chest_loot_gold"]
+    assert eval starter_cave_run["room_gold"] == renpy.session["chest_loot_gold"]
     run Function(inventory_remove, "bread", 160)
     click id "starter_cave_harvest"
+    pause until id "room_claim" timeout 15
+    click id "room_claim"
     pause until eval starter_cave_state["findings"]["guardian_chest"] == "depleted"
     assert eval all(inventory_count(item) == amount + (20 if item == "lockpick" else 0) for item, amount in renpy.session["chest_loot_pending"].items())
-    assert eval starter_cave_run["gold"] == renpy.session["chest_loot_gold"]
+    assert eval starter_cave_run["room_gold"] == renpy.session["chest_loot_gold"]
 
 testcase lockpicking_save_smoke:
     run Language(None)

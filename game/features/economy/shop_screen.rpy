@@ -54,7 +54,7 @@ screen shop_purchase_dialog(items, prices, total, confirm_id, purchase):
         add Frame(inventory_art + "inventory_panel.webp", 85, 85)
         use shop_purchase_summary(items, prices, total, confirm_id, [purchase, back], back)
 
-screen academy_shop(expedition=False, cafeteria=False, initial_feedback=None, guided_lunch=False, forge_vendor=False):
+screen academy_shop(expedition=False, cafeteria=False, initial_feedback=None, guided_lunch=False, forge_vendor=False, morvel=False):
     modal True
     zorder 150
     key "game_menu" action (Function(tutorial_focus_miss, "academy_shop", "academy_buy_student_lunch") if guided_lunch else Return())
@@ -70,11 +70,14 @@ screen academy_shop(expedition=False, cafeteria=False, initial_feedback=None, gu
     $ list_y = 342 if touch else 304
     $ list_width = panel_width - 2 * inset - 53
     $ list_height = panel_height - list_y - 152
-    $ shop_title = _("Припасы Айронклад") if forge_vendor else _("Столовая академии") if cafeteria else _("Лавка экспедиций") if expedition else _("Магазин академии")
+    $ shop_title = _("Припасы Морвель") if morvel else _("Припасы Айронклад") if forge_vendor else _("Столовая академии") if cafeteria else _("Лавка экспедиций") if expedition else _("Магазин академии")
     $ market = None if cafeteria or forge_vendor else "expedition" if expedition else "academy"
     if forge_vendor:
         $ tools_tab = category != "materials"
-        $ visible_stock = [(tool, shop_retail_price(value)) for tool, (_, value) in forge_tools.items()] if tools_tab else [(material, forge_material_buy_price(material)) for material in forge_supply_ids if market_supply(material,("forge",))]
+        if morvel:
+            $ visible_stock = [(key, data[1]) for key,data in alchemy_tools.items()] if tools_tab else [(key,row["price"]) for key,row in market_stock["morvel"]["rows"].items() if row["left"]]
+        else:
+            $ visible_stock = [(tool, shop_retail_price(value)) for tool, (_, value) in forge_tools.items()] if tools_tab else [(material, forge_material_buy_price(material)) for material in forge_supply_ids if market_supply(material,("forge",))]
     else:
         $ buy_stock = academy_lunch_menu.items() if cafeteria else expedition_shop_buy_stock if expedition else academy_shop_buy_stock
         $ stock = [(item_id, shop_retail_price(value)) for item_id, value in buy_stock] if buying else academy_shop_owned_stock()
@@ -126,9 +129,9 @@ screen academy_shop(expedition=False, cafeteria=False, initial_feedback=None, gu
             hbox:
                 pos (inset, 240 if touch else 210)
                 spacing 16
-                for tab_id, title in (("all", _("Инструменты")), ("materials", _("Материалы и топливо"))):
+                for tab_id, title in (("all", _("Инструменты")), ("materials", _("Материалы") if morvel else _("Материалы и топливо"))):
                     textbutton title:
-                        id ("forge_supply_tools" if tab_id == "all" else "forge_supply_materials")
+                        id ("morvel_materials" if morvel and tab_id=="materials" else "forge_supply_tools" if tab_id == "all" else "forge_supply_materials")
                         style "inventory_tab_button"
                         ysize (80 if touch else 68)
                         text_size (36 if touch else 31)
@@ -166,7 +169,7 @@ screen academy_shop(expedition=False, cafeteria=False, initial_feedback=None, gu
                 if cafeteria:
                     use academy_shop_row("student_lunch", 0, True, list_width, touch, cafeteria=True, guided_lunch=guided_lunch)
                 for item_id, price in visible_stock:
-                    use academy_shop_row(item_id, price, buying, list_width, touch, cafeteria=cafeteria, guided_lunch=guided_lunch, forge_vendor=forge_vendor, market=market)
+                    use academy_shop_row(item_id, price, buying, list_width, touch, cafeteria=cafeteria, guided_lunch=guided_lunch, forge_vendor=forge_vendor, market=market, morvel=morvel)
                 if not visible_stock:
                     text _("В этой категории товаров нет."):
                         id "academy_shop_empty"
@@ -180,6 +183,8 @@ screen academy_shop(expedition=False, cafeteria=False, initial_feedback=None, gu
             xysize ((38 if touch else 32), list_height)
             value YScrollValue("academy_shop_list")
 
+        if not feedback and not cafeteria and buying and (not forge_vendor or category == "materials"):
+            text market_notice("morvel" if morvel else "forge" if forge_vendor else market) pos (inset, list_y + list_height + 24) size 32 color "#FFD992"
         if feedback:
             text renpy.translate_string(feedback):
                 id "academy_shop_feedback"
@@ -192,14 +197,15 @@ screen academy_shop(expedition=False, cafeteria=False, initial_feedback=None, gu
         use tutorial_focus("academy_shop", "academy_buy_student_lunch")
 
 
-screen academy_shop_row(item_id, price, buying, row_width, touch, cafeteria=False, guided_lunch=False, forge_vendor=False, market=None):
+screen academy_shop_row(item_id, price, buying, row_width, touch, cafeteria=False, guided_lunch=False, forge_vendor=False, market=None, morvel=False):
     $ guided_item = guided_lunch and item_id == "student_lunch"
     $ icon_size, price_width, button_size = (156, 236, 152) if touch else (124, 185, 94)
     $ details_width = row_width - icon_size - price_width - button_size - 108
     $ trade_label = _("Купить: {item}") if buying else _("Продать: {item}")
-    $ tool = forge_vendor and item_id in forge_tools
-    $ owned_tool = tool and item_id in forge_owned_tools
-    $ item_name = renpy.translate_string(forge_tools[item_id][0] if tool else item_database[item_id]["name"])
+    $ tools = alchemy_tools if morvel else forge_tools
+    $ tool = forge_vendor and item_id in tools
+    $ owned_tool = tool and item_id in (alchemy_owned_tools if morvel else forge_owned_tools)
+    $ item_name = renpy.translate_string(tools[item_id][0] if tool else item_database[item_id]["name"])
     $ amount = 0 if tool else inventory_count(item_id)
     $ maximum = None if tool else item_database[item_id].get("uses")
     $ sale_offer = academy_shop_sale_offer(item_id) if not buying else None
@@ -220,7 +226,7 @@ screen academy_shop_row(item_id, price, buying, row_width, touch, cafeteria=Fals
                     $ tool_rank = "rare" if item_id == "heat_anvil" else "uncommon" if item_id.startswith("steel_") else "common"
                     $ tool_rank_name, tool_color = equipment_rarity_labels[tool_rank]
                     add Solid(tool_color + "40", xysize=(icon_size - 16, icon_size - 16)) align (0.5, 0.5)
-                    add Transform(forge_art + item_id + ".webp", xysize=(icon_size - 22, icon_size - 22), fit="contain") align (0.5, 0.5)
+                    add Transform(game_art(("images/ui/alchemy/" if morvel else forge_art) + item_id + ".webp"), xysize=(icon_size - 22, icon_size - 22), fit="contain") align (0.5, 0.5)
                 else:
                     use inventory_slot((item_id, 1), show_drag_handle=False, show_amount=False, slot_size=icon_size, rarity_tint=True)
 
@@ -237,7 +243,7 @@ screen academy_shop_row(item_id, price, buying, row_width, touch, cafeteria=Fals
                 if equipment_is_unit(sale_stack) and gear_data(sale_stack):
                     use gear_offer(gear_data(sale_stack))
                 if forge_vendor and not tool:
-                    $ available = market_stock["forge"]["rows"][item_id]["left"]
+                    $ available = market_stock["morvel" if morvel else "forge"]["rows"][item_id]["left"]
                     text _("Осталось ×[available]") size 28 color "#FFD992"
                 if market and buying:
                     $ entry = market_stock[market]["rows"][item_id]
@@ -265,7 +271,7 @@ screen academy_shop_row(item_id, price, buying, row_width, touch, cafeteria=Fals
                     color "#FFF1C1"
 
             button:
-                id (("forge_buy_" if forge_vendor else "academy_buy_" if cafeteria else "academy_shop_buy_" if buying else "academy_shop_sell_") + item_id)
+                id (("morvel_tool_" if morvel and tool else "morvel_buy_" if morvel else "forge_buy_" if forge_vendor else "academy_buy_" if cafeteria else "academy_shop_buy_" if buying else "academy_shop_sell_") + item_id)
                 style "inventory_action_button"
                 xysize (button_size, button_size)
                 yalign 0.5
@@ -277,6 +283,8 @@ screen academy_shop_row(item_id, price, buying, row_width, touch, cafeteria=Fals
                     action Function(tutorial_focus_miss, "academy_shop", "academy_buy_student_lunch")
                 elif cafeteria:
                     action Function(academy_cafeteria_shop_trade, item_id)
+                elif morvel:
+                    action (Function(alchemy_buy_tool,item_id) if tool else Function(morvel_trade,item_id,price))
                 elif forge_vendor:
                     action Function(forge_buy_tool if tool else forge_buy_material, item_id)
                 else:

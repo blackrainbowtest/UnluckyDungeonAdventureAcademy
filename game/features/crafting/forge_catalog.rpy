@@ -55,6 +55,7 @@ define forge_tiers = {
     "uncommon": ("wood", 1, ("basic_hammer", "basic_tongs"), 58),
     "rare": ("wood", 2, ("basic_hammer", "basic_tongs"), 80),
     "epic": ("charcoal", 2, ("steel_hammer", "steel_tongs"), 108),
+    "mythical": ("fire_slime", 4, ("steel_hammer", "steel_tongs", "heat_anvil"), 155),
     "legendary": ("fire_slime", 3, ("steel_hammer", "steel_tongs", "heat_anvil"), 142),
 }
 
@@ -101,6 +102,7 @@ define forge_recipes = {
     "gear_darksteel_rapier": ("gear_azure_rapier", (("darksteel", 2), ("mithril_ingot", 1), ("guardian_core", 1))),
     "gear_moonweave_cloak": ("gear_watch_cloak", (("shadow_silk", 2), ("moonstone", 1), ("ghost_glass", 1))),
     "gear_ember_ring": ("gear_sapphire_ring", (("mithril_ingot", 1), ("fire_ruby", 1), ("fire_opal", 1))),
+    "gear_dragonstar": ("gear_starblade", (("dragon_claw", 2), ("gold_ingot", 3))),
     "gear_starblade": ("gear_darksteel_rapier", (("gold_ingot", 2), ("dragon_claw", 1), ("wisp_core", 1))),
     "gear_suncrest_amulet": ("gear_ember_amulet", (("gold_ingot", 2), ("magma_pearl", 1), ("fire_ruby", 1))),
     "gear_nightmantle": ("gear_moonweave_cloak", (("shadow_silk", 3), ("gold_ingot", 1), ("dragon_claw", 1))),
@@ -119,6 +121,7 @@ define forge_group_titles = {
     "rare": _("Редкие"),
     "epic": _("Эпические"),
     "legendary": _("Легендарные"),
+    "mythical": _("Мифические"),
 }
 
 # Номера точек по часовой стрелке, 0 вверху. Повторный путь по линии разрешён.

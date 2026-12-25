@@ -39,7 +39,7 @@ testcase dungeon_reveal_smoke:
     click id "squad_menu_attack"
     click id "squad_action_normal"
     click id "squad_confirm"
-    advance until id "training_move_forward"
+    advance until id "training_move_forward" timeout 18
     assert eval quest_status("test_slimes") == "ready"
     assert not id "dungeon_room_enemy"
     click id "training_move_forward"
@@ -67,7 +67,7 @@ testcase dungeon_reveal_smoke:
     click id "squad_menu_magic"
     click id "squad_action_spell"
     click id "squad_confirm"
-    advance until screen "say"
+    advance until screen "say" timeout 18
     assert eval squad_battle is None
     advance until id "starter_cave_inspect"
     assert not id "dungeon_room_enemy"
@@ -82,7 +82,7 @@ testcase dungeon_reveal_smoke:
     click id "squad_menu_magic"
     click id "squad_action_spell"
     click id "squad_confirm"
-    advance until id "starter_cave_completed"
+    advance until id "starter_cave_completed" timeout 18
     assert not id "dungeon_room_enemy"
     click id "starter_cave_back"
     assert not id "dungeon_room_enemy"

@@ -1,0 +1,73 @@
+define bus_packs = {
+    "cave_moth": ('cave_moth', 'cave_moth', 'venom_spider'),
+    "beetle": ('beetle', 'beetle'),
+    "crystal_crab": ('crystal_crab', 'beetle', 'beetle'),
+    "rootling": ('rootling', 'sporecap'),
+    "mana_wisp": ('mana_wisp', 'cave_moth'),
+    "cave_bat": ('cave_bat', 'cave_bat'),
+    "blade_stalker": ('blade_stalker', 'cave_bat'),
+    "shade_hound": ('shade_hound', 'shade_hound', 'mana_wisp'),
+    "basalt_construct": ('basalt_construct', 'beetle'),
+    "vishap": ('vishap',),
+}
+define -1 bus_episodes = {
+    5: ("director_office", _("Пассажир без билета"), _("Наутро после отчёта о пауках зайди к директору в правом корпусе.")),
+    6: ("beginner_forest", _("Ветка с видом на заговор"), _("На следующий день после встречи с директором доберись до опушки до закрытия ворот. В засаде можно дождаться 20:00.")),
+    7: ("academy_guild", _("Жила под молотом"), _("На следующий день встреть Айронклад у входа в шахту гильдии. Кирка откроет обход.")),
+    8: ("academy_guild", _("Плохая работа"), _("Завтра выбери один из двух срочных заказов Лириэль.")),
+    9: ("academy_guild", _("Чёрный хвост"), _("На следующий день встреть Риот у стойки гильдии.")),
+    10: ("academy_guild", _("Тринадцать минут"), _("Завтра помоги Сильвиэль допросить автобус в гильдии.")),
+    11: ("academy_guild", _("Цена зачистки"), _("На следующий день проверь объявление о приюте в гильдии.")),
+    12: ("academy_guild", _("Последняя смена"), _("На следующий день отправляйся из гильдии в депо. Вспомни, что удалось узнать в лесу.")),
+    13: ("academy_guild", _("Кого ты ждёшь?"), _("На следующий день собери друзей в гильдии. До выезда хватит времени на два дела.")),
+    14: ("bus_stop", _("Последний пассажир"), _("Завтра с 06:00 до 22:00 садись в особый рейс на остановке. Подготовься к бою с Вишапом.")),
+}
+
+define -1 bus_quests = {"last_bus_"+str(day):dict(title=title,description=desc,category="main",source="story",hidden=True,story_turn_in=True,waypoint=room,waypoint_button="last_bus",objectives=(("episode",room,1),),rewards={"gold":10+day,"xp":day*4}) for day,(room,title,desc) in bus_episodes.items()}
+
+default bus_day = 5
+default bus_due = 0
+default bus_flags = {}
+default bus_loot = []
+default bus_training = None
+default bus_shower_day = -1
+
+init python:
+    def bus_id():
+        return "last_bus_"+str(bus_day)
+
+    def bus_queue():
+        global bus_due
+        bus_due = calendar_elapsed_days() + (0 if bus_flags.pop("dawn",False) else 1)
+        if bus_day in bus_episodes:
+            quest_begin_story(bus_id())
+
+    def bus_ready():
+        return web_stage=="done" and bus_day in bus_episodes and calendar_elapsed_days()>=bus_due
+
+    def bus_actions(location, activities):
+        if bus_ready() and location==bus_episodes[bus_day][0] and (bus_day!=14 or forest_bus_running()):
+            activities.insert(0,("last_bus",bus_episodes[bus_day][1],Jump("last_bus")))
+        if bus_loot and location=="academy_guild":
+            activities.append(("bus_loot",_("Забрать добычу"),Function(bus_collect)))
+        if location=="gym" and bus_day>5:
+            activities.append(("bus_train",_("Тренировка с Риот"),Jump("bus_train")))
+
+    def bus_collect():
+        while bus_loot:
+            entry = bus_loot[0]
+            if isinstance(entry,dict):
+                taken = inventory_add(entry["template_id"],instance=entry)
+            else:
+                taken = inventory_add(entry)
+            if not taken:
+                renpy.notify(_("Остаток добычи ждёт в гильдии."))
+                return
+            bus_loot.pop(0)
+
+    def bus_party():
+        slots = list(squad_members)
+        for guest in ("momo","aurelia"):
+            if guest not in slots and None in slots:
+                slots[slots.index(None)] = guest
+        return tuple(slots)
