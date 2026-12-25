@@ -8,6 +8,8 @@ define encyclopedia_fact_rarities = {
 }
 
 define encyclopedia_monsters = {
+    "forest_queen":{"rarity":_("Редкий"),"rank":"E","facts":{"basic":("common",_("Опутывает цель. Когда здоровье падает до половины, атака возрастает на 4."))}},
+    "silk_spider":{"rarity":_("Обычный"),"rank":"F","facts":{"basic":("common",_("Опутывает добычу, снижая скорость на 3."))}},
     **deep_cave_encyclopedia,
     "slime": {
         "rarity": _("Обычный"),

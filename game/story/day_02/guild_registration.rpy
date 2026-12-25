@@ -74,7 +74,13 @@ label guild_liriel_visit:
     show nyra neutral at nyra_courtyard_position
     show liriel greeting at partner_position
     window auto
-    if quest_status(guild_herb_order) == "ready":
+    if web_stage == "brief":
+        jump web_brief
+    elif quest_status("guild_web_nest") == "ready":
+        jump web_report
+    elif quest_completed(guild_herb_order) and not web_stage:
+        jump web_invitation
+    elif quest_status(guild_herb_order) == "ready":
         show aurelia listening at guild_companion_position
         show liriel checking_herbs
         liriel "Три пучка. Сухие листья и ни одной выдранной луковицы. Вы точно первый раз ходили по контракту?"

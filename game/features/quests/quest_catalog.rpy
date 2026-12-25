@@ -155,6 +155,16 @@ define quest_definitions = {
         "objectives": (("deliver", "silverleaf", 3),),
         "rewards": {"gold": 12, "xp": 20},
     },
+    "guild_web_nest": {
+        "title": _("Нить за серебролистом"),
+        "description": _("Встреться с Аурелией в общежитии. После занятий получите снаряжение у Лириэль, зачистите логово в Лесу новичков и принесите глаз королевы."),
+        "category":"main", "source":"guild_board", "guild_rank":"F", "requires":("guild_silverleaf_order",),
+        "available":lambda: web_stage=="board", "story_turn_in":True, "location":"academy_guild",
+        "npc":"liriel","ready_button":"guild_liriel","waypoint":"main_gate","waypoint_button":"guild_forest_entry",
+        "stop_button":"guild_stop_forest","forest_button":"web_nest",
+        "objectives":(("dungeon","web_nest",1),("deliver","queen_eye",1)),
+        "rewards":{"xp":65,"gold":55,"items":{"health_potion":3,"mana_potion":2}},
+    },
     "guild_watchpost_order": {
         "title": _("Шорох под сторожкой"),
         "description": _("Проверь сторожку в Лесу новичков и расскажи Лириэль, что точит её подпорки."),

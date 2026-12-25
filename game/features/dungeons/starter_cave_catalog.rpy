@@ -23,7 +23,12 @@ define starter_cave_enemies = {
 }
 default starter_cave_medium_cleared = False
 
-define 1 dungeon_enemies = {**training_enemies, **starter_cave_enemies, **deep_cave_enemies, "sewer_weaver": sewer_weaver_enemy}
+define 1 dungeon_enemies = {
+    "forest_queen":dict(name=_("Королева пауков"),short_name=_("Королева"),level=3,hp=112,attack=16,
+        armor=3,speed=8,evasion=7,xp=40,gold=26,boss=True,effect="web",rage=4),
+    "silk_spider":dict(name=_("Паук-прядильщик"),short_name=_("Прядильщик"),level=2,hp=22,attack=10,
+        armor=1,speed=7,evasion=6,xp=8,gold=5,effect="web"),
+    **training_enemies, **starter_cave_enemies, **deep_cave_enemies, "sewer_weaver": sewer_weaver_enemy}
 
 define dungeon_direction_names = {
     "forward": _("Вперёд"),

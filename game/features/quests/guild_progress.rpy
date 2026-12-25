@@ -19,7 +19,7 @@ init python:
 
     def guild_forest_contract_can_leave(quest_id):
         return (quest_current(quest_id) and quest_status(quest_id) == "accepted"
-                and 12 <= game_calendar["hour"] < 18)
+                and 6 <= game_calendar["hour"] < 22)
 
     def guild_can_register():
         return day_01_completed and calendar_elapsed_days() >= 1 and not guild_registered and game_calendar["hour"] < 22 and (

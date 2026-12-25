@@ -21,7 +21,7 @@ init python:
         if kind == "lesson":
             return renpy.translate_string(academy_subject_names.get(subject, subject))
         if kind == "dungeon":
-            names = {"starter_cave": _("Начальная пещера"), "training_dungeon": _("Учебное подземелье"),
+            names = {"web_nest": _("Логово пауков"), "starter_cave": _("Начальная пещера"), "training_dungeon": _("Учебное подземелье"),
                      "beginner_watchpost": _("Лесная сторожка"), "beginner_spider_hollow": _("Паучья ложбина")}
             return renpy.translate_string(names.get(subject, subject))
         if kind in ("chest", "lockpick"):
@@ -232,7 +232,10 @@ screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_b
                     xsize action_width
                     text_size (36 if touch else 31)
                     yminimum 100
-                    action [Function(quest_accept, quest_id), SetDict(view, "selected", quest_id), SetDict(view, "tab", "active"), SetDict(view,"opened",None)]
+                    if quest_id == "guild_web_nest":
+                        action [Hide("academy_quests"), Jump("web_accept")]
+                    else:
+                        action [Function(quest_accept, quest_id), SetDict(view, "selected", quest_id), SetDict(view, "tab", "active"), SetDict(view,"opened",None)]
             elif tab == "active":
                 $ handoff = definition.get("location")
                 $ can_claim_here = (board == "academy_board" and handoff in (None, "quest_board") or (claim_at is not None and claim_at == handoff))

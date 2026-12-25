@@ -28,6 +28,9 @@ label guild_gate_departure:
         "Найре нужно освободить место в отделении для ключей, чтобы получить пропуск."
         jump academy_location
     if not beginner_forest_can_travel():
+        if quest_completed(guild_herb_order):
+            "Автобусы отправляются с 06:00 до 22:00."
+            jump academy_location
         "Дежурный проверяет пропуск. На первую вылазку с Аурелией выйдете после уроков, с 15:00 до 18:00."
         jump academy_location
     show nyra neutral at nyra_courtyard_position

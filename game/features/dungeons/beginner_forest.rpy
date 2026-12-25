@@ -12,7 +12,7 @@ init python:
                      or guild_forest_contract_can_leave(guild_spider_order)))
 
     def beginner_forest_free_travel():
-        return quest_completed(guild_herb_order) and 12 <= game_calendar["hour"] < 18
+        return quest_completed(guild_herb_order) and 6 <= game_calendar["hour"] < 22
 
     def beginner_forest_can_return():
         return not beginner_forest_first_ride or quest_status(guild_herb_order) not in ("accepted", "progress")

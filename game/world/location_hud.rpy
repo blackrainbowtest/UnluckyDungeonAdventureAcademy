@@ -15,7 +15,7 @@ init python:
             activities.extend((
                 ("room_bed", _("Кровать"), Jump("academy_room_rest")),
                 ("room_computer", _("Компьютер"), Show("nyra_computer_desktop")),
-                ("room_bookshelf", _("Книжная полка"), None),
+                ("room_bookshelf", _("Книжная полка"), Jump("room_books")),
             ))
         elif location == "dormitory_5_bathroom":
             activities.append(("take_shower", _("Принять душ"), Jump("academy_shower")))
@@ -81,8 +81,6 @@ init python:
         elif location == "beginner_forest":
             if quest_completed(guild_herb_order):
                 activities.append(("guild_forest_gather", _("Поляна · сбор ресурсов"), Jump("beginner_forest_free_gather")))
-            if guild_rank() in ("F", "E"):
-                activities.append(("guild_forest_edge", _("Окраина леса · лёгкая"), Jump("beginner_forest_edge_visit") if beginner_forest_can_return() else None))
             if quest_current(guild_herb_order) and quest_status(guild_herb_order) in ("accepted", "progress"):
                 action = Jump("beginner_forest_entry") if beginner_forest_can_leave() else None
                 activities.append(("guild_forest_trail", _("К поляне через ручей"), action))
@@ -144,7 +142,7 @@ screen academy_activity_buttons(guests):
                 else:
                     $ travel_action = [SetDict(world_state, "current_location", destination), Jump("academy_location")]
             use travel_button(button_id, title, travel_action, travel_width, direction=direction, enabled=enabled, guided=guided)
-    if activities or (not momo_morning_stage and location == "training_grounds"):
+    if activities or (not momo_morning_stage and location in ("training_grounds","beginner_forest")):
         vbox:
             xalign 0.49
             ycenter 0.69
@@ -154,6 +152,13 @@ screen academy_activity_buttons(guests):
             if location == "training_grounds":
                 use academy_dungeon_tiles(training_permit and period in ("day", "evening"), touch, suggested_action,
                                          can_wait=(training_permit and period == "morning"))
+            if location=="beginner_forest" and not momo_morning_stage:
+                $ forest_size = 290 if touch else 265
+                hbox:
+                    xalign .5
+                    spacing 18
+                    use academy_interaction_tile("web_nest", _("Логово пауков"), Jump("web_enter") if web_stage in ("hunt","done","loot") else None, forest_size, guided=(suggested_action=="web_nest"), show_lock=True)
+                    use academy_interaction_tile("guild_forest_edge", _("Окраина леса · лёгкая"), Jump("beginner_forest_edge_visit") if guild_rank() in ("F","E") and beginner_forest_can_return() else None, forest_size, show_lock=True)
             if activities:
                 $ tile_size = 213 if touch else 193
                 for start in range(0, len(activities), 3):

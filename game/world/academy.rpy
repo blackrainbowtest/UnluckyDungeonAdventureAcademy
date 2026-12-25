@@ -85,6 +85,8 @@ label academy_location:
         liriel "Минуточку, Найра! Ты уже домой?"
         nyra "А что, я опять забыла где-то расписаться?"
         liriel "Нет, всё в порядке. Просто хотела сказать тебе спасибо. В отчёте для этого нет графы."
+        if quest_completed(guild_herb_order) and not web_stage:
+            jump web_invitation
         hide liriel
     $ location_id = world_state["current_location"]
     if location_id == "main_gate":

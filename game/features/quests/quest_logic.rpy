@@ -176,6 +176,8 @@ init python:
             if quest_tracked in (aurelia_toy_quest, aurelia_search_quest):
                 return character_current_room("aurelia") if not aurelia_dark_aspect() else None
             return definition.get("location") or ("quest_board" if definition["source"] == "academy_board" else None)
+        if quest_tracked=="guild_web_nest" and web_stage in ("evening","books","brief"):
+            return "academy_guild" if web_stage=="brief" else "dormitory_5"
         if world_state["current_location"] == "bus_stop" and definition.get("stop_button"):
             return "bus_stop"
         if world_state["current_location"] == "beginner_forest" and definition.get("forest_button"):
@@ -199,6 +201,8 @@ init python:
             return {"academy_hall": "academy_order", "quest_board": "academy_route_order"}.get(location)
         if waypoint != location:
             return None
+        if quest_tracked=="guild_web_nest" and web_stage in ("evening","books","brief"):
+            return "guild_liriel" if web_stage=="brief" else "room_bed"
         if location == "bus_stop" and definition.get("stop_button"):
             return definition["stop_button"]
         if location == "beginner_forest" and definition.get("forest_button"):
