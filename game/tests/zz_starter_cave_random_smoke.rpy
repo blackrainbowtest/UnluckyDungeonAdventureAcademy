@@ -37,7 +37,7 @@ testcase starter_cave_random_smoke:
     assert eval 2 <= starter_cave_run["gold"]+starter_cave_run["room_gold"] <= 4
     assert eval nyra_adventure_stats.get("chests_opened") == 1
     click id "starter_cave_forward"
-    assert id "starter_cave_map_current_guardian_hall"
+    advance until id "starter_cave_map_current_guardian_hall"
     assert eval starter_cave_room_enemy("guardian_hall") == "stone_guardian"
 
 testcase starter_cave_trap_ore_smoke:
@@ -51,7 +51,11 @@ testcase starter_cave_trap_ore_smoke:
     run Function(inventory_add, "pickaxe")
     run SetDict(starter_cave_state, "hazards", {})
     click id "starter_cave_harvest"
-    assert eval 1 <= inventory_count("tin_ore") <= 3 and nyra_energy["regular"] == 5
+    click id "vein_critical"
+    click id "vein_critical"
+    click id "vein_critical"
+    pause until id "starter_cave_forward"
+    assert eval 4 <= inventory_count("tin_ore") <= 6 and nyra_energy["regular"] == 5
     assert eval nyra_adventure_stats["ore_mined"] == inventory_count("tin_ore") and inventory_tool_uses(inventory["slots"]["resources"][1]) == 7
     click id "starter_cave_forward"
     click id "starter_cave_inspect"

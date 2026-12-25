@@ -169,6 +169,8 @@ init python:
     def starter_cave_room_finding(room_id):
         layout = starter_cave_state.get("layout")
         room = starter_cave_current_rooms()[room_id]
+        if room.get("vault"):
+            return next((k for k in room["vault"] if starter_cave_state["findings"].get(k)=="found"),room["vault"][-1])
         if layout is not None and (room.get("searchable") or room_id in ("ore_corridor", "inner_passage")):
             return layout.get(room_id)
         return room.get("finding")
@@ -208,7 +210,9 @@ init python:
 
     def starter_cave_can_move(room_id, direction):
         room = starter_cave_current_rooms()[room_id]
-        if direction not in room["links"]:
+        if room.get("boss") and starter_cave_room_enemy(room_id):
+            return False
+        if direction not in room["links"] or cave_door_locked(room["links"][direction]):
             return False
         blocker = starter_cave_room_blocker(room_id)
         if starter_cave_enemy_aggressive(blocker, room_id):
@@ -264,7 +268,7 @@ init python:
         if player_talent("stealth") != "invisibility" or player["mp"] < training_invisibility_cost:
             return False
         room_id = starter_cave_state["room"]
-        if not enemy_id or starter_cave_enemy_aggressive(enemy_id, room_id) or starter_cave_room_blocker(room_id) != enemy_id:
+        if starter_cave_current_rooms()[room_id].get("boss") or not enemy_id or starter_cave_enemy_aggressive(enemy_id, room_id) or starter_cave_room_blocker(room_id) != enemy_id:
             return False
         change_player_mp(-training_invisibility_cost)
         starter_cave_state["bypassed"] = starter_cave_state.get("bypassed", ()) + (starter_cave_state["room"],)
@@ -399,6 +403,7 @@ init python:
             item_id,amount = loot_resource((item_id,),"ore",loot_budget("ore",player["level"],starter_cave_difficulty()),yields[finding_id])
             if not item_id:
                 return
+            amount += starter_cave_state.get("strikes",{}).get(finding_id,0)
             uses_left = inventory_use_tool(tool, item_id, amount)
             if uses_left is None:
                 renpy.notify(_("В сумке нет места для находки."))
@@ -422,15 +427,11 @@ init python:
             energy_spend(finding["energy"])
         starter_cave_run["gold"] += gold
         starter_cave_state["findings"][finding_id] = "depleted"
-        messages = []
-        if not tool:
-            messages.extend("{} ×{}".format(forge_item_name(k),n) for k,n in items.items())
-        elif item_id:
-            message = renpy.translate_string(_("Получено: {item} ×{amount}."))
-            name = renpy.translate_string(item_database[item_id]["name"])
-            messages.append(message.format(item=name, amount=amount))
-        if uses_left == 0:
-            messages.append(renpy.translate_string(_("Кирка сломалась.")))
+        if tool or finding.get("map_icon")=="potion.webp":
+            if uses_left==0:
+                renpy.notify(_("Кирка сломалась."))
+            return ("collect",{item_id:amount} if tool else items)
+        messages = ["{} ×{}".format(forge_item_name(k),n) for k,n in items.items()]
         if gold:
             messages.append(renpy.translate_string(_("Золото: {amount}")).format(amount=gold))
         if messages:

@@ -68,7 +68,7 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
     $ quick_menu = squad_previous_quick_menu
     $ squad_battle = None
     window auto
-    if squad_outcome == "defeated" and dungeon_try_emergency_dash():
+    if squad_outcome == "defeated" and background_kind != "boss_room" and dungeon_try_emergency_dash():
         "[dungeon_dash_message!t]"
         return "retreat"
     return squad_outcome

@@ -123,11 +123,10 @@ testcase combat_redesign_save_smoke:
     assert eval hud_collapsed and squad_battle.units["enemy_0"]["hp"] == 60 and squad_battle.units["enemy_0"]["arm"] == 8
     assert not id "hud_inventory"
     click id "squad_menu_defense"
-    click id "squad_action_retreat"
+    assert eval not squad_battle.available("retreat")
+    click id "squad_action_guard"
     click id "squad_confirm"
-    advance until screen "say"
-    assert eval squad_battle is None and hud_collapsed
-    assert not id "hud_inventory"
+    pause until eval squad_battle.units["nyra"]["guard"]=="guard"
     run Function(renpy.unlink_save, "combat-ui13-smoke")
 
 testcase ui13_rollback_smoke:

@@ -183,6 +183,8 @@ init python:
             actor = self.units[self.actor]
             if actor["side"] != "ally" or not actor["hp"]:
                 return False
+            if action=="retreat" and self.background_kind=="boss_room":
+                return False
             if action == "end_turn":
                 return True
             pool = self.action_pool(action)

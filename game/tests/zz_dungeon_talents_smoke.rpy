@@ -26,19 +26,13 @@ testcase dungeon_talents_world:
     click id "starter_cave_forward"
     assert id "starter_cave_map_current_inner_passage"
     click id "starter_cave_forward"
-    click id "starter_cave_bypass"
-    advance until id "starter_cave_harvest"
-    assert eval player["mp"] == 38 and not starter_cave_state["completed"]
-    assert eval starter_cave_room_enemy("guardian_hall") == "stone_guardian"
-    assert id "starter_cave_fight"
-    click id "starter_cave_harvest"
-    pause until id "room_claim" timeout 15
-    click id "room_claim"
-    pause until id "dungeon_room_enemy"
-    assert eval starter_cave_state["findings"]["guardian_chest"] == "depleted"
-    assert eval 14 <= starter_cave_run["room_gold"] <= 19
-    assert eval any(inventory_has(item_id) for item_id in chest_loot_profiles["guardian_chest"]["items"])
-    assert id "dungeon_room_enemy"
+    advance until id "starter_cave_fight"
+    assert not id "starter_cave_bypass"
+    assert not id "starter_cave_harvest"
+    assert eval not starter_cave_can_move("guardian_hall","back")
+    click id "starter_cave_fight"
+    advance until id "squad_menu_defense" timeout 15
+    assert eval not squad_battle.available("retreat")
 
 label training_invisibility_smoke_start:
     $ training_permit = True
