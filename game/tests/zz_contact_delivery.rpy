@@ -75,9 +75,9 @@ testcase workshop_lessons:
     click id "master_recipe_tonic_spd"
     assert eval alchemy_known("tonic_spd") and master_remaining(True)==1 and inventory["gold"]==176
     click id "player_panel_close"
-    click "Зелья"
-    click id "morvel_buy_health_potion"
-    assert eval inventory_has("health_potion") and inventory["gold"] < 176
+    click id "morvel_materials"
+    click id "morvel_buy_slime_gel"
+    assert eval inventory_has("slime_gel") and inventory["gold"] < 176
 
 label morvel_scene_start:
     $ day_01_completed = True

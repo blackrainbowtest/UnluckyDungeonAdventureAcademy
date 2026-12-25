@@ -12,6 +12,23 @@ init python:
             return max(0,min(math.floor(price),math.floor(value*.8*1.05*(.2+.8*ratio))))
         return math.ceil(price)
 
+    def market_terms(shop):
+        day = quest_now() // 24
+        offset = ("academy", "forge", "expedition", "morvel", "elite").index(shop)
+        phase = (day + offset) % 7
+        rate = "sale" if phase == 5 else "expensive" if phase == 6 else "normal"
+        discount = 3 * guild_rank_steps.index(guild_rank()) if guild_rank() else 0
+        return rate, discount
+
+    def market_offer(value, shop):
+        rate, discount = market_terms(shop)
+        return market_price(value * (100 - discount) / 100, rate=rate)
+
+    def market_notice(shop):
+        rate, discount = market_terms(shop)
+        title = {"normal": _("Обычные цены"), "sale": _("Распродажа · −16%"), "expensive": _("Наценка · +20%")}[rate]
+        return renpy.translate_string(title) + renpy.translate_string(_("  ·  Скидка гильдии {}%")).format(discount)
+
     def market_unlocked(key,shop):
         rank = power_rank(key)
         if key in tonic_items and "alchemy" not in academy_completed_subjects:
@@ -41,21 +58,24 @@ init python:
             level = min(50,max(level,player["level"]-1))
         catalog = academy_shop_buy_stock if shop=="academy" else expedition_shop_buy_stock
         if shop=="morvel":
-            catalog = [(k,resource_vp(k)) for k in ("health_potion","mana_potion","energy_drink",*tonic_items)]
+            catalog = [(k,resource_vp(k)) for k in dict.fromkeys(i for ingredients in alchemy_recipes.values() for i,n in ingredients)]
         if shop=="forge":
             catalog = [(k,resource_vp(k)) for k in forge_supply_ids]
         ctx = dict(shop=shop)
         state = market_stock.setdefault(shop,{})
-        access = (player["level"], guild_rank(), "alchemy" in academy_completed_subjects,
+        access = (market_factor, player["level"], guild_rank(), "alchemy" in academy_completed_subjects,
                   max(craft_mastery_level(s) for s in ("alchemy","forge","sewing")))
         if state.get("day",-1)>=day and state.get("access")==access:
             return
         rows = state.setdefault("rows",{})
         for key,entry in list(rows.items()):
-            if day>=entry["until"]:
+            if day>=entry["until"] or key not in dict(catalog):
                 del rows[key]
+            else:
+                value = entry["instance"]["reference_vp"] if entry["instance"] else resource_vp(key)
+                entry["price"] = market_offer(value,shop)
         pool = [k for k in dict(catalog) if k not in rows and power_available(k,"shop",ctx)]
-        staples = ([k for k in pool if k not in tonic_items] if shop=="morvel" else
+        staples = (list(pool) if shop=="morvel" else
                    [k for k in pool if academy_shop_category(k) not in ("equipment","resource")])
         pool = [k for k in pool if k not in staples]
         selected = list(staples)
@@ -84,11 +104,12 @@ init python:
             if key in tonic_items:
                 amount = min(amount,3)
             rows[key] = dict(stock_id=(shop,day,key),left=min(amount,rules.get("stock_limit",amount)),instance=instance,
-                             price=market_price(value),until=day+(7-(day-1)%7 if weekly else 1))
+                             price=market_offer(value,shop),until=day+(7-(day-1)%7 if weekly else 1))
         state["day"] = day
         state["access"] = access
 
     def market_buy(shop,key,quote):
+        market_refresh(shop)
         entry = market_stock.get(shop,{}).get("rows",{}).get(key)
         if not entry or not entry["left"] or entry["price"]!=quote or entry["until"]<=quest_now()//24 or not power_available(key,"shop",dict(shop=shop)):
             return _("Товар недоступен.")
@@ -102,7 +123,7 @@ init python:
         return _("Покупка добавлена в сумку.")
 
     def market_refresh_all():
-        for shop in ("academy","expedition","forge"):
+        for shop in ("academy","expedition","forge","morvel"):
             market_refresh(shop)
 
     def market_supply(key,shops):
@@ -127,7 +148,7 @@ init python:
             missing = need-inventory_ingredient_portions(key)
             if missing<=0:
                 continue
-            entry = market_supply(key,("academy","forge","expedition"))
+            entry = market_supply(key,("morvel","academy","forge","expedition"))
             stock = entry["left"] if entry else 0
             price = (entry["price"]*105+99)//100 if entry else 0
             count = min(stock,math.ceil(missing/item_database[key].get("uses",1)))
@@ -153,7 +174,7 @@ init python:
             if not _inventory_place(draft,key,count,row["max_stack"],inventory_resource_capacity(),meta):
                 renpy.notify(_("В сумке нет места для всей покупки."))
                 return
-        if not market_reserve_order(order,("academy","forge","expedition")):
+        if not market_reserve_order(order,("morvel","academy","forge","expedition")):
             return
         slots[:] = draft
         inventory_spend_gold(cost)
