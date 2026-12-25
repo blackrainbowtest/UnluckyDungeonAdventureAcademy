@@ -41,7 +41,7 @@ init python:
                 ("morvel_visit", _("Поговорить с Морвель"), Jump("morvel_visit")),
                 ("academy_use_alchemy", _("Алхимический стол"), Jump("academy_use_alchemy")),
                 ("morvel_recipes", _("Спросить о рецепте"), Jump("morvel_lessons")),
-                ("morvel_supply", _("Инструменты и зелья"), Jump("morvel_supplies")),
+                ("morvel_supply", _("Инструменты и материалы"), Jump("morvel_supplies")),
             ))
         elif location == "academy_classroom":
             activities.append(("academy_timetable_open", _("Расписание"), Show("academy_timetable_panel")))
@@ -139,6 +139,8 @@ screen academy_activity_buttons(guests):
                     $ travel_action = Jump("momo_morning_remind_before_leaving")
                 elif momo_morning_stage and next_location is not None and destination != next_location:
                     $ travel_action = Jump("momo_morning_wrong_way")
+                elif academy_refusal(destination):
+                    $ travel_action = [SetVariable("academy_stay_reason", academy_refusal(destination)), Jump("academy_stay")]
                 else:
                     $ travel_action = [SetDict(world_state, "current_location", destination), Jump("academy_location")]
             use travel_button(button_id, title, travel_action, travel_width, direction=direction, enabled=enabled, guided=guided)
@@ -165,6 +167,7 @@ screen academy_activity_buttons(guests):
 
 screen academy_interaction_tile(button_id, title, activity, size, guided=False, icon_id=None, show_lock=False):
     $ art_id = "academy_order" if button_id in ("academy_route_order", "guild_board") else (icon_id or button_id)
+    $ art_id = {"ironclad_visit": "ironclad_talk", "forge_anvil": "ironclad_visit"}.get(art_id, art_id)
     $ icon_base = "images/ui/actions/" + art_id
     $ path = icon_base + ".webp" if renpy.loadable(icon_base + ".webp") else icon_base + ".png"
     $ label = renpy.translate_string(title)
@@ -250,7 +253,7 @@ screen academy_routes():
                     style "modal_action_button"
                     xysize (route_width, 154 if touch else 100)
                     sensitive available
-                    action [close_routes, SetDict(world_state, "current_location", destination), Jump("academy_location")]
+                    action ([close_routes, SetVariable("academy_stay_reason", academy_refusal(destination)), Jump("academy_stay")] if academy_refusal(destination) else [close_routes, SetDict(world_state, "current_location", destination), Jump("academy_location")])
 
         vbar:
             style "nyra_inventory_scrollbar"

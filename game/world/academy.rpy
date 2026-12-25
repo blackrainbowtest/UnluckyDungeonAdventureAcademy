@@ -101,7 +101,10 @@ label academy_location:
     $ exit_scene_sprites()
     scene expression location_backdrop(location_background, location_title, fallback=destination.get("fallback_background"))
 
-    if location_id == "academy_alchemy":
+    if location_id == "director_office":
+        show director neutral at partner_position
+        academy_director "Найра, я сейчас занята. Пожалуйста, не мешай мне."
+    elif location_id == "academy_alchemy":
         show morvel neutral at partner_position
     elif location_id == "academy_forge":
         show ironclad neutral at partner_position

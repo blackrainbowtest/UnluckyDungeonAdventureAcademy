@@ -37,6 +37,8 @@ screen world_map(story_mode=False):
                 elif available and story_mode:
                     # Travel must not interrupt the scripted sequence.
                     action NullAction()
+                elif available and academy_refusal(target_id):
+                    action [Hide("world_map"), SetVariable("academy_stay_reason", academy_refusal(target_id)), Jump("academy_stay")]
                 elif available:
                     action [
                         Hide("world_map"),

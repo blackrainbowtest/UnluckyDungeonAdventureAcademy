@@ -469,3 +469,7 @@
 | `game/audio/sfx/lockpicking/lockpick_break.ogg` | Поломка отмычки. |
 | `game/audio/sfx/lockpicking/lockpick_replace.ogg` | Установка новой отмычки. |
 | `game/audio/sfx/lockpicking/lock_open.ogg` | Финальное открытие замка. |
+
+### Академия и Момо
+- Момо — отсутствует кадр радости `game/images/characters/momo/sprites/momo_happy.webp`. Отдельная поза very_happy уже есть.
+- Для разговора с Айронклад нужен `game/images/ui/actions/ironclad_talk.webp`. Рисунок ironclad_visit используется для работы у наковальни.
