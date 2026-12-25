@@ -83,6 +83,9 @@ testcase guild_forest_smoke:
     assert eval not inventory_has("silverleaf")
     run Function(renpy.save, "guild-stream-smoke")
     click "Сразиться со слизнем вместе с Аурелией"
+    advance until screen "stream_training" timeout 15
+    click "Дальше"
+    click "Пропустить"
     advance until id "squad_menu_attack" timeout 15
     assert eval set(squad_battle.units) == {"nyra", "momo", "aurelia", "enemy_0"}
     assert eval squad_members == ("momo", None, None, None)
@@ -172,6 +175,9 @@ testcase guild_forest_combat_smoke:
     click "Перевернуть парные листья"
     click pos (1280, 650) until "Сразиться со слизнем вместе с Аурелией" timeout 15
     click "Сразиться со слизнем вместе с Аурелией"
+    advance until screen "stream_training" timeout 15
+    click "Дальше"
+    click "Пропустить"
     advance until id "squad_menu_attack" timeout 15
     assert eval squad_battle.units["aurelia"]["side"] == "ally"
     assert eval squad_battle.actor == "nyra"
@@ -203,5 +209,144 @@ testcase guild_farewell:
     click id "academy_to_academy_hall"
     pause until screen "say"
     assert eval renpy.showing("liriel") and not liriel_farewell_pending
+    advance until id "quest_row_guild_web_nest"
+    assert eval web_stage=="board"
+    click id "quest_row_guild_web_nest"
+    click id "quest_accept"
+    advance until id "equipment_apply"
+    click id "equipment_apply"
+    assert eval equipment_loadout()["main_hand"]==web_equipment["gear_guild_torch"]
+    click id "player_panel_close"
     advance until id "hud_inventory"
-    assert eval world_state["current_location"]=="academy_hall"
+    assert eval web_stage=="evening"
+
+label web_checks_start:
+    $ world_state["current_location"] = "dormitory_5"
+    $ day_01_completed = True
+    $ guild_registered = True
+    $ calendar_start_day(4,1)
+    $ quest_runs[guild_herb_order] = [{"state":"claimed","period":0,"progress":{0:3},"deadline":None}]
+    $ web_stage = "board"
+    $ quest_accept("guild_web_nest")
+    $ web_stage = "hunt"
+    $ web_book_received = True
+    python:
+        web_invite()
+        assert "momo" in squad_members and "aurelia" in squad_members
+        assert web_issue("gear_guild_torch")
+        assert gear_instances[equipment_serial]["effects"][0]["effect_id"]=="burn"
+        assert web_issue("gear_guild_guard") and web_issue("gear_guild_fists")
+        t = GuildBreakfastTiming()
+        for radius in (14,12,10,8,6):
+            assert t.radius==radius
+            t.complete_toss(90)
+            result = t.complete_toss(100)
+        assert result==100
+        for pack in web_waves:
+            b = SquadCombat(pack[0],None,1,None,pack[1:])
+            assert len(b.living("enemy"))==len(pack)
+            web_award(pack,1)
+        assert inventory_has(web_set[0]) and inventory_has("queen_eye")
+        assert quest_status("guild_web_nest")=="ready" and web_stage=="report"
+        for k in web_set:
+            if not inventory_has(k):
+                assert web_pack(k)
+            stack = next(s for s in inventory["slots"]["equipment"] if s and s[0]==k)
+            equipment_set(item_database[k]["slot"],stack[2])
+        assert gear_totals(equipment_loadout())["spd"]>=3
+    jump room_books
+
+testcase web_contract_rewards:
+    run Language(None)
+    run Start("web_checks_start")
+    advance until id "shelf_read_stance"
+    run SetVariable("web_previous_points",character_skill_points["nyra"])
+    click id "shelf_read_stance"
+    assert eval "stance" in shelf_read and character_skill_points["nyra"]==web_previous_points+1
+    click id "player_panel_close"
+    advance until id "hud_inventory"
+    run SetDict(world_state,"current_location","academy_guild")
+    run SetVariable("web_before_liriel",character_friendship("liriel"))
+    run Jump("guild_liriel_visit")
+    advance until id "guild_liriel"
+    assert eval web_stage=="done" and quest_completed("guild_web_nest") and not inventory_has("queen_eye")
+    assert eval character_friendship("liriel")==min(100,web_before_liriel+5) and inventory_has("mana_potion",2) and inventory_has("health_potion",3)
+
+label web_school_start:
+    $ calendar_start_day(4,1)
+    $ day_01_completed = guild_registered = True
+    $ web_stage = "books"
+    $ web_day = 2
+    $ world_state["current_location"] = "dormitory_5"
+    jump academy_location
+
+testcase web_school_trip:
+    run Language(None)
+    run Start("web_school_start")
+    advance until screen "choice"
+    click "Принять душ вместе с Момо"
+    advance until screen "kitchen_timing"
+    run SetField(web_timing,"step_size",0)
+    run SetField(web_timing,"step",web_timing.center)
+    click id "kitchen_timing_hit"
+    pause 0.45
+    run SetField(web_timing,"step",web_timing.center)
+    click id "kitchen_timing_hit"
+    pause 0.45
+    run SetField(web_timing,"step",web_timing.center)
+    click id "kitchen_timing_hit"
+    pause 0.45
+    run SetField(web_timing,"step",web_timing.center)
+    click id "kitchen_timing_hit"
+    pause 0.45
+    run SetField(web_timing,"step",web_timing.center)
+    click id "kitchen_timing_hit"
+    pause 0.45
+    advance until screen "choice"
+    click "Он будет ходить реже."
+    advance until screen "choice"
+    click "Исцелить навыком и ударить оружием."
+    advance until screen "choice"
+    click "Нанести ловушку и обход на карту."
+    advance until id "academy_to_academy_guild"
+    assert eval web_stage=="brief" and game_calendar["hour"]==15 and kitchen_knows_recipe("walnut_porridge")
+    assert eval "momo" in squad_members and "aurelia" in squad_members
+    click id "academy_to_academy_guild"
+    click id "guild_liriel"
+    advance until id "equipment_apply"
+    click id "equipment_apply"
+    click id "player_panel_close"
+    click id "equipment_apply"
+    click id "player_panel_close"
+    advance until screen "member_growth"
+    click id "player_panel_close"
+    advance until screen "web_arrange"
+    click id "player_panel_close"
+    advance until id "guild_liriel"
+    assert eval web_stage=="hunt" and equipment_loadout("aurelia")["off_hand"] and equipment_loadout("momo")["main_hand"]
+
+label web_route_start:
+    $ day_01_completed = guild_registered = dungeon_combat_taught = True
+    $ calendar_start_day(4,1)
+    $ calendar_set_hour(15)
+    $ player["stats"].update(atk=99,spd=100,eva=80)
+    $ world_state["current_location"] = "beginner_forest"
+    $ web_stage = "hunt"
+    $ web_invite()
+    jump academy_location
+
+testcase web_nest_entry:
+    run Language(None)
+    run Start("web_route_start")
+    click id "web_nest"
+    advance until id "web_fight"
+    click id "web_fight"
+    pause until id "squad_menu_attack"
+    click id "squad_menu_attack"
+    click id "squad_action_quick"
+    click id "squad_confirm"
+    advance until id "web_exit"
+    assert eval web_wave==1 and monster_victories("silk_spider")==1
+    click id "web_exit"
+    pause until id "web_nest"
+    assert eval game_calendar["hour"]==16
