@@ -62,6 +62,8 @@ init python:
             if quest_status("academy_library_dust") == "accepted":
                 activities.append(("library_dust", _("Протереть полки"), Jump("academy_library_clean")))
         elif location == "academy_guild":
+            if web_stage=="done":
+                activities.append(("field_patrol",_("Личные дела"),Jump("field_patrol")))
             activities.extend((
                 ("guild_liriel", _("Поговорить с Лириэль"), Jump("guild_liriel_visit")),
                 ("expedition_trade", _("Лавка экспедиций"), Jump("expedition_trader")),

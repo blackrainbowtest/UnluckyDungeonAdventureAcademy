@@ -110,7 +110,7 @@ label last_bus_6:
     "Из клетки вырываются светящиеся мотыльки. Один из людей в чёрном шепчет твоё имя."
     menu:
         "Выбить фонари и напасть":
-            call bus_fight(("cave_moth","cave_moth","venom_spider"),"forest")
+            call bus_fight(bus_packs["cave_moth"],"forest")
             if _return=="retry":
                 return "retry"
             $ bus_flags["robe"] = True
@@ -154,14 +154,14 @@ label last_bus_7:
         "Купить кирку в магазине и вернуться" if not inventory_has("pickaxe"):
             return "retry"
         "Подпереть свод рудой · один удар киркой" if inventory_has("pickaxe"):
-            call bus_fight(("beetle","beetle"))
+            call bus_fight(bus_packs["beetle"])
             if _return=="retry":
                 return "retry"
             $ inventory_use_tool("pickaxe")
             $ bus_flags["supports"] = True
         "Ответить тремя ударами и направить жуков к завалу":
             "Жуки прогрызают проход. За последним шахтёром из темноты выбирается матка."
-            call bus_fight(("crystal_crab","beetle","beetle"))
+            call bus_fight(bus_packs["crystal_crab"])
             if _return=="retry":
                 return "retry"
             if inventory_has("pickaxe"):
@@ -178,7 +178,7 @@ label last_bus_8:
         "Оранжерея · переплести корни в изгородь":
             scene expression location_backdrop("images/locations/greenhouse.webp",_("Оранжерея"))
             nyra "Подрежем только те побеги, что тянутся к стеклу!"
-            call bus_fight(("rootling","sporecap"),"forest")
+            call bus_fight(bus_packs["rootling"],"forest")
             if _return=="retry":
                 return "retry"
             $ bus_flags["garden"] = True
@@ -186,7 +186,7 @@ label last_bus_8:
         "Обсерватория · увести стеклянных скатов зеркалом":
             scene expression location_backdrop("images/locations/observatory.webp",_("Обсерватория"))
             nyra "Аурелия, поворачивай зеркало! Я разберусь с теми, кто летит на свет."
-            call bus_fight(("mana_wisp","cave_moth"),"forest")
+            call bus_fight(bus_packs["mana_wisp"],"forest")
             if _return=="retry":
                 return "retry"
             "Скаты послушно уходят за отражением луны. Внизу лопаются стёкла оранжереи."
@@ -204,12 +204,12 @@ label last_bus_9:
     menu:
         "Показать список Риот и доверить ей погоню":
             riot "Я поведу. А ты держи меня за руку, ладно?"
-            call bus_fight(("cave_bat","cave_bat"),"forest")
+            call bus_fight(bus_packs["cave_bat"],"forest")
             if _return=="retry":
                 return "retry"
             $ bus_flags["trust"] = True
         "Спрятать список и срезать путь":
-            call bus_fight(("blade_stalker","cave_bat"),"forest")
+            call bus_fight(bus_packs["blade_stalker"],"forest")
             if _return=="retry":
                 return "retry"
             nyra "Если это ловушка, пусть захлопнется на мне."
@@ -254,7 +254,7 @@ label last_bus_11:
             $ bus_flags["bells"] = True
         "Удержать гончих в круге света, пока выходят дети":
             aurelia "Бейте только теней на стенах. Собаки их боятся!"
-            call bus_fight(("shade_hound","shade_hound","mana_wisp"),"forest")
+            call bus_fight(bus_packs["shade_hound"],"forest")
             if _return=="retry":
                 return "retry"
             $ bus_flags["bells"] = True
@@ -274,7 +274,7 @@ label last_bus_12:
             $ bus_flags["families"] = True
             "Женщина с детской варежкой в руках освобождает место у колокола."
         "Пройти через ремонтный цех":
-            call bus_fight(("basalt_construct","beetle"))
+            call bus_fight(bus_packs["basalt_construct"])
             if _return=="retry":
                 return "retry"
             $ bus_flags["bells"] = False
@@ -350,10 +350,13 @@ label last_bus_14:
         nyra "Ждём третьего круга… Сейчас!"
     riot "Слева! Он расправляет крылья!"
     nyra "Выберем, куда бить. Крылья прикрывают сердце. Когда замахнётся хвостом, ударим по отмеченной части. Перед выдохом цельтесь в голову!"
-    call bus_fight(("vishap",),"boss_room")
+    call bus_fight(bus_packs["vishap"],"boss_room")
     if _return=="retry":
         return "retry"
     "Вишап поднимается. С потолка сыплется щебень. В открытых дверях видна рука кондуктора. Он вышел первым, чтобы держать дверь для остальных."
+    if patrol_reunion:
+        nyra "Место у окна свободно. Я проверила, все на месте. Теперь я подержу дверь."
+        "Кондуктор смотрит на пробитый полумесяц и впервые за четырнадцать лет отпускает поручень."
     nyra "Я знаю, кого ты не досчитался. Себя."
     menu:
         "Перенести вес свода на колокола и отпустить Вишапа" if bus_flags.get("bells"):
