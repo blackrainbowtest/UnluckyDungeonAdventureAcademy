@@ -3,6 +3,7 @@ screen training_dungeon_map():
     use dungeon_room_map(training_dungeon_rooms, current_room, "training", enemy_id=training_room_enemy(current_room))
 
 screen training_dungeon_actions():
+    use poke_sprite("nyra","nyra","nyra curious")
     $ room_id = training_run["room"]
     $ room = training_dungeon_rooms[room_id]
     $ enemy_id = training_room_enemy(room_id)

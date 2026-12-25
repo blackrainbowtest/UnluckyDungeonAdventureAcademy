@@ -109,3 +109,55 @@ transform sprite_nervous:
     linear 0.07 xoffset -4
     easeout 0.08 xoffset 0
     xoffset 0
+
+# Only free exploration accepts taps. Story sprites and combat controls keep their own actions.
+default poke_location = None
+default poke_counts = {}
+
+init python:
+    def poke_enter(area, room):
+        global poke_location, poke_counts
+        if poke_location != (area,room):
+            poke_location = (area,room)
+            poke_counts = {}
+
+    def poke_visible(who):
+        return poke_counts.get(who,0)<8
+
+    def poke_character(who, tag=None):
+        if not poke_visible(who):
+            return
+        count = poke_counts.get(who,0)+1
+        poke_counts[who] = count
+        if count==4:
+            line = {"nyra":_("Эй! Четыре раза! Я вообще-то пытаюсь сосредоточиться!"),
+                    "momo":_("Щекотно же! Ещё раз — и я за себя не отвечаю!"),
+                    "aurelia":_("Найра, у меня, между прочим, тоже есть локти."),
+                    "ironclad":_("Руки побереги. Они тебе ещё у наковальни понадобятся."),
+                    "morvel":_("Ещё немного, и я вспомню одно очень смешное проклятие."),
+                    "director":_("Кажется, я достаточно ясно попросила мне не мешать.")}.get(who,_("Эй, хватит меня тыкать!"))
+            renpy.notify(character_short_name(who)+" — "+line)
+        elif count==8:
+            renpy.notify(character_short_name(who)+" — "+(_("Всё! Дальше сама карту читай!") if who=="nyra" and poke_location[0]=="cave" else _("Всё, с меня хватит. Увидимся позже!")))
+        if tag and renpy.showing(tag):
+            if count==8:
+                renpy.hide(tag)
+            elif tag=="aurelia_seated":
+                renpy.show(tag,what=Transform(game_art(character_sprite_path(who,"cafeteria_seated")),xysize=(config.screen_width,config.screen_height)),at_list=[sprite_shake])
+            else:
+                placement = nyra_courtyard_position if who=="nyra" else partner_position
+                renpy.show((tag,)+(renpy.get_attributes(tag) or ()),at_list=[placement,sprite_shake])
+
+screen poke_sprite(who,tag,art):
+    $ bounds = renpy.get_image_bounds(tag) if poke_visible(who) else None
+    if bounds:
+        button:
+            id ("poke_"+who)
+            pos (int(bounds[0]),int(bounds[1]))
+            xysize (int(bounds[2]),int(bounds[3]))
+            padding (0,0)
+            background None
+            hover_background None
+            focus_mask Transform(art)
+            alt character_short_name(who)
+            action Function(poke_character,who,tag)

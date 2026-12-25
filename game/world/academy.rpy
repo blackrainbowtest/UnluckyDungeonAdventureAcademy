@@ -89,6 +89,7 @@ label academy_location:
             jump web_invitation
         hide liriel
     $ location_id = world_state["current_location"]
+    $ poke_enter("academy",location_id)
     if location_id == "main_gate":
         $ guild_gate_tutorial = False
     $ quest_visit(location_id)
@@ -125,6 +126,11 @@ label academy_location:
     jump academy_location_story_events
 
 label academy_location_hud:
+    $ poke_enter("academy",world_state["current_location"])
+    python:
+        for poke_tag in ("director","ironclad","morvel","aurelia_seated"):
+            if renpy.showing(poke_tag) and not poke_visible("aurelia" if poke_tag=="aurelia_seated" else poke_tag):
+                renpy.hide(poke_tag)
     window hide
     call screen hud(location_title=location_title)
     return

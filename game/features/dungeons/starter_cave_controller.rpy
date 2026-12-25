@@ -71,7 +71,9 @@ label starter_cave_entry:
 
 label starter_cave_explore:
     scene expression starter_cave_backdrop(starter_cave_state["room"])
-    show nyra holding_map at nyra_courtyard_position
+    $ poke_enter("cave",starter_cave_state["room"])
+    if poke_visible("nyra"):
+        show nyra holding_map at nyra_courtyard_position
     $ cave_here = starter_cave_state["room"]
     $ cave_target = starter_cave_room_enemy(cave_here)
     if cave_target and starter_cave_current_rooms()[cave_here].get("boss") and cave_here not in starter_cave_state.get("sealed",()):

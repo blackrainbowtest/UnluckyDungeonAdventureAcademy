@@ -1,4 +1,6 @@
 screen starter_cave_actions(interactive=True):
+    if interactive:
+        use poke_sprite("nyra","nyra","nyra holding_map")
     $ room_id = starter_cave_state["room"]
     $ room = starter_cave_current_rooms()[room_id]
     $ enemy_id = starter_cave_room_enemy(room_id)

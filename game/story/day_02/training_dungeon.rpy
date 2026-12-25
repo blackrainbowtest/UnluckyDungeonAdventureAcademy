@@ -38,7 +38,9 @@ label training_dungeon_explore:
     $ training_room = training_dungeon_rooms[training_run["room"]]
     $ training_background = "images/locations/dungeons/{}.webp".format(training_room["background"])
     scene expression location_backdrop(training_background, training_room["name"], fallback="images/locations/training_dungeon.webp")
-    show nyra curious at nyra_courtyard_position
+    $ poke_enter("training",training_run["room"])
+    if poke_visible("nyra"):
+        show nyra curious at nyra_courtyard_position
     show screen training_dungeon_map
     window hide
     call screen training_dungeon_actions
