@@ -3,7 +3,7 @@ screen starter_cave_actions(interactive=True):
     $ room = starter_cave_current_rooms()[room_id]
     $ enemy_id = starter_cave_room_enemy(room_id)
     $ blocker = starter_cave_room_blocker(room_id)
-    $ aggressive = starter_cave_enemy_aggressive(enemy_id, room_id)
+    $ aggressive = starter_cave_enemy_aggressive(enemy_id, room_id) or bool(enemy_id and room.get("boss"))
     $ finding_id = starter_cave_room_finding(room_id)
     $ finding_status = starter_cave_state["findings"].get(finding_id)
     $ defeated_bosses, total_bosses = starter_cave_boss_progress()
@@ -15,7 +15,7 @@ screen starter_cave_actions(interactive=True):
         yalign 0.43
         xsize panel_width
         padding (24, 22)
-        background Solid("#141C25F5")
+        background Frame(inventory_art+"inventory_panel.webp",85,85)
 
         vbox:
             spacing 14
@@ -35,17 +35,9 @@ screen starter_cave_actions(interactive=True):
                     text _("Противников в комнате: [group_size]") id "starter_cave_group_size" color "#FFD992" size 29
                 if aggressive:
                     text _("Агрессивный противник. Победи его, чтобы пройти дальше.") id "starter_cave_aggressive" color "#FFD891" size 26
-                textbutton _("Сразиться"):
-                    id "starter_cave_fight"
-                    style "starter_cave_button"
-                    sensitive interactive
-                    action Return(("fight", enemy_id))
-                if blocker and not aggressive and player_talent("stealth") == "invisibility":
-                    textbutton _("Невидимость ([training_invisibility_cost] MP)"):
-                        id "starter_cave_bypass"
-                        style "starter_cave_button"
-                        sensitive (interactive and player["mp"] >= training_invisibility_cost)
-                        action Return(("bypass", enemy_id))
+                use travel_button("starter_cave_fight", _("Сразиться"), Return(("fight",enemy_id)),travel_width,enabled=interactive)
+                if blocker and not aggressive and not room.get("boss") and player_talent("stealth") == "invisibility":
+                    use travel_button("starter_cave_bypass", _("Невидимость ([training_invisibility_cost] MP)"), Return(("bypass",enemy_id)),travel_width,enabled=interactive and player["mp"]>=training_invisibility_cost)
 
             if room_id == "entrance":
                 use travel_button("starter_cave_leave", _("Выйти на площадку"), Return(("flee", None)),
@@ -96,7 +88,10 @@ screen starter_cave_finding_actions(room_id, finding_id, status):
             if problem:
                 text renpy.translate_string(problem) id "starter_cave_harvest_problem" style "starter_cave_finding_status"
         elif status == "depleted":
-            text renpy.translate_string(finding["depleted_text"]) style "starter_cave_finding_status"
+            if finding.get("tool") or finding.get("map_icon")=="potion.webp":
+                add Transform(cave_empty_art(finding),xysize=(size*2,size*2),fit="contain")
+            else:
+                text renpy.translate_string(finding["depleted_text"]) style "starter_cave_finding_status"
         elif room_id not in starter_cave_state.get("empty_searched", ()):
             use starter_cave_finding_tile("starter_cave_inspect", _("Осмотреться"), "inspect",
                 Return(("inspect", finding_id)), True, size)
@@ -132,6 +127,7 @@ style starter_cave_finding_status:
 
 
 screen starter_cave_map():
+    default last_tap = (None,0)
     $ current_room = starter_cave_state["room"]
     $ rooms = starter_cave_current_rooms()
     $ markers = {}
@@ -140,13 +136,15 @@ screen starter_cave_map():
             $ markers[room_id] = ("boss.webp", "◆", "#E2C681", (10, 10), 1.0)
         $ finding_id = starter_cave_room_finding(room_id)
         $ status = starter_cave_state["findings"].get(finding_id)
+        if cave_door_locked(room_id):
+            $ markers[room_id] = ("lock.webp","", "#ffce58",(39,39),1.)
         if status and room_id not in markers:
             $ finding_icon = starter_cave_findings[finding_id]["map_icon"]
             $ markers[room_id] = (finding_icon, "■", "#BFDCE5", (68, 68), 0.35 if status == "depleted" else 1.0)
     use dungeon_room_map(rooms, current_room, "starter_cave", markers, starter_cave_room_enemy(current_room))
 
 screen starter_cave_map_icon(room_id, filename, symbol, tint, offset, opacity=1.0):
-    $ path = "images/ui/starter_cave/" + filename
+    $ path = "images/ui/hud/ui_lock.webp" if filename=="lock.webp" else "images/ui/starter_cave/" + filename
     fixed:
         id ("starter_cave_icon_" + room_id)
         pos offset
@@ -171,5 +169,10 @@ screen cave_travel_link(room_id,room,direction,travel_width,interactive):
     if risk is not None and len(set(room["route_risks"].values())) > 1:
         $ route_label = _("короткий путь") if risk == max(room["route_risks"].values()) else (_("усиленные враги") if risk else _("длинный путь"))
         $ direction_label = "{} · {}".format(renpy.translate_string(direction_label), renpy.translate_string(route_label))
-    use travel_button("starter_cave_" + direction, direction_label,
+    if cave_door_locked(destination):
+        use travel_button("starter_cave_door",_("Взломать дверь"),Return(("door",destination)),travel_width,enabled=interactive)
+    else:
+        if starter_cave_current_rooms()[destination].get("vault"):
+            $ direction_label = _("В кладовую")
+        use travel_button("starter_cave_" + direction, direction_label,
                       Return(("move", destination)), travel_width, direction=direction, enabled=can_move)

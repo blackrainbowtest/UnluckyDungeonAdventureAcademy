@@ -73,6 +73,7 @@ init python:
             return used
         actor = battle.actor
         action, target, result = battle.outcome or (None, None, None)
+        combat_fx(action,result)
         physical = "normal" if action == "part" else action
         approach, hold, windup, backswing, distance, shake = battle_motion.get(
             physical, (0, battle_visual_timing["effect"], 0, 0, 0, battle_motion["normal"][-1]))

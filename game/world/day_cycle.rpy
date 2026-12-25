@@ -17,6 +17,7 @@ init python:
 
     def calendar_sleep_until(day, month):
         calendar_start_day(day, month)
+        game_fx('dawn')
         energy_restore(energy_capacity + equipment_bonus("max_energy"))
         change_player_hp(player.get("max_hp", player_start_max_hp))
         change_player_mp(player.get("max_mp", player_start_max_mp))

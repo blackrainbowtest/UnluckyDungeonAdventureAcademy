@@ -72,17 +72,38 @@ label starter_cave_entry:
 label starter_cave_explore:
     scene expression starter_cave_backdrop(starter_cave_state["room"])
     show nyra holding_map at nyra_courtyard_position
+    $ cave_here = starter_cave_state["room"]
+    $ cave_target = starter_cave_room_enemy(cave_here)
+    if cave_target and starter_cave_current_rooms()[cave_here].get("boss") and cave_here not in starter_cave_state.get("sealed",()):
+        $ starter_cave_state.setdefault("sealed",[]).append(cave_here)
+        window auto
+        nyra "Слышали? Двери за нами захлопнулись. Пока не одолеем босса, отсюда не выйти."
+    if cave_target and not starter_cave_current_rooms()[cave_here].get("boss") and starter_cave_enemy_aggressive(cave_target,cave_here):
+        $ renpy.notify(_("Засада! Противник нападает."))
+        jump starter_cave_fight
     show screen starter_cave_map
     window hide
     call screen starter_cave_actions
     $ cave_action, cave_target = _return
+    hide screen starter_cave_map
 
     if cave_action == "flee":
         jump starter_cave_exit
     if cave_action == "move":
         $ starter_cave_move(cave_target)
+    elif cave_action == "route":
+        $ cave_route(cave_target)
+    elif cave_action == "door":
+        if not inventory_has("lockpick"):
+            $ renpy.notify(_("Для потайной двери нужна отмычка."))
+        else:
+            call start_lockpicking(cave_target,"common",_("Потайная дверь"),starter_cave_state["locks"])
+            if _return:
+                $ starter_cave_move(cave_target)
     elif cave_action == "inspect":
         $ cave_description = starter_cave_discover(cave_target)
+        if cave_search_door():
+            $ cave_description = _("За осыпью обнаружилась запертая дверь. На карте отмечена кладовая.")
         show screen starter_cave_actions(interactive=False)
         window auto
         "[cave_description!t]"
@@ -109,7 +130,14 @@ label starter_cave_explore:
             call start_lockpicking(cave_target, cave_finding["lock"]["rarity"], cave_finding["name"], starter_cave_state["locks"]) from starter_cave_after_lockpicking
             if not _return:
                 jump starter_cave_explore
+        if starter_cave_findings[cave_target].get("tool") and not starter_cave_state["hazards"].get(cave_target) and cave_target not in starter_cave_state.get("strikes",{}):
+            $ mine_spots = renpy.random.sample([(265,338),(425,246),(515,412),(366,443),(490,320)],3)
+            call screen cave_mine(cave_target,mine_spots)
+            $ starter_cave_state.setdefault("strikes",{})[cave_target] = _return
         $ cave_hazard = starter_cave_harvest(cave_target)
+        if isinstance(cave_hazard,tuple) and cave_hazard[0]=="collect" and cave_hazard[1]:
+            call screen cave_finds(cave_hazard[1])
+            call room_absorb(cave_hazard[1],cave_hazard[1],"cave")
         if isinstance(cave_hazard, tuple) and cave_hazard[0] == "chest":
             $ room_found = dict(cave_hazard[1]["items"])
             if cave_hazard[1]["gold"]:

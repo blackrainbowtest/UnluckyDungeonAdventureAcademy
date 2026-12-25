@@ -68,6 +68,7 @@ testcase cave_depth_smoke:
     run Language(None)
     run Function(cave_depth_check_layouts)
     run Start("dungeon_reveal_smoke_start")
+    run Function(calendar_set_hour,12)
     run Function(guild_test_unlock, "C")
     run SetDict(player, "level", 5)
     click id "starter_cave_entry"
@@ -120,6 +121,7 @@ testcase cave_depth_smoke:
 testcase cave_aggression_smoke:
     run Language(None)
     run Start("dungeon_reveal_smoke_start")
+    run Function(calendar_set_hour,12)
     run Function(guild_test_unlock, "D")
     click id "starter_cave_entry"
     click "Средняя · 8 комн."
@@ -133,17 +135,19 @@ testcase cave_aggression_smoke:
     run SetDict(starter_cave_current_rooms()[renpy.session["cave_side_room"]], "enemy", "venom_spider")
     run SetDict(starter_cave_current_rooms()[renpy.session["cave_side_room"]], "group_support", ())
     click id ("starter_cave_" + renpy.session["cave_side"])
-    assert id "starter_cave_aggressive"
+    advance until id "squad_menu_magic" timeout 15
     assert not id "starter_cave_bypass"
     assert eval not starter_cave_can_move(renpy.session["cave_side_room"], "forward")
     assert eval starter_cave_can_move(renpy.session["cave_side_room"], starter_cave_opposite[renpy.session["cave_side"]])
     run Function(starter_cave_move, starter_cave_current_rooms()[renpy.session["cave_side_room"]]["links"]["forward"])
     assert eval starter_cave_state["room"] == renpy.session["cave_side_room"]
     assert eval not starter_cave_bypass("venom_spider")
-    click id "starter_cave_fight"
+    run Function(bus_test_weaken)
     click id "squad_menu_magic"
     click id "squad_action_spell"
     click id "squad_confirm"
+    pause until id "room_claim" timeout 18
+    click id "room_claim"
     advance until id "starter_cave_forward"
     assert not id "starter_cave_aggressive"
     assert eval starter_cave_can_move(renpy.session["cave_side_room"], "forward")
@@ -165,7 +169,7 @@ label cave_two_bosses_smoke_start:
 testcase cave_two_bosses_smoke:
     run Language(None)
     run Start("cave_two_bosses_smoke_start")
-    assert id "starter_cave_boss_progress"
+    advance until id "starter_cave_boss_progress"
     assert id "starter_cave_icon_guardian_hall"
     assert id "starter_cave_icon_basalt_hall"
     assert eval starter_cave_boss_progress() == (0, 2)
@@ -173,6 +177,8 @@ testcase cave_two_bosses_smoke:
     click id "squad_menu_magic"
     click id "squad_action_spell"
     click id "squad_confirm"
+    pause until id "room_claim" timeout 18
+    click id "room_claim"
     advance until id "starter_cave_inspect"
     assert eval starter_cave_boss_progress() == (1, 2) and not starter_cave_state["completed"]
     assert not id "starter_cave_icon_guardian_hall"
@@ -180,11 +186,14 @@ testcase cave_two_bosses_smoke:
     assert eval starter_cave_room_finding("guardian_hall") == "guardian_chest"
     click id "starter_cave_right"
     click id "starter_cave_right"
+    advance until id "starter_cave_fight"
     assert eval starter_cave_state["room"] == "basalt_hall"
     click id "starter_cave_fight"
     click id "squad_menu_magic"
     click id "squad_action_spell"
     click id "squad_confirm"
+    pause until id "room_claim" timeout 18
+    click id "room_claim"
     advance until id "starter_cave_completed"
     assert eval starter_cave_boss_progress() == (2, 2) and starter_cave_state["completed"]
     assert eval starter_cave_room_finding("basalt_hall") == "basalt_chest"

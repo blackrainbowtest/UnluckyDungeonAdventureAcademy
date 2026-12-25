@@ -74,6 +74,14 @@ screen dungeon_map_nodes(rooms, current_room, id_prefix, markers, origin):
                         size 46
                         color "#58EB78"
 
+                if id_prefix=="starter_cave" and not active:
+                    button:
+                        id ("cave_node_"+room_id)
+                        xysize (112,112)
+                        background None
+                        hover_background Solid("#ffda7b35")
+                        action Function(cave_double_tap,room_id)
+
 label dungeon_hide_expedition_scene:
     hide nyra
     hide nyra

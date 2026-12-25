@@ -89,6 +89,8 @@ init python:
         return renpy.translate_string(title)
 
     def squad_battle_action_note(battle, actor, action):
+        if action=="retreat" and battle.background_kind=="boss_room":
+            return _("Двери заперты")
         if not battle.actions_left(battle.action_pool(action)):
             return _("Действие потрачено")
         if action == "spell" and actor["mp"] < aw_mana(actor,training_spell_cost):
@@ -645,7 +647,7 @@ init python:
     def combat_statuses(unit):
         rows = []
         for key,turns in unit["effects"].items():
-            name,_,tick = dungeon_effect_specs[key]
+            name,duration,tick = dungeon_effect_specs[key]
             title = renpy.translate_string(name)
             if tick:
                 title += " · −{} HP/ход".format(tick)

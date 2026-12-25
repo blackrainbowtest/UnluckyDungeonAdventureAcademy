@@ -125,40 +125,24 @@ screen academy_activity_buttons(guests):
     $ activities = academy_room_interactions(location, period, guests)
     $ suggested_action = momo_morning_hud_target() if momo_morning_stage else quest_local_action(location)
 
-    vbox:
-        xalign 1.0
-        xoffset (-60 if touch else -36)
-        ycenter 0.5
-        xsize travel_width
-        spacing (13 if touch else 10)
-        at Transform(alpha=0.9)
-
-        if not momo_morning_stage and location in ("academy_courtyard", "training_grounds"):
-            $ map_guided = next_location is not None and not any(destination == next_location and enabled
-                                                               for _, _, destination, enabled, _ in travel_options)
-            use travel_button("academy_routes", _("Маршруты по академии"), Show("world_map"), travel_width, guided=(map_guided or guild_gate_tutorial))
-
-        for button_id, title, destination, enabled, direction in travel_options:
-            $ guided = destination == next_location and next_location is not None
-            $ travel_action = None
-            if enabled:
-                if momo_morning_stage in momo_morning_travel_reminders:
-                    $ travel_action = Jump("momo_morning_remind_before_leaving")
-                elif momo_morning_stage and next_location is not None and destination != next_location:
-                    $ travel_action = Jump("momo_morning_wrong_way")
-                elif academy_refusal(destination):
-                    $ travel_action = [SetVariable("academy_stay_reason", academy_refusal(destination)), Jump("academy_stay")]
-                else:
-                    $ travel_action = [SetDict(world_state, "current_location", destination), Jump("academy_location")]
-            use travel_button(button_id, title, travel_action, travel_width, direction=direction, enabled=enabled, guided=guided)
+    if location=="academy_courtyard" and len(travel_options)>7:
+        viewport:
+            align (.98,.52)
+            xysize (travel_width+46,960)
+            mousewheel True
+            draggable True
+            scrollbars "vertical"
+            use academy_route_list(location,travel_options,next_location,travel_width,touch)
+    else:
+        use academy_route_list(location,travel_options,next_location,travel_width,touch)
     if activities or (not momo_morning_stage and location in ("training_grounds","beginner_forest")):
         vbox:
             xalign 0.49
-            ycenter 0.69
+            ycenter (0.5 if location=="training_grounds" and not training_permit else 0.69)
             spacing 16
             at Transform(alpha=0.9)
 
-            if location == "training_grounds":
+            if location == "training_grounds" and training_permit:
                 use academy_dungeon_tiles(training_permit and period in ("day", "evening"), touch, suggested_action,
                                          can_wait=(training_permit and period == "morning"))
             if location=="beginner_forest" and not momo_morning_stage:
@@ -378,3 +362,31 @@ style location_activity_button_text is academy_activity_button_text:
 style location_activity_button_text:
     variant "touch"
     size 37
+
+screen academy_route_list(location,travel_options,next_location,travel_width,touch):
+    vbox:
+        xalign 1.0
+        xoffset (-60 if touch else -36)
+        yalign (0.0 if location=="academy_courtyard" and len(travel_options)>7 else 0.5)
+        xsize travel_width
+        spacing (13 if touch else 10)
+        at Transform(alpha=0.9)
+
+        if not momo_morning_stage and location in ("academy_courtyard", "training_grounds"):
+            $ map_guided = next_location is not None and not any(destination == next_location and enabled
+                                                               for _, _, destination, enabled, _ in travel_options)
+            use travel_button("academy_routes", _("Маршруты по академии"), Show("world_map"), travel_width, guided=(map_guided or guild_gate_tutorial))
+
+        for button_id, title, destination, enabled, direction in travel_options:
+            $ guided = destination == next_location and next_location is not None
+            $ travel_action = None
+            if enabled:
+                if momo_morning_stage in momo_morning_travel_reminders:
+                    $ travel_action = Jump("momo_morning_remind_before_leaving")
+                elif momo_morning_stage and next_location is not None and destination != next_location:
+                    $ travel_action = Jump("momo_morning_wrong_way")
+                elif academy_refusal(destination):
+                    $ travel_action = [SetVariable("academy_stay_reason", academy_refusal(destination)), Jump("academy_stay")]
+                else:
+                    $ travel_action = [SetDict(world_state, "current_location", destination), Jump("academy_location")]
+            use travel_button(button_id, title, travel_action, travel_width, direction=direction, enabled=enabled, guided=guided)

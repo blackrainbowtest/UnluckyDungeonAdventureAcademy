@@ -189,4 +189,8 @@ testcase quest_copper_source_smoke:
     run SetDict(starter_cave_state, "hazards", {})
     run SetDict(starter_cave_state, "mining_yields", {"ore_vein": 2})
     click id "starter_cave_harvest"
+    click id "vein_hit"
+    click id "vein_hit"
+    click id "vein_hit"
+    pause until id "starter_cave_forward"
     assert eval inventory_count("copper_ore") == 2 and quest_status("test_copper") == "ready"

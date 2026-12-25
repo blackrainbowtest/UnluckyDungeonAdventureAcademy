@@ -95,6 +95,8 @@ screen nyra_equipment_contents(sheet, panel_width, panel_height, owner="nyra"):
                             left_bar Solid("#FFE4A3")
                             right_bar Solid("#60493D")
                             thumb None
+                    elif any(not equipment_is_worn(candidate) and equipment_durability(candidate) and gear_level_ok(candidate,owner) for candidate in equipment_choices(slot_id)):
+                        text "●" align (.96,.0) size 29 color "#FFDB38" outlines [(2,"#39251c",0,0)]
                     text slot_name:
                         align (0.5, 1.0 if stack else 0.5)
                         xmaximum 120
