@@ -128,8 +128,11 @@ init python:
             value += unit.get("tonics",{}).get(key,(0,0))[0]
             if key == "def" and "armor_break" in unit["effects"]:
                 return value * 80 // 100
-            if key == "atk" and "rally" in unit["effects"]:
-                return value + 3
+            if key == "atk":
+                if "rally" in unit["effects"]:
+                    value += 3
+                if "burn" in unit["effects"]:
+                    value = value*9//10
             return value
 
         def effective_speed(self, unit):
@@ -584,7 +587,7 @@ init python:
 
         def enemy_strike(self, actor, target, charged):
             data = actor["data"]
-            attack = data["charged_attack"] if charged else self.stat(actor, "atk")
+            attack = data["charged_attack"] * (90 if "burn" in actor["effects"] else 100)//100 if charged else self.stat(actor, "atk")
             if actor["hp"] * 2 <= actor["max_hp"]:
                 attack += data.get("rage", 0)
             evasion = 5 + 3 * self.stat(target, "eva") - self.stat(actor, "spd")

@@ -233,6 +233,8 @@ screen gear_description(data):
         if data.get("set_id"):
             $ title = gear_set_names[data["set_id"]]
             text _("Комплект · [title]") size 28 color "#99EBA8"
+            if data["set_id"]=="arachnid":
+                text _("3 предмета · 55% опутать цель на 2 хода") size 25 color "#99EBA8"
             $ labels = dict(tuple(nyra_stat_labels)+equipment_stat_labels)
             for threshold, bonuses in sorted(power_sets[data["set_id"]].items()):
                 $ line = ", ".join("{} +{}".format(renpy.translate_string(labels[k]),v) for k,v in bonuses.items())

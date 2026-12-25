@@ -54,6 +54,17 @@ define equipment_value_scale = {"uncommon": 650, "rare": 1000, "epic": 2000, "le
 define dungeon_bag_levels = {"gear_leather_pack": 1, "gear_prospectors_pack": 2}
 
 define nyra_equipment_items = {
+    **{key: dict(name=name,description=desc,type="equipment",slot=slot,max_stack=1,
+        rarity=rarity,affinities=(stat,),availability={"allowed_sources":("quest","nest")},bound=True,
+        sellable=False,icons={"small":"images/items/small/"+key+".webp"})
+        for key,name,desc,slot,stat,rarity in (
+            ("gear_guild_torch",_("Смоляной факел"),_("Поджог при попадании. Базовый шанс 20%, ещё 1% за единицу удачи, до 25%."),"main_hand","atk","common"),
+            ("gear_guild_guard",_("Щит дозорной"),_("Щит с клеймом гильдии."),"off_hand","def","common"),
+            ("gear_guild_fists",_("Боевые перчатки"),_("Утяжелённые перчатки для ударов вблизи."),"main_hand","atk","common"),
+            ("gear_arachnid_buckler",_("Паучий щит"),_("Щит из цельного панциря королевы."),"off_hand","def","rare"),
+            ("gear_arachnid_vest",_("Панцирь паучьего воина"),_("Лёгкие пластины на шёлковой основе."),"body","vit","rare"),
+            ("gear_arachnid_boots",_("Поступь паучьего воина"),_("Сапоги с цепкими подошвами."),"feet","spd","rare"),
+        )},
     **{item_id: dict(name=row[0], description=row[1], type="equipment", max_stack=1, slot=row[2],
                      rarity=row[3], value=row[4] * equipment_value_scale[row[3]] // 100, affinities=row[5],
                      icons={"small": "images/items/small/" + item_id + ".webp"},
