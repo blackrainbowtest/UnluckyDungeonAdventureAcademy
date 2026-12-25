@@ -1,7 +1,7 @@
 define nyra_sheet_tabs = (
     ("profile", _("Профиль")), ("squad", _("Отряд")), ("equipment", _("Экипировка")),
-    ("inventory", _("Инвентарь")), ("skills", _("Навыки")),
-    ("talents", _("Таланты")), ("contacts", _("Контакты")), ("quests", _("Задания")),
+    ("inventory", _("Инвентарь")), ("skills", _("Характеристики")),
+    ("contacts", _("Контакты")), ("quests", _("Задания")),
     ("achievements", _("Достижения")),
 )
 
@@ -19,11 +19,6 @@ screen nyra_skills():
     modal True
     zorder 150
     use nyra_character_sheet_content("skills", "nyra_skills")
-
-screen nyra_talents():
-    modal True
-    zorder 150
-    use nyra_character_sheet_content("talents", "nyra_talents")
 
 screen nyra_character_sheet_content(initial_tab, owner, tutorial_food=None, battle=None):
     default skill_draft = {}
@@ -72,7 +67,7 @@ screen nyra_character_sheet_content(initial_tab, owner, tutorial_food=None, batt
                 textbutton title:
                     id ("nyra_sheet_tab_" + tab_id)
                     style "inventory_tab_button"
-                    xysize (216, 100 if renpy.variant("touch") else 72)
+                    xysize (242, 100 if renpy.variant("touch") else 72)
                     padding (4, 6)
                     text_size (30 if renpy.variant("touch") else 26)
                     text_xalign 0.5
@@ -85,6 +80,7 @@ screen nyra_character_sheet_content(initial_tab, owner, tutorial_food=None, batt
                 xysize (216, 48)
                 xalign 0.5
                 ypos 126
+                xoffset 128
                 use tutorial_marker(108)
 
         if tab == "inventory":
@@ -95,8 +91,6 @@ screen nyra_character_sheet_content(initial_tab, owner, tutorial_food=None, batt
             use nyra_equipment_contents(sheet, panel_width, panel_height)
         elif tab == "skills":
             use nyra_skills_content(skill_draft)
-        elif tab == "talents":
-            use nyra_talents_content(panel_height)
         elif tab == "achievements":
             use achievement_journal(panel_width, panel_height)
         elif tab == "quests":
@@ -173,39 +167,6 @@ screen nyra_profile_content():
                     fixed:
                         text title align (0.0, 0.5) size 37 color "#E9DCEF"
                         text str(value) id ("profile_stat_" + stat_id) align (1.0, 0.5) size 37 color "#FFF1C1"
-
-screen nyra_talents_content(panel_height):
-    viewport:
-        id "nyra_talents_list"
-        xalign 0.5
-        ypos 244
-        xysize (1420, panel_height - 300)
-        mousewheel True
-        draggable True
-        scrollbars "vertical"
-        vbox:
-            spacing 12
-            for category in talent_categories:
-                text category["name"] size 39 color "#DDBBFA"
-                if category["key"] == "passive":
-                    textbutton _("Выбрать пассивную способность"):
-                        id "nyra_passive_settings"
-                        style "inventory_action_button"
-                        text_size 31
-                        action Show("squad_passive_picker", npc_id="nyra")
-                for talent_id, title in category["options"]:
-                    $ chosen = player_talent(category["key"]) == talent_id
-                    frame:
-                        xfill True
-                        padding (18, 14)
-                        background Solid("#412653" if chosen else "#302137")
-                        hbox:
-                            spacing 16
-                            if not chosen:
-                                add Transform("images/ui/hud/ui_lock.webp", xysize=(34, 34), fit="contain")
-                            vbox:
-                                text title size 35 color ("#FFE2A3" if chosen else "#DECFE4")
-                                text talent_descriptions[talent_id] size 29 color "#E9DCEF"
 
 screen nyra_skills_content(draft):
     $ pending_points = sum(draft.values())

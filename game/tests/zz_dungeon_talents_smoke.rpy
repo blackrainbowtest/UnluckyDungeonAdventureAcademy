@@ -81,11 +81,7 @@ testcase dungeon_talent_combat:
     run Start("combat_controls_smoke_start")
     advance until id "squad_menu_attack"
     run Show("nyra_skills")
-    click id "nyra_sheet_tab_talents"
-    assert id "nyra_talents_list"
-    click id "nyra_sheet_tab_skills"
-    assert not id "nyra_talents_list"
-    click id "nyra_sheet_tab_talents"
+    assert not id "nyra_sheet_tab_talents"
     keysym "K_ESCAPE"
     assert not screen "nyra_skills"
     run Function(squad_battle.open_inventory)

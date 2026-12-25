@@ -32,12 +32,17 @@ testcase squad_management_battle_smoke:
     click id "squad_invite_aurelia"
     assert eval squad_members == ("momo", "aurelia", None, None)
     assert eval squad_formation[0] == (1, 1)
+    click id "squad_growth"
+    click id "stat_plus_atk"
+    click id "stat_minus_atk"
+    keysym "K_ESCAPE"
     click id "squad_passive_settings"
     click id "squad_passive_aurelia_mend"
     assert eval combat_passive_selected("aurelia") == "aurelia_mend"
     click id "squad_passive_close"
     assert not screen "squad_passive_picker"
     click id "squad_preset_wedge"
+    pause 0.6
     click id "squad_cell_2_1"
     assert eval squad_formation[2] == (2, 1) and len(set(squad_formation)) == 5
     assert eval squad_allied_stats("aurelia")["matk"] > squad_allied_stats("aurelia")["atk"]

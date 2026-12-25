@@ -167,14 +167,16 @@ screen equipment_slot_choice(sheet, width, height, owner="nyra"):
                     spacing 9
                     use inventory_item_details(selected[0], 36, 28)
                     use equipment_item_attributes(selected, show_stats=False)
-                    $ next_stats = gear_comparison(owner, gear_preview(owner,slot,selected))
+                    $ before_item = equipment_modifiers(equipped) if equipped else {}
+                    $ after_item = equipment_modifiers(selected)
+                    $ compared = set(equipment_item_stats(selected)) | (set(equipment_item_stats(equipped)) if equipped else set())
                     if equipment_wearer(selected):
                         text squad_display_name(equipment_wearer(selected)) size 26 color "#FFD992"
                     if not gear_level_ok(selected,owner):
                         text _("Недостаточный уровень персонажа.") color "#FF929D" size 30
                     for key, label in tuple(nyra_stat_labels) + equipment_stat_labels:
-                        if key in current_stats or key in next_stats:
-                            $ before, after = current_stats.get(key, 0), next_stats.get(key, 0)
+                        if key in compared:
+                            $ before, after = before_item.get(key, 0), after_item.get(key, 0)
                             hbox:
                                 spacing 16
                                 text renpy.translate_string(label) xsize 350 size 28 color "#FFF1D3"
