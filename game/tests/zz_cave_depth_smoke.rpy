@@ -50,7 +50,7 @@ init python:
                     findings = starter_cave_roll_findings(difficulty, rooms)
                     assert len(set(findings.values())) == len(findings)
         assert len(dungeon_materials) == 114
-        assert set(dungeon_material_groups) == set(dungeon_enemies) - {"sewer_weaver"}
+        assert set(dungeon_material_groups) == set(dungeon_enemies) == set(encyclopedia_monsters)
         assert all(item_database[item]["type"] == "resource" for item in dungeon_materials)
         base = "images/locations/dungeons/plain_forward"
         files = [base + suffix + ".png" for suffix in

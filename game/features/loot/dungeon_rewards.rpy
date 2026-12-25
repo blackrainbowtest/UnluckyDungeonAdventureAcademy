@@ -8,11 +8,14 @@ init python:
     def loot_budget(profile,level,difficulty):
         return round(loot_budgets[profile]*(1+.1*(level-1))*difficulty)
 
+    def loot_equipment_chance(profile,difficulty):
+        chance = loot_chances[profile]*(1+equipment_bonus("loot_bonus")/100.)*(1+player_loot_luck()/32.)*(1+.12*(difficulty-1))
+        return max(0,min(1,chance))
+
     def dungeon_roll_equipment(difficulty, level, boss=False, reserved=None, rng=None, pending=None, profile=None, remaining=None):
         rng = renpy.random if rng is None else rng
         profile = profile or ("boss" if boss else "normal")
-        chance = loot_chances[profile]*(1+equipment_bonus("loot_bonus")/100.)*(1+player_loot_luck()/32.)*(1+.12*(difficulty-1))
-        if rng.random()>=max(0,min(1,chance)):
+        if rng.random()>=loot_equipment_chance(profile,difficulty):
             return {}
         weights = loot_profiles[dict(chest="elite",strong="normal",world="boss").get(profile,profile)]
         rank = rng.choices(range(6),weights=weights)[0]
@@ -52,14 +55,31 @@ init python:
                 return key,n
         return None,0
 
+    def material_table(enemy_id,difficulty=1,budget=None):
+        pool = dungeon_material_groups.get(enemy_id,())
+        limit = max(power_resource_base[2],loot_budget("normal",1,difficulty)) if budget is None else budget
+        eligible = [key for key in pool if power_available(key,"monster") and 0<resource_vp(key)<=limit]
+        chance = min(1,(.06+.04*difficulty)*(1+player_loot_luck()/32.))
+        return eligible, chance if eligible else 0, limit
+
     def dungeon_roll_material(enemy_id, difficulty=1, budget=None):
-        group = dungeon_material_groups[enemy_id]
-        chance = (.06+.04*difficulty)*(1+player_loot_luck()/32.)
-        if renpy.random.random()>=max(0,min(1,chance)):
+        pool,chance,limit = material_table(enemy_id,difficulty,budget)
+        if not pool or renpy.random.random()>=chance:
             return {}
         extra = renpy.random.random()<daily_food_bonuses.get("loot",0)/100.
-        key,count = loot_resource(group,"monster",loot_budget("normal",1,difficulty) if budget is None else budget,1+int(extra))
-        return {key:count} if key else {}
+        key = renpy.random.choice(pool)
+        return {key:min(1+int(extra),limit//resource_vp(key))}
+
+    def field_materials(enemy_id,difficulty=1):
+        drops = dungeon_roll_material(enemy_id,difficulty)
+        for key,n in drops.items():
+            bus_loot.extend([key]*n)
+        if drops:
+            bus_collect()
+        return drops
+
+    def field_victory(enemy_id,xp):
+        dungeon_reward_victory(enemy_id,xp,0,field_materials(enemy_id))
 
     def exploration_loot(profile,items,gold=0,difficulty=1,bonus=False,guaranteed=False):
         # Сначала обещанные находки, затем один бросок из остатка.

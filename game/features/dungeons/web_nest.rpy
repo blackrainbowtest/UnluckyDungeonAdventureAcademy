@@ -1,3 +1,4 @@
+define web_reinforcements = ("cave_moth","beetle","venom_spider")
 default web_wave = 0
 default web_cache = []
 define web_waves = (
@@ -38,10 +39,8 @@ init python:
             gold += data["gold"]
             record_monster_victory(monster)
             encyclopedia_learn(monster,"basic")
-            source = "venom_spider" if monster in ("silk_spider","forest_queen") else monster
-            if source in dungeon_material_groups:
-                for k,n in dungeon_roll_material(source,difficulty).items():
-                    drops.extend([k]*n)
+            for k,n in dungeon_roll_material(monster,difficulty).items():
+                drops.extend([k]*n)
         inventory_gain_gold(gold)
         notify_player_level(gain_player_exp(xp)[1])
         web_wave += 1
@@ -113,7 +112,7 @@ label web_route_loop:
     if _return=="fight":
         $ web_pack_ids = web_waves[web_wave]
         if web_difficulty>1:
-            $ web_pack_ids += (renpy.random.choice(("cave_moth","beetle","venom_spider")),)
+            $ web_pack_ids += (renpy.random.choice(web_reinforcements),)
         call dungeon_combat(web_pack_ids[0],difficulty=web_difficulty,support=web_pack_ids[1:],background_kind="forest")
         if _return=="victory":
             $ web_result = web_award(web_pack_ids,web_difficulty)

@@ -168,7 +168,7 @@ label beginner_forest_route(roster, shortcut=False):
                 if _return != "victory":
                     jump beginner_forest_return
                 $ beginner_forest_stream_fought = True
-                $ dungeon_reward_victory("slime", 5, 0, {})
+                $ field_victory("slime", 5)
                 aurelia "Ты оставила мне проход у берега. На мокрых камнях я бы за тобой не успела."
                 nyra "Скажем Лириэль, что берег чист. И всё равно оставим обход на карте. Завтра здесь может оказаться другой слизень."
             "Обойти слизня по сухому берегу":
@@ -224,7 +224,7 @@ label beginner_watchpost_visit:
     $ squad_begin_expedition()
     call dungeon_combat("beetle", background_kind="beginner_watchpost") from guild_after_watchpost_battle
     if _return == "victory":
-        $ dungeon_reward_victory("beetle", 5, 0, {})
+        $ field_victory("beetle", 5)
         $ quest_event("dungeon", "beginner_watchpost")
         "Найра отмечает повреждённую балку на карте. Лириэль сможет прислать работников с новой подпоркой."
     elif not player["hp"]:
@@ -253,7 +253,7 @@ label beginner_spider_hollow_visit:
             $ squad_begin_expedition()
             call dungeon_combat("venom_spider", background_kind="beginner_spider_hollow") from guild_after_spider_hollow_battle
             if _return == "victory":
-                $ dungeon_reward_victory("venom_spider", 10, 0, {})
+                $ field_victory("venom_spider", 10)
                 $ beginner_spider_signs_outcome = "recovered"
                 "Найра отвязывает таблички и возвращает их к развилке, пока на тропе ещё светло."
             elif not player["hp"]:
@@ -300,7 +300,7 @@ label beginner_forest_edge_visit:
             $ squad_begin_expedition()
             call dungeon_combat("slime", background_kind="beginner_forest_edge") from forest_after_edge_battle
             if _return == "victory":
-                $ dungeon_reward_victory("slime", 5, 0, {})
+                $ field_victory("slime", 5)
                 $ quest_event("dungeon", "beginner_forest_edge")
             elif not player["hp"]:
                 $ change_player_hp(1)

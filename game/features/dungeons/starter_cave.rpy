@@ -323,7 +323,7 @@ init python:
         if boss:
             alchemy_learn("mist")
         profile = "boss" if boss else enemy.get("loot_rank","normal")
-        budget = loot_budget(profile,level,difficulty)
+        budget = max(power_resource_base[2],loot_budget(profile,level,difficulty))
         for material,n in dungeon_roll_material(enemy_id,difficulty,budget).items():
             spoils[material] = spoils.get(material,0)+n
             budget -= n*resource_vp(material)

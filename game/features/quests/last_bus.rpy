@@ -1,3 +1,15 @@
+define bus_packs = {
+    "cave_moth": ('cave_moth', 'cave_moth', 'venom_spider'),
+    "beetle": ('beetle', 'beetle'),
+    "crystal_crab": ('crystal_crab', 'beetle', 'beetle'),
+    "rootling": ('rootling', 'sporecap'),
+    "mana_wisp": ('mana_wisp', 'cave_moth'),
+    "cave_bat": ('cave_bat', 'cave_bat'),
+    "blade_stalker": ('blade_stalker', 'cave_bat'),
+    "shade_hound": ('shade_hound', 'shade_hound', 'mana_wisp'),
+    "basalt_construct": ('basalt_construct', 'beetle'),
+    "vishap": ('vishap',),
+}
 define -1 bus_episodes = {
     5: ("director_office", _("Пассажир без билета"), _("Наутро после отчёта о пауках зайди к директору в правом корпусе.")),
     6: ("beginner_forest", _("Ветка с видом на заговор"), _("На следующий день после встречи с директором доберись до опушки до закрытия ворот. В засаде можно дождаться 20:00.")),

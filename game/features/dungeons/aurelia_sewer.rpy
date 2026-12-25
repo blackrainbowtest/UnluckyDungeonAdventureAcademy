@@ -15,6 +15,9 @@ init python:
         for enemy_id in (encounter,) + tuple(squad_battle_rewards):
             data = dungeon_enemies[enemy_id]
             record_monster_victory(enemy_id)
+            encyclopedia_learn(enemy_id,"basic")
+            for key,count in field_materials(enemy_id).items():
+                renpy.notify("{} ×{}".format(forge_item_name(key),count))
             inventory_gain_gold(data.get("gold", 4))
             _xp, points = gain_player_exp(data.get("xp", 6))
             notify_player_level(points)
