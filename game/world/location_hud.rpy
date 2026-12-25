@@ -73,12 +73,18 @@ init python:
                 activities.append(("guild_herb_report", _("Отчёт о первой вылазке"), Jump("guild_read_herb_report")))
         elif location == "main_gate":
             if guild_registered:
-                activities.append(("guild_forest_entry", _("Показать пропуск гильдии"), Jump("guild_gate_departure")))
+                activities.append(("guild_forest_entry", _("Показать пропуск гильдии") if guild_gate_open() else _("Ворота · 06:00–22:00"), Jump("guild_gate_departure") if guild_gate_open() else None))
         elif location == "bus_stop":
             if beginner_forest_can_travel():
                 title = renpy.translate_string(_("Лес новичков · {gold} золота")).format(gold=beginner_forest_fare)
                 activities.append(("guild_stop_forest", title, Jump("beginner_forest_bus")))
+            elif not forest_bus_running():
+                activities.append(("guild_stop_forest", _("Рейсы · 06:00–22:00"), None))
+            elif not quest_completed(guild_herb_order):
+                activities.append(("guild_stop_forest", _("Первая поездка · 15:00–18:00 по поручению"), None))
         elif location == "beginner_forest":
+            if not forest_bus_running():
+                activities.append(("forest_tree_rest", _("Ночевать на дереве до 06:00"), Jump("forest_tree_rest")))
             if quest_completed(guild_herb_order):
                 activities.append(("guild_forest_gather", _("Поляна · сбор ресурсов"), Jump("beginner_forest_free_gather")))
             if quest_current(guild_herb_order) and quest_status(guild_herb_order) in ("accepted", "progress"):
@@ -158,7 +164,7 @@ screen academy_activity_buttons(guests):
                     xalign .5
                     spacing 18
                     use academy_interaction_tile("web_nest", _("Логово пауков"), Jump("web_enter") if web_stage in ("hunt","done","loot") else None, forest_size, guided=(suggested_action=="web_nest"), show_lock=True)
-                    use academy_interaction_tile("guild_forest_edge", _("Окраина леса · лёгкая"), Jump("beginner_forest_edge_visit") if guild_rank() in ("F","E") and beginner_forest_can_return() else None, forest_size, show_lock=True)
+                    use academy_interaction_tile("guild_forest_edge", _("Окраина леса · лёгкая"), Jump("beginner_forest_edge_visit") if guild_rank() in ("F","E") and beginner_forest_route_clear() else None, forest_size, show_lock=True)
             if activities:
                 $ tile_size = 213 if touch else 193
                 for start in range(0, len(activities), 3):
@@ -252,7 +258,7 @@ screen academy_routes():
             for route_id in (route for route in academy_courtyard_destinations if route != world_state["current_location"]):
                 $ route = location_database[route_id]
                 $ destination = route.get("map_destination", route_id)
-                $ available = academy_location_available(route_id)
+                $ available = not forest_map_blocked() and academy_location_available(route_id)
                 textbutton renpy.translate_string(route["name"]):
                     id ("academy_route_" + route_id)
                     style "modal_action_button"

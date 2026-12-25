@@ -90,6 +90,8 @@ define academy_lesson_unlocks = {
 
 init python:
     def academy_location_available(location_id):
+        if location_id == "bus_stop":
+            return guild_gate_open() and inventory_has("guild_exit_permit") and not forest_map_blocked()
         if location_id == "library" and quest_status("academy_library_dust") in ("accepted", "progress", "ready"):
             return True
         if location_id in world_state["unlocked_locations"]:

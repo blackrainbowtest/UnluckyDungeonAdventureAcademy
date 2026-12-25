@@ -27,11 +27,8 @@ label guild_gate_departure:
     if not guild_issue_exit_permit():
         "Найре нужно освободить место в отделении для ключей, чтобы получить пропуск."
         jump academy_location
-    if not beginner_forest_can_travel():
-        if quest_completed(guild_herb_order):
-            "Автобусы отправляются с 06:00 до 22:00."
-            jump academy_location
-        "Дежурный проверяет пропуск. На первую вылазку с Аурелией выйдете после уроков, с 15:00 до 18:00."
+    if not guild_gate_open():
+        "Выход к остановке открыт с 06:00 до 22:00."
         jump academy_location
     show nyra neutral at nyra_courtyard_position
     if beginner_forest_can_leave():
@@ -39,7 +36,7 @@ label guild_gate_departure:
         aurelia "Достань пропуск, Найра. Лириэль вписала меня сопровождающей. Дежурный сверит имена."
         "Найра показывает пропуск гильдии. Дежурный сверяет подписи и открывает калитку."
     else:
-        "Дежурный сверяет имя на пропуске с записью о поручении и открывает калитку."
+        "Дежурный проверяет печать гильдии на пропуске и открывает калитку."
     "За воротами дорога ведёт к автобусной остановке. На табличке указана цена поездки до Леса новичков."
     $ world_state["current_location"] = "bus_stop"
     jump academy_location
@@ -292,7 +289,7 @@ label beginner_forest_free_gather:
 
 
 label beginner_forest_edge_visit:
-    if guild_rank() not in ("F", "E") or not beginner_forest_can_return():
+    if guild_rank() not in ("F", "E") or not beginner_forest_route_clear():
         jump academy_location
     scene beginner_forest_bg
     window auto
@@ -309,5 +306,20 @@ label beginner_forest_edge_visit:
                 $ change_player_hp(1)
             $ calendar_advance_hour()
         "Вернуться к указателям":
+            pass
+    jump academy_location
+
+label forest_tree_rest:
+    if world_state["current_location"] != "beginner_forest" or forest_bus_running():
+        jump academy_location
+    menu:
+        "Последний автобус ушёл. Устроиться на толстой ветке до шести утра?"
+        "Переночевать на дереве":
+            if game_calendar["hour"] >= 22:
+                $ calendar_sleep_next_day()
+            else:
+                $ calendar_set_hour(6)
+            nyra "Кажется, я нашла единственную ветку в лесу, у которой локтей больше, чем у меня."
+        "Остаться на опушке":
             pass
     jump academy_location

@@ -350,3 +350,33 @@ testcase web_nest_entry:
     click id "web_exit"
     pause until id "web_nest"
     assert eval game_calendar["hour"]==16
+
+label forest_bus_hours_start:
+    $ day_01_completed = guild_registered = True
+    $ calendar_start_day(5,1)
+    $ calendar_set_hour(21)
+    $ last_class_day = calendar_elapsed_days()
+    $ world_state["current_location"] = "main_gate"
+    jump academy_location
+
+testcase forest_bus_hours:
+    run Language(None)
+    run Start("forest_bus_hours_start")
+    click id "guild_forest_entry"
+    advance until id "academy_to_main_gate" timeout 20
+    assert eval world_state["current_location"]=="bus_stop" and not beginner_forest_can_travel() and academy_location_available("bus_stop")
+    run Function(guild_test_unlock,"F")
+    run SetDict(world_state,"current_location","beginner_forest")
+    run Function(calendar_set_hour,22)
+    run Jump("academy_location")
+    assert eval forest_map_blocked() and not guild_gate_open() and not academy_location_available("bus_stop")
+    click id "hud_map"
+    click id "map_academy_hall"
+    assert eval world_state["current_location"]=="beginner_forest"
+    run Hide("world_map")
+    click id "forest_tree_rest"
+    click "Переночевать на дереве"
+    advance until id "academy_to_bus_stop" timeout 20
+    assert eval game_calendar["hour"]==6 and beginner_forest_can_return() and guild_gate_open()
+    click id "academy_to_bus_stop"
+    assert eval world_state["current_location"]=="bus_stop"
