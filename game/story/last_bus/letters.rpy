@@ -18,7 +18,7 @@ label field_patrol:
     $ patrol_enemies = patrol_pack(patrol_npc)
     $ squad_begin_expedition()
     $ exit_scene_sprites()
-    call dungeon_combat(patrol_enemies[0],difficulty=2,support=patrol_enemies[1:],background_kind=field_routes[patrol_npc][4],roster=bus_party())
+    call dungeon_combat(patrol_enemies[0],difficulty=2,support=patrol_enemies[1:],background_kind=field_routes[patrol_npc][4],roster=bus_party(), reward_kind="patrol", patron=patrol_npc)
     $ patrol_success = _return=="victory"
     $ calendar_advance_hour()
     $ outings_since_shower += 1
@@ -28,8 +28,6 @@ label field_patrol:
             $ change_player_hp(1-player["hp"])
         liriel "Зачёркиваю время выхода. Имена оставлю. Место за вами."
         jump academy_location
-    $ patrol_result = patrol_award(patrol_npc,patrol_enemies)
-    "[patrol_result]"
     if patrol_wins[patrol_npc]==1:
         $ nyra_meet_character(patrol_npc)
         call expression "patrol_first_"+patrol_npc

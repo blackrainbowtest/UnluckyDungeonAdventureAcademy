@@ -71,20 +71,3 @@ init python:
             if guest not in slots and None in slots:
                 slots[slots.index(None)] = guest
         return tuple(slots)
-
-    def bus_trophy(pack):
-        items = ["health_potion"]
-        for enemy in pack:
-            record_monster_victory(enemy)
-            encyclopedia_learn(enemy,"basic")
-            if enemy in dungeon_material_groups:
-                for key,count in dungeon_roll_material(enemy,2).items():
-                    items.extend([key]*count)
-        if "vishap" in pack:
-            items.extend(["copper_ore"]*5+["health_potion"]*2)
-            ring = power_generate("gear_ember_ring","quest",level=min(player["level"],50),quality=90)
-            if ring:
-                items.append(ring)
-        bus_loot.extend(items)
-        bus_collect()
-        return ", ".join(forge_item_name(k["template_id"] if isinstance(k,dict) else k) for k in items)

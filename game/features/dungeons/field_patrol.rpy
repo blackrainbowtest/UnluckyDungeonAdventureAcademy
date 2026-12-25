@@ -17,28 +17,6 @@ init python:
         route = field_routes[key]
         return (route[1],route[2][patrol_wins.get(key,0)%len(route[2])])
 
-    def patrol_award(key,pack):
-        patrol_wins[key] = patrol_wins.get(key,0)+1
-        drops = []
-        gold = xp = 0
-        for enemy in pack:
-            stats = dungeon_enemy_stats(enemy,2,roster=bus_party())
-            gold += stats["gold"]
-            xp += stats["xp"]
-            record_monster_victory(enemy)
-            encyclopedia_learn(enemy,"basic")
-            for item,count in dungeon_roll_material(enemy,2).items():
-                drops.extend([item]*count)
-        if gear_roll(patrol_chance):
-            drops.append(field_routes[key][3])
-        if key not in patrol_letters and patrol_wins[key]==3:
-            drops.append(field_routes[key][3])
-        bus_loot.extend(drops)
-        bus_collect()
-        inventory_gain_gold(gold)
-        notify_player_level(gain_player_exp(xp)[1])
-        return _("+{} XP · +{} зол.").format(xp,gold)+"   "+", ".join(forge_item_name(k) for k in drops)
-
 screen patrol_board():
     modal True
     zorder 155

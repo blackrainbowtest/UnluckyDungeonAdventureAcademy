@@ -111,7 +111,13 @@ label starter_cave_explore:
                 jump starter_cave_explore
         $ cave_hazard = starter_cave_harvest(cave_target)
         if isinstance(cave_hazard, tuple) and cave_hazard[0] == "chest":
-            call screen chest_arrival(cave_hazard[1], cave_hazard[2])
+            $ room_found = dict(cave_hazard[1]["items"])
+            if cave_hazard[1]["gold"]:
+                $ room_found["gold"] = cave_hazard[1]["gold"]
+            call room_open(room_found)
+            $ room_received = starter_cave_claim_chest(cave_target)
+            call room_absorb(room_found,room_received,"chest")
+            $ room_received = room_found = None
         elif cave_hazard == "trap":
             window auto
             $ cave_trap_kind = starter_cave_findings[cave_target].get("trap_kind")
@@ -148,19 +154,15 @@ label starter_cave_fight:
     hide nyra
     window auto
     $ cave_battle_room = starter_cave_current_rooms()[starter_cave_state["room"]]
-    call dungeon_combat(cave_target, difficulty=starter_cave_difficulty(), route_risk=cave_battle_room.get("route_risk"), support=squad_cave_pack(starter_cave_state["room"], cave_target, starter_cave_difficulty()), background_kind="boss_room" if cave_battle_room.get("boss") else "cave") from starter_cave_after_combat
+    call dungeon_combat(cave_target, difficulty=starter_cave_difficulty(), route_risk=cave_battle_room.get("route_risk"), support=squad_cave_pack(starter_cave_state["room"], cave_target, starter_cave_difficulty()), background_kind="boss_room" if cave_battle_room.get("boss") else "cave", reward_kind="cave") from starter_cave_after_combat
     if _return == "defeated":
         jump starter_cave_defeat
     if _return == "retreat":
         jump starter_cave_exit
     if cave_target == "cave_mimic":
-        $ starter_cave_award_enemy(cave_target)
         "Мимик побеждён. Найра забирает добычу." id starter_cave_mimic_defeated
         jump starter_cave_explore
     $ starter_cave_win(starter_cave_state["room"])
-    python:
-        for support_enemy in squad_battle_rewards:
-            starter_cave_award_enemy(support_enemy)
     if starter_cave_current_rooms()[starter_cave_state["room"]].get("boss"):
         if starter_cave_boss_progress()[1] == 1:
             "Каменный страж рассыпается. Начальная пещера пройдена." id starter_cave_after_combat_dbdce210
@@ -192,7 +194,7 @@ label starter_cave_defeat:
     hide screen starter_cave_map
     hide screen hud
     call training_show_grounds from starter_cave_defeat_grounds
-    "Инструктор помогает Найре вернуться на площадку. Добыча этой вылазки потеряна."
+    "Инструктор помогает Найре вернуться на площадку. Содержимое уже полученных сундуков осталось в сумке."
     jump academy_location
 
 label starter_cave_claim_loot:

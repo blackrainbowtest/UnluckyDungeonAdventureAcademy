@@ -103,7 +103,7 @@ testcase cave_depth_smoke:
     advance until screen "say"
     assert eval monster_victories("crystal_crab") == 1
     assert eval "ore_corridor" in starter_cave_state["defeated"]
-    assert eval sum(starter_cave_run["loot"].values()) == 1
+    assert eval starter_cave_run["room_items"] >= 1 and not starter_cave_run["loot"]
     advance until id "starter_cave_forward"
     run SetDict(renpy.session, "cave_previous_background", starter_cave_background_path("ore_corridor"))
     run SetDict(renpy.session, "cave_background_count", len(starter_cave_background_variants("images/locations/dungeons/plain_forward.webp", renpy.list_files())))

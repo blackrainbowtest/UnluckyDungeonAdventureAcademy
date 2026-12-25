@@ -36,6 +36,11 @@ init python:
             pose = combat_pose(battle.visual, unit)
             return game_art(character_sprite_path(unit["entity"], pose))
         monster_id = unit["entity"]
+        if not unit["hp"] and (not battle.visual or battle.visual["impact"]):
+            for suffix in ("dead","defeated"):
+                path = "images/characters/{0}/sprites/combat/{0}_combat_{1}.webp".format(monster_id,suffix)
+                if renpy.loadable(path):
+                    return Transform(path,xzoom=-1)
         tag = dungeon_enemy_sprite_tag(monster_id)
         if battle.heavy_pose == unit["key"]:
             return tag + " heavy_attack"
@@ -116,6 +121,8 @@ screen squad_battle_scene(battle):
 
     if not dialogue_ui_active():
         add Solid("#170D2444")
+        if getattr(battle,"spoils",None) and not renpy.get_screen("room_fall"):
+            use room_small_chest(0)
         $ acting = battle.units.get(battle.actor) or battle.inspected_unit("ally")
         $ idle_ally = battle.inspected_unit("ally")
         $ hero = acting if acting["side"] == "ally" else idle_ally

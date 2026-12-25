@@ -29,34 +29,17 @@ init python:
             web_stage = "report"
             web_release()
 
-    def web_award(pack, difficulty):
+    def web_complete_wave():
         global web_stage, web_wave
-        xp = gold = 0
-        drops = []
-        for monster in pack:
-            data = dungeon_enemy_stats(monster,difficulty)
-            xp += data["xp"]
-            gold += data["gold"]
-            record_monster_victory(monster)
-            encyclopedia_learn(monster,"basic")
-            for k,n in dungeon_roll_material(monster,difficulty).items():
-                drops.extend([k]*n)
-        inventory_gain_gold(gold)
-        notify_player_level(gain_player_exp(xp)[1])
         web_wave += 1
         if web_wave==len(web_waves):
             quest_event("boss","forest_queen")
             if web_stage=="hunt":
-                drops.extend((web_set[0],"queen_eye"))
                 web_stage = "loot"
             else:
-                drops.append(renpy.random.choice(web_set))
                 quest_event("dungeon","web_nest")
-        elif gear_roll(25):
-            drops.append(renpy.random.choice(web_set[1:]))
-        web_cache.extend(drops)
-        web_collect()
-        return _("+{} XP · +{} зол.").format(xp,gold)+"   "+", ".join(forge_item_name(k) for k in drops)
+        if not web_cache:
+            web_collect()
 
 screen web_route():
     modal True
@@ -113,10 +96,8 @@ label web_route_loop:
         $ web_pack_ids = web_waves[web_wave]
         if web_difficulty>1:
             $ web_pack_ids += (renpy.random.choice(web_reinforcements),)
-        call dungeon_combat(web_pack_ids[0],difficulty=web_difficulty,support=web_pack_ids[1:],background_kind="forest")
+        call dungeon_combat(web_pack_ids[0],difficulty=web_difficulty,support=web_pack_ids[1:],background_kind="forest", reward_kind="web")
         if _return=="victory":
-            $ web_result = web_award(web_pack_ids,web_difficulty)
-            "[web_result!t]"
             if web_wave==4 and web_stage=="report":
                 nyra "Сеть осела. Тропа свободна, а глаз королевы у меня. Можно возвращаться за наградой."
             jump web_route_loop

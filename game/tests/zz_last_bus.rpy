@@ -145,6 +145,6 @@ label last_bus_model_test:
         dragon["aim"] = dragon["warning"] = 1
         dragon_damage(dragon,10,True)
         assert dragon["staggered"] and dragon["warning"] is None
-        bus_trophy(("shade_hound",))
+        test_room_clear("story",("shade_hound",),2)
         world_state["current_location"] = "bus_stop"
     jump last_bus

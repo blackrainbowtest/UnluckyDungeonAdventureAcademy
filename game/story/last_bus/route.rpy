@@ -50,14 +50,12 @@ label bus_fight(pack, arena="cave"):
         nyra "Надо восстановить хотя бы единицу энергии. Задание подождёт."
         return "retry"
     $ squad_begin_expedition()
-    call dungeon_combat(pack[0],difficulty=2,support=pack[1:],background_kind=arena,roster=bus_party())
+    call dungeon_combat(pack[0],difficulty=2,support=pack[1:],background_kind=arena,roster=bus_party(), reward_kind="story")
     if _return!="victory":
         if player["hp"]<=0:
             $ change_player_hp(1-player["hp"])
         nyra "Отходим вместе! Теперь я знаю, откуда ждать удара."
         return "retry"
-    $ bus_drop = bus_trophy(pack)
-    "Добыча · [bus_drop]"
     return
 
 label last_bus_5:

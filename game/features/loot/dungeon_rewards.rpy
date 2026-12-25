@@ -70,17 +70,6 @@ init python:
         key = renpy.random.choice(pool)
         return {key:min(1+int(extra),limit//resource_vp(key))}
 
-    def field_materials(enemy_id,difficulty=1):
-        drops = dungeon_roll_material(enemy_id,difficulty)
-        for key,n in drops.items():
-            bus_loot.extend([key]*n)
-        if drops:
-            bus_collect()
-        return drops
-
-    def field_victory(enemy_id,xp):
-        dungeon_reward_victory(enemy_id,xp,0,field_materials(enemy_id))
-
     def exploration_loot(profile,items,gold=0,difficulty=1,bonus=False,guaranteed=False):
         # Сначала обещанные находки, затем один бросок из остатка.
         left = loot_budget(profile,player["level"],difficulty)

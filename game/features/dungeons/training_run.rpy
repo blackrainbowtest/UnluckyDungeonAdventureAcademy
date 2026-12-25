@@ -59,23 +59,7 @@ init python:
             waiting_amount = amount - dungeon_deliver_item(item_id, amount)
             if waiting_amount:
                 starter_cave_waiting_loot[item_id] = starter_cave_waiting_loot.get(item_id, 0) + waiting_amount
-        return (run["gold"], collected, waiting)
-
-    def training_win(enemy_id):
-        if enemy_id == "beetle":
-            quest_event("dungeon", "training_dungeon")
-        gold = renpy.random.randint(*training_gold_range)
-        opponent = dungeon_enemy_stats(enemy_id)
-        gold = encounter_reward(round(gold*(1+equipment_bonus("gold_bonus")/100.)), opponent["level"], training_enemies[enemy_id]["level"])
-        slime = training_enemies[enemy_id]["slime"]
-        training_run["gold"] += gold
-        training_run["slime"] += slime
-        materials = dungeon_roll_material(enemy_id)
-        spoils = training_run.setdefault("materials", {})
-        materials.update(kitchen_roll_scroll(8, {**starter_cave_waiting_loot, **spoils}))
-        for item_id, amount in materials.items():
-            spoils[item_id] = spoils.get(item_id, 0) + amount
-        dungeon_reward_victory(enemy_id, opponent["xp"], gold, {"slime": slime, **materials})
+        return (run["gold"]+run.get("room_gold",0), collected+run.get("room_items",0), waiting)
 
 define training_dungeon_rooms = {
     "entrance": {

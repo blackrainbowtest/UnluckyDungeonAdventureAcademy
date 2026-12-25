@@ -121,7 +121,7 @@ label guild_rank_smoke_start:
     $ assert guild_rank() == "D" and not starter_cave_enter(3)
     $ assert starter_cave_enter(2)
     $ starter_cave_state["rooms"] = {"guardian_hall": starter_cave_current_rooms()["guardian_hall"]}
-    $ starter_cave_win("guardian_hall")
+    $ test_room_boss("guardian_hall")
     $ assert starter_cave_medium_cleared and guild_rank() == "D"
     $ nyra_guild_rank = "C"
     "Проверка рангов гильдии."
@@ -245,7 +245,7 @@ label web_checks_start:
         for pack in web_waves:
             b = SquadCombat(pack[0],None,1,None,pack[1:])
             assert len(b.living("enemy"))==len(pack)
-            web_award(pack,1)
+            test_room_clear("web",pack)
         assert inventory_has(web_set[0]) and inventory_has("queen_eye")
         assert quest_status("guild_web_nest")=="ready" and web_stage=="report"
         for k in web_set:

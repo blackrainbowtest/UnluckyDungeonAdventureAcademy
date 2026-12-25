@@ -291,48 +291,13 @@ init python:
                 if starter_cave_difficulty() == 2:
                     starter_cave_medium_cleared = True
                 quest_event("dungeon", "starter_cave")
-            key = starter_cave_findings.get(room.get("finding"), {}).get("lock", {}).get("key")
-            if key and renpy.random.randrange(100) < starter_cave_boss_key_drop_chance:
-                inventory_add(key)
-        starter_cave_award_enemy(enemy_id, room.get("boss", False))
+            alchemy_learn("mist")
 
     def starter_cave_reserved_gear():
         reserved = {**starter_cave_waiting_loot, **starter_cave_run["loot"]}
         for chest in starter_cave_state.get("chests", {}).values():
             reserved.update(chest["items"])
         return reserved
-
-    def starter_cave_capture_rewards(battle):
-        # Спутники и Найра получают награду за тех же врагов даже при повышении уровня между выдачами.
-        starter_cave_run["victory_rewards"] = {
-            u["entity"]: {k:u["data"][k] for k in ("level","xp","gold")}
-            for u in battle.units.values() if u["side"]=="enemy" and not u["hp"]
-        }
-
-    def starter_cave_award_enemy(enemy_id, boss=False):
-        enemy = dungeon_enemies[enemy_id].copy()
-        reward = starter_cave_run.get("victory_rewards",{}).get(enemy_id)
-        enemy.update(reward or dungeon_enemy_stats(enemy_id,starter_cave_difficulty()))
-        difficulty = starter_cave_difficulty()
-        gold = enemy.get("gold", training_gold_range[0])
-        xp = enemy.get("xp", training_victory_xp)
-        starter_cave_run["gold"] += gold
-        loot = starter_cave_run["loot"]
-        spoils = enemy.get("loot", {}).copy()
-        level = enemy["level"]
-        if boss:
-            alchemy_learn("mist")
-        profile = "boss" if boss else enemy.get("loot_rank","normal")
-        budget = max(power_resource_base[2],loot_budget(profile,level,difficulty))
-        for material,n in dungeon_roll_material(enemy_id,difficulty,budget).items():
-            spoils[material] = spoils.get(material,0)+n
-            budget -= n*resource_vp(material)
-        spoils.update(dungeon_roll_equipment(difficulty, level, boss=boss, reserved=starter_cave_reserved_gear(),
-            pending=starter_cave_run.setdefault("gear",{}),profile=profile,remaining=budget))
-        spoils.update(kitchen_roll_scroll((25 + 5 * difficulty) if boss else (10 + 4 * difficulty), starter_cave_reserved_gear()))
-        for item_id, amount in spoils.items():
-            loot[item_id] = loot.get(item_id, 0) + amount
-        dungeon_reward_victory(enemy_id, xp, gold, spoils)
 
     def starter_cave_collect_loot():
         collected = 0
@@ -364,7 +329,7 @@ init python:
             cave_gear_queue.setdefault(key,[]).extend(entries)
         for item_id, amount in run["loot"].items():
             starter_cave_waiting_loot[item_id] = starter_cave_waiting_loot.get(item_id, 0) + amount
-        return run["gold"], starter_cave_collect_loot()
+        return run["gold"]+run.get("room_gold",0), starter_cave_collect_loot()+run.get("room_items",0)
 
     def starter_cave_discover(finding_id):
         if finding_id is None:
@@ -503,22 +468,16 @@ init python:
             nyra_record_stat("chests_opened")
             quest_event("chest", finding_id)
 
-        contents = chests[finding_id]
-        gold, items = chest_loot_take(contents)
-        starter_cave_run["gold"] += gold
-        messages = []
-        if gold:
-            messages.append(renpy.translate_string(_("Золото: {amount}")).format(amount=gold))
-        if items:
-            message = renpy.translate_string(_("Добыча вылазки: {loot}"))
-            names = ("{} ×{}".format(renpy.translate_string(item_database[item_id]["name"]), amount)
-                     for item_id, amount in items.items())
-            messages.append(message.format(loot=", ".join(names)))
-        if contents["items"]:
-            messages.append(renpy.translate_string(_("В сумке нет места для находки.")))
-        else:
-            starter_cave_state["findings"][finding_id] = "depleted"
-        if messages:
-            renpy.notify(" · ".join(messages))
+        return ("chest",chests[finding_id])
 
-        return ("chest", gold, items)
+    def starter_cave_claim_chest(finding_id):
+        contents = starter_cave_state["chests"][finding_id]
+        gold, items = chest_loot_take(contents)
+        inventory_gain_gold(gold)
+        starter_cave_run["room_gold"] = starter_cave_run.get("room_gold",0)+gold
+        starter_cave_run["room_items"] = starter_cave_run.get("room_items",0)+sum(items.values())
+        if not contents["items"]:
+            starter_cave_state["findings"][finding_id] = "depleted"
+        if gold:
+            items["gold"] = gold
+        return items

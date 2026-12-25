@@ -25,27 +25,6 @@ init python:
             delivered += 1
         return delivered
 
-    def dungeon_reward_victory(enemy_id, xp, gold, loot):
-        earned_xp, points = gain_player_exp(xp)
-        record_monster_victory(enemy_id)
-        encyclopedia_learn(enemy_id, "basic")
-
-        parts = [renpy.translate_string(_("Победа"))]
-        if earned_xp:
-            parts.append(renpy.translate_string(_("+{amount} XP")).format(amount=earned_xp))
-        spoils = []
-        if gold:
-            spoils.append(renpy.translate_string(_("Золото: {amount}")).format(amount=gold))
-        for item_id, amount in loot.items():
-            if amount:
-                name = renpy.translate_string(item_database[item_id]["name"])
-                spoils.append("{} ×{}".format(name, amount))
-        if spoils:
-            message = renpy.translate_string(_("Добыча вылазки: {loot}"))
-            parts.append(message.format(loot=", ".join(spoils)))
-        renpy.notify(" · ".join(parts))
-        notify_player_level(points)
-
 default outings_since_shower = 0
 default shower_hint_day = -1
 

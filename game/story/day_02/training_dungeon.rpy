@@ -120,10 +120,9 @@ label training_dungeon_encounter(enemy_id):
             return "retreat"
 
 label training_dungeon_combat:
-    call dungeon_combat(enemy_id, starting_hp=enemy_hp, background_kind="stone_dungeon") from training_after_combat
+    call dungeon_combat(enemy_id, starting_hp=enemy_hp, background_kind="stone_dungeon", reward_kind="training") from training_after_combat
     if _return != "victory":
         return _return
-    $ training_win(enemy_id)
     $ enemy_name = training_enemies[enemy_id]["name"]
     "[enemy_name!t] побеждён. Найра забирает добычу."
     return "passed"
@@ -145,7 +144,7 @@ label training_dungeon_defeat:
     hide screen training_dungeon_map
     hide screen hud
     call training_show_grounds from training_defeat_grounds
-    "Инструктор помогает Найре вернуться на площадку. Добыча этой вылазки потеряна."
+    "Инструктор помогает Найре вернуться на площадку. Содержимое уже полученных сундуков осталось в сумке."
     jump academy_location
 
 label training_show_grounds:
