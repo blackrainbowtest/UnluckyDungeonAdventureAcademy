@@ -105,6 +105,7 @@ testcase cave_depth_smoke:
     assert eval renpy.session["cave_background_count"] <= 1 or starter_cave_background_path("ore_corridor") != renpy.session["cave_previous_background"]
     click id "starter_cave_back"
     click id "starter_cave_leave"
+    click id "expedition_accept"
     advance until screen "say"
     assert eval sum(inventory_count(item) for item in dungeon_material_groups["crystal_crab"]) == 1
 
@@ -232,6 +233,7 @@ testcase cave_exit_shower:
     run Start("cave_exit_shower_start")
     assert id "starter_cave_fast_exit"
     click id "starter_cave_fast_exit"
+    click id "expedition_accept"
     pause until screen "say"
     assert eval starter_cave_run is None and renpy.showing("nyra happy")
     advance until id "hud_inventory"

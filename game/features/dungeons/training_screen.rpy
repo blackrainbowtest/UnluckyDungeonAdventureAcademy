@@ -8,47 +8,28 @@ screen training_dungeon_actions():
     $ room = training_dungeon_rooms[room_id]
     $ enemy_id = training_room_enemy(room_id)
     $ blocker = training_room_blocker(room_id)
-    $ panel_width = 710 if renpy.variant("touch") else 630
-    $ travel_width = panel_width - 48
+    use dungeon_directions(room_id,room,training=True)
+    if room.get("exit") and not blocker:
+        use dungeon_exit_tile("training_room_exit",("leave",None))
     frame:
-        xalign 0.98
-        yalign 0.43
-        xsize panel_width
-        padding (24, 22)
-        background Solid("#141C25F5")
+        xcenter 2195
+        yanchor 1.
+        ypos 755
+        xsize 610
+        padding (18,16)
+        background Solid("#180f26dc")
         vbox:
-            spacing 14
-            text renpy.translate_string(room["name"]) size 48 color "#FFF1C1" xalign 0.5
-            add Solid("#A48F6B") xysize (travel_width, 2)
-
-            for direction in ("forward","left","right"):
-                if direction in room["links"]:
-                    use training_travel_link(room,blocker,direction,travel_width)
-
-            if room_id == "slime_hall" and not blocker and not training_run["niche_checked"]:
-                textbutton _("Осмотреть нишу"):
-                    id "training_inspect_niche"
-                    style "starter_cave_button"
-                    action Return(("niche", None))
+            xfill True
+            spacing 9
+            text renpy.translate_string(room["name"]) style "starter_cave_finding_status" size 43
             if enemy_id:
-                text encyclopedia_name(enemy_id) color "#E9DCEF" size 32
-                use travel_button("training_room_encounter", _("К противнику"), Return(("fight", enemy_id)), travel_width)
-            if room_id == "side_room" and not training_run["side_collected"]:
-                textbutton _("Осмотреться"):
-                    id "training_search_side"
-                    style "starter_cave_button"
-                    action Return(("search_side", None))
-            if room.get("exit") and not blocker:
-                use travel_button("training_room_exit", _("Выйти с добычей"), Return(("leave", None)),
-                                  travel_width, direction="exit")
-            if "back" in room["links"]:
-                use training_travel_link(room,blocker,"back",travel_width)
-
-screen training_travel_link(room,blocker,direction,travel_width):
-    $ destination = room["links"][direction]
-    $ title = renpy.translate_string(dungeon_direction_names[direction])
-    if destination == "side_room" and not training_run["side_open"]:
-        $ title = _("Направо · боковой проход")
-    $ can_move = not (blocker and direction == room.get("blocked"))
-    use travel_button("training_move_" + direction, title, Return(("move", destination)),
-                      travel_width, direction=direction, enabled=can_move)
+                text encyclopedia_name(enemy_id) style "starter_cave_finding_status" size 32
+    hbox:
+        align (.5,.5)
+        spacing 18
+        if enemy_id:
+            use starter_cave_finding_tile("training_room_encounter",_("К противнику"),"attack",dungeon_attack_action(("fight",enemy_id)),True,260)
+        if room_id=="slime_hall" and not blocker and not training_run["niche_checked"]:
+            use starter_cave_finding_tile("training_inspect_niche",_("Осмотреть нишу"),"inspect",Return(("niche",None)),True,260)
+        if room_id=="side_room" and not training_run["side_collected"]:
+            use starter_cave_finding_tile("training_search_side",_("Осмотреться"),"inspect",Return(("search_side",None)),True,260)

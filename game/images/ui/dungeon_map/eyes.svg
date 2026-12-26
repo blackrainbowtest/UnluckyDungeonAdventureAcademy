@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="62" height="34" viewBox="0 0 62 34">
+<defs><radialGradient id="glow"><stop stop-color="white" stop-opacity=".55"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient></defs>
+<ellipse fill="url(#glow)" cx="16" cy="17" rx="16" ry="15"/><ellipse fill="url(#glow)" cx="46" cy="17" rx="16" ry="15"/>
+<path fill="white" d="M6 10L27 17Q9 28 6 10M56 10L35 17Q53 28 56 10"/>
+<path stroke="#141022" stroke-width="3" d="M16 13V20M46 13V20"/>
+</svg>

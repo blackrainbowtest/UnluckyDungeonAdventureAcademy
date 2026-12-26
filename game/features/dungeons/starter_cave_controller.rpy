@@ -82,7 +82,7 @@ label starter_cave_explore:
         nyra "Слышали? Двери за нами захлопнулись. Пока не одолеем босса, отсюда не выйти."
     if cave_target and not starter_cave_current_rooms()[cave_here].get("boss") and starter_cave_enemy_aggressive(cave_target,cave_here):
         $ renpy.notify(_("Засада! Противник нападает."))
-        jump starter_cave_fight
+        jump starter_cave_ambush
     show screen starter_cave_map
     window hide
     call screen starter_cave_actions
@@ -176,7 +176,7 @@ label starter_cave_explore:
             window auto
             "Сундук раскрывает пасть. Это мимик!" id starter_cave_mimic_reveal
             $ cave_target = "cave_mimic"
-            jump starter_cave_fight
+            jump starter_cave_ambush
     elif cave_action == "bypass":
         if starter_cave_bypass(cave_target):
             window auto
@@ -184,6 +184,14 @@ label starter_cave_explore:
     elif cave_action == "fight":
         jump starter_cave_fight
     jump starter_cave_explore
+
+label starter_cave_ambush:
+    $ cave_injured = dungeon_wounded()
+    if cave_injured:
+        $ cave_warning = _("Засада! Мало здоровья") + "\n" + "\n".join(cave_injured)
+        window auto
+        "[cave_warning!q]"
+    jump starter_cave_fight
 
 label starter_cave_fight:
     hide screen starter_cave_map

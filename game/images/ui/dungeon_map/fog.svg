@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150" viewBox="0 0 150 150">
+<defs><radialGradient id="mist"><stop stop-color="#231c35"/><stop offset="1" stop-color="#151327"/></radialGradient></defs>
+<rect width="150" height="150" fill="url(#mist)" stroke="#9189bf" stroke-opacity=".25" stroke-width="2"/>
+<path d="M0 30L30 0M0 60L60 0M0 90L90 0M0 120L120 0M0 150L150 0M30 150L150 30M60 150L150 60M90 150L150 90M120 150L150 120" stroke="#a996eb" stroke-opacity=".06" stroke-width="2"/>
+<path d="M1 11V1H11M139 149H149V139" fill="none" stroke="#cbb4eb" stroke-opacity=".3" stroke-width="2"/>
+</svg>

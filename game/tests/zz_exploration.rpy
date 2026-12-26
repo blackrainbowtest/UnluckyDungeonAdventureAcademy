@@ -119,3 +119,24 @@ testcase cave_force_smoke:
     advance until id "starter_cave_fight"
     assert eval not cave_door_locked("guardian_hall") and starter_cave_state["room"]=="guardian_hall"
     assert eval nyra_energy["regular"]==energy_capacity-2
+
+testcase dungeon_control_safety:
+    run Language(None)
+    run Start("starter_cave_random_smoke_start")
+    click id "starter_cave_leave"
+    click id "expedition_cancel"
+    assert eval starter_cave_run is not None
+    run SetVariable("squad_members",("momo",None,None,None))
+    run SetDict(squad_expedition_vitals,"momo",(1,0))
+    run SetDict(starter_cave_state,"defeated",())
+    click id "starter_cave_forward"
+    click id "starter_cave_fight"
+    assert screen "expedition_prompt"
+    assert eval len(dungeon_wounded())==1
+    click id "expedition_cancel"
+    run SetDict(player,"hp",1)
+    run SetDict(player["stats"],"spd",100)
+    click id "starter_cave_fight"
+    assert eval len(dungeon_wounded())==2
+    click id "expedition_accept"
+    advance until id "squad_menu_attack" timeout 15

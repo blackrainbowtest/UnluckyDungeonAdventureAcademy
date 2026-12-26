@@ -27,6 +27,9 @@ testcase dungeon_reveal_smoke:
     click id "training_entry"
     click "Войти"
     assert not id "dungeon_room_enemy"
+    click id "training_map_open"
+    assert id "training_map_current_entrance"
+    click id "floor_close"
     click id "training_move_forward"
     assert id "dungeon_room_enemy"
     assert eval training_room_enemy("slime_hall") == "slime"
@@ -49,6 +52,7 @@ testcase dungeon_reveal_smoke:
     assert not id "dungeon_room_enemy"
     click id "training_move_back"
     click id "training_room_exit"
+    click id "expedition_accept"
     advance until id "starter_cave_entry"
 
     click id "starter_cave_entry"

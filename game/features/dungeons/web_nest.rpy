@@ -44,9 +44,15 @@ init python:
 screen web_route():
     modal True
     zorder 149
-    key "game_menu" action Return("exit")
+    key "game_menu" action Show("expedition_prompt",command="exit")
+    use dungeon_room_map(web_floor,tuple(web_floor)[min(web_wave,len(web_floor)-1)],"web",{"queen":("boss.webp","","",(10,10))} if web_wave<len(web_rooms) else {})
+    use dungeon_exit_tile("web_exit","exit")
+    if not web_cache and web_wave<len(web_waves):
+        hbox:
+            align (.5,.5)
+            use starter_cave_finding_tile("web_fight",_("Сразиться"),"attack",dungeon_attack_action("fight"),True,244)
     frame:
-        align (.84,.5)
+        align (.96,.59)
         xsize 890
         padding (56,56)
         background Frame(inventory_art+"inventory_panel.webp",85,85)
@@ -57,10 +63,7 @@ screen web_route():
                 text ("✓  " if i<web_wave else "◆  " if i==web_wave else "◇  ")+renpy.translate_string(title) size 34 color ("#ABEDC4" if i<web_wave else "#FFE1A4" if i==web_wave else "#BEAACA")
             if web_cache:
                 textbutton _("Забрать добычу") style "modal_action_button" action Return("take")
-            elif web_wave<len(web_waves):
-                textbutton _("Вперёд · вступить в бой") id "web_fight" style "modal_primary_button" action Return("fight")
             textbutton _("Открыть сумку") style "modal_action_button" action Show("nyra_character_sheet",initial_tab="inventory")
-            textbutton _("На выход") id "web_exit" style "modal_action_button" action Return("exit")
 
 label web_enter:
     if world_state["current_location"]!="beginner_forest" or web_stage not in ("hunt","done","loot"):

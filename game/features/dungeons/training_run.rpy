@@ -62,21 +62,21 @@ init python:
 
 define training_dungeon_rooms = {
     "entrance": {
-        "name": _("Вход"), "map_pos": (76, 536),
+        "name": _("Вход"), "map_pos": (0, 0),
         "links": {"forward": "slime_hall"}, "background": "plain_forward", "exit": True,
     },
     "slime_hall": {
-        "name": _("Зал слизня"), "map_pos": (76, 336),
+        "name": _("Зал слизня"), "map_pos": (0, -150),
         "links": {"forward": "fork", "back": "entrance"},
         "background": "plain_forward", "enemy": "slime", "blocked": "forward",
     },
     "fork": {
-        "name": _("Развилка"), "map_pos": (76, 136),
+        "name": _("Развилка"), "map_pos": (0, -300),
         "links": {"right": "side_room", "back": "slime_hall"},
         "background": "plain_right", "enemy": "beetle", "blocked": "right", "exit": True,
     },
     "side_room": {
-        "name": _("Боковая комната"), "map_pos": (202, 136),
+        "name": _("Боковая комната"), "map_pos": (150, -300),
         "links": {"left": "fork"}, "background": "plain_left",
     },
 }
