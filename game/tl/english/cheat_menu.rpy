@@ -86,8 +86,5 @@ translate english strings:
     old "Пассивные"
     new "Passive"
 
-    old "Готово"
-    new "Done"
-
     old "Выдача не удалась. Проверь доступность предмета и место в сумке."
     new "Could not add the item. Check its availability and your bag space."
