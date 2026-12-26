@@ -312,13 +312,32 @@ init python:
             return forge_art + kind + "_blank.webp"
         return equipment_icon(item_id)
 
+    def forge_tap(job):
+        if renpy.get_screen_variable("finishing"):
+            return
+        forge_fx("blow")
+        if job.hit():
+            job.age = 0
+            renpy.set_screen_variable("finishing",True)
+
+transform forge_rebound:
+    transform_anchor True
+    anchor (.69,.25)
+    rotate -125. yoffset -32
+    easeout .12 rotate -101. yoffset -100
+    ease .19 rotate -80. yoffset -145 alpha 0.
+
 screen forge_minigame(job):
     modal True
     zorder 180
-    key "game_menu" action Return("cancel")
-    key "K_SPACE" action Function(job.hit)
+    default finishing = False
+    key "game_menu" action (NullAction() if finishing else Return("cancel"))
+    if finishing:
+        timer .32 action Return(True)
+    else:
+        key "K_SPACE" action Function(forge_tap,job)
+        timer 0.05 repeat True action Function(job.tick)
     add "gui/overlay/confirm.png"
-    timer 0.05 repeat True action Function(job.tick)
     $ chance = job.chance()
     $ remaining = job.rounds - job.round
     $ active_color = job.phase()[1]
@@ -334,8 +353,14 @@ screen forge_minigame(job):
         add Solid("#160D18AD", xysize=(2250, 170)) yalign 1.0
         if blank:
             add Transform(blank, xysize=(forge_blank_size, forge_blank_size)) pos forge_blank_center anchor (0.5, 0.5)
+        $ tools = forge_tiers[item_database[job.item_id].get("rarity","common")][2]
+        $ hammer_art = forge_art + ("steel_hammer.webp" if "steel_hammer" in tools else "basic_hammer.webp")
         $ strike = getattr(job, "last_strike", None)
+        if not strike or job.age>=7 or job.mark is None:
+            add Transform(hammer_art,xysize=(446,446)) pos (1530,348)
         if strike and job.mark is not None and job.age < 7:
+            for beat index beat in (job.round,):
+                add Transform(hammer_art,xysize=(430,430)) pos strike at forge_rebound
             add Transform(forge_art + "hit_mark.webp", xysize=(150, 150)) pos strike anchor (0.5, 0.5)
             add Transform(forge_art + "hit_sparks.webp", xysize=(235, 235), alpha=1.0 - job.age / 7.0) pos strike anchor (0.5, 0.5)
             if job.age < 3:
@@ -350,19 +375,21 @@ screen forge_minigame(job):
         bar value StaticValue(chance, 100) pos (720, 190) xysize (810, 22) left_bar Solid("#F1BD64") right_bar Solid("#36243D") thumb None
         if job.mark is not None:
             text "{:+d}".format(job.mark) align (0.5, 0.22) size 43 color ("#A5F6BC" if job.mark > 0 else "#FF8EA4")
-        button:
-            id "forge_strike"
-            pos (job.x, job.y)
-            anchor (0.5, 0.5)
-            xysize (diameter, diameter)
-            padding (0, 0)
-            background None
-            alt _("Ударить по отметке")
-            action Function(job.hit)
-            if ring:
-                add Transform(forge_art + "ring_" + ring + ".webp", xysize=(diameter, diameter)) align (0.5, 0.5)
-            else:
-                add ForgeCircle(diameter, active_color) align (0.5, 0.5)
+        if not finishing:
+            button:
+                id "forge_strike"
+                pos (job.x, job.y)
+                anchor (0.5, 0.5)
+                xysize (diameter, diameter)
+                padding (0, 0)
+                background None
+                alt _("Ударить по отметке")
+                activate_sound None
+                action Function(forge_tap,job)
+                if ring:
+                    add Transform(forge_art + "ring_" + ring + ".webp", xysize=(diameter, diameter)) align (0.5, 0.5)
+                else:
+                    add ForgeCircle(diameter, active_color) align (0.5, 0.5)
         text _("Зелёный даёт больше очков, оранжевый — меньше. Красный и чёрный отнимают очки."):
             align (0.5, 0.90 if job.repair_serial is None else 0.94)
             size 34

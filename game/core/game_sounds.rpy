@@ -69,3 +69,9 @@ init python:
             sounds.append("audio/sfx/steps/{}{}.wav".format(floor, pitch))
             sounds.append("<silence {:.6f}>".format(interval - 3100./44100))
         renpy.music.play(sounds[:-1], channel="battle_steps", relative_volume=.55)
+
+    renpy.music.register_channel("forge_fx", mixer="sfx", loop=False)
+
+    def forge_fx(cue):
+        gain = {"air":.87, "thread":.55, "blow":.68}[cue]
+        renpy.music.play("audio/sfx/forge_"+cue+".ogg",channel="forge_fx",relative_volume=gain)
