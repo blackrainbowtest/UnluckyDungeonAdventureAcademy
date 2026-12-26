@@ -37,13 +37,13 @@ label web_morning:
     show momo waving at partner_position
     momo "Вставай, гроза восьминогих! У нас горячая вода, пока соседи не проснулись."
     $ exit_scene_sprites()
-    scene expression game_art("images/locations/dormitory_05_bathroom.webp")
+    scene expression day01_background("dormitory_05_bathroom", _("Душевые и туалеты"))
     menu:
         "Принять душ вместе с Момо":
             $ _energy_fill("regular",2)
             $ outings_since_shower = 0
             nyra "Вот теперь я проснулась. И почему от тебя пахнет орехами?"
-    scene expression game_art("images/locations/dormitory_05_kitchen.webp")
+    scene expression day01_background("dormitory_05_kitchen", _("Кухня"))
     show momo presenting at partner_position
     momo "Потому что в кармане завтрак! Привезла с ярмарки редкие горные орехи, сливочное масло и овёс. А вот бабушкин рецепт."
     momo "Пять щепоток, точно в зелёный сектор. Он с каждым разом всё уже. Если промахнёшься, просто попробуй снова."
@@ -61,12 +61,12 @@ label web_morning:
     momo "Ты оставила мне самую хрустящую корочку!"
     nyra "А ты мне — половину горы орехов. Теперь точно хватит сил до обеда."
     $ exit_scene_sprites()
-    scene expression game_art("images/locations/academy_classroom.webp")
+    scene expression day01_background("academy_classroom", _("Класс"))
     $ world_state["current_location"] = "academy_classroom"
     $ quest_visit("academy_classroom")
     call web_lesson(0)
     call web_lesson(1)
-    scene expression game_art("images/locations/dining_hall.webp")
+    scene expression day01_background("dining_hall", _("Столовая"))
     $ world_state["current_location"] = "dining_hall"
     $ quest_visit("dining_hall")
     $ renpy.notify(academy_take_free_lunch(tutorial=True))
@@ -79,12 +79,12 @@ label web_morning:
     momo "Только если в нём будет место для нас троих."
     aurelia "И полка. Без полки я никуда."
     $ exit_scene_sprites()
-    scene expression game_art("images/locations/academy_classroom.webp")
+    scene expression day01_background("academy_classroom", _("Класс"))
     $ world_state["current_location"] = "academy_classroom"
     $ quest_visit("academy_classroom")
     call web_lesson(2)
     $ world_state["current_location"] = "academy_hall"
-    scene expression game_art("images/locations/academy_main_hall.webp")
+    scene expression day01_background("academy_main_hall", _("Главный холл академии"))
     show aurelia greeting at partner_position
     show momo confident at guild_companion_position
     $ web_invite()
