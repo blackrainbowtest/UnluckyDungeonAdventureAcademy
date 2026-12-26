@@ -1,9 +1,5 @@
 | Файл | Описание |
 |---|---|
-| `game/images/locations/academy_workshop_hall_morning.webp` | Холл мастерских, лестница наверх и двери в кузницу и лабораторию · рассвет |
-| `game/images/locations/academy_workshop_hall_day.webp` | Холл мастерских, лестница наверх и двери в кузницу и лабораторию · день |
-| `game/images/locations/academy_workshop_hall_evening.webp` | Холл мастерских, лестница наверх и двери в кузницу и лабораторию · вечер |
-| `game/images/locations/academy_workshop_hall_night.webp` | Холл мастерских, лестница наверх и двери в кузницу и лабораторию · ночь |
 | `game/images/locations/bathhouse_spa_morning.webp` | Спа академии, тёплая купель, пар и деревянные настилы · рассвет |
 | `game/images/locations/bathhouse_spa_day.webp` | Спа академии, тёплая купель, пар и деревянные настилы · день |
 | `game/images/locations/bathhouse_spa_evening.webp` | Спа академии, тёплая купель, пар и деревянные настилы · вечер |
