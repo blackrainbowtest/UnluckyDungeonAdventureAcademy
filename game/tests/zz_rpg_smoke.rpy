@@ -21,6 +21,18 @@ init python:
             shape = alchemy_shape(key,points)
             assert shape and shape[0]>=95, key
         assert alchemy_shape("tonic_spd",[(0,0),(200,0),(300,0)]) is None
+        arrow = alchemy_edges((6,0,2,0,10))
+        square = alchemy_edges((0,3,6,9,0))
+        assert not alchemy_analyze("mana_potion",square)[0]
+        simple = alchemy_properties("mana_potion",*alchemy_analyze("mana_potion",arrow)[0])
+        mixed, signs = alchemy_analyze("mana_potion",list(square)+list(arrow)+list(arrow))
+        assert signs == ("mana_potion","rose")
+        assert mixed == alchemy_analyze("mana_potion",arrow|square)[0]
+        traits = alchemy_properties("mana_potion",*mixed)
+        assert traits[0]>simple[0] and 0<traits[3]<mana_potion_healing and traits[4]==0
+        assert alchemy_extras((100,0,1))==(0,0)
+        assert alchemy_node((500,500)) is None
+        assert alchemy_analyze("mana_potion",alchemy_edges((6,0,2,0,11)))[0][0]==75
         key = "tonic_spd"
         alchemy_learn(key)
         for k,n in alchemy_recipes[key]:

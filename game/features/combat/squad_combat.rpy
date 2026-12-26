@@ -163,6 +163,12 @@ init python:
                         and unit[stat] < unit["max_" + stat] and (stat == "hp" or unit["hp"])]
             return []
 
+        def alchemy_restore(self,target,traits):
+            for stat,amount in zip(("hp","mp"),alchemy_extras(traits)):
+                if amount:
+                    restored = self.change(target,stat,amount)
+                    self.note(_("{target}: зелье восстановило {amount} {resource}."), target=target["name"], amount=restored, resource=stat.upper())
+
         def dark_aspect(self, actor):
             return actor["key"] == "aurelia" and aurelia_dark_aspect()
 
@@ -471,6 +477,7 @@ init python:
                 if not traits:
                     return False
                 amount,turns = tonic_apply(target,action,traits)
+                self.alchemy_restore(target,traits)
                 self.note(_("{target} · {title} +{amount} на {turns} ход."),target=target["name"],
                           title=forge_item_name(action),amount=amount,turns=turns)
             elif action in squad_potion_actions:
@@ -478,8 +485,9 @@ init python:
                 traits = inventory_take_potion(item,potion_index)
                 if not traits:
                     return False
-                strength, turns, extra = traits
+                strength, turns, extra = traits[:3]
                 restored = self.change(target, stat, amount * strength * (100+battle_bonus(actor,"potion_power")) // 10000)
+                self.alchemy_restore(target,traits)
                 if turns:
                     target.setdefault("infusions",{})[stat] = turns
                 if extra:

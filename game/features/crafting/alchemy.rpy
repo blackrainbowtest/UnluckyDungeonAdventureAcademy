@@ -75,13 +75,116 @@ init python:
             return None
         return max(31,round(100-260*error)), min(3,len(vertices)-n)
 
+    # Undirected chords. A retraced arrowhead counts only once.
+    def alchemy_edges(path):
+        return frozenset((min(a,b),max(a,b)) for a,b in zip(path,path[1:]) if a != b)
+
+    def alchemy_node(point):
+        distance, i = min((math.dist(point,circle_node(i,1000)),i) for i in range(12))
+        return i if distance <= 72 else None
+
+    def alchemy_patterns(key):
+        path = alchemy_symbols[key][1]
+        seen = set()
+        for direction in (1,-1):
+            for offset in range(12):
+                nodes = [(offset+direction*i)%12 for i in path]
+                edges = alchemy_edges(nodes)
+                if edges not in seen:
+                    seen.add(edges)
+                    yield edges
+
+    def alchemy_match(key, edges):
+        # Allow one misplaced vertex, preserving every connection and closure.
+        close = None
+        for pattern in alchemy_patterns(key):
+            if pattern <= edges:
+                return 100, pattern
+            if close or len(pattern)>len(edges):
+                continue
+            nodes = set(i for edge in pattern for i in edge)
+            for old in nodes:
+                if any(old not in e and e not in edges for e in pattern):
+                    continue
+                for new in ((old-1)%12,(old+1)%12):
+                    if new in nodes:
+                        continue
+                    moved = frozenset(tuple(sorted(new if i==old else i for i in e)) for e in pattern)
+                    if moved <= edges:
+                        close = (75,moved)
+        return close
+
+    def alchemy_guides(key):
+        signs = ("health_potion","mana_potion","energy_drink","rose","mist","spark")
+        primary = next(k for k in signs if alchemy_symbols[k][1]==alchemy_symbols[key][1])
+        return (primary,) + tuple(k for k in signs if k != primary)
+
+    def alchemy_analyze(key, edges):
+        edges = frozenset(edges)
+        signs = alchemy_guides(key)
+        primary = signs[0]
+        main = alchemy_match(primary,edges)
+        if not main:
+            return None, ()
+        score, used = main
+        found = [primary]
+        hp = mp = turns = 0
+        # Prefer exact matches. A second sign needs at least two distinct chords.
+        candidates = []
+        for sign in signs:
+            if sign != primary:
+                match = alchemy_match(sign,edges)
+                if match:
+                    candidates.append((match[0],len(match[1]),sign,match[1]))
+        for accuracy, count, sign, pattern in sorted(candidates,reverse=True):
+            if len(pattern-used)<2:
+                continue
+            used = used | pattern
+            found.append(sign)
+            value = (2*count*accuracy)//100
+            if sign in ("health_potion","rose"):
+                hp += value
+            elif sign in ("mana_potion","mist"):
+                mp += value
+            else:
+                turns += 1
+        # Only meaningful detail raises potency. Random extra lines dilute it.
+        detail = max(0,len(used)-3-len(edges-used))
+        turns = min(3,turns+detail//3)
+        return (score,turns,min(16,hp),min(16,mp),detail), tuple(found)
+
+    def alchemy_extras(traits):
+        return traits[3:5] if len(traits)>=5 else (0,0)
+
+    def alchemy_restore(traits):
+        hp,mp = alchemy_extras(traits)
+        if hp:
+            change_player_hp(hp)
+        if mp:
+            change_player_mp(mp)
+
+    def alchemy_caption(traits,item=None):
+        strength,turns,extra = traits[:3]
+        hp,mp = alchemy_extras(traits)
+        parts = ["{}%".format(strength),renpy.translate_string(_("Ходы +{}")).format(turns)]
+        if extra:
+            legacy = {"health_potion":"+3 MP","mana_potion":"+3 HP","energy_drink":"+1"}
+            parts.append(legacy.get(item,"+4 " + renpy.translate_string(_("Барьер"))))
+        if hp:
+            parts.append("+{} HP".format(hp))
+        if mp:
+            parts.append("+{} MP".format(mp))
+        return "  ·  ".join(parts)
+
     class AlchemyCircle(renpy.Displayable):
         def __init__(self, potion, preview=False):
             super(AlchemyCircle,self).__init__()
             self.potion = potion
             self.preview = preview
             self.points = alchemy_reference(potion) if preview else []
-            self.nodes = []
+            self.edges = []
+            self.anchor = None
+            self.found = ()
             self.stroke = []
             self.result = None
             self.settled = False
@@ -99,23 +202,37 @@ init python:
             canvas.circle("#EABE78",center,size//2-4,4)
             for i in range(12):
                 canvas.circle("#976BAF",circle_node(i,size),8 if self.preview else 22)
-            path = self.stroke if len(self.stroke)>1 else self.points
-            for a,b in zip(path,path[1:]):
-                canvas.line("#91F5DE",a,b,10)
-                canvas.circle("#91F5DE",b,5)
-            if path:
-                canvas.circle("#FFD992",path[0],14)
+            paths = [self.points] if self.preview else [[circle_node(i,size) for i in edge] for edge in self.edges]
+            for path in paths:
+                for a,b in zip(path,path[1:]):
+                    canvas.line("#91F5DE",a,b,10)
+            if self.anchor is not None:
+                canvas.circle("#FFD992",circle_node(self.anchor,size),18)
             if self.stroke:
-                canvas.circle("#FFFFFF",self.stroke[-1],10)
-                renpy.redraw(self, 1.0/60)
+                canvas.line("#FFFFFF",circle_node(self.stroke[-1],size),self.cursor,6)
             return rv
+
+        def refresh(self):
+            self.result, self.found = alchemy_analyze(self.potion,self.edges)
+            renpy.redraw(self,0)
+            renpy.restart_interaction()
 
         def clear(self):
             self.stroke = []
-            self.nodes = []
-            self.points = []
-            self.result = None
-            renpy.redraw(self,0)
+            self.edges = []
+            self.anchor = None
+            self.refresh()
+
+        def undo(self):
+            self.anchor = None
+            if self.edges:
+                self.edges.pop()
+            self.refresh()
+
+        def connect(self,a,b):
+            edge = (min(a,b),max(a,b))
+            if a != b and edge not in self.edges and len(self.edges)<16:
+                self.edges.append(edge)
 
         def finish(self):
             if self.result and not self.settled:
@@ -128,31 +245,36 @@ init python:
                 return
             down = ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1
             up = ev.type == pygame.MOUSEBUTTONUP and ev.button == 1
+            self.cursor = (int(x),int(y))
             if down:
-                if math.hypot(x-500,y-500)>500:
+                node = alchemy_node(self.cursor)
+                if node is None:
                     return
-                self.stroke = [(int(x),int(y))]
+                self.stroke = [node]
+                self.dragged = False
                 renpy.display.focus.set_grab(self)
-            elif not self.stroke or not (up or ev.type==pygame.MOUSEMOTION):
+            elif self.stroke and (up or ev.type == pygame.MOUSEMOTION):
+                node = alchemy_node(self.cursor)
+                if node is None:
+                    self.dragged = True
+                if node is not None and node != self.stroke[-1]:
+                    self.connect(self.stroke[-1],node)
+                    self.stroke = [node]
+                    self.dragged = True
+                if up:
+                    renpy.display.focus.set_grab(None)
+                    if self.dragged:
+                        self.anchor = None
+                    elif node == self.anchor:
+                        self.anchor = None
+                    else:
+                        if self.anchor is not None:
+                            self.connect(self.anchor,node)
+                        self.anchor = node
+                    self.stroke = []
+                    self.refresh()
+            else:
                 return
-            point = (int(x),int(y))
-            if math.hypot(x-500,y-500)<=500 and (up or math.dist(point,self.stroke[-1])>=5):
-                if len(self.stroke)>=512:
-                    self.stroke = self.stroke[::2]
-                self.stroke.append(point)
-            if up:
-                renpy.display.focus.set_grab(None)
-                if all(math.dist(self.stroke[0],p)<32 for p in self.stroke) and math.dist(self.stroke[0],point)<32:
-                    node = min((circle_node(i,1000) for i in range(12)),key=lambda p:math.dist(p,point))
-                    if math.dist(node,point)<=56 and len(self.nodes)<13 and (not self.nodes or self.nodes[-1]!=node):
-                        self.nodes.append(node)
-                        self.points = self.nodes[:]
-                else:
-                    self.nodes = []
-                    self.points = self.stroke
-                self.stroke = []
-                self.result = alchemy_shape(self.potion,self.points)
-                renpy.restart_interaction()
             renpy.redraw(self,0)
             raise renpy.IgnoreEvent()
 
@@ -160,23 +282,31 @@ screen alchemy_drawing(potion):
     modal True
     zorder 154
     default circle = AlchemyCircle(potion)
+    default guide = 0
+    $ guides = alchemy_guides(potion)
     use nyra_player_panel(alchemy_name(potion), _("Закрыть"), Hide("alchemy_drawing"), (2100,1260)):
         add circle pos (90,160) id "alchemy_circle"
         vbox:
-            pos (1130,190)
+            pos (1130,160)
             xsize 830
-            spacing 24
-            text alchemy_symbols[potion][0] size 48 color "#FFE0A7"
-            add AlchemyCircle(potion,True) xalign .5
-            text _("Рисуй одним движением или нажимай метки по очереди. Начни с любой метки. Для треугольника пропускай по три точки и замкни контур.") size 32 color "#FFF1DA"
-            if circle.result:
-                $ quality, turns, extra = alchemy_properties(potion,*circle.result)
-                text _("Сила [quality]% · доп. ходов [turns] · бонус [extra]") size 32 color "#91F5DE"
-            elif circle.nodes:
-                text _("Продолжай соединять метки.") size 32 color "#FFD992"
-            elif circle.points:
-                text _("Знак не распознан. Нарисуй ещё раз.") size 32 color "#FFABAE"
+            spacing 10
             hbox:
-                spacing 20
+                spacing 24
+                text alchemy_symbols[guides[guide]][0] size 40 color "#FFE0A7" yalign .5
+                textbutton _("Следующий знак") style "modal_button" action SetScreenVariable("guide",(guide+1)%len(guides))
+            add AlchemyCircle(guides[guide],True) xalign .5
+            text _("Соединяй точки отдельными штрихами или касаниями. Повторное касание снимает выбор. Совмещай знаки для бонусов.") size 28 color "#FFF1DA"
+            text _("Треугольник и ромб дают HP, стрелка и звезда — MP. Молния и зигзаг продлевают эффект.") size 26 color "#FFD992"
+            if circle.result:
+                $ traits = alchemy_properties(potion,*circle.result)
+                $ symbols = " + ".join(renpy.translate_string(alchemy_symbols[k][0]) for k in circle.found)
+                text symbols size 27 color "#FFE0A7"
+                text alchemy_caption(traits) size 29 color "#91F5DE"
+            else:
+                $ main_sign = renpy.translate_string(alchemy_symbols[potion][0])
+                text _("Основной знак — [main_sign]. До 16 линий.") size 28 color "#FFD992"
+            hbox:
+                spacing 12
+                textbutton _("-1") style "modal_action_button" action Function(circle.undo)
                 textbutton _("Стереть") id "alchemy_clear" style "modal_action_button" action Function(circle.clear)
                 textbutton _("Сварить") id "alchemy_confirm" style "modal_primary_button" sensitive bool(circle.result) action Function(circle.finish)

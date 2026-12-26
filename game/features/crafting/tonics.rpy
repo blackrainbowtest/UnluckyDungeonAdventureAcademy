@@ -55,7 +55,7 @@ init 2 python:
         squad_potion_actions[_id] = (_id,_attr,_amount)
 
     def tonic_apply(unit,key,traits):
-        strength,tail,extra = traits
+        strength,tail,extra = traits[:3]
         attr,base = squad_potion_actions[key][1:]
         amount = max(1,round(base*strength/100.))
         duration = 3+tail

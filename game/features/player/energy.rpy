@@ -60,7 +60,8 @@ init python:
         if nyra_energy["drinks"] >= energy_drink_daily_limit:
             nyra_energy["locked"] = True
         else:
-            strength, turns, extra = traits
+            strength, turns, extra = traits[:3]
+            alchemy_restore(traits)
             energy_add_bonus(1 + int(strength>=120))
             satiety_change("nyra", turns + extra)
         quest_event("use", "energy_drink")

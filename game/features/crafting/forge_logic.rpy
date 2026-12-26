@@ -274,8 +274,14 @@ init python:
             self.score = max(0, self.score + self.mark)
             return self.next_beat()
 
-    def alchemy_properties(key,score,tails):
+    def alchemy_properties(key,score,tails,hp=0,mp=0,detail=None):
         budget = min(45, sum(resource_vp(k)*n for k,n in alchemy_recipes[key])//2)
+        if detail is not None:
+            # Manual designs add strength without spending it on duration.
+            base = min(100+budget,70+score//2+10*int(key in alchemy_variants))
+            strength = base + min(36,4*detail)
+            barrier = int(key in tonic_items and tails>=2)
+            return strength,tails,barrier,hp,mp
         turns = min(tails,budget//5)
         bonus = int(turns>=2 and budget>=turns*5+8)
         potency = min(100+budget-5*turns-8*bonus, 70+score//2+10*int(key in alchemy_variants))
@@ -301,8 +307,9 @@ init python:
             for portion_index in range(amount):
                 inventory_take_portion(key)
         output = alchemy_variants[item_id][0] if item_id in alchemy_variants else item_id
-        score, tails = (craft_predict(item_id),0) if automatic else shape
-        traits = alchemy_properties(item_id,score,tails)
+        design = (craft_predict(item_id),0) if automatic else shape
+        score = design[0]
+        traits = alchemy_properties(item_id,*design)
         if not inventory_add(output,potion=traits):
             slots[:] = before
             renpy.notify(_("В сумке нет места для результата."))

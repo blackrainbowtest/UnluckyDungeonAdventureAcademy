@@ -220,10 +220,11 @@ init python:
         traits = inventory_take_potion("health_potion",index)
         if not traits:
             return False
-        strength, turns, extra = traits
+        strength, turns, extra = traits[:3]
         change_player_hp(health_potion_healing * strength // 100 + 2*turns)
         if extra:
             change_player_mp(3)
+        alchemy_restore(traits)
         return True
 
     def mana_potion_can_use():
@@ -236,10 +237,11 @@ init python:
         traits = inventory_take_potion("mana_potion",index)
         if not traits:
             return False
-        strength, turns, extra = traits
+        strength, turns, extra = traits[:3]
         change_player_mp(mana_potion_healing * strength // 100 + 2*turns)
         if extra:
             change_player_hp(3)
+        alchemy_restore(traits)
         return True
 
 default nyra_starting_strength = None
