@@ -35,17 +35,26 @@ screen hud(story_mode=False, location_title=None):
         $ eye_size = (128, 128) if renpy.variant("touch") else (96, 96)
         $ guests = () if story_mode or momo_morning_stage else dormitory_guests(world_state["current_location"])
 
+        if not story_mode and not momo_morning_stage:
+            for npc in ("director","ironclad","morvel"):
+                if renpy.showing(npc+" neutral"):
+                    use poke_sprite(npc,npc,character_sprite(npc))
+            if renpy.showing("aurelia_seated"):
+                use poke_sprite("aurelia","aurelia_seated",Transform(game_art(character_sprite_path("aurelia","cafeteria_seated")),xysize=(config.screen_width,config.screen_height)))
+
         for index, guest in enumerate(guests):
             $ sprite, title, visit = dormitory_guest_details[guest]
-            if not renpy.showing(sprite):
-                imagebutton:
-                    id (guest + "_in_room")
-                    idle character_sprite(guest)
-                    xcenter (850 if len(guests) > 1 and index == 0 else 1530)
-                    yalign 1.0
-                    focus_mask True
-                    alt title
-                    action Jump(visit)
+            if not renpy.showing(sprite) and poke_visible(guest):
+                for serial index serial in (poke_counts.get(guest,0),):
+                    imagebutton:
+                        id (guest + "_in_room")
+                        idle character_sprite(guest)
+                        at (sprite_shake if serial else sprite_idle)
+                        xcenter (850 if len(guests) > 1 and index == 0 else 1530)
+                        yalign 1.0
+                        focus_mask True
+                        alt character_short_name(guest)
+                        action Function(poke_character,guest)
 
         imagebutton:
             idle Transform(eye_path, xysize=eye_size)
@@ -168,7 +177,7 @@ screen hud(story_mode=False, location_title=None):
                     outlines [(2, "#21152B")]
 
         if day_01_completed and not story_mode:
-            use academy_activity_buttons(guests if not momo_morning_stage else ())
+            use academy_activity_buttons(tuple(g for g in guests if poke_visible(g)))
 
         use tutorial_focus("hud", momo_morning_hud_target(), "aurelia" if guild_gate_tutorial else "momo")
 

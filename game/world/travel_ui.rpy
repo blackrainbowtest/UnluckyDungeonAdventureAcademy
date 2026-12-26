@@ -13,10 +13,6 @@ screen travel_button(button_id, title, travel_action, width, direction="enter", 
     $ badge_size = 52 if touch else 44
     $ icon_path = "images/ui/actions/" + button_id + ".webp" if button_id else None
 
-    if button_id=="starter_cave_fight":
-        $ icon_path = "images/ui/combat/attack.webp"
-    elif button_id=="starter_cave_door":
-        $ icon_path = "images/ui/dungeon_findings/lockpick.webp"
     button:
         id button_id
         style "travel_button"

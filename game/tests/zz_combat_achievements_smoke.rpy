@@ -36,12 +36,16 @@ init python:
             assert visual["approach"] + visual["hold"] == sum(battle_motion[action][:2])
             assert visual["dx"] > 0 and visual["before"]["enemy_0"][0] > battle.units["enemy_0"]["hp"]
             assert visual["numbers"]["enemy_0"][0][0] == "critical"
+            assert not visual["ally_hit"] and visual["recoil"]["enemy_0"][0] > 0
         assert cpa_visual_case("heavy").visual["back_x"] < 0
         for reaction in ("miss", "evade", "block"):
             battle = cpa_visual_case("heavy", "enemy_0", "nyra", reaction)
             assert battle.visual["dx"] < 0 and battle.visual["reactions"]["nyra"] == reaction, (reaction, battle.visual)
             numbers = battle.visual["numbers"]["nyra"]
             assert numbers[0] == (reaction, None, None)
+            assert battle.visual["ally_hit"] == (reaction == "block")
+            if reaction == "block":
+                assert battle.visual["recoil"]["nyra"][0] < 0
             assert len(numbers) == (2 if reaction == "block" else 1)
         dead = cpa_visual_case("normal", reaction="fall")
         assert dead.units["enemy_0"]["hp"] == 0 and dead.visual["before"]["enemy_0"][0] == 1
@@ -55,7 +59,7 @@ init python:
             assert (stat, restored, stat) in battle.visual["numbers"][target]
         blast = cpa_visual_case("forgebreaker", "ironclad")
         assert len([key for key in blast.visual["numbers"] if key.startswith("enemy_")]) > 1
-        assert not blast.visual["approach"]
+        assert blast.visual["approach"] and blast.visual["strike"].endswith("hammer_heavy.ogg")
         spell = cpa_visual_case("spell")
         assert spell.visual["reactions"]["nyra"] == "spell" and not spell.visual["approach"]
 

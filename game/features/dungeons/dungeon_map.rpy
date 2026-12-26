@@ -4,46 +4,90 @@ transform dungeon_room_enemy_position:
     yoffset -76
     zoom 0.72
 
-screen dungeon_room_map(rooms, current_room, id_prefix, markers=None, enemy_id=None):
-    default map_x = ui.adjustment()
-    default map_y = ui.adjustment()
-    $ pane_width, pane_height = 300, 534
-    $ min_x = min(room["map_pos"][0] for room in rooms.values())
-    $ min_y = min(room["map_pos"][1] for room in rooms.values())
-    $ width = max(room["map_pos"][0] for room in rooms.values()) - min_x
-    $ height = max(room["map_pos"][1] for room in rooms.values()) - min_y
-    $ focus_x, focus_y = rooms[current_room]["map_pos"]
-    $ focus_x, focus_y = focus_x - min_x, focus_y - min_y
+define web_floor = {
+    "entrance":dict(map_pos=(0,0),links={"forward":"silk"}),
+    "silk":dict(map_pos=(0,-150),links={"back":"entrance","right":"nest"}),
+    "nest":dict(map_pos=(150,-150),links={"left":"silk","forward":"queen"}),
+    "queen":dict(map_pos=(150,-300),links={"back":"nest"},boss=True),
+}
 
+screen dungeon_room_map(rooms, current_room, id_prefix, markers=None, enemy_id=None):
     if enemy_id:
         add dungeon_enemy_image(enemy_id) at dungeon_room_enemy_position:
             id "dungeon_room_enemy"
+    button:
+        id (id_prefix+"_map_open")
+        align (.025,.5)
+        style "modal_primary_button"
+        xysize (210,210)
+        action Show("dungeon_floor_plan",rooms=rooms,current_room=current_room,id_prefix=id_prefix,markers=markers)
+        vbox:
+            align (.5,.5)
+            add Transform("images/ui/hud/hud_icon_world_map.webp",xysize=(112,112),fit="contain") xalign .5
+            text _("Карта") xalign .5 size 38 color "#ffe6af"
 
-    vbox:
-        align (0.025, 0.56)
-        xsize pane_width
-        spacing 12
-        viewport:
-            id (id_prefix + "_map_viewport")
-            xysize (pane_width, pane_height)
-            child_size (pane_width + width, pane_height + height)
-            xadjustment map_x
-            yadjustment map_y
-            xinitial (width // 2 if width + 112 <= pane_width else focus_x)
-            yinitial (height // 2 if height + 112 <= pane_height else focus_y)
-            mousewheel True
-            draggable True
-            fixed:
-                xysize (pane_width + width, pane_height + height)
-                use dungeon_map_nodes(rooms, current_room, id_prefix, markers,
-                                      (pane_width // 2 - min_x, pane_height // 2 - min_y))
-        textbutton _("К Найре"):
-            id (id_prefix + "_map_center")
-            style "starter_cave_button"
-            xalign 0.5
-            xfill False
-            xpadding 24
-            action [Function(map_x.change, focus_x), Function(map_y.change, focus_y)]
+init python:
+    def floor_grid(rooms):
+        xs,ys = zip(*(r["map_pos"] for r in rooms.values()))
+        cols = max(13, (max(xs)-min(xs)+149)//150+3)
+        rows = max(7, (max(ys)-min(ys)+149)//150+3)
+        ox = (cols-(max(xs)-min(xs))//150)//2*150+75-min(xs)
+        oy = (rows-(max(ys)-min(ys))//150)//2*150+75-min(ys)
+        cells = [(i*150+75,j*150+75) for i in range(cols) for j in range(rows)
+                 if all(abs(i*150+75-x-ox)>=115 or abs(j*150+75-y-oy)>=115 for x,y in zip(xs,ys))]
+        return cols,rows,(ox,oy),cells
+
+transform dungeon_watcher(delay, direction, tint):
+    anchor (.5,.5)
+    subpixel True
+    matrixcolor TintMatrix(tint)
+    alpha 0.
+    pause delay
+    block:
+        xoffset (-33*direction) yoffset 15
+        ease .42 alpha .74
+        ease 1.65 xoffset (32*direction) yoffset 5 knot -31
+        ease .48 alpha 0.
+        pause (7.7+delay*.19)
+        repeat
+
+screen dungeon_floor_plan(rooms,current_room,id_prefix,markers=None):
+    modal True
+    zorder 190
+    default last_tap = (None,0)
+    key "game_menu" action Hide("dungeon_floor_plan")
+    default grid = floor_grid(rooms)
+    $ cols,rows,origin,empty_cells = grid
+    $ scale = min(2040./(150*cols),1000./(150*rows))
+    button:
+        background Solid("#10091ed9")
+        xfill True
+        yfill True
+        action Hide("dungeon_floor_plan")
+    frame:
+        align (.5,.5)
+        xysize (2200,1320)
+        background Frame(inventory_art+"inventory_panel.webp",85,85)
+        padding (0,0)
+        text (_("Начальная пещера") if id_prefix=="starter_cave" else _("Логово пауков") if id_prefix=="web" else _("Учебное подземелье")) xalign .5 ypos 54 color "#ffd992" size 52
+        textbutton "×" id "floor_close" align (.965,.045) style "modal_action_button" action Hide("dungeon_floor_plan")
+        fixed:
+            align (.5,.5)
+            xysize (cols*150,rows*150)
+            at Transform(zoom=scale)
+            add Tile("images/ui/dungeon_map/fog.svg")
+            for i,tint in enumerate(("#ffda56","#ff484c","#73ff92")*2):
+                if empty_cells:
+                    $ point = empty_cells[(len(empty_cells)*(1+2*((5*i+1)%6)))//12]
+                    add "images/ui/dungeon_map/eyes.svg" pos point at dungeon_watcher(.4+1.75*i,1 if i%2 else -1,tint)
+            use dungeon_map_nodes(rooms,current_room,id_prefix,markers,origin)
+        if id_prefix=="starter_cave":
+            text _("Двойное нажатие — идти в комнату по свободному пути") align (.5,.95) size 34 color "#ffedc9"
+
+        elif id_prefix=="web":
+            text renpy.translate_string(web_rooms[min(web_wave,len(web_rooms)-1)]) align (.5,.95) size 36 color "#ffedc9"
+        else:
+            text renpy.translate_string(rooms[current_room]["name"]) align (.5,.95) size 36 color "#ffedc9"
 
 screen dungeon_map_nodes(rooms, current_room, id_prefix, markers, origin):
     fixed:
@@ -52,7 +96,7 @@ screen dungeon_map_nodes(rooms, current_room, id_prefix, markers, origin):
             for destination in room["links"].values():
                 if room_id < destination:
                     $ next_x, next_y = rooms[destination]["map_pos"]
-                    add Solid("#87979D", xysize=(abs(next_x - x) or 6, abs(next_y - y) or 6)):
+                    add Solid("#d1ac78", xysize=(abs(next_x - x) or 6, abs(next_y - y) or 6)):
                         xcenter ((x + next_x) // 2 + origin[0])
                         ycenter ((y + next_y) // 2 + origin[1])
 
@@ -63,8 +107,13 @@ screen dungeon_map_nodes(rooms, current_room, id_prefix, markers, origin):
                 xcenter (x + origin[0])
                 ycenter (y + origin[1])
                 xysize (112, 112)
-                add Solid("#E2C681" if active else "#70848D")
-                add Solid("#253740") align (0.5, 0.5) xysize (104, 104)
+                $ rim = "#72f0b2" if active else "#ef7079" if room.get("boss") else "#dcb775" if room.get("treasure") else "#9286ad"
+                add Solid(rim)
+                add Solid("#23453f" if active else "#332845") align (0.5, 0.5) xysize (104, 104)
+                if room_id=="entrance" and not active:
+                    text _("Вход") align (.5,.5) size 27 color "#ffe4af"
+                if id_prefix=="starter_cave" and room.get("boss") and not active and cave_door_locked(room_id):
+                    add Transform("images/ui/hud/ui_lock.webp",xysize=(36,36)) align (.92,.92)
                 if markers and room_id in markers:
                     use starter_cave_map_icon(room_id, *markers[room_id])
                 if active:
@@ -84,7 +133,7 @@ screen dungeon_map_nodes(rooms, current_room, id_prefix, markers, origin):
 
 label dungeon_hide_expedition_scene:
     hide nyra
-    hide nyra
+    hide screen dungeon_floor_plan
     hide screen starter_cave_map
     hide training_slime_sprite
     hide training_beetle_sprite

@@ -343,14 +343,18 @@ testcase web_nest_entry:
     run Start("web_route_start")
     click id "web_nest"
     advance until id "web_fight"
+    click id "web_map_open"
+    assert id "web_map_current_entrance"
+    click id "floor_close"
     click id "web_fight"
     pause until id "squad_menu_attack"
     click id "squad_menu_attack"
     click id "squad_action_quick"
     click id "squad_confirm"
-    advance until id "web_exit"
+    advance until id "web_exit" timeout 18
     assert eval web_wave==1 and monster_victories("silk_spider")==1
     click id "web_exit"
+    click id "expedition_accept"
     pause until id "web_nest"
     assert eval game_calendar["hour"]==16
 

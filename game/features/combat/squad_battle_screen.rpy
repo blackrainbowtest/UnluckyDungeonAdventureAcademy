@@ -116,7 +116,11 @@ transform squad_battle_number_motion(duration=0.65):
 screen squad_battle_backdrop(battle):
     zorder -10
     $ backdrop = battle.background_file or squad_battle_backgrounds.get(battle.background_kind)
-    add Transform(game_art(backdrop), xysize=(config.screen_width, config.screen_height)) id "squad_battle_background"
+    $ kick = battle.visual and battle.visual["impact"] and battle.visual.get("contact")
+    if kick:
+        add Transform(game_art(backdrop),xysize=(config.screen_width+32,config.screen_height+16)) align (.5,.5) at strike_kick(6 if battle.visual["dx"]>=0 else -6)
+    else:
+        add Transform(game_art(backdrop), xysize=(config.screen_width, config.screen_height)) id "squad_battle_background"
 
 screen squad_battle_scene(battle):
     zorder 145
@@ -141,8 +145,13 @@ screen squad_battle_scene(battle):
         $ forecast = squad_battle_forecast(battle, action, selected)
         $ affected = battle.adjacent_enemies(selected) if selected and action == "forgebreaker" else []
 
-        for unit in sprite_order:
-            use squad_battle_unit(battle, unit, unit is selected, unit in legal, unit in affected, controlling)
+        $ contact = visual and visual["impact"] and visual.get("contact")
+        $ kick = int(visual["shake"]*.55)*(1 if visual["dx"]>=0 else -1) if contact else 0
+        fixed at (strike_kick(kick) if contact else Transform()):
+            for unit in sprite_order:
+                use squad_battle_unit(battle, unit, unit is selected, unit in legal, unit in affected, controlling)
+            if contact:
+                use strike_contact(battle,visual)
         for unit in ordered_units:
             $ aiming_at_part = action == "part" or (battle.aim_part and battle.can_aim_part(action, unit))
             $ damage = (forecast[0] if forecast and not aiming_at_part else 0) if unit is selected else 0
@@ -171,6 +180,9 @@ screen squad_battle_scene(battle):
                 color combat_ink
                 substitute False
                 outlines [(2, "#191423", 0, 0)]
+
+        if visual and visual["impact"] and visual.get("ally_hit"):
+            add "images/ui/combat/damage_rim.svg" xysize (config.screen_width, config.screen_height) at party_damage_fade
 
 screen squad_battle_details(battle, display):
     vbox:
@@ -229,20 +241,27 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
     $ art = Transform(sprite, xysize=sprite_size, fit="contain", alpha=shade) if sprite else Text(unit["name"][:2].upper(), size=52, color=combat_gold, outlines=[(4, "#21152B", 0, 0)], substitute=False)
 
     if moving:
+        $ facing = 1 if visual["dx"] >= 0 else -1
+        if visual["dx"] or visual["dy"]:
+            use battle_tracks(visual, x, y, facing)
         if impact:
             fixed at battle_lunge_return(visual["hold"], visual["dx"], visual["dy"]):
                 xcenter x
                 ypos y
                 yanchor 1.0
                 xysize sprite_size
-                use squad_battle_sprite_layer(art, visual, key, living, before_hp)
+                fixed at run_brake(facing):
+                    align (.5,1.)
+                    xysize sprite_size
+                    use squad_battle_sprite_layer(art, visual, key, living, before_hp)
         else:
+            use dash_trail(visual,art,x,y,sprite_size[0],sprite_size[1])
             fixed at battle_lunge(visual["approach"], visual["windup"], visual["back_x"], visual["back_y"], visual["dx"], visual["dy"]):
                 xcenter x
                 ypos y
                 yanchor 1.0
                 xysize sprite_size
-                add art align (0.5, 1.0)
+                add art align (.5,1.) at run_stride(visual["windup"], (visual["approach"]-visual["windup"])/2., facing)
     else:
         fixed:
             xcenter x

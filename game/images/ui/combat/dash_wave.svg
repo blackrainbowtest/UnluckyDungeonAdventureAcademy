@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 360 360">
+<g fill="none" stroke="#f9fffd">
+<ellipse cx="180" cy="180" rx="57" ry="163" stroke-width="5"/>
+<path d="M176 5 C82 24 81 319 176 355 M198 46 Q265 175 199 309" stroke-width="3" opacity=".5"/>
+</g>
+<path fill="#c1efff" d="M152 92 L23 49 156 84ZM145 139 L1 124 145 130ZM145 217 L7 244 144 227ZM164 261 L54 306 166 270Z"/>
+</svg>

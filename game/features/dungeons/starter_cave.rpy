@@ -18,45 +18,78 @@ init python:
     def starter_cave_current_rooms():
         return starter_cave_state.get("rooms", starter_cave_rooms)
 
+    def cave_neighbors(cell):
+        x,y = cell
+        return ((x,y-1),(x-1,y),(x+1,y),(x,y+1))
+
+    def cave_grow(count):
+        # Keep the teaching corridor; every new cell must have exactly one parent.
+        start = (0,0)
+        parents = {start:None, (0,-1):start, (0,-2):(0,-1)}
+        depth = {start:0, (0,-1):1, (0,-2):2}
+        radius = 4
+        while len(parents) < count:
+            shoots = []
+            for parent in parents:
+                for cell in cave_neighbors(parent):
+                    if cell in parents or max(map(abs,cell)) > radius:
+                        continue
+                    if sum(n in parents for n in cave_neighbors(cell)) != 1:
+                        continue
+                    if len(parents) == 3 and parent != (0,-2):
+                        continue
+                    if len(parents) == 4 and parent != start:
+                        continue
+                    shoots.append((parent,cell))
+            if not shoots:
+                radius += 1
+                continue
+            # Prefer extending tips, but retain the chance of branching at older rooms.
+            tips = [s for s in shoots if s[0] not in parents.values()]
+            parent,cell = renpy.random.choice(tips if tips and renpy.random.random()<.55 else shoots)
+            parents[cell] = parent
+            depth[cell] = depth[parent]+1
+        return parents,depth
+
     def starter_cave_generate_rooms(difficulty, level, two_bosses=False):
-        rooms = {
-            room_id: dict(room, links=room["links"].copy())
-            for room_id, room in starter_cave_rooms.items()
-        }
-        extra_rooms = starter_cave_room_count(difficulty, level) - len(rooms)
-        if difficulty > 1:
-            return starter_cave_add_routes(rooms, difficulty, extra_rooms, two_bosses)
-        pairs = extra_rooms // 2
-        available = [enemy_id for enemy_id, enemy in deep_cave_enemies.items()
-                     if enemy["depth"] <= difficulty]
+        parents,depth = cave_grow(starter_cave_room_count(difficulty,level))
+        leaves = [p for p in parents if p not in parents.values()]
+        renpy.random.shuffle(leaves)
+        leaves.sort(key=lambda p:depth[p], reverse=True)
+        names = {(0,0):"entrance",(0,-1):"ore_corridor",(0,-2):"inner_passage",leaves[0]:"guardian_hall"}
+        if two_bosses and len(leaves)>1:
+            names[leaves[1]] = "basalt_hall"
+        available = [key for key,data in deep_cave_enemies.items() if data["depth"]<=difficulty
+                     and not (two_bosses and key=="basalt_construct")]
+        rooms = {}
         encounters = []
-        previous = "inner_passage"
-        for index in range(pairs):
-            row = 264 - (index + 1) * 138
-            corridor = "depth_{}".format(index)
-            side = "alcove_{}".format(index)
-            horizontal = "left" if index % 2 else "right"
-            opposite = "right" if horizontal == "left" else "left"
-            if len(encounters) < 2:
-                encounters = available[:]
-                renpy.random.shuffle(encounters)
-            rooms[previous]["links"]["forward"] = corridor
-            rooms[corridor] = {
-                "name": _("Глубокий проход"), "map_pos": (130, row),
-                "background": "images/locations/dungeons/plain_forward_{}.webp".format(horizontal), "color": "#263740",
-                "links": {"back": previous, horizontal: side},
-                "enemy": encounters.pop(), "blocks": ("forward",), "searchable": True,
-            }
-            rooms[side] = {
-                "name": _("Боковая пещера"),
-                "map_pos": (130 + (-168 if horizontal == "left" else 168), row),
-                "background": "images/locations/dungeons/plain_{}.webp".format(opposite), "color": "#252731",
-                "links": {opposite: corridor}, "enemy": encounters.pop(), "searchable": True,
-            }
-            previous = corridor
-        rooms[previous]["links"]["forward"] = "guardian_hall"
-        rooms["guardian_hall"]["links"]["back"] = previous
-        rooms["guardian_hall"]["map_pos"] = (130, 126 - pairs * 138)
+        for i,cell in enumerate(parents):
+            key = names.setdefault(cell,"depth_%d"%i)
+            if key in starter_cave_rooms:
+                room = dict(starter_cave_rooms[key])
+            elif key=="basalt_hall":
+                room = dict(starter_cave_rooms["guardian_hall"],name=_("Зал базальтового голема"),
+                            enemy="basalt_construct", finding="basalt_chest")
+            else:
+                if not encounters:
+                    encounters = available[:]
+                    renpy.random.shuffle(encounters)
+                room = dict(name=_("Сокровищница") if cell in leaves else _("Глубокий проход"),
+                            color="#263740",searchable=True,enemy=encounters.pop(),
+                            treasure=cell in leaves,route_risk=int(cell in leaves))
+            room.update(links={},map_pos=(cell[0]*150,cell[1]*150),depth=depth[cell])
+            rooms[key] = room
+            if parents[cell] is not None:
+                source = names[parents[cell]]
+                starter_cave_link_rooms(rooms,source,key)
+                if i>=3 and renpy.random.randrange(100)<10+5*difficulty:
+                    room["locked_door"] = True
+        for key,room in rooms.items():
+            if room.get("enemy"):
+                room["blocks"] = tuple(d for d in room["links"] if d!=room["retreat"])
+            if key!="entrance" and not room.get("boss"):
+                exits = "_".join(d for d in ("forward","left","right") if d in room["links"])
+                room["background"] = "images/locations/dungeons/plain_%s.webp"%(exits or "dead_end")
         return rooms
 
     def starter_cave_link_rooms(rooms, source, destination):
@@ -70,82 +103,6 @@ init python:
         rooms[source]["links"][direction] = destination
         rooms[destination]["links"][reverse] = source
         rooms[destination].setdefault("retreat", reverse)
-        if rooms[source].get("searchable"):
-            rooms[source]["blocks"] = (direction,)
-
-    def starter_cave_add_routes(rooms, difficulty, extra_rooms, two_bosses):
-        sides = ("left", "right") if difficulty == 3 or two_bosses else (renpy.random.choice(("left", "right")),)
-        if difficulty == 2 and two_bosses:
-            lengths = {"left": 2, "right": 2}
-            if extra_rooms > 4:
-                lengths[renpy.random.choice(sides)] += 2
-        elif difficulty == 2:
-            lengths = {"forward": 1, sides[0]: 3}
-        else:
-            short_side, long_side = renpy.random.sample(sides, 2)
-            lengths = ({"forward": 3, short_side: 2, long_side: 3} if two_bosses
-                       else {"forward": 1, short_side: 3, long_side: 4})
-        directions = tuple(lengths)
-        remaining = extra_rooms - sum(lengths.values())
-        for index in range(remaining):
-            lengths[directions[index % len(directions)]] += 1
-
-        split = "inner_passage"
-        x, y = rooms[split]["map_pos"]
-        # Each lane ends on the same map row. Leave space for the largest lane.
-        rows = max(length + 1 if direction == "forward" else length - 1
-                   for direction, length in lengths.items())
-        depth = rows * 138
-        guardian = rooms.pop("guardian_hall")
-        rooms[split]["links"].pop("forward")
-        junction = "boss_junction" if two_bosses else "guardian_hall"
-        junction_room = {"name": _("Развилка у залов боссов"), "color": "#263740"} if two_bosses else guardian
-        rooms[junction] = dict(junction_room, map_pos=(x, y - depth), links={})
-
-        side_rooms = {"left": "guardian_hall", "right": "basalt_hall"}
-        if two_bosses:
-            for side, boss_id in side_rooms.items():
-                wing_x = x + (-168 if side == "left" else 168)
-                rooms[boss_id] = dict(guardian, map_pos=(wing_x, y - depth), links={})
-            rooms["basalt_hall"].update(name=_("Зал базальтового голема"),
-                                        enemy="basalt_construct", finding="basalt_chest")
-
-        available = [enemy_id for enemy_id, enemy in deep_cave_enemies.items()
-                     if enemy["depth"] <= difficulty and (not two_bosses or enemy_id != "basalt_construct")]
-        encounters = []
-        # Side lanes in a two-boss cave reach a boss before the junction.
-        distances = {direction: length + (2 if two_bosses and direction == "forward"
-                                             else 0 if two_bosses else 1)
-                     for direction, length in lengths.items()}
-        longest = max(distances.values())
-        rooms[split]["route_risks"] = {direction: longest - distance for direction, distance in distances.items()}
-        for direction, length in lengths.items():
-            previous = split
-            for index in range(length):
-                if direction != "forward" and two_bosses and index == length - 1:
-                    room_id = side_rooms[direction]
-                else:
-                    if not encounters:
-                        encounters = available[:]
-                        renpy.random.shuffle(encounters)
-                    center = direction == "forward"
-                    lane_x = x if center else x + (-168 if direction == "left" else 168)
-                    lane_y = y - depth * (index + 1) // (length + 1) if center else y - depth * index // (length - 1)
-                    prefix = "depth" if center else direction + "_passage"
-                    room_id = "{}_{}".format(prefix, index)
-                    rooms[room_id] = {
-                        "name": _("Глубокий проход"), "map_pos": (lane_x, lane_y),
-                        "color": "#263740", "links": {}, "enemy": encounters.pop(), "searchable": True,
-                        "route_risk": rooms[split]["route_risks"][direction],
-                    }
-                starter_cave_link_rooms(rooms, previous, room_id)
-                previous = room_id
-            starter_cave_link_rooms(rooms, previous, junction)
-        for room_id, room in rooms.items():
-            if room.get("searchable") or room_id in (split, "boss_junction"):
-                exits = "_".join(direction for direction in ("forward", "left", "right") if direction in room["links"])
-                room["background"] = "images/locations/dungeons/plain_{}.webp".format(exits or "dead_end")
-        return rooms
 
     def starter_cave_roll_findings(difficulty, rooms=None):
         layout = {}
@@ -250,7 +207,7 @@ init python:
     def starter_cave_enter(difficulty=1):
         global starter_cave_run, starter_cave_state
         if (difficulty not in starter_cave_difficulties or not guild_cave_difficulty_allowed(difficulty)
-                or not dungeon_can_enter() or not energy_spend(starter_cave_entry_cost)):
+                or not dungeon_can_enter() or not energy_spend(expedition_cost(difficulty))):
             return False
         squad_begin_expedition()
         starter_cave_run = {"period": game_calendar["time_of_day"], "gold": 0, "loot": {}}
@@ -285,6 +242,13 @@ init python:
         if not enemy_id:
             return
         starter_cave_state["defeated"] += (room_id,)
+        if room.get("treasure"):
+            gold,items = exploration_loot("cache",(),difficulty=starter_cave_difficulty(),bonus=True)
+            starter_cave_run["gold"] += gold + 3*starter_cave_difficulty()
+            for item,amount in items.items():
+                bag = starter_cave_run["loot"]
+                bag[item] = bag.get(item,0)+amount
+            renpy.notify(_("Сокровищница · добыча добавлена к награде за спуск."))
         if room.get("boss"):
             quest_event("boss", enemy_id)
             if enemy_id != "stone_guardian":
@@ -353,10 +317,6 @@ init python:
         finding = starter_cave_findings[finding_id]
         if finding.get("tool") and not inventory_has(finding["tool"]):
             return finding["tool_required"]
-        if finding["energy"] and nyra_energy["locked"]:
-            return _("Энергия заблокирована до следующего дня.")
-        if finding["energy"] and not energy_can_spend(finding["energy"]):
-            return _("Не хватает энергии.")
         return None
 
     def starter_cave_noticed_trap(finding_id):
@@ -379,8 +339,6 @@ init python:
         hazard = starter_cave_state.get("hazards", {}).get(finding_id)
         if hazard:
             starter_cave_state["findings"][finding_id] = "depleted"
-            if finding["energy"]:
-                energy_spend(finding["energy"])
             if hazard == "trap":
                 if tool and inventory_use_tool(tool) == 0:
                     renpy.notify(_("Кирка сломалась."))
@@ -423,8 +381,6 @@ init python:
                 inventory_add(key,count)
             if item_id:
                 amount = items.get(item_id,0)
-        if finding["energy"]:
-            energy_spend(finding["energy"])
         starter_cave_run["gold"] += gold
         starter_cave_state["findings"][finding_id] = "depleted"
         if tool or finding.get("map_icon")=="potion.webp":

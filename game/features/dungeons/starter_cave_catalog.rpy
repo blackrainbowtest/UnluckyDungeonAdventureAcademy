@@ -1,4 +1,3 @@
-define 1 starter_cave_entry_cost = training_entry_cost
 define starter_cave_difficulties = (1, 2, 3)
 define starter_cave_two_boss_chance = 20
 define starter_cave_boss_key_drop_chance = 50
@@ -94,7 +93,6 @@ define starter_cave_findings = {
         "tool_required": _("Нужна кирка"),
         "item": "copper_ore",
         "amount": 2,
-        "energy": 1,
         "map_icon": "ore_vein.webp",
         "danger": "trap", "chance": 15,
     },
@@ -105,7 +103,7 @@ define starter_cave_findings = {
         "action": _("Добыть руду"),
         "tool": "pickaxe",
         "tool_required": _("Нужна кирка"),
-        "item": "tin_ore", "amount": 2, "energy": 1,
+        "item": "tin_ore", "amount": 2,
         "map_icon": "ore_vein.webp",
         "danger": "trap", "chance": 10,
     },
@@ -114,14 +112,14 @@ define starter_cave_findings = {
         "description": _("На земле лежит потёртый кошелёк."),
         "depleted_text": _("Кошелёк пуст."),
         "action": _("Подобрать кошелёк"),
-        "gold": 1, "energy": 0, "map_icon": "purse.webp",
+        "gold": 1, "map_icon": "purse.webp",
     },
     "travelers_skeleton": {
         "notice": _("Найден скелет путешественника"),
         "description": _("У стены лежат кости. Рядом виднеется дорожная сумка."),
         "depleted_text": _("Сумка осмотрена."),
         "action": _("Обыскать сумку"),
-        "item": "health_potion", "amount": 1, "gold": 2, "energy": 0,
+        "item": "health_potion", "amount": 1, "gold": 2,
         "map_icon": "skeleton.webp", "danger": "trap", "chance": 20,
     },
     "health_stash": {
@@ -129,7 +127,7 @@ define starter_cave_findings = {
         "description": _("В нише стоит флакон с зельем здоровья."),
         "depleted_text": _("Ниша пуста."),
         "action": _("Взять зелье"),
-        "item": "health_potion", "amount": 1, "energy": 0, "map_icon": "potion.webp",
+        "item": "health_potion", "amount": 1, "map_icon": "potion.webp",
         "danger": "trap", "chance": 15, "trap_kind": "potion",
     },
     "mana_stash": {
@@ -137,14 +135,14 @@ define starter_cave_findings = {
         "description": _("В нише стоит флакон с зельем маны."),
         "depleted_text": _("Ниша пуста."),
         "action": _("Взять зелье"),
-        "item": "mana_potion", "amount": 1, "energy": 0, "map_icon": "potion.webp",
+        "item": "mana_potion", "amount": 1, "map_icon": "potion.webp",
     },
     "trapped_bundle": {
         "notice": _("Найден свёрток"),
         "description": _("В углу кто-то оставил свёрток."),
         "depleted_text": _("Ловушка обезврежена."),
         "action": _("Развернуть свёрток"),
-        "energy": 0, "map_icon": "bundle.webp", "danger": "trap", "chance": 100, "trap_kind": "rope",
+        "map_icon": "bundle.webp", "danger": "trap", "chance": 100, "trap_kind": "rope",
     },
     "common_chest": {
         "name": _("Обычный сундук"),
@@ -152,7 +150,7 @@ define starter_cave_findings = {
         "description": _("На полу стоит небольшой деревянный сундук."),
         "depleted_text": _("Сундук осмотрен."),
         "action": _("Открыть сундук"),
-        "loot_profile": "common_cave_chest", "energy": 0, "map_icon": "chest.webp",
+        "loot_profile": "common_cave_chest", "map_icon": "chest.webp",
         "danger": "mimic", "chance": 12, "lock": {"rarity": "common"},
     },
     "guardian_chest": {
@@ -161,7 +159,7 @@ define starter_cave_findings = {
         "description": _("У стены стоит старый сундук."),
         "depleted_text": _("Сундук осмотрен."),
         "action": _("Открыть сундук"),
-        "loot_profile": "guardian_chest", "energy": 0,
+        "loot_profile": "guardian_chest",
         "map_icon": "chest.webp",
         "danger": "mimic", "chance": 20,
         "lock": {"rarity": "uncommon", "key": "guardian_chest_key"},
@@ -172,7 +170,7 @@ define starter_cave_findings = {
         "description": _("У дальней стены стоит сундук базальтового голема."),
         "depleted_text": _("Сундук осмотрен."),
         "action": _("Открыть сундук"),
-        "loot_profile": "guardian_chest", "energy": 0, "map_icon": "chest.webp",
+        "loot_profile": "guardian_chest", "map_icon": "chest.webp",
         "art_name": "guardian_chest",
         "danger": "mimic", "chance": 20,
         "lock": {"rarity": "uncommon", "key": "guardian_chest_key"},

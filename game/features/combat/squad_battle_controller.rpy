@@ -18,7 +18,7 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
     while not squad_battle.result():
         if squad_battle.units[squad_battle.actor]["side"] == "ally":
             $ squad_battle.prepare_actor()
-            if not any(remaining for remaining, _ in squad_battle.action_budget.values()):
+            if not squad_battle.actions_left("main"):
                 $ _return = ("end_turn", None, False)
             else:
                 if background_kind == "beginner_forest_stream" and not stream_briefed:
@@ -41,8 +41,10 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
             $ squad_battle.journal = (squad_battle.journal + (squad_battle.feedback,))[-30:]
         if squad_command_used and not squad_battle.retreat and squad_battle.visual:
             if squad_battle.visual["approach"]:
+                $ battle_steps(background_kind, squad_battle.visual)
                 $ renpy.pause(squad_battle.visual["approach"], hard=True, checkpoint=False)
             $ squad_battle.visual["impact"] = True
+            $ combat_impact_fx(squad_battle.visual)
             $ renpy.pause(squad_battle.visual["hold"], hard=True, checkpoint=False)
         $ squad_battle.visual = None
         if squad_turn_used:

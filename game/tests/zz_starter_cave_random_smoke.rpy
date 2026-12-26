@@ -22,7 +22,8 @@ testcase starter_cave_random_smoke:
     assert eval starter_cave_run["gold"] == 1
     assert not id "starter_cave_harvest"
     click id "starter_cave_forward"
-    assert id "starter_cave_map_current_inner_passage"
+    assert eval starter_cave_state["room"]=="inner_passage"
+    run Function(lockpicking_unlock,starter_cave_state["locks"],"guardian_hall")
     click id "starter_cave_inspect"
     advance until id "starter_cave_lockpick"
     run SetDict(starter_cave_state, "hazards", {})
@@ -32,12 +33,12 @@ testcase starter_cave_random_smoke:
     click id "lockpicking_turn"
     pause until id "room_claim" timeout 15
     click id "room_claim"
-    pause until id "starter_cave_forward"
+    pause until id "starter_cave_map_open"
     pause until eval starter_cave_state["findings"]["common_chest"] == "depleted"
     assert eval 2 <= starter_cave_run["gold"]+starter_cave_run["room_gold"] <= 4
     assert eval nyra_adventure_stats.get("chests_opened") == 1
-    click id "starter_cave_forward"
-    advance until id "starter_cave_map_current_guardian_hall"
+    click id ("starter_cave_"+starter_cave_opposite[starter_cave_current_rooms()["guardian_hall"]["retreat"]])
+    advance until id "starter_cave_fight"
     assert eval starter_cave_room_enemy("guardian_hall") == "stone_guardian"
 
 testcase starter_cave_trap_ore_smoke:
@@ -55,7 +56,7 @@ testcase starter_cave_trap_ore_smoke:
     click id "vein_critical"
     click id "vein_critical"
     pause until id "starter_cave_forward"
-    assert eval 4 <= inventory_count("tin_ore") <= 6 and nyra_energy["regular"] == 5
+    assert eval 4 <= inventory_count("tin_ore") <= 6 and nyra_energy["regular"] == 6
     assert eval nyra_adventure_stats["ore_mined"] == inventory_count("tin_ore") and inventory_tool_uses(inventory["slots"]["resources"][1]) == 7
     click id "starter_cave_forward"
     click id "starter_cave_inspect"
@@ -65,7 +66,7 @@ testcase starter_cave_trap_ore_smoke:
     assert eval "trapped" in (renpy.get_attributes("nyra") or ())
     assert eval player["hp"] == 88
     assert eval starter_cave_state["findings"]["trapped_bundle"] == "depleted"
-    advance until id "starter_cave_forward"
+    advance until id "starter_cave_map_open"
     assert eval "trapped" not in (renpy.get_attributes("nyra") or ())
 
 testcase starter_cave_potion_trap_smoke:

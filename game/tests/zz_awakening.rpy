@@ -61,3 +61,24 @@ testcase awakening_ui:
     click id "aw_pick_0"
     advance until screen "aw_workshop" timeout 12
     assert eval craft_result["effects"][0]["effect_id"]=="burn" and not inventory_count("essence_ember_lizard")
+
+label aw_cancel_flow:
+    call aw_manage
+    $ inventory_add("essence_ember_lizard")
+    call screen aw_essence("gear_bronze_sword")
+    $ assert _return is False
+    $ cancel_data = power_generate("gear_bronze_sword","craft",1,80,context={"awakening":True})
+    $ cancel_cards = aw_draw(cancel_data)
+    call screen aw_cards(cancel_data,cancel_cards,old=cancel_cards[0])
+    $ assert _return is False
+    call screen forge_workshop
+    return
+
+testcase aw_cancel_flow:
+    run Start("aw_cancel_flow")
+    click id "player_panel_close"
+    pause until screen "aw_essence"
+    click id "player_panel_close"
+    pause until screen "aw_cards"
+    click id "aw_keep"
+    pause until id "forge_repair_tab"

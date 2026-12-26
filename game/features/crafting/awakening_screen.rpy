@@ -70,7 +70,7 @@ screen aw_cards(data,cards,reroll=False,old=None):
     if reroll:
         textbutton "Обновить бесплатно · 1" style "modal_action_button" align (.5,.88) action Return("reroll") id "aw_reroll"
     if old:
-        textbutton ("Оставить · "+aw_description(old)) style "modal_action_button" align (.5,.88) action Return(None)
+        textbutton ("Оставить · "+aw_description(old)) style "modal_action_button" align (.5,.88) id "aw_keep" action Return(False)
     text "Выбери одно свойство" align (.5,.96) color "#c8bad9" size 32
 
 screen aw_finish(item,card,final):
@@ -99,7 +99,7 @@ screen aw_finish(item,card,final):
 screen aw_essence(item):
     modal True
     zorder 180
-    use nyra_player_panel("Эссенция для ковки","Без эссенции",Return(None),(1800,1160)):
+    use nyra_player_panel("Эссенция для ковки","Без эссенции",Return(False),(1800,1160)):
         vbox:
             pos (90,185)
             spacing 18
@@ -110,7 +110,7 @@ screen aw_essence(item):
 screen aw_workshop():
     modal True
     zorder 180
-    use nyra_player_panel("Перековка и разбор","Назад",Return(None),(2120,1280)):
+    use nyra_player_panel("Перековка и разбор","Назад",Return(False),(2120,1280)):
         text ("Только снятые вещи · Золото %d · Пыль %d"%(inventory["gold"],inventory_count("awakening_dust"))) pos (88,158) size 34
         text "Цена за показ новых карт. Можно оставить старое свойство." pos (88,213) size 30
         viewport:
@@ -153,7 +153,7 @@ label aw_forge(job):
 
 label aw_manage:
     call screen aw_workshop
-    if not _return:
+    if not isinstance(_return,tuple) or len(_return)!=2:
         return
     $ aw_serial,aw_index = _return
     if aw_index is None:
@@ -168,7 +168,7 @@ label aw_manage:
         $ aw_data = gear_instances[aw_serial]
         $ aw_choices = aw_draw(aw_data)
         call screen aw_cards(aw_data,aw_choices,old=aw_data["effects"][aw_index])
-        if _return:
+        if isinstance(_return,dict):
             $ aw_data["effects"][aw_index] = _return
             call screen aw_finish(aw_data["template_id"],_return,True)
     else:

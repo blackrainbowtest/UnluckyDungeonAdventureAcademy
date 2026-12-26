@@ -43,7 +43,7 @@ label starter_cave_entry:
     $ cave_hard_rooms = starter_cave_room_count(2, cave_level)
     $ cave_dangerous_rooms = starter_cave_room_count(3, cave_level)
     menu:
-        "Вход в Начальную пещеру стоит [starter_cave_entry_cost] ед. энергии."
+        "Энергия за весь спуск · обычная 2, средняя 3, сложная 4."
 
         "Обычная · [cave_normal_rooms] комн.":
             $ cave_difficulty = 1
@@ -71,7 +71,9 @@ label starter_cave_entry:
 
 label starter_cave_explore:
     scene expression starter_cave_backdrop(starter_cave_state["room"])
-    show nyra holding_map at nyra_courtyard_position
+    $ poke_enter("cave",starter_cave_state["room"])
+    if poke_visible("nyra"):
+        show nyra holding_map at nyra_courtyard_position
     $ cave_here = starter_cave_state["room"]
     $ cave_target = starter_cave_room_enemy(cave_here)
     if cave_target and starter_cave_current_rooms()[cave_here].get("boss") and cave_here not in starter_cave_state.get("sealed",()):
@@ -80,7 +82,7 @@ label starter_cave_explore:
         nyra "Слышали? Двери за нами захлопнулись. Пока не одолеем босса, отсюда не выйти."
     if cave_target and not starter_cave_current_rooms()[cave_here].get("boss") and starter_cave_enemy_aggressive(cave_target,cave_here):
         $ renpy.notify(_("Засада! Противник нападает."))
-        jump starter_cave_fight
+        jump starter_cave_ambush
     show screen starter_cave_map
     window hide
     call screen starter_cave_actions
@@ -94,12 +96,18 @@ label starter_cave_explore:
     elif cave_action == "route":
         $ cave_route(cave_target)
     elif cave_action == "door":
-        if not inventory_has("lockpick"):
-            $ renpy.notify(_("Для потайной двери нужна отмычка."))
-        else:
-            call start_lockpicking(cave_target,"common",_("Потайная дверь"),starter_cave_state["locks"])
-            if _return:
-                $ starter_cave_move(cave_target)
+        $ door_active = True
+        while door_active and cave_door_locked(cave_target) and not starter_cave_room_enemy(cave_here):
+            call screen cave_door_choice(cave_target)
+            if _return == "pick":
+                call start_lockpicking(cave_target,"common",_("Запертая дверь"),starter_cave_state["locks"])
+                $ door_active = False
+            elif _return == "force":
+                $ cave_force_door(cave_target)
+            else:
+                $ door_active = False
+        if not cave_door_locked(cave_target):
+            $ starter_cave_move(cave_target)
     elif cave_action == "inspect":
         $ cave_description = starter_cave_discover(cave_target)
         if cave_search_door():
@@ -168,7 +176,7 @@ label starter_cave_explore:
             window auto
             "Сундук раскрывает пасть. Это мимик!" id starter_cave_mimic_reveal
             $ cave_target = "cave_mimic"
-            jump starter_cave_fight
+            jump starter_cave_ambush
     elif cave_action == "bypass":
         if starter_cave_bypass(cave_target):
             window auto
@@ -176,6 +184,14 @@ label starter_cave_explore:
     elif cave_action == "fight":
         jump starter_cave_fight
     jump starter_cave_explore
+
+label starter_cave_ambush:
+    $ cave_injured = dungeon_wounded()
+    if cave_injured:
+        $ cave_warning = _("Засада! Мало здоровья") + "\n" + "\n".join(cave_injured)
+        window auto
+        "[cave_warning!q]"
+    jump starter_cave_fight
 
 label starter_cave_fight:
     hide screen starter_cave_map

@@ -12,8 +12,7 @@ label field_patrol:
     if not 6<=game_calendar["hour"]<22:
         liriel "После десяти я могу выпустить только чайник из рук. Приходи с шести утра."
         jump academy_location
-    if not energy_spend(1):
-        nyra "На вылазку нужна хотя бы одна единица энергии."
+    if not pay_expedition(2, field=True):
         jump academy_location
     $ patrol_enemies = patrol_pack(patrol_npc)
     $ squad_begin_expedition()

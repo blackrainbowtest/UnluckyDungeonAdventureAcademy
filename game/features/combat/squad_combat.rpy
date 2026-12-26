@@ -17,6 +17,9 @@ init python:
                 stats[stat] += value
         return stats
 
+    def squad_health_limit(key,stats):
+        return player["max_hp"] if key == "nyra" else 48 + equipment_bonus("max_hp",key) + stats["vit"] * 5 + 3 * (member_level(key) - 1)
+
     class SquadCombat:
         background_kind = None
         background_file = None
@@ -66,7 +69,7 @@ init python:
 
         def add_ally(self, key, cell):
             stats = squad_allied_stats(key, cell if self.formation_rules else None)
-            maximum_hp = player["max_hp"] if key == "nyra" else 48 + equipment_bonus("max_hp",key) + stats["vit"] * 5 + 3 * (member_level(key) - 1)
+            maximum_hp = squad_health_limit(key,stats)
             maximum_mp = player["max_mp"] if key == "nyra" else 20 + stats["mana"] * 5
             saved = (player["hp"], player["mp"]) if key == "nyra" else squad_expedition_vitals.get(key, (maximum_hp, maximum_mp))
             time = dungeon_turn_gap(stats["spd"])
@@ -506,7 +509,7 @@ init python:
                 self.turn_delay_action = action
             if action == "talent":
                 self.turn_used_talent = True
-            if self.result() or not any(remaining for remaining, _ in self.action_budget.values()):
+            if self.result() or self.action_budget["main"][0] == 0:
                 self.end_ally_turn(actor)
             return True
 

@@ -1,7 +1,10 @@
 define riot = Character(_("Риот"), color="#ff86bd")
 define sylviel = Character(_("Сильвиэль"), color="#c8abff")
 
+default bus_entry_paid = False
+
 label last_bus:
+    $ bus_entry_paid = False
     if not bus_ready() or world_state["current_location"]!=bus_episodes[bus_day][0] or (bus_day==14 and not forest_bus_running()):
         jump academy_location
     if not quest_current(bus_id()):
@@ -46,9 +49,10 @@ label bus_train:
     jump academy_location
 
 label bus_fight(pack, arena="cave"):
-    if not energy_spend(1):
-        nyra "Надо восстановить хотя бы единицу энергии. Задание подождёт."
-        return "retry"
+    if not bus_entry_paid:
+        if not pay_expedition(2, field=True):
+            return "retry"
+        $ bus_entry_paid = True
     $ squad_begin_expedition()
     call dungeon_combat(pack[0],difficulty=2,support=pack[1:],background_kind=arena,roster=bus_party(), reward_kind="story")
     if _return!="victory":

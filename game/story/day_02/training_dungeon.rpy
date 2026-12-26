@@ -29,8 +29,8 @@ label training_dungeon_entry:
     show nyra curious at nyra_courtyard_position
     show screen training_dungeon_map
     if not training_navigation_taught:
-        "Зелёная точка на карте показывает, где сейчас Найра. Квадраты — комнаты, линии между ними — проходы."
-        "Нажми «Вперёд», чтобы войти в зал слизня. «Назад» вернёт к лестнице. На развилке появится путь в боковую комнату."
+        "Нажми «Карта» слева. Зелёная точка — это ты, квадраты — комнаты, линии — проходы. Закрой карту крестиком."
+        "Справа — стрелки движения. Нажми вверх, чтобы войти в зал слизня. Стрелка вниз вернёт к лестнице. На развилке появится путь в боковую комнату."
         "Подойди к слизню кнопкой «К противнику» и выбери «Сразиться». Чтобы выйти с добычей, вернись к лестнице."
         $ training_navigation_taught = True
 
@@ -38,7 +38,9 @@ label training_dungeon_explore:
     $ training_room = training_dungeon_rooms[training_run["room"]]
     $ training_background = "images/locations/dungeons/{}.webp".format(training_room["background"])
     scene expression location_backdrop(training_background, training_room["name"], fallback="images/locations/training_dungeon.webp")
-    show nyra curious at nyra_courtyard_position
+    $ poke_enter("training",training_run["room"])
+    if poke_visible("nyra"):
+        show nyra curious at nyra_courtyard_position
     show screen training_dungeon_map
     window hide
     call screen training_dungeon_actions
@@ -51,12 +53,6 @@ label training_dungeon_explore:
         jump training_dungeon_beetle
     if training_action == "move":
         if training_target == "side_room" and not training_run["side_open"]:
-            if not energy_spend(training_side_cost):
-                if nyra_energy["locked"]:
-                    $ renpy.notify(_("Энергия заблокирована до следующего дня."))
-                else:
-                    $ renpy.notify(_("Не хватает энергии, чтобы открыть боковой проход."))
-                jump training_dungeon_explore
             $ training_run["side_open"] = True
         $ training_run["room"] = training_target
     elif training_action == "niche":
