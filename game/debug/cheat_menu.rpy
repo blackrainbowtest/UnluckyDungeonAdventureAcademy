@@ -76,9 +76,20 @@ init python:
                 matches.append((item_id, name))
         return sorted(matches, key=lambda entry: (entry[1].casefold(), entry[0]))
 
-    def cheat_grant_item(item_id, quantity, overrides=None):
+    def cheat_item_groups(query):
+        groups = {}
+        for key, name in cheat_item_matches(query):
+            category = inventory_category(key)
+            rank = item_database[key].get("rarity", "common")
+            if rank not in equipment_rarity_labels:
+                rank = "common"
+            groups.setdefault(category, {}).setdefault(rank, []).append((key, name))
+        return groups
+
+    def cheat_grant_item(item_id, quantity, overrides=None, perks=(), tier=0):
         first = equipment_serial + 1
-        if inventory_add(item_id, quantity, allow_overflow=True):
+        context = dict(perks=perks, tier=tier) if perks else None
+        if inventory_add(item_id, quantity, allow_overflow=True, generation_context=context):
             if overrides and item_id in nyra_equipment_items:
                 for serial in range(first,equipment_serial+1):
                     data = gear_instances[serial]
@@ -89,6 +100,8 @@ init python:
             renpy.retain_after_load()
             notification = renpy.translate_string(_("Добавлено: {item} ×{quantity}."))
             renpy.notify(notification.format(item=renpy.translate_string(item_database[item_id]["name"]), quantity=quantity))
+        else:
+            renpy.notify(_("Выдача не удалась. Проверь доступность предмета и место в сумке."))
 
     def cheat_unlock_contacts():
         add_momo_contact()
@@ -142,7 +155,7 @@ screen academy_cheat_hotkey():
                 align (0.0, 1.0)
                 offset (24, -20)
                 xysize (250, 96)
-                style "inventory_action_button"
+                style "modal_button"
                 text_size 37
                 action Show("academy_cheat_menu")
 
@@ -150,6 +163,11 @@ screen academy_cheat_menu():
     modal True
     zorder 301
 
+    default folded = {"vitals": True, "world": True}
+    default item_group = None
+    default item_rank = None
+    default overrides = {}
+    default perk_flags = {}
     default amount = "100"
     default items_page = False
     default item_search = ""
@@ -180,7 +198,7 @@ screen academy_cheat_menu():
 
     fixed:
         align (0.5, 0.5)
-        xysize ((1740, 1220) if touch else (1450, 1080))
+        xysize ((2100, 1300) if touch else (1840, 1200))
         add Frame(inventory_art + "inventory_panel.webp", 85, 85)
 
         text _("Чит-меню") xalign 0.5 ypos 42 size (64 if touch else 56) color "#FFF1C1"
@@ -188,14 +206,14 @@ screen academy_cheat_menu():
         textbutton (_("Назад") if items_page else _("Предметы")):
             id "cheat_items_page"
             pos (60, 32)
-            style "inventory_action_button"
+            style "modal_button"
             yminimum (100 if touch else 82)
             text_size (38 if touch else 32)
             action SetScreenVariable("items_page", not items_page)
 
         textbutton "×":
             id "cheat_close"
-            style "inventory_action_button"
+            style "modal_button"
             xalign 1.0
             xoffset -60
             ypos 32
@@ -205,18 +223,19 @@ screen academy_cheat_menu():
             action close_cheats
 
         if items_page:
-            use academy_cheat_item_catalog(item_search, item_amount, selected_item, item_scroll, touch)
+            use academy_cheat_item_catalog(item_search, item_amount, selected_item, item_scroll, touch, overrides, perk_flags, item_group, item_rank)
         else:
             viewport:
                 xalign 0.5
                 ypos 150
-                xysize ((1560, 985) if touch else (1280, 850))
+                xysize ((1890, 1060) if touch else (1640, 960))
                 mousewheel True
                 draggable True
 
+                scrollbars "vertical"
                 vbox:
                     xfill True
-                    spacing 20
+                    spacing 12
 
                     text _("Золото: [inventory['gold']]   ·   Уровень: [level]   ·   Опыт: [xp] XP"):
                         size (43 if touch else 35)
@@ -225,107 +244,137 @@ screen academy_cheat_menu():
                         size (40 if touch else 33)
                         color "#E9B2FF"
 
-                    hbox:
-                        spacing 16
-                        text _("Время: [clock]") yalign 0.5 size (40 if touch else 33) color "#FFF1C1"
-                        use academy_cheat_button("cheat_hour_back", _("На час назад"),
-                            Function(cheat_apply, calendar_rewind_hour), enabled=can_rewind, touch=touch)
-                        use academy_cheat_button("cheat_hour_forward", _("На час вперёд"),
-                            Function(cheat_apply, calendar_advance_hour), enabled=can_advance, touch=touch)
+                    use cheat_fold(_("Время суток"), not folded.get("time"), SetDict(folded, "time", not folded.get("time")), touch)
+                    if not folded.get("time"):
+                        hbox:
+                            spacing 14
+                            for period, start in calendar_period_start_hours.items():
+                                $ period_title = _("Рассвет") if period == "morning" else calendar_period_names[period]
+                                textbutton ("{}  {:02d}:00".format(renpy.translate_string(period_title), start)):
+                                    id ("cheat_period_" + period)
+                                    style "modal_button"
+                                    xysize ((440, 108) if touch else (380, 90))
+                                    text_size (38 if touch else 32)
+                                    selected game_calendar["time_of_day"] == period
+                                    action Function(cheat_apply, calendar_set_period, period)
+                        hbox:
+                            spacing 16
+                            text _("Время: [clock]") yalign 0.5 size (40 if touch else 33) color "#FFF1C1"
+                            use academy_cheat_button("cheat_hour_back", _("На час назад"),
+                                Function(cheat_apply, calendar_rewind_hour), enabled=can_rewind, touch=touch)
+                            use academy_cheat_button("cheat_hour_forward", _("На час вперёд"),
+                                Function(cheat_apply, calendar_advance_hour), enabled=can_advance, touch=touch)
 
-                    hbox:
-                        spacing 18
-                        text _("Количество") yalign 0.5 size (40 if touch else 34) color "#FFF1C1"
-                        button:
-                            id "cheat_amount"
-                            ysize (92 if touch else 74)
-                            xsize 280
-                            padding (18, 10)
-                            background Solid("#211228")
-                            action amount_value.Enable()
-                            input:
-                                id "cheat_amount_input"
-                                align (0.5, 0.5)
-                                size (47 if touch else 38)
-                                color "#FFF1C1"
-                                value amount_value
-                                allow "0123456789"
-                                length 6
-                                copypaste True
+                    use cheat_fold(_("Золото и опыт"), not folded.get("money"), SetDict(folded, "money", not folded.get("money")), touch)
+                    if not folded.get("money"):
+                        hbox:
+                            spacing 18
+                            text _("Количество") yalign 0.5 size (40 if touch else 34) color "#FFF1C1"
+                            button:
+                                id "cheat_amount"
+                                ysize (92 if touch else 74)
+                                xsize 280
+                                padding (18, 10)
+                                background Solid("#211228")
+                                action amount_value.Enable()
+                                input:
+                                    id "cheat_amount_input"
+                                    align (0.5, 0.5)
+                                    size (47 if touch else 38)
+                                    color "#FFF1C1"
+                                    value amount_value
+                                    allow "0123456789"
+                                    length 6
+                                    copypaste True
 
-                    hbox:
-                        spacing 16
-                        use academy_cheat_button("cheat_add_gold", _("Дать золото"), Function(cheat_apply, cheat_change_gold, quantity), enabled=quantity > 0, touch=touch)
-                        use academy_cheat_button("cheat_remove_gold", _("Забрать золото"), Function(cheat_apply, cheat_change_gold, -quantity), enabled=quantity > 0 and inventory["gold"] > 0, touch=touch)
-                        use academy_cheat_button("cheat_add_xp", _("Дать XP"), Function(cheat_apply, cheat_change_xp, quantity), enabled=quantity > 0, touch=touch)
-                        use academy_cheat_button("cheat_remove_xp", _("Забрать XP"), Function(cheat_apply, cheat_change_xp, -quantity), enabled=quantity > 0 and xp > 0, touch=touch)
+                        hbox:
+                            spacing 16
+                            use academy_cheat_button("cheat_add_gold", _("Дать золото"), Function(cheat_apply, cheat_change_gold, quantity), enabled=quantity > 0, touch=touch)
+                            use academy_cheat_button("cheat_remove_gold", _("Забрать золото"), Function(cheat_apply, cheat_change_gold, -quantity), enabled=quantity > 0 and inventory["gold"] > 0, touch=touch)
+                            use academy_cheat_button("cheat_add_xp", _("Дать XP"), Function(cheat_apply, cheat_change_xp, quantity), enabled=quantity > 0, touch=touch)
+                            use academy_cheat_button("cheat_remove_xp", _("Забрать XP"), Function(cheat_apply, cheat_change_xp, -quantity), enabled=quantity > 0 and xp > 0, touch=touch)
 
-                    hbox:
-                        spacing 16
-                        use academy_cheat_button("cheat_restore_vitals", _("Восстановить HP и MP"), Function(cheat_apply, cheat_restore_vitals), touch=touch)
-                        use academy_cheat_button("cheat_restore_energy", _("Восстановить энергию"), Function(cheat_apply, cheat_restore_energy), touch=touch)
+                    use cheat_fold(_("Восстановление"), not folded.get("vitals"), SetDict(folded, "vitals", not folded.get("vitals")), touch)
+                    if not folded.get("vitals"):
+                        hbox:
+                            spacing 16
+                            use academy_cheat_button("cheat_restore_vitals", _("Восстановить HP и MP"), Function(cheat_apply, cheat_restore_vitals), touch=touch)
+                            use academy_cheat_button("cheat_restore_energy", _("Восстановить энергию"), Function(cheat_apply, cheat_restore_energy), touch=touch)
 
-                    $ open_contacts = [npc_id for npc_id in character_profiles if nyra_character_has_met(npc_id)]
-                    hbox:
-                        spacing 16
-                        use academy_cheat_button("cheat_unlock_contacts", _("Открыть все контакты"), Function(cheat_apply, cheat_unlock_contacts), touch=touch)
-                        use academy_cheat_button("cheat_raise_contacts", _("Всем контактам +10%"), Function(cheat_apply, cheat_raise_contacts),
-                            enabled=any(character_friendship(npc_id) < 100 for npc_id in open_contacts), touch=touch)
+                    use cheat_fold(_("Контакты"), not folded.get("contacts"), SetDict(folded, "contacts", not folded.get("contacts")), touch)
+                    if not folded.get("contacts"):
+                        $ open_contacts = [npc_id for npc_id in character_profiles if nyra_character_has_met(npc_id)]
+                        hbox:
+                            spacing 16
+                            use academy_cheat_button("cheat_unlock_contacts", _("Открыть все контакты"), Function(cheat_apply, cheat_unlock_contacts), touch=touch)
+                            use academy_cheat_button("cheat_raise_contacts", _("Всем контактам +10%"), Function(cheat_apply, cheat_raise_contacts),
+                                enabled=any(character_friendship(npc_id) < 100 for npc_id in open_contacts), touch=touch)
 
-                    add Solid("#684565") xysize ((1560 if touch else 1280), 2)
+                    use cheat_fold(_("Мир и сюжет"), not folded.get("world"), SetDict(folded, "world", not folded.get("world")), touch)
+                    if not folded.get("world"):
+                        text _("Открыто локаций: [locations_open]/[locations_total]") size (40 if touch else 33) color "#E9B2FF"
+                        use academy_cheat_button("cheat_unlock_locations", _("Открыть все локации"), Function(cheat_apply, cheat_unlock_locations), touch=touch)
 
-                    text _("Открыто локаций: [locations_open]/[locations_total]") size (40 if touch else 33) color "#E9B2FF"
-                    use academy_cheat_button("cheat_unlock_locations", _("Открыть все локации"), Function(cheat_apply, cheat_unlock_locations), touch=touch)
-
-                    if not day_01_completed:
-                        use academy_cheat_button("cheat_skip_prologue", _("Пропустить пролог и обучение"), [close_cheats, Jump("cheat_skip_prologue")], touch=touch)
-                    elif can_skip_breakfast:
-                        use academy_cheat_button("cheat_free_roam", _("Пропустить обучение"), [close_cheats, Jump("cheat_skip_to_free_roam")], touch=touch)
-                    elif can_skip_day:
-                        use academy_cheat_button("cheat_next_day", _("Перейти к следующему дню"), [close_cheats, Jump("cheat_next_day")], touch=touch)
+                        if not day_01_completed:
+                            use academy_cheat_button("cheat_skip_prologue", _("Пропустить пролог и обучение"), [close_cheats, Jump("cheat_skip_prologue")], touch=touch)
+                        elif can_skip_breakfast:
+                            use academy_cheat_button("cheat_free_roam", _("Пропустить обучение"), [close_cheats, Jump("cheat_skip_to_free_roam")], touch=touch)
+                        elif can_skip_day:
+                            use academy_cheat_button("cheat_next_day", _("Перейти к следующему дню"), [close_cheats, Jump("cheat_next_day")], touch=touch)
 
     key "K_HOME" action close_cheats
     key "game_menu" action (SetScreenVariable("items_page", False) if items_page else close_cheats)
 
-screen academy_cheat_item_catalog(query, amount, selected_item, scroll, touch):
+screen cheat_fold(title, expanded, toggle, touch, tint="#FFE1A2"):
+    button:
+        style "modal_button"
+        xfill True
+        yminimum (98 if touch else 78)
+        selected expanded
+        action toggle
+        has hbox
+        spacing 14
+        text ("−" if expanded else "+") xsize 60 text_align .5 size (44 if touch else 36) color tint yalign .5
+        text title size (37 if touch else 31) bold True color tint yalign .5
+
+screen academy_cheat_item_catalog(query, amount, selected_item, scroll, touch, overrides, perk_flags, item_group, item_rank):
     $ query_input = ScreenVariableInputValue("item_search", default=False)
     $ amount_input = ScreenVariableInputValue("item_amount", default=False)
-    default category = "all"
-    default overrides = {}
-    $ rows = cheat_item_matches(query,category)
+    $ groups = cheat_item_groups(query)
+    $ searching = bool(query.strip())
     $ quantity = int(amount or "0")
-    $ list_width = 934 if touch else 790
-    $ list_height = 840 if touch else 720
-    $ detail_width = 550 if touch else 430
-    $ heading_size = 35 if touch else 30
-    $ row_size = 32 if touch else 27
+    $ list_width = 1020 if touch else 900
+    $ list_height = 940 if touch else 850
+    $ detail_width = 860 if touch else 720
+    $ row_size = 34 if touch else 29
+    $ heading_size = 41 if touch else 35
 
     vbox:
-        pos (82, 148)
+        pos (82, 156)
         spacing 12
         hbox:
-            spacing 6
-            for kind,label in (("all",_("Всё")),("resources",_("Вещи")),("equipment",_("Экипировка")),("quest",_("Квесты")),("keys",_("Ключи"))):
-                textbutton label:
-                    style "inventory_tab_button"
-                    text_size (28 if touch else 24)
-                    padding (12,6)
-                    selected category == kind
-                    action [SetLocalVariable("category",kind), SetLocalVariable("overrides",{}), SetScreenVariable("selected_item",None), Function(scroll.change,0)]
-        button:
-            id "cheat_item_search"
-            xysize (list_width, 66)
-            padding (16, 8)
-            background Solid("#211228")
-            action query_input.Enable()
-            input:
-                id "cheat_item_search_input"
-                value query_input
-                size row_size
-                color "#FFF1C1"
-                length 100
-                copypaste True
-
+            spacing 10
+            button:
+                id "cheat_item_search"
+                xysize (list_width - 110, 92)
+                padding (18, 10)
+                background modal_surface("#211228", "#976B94", "#432746")
+                action [query_input.Enable(), Function(scroll.change, 0)]
+                if not query:
+                    text _("Поиск по имени или ID") yalign .5 xoffset 15 size row_size color "#A78CAF"
+                input:
+                    id "cheat_item_search_input"
+                    value query_input
+                    yalign .5
+                    size row_size
+                    color "#FFF1C1"
+                    length 100
+                    copypaste True
+            textbutton "×":
+                style "modal_button"
+                xysize (100, 92)
+                alt _("Очистить поиск")
+                action [SetScreenVariable("item_search", ""), Function(scroll.change, 0)]
         viewport:
             id "cheat_item_list"
             xysize (list_width, list_height)
@@ -334,46 +383,77 @@ screen academy_cheat_item_catalog(query, amount, selected_item, scroll, touch):
             draggable True
             scrollbars "vertical"
             vbox:
-                spacing 8
-                if not rows:
+                xfill True
+                spacing 9
+                if not groups:
                     text _("Предметы не найдены.") size row_size color "#E9DCEF"
-                for item_id, name in rows:
-                    button:
-                        id ("cheat_select_item_" + item_id)
-                        style "inventory_tab_button"
-                        xfill True
-                        yminimum (82 if touch else 68)
-                        selected (item_id == selected_item)
-                        action [SetScreenVariable("selected_item", item_id), SetLocalVariable("overrides",{})]
-                        vbox:
-                            spacing 3
-                            text name style "inventory_tab_button_text" size row_size substitute False
-                            text item_id size (23 if touch else 19) color "#CAB5CE" substitute False
+                for kind, caption in (("equipment", _("Экипировка")), ("resources", _("Вещи")), ("quest", _("Квесты")), ("keys", _("Ключи"))):
+                    if kind in groups:
+                        $ ranks = groups[kind]
+                        $ expanded = item_group == kind
+                        if not searching:
+                            use cheat_fold("{}  ·  {}".format(renpy.translate_string(caption), sum(map(len, ranks.values()))), expanded,
+                                [SetScreenVariable("item_group", None if expanded else kind), SetScreenVariable("item_rank", None)], touch)
+                        if searching or expanded:
+                            for rank, info in equipment_rarity_labels.items():
+                                if rank in ranks:
+                                    $ rows = ranks[rank]
+                                    $ opened = item_rank == rank
+                                    if not searching:
+                                        use cheat_fold("{}  ·  {}".format(renpy.translate_string(info[0]), len(rows)), opened,
+                                            SetScreenVariable("item_rank", None if opened else rank), touch, info[1])
+                                    if searching or opened:
+                                        for item_id, name in rows:
+                                            button:
+                                                id ("cheat_select_item_" + item_id)
+                                                style "modal_button"
+                                                xfill True
+                                                yminimum (112 if touch else 94)
+                                                selected item_id == selected_item
+                                                action [SetScreenVariable("selected_item", item_id), SetScreenVariable("overrides", {}), SetScreenVariable("perk_flags", {})]
+                                                hbox:
+                                                    spacing 18
+                                                    add Transform(equipment_icon(item_id), xysize=(76,76), fit="contain") yalign .5
+                                                    vbox:
+                                                        xsize (list_width - 210)
+                                                        text name size row_size color info[1] substitute False
+                                                        text item_id size (24 if touch else 21) color "#E4CEE8" substitute False
 
     frame:
-        pos (list_width + 120, 148)
-        xysize (detail_width, list_height + 130)
-        padding (22, 20)
-        background Solid("#211228")
-        vbox:
-            spacing 20
-            if selected_item:
-                use inventory_item_details(selected_item, heading_size, row_size)
-                $ in_bag = inventory_count(selected_item)
+        pos (list_width + 118, 156)
+        xysize (detail_width, list_height + 104)
+        padding (26, 26)
+        background modal_surface("#211228", "#976B94", "#432746")
+        if selected_item:
+            $ options, limit = gear_grant_perks(selected_item)
+            $ perks = tuple(k for k in options if perk_flags.get(k))
+            $ in_bag = inventory_count(selected_item)
+            vbox:
+                spacing 14
+                viewport:
+                    xfill True
+                    ysize (list_height - 465)
+                    mousewheel True
+                    draggable True
+                    scrollbars "vertical"
+                    vbox:
+                        spacing 12
+                        use inventory_item_details(selected_item, heading_size, row_size)
+                        if perks:
+                            text (", ".join(renpy.translate_string(aw_names[k]) for k in perks)) size row_size color "#A4E5CB"
                 text _("В сумке: [in_bag]") id "cheat_item_owned" size row_size color "#E9B2FF"
                 hbox:
-                    spacing 16
-                    text _("Количество") yalign 0.5 size row_size color "#FFF1C1"
+                    spacing 18
+                    text _("Количество") yalign .5 size row_size color "#FFF1C1"
                     button:
                         id "cheat_item_amount"
-                        xysize (117, 57)
-                        padding (12, 8)
-                        background Solid("#432746")
+                        style "modal_button"
+                        xysize (180, 86)
                         action amount_input.Enable()
                         input:
                             id "cheat_item_amount_input"
                             value amount_input
-                            align (0.5, 0.5)
+                            align (.5, .5)
                             size row_size
                             color "#FFF1C1"
                             allow "0123456789"
@@ -382,18 +462,89 @@ screen academy_cheat_item_catalog(query, amount, selected_item, scroll, touch):
                 if selected_item in nyra_equipment_items:
                     textbutton renpy.translate_string(_("Характеристики · {}")).format(sum(1 for v in overrides.values() if v)):
                         id "cheat_edit_stats"
-                        style "inventory_tab_button"
+                        style "modal_button"
+                        xfill True
+                        yminimum 94
                         text_size row_size
-                        action Show("cheat_stats",values=overrides)
-                use academy_cheat_button("cheat_grant_item", _("Добавить в сумку"),
-                    Function(cheat_grant_item, selected_item, quantity, overrides), enabled=quantity > 0, touch=touch)
-            else:
-                text _("Выбери предмет из списка.") size heading_size color "#E9DCEF"
+                        action Show("cheat_stats", values=overrides)
+                    if limit:
+                        textbutton renpy.translate_string(_("Перки · {}/{}")).format(len(perks), limit):
+                            id "cheat_edit_perks"
+                            style "modal_button"
+                            xfill True
+                            yminimum 94
+                            text_size row_size
+                            action Show("cheat_perks", flags=perk_flags, options=options, limit=limit)
+            textbutton _("Добавить в сумку"):
+                id "cheat_grant_item"
+                style "modal_primary_button"
+                xfill True
+                yalign 1.0
+                ysize (116 if touch else 96)
+                text_size heading_size
+                sensitive quantity > 0
+                action Function(cheat_grant_item, selected_item, quantity, overrides, perks, perk_flags.get("tier", 0))
+        else:
+            text _("Выбери предмет из списка.") align (.5, .5) size heading_size color "#E9DCEF"
+
+screen cheat_perks(flags, options, limit):
+    modal True
+    zorder 305
+    key "game_menu" action Hide("cheat_perks")
+    key "K_HOME" action Hide("cheat_perks")
+    add Solid("#0b0615ce")
+    $ count = sum(1 for k in options if flags.get(k))
+    frame:
+        align (.5, .5)
+        xysize (1680, 1240)
+        padding (90, 78)
+        background Frame(inventory_art + "inventory_panel.webp", 85, 85)
+        vbox:
+            spacing 16
+            text _("Перки экипировки · [count]/[limit]") size 46 color "#FFDA98"
+            text _("Выбор действует на всю партию. Без выбора перки генерируются автоматически.") size 30 color "#EBDCF4"
+            hbox:
+                spacing 12
+                for tier, title in enumerate(aw_titles):
+                    textbutton renpy.translate_string(title):
+                        style "modal_button"
+                        xysize (360, 96)
+                        text_size 32
+                        text_color aw_colors[tier]
+                        selected flags.get("tier", 0) == tier
+                        action SetDict(flags, "tier", tier)
+            viewport:
+                xysize (1500, 660)
+                mousewheel True
+                draggable True
+                scrollbars "vertical"
+                vbox:
+                    spacing 12
+                    for passive, caption in ((False, _("Активные")), (True, _("Пассивные"))):
+                        $ keys = [k for k in options if (k in power_keys) == passive]
+                        if keys:
+                            text caption size 33 color "#FFDA98"
+                            for start in range(0, len(keys), 3):
+                                hbox:
+                                    spacing 12
+                                    for perk in keys[start:start+3]:
+                                        $ picked = flags.get(perk, False)
+                                        textbutton (("✓  " if picked else "") + renpy.translate_string(aw_names[perk])):
+                                            style "modal_button"
+                                            xysize (470, 100)
+                                            text_size 30
+                                            selected picked
+                                            sensitive picked or count < limit
+                                            action SetDict(flags, perk, not picked)
+            hbox:
+                spacing 24
+                textbutton _("Сбросить") style "modal_action_button" action Function(flags.clear)
+                textbutton _("Готово") style "modal_primary_button" action Hide("cheat_perks")
 
 screen academy_cheat_button(button_id, title, cheat_action, enabled=True, touch=False):
     textbutton renpy.translate_string(title):
         id button_id
-        style "inventory_action_button"
+        style "modal_button"
         yminimum (100 if touch else 80)
         text_size (38 if touch else 32)
         action cheat_action
@@ -402,25 +553,34 @@ screen academy_cheat_button(button_id, title, cheat_action, enabled=True, touch=
 screen cheat_stats(values):
     modal True
     zorder 305
-    key "game_menu" action Hide()
+    key "game_menu" action Hide("cheat_stats")
+    key "K_HOME" action Hide("cheat_stats")
     add Solid("#0b0615ce")
     frame:
         align (.5,.5)
+        xysize (1460, 1280)
         padding (80,74)
         background Frame(inventory_art+"inventory_panel.webp",85,85)
         vbox:
             spacing 12
             text _("Бонусы снаряжения") size 44 color "#ffd990"
             text _("Авто сохраняет случайную характеристику. Выбор действует на всю партию.") size 26 color "#efdafa"
-            for stat,title in tuple(nyra_stat_labels)+(("accuracy",_("Точность")),("combat_hp_regen",_("Восстановление HP"))):
-                if stat in power_keys:
-                    $ n = values.get(stat,0)
-                    hbox:
-                        spacing 18
-                        text title xsize 440 size 32 color "#fff1dc" yalign .5
-                        textbutton "−" style "inventory_tab_button" xysize (96,70) sensitive n>0 action SetDict(values,stat,n-1)
-                        text ("+{}".format(n) if n else _("Авто")) xsize 140 text_align .5 size 32 color "#96edc0" yalign .5
-                        textbutton "+" style "inventory_tab_button" xysize (96,70) sensitive n<power_keys[stat][3] action SetDict(values,stat,n+1)
+            viewport:
+                xysize (1300, 820)
+                draggable True
+                mousewheel True
+                scrollbars "vertical"
+                vbox:
+                    spacing 10
+                    for stat,title in tuple(nyra_stat_labels)+(("accuracy",_("Точность")),("combat_hp_regen",_("Восстановление HP"))):
+                        if stat in power_keys:
+                            $ n = values.get(stat,0)
+                            hbox:
+                                spacing 18
+                                text title xsize 610 size 32 color "#fff1dc" yalign .5
+                                textbutton "−" style "modal_button" xysize (144,100) sensitive n>0 action SetDict(values,stat,n-1)
+                                text ("+{}".format(n) if n else _("Авто")) xsize 140 text_align .5 size 32 color "#96edc0" yalign .5
+                                textbutton "+" style "modal_button" xysize (144,100) sensitive n<power_keys[stat][3] action SetDict(values,stat,n+1)
             hbox:
                 spacing 24
                 textbutton _("Сбросить") style "modal_action_button" action Function(values.clear)

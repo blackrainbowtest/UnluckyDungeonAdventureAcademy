@@ -52,3 +52,42 @@ translate english strings:
 
     old "Перейти к следующему дню"
     new "Advance to the next day"
+
+    old "Время суток"
+    new "Time of day"
+
+    old "Рассвет"
+    new "Dawn"
+
+    old "Золото и опыт"
+    new "Gold and XP"
+
+    old "Восстановление"
+    new "Recovery"
+
+    old "Мир и сюжет"
+    new "World and story"
+
+    old "Поиск по имени или ID"
+    new "Search by name or ID"
+
+    old "Очистить поиск"
+    new "Clear search"
+
+    old "Перки · {}/{}"
+    new "Perks · {}/{}"
+
+    old "Перки экипировки · [count]/[limit]"
+    new "Equipment perks · [count]/[limit]"
+
+    old "Выбор действует на всю партию. Без выбора перки генерируются автоматически."
+    new "Your selection applies to the entire batch. Leave it empty to roll perks automatically."
+
+    old "Пассивные"
+    new "Passive"
+
+    old "Готово"
+    new "Done"
+
+    old "Выдача не удалась. Проверь доступность предмета и место в сумке."
+    new "Could not add the item. Check its availability and your bag space."

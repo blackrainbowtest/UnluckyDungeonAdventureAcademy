@@ -111,6 +111,15 @@ init python:
         return dict(slot=slot,factor=160 if row.get("two_handed") else 80 if shield else power_slots[slot],base=140 if shield else power_durability.get(slot,0),
             primary=primary,profile=profile,family=family,set_id=next((s for s in power_sets if key.startswith("gear_"+s+"_")),None))
 
+    def gear_grant_perks(key):
+        if key not in nyra_equipment_items or not power_available(key, "grant"):
+            return (), 0
+        limit = power_counts[power_rank(key)][3]
+        pool = aw_pool(key) if limit else ()
+        allowed = item_database[key].get("allowed_effects", pool)
+        options = tuple(k for k in pool if k in allowed)
+        return options, min(limit, len(options))
+
     def power_generate(key,source,level=1,quality=None,seed=None,budget=None,context=None):
         if key not in nyra_equipment_items or not power_available(key,source,context):
             return None
@@ -173,6 +182,15 @@ init python:
             emax = 1
         pool = [k for k,e in power_effects.items() if e["enabled"] and k in row.get("allowed_effects",power_effects)]
         aw_slots = emax if source=="craft" and (context or {}).get("awakening") and not effects else 0
+        # Explicit grants reserve power before random stats, just like awakening at the forge.
+        grant_perks = (context or {}).get("perks", ()) if source == "grant" else ()
+        if grant_perks:
+            perk_tier = context.get("tier", 0)
+            allowed, limit = gear_grant_perks(key)
+            if (effects or len(grant_perks) > limit or len(set(grant_perks)) != len(grant_perks)
+                    or perk_tier not in range(len(aw_titles)) or not set(grant_perks).issubset(allowed)):
+                return None
+            aw_slots = len(grant_perks)
         aw_cap = min(260,left//(aw_slots+1)) if aw_slots else 0
         if aw_slots:
             if aw_cap<1:
@@ -226,6 +244,8 @@ init python:
             row.get("difficulty_coef",1)*row.get("scarcity_coef",1))
         if budget is not None and value>budget:
             return None
+        if grant_perks:
+            effects.extend(aw_card(dict(aw_cap=aw_cap), k, perk_tier) for k in grant_perks)
         return dict(template_id=key,rarity=row.get("rarity","common"),item_level=level,quality_pct=q,stats=stats,negative_stats=negatives,
             aw_cap=aw_cap,aw_slots=aw_slots,effects=effects,set_id=t["set_id"],base_pp=base,spent_pp=spent,reserved_set_pp=reserve,reference_vp=value,
             resale_limit=math.floor(materials*.9) if source=="craft" and materials else None,
