@@ -265,3 +265,56 @@ screen strike_contact(battle,v):
     add "images/ui/treasure/star.svg" xysize (reach,reach) pos (cx,cy) at strike_flash
     for i in range(10):
         add Solid(color if i%2 else "#fffdeb") xysize (reach//3,6) pos (cx,cy) at strike_splinter(i*36+13,reach*(.7+.3*(i%2)))
+
+transform run_stride(delay, step, facing):
+    subpixel True
+    transform_anchor True
+    rotate 0
+    ease delay rotate (5*facing)
+    parallel:
+        ease (step*1.6) rotate (8*facing)
+        ease (step*.4) rotate (-4*facing)
+    parallel:
+        easeout (step*.5) yoffset -18
+        easein (step*.5) yoffset 0
+        repeat 2
+
+transform run_brake(facing):
+    transform_anchor True
+    rotate (-4*facing)
+    easeout .055 rotate (-6*facing)
+    ease .105 rotate 0
+
+transform heel_mark(delay, age, facing):
+    anchor (.5,.5)
+    xzoom facing
+    alpha 0.
+    pause delay
+    alpha (.46*(1.-age/.32))
+    linear (.32-age) alpha 0.
+
+transform heel_cloud(delay, age, facing):
+    anchor (.5,1.)
+    xzoom facing
+    alpha 0.
+    pause delay
+    zoom (.45+age*4) alpha (.8*(1.-age/.18))
+    xoffset int(-facing*280*age) yoffset int(-110*age)
+    linear (.18-age) zoom 1.17 alpha 0. xoffset (-50*facing) yoffset -20
+
+screen battle_tracks(v, x, y, facing):
+    # The impact screen replaces the approach. Resume each mark at its existing age.
+    $ travel = v["approach"]-v["windup"]
+    for n in range(3):
+        $ part = 1.-math.cos(n*math.pi/4.)
+        $ px = x+round(v["back_x"]*(1-part)+v["dx"]*part)
+        $ py = y+round(v["back_y"]*(1-part)+v["dy"]*part)+(5 if n==1 else -5)
+        if v["impact"]:
+            $ elapsed = travel*(1.-n*.5)
+            add "images/ui/combat/heel.svg" pos (px,py) at heel_mark(0.,elapsed,facing)
+            if elapsed < .18:
+                add "images/ui/combat/puff.svg" pos (px-22*facing,py) at heel_cloud(0.,elapsed,facing)
+        elif n < 2:
+            $ delay = v["windup"]+travel*n*.5
+            add "images/ui/combat/heel.svg" pos (px,py) at heel_mark(delay,0.,facing)
+            add "images/ui/combat/puff.svg" pos (px-22*facing,py) at heel_cloud(delay,0.,facing)

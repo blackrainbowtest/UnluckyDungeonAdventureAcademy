@@ -41,6 +41,7 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
             $ squad_battle.journal = (squad_battle.journal + (squad_battle.feedback,))[-30:]
         if squad_command_used and not squad_battle.retreat and squad_battle.visual:
             if squad_battle.visual["approach"]:
+                $ battle_steps(background_kind, squad_battle.visual)
                 $ renpy.pause(squad_battle.visual["approach"], hard=True, checkpoint=False)
             $ squad_battle.visual["impact"] = True
             $ combat_impact_fx(squad_battle.visual)

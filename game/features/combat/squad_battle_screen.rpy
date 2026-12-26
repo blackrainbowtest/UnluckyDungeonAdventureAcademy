@@ -238,13 +238,19 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
     $ art = Transform(sprite, xysize=sprite_size, fit="contain", alpha=shade) if sprite else Text(unit["name"][:2].upper(), size=52, color=combat_gold, outlines=[(4, "#21152B", 0, 0)], substitute=False)
 
     if moving:
+        $ facing = 1 if visual["dx"] >= 0 else -1
+        if visual["dx"] or visual["dy"]:
+            use battle_tracks(visual, x, y, facing)
         if impact:
             fixed at battle_lunge_return(visual["hold"], visual["dx"], visual["dy"]):
                 xcenter x
                 ypos y
                 yanchor 1.0
                 xysize sprite_size
-                use squad_battle_sprite_layer(art, visual, key, living, before_hp)
+                fixed at run_brake(facing):
+                    align (.5,1.)
+                    xysize sprite_size
+                    use squad_battle_sprite_layer(art, visual, key, living, before_hp)
         else:
             use dash_trail(visual,art,x,y,sprite_size[0],sprite_size[1])
             fixed at battle_lunge(visual["approach"], visual["windup"], visual["back_x"], visual["back_y"], visual["dx"], visual["dy"]):
@@ -252,7 +258,7 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
                 ypos y
                 yanchor 1.0
                 xysize sprite_size
-                add art align (0.5, 1.0)
+                add art align (.5,1.) at run_stride(visual["windup"], (visual["approach"]-visual["windup"])/2., facing)
     else:
         fixed:
             xcenter x

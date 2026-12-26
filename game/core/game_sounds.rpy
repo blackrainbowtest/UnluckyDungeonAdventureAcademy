@@ -50,3 +50,22 @@ init python:
                 renpy.sound.play("audio/sfx/ud_guard.ogg",relative_volume=.47)
         else:
             combat_fx(visual["action"],result)
+
+    renpy.music.register_channel("battle_steps", mixer="sfx", loop=False)
+
+    def battle_steps(kind, v):
+        if not (v["dx"] or v["dy"]):
+            return
+        if kind in ("forest", "beginner_forest_edge", "beginner_forest_stream"):
+            floor = "grass"
+        elif kind in ("cave", "beginner_watchpost", "beginner_spider_hollow", "sewer_weaver_nest"):
+            floor = "earth"
+        else:
+            floor = "stone"
+        interval = (v["approach"] - v["windup"]) / 2.
+        # Each mono sample is 3100 frames. Schedule on one channel without frame timers.
+        sounds = ["<silence {:.6f}>".format(v["windup"])]
+        for pitch in renpy.random.sample([0, 1, 2], 3):
+            sounds.append("audio/sfx/steps/{}{}.wav".format(floor, pitch))
+            sounds.append("<silence {:.6f}>".format(interval - 3100./44100))
+        renpy.music.play(sounds[:-1], channel="battle_steps", relative_volume=.55)
