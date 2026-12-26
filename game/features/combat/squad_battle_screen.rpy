@@ -181,6 +181,9 @@ screen squad_battle_scene(battle):
                 substitute False
                 outlines [(2, "#191423", 0, 0)]
 
+        if visual and visual["impact"] and visual.get("ally_hit"):
+            add "images/ui/combat/damage_rim.svg" xysize (config.screen_width, config.screen_height) at party_damage_fade
+
 screen squad_battle_details(battle, display):
     vbox:
         spacing 9

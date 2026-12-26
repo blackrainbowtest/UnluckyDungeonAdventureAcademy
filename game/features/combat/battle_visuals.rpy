@@ -93,10 +93,16 @@ init python:
                 dx, dy = int(nx * travel), int(ny * travel)
                 back_x, back_y = int(-nx * backswing), int(-ny * backswing)
 
+        recoil = {}
         numbers = {}
         reactions = {}
         for key, stat, delta in changes:
             if delta < 0 and stat in ("hp", "part"):
+                if key != actor:
+                    ax, ay = squad_battle_position(battle.units[actor])
+                    bx, by = squad_battle_position(battle.units[key])
+                    length = max(1., math.hypot(bx-ax, by-ay))
+                    recoil[key] = ((bx-ax)/length, (by-ay)/length)
                 primary_hit = key == target and key not in reactions
                 kind = result if primary_hit and result in ("critical", "block") else "hit"
                 numbers.setdefault(key, []).append((kind, delta, stat))
@@ -120,12 +126,17 @@ init python:
                              approach=approach, hold=hold, windup=windup, strike=strike, result=result,
                              contact=bool(approach and result not in ("miss","evade")),
                              dx=dx, dy=dy, back_x=back_x, back_y=back_y, shake=shake,
+                             recoil=recoil, ally_hit=any(battle.units[k]["side"] == "ally" for k in recoil),
                              numbers=numbers, reactions=reactions)
         return used
 
     def squad_sprite_reaction(visual, key, living):
         kind = visual["reactions"].get(key)
         faded = 1.0 if living else battle_visual_style["fallen_alpha"]
+        if key in visual.get("recoil", {}):
+            nx, ny = visual["recoil"][key]
+            distance = {"critical": 48, "block": 16}.get(kind, 32)
+            return battle_damage(round(nx*distance), round(ny*distance), faded)
         if kind in ("hit", "critical", "block"):
             critical = kind == "critical"
             shake = visual["shake"] + (battle_visual_style["critical_bonus"] if critical else 0)
@@ -157,6 +168,29 @@ transform battle_lunge_return(duration, dx, dy):
         easeout (duration-.055) xoffset 0 yoffset 0
     parallel:
         ease .1 xzoom 1. yzoom 1.
+
+transform battle_damage(dx, dy, faded):
+    subpixel True
+    parallel:
+        xoffset 0 yoffset 0
+        easeout .065 xoffset dx yoffset dy
+        ease .185 xoffset 0 yoffset 0
+    parallel:
+        # Hot red shadows and white highlights for one frame at 60 Hz.
+        matrixcolor (BrightnessMatrix(.19) * TintMatrix("#ff7777") * BrightnessMatrix(.78) * ContrastMatrix(2.))
+        pause (1./60)
+        matrixcolor IdentityMatrix()
+    parallel:
+        alpha 1.
+        block:
+            linear .055 alpha .38
+            linear .07 alpha 1.
+            repeat 2
+        alpha faded
+
+transform party_damage_fade:
+    alpha .90
+    easeout .26 alpha 0.
 
 transform battle_hit_shake(duration, amplitude, faded):
     parallel:
