@@ -89,7 +89,7 @@ init python:
             amount -= added
         return True
 
-    def inventory_add(item_id, amount=1, allow_overflow=False, food_quality=100, instance=None, source="grant", potion=None):
+    def inventory_add(item_id, amount=1, allow_overflow=False, food_quality=100, instance=None, source="grant", potion=None, generation_context=None):
         if instance is not None and (amount!=1 or instance.get("template_id")!=item_id or instance.get("generation_version")!=2):
             return False
         if item_id not in item_database or type(amount) is not int or amount <= 0:
@@ -108,7 +108,7 @@ init python:
             return False
         if item_id in nyra_equipment_items:
             indices = [i for i, stack in enumerate(draft) if stack == (item_id, 1)]
-            items = [instance] if instance else [power_generate(item_id, source) for i in indices]
+            items = [instance] if instance else [power_generate(item_id, source, context=generation_context) for i in indices]
             if len(items) != len(indices) or not all(items):
                 return False
             for index, data in zip(indices, items):

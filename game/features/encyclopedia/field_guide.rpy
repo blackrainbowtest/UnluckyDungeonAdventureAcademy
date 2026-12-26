@@ -33,14 +33,14 @@ init python:
                     rows.append((_("Начальная пещера · второй босс"),d,"boss"))
         waves = [str(i+1) for i,pack in enumerate(web_waves) if key in pack]
         if waves:
-            rows.append((_("Логово пауков · залы ")+", ".join(waves),1,"web"))
+            rows.append((renpy.translate_string(_("Логово пауков · залы "))+", ".join(waves),1,"web"))
         if waves or key in web_reinforcements:
             rows.append((_("Логово пауков · повторно"),2,"web"))
         for npc,route in field_routes.items():
             if key==route[1] or key in route[2]:
-                rows.append((_("Патруль · ")+renpy.translate_string(route[0]),2,npc))
+                rows.append((renpy.translate_string(_("Патруль · "))+renpy.translate_string(route[0]),2,npc))
         for title in dict.fromkeys(bus_habitats[k] for k,pack in bus_packs.items() if key in pack):
-            rows.append((_("Сюжет · ")+renpy.translate_string(title),2,"story"))
+            rows.append((renpy.translate_string(_("Сюжет · "))+renpy.translate_string(title),2,"story"))
         return rows
 
     def field_search_text(key):
@@ -63,9 +63,9 @@ init python:
             budget = max(power_resource_base[2],loot_budget(profile,data["level"],d))
             for item,n in data.get("loot",{}).items():
                 notes.append("{} ×{} · 100%".format(forge_item_name(item),n))
-            notes.append(_("Бросок экипировки {:.1%} · рецепт {}%").format(loot_equipment_chance(profile,d),25+5*d if boss else 10+4*d))
+            notes.append(renpy.translate_string(_("Бросок экипировки {:.1%} · рецепт {}%")).format(loot_equipment_chance(profile,d),25+5*d if boss else 10+4*d))
             if boss:
-                notes.append(_("Ключ от сундука · {}%").format(starter_cave_boss_key_drop_chance))
+                notes.append(renpy.translate_string(_("Ключ от сундука · {}%")).format(starter_cave_boss_key_drop_chance))
         elif mode=="training":
             notes.append(_("Рецепт · 8%"))
             if training_enemies[key]["slime"]:
@@ -84,12 +84,12 @@ init python:
         elif mode in field_routes:
             route = field_routes[mode]
             if route[1]==key:
-                notes.append(_("Каждый выход · {} {}% отдельно · ещё 1 за третью победу").format(forge_item_name(route[3]),patrol_chance))
+                notes.append(renpy.translate_string(_("Каждый выход · {} {}% отдельно · ещё 1 за третью победу")).format(forge_item_name(route[3]),patrol_chance))
             else:
-                notes.append(_("Спутник · каждый третий выход, начиная с №{}").format(1+route[2].index(key)))
+                notes.append(renpy.translate_string(_("Спутник · каждый третий выход, начиная с №{}")).format(1+route[2].index(key)))
         pool,chance,limit = material_table(key,d,budget)
         if pool:
-            notes.insert(0,_("По {:.2%} · ").format(chance/len(pool))+", ".join(forge_item_name(k) for k in pool))
+            notes.insert(0,renpy.translate_string(_("По {:.2%} · ")).format(chance/len(pool))+", ".join(forge_item_name(k) for k in pool))
         return notes
 
 screen field_guide(key):
@@ -104,6 +104,6 @@ screen field_guide(key):
                 xsize 1790
                 vbox:
                     spacing 8
-                    text (renpy.translate_string(site)+_("   ·   Сложность {}").format(depth)) size 34 color "#FFD27F"
+                    text (renpy.translate_string(site)+renpy.translate_string(_("   ·   Сложность {}")).format(depth)) size 34 color "#FFD27F"
                     for note in guide_odds(key,depth,mode):
                         text note size 30 color "#F1EBFF" xmaximum 1720

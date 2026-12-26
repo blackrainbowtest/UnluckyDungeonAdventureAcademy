@@ -67,6 +67,8 @@ label equipment_shop_smoke_start:
     $ shop_test_helm = power_generate("gear_leather_helm","shop",seed=23)
     $ shop_test_price = market_price(shop_test_helm["reference_vp"])
     $ market_stock["academy"]["rows"]["gear_leather_helm"] = dict(left=1,instance=shop_test_helm,price=shop_test_price,until=quest_now()//24+1)
+    # Keep the tested button inside the viewport regardless of random gear offers.
+    $ market_stock["academy"]["rows"] = {"gear_leather_helm": market_stock["academy"]["rows"]["gear_leather_helm"], **market_stock["academy"]["rows"]}
     call screen academy_shop
     jump academy_location
 

@@ -72,15 +72,16 @@ init 2 python:
         k,n = e["effect_id"],e["magnitude"]
         if e["trigger"]=="passive":
             if k=="slow_ward":
-                return aw_names[k]
-            return "{} +{}{}".format(aw_names[k],n*power_keys[k][1],"" if k in ("spd","combat_hp_regen","armor_penetration") else "%")
+                return renpy.translate_string(aw_names[k])
+            return "{} +{}{}".format(renpy.translate_string(aw_names[k]),n*power_keys[k][1],"" if k in ("spd","combat_hp_regen","armor_penetration") else "%")
         detail = dict(burn="5 урона за ход, −10% атаки",poison="3 урона за ход",bleed="4 урона за ход",
             stun="Пропуск хода",shock="Цепная молния по мокрой цели",dragon_fire="5 урона сразу и ожог на 2 хода",drain="Похитить 3 MP",extra_attack="8 урона",
             counter="8 урона в ответ",shield="+12 защиты",resurrection="Вернуть 20% HP",extra_turn="Ещё один ход",
             wet="Молния бьёт всех",web="Уязвимость к огню",freeze="Раскол тяжёлым ударом").get(k,"")
+        detail = renpy.translate_string(detail)
         if k in dungeon_effect_specs:
-            detail += " · {} х.".format(e["duration_turns"])
-        return "{} · {:.1%} · {} · до {} за бой".format(aw_names[k],e["chance"],detail,e["max_activations"])
+            detail += renpy.translate_string(_(" · {} х.")).format(e["duration_turns"])
+        return renpy.translate_string(_("{} · {:.1%} · {} · до {} за бой")).format(renpy.translate_string(aw_names[k]),e["chance"],detail,e["max_activations"])
 
     def aw_available(stack):
         d = gear_data(stack)
@@ -92,7 +93,7 @@ init 2 python:
             slots = inventory["slots"]["equipment"]
             inventory_remove_at(slots,slots.index(stack))
         else:
-            renpy.notify("Нет места для пыли или предмет недоступен.")
+            renpy.notify(renpy.translate_string(_("Нет места для пыли или предмет недоступен.")))
 
     def aw_price(data):
         n = 1+data.get("reforges",0)

@@ -74,6 +74,10 @@ screen dungeon_directions(room_id,room,training=False,interactive=True):
                         $ widget = "starter_cave_door_"+direction
                 else:
                     $ allowed = starter_cave_can_move(room_id,direction)
+            $ move_action = Return(("door" if locked else "move",dest))
+            if interactive:
+                $ arrow_key = {"forward":"K_UP","back":"K_DOWN","left":"K_LEFT","right":"K_RIGHT"}[direction]
+                key arrow_key action (move_action if allowed else NullAction())
             button:
                 id (widget if allowed else "inactive_"+direction)
                 style "inventory_action_button"
@@ -82,7 +86,7 @@ screen dungeon_directions(room_id,room,training=False,interactive=True):
                 padding (0,0)
                 alt renpy.translate_string(dungeon_direction_names[direction])
                 sensitive allowed
-                action Return(("door" if locked else "move",dest))
+                action move_action
                 fixed:
                     add Transform("images/ui/dungeon_map/arrow.svg",rotate=angle,rotate_pad=False,alpha=1. if allowed else .2) align (.5,.5)
                     if locked and allowed:

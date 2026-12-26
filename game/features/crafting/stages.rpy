@@ -2,6 +2,12 @@ init python:
     import pygame_sdl2 as pygame
     from time import monotonic as craft_clock
 
+    def craft_sprite(rv,name,x,y,st,at,size=None):
+        art = Image(forge_art+name+".webp")
+        if size:
+            art = Transform(art,xysize=size)
+        rv.blit(renpy.render(art,1580,780,st,at),(int(x),int(y)))
+
     class CraftGesture(renpy.Displayable):
         def __init__(self,job):
             super(CraftGesture,self).__init__()
@@ -40,30 +46,57 @@ init python:
 
         def render(self,w,h,st,at):
             rv = renpy.Render(1580,780)
+            craft_sprite(rv,"seam_board" if self.sew else "hearth",0,0,st,at)
             canvas = rv.canvas()
-            canvas.rect("#27172F",(0,0,1580,780))
             if self.sew:
                 for i in range(self.index):
                     if i:
+                        canvas.line("#21152A",self.point(i-1),self.point(i),13)
                         canvas.line("#A67E99" if i%2==0 else "#FFE1A6",self.point(i-1),self.point(i),7)
                     canvas.circle("#FFD897",self.point(i),10)
-                if self.pointer and self.index:
-                    canvas.line("#FBE2A4",self.point(self.index-1),self.pointer,6)
+                if self.index >= len(self.points):
+                    return rv
+                tx,ty = self.point(self.index)
+                px,py = self.pointer or (self.point(self.index-1) if self.index else (tx,ty))
+                px,py = max(0,min(1579,px)), max(0,min(779,py))
+                nx,ny = max(5,px-165),max(0,min(742,py-19))
+                if self.index:
+                    canvas.line("#ffda92",self.point(self.index-1),(nx+12,ny+19),5)
                 t = self.stitch_delay()
                 color = "#%02x%02x%02x" % (min(255,90+int(t*330)),235-int(160*max(0,2*t-1)),166-int(80*t))
                 target = self.point(self.index)
                 canvas.circle(color,target,self.radius,7)
                 canvas.circle(color,target,17)
                 canvas.circle("#27172F",target,8)
+                craft_sprite(rv,"seam_needle",nx,ny,st,at)
             else:
-                canvas.rect("#844558",(200,80,500,620))
-                canvas.rect("#F48B4A",(200,700-int(self.heat*6.2),500,int(self.heat*6.2)))
-                canvas.rect("#92FFD0",(195,700-round((65+self.width)*6.2),510,round(12.4*self.width)),9)
+                pulse = max(0.,1.-(self.elapsed-self.stroke)/.38)
+                flame = round(65+3.6*self.heat+60*pulse+9*math.sin(self.elapsed*17))
+                if self.heat>0:
+                    craft_sprite(rv,"coals_flame",251,575-flame,st,at,(448,flame))
+                craft_sprite(rv,"embers",266,522,st,at)
+                height = round(346+125*self.armed-165*pulse)
+                craft_sprite(rv,"bellows",740,485-height*.53,st,at,(710,height))
+                if pulse:
+                    craft_sprite(rv,"hit_sparks",344,258+int(90*pulse),st,at,(290,260))
+                # Match the existing activation bands y<240 and y>530.
+                overlay = renpy.Render(1580,780)
+                c = overlay.canvas()
+                h = int(self.heat*6.2)
+                if h:
+                    c.rect("#ff7238",(127,700-h,52,h))
+                    c.rect("#ffdd87",(136,700-h,10,h))
+                c.rect("#80ffbd",(101,700-round((65+self.width)*6.2),104,round(12.4*self.width)),8)
                 for y in (150,620):
-                    canvas.circle("#FFDC97" if self.armed==(y==620) else "#845776",(1150,y),100,12)
-                canvas.line("#FFE2BB",(1150,150),(1150,620),12)
+                    active = self.armed==(y==620)
+                    color = "#ffdd94" if active else "#967690"
+                    c.circle("#2d192f",(1150,y),65)
+                    c.circle(color,(1150,y),65,5)
+                    sign = 1 if y==620 else -1
+                    c.polygon(color,[(1114,y-18*sign),(1150,y+22*sign),(1186,y-18*sign)],7)
                 if self.pointer:
-                    canvas.circle("#FFE2BB",self.pointer,42)
+                    c.circle("#ffefbb",self.pointer,34,5)
+                rv.blit(overlay,(0,0))
             return rv
 
         def pause(self):
@@ -100,6 +133,7 @@ init python:
                 self.armed = True
             elif self.armed and self.elapsed-self.stroke>=.28:
                 self.armed = False
+                forge_fx("air")
                 self.stroke = self.elapsed
                 self.heat = min(100,self.heat+10)
                 self.errors += int(self.heat>90)
@@ -111,6 +145,7 @@ init python:
                 if down:
                     self.errors += 1
                 return
+            forge_fx("thread")
             self.accuracy += 1-self.stitch_delay()
             self.elapsed = 0.
             self.last = craft_clock()

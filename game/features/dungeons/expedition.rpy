@@ -6,7 +6,7 @@ init python:
         cost = expedition_cost(difficulty, field)
         if energy_spend(cost):
             return True
-        renpy.notify(_("Вход недоступен. Нужно энергии: {cost}").format(cost=cost))
+        renpy.notify(renpy.translate_string(_("Вход недоступен. Нужно энергии: {cost}")).format(cost=cost))
         return False
 
     def dungeon_can_enter():

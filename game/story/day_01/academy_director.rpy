@@ -126,6 +126,6 @@ label day_01_director_office:
     show nyra smile
     nyra "Спасибо!"
     $ day01_register_at_academy()
-    $ renpy.notify("Получен ключ от комнаты. Следующая цель — найти общежитие №5.")
+    $ renpy.notify(renpy.translate_string(_("Получен ключ от комнаты. Следующая цель — найти общежитие №5.")))
 
     jump day_01_dormitory_path

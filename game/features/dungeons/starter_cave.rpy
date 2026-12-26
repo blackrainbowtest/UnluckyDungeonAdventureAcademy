@@ -198,7 +198,7 @@ init python:
                         for key,n in items.items():
                             bag = starter_cave_run["loot"]
                             bag[key] = bag.get(key,0)+n
-                            renpy.notify(_("Исследование") + " · " + forge_item_name(key))
+                            renpy.notify(renpy.translate_string(_("Исследование")) + " · " + forge_item_name(key))
                 sneak = starter_cave_state.setdefault("sneak",{})
                 if destination not in sneak and not starter_cave_current_rooms()[destination].get("boss"):
                     sneak[destination] = gear_roll(equipment_bonus("stealth"))

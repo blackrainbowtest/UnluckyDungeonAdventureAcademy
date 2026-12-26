@@ -380,17 +380,22 @@ screen create_nyra():
                         style "inventory_action_button"
                         xfill True
                         yminimum (125 if touch_input else 110)
-                        background (Solid("#513969") if chosen else Solid("#352449"))
+                        background modal_surface("#513969" if chosen else "#352449","#ffda96" if chosen else "#805c9e","#5b3e70")
                         hover_background Solid("#5B4175")
                         selected chosen
                         action SetDict(player["talents"], open_category["key"], talent_id)
-                        vbox:
-                            spacing 6
-                            text talent_name size (40 if touch_input else 36) color ("#FFE2A3" if chosen else "#FFF1DA")
-                            text talent_descriptions[talent_id] size (34 if touch_input else 30) color "#E9DCEF"
-                            if open_category["key"] == "passive":
-                                $ chance_label = renpy.translate_string(_("Шанс срабатывания: {chance}%")).format(chance=combat_passive_chance("nyra", talent_id))
-                                text chance_label size (32 if touch_input else 27) color "#FFDB93" substitute False
+                        hbox:
+                            spacing 22
+                            $ art_key = {"silent_step":"weakest_enemy","quick_dash":"spd","invisibility":"eva","observation":"luck","medicine":"heal_ally","damage":"atk","dodge":"spd","endurance":"def"}.get(talent_id)
+                            add (combat_symbol("stats",art_key) if art_key else squad_passive_art(combat_passives["nyra"][talent_id][3])) xysize (92,92) yalign .5
+                            vbox:
+                                xsize (1020 if touch_input else 820)
+                                spacing 6
+                                text talent_name size (40 if touch_input else 36) color ("#FFE2A3" if chosen else "#FFF1DA")
+                                text talent_descriptions[talent_id] size (34 if touch_input else 30) color "#E9DCEF"
+                                if open_category["key"] == "passive":
+                                    $ chance_label = renpy.translate_string(_("Шанс срабатывания: {chance}%")).format(chance=combat_passive_chance("nyra", talent_id))
+                                    text chance_label size (32 if touch_input else 27) color "#FFDB93" substitute False
                 textbutton _("Готово"):
                     xalign 0.5
                     xysize (264, 72)

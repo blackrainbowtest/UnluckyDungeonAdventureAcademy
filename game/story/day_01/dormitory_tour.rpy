@@ -177,7 +177,7 @@ label day_01_momo_friendship:
     show momo holding_phone
     "Момо достаёт телефон, и они обмениваются контактами."
     $ add_momo_contact()
-    $ renpy.notify("Новый контакт: Момо")
+    $ renpy.notify(renpy.translate_string(_("Новый контакт: Момо")))
     show momo happy
     momo "Всё. Если соскучишься, я в двух дверях отсюда. А если не соскучишься, я всё равно напишу."
     show nyra teasing

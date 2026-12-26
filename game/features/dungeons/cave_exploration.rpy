@@ -124,9 +124,9 @@ screen cave_mine(finding, spots):
     vbox:
         align (.5,.5)
         spacing 24
-        text ("Добыча руды   ·   %d / 3"%hits) xalign .5 size 52 color "#ffe6b0"
+        text (renpy.translate_string(_("Добыча руды   ·   %d / 3"))%hits) xalign .5 size 52 color "#ffe6b0"
         bar value StaticValue(score,3) xsize 780 ysize 24 xalign .5 left_bar Solid("#ffce58") right_bar Solid("#453254")
-        text ("Точность  %d%%   ·   +%d руды"%(round(score*100/3),score)) xalign .5 size 35
+        text (renpy.translate_string(_("Точность  %d%%   ·   +%d руды"))%(round(score*100/3),score)) xalign .5 size 35
         fixed:
             xysize (780,690)
             imagebutton:

@@ -96,7 +96,7 @@ screen tutorial_focus(owner, target, guide="momo"):
                     if portrait:
                         add Transform(portrait, xysize=(68, 68), fit="contain")
                     $ speaker = character_short_name(guide)
-                    text _("{speaker} · Вот же она! У ассасинов внимательность тоже прокачивается?").format(speaker=speaker):
+                    text renpy.translate_string(_("{speaker} · Вот же она! У ассасинов внимательность тоже прокачивается?")).format(speaker=speaker):
                         yalign 0.5
                         size 37
                         color "#FFF1DA"

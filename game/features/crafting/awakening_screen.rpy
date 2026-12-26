@@ -38,7 +38,7 @@ screen aw_cards(data,cards,reroll=False,old=None):
     $ step = len(data["effects"])+1
     $ total = data["aw_slots"]
     $ quality = data["quality_pct"]
-    text ("Перековка" if old else "Пробуждение · %d / %d"%(step,total)) xalign .5 ypos 64 size 60 color "#ffe5ae"
+    text ("Перековка" if old else renpy.translate_string(_("Пробуждение · %d / %d"))%(step,total)) xalign .5 ypos 64 size 60 color "#ffe5ae"
     add "images/ui/treasure/glow.svg" xysize (560,440) align (.5,.145)
     add equipment_icon(item) xysize (210,210) align (.5,.16)
     text (forge_item_name(item)+"  ·  "+str(quality)+"%") xalign .5 ypos 440 size 39
@@ -70,7 +70,7 @@ screen aw_cards(data,cards,reroll=False,old=None):
     if reroll:
         textbutton "Обновить бесплатно · 1" style "modal_action_button" align (.5,.88) action Return("reroll") id "aw_reroll"
     if old:
-        textbutton ("Оставить · "+aw_description(old)) style "modal_action_button" align (.5,.88) id "aw_keep" action Return(False)
+        textbutton (renpy.translate_string(_("Оставить · "))+aw_description(old)) style "modal_action_button" align (.5,.88) id "aw_keep" action Return(False)
     text "Выбери одно свойство" align (.5,.96) color "#c8bad9" size 32
 
 screen aw_finish(item,card,final):
@@ -111,7 +111,7 @@ screen aw_workshop():
     modal True
     zorder 180
     use nyra_player_panel("Перековка и разбор","Назад",Return(False),(2120,1280)):
-        text ("Только снятые вещи · Золото %d · Пыль %d"%(inventory["gold"],inventory_count("awakening_dust"))) pos (88,158) size 34
+        text (renpy.translate_string(_("Только снятые вещи · Золото %d · Пыль %d"))%(inventory["gold"],inventory_count("awakening_dust"))) pos (88,158) size 34
         text "Цена за показ новых карт. Можно оставить старое свойство." pos (88,213) size 30
         viewport:
             pos (88,290)
@@ -129,10 +129,10 @@ screen aw_workshop():
                             spacing 20
                             add equipment_icon(stack[0]) xysize (90,90)
                             text (forge_item_name(stack[0])+" · №"+str(stack[2])) size 36 xsize 1040 yalign .5
-                            textbutton ("Разобрать · +%d пыли"%power_rank(stack[0])) style "modal_action_button" action Return((stack[2],None))
+                            textbutton (renpy.translate_string(_("Разобрать · +%d пыли"))%power_rank(stack[0])) style "modal_action_button" action Return((stack[2],None))
                         for idx,e in enumerate(d["effects"]):
                             if e.get("awakened"):
-                                textbutton (aw_description(e)+"   /   %d зол. + %d пыли"%price) style "modal_action_button" xsize 1800 action Return((stack[2],idx))
+                                textbutton (aw_description(e)+renpy.translate_string(_("   /   %d зол. + %d пыли"))%price) style "modal_action_button" xsize 1800 action Return((stack[2],idx))
 
 label aw_forge(job):
     $ job.preview = power_generate(job.item_id,"craft",job.level,forge_quality(job),context={"awakening":True})
@@ -172,5 +172,5 @@ label aw_manage:
             $ aw_data["effects"][aw_index] = _return
             call screen aw_finish(aw_data["template_id"],_return,True)
     else:
-        $ renpy.notify("Недостаточно золота или пыли.")
+        $ renpy.notify(renpy.translate_string(_("Недостаточно золота или пыли.")))
     jump aw_manage

@@ -48,7 +48,7 @@ transform dungeon_watcher(delay, direction, tint):
         ease .42 alpha .74
         ease 1.65 xoffset (32*direction) yoffset 5 knot -31
         ease .48 alpha 0.
-        pause (7.7+delay*.19)
+        pause (3.5+delay*.19)
         repeat
 
 screen dungeon_floor_plan(rooms,current_room,id_prefix,markers=None):
@@ -76,10 +76,10 @@ screen dungeon_floor_plan(rooms,current_room,id_prefix,markers=None):
             xysize (cols*150,rows*150)
             at Transform(zoom=scale)
             add Tile("images/ui/dungeon_map/fog.svg")
-            for i,tint in enumerate(("#ffda56","#ff484c","#73ff92")*2):
-                if empty_cells:
-                    $ point = empty_cells[(len(empty_cells)*(1+2*((5*i+1)%6)))//12]
-                    add "images/ui/dungeon_map/eyes.svg" pos point at dungeon_watcher(.4+1.75*i,1 if i%2 else -1,tint)
+            for i,tint in enumerate(("#ffda56","#ff484c","#73ff92","#ff9f51","#a8ff91")):
+                if i < len(empty_cells):
+                    $ point = empty_cells[(i*len(empty_cells))//min(5,len(empty_cells))]
+                    add "images/ui/dungeon_map/eyes.svg" pos point at dungeon_watcher(.25+.46*i,1 if i%2 else -1,tint)
             use dungeon_map_nodes(rooms,current_room,id_prefix,markers,origin)
         if id_prefix=="starter_cave":
             text _("Двойное нажатие — идти в комнату по свободному пути") align (.5,.95) size 34 color "#ffedc9"
