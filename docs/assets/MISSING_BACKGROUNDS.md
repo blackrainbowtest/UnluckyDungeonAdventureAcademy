@@ -1,9 +1,5 @@
 | Файл | Описание |
 |---|---|
-| `game/images/locations/academy_main_square_morning.webp` | Парадная площадь перед главным зданием, вид от входа · рассвет |
-| `game/images/locations/academy_main_square_day.webp` | Парадная площадь перед главным зданием, вид от входа · день |
-| `game/images/locations/academy_main_square_evening.webp` | Парадная площадь перед главным зданием, вид от входа · вечер |
-| `game/images/locations/academy_main_square_night.webp` | Парадная площадь перед главным зданием, вид от входа · ночь |
 | `game/images/locations/academy_right_wing_morning.webp` | Правый корпус, двери кабинетов преподавателей и спортзала · рассвет |
 | `game/images/locations/academy_right_wing_day.webp` | Правый корпус, двери кабинетов преподавателей и спортзала · день |
 | `game/images/locations/academy_right_wing_evening.webp` | Правый корпус, двери кабинетов преподавателей и спортзала · вечер |
