@@ -81,6 +81,7 @@ label academy_shower:
     if bus_day>5 and bus_shower_day==calendar_elapsed_days():
         nyra "Сегодня уже освежилась. Пора дать горячей воде шанс дожить до Момо."
         jump academy_location
+    call shower_interlude from regular_shower_return
     $ shower_gain = _energy_fill("regular", 2)
     $ outings_since_shower = 0
     if shower_gain:
@@ -89,3 +90,19 @@ label academy_shower:
     else:
         $ renpy.notify(_("Найра смыла с себя пыль. Энергия не изменилась."))
     jump academy_location
+
+screen shower_cutaway():
+    modal True
+    zorder 300
+    add Solid("#000")
+    if renpy.loadable("images/events/nyra_shower.webp"):
+        add "images/events/nyra_shower.webp" xysize (config.screen_width, config.screen_height) fit "contain"
+    timer 3.4 action Return()
+    key "dismiss" action Return()
+
+label shower_interlude:
+    play game_fx "audio/sfx/ud_shower.ogg"
+    call screen shower_cutaway with Dissolve(.28)
+    stop game_fx fadeout .3
+    with Dissolve(.32)
+    return

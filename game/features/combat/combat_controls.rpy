@@ -15,12 +15,20 @@ define combat_action_icons = {
     "inspect": "images/ui/dungeon_findings/inspect.webp",
 }
 
+transform combat_lift:
+    subpixel True
+    on hover, selected_hover:
+        easeout .10 yoffset -7 matrixcolor BrightnessMatrix(.13)
+        easein .08 yoffset -4
+    on idle, selected_idle, insensitive:
+        ease .14 yoffset 0 matrixcolor BrightnessMatrix(0.)
+
 style combat_command is button:
-    background Solid("#282131EC")
-    hover_background Solid("#4B3A45F8")
-    selected_background Solid("#705538")
-    selected_hover_background Solid("#846441")
-    insensitive_background Solid("#25202CB8")
+    background modal_surface("#291d42","#98749e","#573566")
+    hover_background modal_surface("#503064","#ffda8b","#985389")
+    selected_background modal_surface("#583155","#ffc261","#be745a")
+    selected_hover_background modal_surface("#724264","#ffe7b0","#e48f69")
+    insensitive_background modal_surface("#211c2c","#514657","#382d42")
     padding (18, 12)
 
 style combat_command_text is button_text:
@@ -132,6 +140,7 @@ screen combat_command_button(group, caption, button_action, widget_id, selected=
     $ touch = renpy.variant("touch")
     button:
         id widget_id
+        at combat_lift
         style "combat_command"
         xysize ((190, 188) if touch else (180, 146))
         action button_action
@@ -150,6 +159,7 @@ screen combat_item_row(item_id, amount, button_action, widget_id, available):
     $ item = item_database[item_id]
     button:
         id widget_id
+        at combat_lift
         style "combat_command"
         action button_action
         sensitive available

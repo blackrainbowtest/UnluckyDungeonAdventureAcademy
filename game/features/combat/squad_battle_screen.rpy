@@ -495,6 +495,7 @@ screen squad_battle_controls(battle):
             textbutton _("Закончить\nход"):
                 id "squad_end_turn"
                 style "combat_command"
+                at combat_lift
                 xysize ((190, 188) if touch else (180, 146))
                 action Return(("end_turn", None, False))
 
@@ -543,6 +544,7 @@ screen squad_battle_controls(battle):
                                 textbutton _("Инвентарь"):
                                     id "squad_full_inventory"
                                     style "combat_command"
+                                    at combat_lift
                                     action Show("nyra_character_sheet", initial_tab="inventory", battle=battle)
                                     sensitive battle.available("inventory_use")
                     else:
@@ -566,6 +568,7 @@ screen squad_battle_controls(battle):
                                     button:
                                         id ("squad_action_" + action)
                                         style "combat_command"
+                                        at combat_lift
                                         xsize ((panel_width - 44 - (len(actions) - 1) * 8) // len(actions))
                                         yminimum (108 if touch else 94)
                                         action [SetField(battle, "target_mode", action), SetField(battle, "aim_part", False)]
@@ -611,11 +614,13 @@ screen squad_battle_controls(battle):
                                 textbutton _("Корпус"):
                                     id "squad_aim_body"
                                     style "combat_command"
+                                    at combat_lift
                                     selected not aim_part
                                     action SetField(battle, "aim_part", False)
                                 textbutton dungeon_part_name(target["data"]):
                                     id "squad_aim_part"
                                     style "combat_command"
+                                    at combat_lift
                                     selected aim_part
                                     action SetField(battle, "aim_part", True)
                         if (aim_part or selected_action == "part") and forecast:
@@ -629,6 +634,7 @@ screen squad_battle_controls(battle):
                             textbutton (_("Отступить") if selected_action == "retreat" else _("Подтвердить")):
                                 id "squad_confirm"
                                 style "combat_command"
+                                at combat_lift
                                 xminimum 270
                                 yminimum 80
                                 sensitive valid

@@ -40,6 +40,7 @@ label web_morning:
     scene expression day01_background("dormitory_05_bathroom", _("Душевые и туалеты"))
     menu:
         "Принять душ вместе с Момо":
+            call shower_interlude from momo_shower_return
             $ _energy_fill("regular",2)
             $ outings_since_shower = 0
             nyra "Вот теперь я проснулась. И почему от тебя пахнет орехами?"
