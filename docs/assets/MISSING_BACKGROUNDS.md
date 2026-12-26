@@ -1,9 +1,5 @@
 | Файл | Описание |
 |---|---|
-| `game/images/locations/academy_left_wing_morning.webp` | Левый корпус, проход к классам и столовой, стенд расписания · рассвет |
-| `game/images/locations/academy_left_wing_day.webp` | Левый корпус, проход к классам и столовой, стенд расписания · день |
-| `game/images/locations/academy_left_wing_evening.webp` | Левый корпус, проход к классам и столовой, стенд расписания · вечер |
-| `game/images/locations/academy_left_wing_night.webp` | Левый корпус, проход к классам и столовой, стенд расписания · ночь |
 | `game/images/locations/academy_main_hall_morning.webp` | Холл главного корпуса, лестница и проходы в оба крыла · рассвет |
 | `game/images/locations/academy_main_hall_day.webp` | Холл главного корпуса, лестница и проходы в оба крыла · день |
 | `game/images/locations/academy_main_hall_evening.webp` | Холл главного корпуса, лестница и проходы в оба крыла · вечер |
