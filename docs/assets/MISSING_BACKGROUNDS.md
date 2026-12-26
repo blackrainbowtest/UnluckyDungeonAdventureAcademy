@@ -1,9 +1,5 @@
 | Файл | Описание |
 |---|---|
-| `game/images/locations/academy_classroom_morning.webp` | Класс академии, ряды парт, доска с формулами и кафедра · рассвет |
-| `game/images/locations/academy_classroom_day.webp` | Класс академии, ряды парт, доска с формулами и кафедра · день |
-| `game/images/locations/academy_classroom_evening.webp` | Класс академии, ряды парт, доска с формулами и кафедра · вечер |
-| `game/images/locations/academy_classroom_night.webp` | Класс академии, ряды парт, доска с формулами и кафедра · ночь |
 | `game/images/locations/academy_corridor_morning.webp` | Главный коридор академии, двери аудиторий и высокие окна · рассвет |
 | `game/images/locations/academy_corridor_day.webp` | Главный коридор академии, двери аудиторий и высокие окна · день |
 | `game/images/locations/academy_corridor_evening.webp` | Главный коридор академии, двери аудиторий и высокие окна · вечер |
