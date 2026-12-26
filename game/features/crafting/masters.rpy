@@ -43,7 +43,7 @@ init python:
             return price, _("Пройди урок алхимии")
         level = max((1,1,3,5,7,10)[tier],item_database.get(key,{}).get("availability",{}).get("min_player_level",1))
         if player["level"] < level:
-            return price, _("Уровень героини") + " " + str(level)
+            return price, renpy.translate_string(_("Уровень героини")) + " " + str(level)
         skill = "alchemy" if magic else craft_skill(key)
         required = max(1,tier)
         if craft_mastery_level(skill) < required:
@@ -51,7 +51,7 @@ init python:
         if not magic:
             base = forge_recipes[key][0]
             if base and base not in forge_known:
-                return price, _("Сначала изучи") + " · " + forge_item_name(base)
+                return price, renpy.translate_string(_("Сначала изучи")) + " · " + forge_item_name(base)
         if not master_remaining(magic):
             return price, _("Приходи завтра")
         if inventory["gold"] < price:
@@ -70,7 +70,7 @@ init python:
             alchemy_learn(key)
         else:
             forge_known[key] = True
-            renpy.notify(_("Изучен рецепт") + " · " + forge_item_name(key))
+            renpy.notify(renpy.translate_string(_("Изучен рецепт")) + " · " + forge_item_name(key))
         renpy.retain_after_load()
 
 screen master_lessons(magic):

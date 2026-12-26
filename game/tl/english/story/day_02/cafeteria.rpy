@@ -63,3 +63,21 @@ translate english academy_cafeteria_talk_873a8434:
 
     # nyra "Посмотрю, хватит ли у меня сил заглянуть на тренировочную площадку."
     nyra "I’ll see if I have enough energy to stop by the training grounds."
+
+# game/story/day_02/cafeteria.rpy:16
+translate english day_02_first_cafeteria_e230c0b9:
+
+    # momo "Смотри, в меню сверху стандартный студенческий обед. Каждая студентка может взять его бесплатно один раз в день, на большой перемене с двенадцати до двух."
+    momo "Look, there's a standard student lunch on the menu at the top, and every female student can take it for free once a day, at a big change from twelve to two."
+
+# game/story/day_02/cafeteria.rpy:17
+translate english day_02_first_cafeteria_c401252d:
+
+    # momo "Нажми «Купить обед», а у самой верхней строки выбери бесплатную порцию."
+    momo "Click \"Buy lunch\", and at the top line select a free portion."
+
+# game/story/day_02/cafeteria.rpy:34
+translate english academy_first_cafeteria_lunch_af01399a:
+
+    # momo "Получилось! Держи обед в сумке, если сейчас не голодна. Перед монстроведением вернёмся в класс."
+    momo "Keep your lunch in your bag if you're not hungry right now, and we'll go back to class before monster studies."

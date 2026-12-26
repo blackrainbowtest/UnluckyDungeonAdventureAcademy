@@ -144,7 +144,7 @@ screen equipment_slot_choice(sheet, width, height, owner="nyra"):
                 text dict(nyra_equipment_slots)[slot] size 40 color "#FFD992"
                 text worn_name size 30 color "#FFF1D3"
                 if equipped:
-                    text _("Прочность · {}/{}").format(equipment_durability(equipped),equipment_max_durability(equipped)) size 24 color "#a2edce"
+                    text renpy.translate_string(_("Прочность · {}/{}")).format(equipment_durability(equipped),equipment_max_durability(equipped)) size 24 color "#a2edce"
                 elif choices:
                     text _("Выберите вещь ниже") size 24 color "#d7b4fb"
         if choices:

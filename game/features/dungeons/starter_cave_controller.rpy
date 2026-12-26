@@ -188,7 +188,7 @@ label starter_cave_explore:
 label starter_cave_ambush:
     $ cave_injured = dungeon_wounded()
     if cave_injured:
-        $ cave_warning = _("Засада! Мало здоровья") + "\n" + "\n".join(cave_injured)
+        $ cave_warning = renpy.translate_string(_("Засада! Мало здоровья")) + "\n" + "\n".join(cave_injured)
         window auto
         "[cave_warning!q]"
     jump starter_cave_fight

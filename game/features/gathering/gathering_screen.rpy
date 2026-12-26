@@ -47,9 +47,9 @@ screen forest_gathering(session):
             pos (1615, 184)
             xsize 500
             spacing 15
-            text _("{seconds} сек.").format(seconds=max(0, forest_gathering_duration - int(session.ticks * forest_gathering_tick))) size 49 color "#FFD992"
+            text renpy.translate_string(_("{seconds} сек.")).format(seconds=max(0, forest_gathering_duration - int(session.ticks * forest_gathering_tick))) size 49 color "#FFD992"
             if session.target:
-                text _("Серебролист") + " · {}/{}".format(session.count("silverleaf"), session.target) size 38 color "#DEF4C4"
+                text renpy.translate_string(_("Серебролист")) + " · {}/{}".format(session.count("silverleaf"), session.target) size 38 color "#DEF4C4"
             for index in range(4):
                 frame:
                     xfill True

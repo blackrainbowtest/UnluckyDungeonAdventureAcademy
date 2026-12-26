@@ -203,7 +203,7 @@ screen squad_battle_details(battle, display):
                     add combat_symbol("stats",stat) xysize (36,36)
                     text "{} · {}".format(renpy.translate_string(title), value) size 27 color combat_ink xminimum 266
         $ statuses = combat_statuses(display)
-        text _("Эффекты · {}").format(len(statuses)) size 32 color combat_gold
+        text renpy.translate_string(_("Эффекты · {}")).format(len(statuses)) size 32 color combat_gold
         if statuses:
             viewport:
                 ymaximum 232
@@ -470,9 +470,9 @@ screen squad_battle_controls(battle):
         use squad_action_budget(battle)
         $ boss = battle.units["enemy_0"]
         if boss["entity"]=="vishap" and not menu_group and not selected_action:
-            $ aim_title = _("Фаза {} · Цель · {}").format(dragon_phase(boss),renpy.translate_string(dragon_parts[boss["aim"]]))
+            $ aim_title = renpy.translate_string(_("Фаза {} · Цель · {}")).format(dragon_phase(boss),renpy.translate_string(dragon_parts[boss["aim"]]))
             if boss["warning"] is not None:
-                $ aim_title += _(" · Сбей замах · {}").format(renpy.translate_string(dragon_parts[boss["warning"]]))
+                $ aim_title += renpy.translate_string(_(" · Сбей замах · {}")).format(renpy.translate_string(dragon_parts[boss["warning"]]))
             textbutton aim_title:
                 id "dragon_aim_button"
                 align (.5,.28)
@@ -516,7 +516,7 @@ screen squad_battle_controls(battle):
                             $ candidates = battle.living()
                             $ chosen_index = candidates.index(inspected) if inspected in candidates else 0
                             textbutton "◀" style "inventory_tab_button" xysize (90,70) action Function(squad_select_on_field,battle,candidates[chosen_index-1]["key"],False)
-                            text _("Осмотр · {} / {}").format(chosen_index+1,len(candidates)) size 33 color combat_gold yalign .5 xsize 480 textalign .5
+                            text renpy.translate_string(_("Осмотр · {} / {}")).format(chosen_index+1,len(candidates)) size 33 color combat_gold yalign .5 xsize 480 textalign .5
                             textbutton "▶" style "inventory_tab_button" xysize (90,70) action Function(squad_select_on_field,battle,candidates[(chosen_index+1)%len(candidates)]["key"],False)
                         use squad_battle_details(battle, inspected)
                     elif menu_group == "log":
@@ -675,17 +675,17 @@ init python:
             name,duration,tick = dungeon_effect_specs[key]
             title = renpy.translate_string(name)
             if tick:
-                title += " · −{} HP/ход".format(tick)
+                title += renpy.translate_string(_(" · −{} HP/ход")).format(tick)
             rows.append((key,title,turns,key=="rally"))
         for key,(amount,turns) in unit.get("tonics",{}).items():
             rows.append(("tonic_"+key,forge_item_name("tonic_"+key)+" +{}".format(amount),turns,True))
         for key,turns in unit.get("infusions",{}).items():
-            rows.append((key,_("Восстановление ")+key.upper(),turns,True))
+            rows.append((key,renpy.translate_string(_("Восстановление "))+key.upper(),turns,True))
         if unit.get("buff"):
             for k,n in combat_talent_bonuses.get(unit["buff"],{}).items():
                 rows.append((k,"{} {:+}".format(renpy.translate_string(dict(nyra_stat_labels).get(k,k)),n),unit["buff_turns"],True))
         if unit.get("barrier"):
-            rows.append(("barrier",_("Барьер · {} HP").format(unit["barrier"]),None,True))
+            rows.append(("barrier",renpy.translate_string(_("Барьер · {} HP")).format(unit["barrier"]),None,True))
         if unit.get("guard"):
             rows.append((unit["guard"],_("Блок до удара") if unit["guard"]=="guard" else _("Уклонение до удара"),None,True))
         return rows

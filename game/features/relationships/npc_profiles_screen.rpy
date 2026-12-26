@@ -289,7 +289,7 @@ screen character_food_picker(npc_id, delivery=False):
                                 $ known = character_known_food_affinity(npc_id, selected_food)
                                 if known:
                                     $ delta = character_friendship_delta(npc_id, character_gift_points[known])
-                                    text _("{amount:+d} п. п. к отношениям").format(amount=delta):
+                                    text renpy.translate_string(_("{amount:+d} п. п. к отношениям")).format(amount=delta):
                                         id "character_food_preview"
                                         size 35
                                         color ("#FFB0A8" if delta < 0 else "#BEE9AE")

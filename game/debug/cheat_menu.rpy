@@ -380,7 +380,7 @@ screen academy_cheat_item_catalog(query, amount, selected_item, scroll, touch):
                             length 3
                             copypaste True
                 if selected_item in nyra_equipment_items:
-                    textbutton _("Характеристики · {}").format(sum(1 for v in overrides.values() if v)):
+                    textbutton renpy.translate_string(_("Характеристики · {}")).format(sum(1 for v in overrides.values() if v)):
                         id "cheat_edit_stats"
                         style "inventory_tab_button"
                         text_size row_size

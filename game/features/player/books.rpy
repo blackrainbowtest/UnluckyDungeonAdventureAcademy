@@ -31,7 +31,7 @@ init python:
             encyclopedia_learn("slime","ice")
         elif key=="herbs":
             alchemy_learn("energy_drink")
-        renpy.notify(_("Прочитано · +{} XP").format(xp))
+        renpy.notify(renpy.translate_string(_("Прочитано · +{} XP")).format(xp))
         renpy.retain_after_load()
 
 label room_books:

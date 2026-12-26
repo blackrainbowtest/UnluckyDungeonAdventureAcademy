@@ -87,3 +87,15 @@ translate english academy_trader_94d68ede:
 
     # merchant "Есть зелья, продукты и инструменты. Покажи, что лежит в сумке, и я скажу, что могу выкупить."
     merchant "I sell potions, food, and tools. Show me what’s in your bag and I’ll tell you what I can buy."
+
+# game/story/day_02/academy_activities.rpy:71
+translate english academy_library_clean_9ab01a17:
+
+    # "Найра протирает полки и раскладывает возвращённые книги по меткам на корешках."
+    "Nyra wipes the shelves and lays the returned books on the tags on the roots."
+
+# game/story/day_02/academy_activities.rpy:80
+translate english academy_ivar_quests_76557a2c:
+
+    # instructor "Полки в порядке. Теперь можешь заходить в библиотеку сама."
+    instructor "The shelves are fine. Now you can go into the library yourself."

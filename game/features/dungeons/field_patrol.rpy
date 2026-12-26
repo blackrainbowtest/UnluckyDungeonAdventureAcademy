@@ -29,7 +29,7 @@ screen patrol_board():
             for npc,route in field_routes.items():
                 $ wins = patrol_wins.get(npc,0)
                 $ names = "  +  ".join(encyclopedia_name(e) for e in patrol_pack(npc))
-                $ status = _("История прочитана") if npc in patrol_letters else _("До разговора · {}").format(1 if not wins else 3-wins)
+                $ status = _("История прочитана") if npc in patrol_letters else renpy.translate_string(_("До разговора · {}")).format(1 if not wins else 3-wins)
                 button:
                     id ("patrol_"+npc)
                     xysize (1910,148)
@@ -51,4 +51,4 @@ screen patrol_board():
             if len(patrol_letters)>=3 and not patrol_reunion:
                 textbutton _("Вскрыть конверт · Место у окна") id "patrol_open" style "modal_action_button" action Return("letter")
             else:
-                text _("Закончено историй · {} из 5").format(len(patrol_letters)) size 30 color "#ffda97"
+                text renpy.translate_string(_("Закончено историй · {} из 5")).format(len(patrol_letters)) size 30 color "#ffda97"

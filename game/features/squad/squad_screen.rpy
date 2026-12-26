@@ -219,7 +219,7 @@ screen squad_formation_editor(squad_view, roster, locked):
                         sensitive (squad_battle is None)
                         action Show("squad_feed_picker", npc_id=active_id)
             $ depth = squad_formation[active_index][0]
-            text _("В скобках — бонус позиции · {}").format(renpy.translate_string(squad_lines[depth])) size 24 color "#e6c3ff"
+            text renpy.translate_string(_("В скобках — бонус позиции · {}")).format(renpy.translate_string(squad_lines[depth])) size 24 color "#e6c3ff"
             grid 2 5:
                 allow_underfull True
                 spacing 4

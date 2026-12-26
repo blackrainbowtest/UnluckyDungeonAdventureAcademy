@@ -32,7 +32,7 @@ screen starter_cave_actions(interactive=True):
             if enemy_id:
                 $ enemy_level = dungeon_enemy_stats(enemy_id,starter_cave_difficulty(),room.get("route_risk"))["level"]
                 $ group_size = 1+len(squad_cave_pack(room_id,enemy_id,starter_cave_difficulty()))
-                text (encyclopedia_name(enemy_id)+_(" · Ур. ")+str(enemy_level)) style "starter_cave_finding_status" size 30 text_align .5
+                text (encyclopedia_name(enemy_id)+renpy.translate_string(_(" · Ур. "))+str(enemy_level)) style "starter_cave_finding_status" size 30 text_align .5
                 if group_size>1:
                     text _("Противников в комнате: [group_size]") id "starter_cave_group_size" style "starter_cave_finding_status"
                 if aggressive:

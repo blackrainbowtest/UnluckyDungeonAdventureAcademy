@@ -1,7 +1,7 @@
 screen nyra_contacts_content(panel_width, panel_height):
     $ known = tuple(npc_id for npc_id in character_profiles
                     if npc_id in player_contacts or nyra_character_has_met(npc_id))
-    text _("Ваш уровень · {}").format(player["level"]) xpos (panel_width-550) ypos 60 size 30 color "#ffd990"
+    text renpy.translate_string(_("Ваш уровень · {}")).format(player["level"]) xpos (panel_width-550) ypos 60 size 30 color "#ffd990"
     viewport:
         id "contacts_view"
         pos (118, 246)
@@ -44,7 +44,7 @@ screen nyra_contacts_content(panel_width, panel_height):
                                 hbox:
                                     spacing 18
                                     if npc_id in companion_progress:
-                                        text _("Ур. {}").format(member_level(npc_id)) size 28 color "#ffd990"
+                                        text renpy.translate_string(_("Ур. {}")).format(member_level(npc_id)) size 28 color "#ffd990"
                                     add game_art(character_heart) xysize (36,36)
                                     text "[bond]%" size 29 color "#ff9eca"
                                     text renpy.translate_string(stage) size 28 color "#dec3ff"

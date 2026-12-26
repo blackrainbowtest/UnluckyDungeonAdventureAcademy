@@ -328,3 +328,21 @@ translate english strings:
 
     old "Направо"
     new "Right"
+
+# game/story/day_02/training_dungeon.rpy:32
+translate english training_dungeon_entry_9fa7ca3f:
+
+    # "Нажми «Карта» слева. Зелёная точка — это ты, квадраты — комнаты, линии — проходы. Закрой карту крестиком."
+    "Press the map on the left. The green dot is you, the squares are rooms, the lines are aisles. Cover the card with a cross."
+
+# game/story/day_02/training_dungeon.rpy:33
+translate english training_dungeon_entry_ae834415:
+
+    # "Справа — стрелки движения. Нажми вверх, чтобы войти в зал слизня. Стрелка вниз вернёт к лестнице. На развилке появится путь в боковую комнату."
+    "On the right are the arrows of motion. Push up to enter the slime room. The arrow down will return to the staircase. At the fork, you'll find your way into the side room."
+
+# game/story/day_02/training_dungeon.rpy:143
+translate english training_defeat_grounds_2a39ac2f:
+
+    # "Инструктор помогает Найре вернуться на площадку. Содержимое уже полученных сундуков осталось в сумке."
+    "The instructor helps Nyra get back to the set, and the contents of the trunks that have already been received are left in the bag."

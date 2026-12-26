@@ -15,7 +15,7 @@ init python:
     def alchemy_learn(key):
         if key not in alchemy_discovered:
             alchemy_discovered.append(key)
-            renpy.notify(_("Открыт рецепт") + " · " + alchemy_name(key))
+            renpy.notify(renpy.translate_string(_("Открыт рецепт")) + " · " + alchemy_name(key))
 
     def alchemy_name(key):
         return renpy.translate_string(alchemy_variants[key][1]) if key in alchemy_variants else forge_item_name(key)
