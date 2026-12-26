@@ -250,7 +250,7 @@ init python:
     def starter_cave_enter(difficulty=1):
         global starter_cave_run, starter_cave_state
         if (difficulty not in starter_cave_difficulties or not guild_cave_difficulty_allowed(difficulty)
-                or not dungeon_can_enter() or not energy_spend(starter_cave_entry_cost)):
+                or not dungeon_can_enter() or not energy_spend(expedition_cost(difficulty))):
             return False
         squad_begin_expedition()
         starter_cave_run = {"period": game_calendar["time_of_day"], "gold": 0, "loot": {}}
@@ -353,10 +353,6 @@ init python:
         finding = starter_cave_findings[finding_id]
         if finding.get("tool") and not inventory_has(finding["tool"]):
             return finding["tool_required"]
-        if finding["energy"] and nyra_energy["locked"]:
-            return _("Энергия заблокирована до следующего дня.")
-        if finding["energy"] and not energy_can_spend(finding["energy"]):
-            return _("Не хватает энергии.")
         return None
 
     def starter_cave_noticed_trap(finding_id):
@@ -379,8 +375,6 @@ init python:
         hazard = starter_cave_state.get("hazards", {}).get(finding_id)
         if hazard:
             starter_cave_state["findings"][finding_id] = "depleted"
-            if finding["energy"]:
-                energy_spend(finding["energy"])
             if hazard == "trap":
                 if tool and inventory_use_tool(tool) == 0:
                     renpy.notify(_("Кирка сломалась."))
@@ -423,8 +417,6 @@ init python:
                 inventory_add(key,count)
             if item_id:
                 amount = items.get(item_id,0)
-        if finding["energy"]:
-            energy_spend(finding["energy"])
         starter_cave_run["gold"] += gold
         starter_cave_state["findings"][finding_id] = "depleted"
         if tool or finding.get("map_icon")=="potion.webp":

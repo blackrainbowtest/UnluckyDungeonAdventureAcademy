@@ -1,5 +1,4 @@
-define training_entry_cost = 2
-define training_side_cost = 1
+define 1 training_entry_cost = expedition_cost(1)
 define training_gold_range = (6, 10)
 define training_search_slime = 1
 define training_side_slime = 1

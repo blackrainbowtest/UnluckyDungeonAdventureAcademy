@@ -1,4 +1,14 @@
 init python:
+    def expedition_cost(difficulty, field=False):
+        return difficulty + (0 if field else 1)
+
+    def pay_expedition(difficulty=1, field=False):
+        cost = expedition_cost(difficulty, field)
+        if energy_spend(cost):
+            return True
+        renpy.notify(_("Вход недоступен. Нужно энергии: {cost}").format(cost=cost))
+        return False
+
     def dungeon_can_enter():
         return (training_permit and game_calendar["time_of_day"] in ("day", "evening")
                 and training_run is None and starter_cave_run is None)

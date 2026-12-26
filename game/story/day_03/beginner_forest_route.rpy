@@ -114,6 +114,8 @@ label beginner_forest_departure:
         if _return is None:
             jump academy_location
         $ forest_guest_roster = squad_guest_roster("aurelia", _return)
+    if not pay_expedition(field=True):
+        jump academy_location
     scene beginner_forest_bg
     show aurelia greeting at partner_position
     show nyra curious at nyra_courtyard_position
@@ -217,6 +219,8 @@ label beginner_forest_return:
 label beginner_watchpost_visit:
     if world_state["current_location"] != "beginner_forest" or not guild_watchpost_can_leave():
         jump academy_location
+    if not pay_expedition(field=True):
+        jump academy_location
     scene beginner_forest_bg
     window auto
     "Одна из подпорок сторожки покрыта свежими зарубками. Найра касается балки, и из-под настила выдвигаются челюсти пещерного жука."
@@ -248,6 +252,8 @@ label beginner_spider_hollow_visit:
     "Три указателя стоят у входа в гнездо, как стенка от ветра. Между ними натянуты нити. В глубине шевелится ядовитый паук."
     menu:
         "Забрать таблички и сразиться с пауком":
+            if not pay_expedition(field=True):
+                jump academy_location
             $ squad_begin_expedition()
             call dungeon_combat("venom_spider", background_kind="beginner_spider_hollow", reward_kind="field") from guild_after_spider_hollow_battle
             if _return == "victory":
@@ -294,6 +300,8 @@ label beginner_forest_edge_visit:
     "На окраине леса тропа выходит к старой сторожке. Здесь можно потренироваться на слизнях."
     menu:
         "Осмотреть следы у тропы":
+            if not pay_expedition(field=True):
+                jump academy_location
             $ squad_begin_expedition()
             call dungeon_combat("slime", background_kind="beginner_forest_edge", reward_kind="field") from forest_after_edge_battle
             if _return == "victory":

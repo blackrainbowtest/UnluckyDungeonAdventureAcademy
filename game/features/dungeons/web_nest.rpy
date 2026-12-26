@@ -67,14 +67,14 @@ label web_enter:
         jump academy_location
     if web_wave==4 and not web_cache:
         $ web_wave = 0
-    if web_stage=="hunt":
-        $ web_invite()
+    $ web_difficulty = 2 if web_stage=="done" else 1
     if web_wave<len(web_waves):
-        if not energy_spend(1):
+        if not pay_expedition(web_difficulty):
             nyra "На спуск уже не хватит сил."
             jump academy_location
+        if web_stage=="hunt":
+            $ web_invite()
         $ squad_begin_expedition()
-    $ web_difficulty = 2 if web_stage=="done" else 1
     if web_wave==0 and web_stage=="hunt":
         show momo worried at partner_position
         momo "Смотри, паутина дрожит. Ветра-то нет."

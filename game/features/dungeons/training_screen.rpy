@@ -48,7 +48,7 @@ screen training_travel_link(room,blocker,direction,travel_width):
     $ destination = room["links"][direction]
     $ title = renpy.translate_string(dungeon_direction_names[direction])
     if destination == "side_room" and not training_run["side_open"]:
-        $ title = renpy.translate_string(_("Направо · {cost} ед. энергии")).format(cost=training_side_cost)
+        $ title = _("Направо · боковой проход")
     $ can_move = not (blocker and direction == room.get("blocked"))
     use travel_button("training_move_" + direction, title, Return(("move", destination)),
                       travel_width, direction=direction, enabled=can_move)

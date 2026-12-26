@@ -43,7 +43,7 @@ label starter_cave_entry:
     $ cave_hard_rooms = starter_cave_room_count(2, cave_level)
     $ cave_dangerous_rooms = starter_cave_room_count(3, cave_level)
     menu:
-        "Вход в Начальную пещеру стоит [starter_cave_entry_cost] ед. энергии."
+        "Энергия за весь спуск · обычная 2, средняя 3, сложная 4."
 
         "Обычная · [cave_normal_rooms] комн.":
             $ cave_difficulty = 1

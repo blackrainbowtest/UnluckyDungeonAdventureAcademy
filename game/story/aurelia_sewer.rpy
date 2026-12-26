@@ -1,6 +1,8 @@
 label aurelia_sewer_entry:
     if not aurelia_sewer_available():
         jump academy_location
+    if not pay_expedition():
+        jump academy_location
     $ squad_begin_expedition()
     scene expression day01_background("sewer_corridor", _("Канализация академии"), fallback="training_dungeon")
     window auto

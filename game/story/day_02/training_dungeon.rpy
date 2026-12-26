@@ -53,12 +53,6 @@ label training_dungeon_explore:
         jump training_dungeon_beetle
     if training_action == "move":
         if training_target == "side_room" and not training_run["side_open"]:
-            if not energy_spend(training_side_cost):
-                if nyra_energy["locked"]:
-                    $ renpy.notify(_("Энергия заблокирована до следующего дня."))
-                else:
-                    $ renpy.notify(_("Не хватает энергии, чтобы открыть боковой проход."))
-                jump training_dungeon_explore
             $ training_run["side_open"] = True
         $ training_run["room"] = training_target
     elif training_action == "niche":

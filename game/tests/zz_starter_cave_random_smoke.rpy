@@ -55,7 +55,7 @@ testcase starter_cave_trap_ore_smoke:
     click id "vein_critical"
     click id "vein_critical"
     pause until id "starter_cave_forward"
-    assert eval 4 <= inventory_count("tin_ore") <= 6 and nyra_energy["regular"] == 5
+    assert eval 4 <= inventory_count("tin_ore") <= 6 and nyra_energy["regular"] == 6
     assert eval nyra_adventure_stats["ore_mined"] == inventory_count("tin_ore") and inventory_tool_uses(inventory["slots"]["resources"][1]) == 7
     click id "starter_cave_forward"
     click id "starter_cave_inspect"
