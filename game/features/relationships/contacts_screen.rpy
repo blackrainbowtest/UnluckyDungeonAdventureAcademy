@@ -8,7 +8,8 @@ screen nyra_contacts_content(panel_width, panel_height):
         xysize (panel_width - 236, panel_height - 300)
         draggable True
         mousewheel True
-        grid 2 ((len(character_profiles)+1)//2):
+        $ contact_rows = (len(character_profiles)+1)//2
+        grid 2 contact_rows:
             allow_underfull True
             spacing 18
             for npc_id in known + tuple(k for k in character_profiles if k not in known):

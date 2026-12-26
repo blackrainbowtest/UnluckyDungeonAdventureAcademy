@@ -187,9 +187,10 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
             xysize (panel_width, panel_height)
             background Solid("#0d0619cf")
             action dismiss_item
+        $ card_height = panel_height - 180 if equipment_is_unit(selected_stack) else (900 if touch else 790)
         frame:
             align (.5,.5)
-            xysize (details_width, panel_height - 180)
+            xysize (details_width, card_height)
             padding (68,66)
             background Frame(inventory_art + "inventory_panel.webp",85,85)
             fixed:
@@ -204,7 +205,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                     action dismiss_item
                 viewport:
                     ypos 145
-                    ysize (panel_height - 465)
+                    ysize (card_height - 285)
                     mousewheel True
                     draggable True
                     vbox:

@@ -139,9 +139,9 @@ testcase cib_inventory:
     click id "inventory_sort_name"
     click id "inventory_sort_price"
     if eval renpy.variant("touch"):
-        drag pos (288, 430) to pos (892, 430)
+        drag pos (288, 430) to pos (932, 430)
     else:
-        drag pos (318, 440) to pos (806, 440)
+        drag pos (318, 440) to pos (858, 440)
     assert eval inventory["slots"]["resources"][0] is None and inventory["slots"]["resources"][2] is not None
     click id "inventory_tab_equipment"
     assert not id "inventory_equipped_1"
