@@ -1,9 +1,5 @@
 | Файл | Описание |
 |---|---|
-| `game/images/locations/academy_courtyard_morning.webp` | Внутренний двор, дорожки к корпусам и саду · рассвет |
-| `game/images/locations/academy_courtyard_day.webp` | Внутренний двор, дорожки к корпусам и саду · день |
-| `game/images/locations/academy_courtyard_evening.webp` | Внутренний двор, дорожки к корпусам и саду · вечер |
-| `game/images/locations/academy_courtyard_night.webp` | Внутренний двор, дорожки к корпусам и саду · ночь |
 | `game/images/locations/academy_forge_morning.webp` | Кузня с горном, наковальней и стеллажом для инструментов · рассвет |
 | `game/images/locations/academy_forge_day.webp` | Кузня с горном, наковальней и стеллажом для инструментов · день |
 | `game/images/locations/academy_forge_evening.webp` | Кузня с горном, наковальней и стеллажом для инструментов · вечер |
