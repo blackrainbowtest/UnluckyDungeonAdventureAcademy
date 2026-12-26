@@ -1,9 +1,5 @@
 | Файл | Описание |
 |---|---|
-| `game/images/locations/academy_garden_morning.webp` | Сад академии, цветущие деревья, скамейки и дорожка к оранжерее · рассвет |
-| `game/images/locations/academy_garden_day.webp` | Сад академии, цветущие деревья, скамейки и дорожка к оранжерее · день |
-| `game/images/locations/academy_garden_evening.webp` | Сад академии, цветущие деревья, скамейки и дорожка к оранжерее · вечер |
-| `game/images/locations/academy_garden_night.webp` | Сад академии, цветущие деревья, скамейки и дорожка к оранжерее · ночь |
 | `game/images/locations/academy_guild_morning.webp` | Гильдия экспедиций, стойка Лириэль, доска контрактов и карта · рассвет |
 | `game/images/locations/academy_guild_day.webp` | Гильдия экспедиций, стойка Лириэль, доска контрактов и карта · день |
 | `game/images/locations/academy_guild_evening.webp` | Гильдия экспедиций, стойка Лириэль, доска контрактов и карта · вечер |
