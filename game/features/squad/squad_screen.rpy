@@ -36,7 +36,7 @@ screen nyra_squad_contents(panel_width, panel_height):
                                 add Transform(portrait, xysize=(153, 158), fit="contain") align (0.5, 0.0)
                             else:
                                 add Transform(squad_sprite(npc_id), xysize=(153, 158), fit="contain") align (0.5, 0.0)
-                            text squad_display_name(npc_id) align (0.5, 0.93) size 30 color "#FFF1DA" substitute False
+                            text character_short_name(npc_id) align (0.5, 0.93) size 30 color "#FFF1DA" substitute False
                         else:
                             text "+" align (0.5, 0.36) size 90 color "#FFD992"
                             text _("Добавить друга") align (0.5, 0.9) size 30 color "#E9DCEF"
@@ -79,23 +79,74 @@ screen squad_picker(squad_view, panel_width, panel_height):
                             xfill True
                             yminimum 74
                             text_size 35
-                            action [Function(squad_assign, squad_view["picker"] - 1, npc_id), SetDict(squad_view, "picker", None)]
+                            action [SetDict(squad_view,"arrival",npc_id), Function(squad_assign, squad_view["picker"] - 1, npc_id), SetDict(squad_view, "picker", None)]
 
-transform squad_arc(dx,dy):
+init python:
+    def squad_passive_art(effect):
+        if effect == "pickpocket":
+            return "images/ui/treasure/coin.svg"
+        return combat_symbol("stats", {"critical":"atk","rally":"spd","blind":"eva"}.get(effect,effect))
+
+    def squad_orbit(dx,dy,delay,ghost,trans,st,at):
+        t = max(0.,min(1.,(st-delay)/.38))
+        angle = math.pi*t
+        a,b = (1+math.cos(angle))*.5, math.sin(angle)*.5
+        trans.xoffset = int(dx*a-dy*b)
+        trans.yoffset = int(dy*a+dx*b)
+        if ghost:
+            trans.alpha = ghost*min(1.,t*7,(1.-t)*6)
+        elif t>=1:
+            trans.xoffset = (5,-4,2,0)[min(3,int((st-.38)/.035))]
+        return 0 if st < .53 else None
+
+transform squad_orbit_at(dx,dy,delay=0.,ghost=0.):
     subpixel True
-    offset (dx,dy)
-    easeout .19 offset (int(dx*.5-dy*.24),int(dy*.5+dx*.24))
-    easein .19 offset (0,0)
-    linear .04 xoffset 4
-    linear .04 xoffset -3
-    linear .04 xoffset 0
+    function renpy.curry(squad_orbit)(dx,dy,delay,ghost)
+
+transform squad_arrival:
+    alpha 0. zoom .55 yoffset -78
+    easeout .24 alpha 1. zoom 1.15 yoffset 0
+    easein .06 zoom .94 xoffset 6
+    ease .06 zoom 1.04 xoffset -4
+    ease .08 zoom 1. xoffset 0
+
+transform squad_dust(angle,delay):
+    alpha 0.
+    pause delay
+    alpha 1.
+    easeout .22 xoffset int(90*math.cos(angle)) yoffset int(74*math.sin(angle)) alpha 0. zoom .35
+
+screen squad_token(npc,dx,dy,entering):
+    $ face = game_art(character_portrait(npc))
+    $ moving = dx != 0 or dy != 0
+    fixed:
+        xysize (136,136)
+        if moving:
+            for shift in (-16,16):
+                add Solid("#ffda94",xysize=(54,4)) pos (68,68+shift) anchor (.5,.5) at squad_orbit_at(dx,dy,.09,.66)
+            for n in (3,2,1):
+                add face xysize (98,98) fit "contain" pos (68,54) anchor (.5,.5) at squad_orbit_at(dx,dy,.036*n,.50-.11*n)
+        fixed:
+            xysize (136,136)
+            align (.5,.5)
+            if moving:
+                at squad_orbit_at(dx,dy)
+            elif entering:
+                at squad_arrival
+            add face xysize (98,98) fit "contain" pos (68,54) anchor (.5,.5)
+            text character_short_name(npc) size 22 color "#ffe4b1" align (.5,.98) outlines [(2,"#180c22",0,0)]
+        if moving or entering:
+            for n in range(12):
+                add "images/ui/treasure/star.svg" xysize (20,20) pos (68,68) anchor (.5,.5) at squad_dust(n*math.pi/6,.36 if moving else .22)
 
 screen squad_formation_editor(squad_view, roster, locked):
     $ active_index = squad_view["selected"]
     $ active_id = roster[active_index]
     $ previous = squad_view.get("previous")
+    if squad_view.get("arrival"):
+        timer .5 action SetDict(squad_view,"arrival",None)
     if previous:
-        timer .52 action SetDict(squad_view,"previous",None)
+        timer .58 action SetDict(squad_view,"previous",None)
     vbox:
         pos (155, 510)
         spacing 16
@@ -109,38 +160,41 @@ screen squad_formation_editor(squad_view, roster, locked):
                     yminimum 64
                     sensitive (not locked and not previous)
                     action [SetDict(squad_view,"previous",squad_formation), Function(squad_set_formation, formation)]
-        hbox:
-            spacing 12
-            for depth in (2, 1, 0):
-                vbox:
-                    yalign 1.0
-                    xsize 210
-                    spacing 8
-                    text squad_lines[depth] ysize 40 xalign 0.5 size 27 color "#FFD992"
-                    text squad_line_tips[depth] xalign 0.5 text_align 0.5 size 20 color "#E9DCEF" xmaximum 200 ysize 64
-                    for lane in range(3):
-                        $ cell = (depth, lane)
-                        $ occupant = squad_formation.index(cell) if cell in squad_formation else None
-                        $ npc_id = roster[occupant] if occupant is not None else None
-                        $ caption = squad_display_name(npc_id) if npc_id else "·"
-                        $ start = previous[occupant] if previous and npc_id else cell
-                        button:
-                            id ("squad_cell_{}_{}".format(depth, lane))
-                            style "inventory_tab_button"
-                            xalign 0.5
-                            xysize (140, 140)
-                            selected (occupant == active_index and active_id is not None)
-                            sensitive (active_id is not None and not locked and not previous)
-                            action [SetDict(squad_view,"previous",squad_formation), Function(squad_move_member, active_index, cell)]
-                            if start != cell:
-                                text caption size 23 align (.5,.5) color "#FFD992" at squad_arc((depth-start[0])*222,(start[1]-lane)*148)
-                            else:
-                                text caption size 23 align (.5,.5) color "#FFF1DA"
+        fixed:
+            xysize (810,558)
+            for depth in (2,1,0):
+                $ cx = (2-depth)*256
+                text squad_lines[depth] pos (cx,0) xsize 244 text_align .5 size 28 color "#FFD992"
+                text squad_line_tips[depth] pos (cx,42) xsize 244 text_align .5 size 20 color "#E9DCEF"
+                for lane in range(3):
+                    $ cell = (depth,lane)
+                    $ occupant = squad_formation.index(cell) if cell in squad_formation else None
+                    $ member = roster[occupant] if occupant is not None else None
+                    button:
+                        id ("squad_cell_{}_{}".format(depth,lane))
+                        style "inventory_tab_button"
+                        pos (cx+20,104+lane*148)
+                        xysize (204,138)
+                        padding (0,0)
+                        selected (occupant == active_index and active_id is not None)
+                        sensitive (active_id is not None and not locked and not previous)
+                        alt (squad_display_name(member) if member else squad_lines[depth])
+                        action [SetDict(squad_view,"previous",squad_formation), Function(squad_move_member,active_index,cell)]
+                        if not member:
+                            text "·" size 54 color "#977da9" align (.5,.5)
+            for index,npc in enumerate(roster):
+                if npc:
+                    $ depth,lane = squad_formation[index]
+                    $ start = previous[index] if previous else (depth,lane)
+                    fixed:
+                        pos ((2-depth)*256+54,105+lane*148)
+                        xysize (136,136)
+                        use squad_token(npc,(depth-start[0])*256,(start[1]-lane)*148,squad_view.get("arrival")==npc)
     if active_id:
         $ stats = squad_allied_stats(active_id, squad_formation[active_index])
         vbox:
-            pos (1190, 490)
-            xsize 690
+            pos (1110, 486)
+            xsize 800
             spacing 4
             $ points = (player if active_id=="nyra" else companion_progress[active_id])["free_points"]
             $ skills = character_skill_points[active_id]
@@ -164,12 +218,25 @@ screen squad_formation_editor(squad_view, roster, locked):
                         text_size 26
                         sensitive (squad_battle is None)
                         action Show("squad_feed_picker", npc_id=active_id)
+            $ depth = squad_formation[active_index][0]
+            text _("В скобках — бонус позиции · {}").format(renpy.translate_string(squad_lines[depth])) size 24 color "#e6c3ff"
             grid 2 5:
                 allow_underfull True
-                spacing 5
+                spacing 4
                 for key, label in nyra_stat_labels:
-                    $ line = "{}  {} ({})".format(renpy.translate_string(label), neutral[key], stats[key])
-                    text line size 24 color ("#A9EDC2" if stats[key]>neutral[key] else "#FFF1DA") xsize 338
+                    $ extra = squad_line_bonuses[depth].get(key,0)
+                    $ short = {"matk":_("Маг. атака"),"mdef":_("Маг. защита"),"mana":_("Запас маны")}.get(key,label)
+                    frame:
+                        background Solid("#3b3049" if not extra else "#244744")
+                        padding (6,2)
+                        xysize (388,38)
+                        hbox:
+                            spacing 8
+                            add combat_symbol("stats",key) xysize (34,34)
+                            text renpy.translate_string(short) size 23 xsize 191 color "#fff0da"
+                            text str(stats[key]) size 24 color "#ffe59d"
+                            if extra:
+                                text "(+[extra])" size 23 color "#8df8bd"
             if active_id in combat_passives:
                 $ passive_id = combat_passive_selected(active_id)
                 $ passive_title = renpy.translate_string(combat_passives[active_id][passive_id][0])
@@ -236,7 +303,7 @@ screen squad_passive_picker(npc_id):
     modal True
     zorder 155
     $ title_template = renpy.translate_string(_("Пассивные способности · {name}"))
-    $ title = title_template.format(name=squad_display_name(npc_id))
+    $ title = title_template.format(name=character_short_name(npc_id))
     $ chosen = combat_passive_selected(npc_id)
     $ touch = renpy.variant("touch")
     key "game_menu" action Hide("squad_passive_picker")
@@ -257,11 +324,15 @@ screen squad_passive_picker(npc_id):
                     selected (passive == chosen)
                     sensitive squad_editable()
                     action Function(combat_passive_select, npc_id, passive)
-                    vbox:
-                        spacing 6
-                        text renpy.translate_string(name) size 36 color ("#FFE2A3" if passive == chosen else "#FFF1DA")
-                        text summary size 29 color "#DDBBFA" substitute False
-                        text renpy.translate_string(description) size 29 color "#E9DCEF"
+                    hbox:
+                        spacing 24
+                        add squad_passive_art(_effect) xysize (96,96) yalign .5
+                        vbox:
+                            xsize 1140
+                            spacing 6
+                            text renpy.translate_string(name) size 36 color ("#FFE2A3" if passive == chosen else "#FFF1DA")
+                            text summary size 29 color "#DDBBFA" substitute False
+                            text renpy.translate_string(description) size 29 color "#E9DCEF"
             if npc_id != "nyra":
                 $ available_skills = character_skill_points[npc_id]
                 textbutton _("Вложить очки навыков · [available_skills]"):
@@ -337,8 +408,9 @@ screen member_growth(owner,open_skills=False,lesson=False):
                             $ chance = combat_passive_chance(owner,key)+2*draft.get(key,0)
                             hbox:
                                 spacing 20
+                                add squad_passive_art(effect) xysize (90,90) yalign .5
                                 vbox:
-                                    xsize 1120
+                                    xsize 1010
                                     text "{}{} · {}/{} · {}%".format("✓ " if equipped else "",renpy.translate_string(name),invested,growth_skill_cap,chance) size 36 color "#FFE2A3"
                                     text renpy.translate_string(description) size 29 color "#E9DCEF"
                                 use growth_controls(owner,draft,key,can_edit,skill_left>0 and invested<growth_skill_cap)
