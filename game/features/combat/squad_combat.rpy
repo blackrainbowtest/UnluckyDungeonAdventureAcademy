@@ -506,7 +506,7 @@ init python:
                 self.turn_delay_action = action
             if action == "talent":
                 self.turn_used_talent = True
-            if self.result() or not any(remaining for remaining, _ in self.action_budget.values()):
+            if self.result() or self.action_budget["main"][0] == 0:
                 self.end_ally_turn(actor)
             return True
 
