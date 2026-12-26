@@ -1,8 +1,8 @@
 # Durations and offsets refer to the 2560 × 1440 virtual canvas.
 define battle_motion = {
-    "quick": (0.17, 0.28, 0.0, 0, 300, 8),
-    "normal": (0.26, 0.34, 0.0, 0, 275, 12),
-    "heavy": (0.43, 0.42, 0.13, 34, 270, 19),
+    "quick": (0.22, 0.28, 0.065, 18, 260, 8),
+    "normal": (0.31, 0.34, 0.10, 28, 245, 12),
+    "heavy": (0.47, 0.42, 0.19, 52, 230, 19),
 }
 define battle_visual_timing = {
     "effect": 0.50, "feedback": 0.36, "hit": 0.16, "critical": 0.20,
@@ -54,6 +54,8 @@ init python:
 
     def squad_resolve_visual(battle, command=None):
         # Only the script loop invokes this. Screens consume the completed resolution.
+        # Resolve before durability loss can break the weapon on this hit.
+        family = strike_family(battle.units[battle.actor])
         before = {key: (unit["hp"], unit["mp"]) for key, unit in battle.units.items()}
         if battle.selection:
             battle.selection = (None, battle.selection[1])
@@ -73,14 +75,17 @@ init python:
             return used
         actor = battle.actor
         action, target, result = battle.outcome or (None, None, None)
-        combat_fx(action,result)
-        physical = "normal" if action == "part" else action
+        physical = {"part":"normal", "forgebreaker":"heavy"}.get(action,action)
+        if action=="forgebreaker":
+            family = "hammer"
+        strike = "audio/sfx/strikes/{}_{}.ogg".format(family,physical) if physical in battle_motion else None
         approach, hold, windup, backswing, distance, shake = battle_motion.get(
             physical, (0, battle_visual_timing["effect"], 0, 0, 0, battle_motion["normal"][-1]))
         dx = dy = back_x = back_y = 0
         if approach:
             x, y = squad_battle_position(battle.units[actor])
             tx, ty = squad_battle_position(battle.units[target])
+            distance += (squad_battle_sprite_size(battle.units[target])[0]-515)*.35
             length = ((tx - x) ** 2 + (ty - y) ** 2) ** 0.5
             if length:
                 nx, ny = (tx - x) / length, (ty - y) / length
@@ -112,7 +117,8 @@ init python:
         if not reactions:
             hold = battle_visual_timing["feedback"]
         battle.visual = dict(actor=actor, action=command[0] if command else action, target=target, before=before, impact=False,
-                             approach=approach, hold=hold, windup=windup,
+                             approach=approach, hold=hold, windup=windup, strike=strike, result=result,
+                             contact=bool(approach and result not in ("miss","evade")),
                              dx=dx, dy=dy, back_x=back_x, back_y=back_y, shake=shake,
                              numbers=numbers, reactions=reactions)
         return used
@@ -134,13 +140,23 @@ init python:
         return Transform()
 
 transform battle_lunge(approach, windup, back_x, back_y, dx, dy):
-    xoffset 0 yoffset 0
-    easeout windup xoffset back_x yoffset back_y
-    easein (approach - windup) xoffset dx yoffset dy
+    subpixel True
+    xoffset 0 yoffset 0 xzoom 1. yzoom 1.
+    easeout windup xoffset back_x yoffset back_y xzoom 1.08 yzoom .84
+    parallel:
+        easein (approach - windup) xoffset dx yoffset dy
+    parallel:
+        easeout ((approach-windup)*.7) xzoom 1.22 yzoom .91
+        easein ((approach-windup)*.3) xzoom 1.12 yzoom .95
 
 transform battle_lunge_return(duration, dx, dy):
-    xoffset dx yoffset dy
-    easeout duration xoffset 0 yoffset 0
+    subpixel True
+    xoffset dx yoffset dy xzoom 1.12 yzoom .95
+    easeout .055 xzoom .92 yzoom 1.07
+    parallel:
+        easeout (duration-.055) xoffset 0 yoffset 0
+    parallel:
+        ease .1 xzoom 1. yzoom 1.
 
 transform battle_hit_shake(duration, amplitude, faded):
     parallel:
@@ -175,3 +191,77 @@ transform battle_selection_pulse(duration, peak):
     zoom 1.0
     easeout (duration / 2) zoom peak yoffset -30
     easein (duration / 2) zoom 1.0 yoffset 0
+
+transform dash_echo(v, fraction):
+    subpixel True
+    alpha 0.
+    pause (v["windup"]+(v["approach"]-v["windup"])*fraction)
+    alpha (.18+.22*fraction)
+    xzoom 1.15 yzoom .9
+    easeout .115 alpha 0. xzoom .97
+
+transform dash_wave(angle, delay):
+    anchor (.5,.5)
+    alpha 0. zoom .28 rotate angle
+    pause delay
+    linear .035 alpha .84 zoom .68
+    easeout .12 alpha 0. zoom 1.45
+
+transform dash_wind(angle, delay, dx, dy):
+    anchor (.5,.5)
+    subpixel True
+    alpha 0. rotate angle
+    pause delay
+    linear .035 alpha .82
+    easein .095 xoffset dx yoffset dy alpha 0.
+
+transform strike_flash:
+    anchor (.5,.5)
+    zoom .38 alpha 1.
+    easeout .045 zoom 1.15
+    easeout .12 zoom .42 alpha 0.
+
+transform strike_splinter(angle, radius):
+    anchor (.5,.5)
+    rotate angle
+    subpixel True
+    easeout .16 xoffset int(radius*math.cos(math.radians(angle))) yoffset int(radius*math.sin(math.radians(angle))) alpha 0. zoom .4
+
+transform strike_kick(amount):
+    subpixel True
+    offset (0,0)
+    easeout .035 xoffset amount yoffset 3
+    easein .05 xoffset int(-amount*.45) yoffset -2
+    easeout .075 offset (0,0)
+
+screen dash_trail(v,art,x,y,w,h):
+    $ dx,dy = v["dx"],v["dy"]
+    $ angle = math.degrees(math.atan2(dy,dx))
+    $ travel = v["approach"]-v["windup"]
+    for i in range(4):
+        $ f = .08+i*.18
+        $ part = 1.-math.cos(f*math.pi/2.)
+        $ px = x+int(v["back_x"]*(1-part)+dx*part)
+        $ py = y+int(v["back_y"]*(1-part)+dy*part)
+        fixed at dash_echo(v,f):
+            xcenter px
+            ypos py
+            yanchor 1.
+            xysize (w,h)
+            add art align (.5,1.)
+    add "images/ui/combat/dash_wave.svg" pos (x,y-h//2) at dash_wave(angle,v["windup"])
+    for j in (-2,-1,1,2):
+        $ length = max(84,min(470,int(math.hypot(dx,dy)*.45)))
+        add Solid("#dcf6ff") xysize (length,3 if abs(j)==2 else 6) pos (x+int(dx*.33),y-h//2+65*j) at dash_wind(angle,v["windup"]+travel*.25,int(dx*.38),int(dy*.38))
+
+screen strike_contact(battle,v):
+    $ target = battle.units[v["target"]]
+    $ tx,ty = squad_battle_position(target)
+    $ tw,th = squad_battle_sprite_size(target)
+    $ side = 1 if v["dx"]>=0 else -1
+    $ cx,cy = tx-side*int(tw*.21),ty-int(th*.46)
+    $ color = "#a3eaff" if v["result"]=="block" else "#ffd172"
+    $ reach = 80+v["shake"]*6
+    add "images/ui/treasure/star.svg" xysize (reach,reach) pos (cx,cy) at strike_flash
+    for i in range(10):
+        add Solid(color if i%2 else "#fffdeb") xysize (reach//3,6) pos (cx,cy) at strike_splinter(i*36+13,reach*(.7+.3*(i%2)))

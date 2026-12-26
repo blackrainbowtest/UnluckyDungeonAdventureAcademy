@@ -47,6 +47,7 @@
 │   ├── core/
 │   │   ├── calendar.rpy
 │   │   ├── game_music.rpy
+│   │   ├── game_sounds.rpy
 │   │   └── save_load.rpy
 │   ├── debug/
 │   │   └── cheat_menu.rpy
@@ -308,6 +309,10 @@
 .
 └── game/
     ├── audio/
+    │   ├── sfx/
+    │   │   ├── strikes/ [12 вариантов физических ударов]
+    │   │   ├── ud_*.ogg
+    │   │   └── treasure_*.wav
     │   └── music/
     │       ├── game/
     │       │   ├── game_track_01.ogg
@@ -916,6 +921,7 @@
 | `characters/*.rpy` | Объявления говорящих и данные отдельных персонажей. |
 | `core/calendar.rpy` | Календарь, вычисление часа и даты, чтение времени. |
 | `core/game_music.rpy` | Продолжение партии, очередь музыки и восстановление трека. |
+| `core/game_sounds.rpy` | Выбор оружия до износа, звуковые каналы и воспроизведение в момент попадания. |
 | `core/save_load.rpy` | Порядок обработчиков загрузки и глобальный сценарий after_load. |
 | `debug/cheat_menu.rpy` | Экран и действия разработчика. |
 | `features/academy/academy_cycle.rpy` | Допуск к практике и однократное получение опыта за урок. |
@@ -924,7 +930,7 @@
 | `features/academy/cafeteria_screen.rpy` | Экраны столовой, ожидания и выбора еды. |
 | `features/achievements/achievement_screen.rpy` | Журнал, карточки и уведомления достижений. |
 | `features/achievements/achievements.rpy` | Каталог, ранги, прогресс и восстановление достижений. |
-| `features/combat/battle_visuals.rpy` | Разрешение визуального результата боя и анимации. |
+| `features/combat/battle_visuals.rpy` | Подготовка рывка, сжатие, растяжение, четыре следа, волна, ветер, искры и смещение камеры. |
 | `features/combat/combat_controls.rpy` | Общие боевые виджеты, справка и текст прогноза. |
 | `features/combat/combat_passives.rpy` | Таблица пассивов, применение эффектов и кража ключей. |
 | `features/combat/dungeon_combat.rpy` | Общие формулы боя, характеристики врагов, спрайты и аварийный рывок. |
@@ -1131,3 +1137,12 @@
 | `world/rest_controller.rpy` | Повторяемый переход времени, сон и экран кровати. |
 | `world/travel_ui.rpy` | Переиспользуемая кнопка движения. |
 | `world/world_map.rpy` | Карта мира, направления и отображение маршрута. |
+
+## Карта физической атаки
+
+1. `game/features/combat/squad_combat.rpy` проверяет команду, списывает действие и завершает ход при исчерпании основных действий. Отдельный ход от экипировки сохраняется.
+2. `game/features/combat/battle_visuals.rpy` запоминает тип оружия до износа и собирает результат. Время подготовки входит в подлёт. Быстрый удар занимает 65 из 220 мс на подготовку, обычный 100 из 310 мс, тяжёлый 190 из 470 мс. Время анимации не влияет на очередь.
+3. `game/features/combat/squad_battle_screen.rpy` рисует рывок и четыре следа. Кольцо лежит в `game/images/ui/combat/dash_wave.svg`. При попадании сдвигаются фон и бойцы, панель управления остаётся на месте.
+4. `game/features/combat/squad_battle_controller.rpy` после подлёта запускает `combat_impact_fx` один раз. При промахе звучит уклонение, искры и толчок отключены. При блоке к удару добавляется звон щита.
+5. `game/core/game_sounds.rpy` выбирает `game/audio/sfx/strikes/{fist,dagger,sword,hammer}_{quick,normal,heavy}.ogg`. Приоритет у исправного оружия основной руки. Рапиры звучат как лёгкий клинок, перчатки и факел как глухой удар. Без оружия у Айронклада молот, у Аурелии меч, у Найры и Момо кулаки. Сокрушитель наковален всегда использует тяжёлый молот. Удар по части тела использует обычный звук.
+6. `game/story/combat_intro.rpy` содержит вводное объяснение и карточки боя у ручья. Проверки находятся в `game/tests/zz_combat_action_budget_smoke.rpy` и `game/tests/zz_combat_achievements_smoke.rpy`.

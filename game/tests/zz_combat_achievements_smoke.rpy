@@ -55,7 +55,7 @@ init python:
             assert (stat, restored, stat) in battle.visual["numbers"][target]
         blast = cpa_visual_case("forgebreaker", "ironclad")
         assert len([key for key in blast.visual["numbers"] if key.startswith("enemy_")]) > 1
-        assert not blast.visual["approach"]
+        assert blast.visual["approach"] and blast.visual["strike"].endswith("hammer_heavy.ogg")
         spell = cpa_visual_case("spell")
         assert spell.visual["reactions"]["nyra"] == "spell" and not spell.visual["approach"]
 
