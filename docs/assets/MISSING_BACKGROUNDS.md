@@ -1,9 +1,5 @@
 | Файл | Описание |
 |---|---|
-| `game/images/locations/academy_right_wing_morning.webp` | Правый корпус, двери кабинетов преподавателей и спортзала · рассвет |
-| `game/images/locations/academy_right_wing_day.webp` | Правый корпус, двери кабинетов преподавателей и спортзала · день |
-| `game/images/locations/academy_right_wing_evening.webp` | Правый корпус, двери кабинетов преподавателей и спортзала · вечер |
-| `game/images/locations/academy_right_wing_night.webp` | Правый корпус, двери кабинетов преподавателей и спортзала · ночь |
 | `game/images/locations/academy_workshop_hall_morning.webp` | Холл мастерских, лестница наверх и двери в кузницу и лабораторию · рассвет |
 | `game/images/locations/academy_workshop_hall_day.webp` | Холл мастерских, лестница наверх и двери в кузницу и лабораторию · день |
 | `game/images/locations/academy_workshop_hall_evening.webp` | Холл мастерских, лестница наверх и двери в кузницу и лабораторию · вечер |
