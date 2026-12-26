@@ -1,9 +1,5 @@
 | Файл | Описание |
 |---|---|
-| `game/images/locations/academy_main_hall_morning.webp` | Холл главного корпуса, лестница и проходы в оба крыла · рассвет |
-| `game/images/locations/academy_main_hall_day.webp` | Холл главного корпуса, лестница и проходы в оба крыла · день |
-| `game/images/locations/academy_main_hall_evening.webp` | Холл главного корпуса, лестница и проходы в оба крыла · вечер |
-| `game/images/locations/academy_main_hall_night.webp` | Холл главного корпуса, лестница и проходы в оба крыла · ночь |
 | `game/images/locations/academy_main_square_morning.webp` | Парадная площадь перед главным зданием, вид от входа · рассвет |
 | `game/images/locations/academy_main_square_day.webp` | Парадная площадь перед главным зданием, вид от входа · день |
 | `game/images/locations/academy_main_square_evening.webp` | Парадная площадь перед главным зданием, вид от входа · вечер |
