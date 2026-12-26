@@ -64,18 +64,28 @@ init python:
         action(*args)
         renpy.retain_after_load()
 
-    def cheat_item_matches(query):
+    def cheat_item_matches(query, category="all"):
         query = query.strip().casefold().replace("ё", "е")
         matches = []
         for item_id, item in item_database.items():
+            if category != "all" and inventory_category(item_id) != category:
+                continue
             name = renpy.translate_string(item["name"])
             terms = (item_id, item["name"], name)
             if any(query in term.casefold().replace("ё", "е") for term in terms):
                 matches.append((item_id, name))
         return sorted(matches, key=lambda entry: (entry[1].casefold(), entry[0]))
 
-    def cheat_grant_item(item_id, quantity):
+    def cheat_grant_item(item_id, quantity, overrides=None):
+        first = equipment_serial + 1
         if inventory_add(item_id, quantity, allow_overflow=True):
+            if overrides and item_id in nyra_equipment_items:
+                for serial in range(first,equipment_serial+1):
+                    data = gear_instances[serial]
+                    for key,value in overrides.items():
+                        if value:
+                            data["negative_stats"].pop(key,None)
+                            data["stats"][key] = value
             renpy.retain_after_load()
             notification = renpy.translate_string(_("Добавлено: {item} ×{quantity}."))
             renpy.notify(notification.format(item=renpy.translate_string(item_database[item_id]["name"]), quantity=quantity))
@@ -280,7 +290,9 @@ screen academy_cheat_menu():
 screen academy_cheat_item_catalog(query, amount, selected_item, scroll, touch):
     $ query_input = ScreenVariableInputValue("item_search", default=False)
     $ amount_input = ScreenVariableInputValue("item_amount", default=False)
-    $ rows = cheat_item_matches(query)
+    default category = "all"
+    default overrides = {}
+    $ rows = cheat_item_matches(query,category)
     $ quantity = int(amount or "0")
     $ list_width = 934 if touch else 790
     $ list_height = 840 if touch else 720
@@ -291,7 +303,15 @@ screen academy_cheat_item_catalog(query, amount, selected_item, scroll, touch):
     vbox:
         pos (82, 148)
         spacing 12
-        text _("Поиск по названию или ID") size heading_size color "#FFF1C1"
+        hbox:
+            spacing 6
+            for kind,label in (("all",_("Всё")),("resources",_("Вещи")),("equipment",_("Экипировка")),("quest",_("Квесты")),("keys",_("Ключи"))):
+                textbutton label:
+                    style "inventory_tab_button"
+                    text_size (28 if touch else 24)
+                    padding (12,6)
+                    selected category == kind
+                    action [SetLocalVariable("category",kind), SetLocalVariable("overrides",{}), SetScreenVariable("selected_item",None), Function(scroll.change,0)]
         button:
             id "cheat_item_search"
             xysize (list_width, 66)
@@ -324,7 +344,7 @@ screen academy_cheat_item_catalog(query, amount, selected_item, scroll, touch):
                         xfill True
                         yminimum (82 if touch else 68)
                         selected (item_id == selected_item)
-                        action SetScreenVariable("selected_item", item_id)
+                        action [SetScreenVariable("selected_item", item_id), SetLocalVariable("overrides",{})]
                         vbox:
                             spacing 3
                             text name style "inventory_tab_button_text" size row_size substitute False
@@ -359,8 +379,14 @@ screen academy_cheat_item_catalog(query, amount, selected_item, scroll, touch):
                             allow "0123456789"
                             length 3
                             copypaste True
+                if selected_item in nyra_equipment_items:
+                    textbutton _("Характеристики · {}").format(sum(1 for v in overrides.values() if v)):
+                        id "cheat_edit_stats"
+                        style "inventory_tab_button"
+                        text_size row_size
+                        action Show("cheat_stats",values=overrides)
                 use academy_cheat_button("cheat_grant_item", _("Добавить в сумку"),
-                    Function(cheat_grant_item, selected_item, quantity), enabled=quantity > 0, touch=touch)
+                    Function(cheat_grant_item, selected_item, quantity, overrides), enabled=quantity > 0, touch=touch)
             else:
                 text _("Выбери предмет из списка.") size heading_size color "#E9DCEF"
 
@@ -372,3 +398,30 @@ screen academy_cheat_button(button_id, title, cheat_action, enabled=True, touch=
         text_size (38 if touch else 32)
         action cheat_action
         sensitive enabled
+
+screen cheat_stats(values):
+    modal True
+    zorder 305
+    key "game_menu" action Hide()
+    add Solid("#0b0615ce")
+    frame:
+        align (.5,.5)
+        padding (80,74)
+        background Frame(inventory_art+"inventory_panel.webp",85,85)
+        vbox:
+            spacing 12
+            text _("Бонусы снаряжения") size 44 color "#ffd990"
+            text _("Авто сохраняет случайную характеристику. Выбор действует на всю партию.") size 26 color "#efdafa"
+            for stat,title in tuple(nyra_stat_labels)+(("accuracy",_("Точность")),("combat_hp_regen",_("Восстановление HP"))):
+                if stat in power_keys:
+                    $ n = values.get(stat,0)
+                    hbox:
+                        spacing 18
+                        text title xsize 440 size 32 color "#fff1dc" yalign .5
+                        textbutton "−" style "inventory_tab_button" xysize (96,70) sensitive n>0 action SetDict(values,stat,n-1)
+                        text ("+{}".format(n) if n else _("Авто")) xsize 140 text_align .5 size 32 color "#96edc0" yalign .5
+                        textbutton "+" style "inventory_tab_button" xysize (96,70) sensitive n<power_keys[stat][3] action SetDict(values,stat,n+1)
+            hbox:
+                spacing 24
+                textbutton _("Сбросить") style "modal_action_button" action Function(values.clear)
+                textbutton _("Готово") style "modal_primary_button" action Hide()

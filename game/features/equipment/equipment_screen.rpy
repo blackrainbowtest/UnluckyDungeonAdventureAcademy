@@ -109,11 +109,16 @@ screen nyra_equipment_contents(sheet, panel_width, panel_height, owner="nyra"):
         pos (1196, 229)
         xysize (width, height)
         padding (25, 22)
-        background Solid("#21152B")
+        background modal_surface("#21152B","#876390","#523562")
         if sheet["equipment_slot"]:
             use equipment_slot_choice(sheet, width - 50, height - 44, owner)
         else:
-            text _("Выбери слот, чтобы сравнить вещи из инвентаря.") xmaximum (width - 50) size 36 color "#FFF1D3"
+            vbox:
+                align (.5,.5)
+                spacing 26
+                add inventory_art + "tab_equipment.webp" xysize (144,144) xalign .5
+                text _("Выбери слот, чтобы сравнить вещи из инвентаря.") xmaximum (width - 130) text_align .5 xalign .5 size 38 color "#FFF1D3"
+                add Solid("#ba8a58") xysize (210,3) xalign .5
 
 screen equipment_slot_choice(sheet, width, height, owner="nyra"):
     $ slot = sheet["equipment_slot"]
@@ -124,11 +129,24 @@ screen equipment_slot_choice(sheet, width, height, owner="nyra"):
     vbox:
         xysize (width, height)
         spacing 13
-        text dict(nyra_equipment_slots)[slot] size 46 color "#FFD992"
-        text renpy.translate_string(_("Сейчас · {item}")).format(item=worn_name) size 33 color "#FFF1D3"
         $ current_stats = gear_comparison(owner, gear_totals(equipment_loadout(owner)))
-        if equipped:
-            text "{}/{}".format(equipment_durability(equipped), equipment_max_durability(equipped)) size 26 color "#FFD992"
+        hbox:
+            spacing 18
+            fixed:
+                xysize (112,112)
+                add Frame(inventory_art+"slot_idle.webp",22,22)
+                if equipped:
+                    use inventory_slot(equipped,show_drag_handle=False,show_amount=False,slot_size=112,rarity_tint=True)
+                else:
+                    text "+" align (.5,.5) size 58 color "#bd9acc"
+            vbox:
+                xsize (width-135)
+                text dict(nyra_equipment_slots)[slot] size 40 color "#FFD992"
+                text worn_name size 30 color "#FFF1D3"
+                if equipped:
+                    text _("Прочность · {}/{}").format(equipment_durability(equipped),equipment_max_durability(equipped)) size 24 color "#a2edce"
+                elif choices:
+                    text _("Выберите вещь ниже") size 24 color "#d7b4fb"
         if choices:
             $ columns = max(1, width // 110)
             vpgrid:
@@ -158,7 +176,10 @@ screen equipment_slot_choice(sheet, width, height, owner="nyra"):
                             text mark align (1.,0.) size 32 color tint outlines [(2,"#160F20",0,0)]
                             text str(equipment_durability(stack)) yalign 1. size 20 color "#FFFFFF" outlines [(2,"#160F20",0,0)]
         else:
-            text _("В инвентаре нет вещей для этого слота.") size 32 color "#E0C9EB"
+            frame:
+                background Solid("#372341")
+                xysize (width,150)
+                text _("В инвентаре нет вещей для этого слота.") align (.5,.5) text_align .5 size 32 color "#E0C9EB"
 
         if selected:
             viewport:

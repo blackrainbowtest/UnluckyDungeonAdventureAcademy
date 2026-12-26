@@ -32,7 +32,7 @@ screen nyra_character_sheet_content(initial_tab, owner, tutorial_food=None, batt
     $ side_margin = (config.screen_width - panel_width) // 2
     $ top_margin = (config.screen_height - panel_height) // 2
     $ name = character_name("nyra")
-    key "game_menu" action close
+    key "game_menu" action (SetDict(sheet, "inventory_selected", None) if sheet["inventory_selected"] is not None else close)
     add "gui/overlay/confirm.png"
 
     for area in ((0, 0, config.screen_width, top_margin),

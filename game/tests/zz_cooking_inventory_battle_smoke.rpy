@@ -131,6 +131,7 @@ testcase cib_inventory:
     assert not id "inventory_new_resources_0"
     assert eval "bread" in inventory_seen_items
     assert id "inventory_new_resources_1"
+    click id "inventory_detail_close"
     click id "inventory_sort_quantity"
     assert eval inventory["slots"]["resources"][0][0] == "bread"
     click id "inventory_sort_direction"

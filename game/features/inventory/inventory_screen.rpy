@@ -35,7 +35,7 @@ init python:
         target_index = drop.drag_name[1]
         if inventory_move(category, source_index, target_index, columns):
             renpy.retain_after_load()
-            inventory_select_slot(sheet, category, target_index)
+            sheet["inventory_selected"] = None
             renpy.restart_interaction()
 
 screen nyra_inventory(tutorial_food=None):
@@ -49,16 +49,15 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
     $ tab = sheet["inventory_category"]
     $ selected = sheet["inventory_selected"]
     $ touch = renpy.variant("touch")
-    $ columns = 3 if touch else 4
-    $ slot_size, gap = (280, 22) if touch else (224, 20)
+    $ columns = 6 if touch else 7
+    $ slot_size, gap = (300, 22) if touch else (250, 20)
     $ handle_size = 90 if touch else inventory_drag_handle_size
     $ slot_step = (slot_size + gap, slot_size + gap)
     $ grid_x, grid_y = (78, 320) if touch else (68, 300)
     $ grid_width = columns * slot_step[0] - gap
     $ grid_height = panel_height - grid_y - 157
     $ grid_size = (grid_width, grid_height)
-    $ details_x = grid_x + grid_width + 92
-    $ details_width = panel_width - details_x - grid_x
+    $ details_width = 1170 if touch else 1040
     $ slots = inventory["slots"][tab]
     $ tutorial_index = next((index for index, stack in enumerate(slots) if stack and stack[0] == tutorial_food), None) if tutorial_food else None
     $ cell_count = inventory_visible_slot_count(tab, columns)
@@ -182,83 +181,95 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
             xysize ((40 if touch else 32), grid_height)
             value YScrollValue("inventory_grid_" + tab)
 
-    frame:
-        pos (details_x, grid_y)
-        xysize (details_width, grid_height)
-        padding (28, 30)
-        background Solid("#211228")
-
-        viewport:
-            mousewheel True
-            draggable True
-            vbox:
-                spacing (20 if touch else 16)
-                if selected_stack:
-                    $ item_id = selected_stack[0]
-                    use inventory_item_details(item_id, 48 if touch else 38, 36 if touch else 30, inventory_food_quality(selected_stack))
-                    if (item_id in tonic_items or item_id in ("health_potion","mana_potion","energy_drink")) and len(selected_stack)>2:
-                        $ strength, turns, extra = selected_stack[2]
-                        text _("Сила [strength]% · доп. ходов [turns] · бонус [extra]") size 28 color "#91F5DE"
-                    if equipment_is_unit(selected_stack):
-                        use equipment_item_attributes(selected_stack)
-                    elif item.get("uses"):
-                        $ uses = inventory_tool_uses(selected_stack)
-                        $ maximum = item["uses"]
-                        text _("Использований: [uses]/[maximum]") id "inventory_tool_uses" size (36 if touch else 30) color "#FFD992"
-                    $ use_item = None
-                    $ use_label = _("Выпить")
-                    $ usable = True
-                    if item_id == "energy_drink":
-                        text _("Использовано за день: [nyra_energy['drinks']]/[energy_drink_daily_limit]") size (36 if touch else 30) color "#E0C9EB"
-                        $ use_item = Function(inventory_drink_action, item_id == tutorial_food, selected)
-                        $ usable = energy_can_use_drink()
-                    elif item_id == "health_potion":
-                        $ use_item = Function(inventory_health_potion_action, selected)
-                        $ usable = health_potion_can_use()
-                    elif item_id == "mana_potion":
-                        $ use_item = Function(inventory_mana_potion_action, selected)
-                        $ usable = mana_potion_can_use()
-                    elif item.get("edible"):
-                        $ use_label = _("Употребить")
-                        $ use_item = Function(inventory_eat_food, item_id, item_id == tutorial_food, selected)
-                    elif item.get("unlocks_recipe"):
-                        if kitchen_knows_recipe(item["unlocks_recipe"]):
-                            $ use_label = _("Выбросить")
-                            $ use_item = [Function(inventory_remove, item_id), Function(renpy.retain_after_load)]
-                        else:
-                            $ use_label = _("Изучить рецепт")
-                            $ use_item = Function(kitchen_read_scroll, item_id)
-                    elif item_id == "spoiled_food":
-                        $ use_label = _("Выбросить")
-                        $ use_item = [Function(inventory_remove, item_id), Function(renpy.retain_after_load)]
-
-                    if battle is not None:
-                        $ potion = next((key for key, spec in squad_potion_actions.items() if spec[0] == item_id), None)
-                        if potion:
-                            $ usable = battle.available(potion) and battle.units["nyra"] in battle.targets(potion)
-                            $ use_item = [Hide(owner), Return((potion, "nyra", False, selected))]
-                        elif item.get("edible") or item_id == "energy_drink":
-                            $ usable = battle.available("inventory_use") and usable
-                            $ use_item = [Hide(owner), Return(("inventory_use", (item_id, selected), False))]
-                        else:
+    if selected_stack:
+        $ dismiss_item = SetDict(sheet, "inventory_selected", None)
+        button:
+            xysize (panel_width, panel_height)
+            background Solid("#0d0619cf")
+            action dismiss_item
+        frame:
+            align (.5,.5)
+            xysize (details_width, panel_height - 180)
+            padding (68,66)
+            background Frame(inventory_art + "inventory_panel.webp",85,85)
+            fixed:
+                fixed:
+                    xysize (124,124)
+                    use inventory_slot(selected_stack,show_drag_handle=False,slot_size=124,rarity_tint=True)
+                text _("Предмет") pos (152,28) size 46 color "#ffe1a4"
+                textbutton "×":
+                    id "inventory_detail_close"
+                    style "modal_close_button"
+                    xalign 1.0
+                    action dismiss_item
+                viewport:
+                    ypos 145
+                    ysize (panel_height - 465)
+                    mousewheel True
+                    draggable True
+                    vbox:
+                        spacing (20 if touch else 16)
+                        if selected_stack:
+                            $ item_id = selected_stack[0]
+                            use inventory_item_details(item_id, 48 if touch else 38, 36 if touch else 30, inventory_food_quality(selected_stack))
+                            if (item_id in tonic_items or item_id in ("health_potion","mana_potion","energy_drink")) and len(selected_stack)>2:
+                                $ strength, turns, extra = selected_stack[2]
+                                text _("Сила [strength]% · доп. ходов [turns] · бонус [extra]") size 28 color "#91F5DE"
+                            if equipment_is_unit(selected_stack):
+                                use equipment_item_attributes(selected_stack)
+                            elif item.get("uses"):
+                                $ uses = inventory_tool_uses(selected_stack)
+                                $ maximum = item["uses"]
+                                text _("Использований: [uses]/[maximum]") id "inventory_tool_uses" size (36 if touch else 30) color "#FFD992"
                             $ use_item = None
+                            $ use_label = _("Выпить")
+                            $ usable = True
+                            if item_id == "energy_drink":
+                                text _("Использовано за день: [nyra_energy['drinks']]/[energy_drink_daily_limit]") size (36 if touch else 30) color "#E0C9EB"
+                                $ use_item = Function(inventory_drink_action, item_id == tutorial_food, selected)
+                                $ usable = energy_can_use_drink()
+                            elif item_id == "health_potion":
+                                $ use_item = Function(inventory_health_potion_action, selected)
+                                $ usable = health_potion_can_use()
+                            elif item_id == "mana_potion":
+                                $ use_item = Function(inventory_mana_potion_action, selected)
+                                $ usable = mana_potion_can_use()
+                            elif item.get("edible"):
+                                $ use_label = _("Употребить")
+                                $ use_item = Function(inventory_eat_food, item_id, item_id == tutorial_food, selected)
+                            elif item.get("unlocks_recipe"):
+                                if kitchen_knows_recipe(item["unlocks_recipe"]):
+                                    $ use_label = _("Выбросить")
+                                    $ use_item = [Function(inventory_remove, item_id), Function(renpy.retain_after_load)]
+                                else:
+                                    $ use_label = _("Изучить рецепт")
+                                    $ use_item = Function(kitchen_read_scroll, item_id)
+                            elif item_id == "spoiled_food":
+                                $ use_label = _("Выбросить")
+                                $ use_item = [Function(inventory_remove, item_id), Function(renpy.retain_after_load)]
 
-                    if use_item is not None and (not tutorial_food or item_id == tutorial_food):
-                        if tutorial_food and usable:
-                            use tutorial_marker()
-                        textbutton renpy.translate_string(use_label):
-                            id "inventory_consume"
-                            style "inventory_action_button"
-                            xfill True
-                            yminimum (104 if touch else 80)
-                            text_size (42 if touch else 34)
-                            action use_item
-                            sensitive usable
-                else:
-                    if touch:
-                        text _("Смахните список для прокрутки. Перетаскивайте за значок в углу.") size 34 color "#E0C9EB"
-                    else:
-                        text _("Потяните список для прокрутки, а предмет — за значок в углу.") size 29 color "#E0C9EB"
+                            if battle is not None:
+                                $ potion = next((key for key, spec in squad_potion_actions.items() if spec[0] == item_id), None)
+                                if potion:
+                                    $ usable = battle.available(potion) and battle.units["nyra"] in battle.targets(potion)
+                                    $ use_item = [Hide(owner), Return((potion, "nyra", False, selected))]
+                                elif item.get("edible") or item_id == "energy_drink":
+                                    $ usable = battle.available("inventory_use") and usable
+                                    $ use_item = [Hide(owner), Return(("inventory_use", (item_id, selected), False))]
+                                else:
+                                    $ use_item = None
+
+                            if use_item is not None and (not tutorial_food or item_id == tutorial_food):
+                                if tutorial_food and usable:
+                                    use tutorial_marker()
+                                textbutton renpy.translate_string(use_label):
+                                    id "inventory_consume"
+                                    style "inventory_action_button"
+                                    xfill True
+                                    yminimum (104 if touch else 80)
+                                    text_size (42 if touch else 34)
+                                    action [dismiss_item, use_item]
+                                    sensitive usable
 
 screen inventory_control_caption(icon, title, font_size, text_style="inventory_action_button_text"):
     $ path = inventory_art + icon + ".webp"
