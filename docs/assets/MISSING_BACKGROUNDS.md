@@ -1,9 +1,5 @@
 | Файл | Описание |
 |---|---|
-| `game/images/locations/academy_guild_morning.webp` | Гильдия экспедиций, стойка Лириэль, доска контрактов и карта · рассвет |
-| `game/images/locations/academy_guild_day.webp` | Гильдия экспедиций, стойка Лириэль, доска контрактов и карта · день |
-| `game/images/locations/academy_guild_evening.webp` | Гильдия экспедиций, стойка Лириэль, доска контрактов и карта · вечер |
-| `game/images/locations/academy_guild_night.webp` | Гильдия экспедиций, стойка Лириэль, доска контрактов и карта · ночь |
 | `game/images/locations/academy_left_wing_morning.webp` | Левый корпус, проход к классам и столовой, стенд расписания · рассвет |
 | `game/images/locations/academy_left_wing_day.webp` | Левый корпус, проход к классам и столовой, стенд расписания · день |
 | `game/images/locations/academy_left_wing_evening.webp` | Левый корпус, проход к классам и столовой, стенд расписания · вечер |
