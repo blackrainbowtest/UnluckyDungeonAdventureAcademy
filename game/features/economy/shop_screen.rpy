@@ -60,7 +60,8 @@ screen academy_shop(expedition=False, cafeteria=False, initial_feedback=None, gu
     key "game_menu" action (Function(tutorial_focus_miss, "academy_shop", "academy_buy_student_lunch") if guided_lunch else Return())
 
     default buying = True
-    default category = "all"
+    default opening_category = shop_initial_category(forge_vendor, morvel)
+    default category = opening_category
     default feedback = initial_feedback
     default scroll = ui.adjustment()
 
@@ -84,6 +85,12 @@ screen academy_shop(expedition=False, cafeteria=False, initial_feedback=None, gu
         if market and buying:
             $ stock = [(k,v["price"]) for k,v in market_stock.get(market,{}).get("rows",{}).items() if v["left"] and power_available(k,"shop",dict(shop=market))]
         $ visible_stock = [(item_id, price) for item_id, price in stock if category == "all" or academy_shop_category(item_id) == category]
+
+    if not cafeteria and not guided_lunch:
+        $ shop_owner = "morvel_store" if morvel else "forge_supply_shop" if forge_vendor else "academy_shop"
+        $ list_left = (config.screen_width-panel_width)//2 + inset
+        $ list_top = (config.screen_height-panel_height)//2 + list_y
+        timer .08 action (Function(shop_spotlight, shop_owner, visible_stock, scroll, list_left, list_top, list_height, touch) if buying and category == opening_category else NullAction())
 
     add "gui/overlay/confirm.png"
 
@@ -117,13 +124,18 @@ screen academy_shop(expedition=False, cafeteria=False, initial_feedback=None, gu
                                 SetScreenVariable("feedback", None),
                                 Function(scroll.change, 0)]
 
-        text _("Золото: [inventory['gold']]"):
-            id "academy_shop_balance"
+        hbox:
             xalign 1.0
             xoffset -inset
             ycenter (180 if touch else 160)
-            size (42 if touch else 36)
-            color "#FFF1C1"
+            spacing 10
+            $ coin_size = 58 if touch else 48
+            add "images/ui/treasure/coin.svg" xysize (coin_size, coin_size) yalign .5
+            text _("Золото: [inventory['gold']]"):
+                id "academy_shop_balance"
+                yalign .5
+                size (42 if touch else 36)
+                color "#FFF1C1"
 
         if forge_vendor:
             hbox:
@@ -165,6 +177,7 @@ screen academy_shop(expedition=False, cafeteria=False, initial_feedback=None, gu
             draggable True
 
             vbox:
+                id "shop_rows"
                 spacing 14
                 if cafeteria:
                     use academy_shop_row("student_lunch", 0, True, list_width, touch, cafeteria=True, guided_lunch=guided_lunch)
@@ -282,13 +295,13 @@ screen academy_shop_row(item_id, price, buying, row_width, touch, cafeteria=Fals
                 elif guided_lunch:
                     action Function(tutorial_focus_miss, "academy_shop", "academy_buy_student_lunch")
                 elif cafeteria:
-                    action Function(academy_cafeteria_shop_trade, item_id)
+                    action Function(shop_pay, academy_cafeteria_shop_trade, item_id)
                 elif morvel:
-                    action (Function(alchemy_buy_tool,item_id) if tool else Function(morvel_trade,item_id,price))
+                    action (Function(shop_pay, alchemy_buy_tool,item_id) if tool else Function(shop_pay, morvel_trade,item_id,price))
                 elif forge_vendor:
-                    action Function(forge_buy_tool if tool else forge_buy_material, item_id)
+                    action Function(shop_pay, forge_buy_tool if tool else forge_buy_material, item_id)
                 else:
-                    action Function(academy_shop_trade, buying, item_id, price, market)
+                    action Function(shop_pay, academy_shop_trade, buying, item_id, price, market)
                 sensitive (academy_can_take_free_lunch() if item_id == "student_lunch" else not owned_tool and inventory["gold"] >= price if forge_vendor else buying or sale_offer is not None)
 
                 if guided_item:
