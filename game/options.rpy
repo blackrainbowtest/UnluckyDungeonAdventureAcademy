@@ -23,7 +23,42 @@ define gui.show_name = True
 
 ## Версия игры.
 
-define config.version = "1.0"
+define config.version = "0.2.0-alpha"
+
+# The launcher loads the project before packaging. Ship the count with the game.
+init python hide:
+    from pathlib import Path
+    filename = "udaa_build.txt"
+
+    def build_number():
+        if not renpy.mobile and (Path(config.basedir) / ".git").exists():
+            import subprocess
+            try:
+                result = subprocess.check_output(
+                    ["git", "rev-list", "--count", "HEAD"], cwd=config.basedir,
+                    stderr=subprocess.DEVNULL, timeout=5,
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+                count = str(int(result))
+            except (OSError, ValueError, subprocess.SubprocessError):
+                renpy.log("Git unavailable, using packaged UDAA build number.")
+            else:
+                path = Path(config.gamedir) / filename
+                try:
+                    if not path.is_file() or path.read_bytes().strip() != count.encode("ascii"):
+                        path.write_text(count + "\n", encoding="ascii")
+                except OSError:
+                    renpy.log("Cannot write UDAA build number.")
+                return count
+        if renpy.loadable(filename):
+            with renpy.file(filename) as source:
+                value = source.read().strip()
+                if value.isdigit():
+                    return value.decode("ascii")
+        return None
+
+    number = build_number()
+    renpy.store.udaa_build_label = "Build #" + number if number else "Build dev"
+    renpy.store.udaa_version_label = "UDAA · Alpha v" + config.version.split("-")[0]
 
 
 ## Текст, помещённый в экран "Об игре". Поместите текст между тройными скобками.

@@ -601,6 +601,13 @@ screen main_menu():
     # Основной фон академии.
     add "gui/main_menu/background.webp"
 
+    vbox:
+        xanchor 1.0
+        xpos (2464 if renpy.variant("android") else 2500)
+        ypos 1324
+        text udaa_version_label size 34 xalign 1.0 color "#FFF1C1" outlines [(3, "#160D20", 0, 0)]
+        text udaa_build_label size 29 xalign 1.0 color "#EAC5EA" outlines [(3, "#160D20", 0, 0)]
+
     default music_seek_value = MenuMusicSeekValue()
     on "show" action Function(menu_music_start)
     on "replace" action Function(menu_music_start)
@@ -1010,7 +1017,7 @@ screen about():
             vbox:
                 spacing 12
                 text "Unlucky Dungeon Adventure Academy" size 62 color "#FFE1A1"
-                text _("Закрытая бета · Версия [config.version!t] · Ren’Py [renpy.version_only]") size 36 color "#EAC5EA"
+                text _("[udaa_version_label] · [udaa_build_label] · Ren’Py [renpy.version_only]") size 36 color "#EAC5EA"
             text _("Найра поступает в академию искателей приключений. Как провести день после занятий? Можно отправиться с отрядом в подземелье, выковать новый меч или угостить подругу её любимым блюдом.") style "about_text"
             vbox:
                 spacing 10

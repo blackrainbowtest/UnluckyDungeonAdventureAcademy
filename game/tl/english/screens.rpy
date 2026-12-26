@@ -73,9 +73,6 @@ translate english strings:
     old "Версия [config.version!t]\n"
     new "Version [config.version!t]\n"
 
-    old "Закрытая бета · Версия [config.version!t] · Ren’Py [renpy.version_only]"
-    new "Closed beta · Version [config.version!t] · Ren’Py [renpy.version_only]"
-
     old "Найра поступает в академию искателей приключений. Как провести день после занятий? Можно отправиться с отрядом в подземелье, выковать новый меч или угостить подругу её любимым блюдом."
     new "Nyra has enrolled at the adventurers’ academy. How will she spend her time after class? She can explore a dungeon with her party, forge a new sword or surprise a friend with her favorite dish."
 
