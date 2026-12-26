@@ -1,9 +1,5 @@
 | Файл | Описание |
 |---|---|
-| `game/images/locations/academy_corridor_morning.webp` | Главный коридор академии, двери аудиторий и высокие окна · рассвет |
-| `game/images/locations/academy_corridor_day.webp` | Главный коридор академии, двери аудиторий и высокие окна · день |
-| `game/images/locations/academy_corridor_evening.webp` | Главный коридор академии, двери аудиторий и высокие окна · вечер |
-| `game/images/locations/academy_corridor_night.webp` | Главный коридор академии, двери аудиторий и высокие окна · ночь |
 | `game/images/locations/academy_courtyard_morning.webp` | Внутренний двор, дорожки к корпусам и саду · рассвет |
 | `game/images/locations/academy_courtyard_day.webp` | Внутренний двор, дорожки к корпусам и саду · день |
 | `game/images/locations/academy_courtyard_evening.webp` | Внутренний двор, дорожки к корпусам и саду · вечер |
