@@ -1,9 +1,5 @@
 | Файл | Описание |
 |---|---|
-| `game/images/locations/academy_forge_morning.webp` | Кузня с горном, наковальней и стеллажом для инструментов · рассвет |
-| `game/images/locations/academy_forge_day.webp` | Кузня с горном, наковальней и стеллажом для инструментов · день |
-| `game/images/locations/academy_forge_evening.webp` | Кузня с горном, наковальней и стеллажом для инструментов · вечер |
-| `game/images/locations/academy_forge_night.webp` | Кузня с горном, наковальней и стеллажом для инструментов · ночь |
 | `game/images/locations/academy_garden_morning.webp` | Сад академии, цветущие деревья, скамейки и дорожка к оранжерее · рассвет |
 | `game/images/locations/academy_garden_day.webp` | Сад академии, цветущие деревья, скамейки и дорожка к оранжерее · день |
 | `game/images/locations/academy_garden_evening.webp` | Сад академии, цветущие деревья, скамейки и дорожка к оранжерее · вечер |
