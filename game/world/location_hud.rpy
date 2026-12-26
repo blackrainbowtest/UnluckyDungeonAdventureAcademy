@@ -375,7 +375,7 @@ screen academy_route_list(location,travel_options,next_location,travel_width,tou
         if not momo_morning_stage and location in ("academy_courtyard", "training_grounds"):
             $ map_guided = next_location is not None and not any(destination == next_location and enabled
                                                                for _, _, destination, enabled, _ in travel_options)
-            use travel_button("academy_routes", _("Маршруты по академии"), Show("world_map"), travel_width, guided=(map_guided or guild_gate_tutorial))
+            use travel_button("academy_routes", _("Маршруты по академии"), Show("world_map"), travel_width, direction="forward", guided=(map_guided or guild_gate_tutorial))
 
         for button_id, title, destination, enabled, direction in travel_options:
             $ guided = destination == next_location and next_location is not None

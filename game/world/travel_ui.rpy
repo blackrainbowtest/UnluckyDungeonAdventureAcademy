@@ -1,13 +1,6 @@
-define travel_arrows = {
-    "enter": "→",
-    "forward": "↑",
-    "back": "↓",
-    "left": "←",
-    "right": "→",
-    "exit": "←",
-}
+define travel_arrows = {"enter":90,"right":90,"exit":270,"left":270,"forward":0,"back":180}
 
-screen travel_button(button_id, title, travel_action, width, direction="enter", enabled=True, guided=False):
+screen travel_button(button_id, title, travel_action, width, direction=None, enabled=True, guided=False):
     $ label = renpy.translate_string(title)
     $ touch = renpy.variant("touch")
     $ badge_size = 52 if touch else 44
@@ -33,6 +26,8 @@ screen travel_button(button_id, title, travel_action, width, direction="enter", 
                 add Solid("#274638" if guided else "#211229")
                 if enabled and guided and (momo_morning_stage or guild_gate_tutorial or (academy_first_school_day() and quest_tracked and quest_tracked.startswith("academy_story_"))):
                     use tutorial_marker(badge_size // 2, badge_size // 2)
+                elif enabled and direction:
+                    add Transform("images/ui/dungeon_map/arrow.svg", rotate=travel_arrows.get(direction,90), rotate_pad=False, xysize=(badge_size-6,badge_size-6)) align (.5,.5)
                 elif enabled:
                     add Transform(game_art(icon_path), xysize=(badge_size, badge_size), fit="contain") align (0.5, 0.5)
                 else:

@@ -118,55 +118,53 @@ screen nyra_profile_content():
         ("gold", _("Потрачено золота"), nyra_adventure_stats.get("gold_spent", 0)),
         ("met", _("Встречено персонажей"), "{}/{}".format(met, len(nyra_discoverable_characters))),
     )
-    if guild_registered:
-        textbutton _("Гильдейская карточка"):
-            id "profile_guild_card"
-            xalign 0.05
-            ypos 870
-            style "inventory_action_button"
-            text_size 33
-            action Show("nyra_guild_card")
     hbox:
-        xalign 0.5
-        ypos 255
-        spacing 64
-        fixed:
-            xysize (540, 540)
-            add Transform("images/ui/hud/hud_panel_avatar_bg.webp", xysize=(540, 540))
-            if portrait and renpy.loadable(portrait):
-                add Transform(portrait, xysize=(540, 540), fit="contain") align (0.5, 0.5)
+        pos (120,252)
+        spacing 76
         vbox:
-            xsize 1080
-            spacing 14
-            text character_name("nyra"):
-                id "profile_name"
-                size 58
-                bold True
-                color "#FFF1C1"
-                substitute False
-            text renpy.translate_string(_("Уровень {}")).format(level):
-                id "profile_level"
-                size 42
-                color "#E9B2FF"
-            hbox:
-                spacing 36
-                text renpy.translate_string(_("Опыт: {} XP")).format(player.get("exp", 0)):
-                    id "profile_xp"
-                    size 36
-                    color "#FFF1C1"
-                text progress_format.format(progress=level_exp, cost=level_cost, level=level + 1):
-                    id "profile_level_progress"
-                    size 36
-                    color "#E9B2FF"
+            xsize 565
+            spacing 22
+            fixed:
+                xysize (565,520)
+                add "images/ui/hud/hud_panel_avatar_bg.webp" xysize (520,520) xalign .5
+                add Transform(game_art(portrait),xysize=(500,500),fit="contain") align (.5,.5)
+            text renpy.translate_string(growth_roles[player["role"]][0]) size 39 xalign .5 color "#f4d598"
+            if guild_registered:
+                $ badge = guild_rank()
+                textbutton (renpy.translate_string(_("Гильдейская карточка"))+"   ·   "+badge):
+                    id "profile_guild_card"
+                    style "modal_action_button"
+                    xysize (565,105)
+                    text_color guild_card_colors.get(badge,"#ffe5b2")
+                    text_size 34
+                    action Show("nyra_guild_card")
+        vbox:
+            xsize 1200
+            spacing 12
+            fixed:
+                xysize (1200,88)
+                text character_name("nyra") id "profile_name" size 64 bold True color "#fff1c1" substitute False
+                text renpy.translate_string(_("Уровень {}")).format(level) id "profile_level" size 44 color "#e9b2ff" align (1.,.5)
+            fixed:
+                xysize (1200,54)
+                text renpy.translate_string(_("Опыт: {} XP")).format(player.get("exp",0)) id "profile_xp" size 35 color "#ffe6b0"
+                text progress_format.format(progress=level_exp,cost=level_cost,level=level+1) id "profile_level_progress" size 35 color "#efceff" xalign 1.
+            bar:
+                value StaticValue(level_exp,max(1,level_cost))
+                xysize (1200,22)
+                left_bar Solid("#f6c379")
+                right_bar Solid("#50345c")
+                thumb None
+            null height 10
             for stat_id, title, value in stats:
                 frame:
-                    xfill True
-                    ysize 62
-                    padding (20, 8)
-                    background Solid("#422547")
+                    xysize (1200,72)
+                    padding (24,5)
+                    background Solid("#392449" if stat_id in ("days","bosses","ore","met") else "#2e1b39")
                     fixed:
-                        text title align (0.0, 0.5) size 37 color "#E9DCEF"
-                        text str(value) id ("profile_stat_" + stat_id) align (1.0, 0.5) size 37 color "#FFF1C1"
+                        add Solid("#b488cc") xysize (5,42) yalign .5
+                        text title pos (28,0.5) yanchor .5 size 37 color "#f3e5ff"
+                        text str(value) id ("profile_stat_"+stat_id) align (1.,.5) size 42 bold True color "#ffe1a2"
 
 screen nyra_skills_content(draft):
     $ pending_points = sum(draft.values())
