@@ -1,9 +1,5 @@
 | Файл | Описание |
 |---|---|
-| `game/images/locations/academy_alchemy_morning.webp` | Лаборатория с колбами, вытяжкой и алхимическим столом · рассвет |
-| `game/images/locations/academy_alchemy_day.webp` | Лаборатория с колбами, вытяжкой и алхимическим столом · день |
-| `game/images/locations/academy_alchemy_evening.webp` | Лаборатория с колбами, вытяжкой и алхимическим столом · вечер |
-| `game/images/locations/academy_alchemy_night.webp` | Лаборатория с колбами, вытяжкой и алхимическим столом · ночь |
 | `game/images/locations/academy_classroom_morning.webp` | Класс академии, ряды парт, доска с формулами и кафедра · рассвет |
 | `game/images/locations/academy_classroom_day.webp` | Класс академии, ряды парт, доска с формулами и кафедра · день |
 | `game/images/locations/academy_classroom_evening.webp` | Класс академии, ряды парт, доска с формулами и кафедра · вечер |
