@@ -15,8 +15,10 @@ screen travel_button(button_id, title, travel_action, width, direction="enter", 
 
     if button_id=="starter_cave_fight":
         $ icon_path = "images/ui/combat/attack.webp"
-    elif button_id=="starter_cave_door":
-        $ icon_path = "images/ui/dungeon_findings/lockpick.webp"
+    elif button_id and button_id.startswith("starter_cave_door_"):
+        $ icon_path = "images/ui/dungeon_findings/door_locked.svg"
+    elif button_id in ("starter_cave_forward","starter_cave_back","starter_cave_right","starter_cave_left"):
+        $ icon_path = "images/ui/dungeon_findings/door.svg"
     button:
         id button_id
         style "travel_button"

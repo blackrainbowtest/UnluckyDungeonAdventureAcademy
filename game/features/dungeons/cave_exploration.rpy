@@ -9,8 +9,23 @@ init 2 python:
             starter_cave_findings["vault%d_%s"%(_vault,_source)] = _entry
 
     def cave_door_locked(dest):
-        return (starter_cave_current_rooms()[dest].get("vault") and
+        room = starter_cave_current_rooms()[dest]
+        return ((room.get("vault") or room.get("locked_door")) and
                 lockpicking_is_locked(starter_cave_state["locks"],dest))
+
+    def cave_force_door(dest):
+        state = starter_cave_state
+        here = state["room"]
+        if (dest not in starter_cave_current_rooms()[here]["links"].values()
+                or starter_cave_room_enemy(here) or not cave_door_locked(dest)):
+            return False
+        damage = state.setdefault("door_damage",{})
+        damage[dest] = damage.get(dest,0)+max(1,player_stat_value("atk"))
+        game_fx("mine")
+        if damage[dest] < 6+4*starter_cave_difficulty():
+            return False
+        lockpicking_unlock(state["locks"],dest)
+        return True
 
     def cave_search_door():
         state = starter_cave_state
@@ -23,17 +38,24 @@ init 2 python:
         if index>=4 or not gear_roll(12):
             return False
         x,y = rooms[here]["map_pos"]
-        sides = [("left",-150),("right",150)]
+        if rooms[here].get("treasure"):
+            return False
+        if "depth" in rooms[here] and rooms[here]["depth"] >= rooms["guardian_hall"]["depth"]:
+            return False
+        sides = [("left",-150,0),("right",150,0),("forward",0,-150),("back",0,150)]
         renpy.random.shuffle(sides)
-        for direction,dx in sides:
-            if direction in rooms[here]["links"] or any(abs(r["map_pos"][0]-x-dx)<120 and abs(r["map_pos"][1]-y)<120 for r in rooms.values()):
+        for direction,dx,dy in sides:
+            if direction in rooms[here]["links"] or any(abs(r["map_pos"][0]-x-dx)<120 and abs(r["map_pos"][1]-y-dy)<120 for r in rooms.values()):
+                continue
+            if any(abs(r["map_pos"][0]-x-dx)+abs(r["map_pos"][1]-y-dy)<=150
+                   for k,r in rooms.items() if k!=here):
                 continue
             key = "vault%d"%index
             extras = ["health_stash","mana_stash","coin_purse"]
             renpy.random.shuffle(extras)
             finds = [key+"_"+k for k in ["common_chest"]+extras[:renpy.random.randint(1,3)]]
-            rooms[key] = dict(name=_("Потайная кладовая"),vault=finds,links={"back":here},
-                map_pos=(x+dx,y),color="#261b32",background="images/locations/dungeons/plain_forward.webp")
+            rooms[key] = dict(name=_("Потайная кладовая"),vault=finds,links={starter_cave_opposite[direction]:here},
+                map_pos=(x+dx,y+dy),color="#261b32",background="images/locations/dungeons/plain_forward.webp")
             rooms[here]["links"][direction] = key
             for finding in finds:
                 state["findings"][finding] = "found"
@@ -58,11 +80,12 @@ init 2 python:
 
     def cave_double_tap(dest):
         now = cave_clock.monotonic()
-        last,stamp = renpy.get_screen_variable("last_tap",screen="starter_cave_map")
+        last,stamp = renpy.get_screen_variable("last_tap",screen="dungeon_floor_plan")
         if last==dest and 0<=now-stamp<=.45:
-            renpy.set_screen_variable("last_tap",(None,0),screen="starter_cave_map")
+            renpy.set_screen_variable("last_tap",(None,0),screen="dungeon_floor_plan")
+            renpy.hide_screen("dungeon_floor_plan")
             return ("route",dest)
-        renpy.set_screen_variable("last_tap",(dest,now),screen="starter_cave_map")
+        renpy.set_screen_variable("last_tap",(dest,now),screen="dungeon_floor_plan")
 
     def cave_route(dest):
         path = cave_path(dest)

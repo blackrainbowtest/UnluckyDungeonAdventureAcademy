@@ -31,9 +31,11 @@ testcase cave_rules_check:
 
 testcase cave_map_tap:
     run Start("starter_cave_random_smoke_start")
+    click id "starter_cave_map_open"
     click id "cave_node_ore_corridor"
     click id "cave_node_ore_corridor"
-    pause until id "starter_cave_map_current_ore_corridor" timeout 4
+    pause until eval starter_cave_state["room"]=="ore_corridor" timeout 4
+    assert not screen "dungeon_floor_plan"
 
 label debug_grounds_start:
     $ day_01_completed = True
@@ -86,9 +88,10 @@ testcase cave_vault_debug:
     run Start("cave_vault_start")
     click id "starter_cave_inspect"
     advance until screen "starter_cave_map"
-    assert id "starter_cave_door"
+    assert id ("starter_cave_door_"+starter_cave_opposite[next(iter(starter_cave_current_rooms()["vault0"]["links"]))])
     assert eval cave_path("vault0") is None
-    click id "starter_cave_door"
+    click id ("starter_cave_door_"+starter_cave_opposite[next(iter(starter_cave_current_rooms()["vault0"]["links"]))])
+    click id "door_pick"
     run Function(lockpicking_session.set_angle,lockpicking_session.record["target_angle"])
     click id "lockpicking_turn"
     pause until id "starter_cave_harvest" timeout 15
@@ -96,7 +99,23 @@ testcase cave_vault_debug:
     click id "starter_cave_harvest"
     pause until id "room_claim" timeout 15
     click id "room_claim"
-    pause until id "starter_cave_back"
+    pause until id "starter_cave_map_open"
     assert eval starter_cave_room_finding("vault0")!="vault0_common_chest"
-    click id "starter_cave_back"
+    click id ("starter_cave_"+next(iter(starter_cave_current_rooms()["vault0"]["links"])))
     assert eval starter_cave_state["room"]=="inner_passage"
+
+testcase cave_force_smoke:
+    run Start("starter_cave_random_smoke_start")
+    run SetDict(starter_cave_current_rooms()["guardian_hall"],"locked_door",True)
+    run SetDict(player["stats"],"atk",30)
+    click id "starter_cave_forward"
+    click id "starter_cave_forward"
+    assert eval cave_path("guardian_hall") is None
+    click id ("starter_cave_door_"+starter_cave_opposite[starter_cave_current_rooms()["guardian_hall"]["retreat"]])
+    click id "door_cancel"
+    assert eval cave_door_locked("guardian_hall")
+    click id ("starter_cave_door_"+starter_cave_opposite[starter_cave_current_rooms()["guardian_hall"]["retreat"]])
+    click id "door_force"
+    advance until id "starter_cave_fight"
+    assert eval not cave_door_locked("guardian_hall") and starter_cave_state["room"]=="guardian_hall"
+    assert eval nyra_energy["regular"]==energy_capacity-2

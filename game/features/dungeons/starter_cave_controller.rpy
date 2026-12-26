@@ -96,12 +96,18 @@ label starter_cave_explore:
     elif cave_action == "route":
         $ cave_route(cave_target)
     elif cave_action == "door":
-        if not inventory_has("lockpick"):
-            $ renpy.notify(_("Для потайной двери нужна отмычка."))
-        else:
-            call start_lockpicking(cave_target,"common",_("Потайная дверь"),starter_cave_state["locks"])
-            if _return:
-                $ starter_cave_move(cave_target)
+        $ door_active = True
+        while door_active and cave_door_locked(cave_target) and not starter_cave_room_enemy(cave_here):
+            call screen cave_door_choice(cave_target)
+            if _return == "pick":
+                call start_lockpicking(cave_target,"common",_("Запертая дверь"),starter_cave_state["locks"])
+                $ door_active = False
+            elif _return == "force":
+                $ cave_force_door(cave_target)
+            else:
+                $ door_active = False
+        if not cave_door_locked(cave_target):
+            $ starter_cave_move(cave_target)
     elif cave_action == "inspect":
         $ cave_description = starter_cave_discover(cave_target)
         if cave_search_door():

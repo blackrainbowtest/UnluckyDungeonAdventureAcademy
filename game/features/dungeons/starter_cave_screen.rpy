@@ -129,7 +129,6 @@ style starter_cave_finding_status:
 
 
 screen starter_cave_map():
-    default last_tap = (None,0)
     $ current_room = starter_cave_state["room"]
     $ rooms = starter_cave_current_rooms()
     $ markers = {}
@@ -138,7 +137,9 @@ screen starter_cave_map():
             $ markers[room_id] = ("boss.webp", "◆", "#E2C681", (10, 10), 1.0)
         $ finding_id = starter_cave_room_finding(room_id)
         $ status = starter_cave_state["findings"].get(finding_id)
-        if cave_door_locked(room_id):
+        if room.get("treasure") and starter_cave_room_enemy(room_id):
+            $ markers[room_id] = ("chest.webp","", "#ffce58",(39,39),1.)
+        if cave_door_locked(room_id) and not room.get("boss"):
             $ markers[room_id] = ("lock.webp","", "#ffce58",(39,39),1.)
         if status and room_id not in markers:
             $ finding_icon = starter_cave_findings[finding_id]["map_icon"]
@@ -172,9 +173,30 @@ screen cave_travel_link(room_id,room,direction,travel_width,interactive):
         $ route_label = _("короткий путь") if risk == max(room["route_risks"].values()) else (_("усиленные враги") if risk else _("длинный путь"))
         $ direction_label = "{} · {}".format(renpy.translate_string(direction_label), renpy.translate_string(route_label))
     if cave_door_locked(destination):
-        use travel_button("starter_cave_door",_("Взломать дверь"),Return(("door",destination)),travel_width,enabled=interactive)
+        if not starter_cave_room_enemy(room_id):
+            use travel_button("starter_cave_door_"+direction,renpy.translate_string(direction_label)+_(" · Замок"),Return(("door",destination)),travel_width,enabled=interactive)
     else:
         if starter_cave_current_rooms()[destination].get("vault"):
             $ direction_label = _("В кладовую")
-        use travel_button("starter_cave_" + direction, direction_label,
+        if can_move or not interactive:
+            use travel_button("starter_cave_" + direction, direction_label,
                       Return(("move", destination)), travel_width, direction=direction, enabled=can_move)
+
+screen cave_door_choice(dest):
+    modal True
+    zorder 180
+    key "game_menu" action Return("cancel")
+    add Solid("#10091eb0")
+    $ strength = max(1,player_stat_value("atk"))
+    $ remaining = 6+4*starter_cave_difficulty()-starter_cave_state.get("door_damage",{}).get(dest,0)
+    frame:
+        align (.5,.5)
+        background Frame(inventory_art+"inventory_panel.webp",85,85)
+        padding (74,64)
+        vbox:
+            spacing 22
+            text _("Запертая дверь") size 54 color "#FFD992"
+            text _("Прочность [remaining]  ·  Атака Найры [strength]") size 34
+            textbutton _("Выбить · ударить") id "door_force" style "modal_primary_button" xfill True action Return("force")
+            textbutton _("Вскрыть отмычкой") id "door_pick" style "modal_action_button" xfill True sensitive inventory_has("lockpick") action Return("pick")
+            textbutton _("Отойти") id "door_cancel" style "modal_action_button" xfill True action Return("cancel")
