@@ -105,26 +105,6 @@
 | --- | --- |
 | `game/images/ui/hud/hud_quests.png` | Журнал или свиток заданий для верхней панели. |
 | `game/images/ui/hud/hud_quests_hover.png` | Подсвеченный кадр той же иконки. |
-| `game/images/ui/actions/room_bed.png` | Кровать Найры с подушкой. |
-| `game/images/ui/actions/room_computer.png` | Монитор с открытой энциклопедией. |
-| `game/images/ui/actions/room_bookshelf.png` | Несколько книг на полке. |
-| `game/images/ui/actions/kitchen_counter.png` | Кухонный столик с доской и ножом. |
-| `game/images/ui/actions/academy_timetable_open.png` | Лист расписания с сеткой уроков. |
-| `game/images/ui/actions/academy_visit_lesson.png` | Раскрытая учебная тетрадь. |
-| `game/images/ui/actions/academy_short_break.png` | Звонок на перемену. |
-| `game/images/ui/actions/expedition_trade.png` | Дорожная сумка и монеты. |
-| `game/images/ui/actions/academy_trade.png` | Прилавок и мешочек монет. |
-| `game/images/ui/actions/ironclad_visit.png` | Молот и наковальня Айронклад. |
-| `game/images/ui/actions/academy_use_alchemy.png` | Алхимическая колба и ступка. |
-| `game/images/ui/actions/academy_lunch_buy.png` | Поднос с едой и монета. |
-| `game/images/ui/actions/academy_lunch_sit.png` | Стол со стулом. |
-| `game/images/ui/actions/academy_lunch_wait.png` | Песочные часы до начала занятия. |
-| `game/images/ui/actions/academy_wait_until_noon.png` | Квадратная прозрачная иконка часов. Сейчас на кнопке текст «12:00». |
-| `game/images/ui/actions/training_briefing.png` | Свиток с картой тренировочной площадки. |
-| `game/images/ui/actions/training_claim.png` | Мешочек с добычей учебного подземелья. |
-| `game/images/ui/actions/starter_cave_claim.png` | Ящик с добычей из Начальной пещеры. |
-| `game/images/ui/actions/momo_visit.png` | Портрет Момо для разговора. |
-| `game/images/ui/actions/aurelia_visit.png` | Портрет Аурелии для разговора. |
 
 ### Графика, которую уже использует игра
 
