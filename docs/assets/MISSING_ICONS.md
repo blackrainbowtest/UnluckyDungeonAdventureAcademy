@@ -7,12 +7,12 @@
 | `game/images/characters/liriel/avatars/liriel.webp` | Аватар для контактов — Лириэль |
 | `game/images/characters/merchant/avatars/merchant.webp` | Аватар для контактов — Торговец |
 | `game/images/characters/tv_presenter/avatars/tv_presenter.webp` | Аватар для контактов — Телеведущая |
-| `game/images/items/small/acid_chitin.webp` | Кислотный хитин |
+<!-- | `game/images/items/small/acid_chitin.webp` | Кислотный хитин |
 | `game/images/items/small/acid_salt.webp` | Кислотная соль |
 | `game/images/items/small/acid_venom.webp` | Кислотный яд |
 | `game/images/items/small/algae_fiber.webp` | Волокно водорослей |
 | `game/images/items/small/amber.webp` | Янтарь |
-| `game/images/items/small/amethyst.webp` | Аметист |
+| `game/images/items/small/amethyst.webp` | Аметист | -->
 | `game/images/items/small/ash_scale.webp` | Пепельная чешуя |
 | `game/images/items/small/ash_wood.webp` | Древесина ясеня |
 | `game/images/items/small/basalt.webp` | Базальт |
