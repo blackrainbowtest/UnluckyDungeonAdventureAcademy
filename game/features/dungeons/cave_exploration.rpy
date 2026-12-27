@@ -174,7 +174,7 @@ screen cave_mine(finding, spots):
                 padding (0,0)
                 background ForgeCircle(136,"#ffc13a9c")
                 action Function(cave_mine_hit,True)
-                text "✦" size 84 align (.5,.5) color "#ffffff"
+                add Transform("images/items/small/pickaxe.webp",xysize=(104,104),fit="contain") align (.5,.5)
         text "Бей по золотой метке, чтобы получить больше руды." size 32 xalign .5
 
 transform cave_drop(x,y,delay):
