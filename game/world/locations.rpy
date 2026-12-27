@@ -142,6 +142,14 @@ init python:
 
         if academy_courtyard_return_available(location):
             add("academy_route_return", _("Выйти на площадь академии"), "academy_courtyard", direction="exit")
+        if (guild_registered and not momo_morning_stage and not guild_gate_tutorial
+                and not academy_first_school_day() and squad_battle is None
+                and training_run is None and starter_cave_run is None
+                and location in ("academy_left_wing", "academy_right_wing", "academy_workshop_hall",
+                                 "academy_classroom", "dining_hall", "changing_room", "staff_room",
+                                 "dormitory_5", "director_office", "academy_alchemy")
+                and not any(route[2] == "academy_courtyard" for route in options)):
+            add("teleport_courtyard", _("Телепорт на площадь"), "academy_courtyard", direction="forward")
         return options
 
     def academy_courtyard_return_available(location_id):
