@@ -136,7 +136,11 @@ screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_b
                                     hbox:
                                         spacing 10
                                         if quest_tracked == quest_id and tab == "active":
-                                            add Transform("images/ui/quests/tracked.webp", xysize=(34, 34), fit="contain") yalign 0.5
+                                            fixed:
+                                                xysize (34,34)
+                                                yalign .5
+                                                add ForgeCircle(34,"#ff8b24")
+                                                add ForgeCircle(18,"#482538") align (.5,.5)
                                         text quest_name(quest_id) size (35 if touch else 30) color "#FFF1C1"
                                     $ category = renpy.translate_string(quest_categories[quest_definitions[quest_id]["category"]])
                                     $ badge = renpy.translate_string(_("Тест")) + " · " if quest_definitions[quest_id].get("test") else ""
