@@ -166,44 +166,6 @@
 | `game/images/items/small/wisp_core.webp` | Ядро светляка |
 | `game/images/items/small/wood.webp` | Древесина |
 | `game/images/items/small/worn_leather.webp` | Потёртая кожа |
-| `game/images/ui/actions/academy_ivar_quests.webp` | Сдать поручение Ивару |
-| `game/images/ui/actions/academy_route_return.webp` | Назад на площадь |
-| `game/images/ui/actions/academy_routes.webp` | Карта академии |
-| `game/images/ui/actions/academy_to_academy_alchemy.webp` | Алхимическая комната |
-| `game/images/ui/actions/academy_to_academy_classroom.webp` | Класс |
-| `game/images/ui/actions/academy_to_academy_courtyard.webp` | Площадь академии |
-| `game/images/ui/actions/academy_to_academy_forge.webp` | Кузня академии |
-| `game/images/ui/actions/academy_to_academy_hall.webp` | Главный корпус академии |
-| `game/images/ui/actions/academy_to_academy_left_wing.webp` | Левый корпус |
-| `game/images/ui/actions/academy_to_academy_right_wing.webp` | Правый корпус |
-| `game/images/ui/actions/academy_to_academy_workshop_hall.webp` | Холл мастерских |
-| `game/images/ui/actions/academy_to_bus_stop.webp` | Автобусная остановка |
-| `game/images/ui/actions/academy_to_dining_hall.webp` | Столовая |
-| `game/images/ui/actions/academy_to_main_gate.webp` | Главные ворота |
-| `game/images/ui/actions/aurelia_sewer.webp` | Люк в канализацию |
-| `game/images/ui/actions/corridor_courtyard.webp` | Выйти на площадь академии |
-| `game/images/ui/actions/corridor_dormitory_5_bathroom.webp` | Душевые и туалеты |
-| `game/images/ui/actions/corridor_dormitory_5_kitchen.webp` | Общая кухня |
-| `game/images/ui/actions/corridor_dormitory_5_laundry.webp` | Прачечная |
-| `game/images/ui/actions/corridor_dormitory_5_lounge.webp` | Комната отдыха |
-| `game/images/ui/actions/corridor_nyra_room.webp` | Комната Найры |
-| `game/images/ui/actions/guild_card.webp` | Гильдейская карточка |
-| `game/images/ui/actions/guild_first_invitation.webp` | Пойти с Аурелией в гильдию |
-| `game/images/ui/actions/guild_forest_clearing.webp` | Поляна серебролиста |
-| `game/images/ui/actions/guild_forest_edge.webp` | Окраина леса · лёгкая |
-| `game/images/ui/actions/guild_forest_entry.webp` | Показать пропуск гильдии |
-| `game/images/ui/actions/guild_forest_gather.webp` | Поляна · сбор ресурсов |
-| `game/images/ui/actions/guild_forest_trail.webp` | К поляне через ручей |
-| `game/images/ui/actions/guild_herb_report.webp` | Отчёт о первой вылазке |
-| `game/images/ui/actions/guild_liriel.webp` | Поговорить с Лириэль |
-| `game/images/ui/actions/guild_routes.webp` | Карта вылазок |
-| `game/images/ui/actions/guild_spider_hollow.webp` | Паучья ложбина |
-| `game/images/ui/actions/guild_stop_forest.webp` | Автобус в Лес новичков |
-| `game/images/ui/actions/guild_watchpost.webp` | К лесной сторожке |
-| `game/images/ui/actions/library_dust.webp` | Протереть полки |
-| `game/images/ui/actions/room_door.webp` | Выйти в коридор |
-| `game/images/ui/actions/room_to_class.webp` | В главный корпус |
-| `game/images/ui/actions/shared_room_to_corridor.webp` | Выйти в коридор |
 | `game/images/ui/encyclopedia/ash_salamander.webp` | Портрет для энциклопедии — Пепельная саламандра |
 | `game/images/ui/encyclopedia/basalt_construct.webp` | Портрет для энциклопедии — Базальтовый голем |
 | `game/images/ui/encyclopedia/cave_bat.webp` | Портрет для энциклопедии — Пещерная летучая мышь |
