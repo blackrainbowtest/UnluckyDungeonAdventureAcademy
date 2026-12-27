@@ -76,6 +76,8 @@ init python:
             return ()
         guests = list(dormitory_guests(destination)) if not momo_morning_stage else []
         fixed = {"academy_forge":"ironclad","academy_alchemy":"morvel","director_office":"director","academy_guild":"liriel"}
+        if destination == "academy_classroom" and lirissa_available():
+            guests.append("lirissa")
         if destination in fixed:
             guests.append(fixed[destination])
         if academy_aurelia_at_table():

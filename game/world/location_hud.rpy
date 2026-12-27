@@ -46,6 +46,8 @@ init python:
             ))
         elif location == "academy_classroom":
             activities.append(("academy_timetable_open", _("Расписание"), Show("academy_timetable_panel")))
+            if lirissa_available():
+                activities.append(("lirissa_visit", _("Поговорить с Лириссой"), Jump("lirissa_visit")))
             if quest_status("academy_library_dust") == "ready":
                 activities.append(("academy_ivar_quests", _("Сдать поручение Ивару"), Jump("academy_ivar_quests")))
             lesson = academy_attendable_slot()

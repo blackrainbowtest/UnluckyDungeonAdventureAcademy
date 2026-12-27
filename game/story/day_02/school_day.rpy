@@ -48,12 +48,16 @@ label academy_magic_lesson:
         elif magic_type("nyra") == "fire":
             lirissa "Огонь. Опять. Убавь пламя, пока фитиль не перестанет коптить. И отодвинь мою тетрадь." id lirissa_fire
         elif magic_type("nyra") == "water":
+            show lirissa embarrassed
             lirissa "Удержи каплю над чашкой. Именно над чашкой, Найра. Хвост у меня до сих пор мокрый." id lirissa_water
         elif magic_type("nyra") == "earth":
+            show lirissa laughing
             lirissa "Подними один камешек. Остальные оставь в покое. Пол тоже." id lirissa_earth
         elif magic_type("nyra") == "wind":
+            show lirissa thinking
             lirissa "Сдвинь перо на ширину пальца. Если придётся ловить конспекты, пойдёшь за ними сама." id lirissa_wind
         elif magic_type("nyra") == "lightning":
+            show lirissa angry
             lirissa "Пусти искру между медными штырями. Уши у меня в цепь не входят." id lirissa_lightning
         elif magic_type("nyra") == "dark":
             lirissa "Спрячь в тени монету. Хорошо. Теперь верни мне возможность видеть стол." id lirissa_dark
@@ -65,9 +69,11 @@ label academy_magic_lesson:
     else:
         show lirissa ice
         lirissa "Я Лирисса. В этом семестре я преподаю вам магию льда." id lirissa_intro
+        show lirissa thinking
         nyra "А в расписании ещё семь школ…" id lirissa_schedule
         show lirissa neutral
         lirissa "Я знаю. Каждый год прошу их вычеркнуть. Каждый год мне выдают новый кусок мела." id lirissa_seven
+        show lirissa worried
         lirissa "Терпеть их не могу. Но если ты выйдешь отсюда, не умея зажечь свет в тёмной пещере, это будет моя вина. Ладонь вверх." id lirissa_duty
         show lirissa light
         "Над ладонью инструктора зажёгся маленький белый огонёк."
@@ -76,9 +82,12 @@ label academy_magic_lesson:
         $ lesson_flip = renpy.random.choice((False, True))
         menu (keep_question=True, lesson=True, reverse_answers=lesson_flip):
             "Вернуть внимание к выбранной точке и дышать ровно.":
+                show lirissa smile
                 lirissa "Верно." id academy_magic_lesson_94fd5129
             "Задержать дыхание и следить за каждым движением огонька.":
+                show lirissa worried
                 lirissa "Так ты будешь отвлекаться на каждое колебание." id academy_magic_lesson_1f57f714
+        show lirissa light
         lirissa "Продолжай дышать и возвращай внимание к одной точке. Когда фокус устойчив, свет выравнивается." id academy_magic_lesson_f00b82f1
         "Найра удержала свой первый огонёк до конца упражнения."
 
