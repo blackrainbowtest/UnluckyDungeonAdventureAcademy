@@ -77,17 +77,22 @@ label morvel_spill:
     morvel "Да чтоб тебя! Я же вчера подшила этот рукав!" id morvel_spill_line_7
     show morvel casting at partner_position
     "Морвель распахивает окна взмахом руки. Розовый дымок успевает лизнуть её нос." id morvel_spill_line_9
-    show morvel teasing at partner_position
+    show morvel lovestruck at partner_position
     show nyra confused at nyra_courtyard_position
+    with Dissolve(0.2)
     morvel "Найра… А у тебя глаза всегда были такие красивые? Можно я…" id morvel_spill_line_11
+    show morvel pounce at partner_position:
+        zoom 1.0
+        easein 0.28 xcenter 1340 zoom 1.37
     show nyra stop at nyra_courtyard_position
     nyra "Воу-воу! Знаете, я, пожалуй, сегодня оставлю вас одну." id morvel_spill_line_12
-    show morvel serious at partner_position
-    morvel "Хорошая мысль. Прикрой за собой дверь. Я повешу табличку." id morvel_spill_line_14
-    hide nyra with dissolve
-    "За спиной щёлкает замок. На двери проступают слова «Проветривание. До завтра»." id morvel_spill_line_15
     $ morvel_spill_day = calendar_elapsed_days()
     $ world_state["current_location"] = "academy_workshop_hall"
+    $ workshop = location_database["academy_workshop_hall"]
+    scene expression location_backdrop(workshop["background"], workshop["name"])
+    with Dissolve(0.25)
+    morvel "Хорошая мысль. Прикрой за собой дверь. Я повешу табличку." id morvel_spill_line_14
+    "За спиной щёлкает замок. На двери проступают слова «Проветривание. До завтра»." id morvel_spill_line_15
     return
 
 label morvel_apology:
