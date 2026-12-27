@@ -124,6 +124,9 @@ init python:
 
         for title, destination in academy_building_links.get(location, ()):
             enabled = destination is not None and (destination not in academy_lesson_unlocks or academy_location_available(destination))
+            if destination == "academy_alchemy" and morvel_lab_closed():
+                enabled = False
+                title = _("Алхимия · до завтра закрыто")
             if location == "beginner_forest" and destination == "bus_stop":
                 enabled = beginner_forest_can_return()
             direction = "exit" if destination == "academy_courtyard" or (destination == "academy_hall" and location != "academy_courtyard") else "enter"
