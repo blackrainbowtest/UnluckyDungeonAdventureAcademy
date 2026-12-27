@@ -279,6 +279,10 @@ init python:
             raise renpy.IgnoreEvent()
 
 screen alchemy_drawing(potion):
+    on "show" action SetField(config, "skipping", None)
+    key "skip" action NullAction()
+    key "toggle_skip" action NullAction()
+    key "fast_skip" action NullAction()
     modal True
     zorder 154
     default circle = AlchemyCircle(potion)

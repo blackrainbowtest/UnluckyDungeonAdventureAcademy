@@ -387,6 +387,8 @@ init python:
             rolls = starter_cave_state.setdefault("cache_rolls",{})
             if finding_id not in rolls:
                 pool = ((item_id,amount),) if item_id else ()
+                if "gold_range" in finding:
+                    gold = renpy.random.randint(*finding["gold_range"]) + 2 * max(0, starter_cave_difficulty() - 1)
                 rolls[finding_id] = exploration_loot("cache",pool,gold,starter_cave_difficulty(),True)
             gold,items = rolls[finding_id]
             if not inventory_can_exchange({},items):

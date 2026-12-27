@@ -74,18 +74,32 @@ screen squad_picker(squad_view, panel_width, panel_height):
                 vbox:
                     spacing 12
                     for npc_id in friends:
-                        $ title = "{} · {}".format(squad_display_name(npc_id), renpy.translate_string(squad_roles[npc_id][0]))
-                        if npc_id in squad_members:
-                            $ title += " · " + renpy.translate_string(_("В отряде"))
+                        $ bond = character_friendship(npc_id)
                         button:
                             id ("squad_invite_" + npc_id)
-                            style "inventory_tab_button"
-                            xfill True
-                            yminimum 74
+                            background modal_surface("#2a1b38","#956ab4","#624472")
+                            hover_background modal_surface("#493060","#ffda91","#a67451")
+                            xsize (panel_width - 360)
+                            padding (24,16)
                             hbox:
-                                spacing 18
+                                spacing 32
+                                add character_portrait(npc_id) xysize (146,146) yalign .5
+                                vbox:
+                                    spacing 8
+                                    xsize 650
+                                    text squad_display_name(npc_id) size 38 color "#fff1da"
+                                    hbox:
+                                        spacing 14
+                                        text renpy.translate_string(_("Ур. {}")).format(member_level(npc_id)) size 30 color "#ffd990"
+                                        add game_art(character_heart) xysize (36,36)
+                                        text "[bond]%" size 30 color "#ff9eca"
+                                    bar value StaticValue(bond,100) xysize (590,12) left_bar Solid("#ec87b4") right_bar Solid("#523557") thumb None
                                 use school_badge(magic_type(npc_id))
-                                text title size 35 yalign .5
+                                vbox:
+                                    yalign .5
+                                    text squad_roles[npc_id][0] size 32 color "#dec3ff"
+                                    if npc_id in squad_members:
+                                        text _("В отряде") size 28 color "#9ae9cb"
                             action [SetDict(squad_view,"arrival",npc_id), Function(squad_assign, squad_view["picker"] - 1, npc_id), SetDict(squad_view, "picker", None)]
 
 init python:
@@ -466,14 +480,18 @@ screen growth_body(owner,open_skills=False):
                             $ equipped = combat_passive_selected(owner)==key
                             $ invested = character_skill_ranks.get(key,0)+draft.get(key,0)
                             $ chance = combat_passive_chance(owner,key)+2*draft.get(key,0)
-                            hbox:
-                                spacing 20
-                                add squad_passive_art(effect) xysize (90,90) yalign .5
-                                vbox:
-                                    xsize 1010
-                                    text "{}{} · {}/{} · {}%".format("✓ " if equipped else "",renpy.translate_string(name),invested,growth_skill_cap,chance) size 36 color "#FFE2A3"
-                                    text renpy.translate_string(description) size 29 color "#E9DCEF"
-                                use growth_controls(owner,draft,key,can_edit,skill_left>0 and invested<growth_skill_cap)
+                            frame:
+                                background Solid("#563950" if equipped else "#271D38")
+                                padding (18,14)
+                                hbox:
+                                    spacing 20
+                                    add squad_passive_art(effect) xysize (90,90) yalign .5
+                                    vbox:
+                                        xsize 965
+                                        text "{}{} · {}/{} · {}%".format("✓ " if equipped else "",renpy.translate_string(name),invested,growth_skill_cap,chance) size 36 color "#FFE2A3"
+                                        bar value StaticValue(invested, growth_skill_cap) xsize 930 ysize 8 left_bar Solid("#EDBF73") right_bar Solid("#594868")
+                                        text renpy.translate_string(description) size 29 color "#E9DCEF"
+                                    use growth_controls(owner,draft,key,can_edit,skill_left>0 and invested<growth_skill_cap)
                     else:
                         grid 2 5:
                             spacing 16

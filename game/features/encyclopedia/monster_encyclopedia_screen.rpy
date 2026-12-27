@@ -177,7 +177,7 @@ screen encyclopedia_monster_summary(monster_id, portrait_size):
 screen encyclopedia_glyph(filename, symbol, side, tint):
     fixed:
         xysize (side, side)
-        add Transform(game_art(encyclopedia_art + filename), xysize=(side, side), fit="contain")
+        add Transform(game_art(monster_icon_file(filename)), xysize=(side, side), fit="contain")
 
 style encyclopedia_control is button:
     yminimum 78

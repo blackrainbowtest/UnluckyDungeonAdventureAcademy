@@ -3,27 +3,29 @@ label academy_guild_alchemy_lesson:
     if not guest_lesson:
         jump academy_location
     scene academy_classroom_bg
-    show expression academy_instructor_art["alchemy"] as lesson_instructor at partner_position
+    $ nyra_meet_character("morvel")
+    show morvel neutral at partner_position
     show nyra thinking at nyra_courtyard_position
     window auto
     "На подносе лежат два гербарных стебля. К каждому привязана бирка с одной и той же надписью: «Проверить»."
-    show expression academy_instructor_art["alchemy"] as lesson_instructor at guild_companion_slide
+    show morvel teasing at guild_companion_slide
     show momo awkward at partner_enter
     momo "Я бы выбрала левый. Мне кажется, лекарственная трава должна выглядеть… уверенно."
     nyra "А трава справа что сделала такого, чтобы потерять твоё доверие?"
     momo "У неё листья круглые и лоснятся. Как будто она уже знает ответ и не хочет делиться."
     hide momo
-    show expression academy_instructor_art["alchemy"] as lesson_instructor at partner_position
-    instructor "У одного образца листья идут попарно. Переверните их. Что нужно искать у серебролиста?"
+    show morvel silverleaf at partner_position
+    morvel "У одного образца листья идут попарно. Переверните их. Что нужно искать у серебролиста?" id academy_guild_alchemy_lesson_51e599f8
     $ lesson_flip = renpy.random.choice((False, True))
     menu (keep_question=True, lesson=True, reverse_answers=lesson_flip):
         "Парные листья с серебристой нижней стороной":
-            instructor "Верно. И на растении отметьте, где вы срежете листья, чтобы оно отросло."
+            show morvel smile
+            morvel "Верно. И на растении отметьте, где вы срежете листья, чтобы оно отросло." id academy_guild_alchemy_lesson_05f9b27e
         "Круглые листья по одному вдоль стебля":
-            instructor "Переверни оба образца. У нужного листья сидят попарно, снизу видно серебристый ворс."
+            morvel "Переверни оба образца. У нужного листья сидят попарно, снизу видно серебристый ворс." id academy_guild_alchemy_lesson_6342e976
             show nyra curious
             nyra "Теперь вижу. У второго и форма другая, и листья один за другим."
-    hide lesson_instructor
+    hide morvel
     show momo thinking at partner_enter, sprite_happy
     momo "Значит, листья срезаем, корень оставляем. А когда я завариваю траву, почему дома говорят: не трогай чайник?"
     nyra "Может, он тоже должен отрасти."
@@ -38,26 +40,29 @@ label academy_guild_combat_lesson:
     $ guest_lesson = academy_classroom_lesson("combat")
     if not guest_lesson:
         jump academy_location
+    $ nyra_meet_character("tideborn")
     scene academy_classroom_bg
-    show expression academy_instructor_art["combat"] as lesson_instructor at guild_companion_position
+    show tideborn neutral at guild_companion_position
     show aurelia explaining at partner_position
     show nyra listening at nyra_courtyard_position
     window auto
-    "Инструктор разложил на полу маты. Узкая полоса между ними изображала ручей, два деревянных кружка — мокрые камни."
+    "Капитан Тайдборн разложил на полу маты. Узкая полоса между ними изображала ручей, два деревянных кружка — мокрые камни." id academy_guild_combat_lesson_efe30b4b
     aurelia "Мне велели изобразить ученицу, которая осталась на скользких камнях. Я в этом упражнении очень убедительна. У меня был натурный опыт."
     nyra "Это связано с третьей ступенькой у фонаря?"
     show aurelia confused
     aurelia "У меня больше одного натурного опыта, Найра."
     hide aurelia
-    show expression academy_instructor_art["combat"] as lesson_instructor at partner_position
-    instructor "Союзнице нужно дать пройти обратно. Где встанешь?"
+    show tideborn neutral at partner_position
+    tideborn "Найра, прикрой отход союзницы. Где встанешь?" id academy_guild_combat_lesson_5b9a42fd
     $ lesson_flip = renpy.random.choice((False, True))
     menu (keep_question=True, lesson=True, reverse_answers=lesson_flip):
         "На сухом берегу, сбоку от пути отхода":
-            instructor "Хорошо. Она видит тебя и может отступить."
+            show tideborn approving
+            tideborn "Верно. Она видит тебя, а путь к берегу свободен." id academy_guild_combat_lesson_aba7e2c6
         "Рядом с союзницей на мокром камне":
-            instructor "С камня вам придётся слезать вдвоём. Встань сбоку на берегу и оставь ей проход."
-    hide lesson_instructor
+            show tideborn command
+            tideborn "Стой! Теперь с камня придётся снимать обеих. На берег, шаг в сторону. Оставь ей проход." id academy_guild_combat_lesson_1c5ef87a
+    hide tideborn
     show aurelia warm_smile at partner_enter
     aurelia "В лесу сделаем так же. Если придётся сражаться, я прикрою тебе отход и смогу тебя подлечить. Если можно просто уйти, уйдём."
     nyra "Мне нравится план, в котором часть плана — возможность его прекратить."
@@ -69,28 +74,38 @@ label academy_guild_history_lesson:
     if not guest_lesson:
         jump academy_location
     scene academy_classroom_bg
-    show expression academy_instructor_art["history"] as lesson_instructor at guild_companion_position
+    $ nyra_meet_character("cael")
+    show cael neutral at guild_companion_position
     show momo thinking at partner_position
     show nyra curious at nyra_courtyard_position
     window auto
-    "На старой карте у переправы виднелись две зарубки. Инструктор предложил отметить короткую дорогу к воротам."
+    if "history" not in academy_completed_subjects:
+        cael "Меня зовут Каэль. Когда я вступил в Орден Бездонного Света, мне первым делом вручили карту. Я держал её вверх ногами." id cael_intro
+    elif cael_map_joke:
+        show cael smile
+        cael "Найра, сегодня карту держишь ты. Если выйдем к кухне, первую победу над голодом делим поровну." id cael_break_27
+        $ cael_map_joke = False
+    show cael map
+    "На старой карте у переправы виднелись две зарубки. Каэль попросил показать короткую дорогу к воротам." id academy_guild_history_lesson_44579931
     momo "Я бы нарисовала стрелку прямо на воротах. Чтобы уж точно не перепутать."
     nyra "Когда уже видишь ворота, половину работы стрелка, считай, пропустила."
     hide momo
-    show expression academy_instructor_art["history"] as lesson_instructor at partner_position
+    show cael map at partner_position
     if beginner_forest_stream_passed:
         nyra "В лесу я видела такие зарубки у ручья. Они заметны с воды, когда ищешь дорогу обратно."
-        instructor "Так и есть. Эти метки ставили со стороны возвращения. Передайте карту дальше."
+        cael "Верно, Найра. Ты заметила то, что я в первый раз пропустил. С берега этих зарубок не видно." id academy_guild_history_lesson_0e434b44
     else:
-        instructor "Метки ставили на развилке со стороны возвращения. Запомните их расположение и поищите, если будете проходить мимо ручья."
-    hide lesson_instructor
+        cael "Когда дойдёшь до ручья, обернись на развилке. С тропы зарубок не видно, а с воды они укажут путь домой." id academy_guild_history_lesson_f4b2ed91
+    show cael smile
+    cael "Первую зарубку сделал наш проводник. Вторую, пониже, его дочь. Ей было семь, и из лодки она папину метку не видела." id cael_marks
+    cael "С тех пор я прошу самого маленького в отряде проверить дорогу. Момо, доверю тебе карту?" id cael_guide
+    hide cael
     show momo proud at partner_enter, sprite_happy
     momo "Хорошо. Стрелку на нашей двери я всё равно нарисую. Если опоздаю к ужину, буду знать, кого будить."
     $ academy_finish_lesson(guest_lesson)
     if not guild_gate_hint_seen and not beginner_forest_first_ride and beginner_forest_can_leave() and quest_completed("academy_story_history"):
         $ guild_gate_hint_seen = True
         hide momo
-        hide lesson_instructor
         show aurelia greeting at partner_enter
         aurelia "Найра, давай поторопимся, пока ходит автобус! Открой глобальную карту и нажми на главные ворота."
         $ guild_gate_tutorial = True

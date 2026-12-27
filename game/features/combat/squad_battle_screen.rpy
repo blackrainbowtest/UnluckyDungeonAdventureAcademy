@@ -34,6 +34,8 @@ init python:
     def squad_battle_sprite(battle, unit):
         if unit["side"] == "ally":
             pose = combat_pose(battle.visual, unit)
+            if unit["entity"] == "aurelia" and not character_sprite_path("aurelia",pose):
+                pose = "worried" if pose in ("combat_hurt","combat_defeated") and character_sprite_path("aurelia","worried") else "neutral"
             return game_art(character_sprite_path(unit["entity"], pose))
         monster_id = unit["entity"]
         if not unit["hp"] and (not battle.visual or battle.visual["impact"]):
@@ -50,6 +52,8 @@ init python:
                 return tag + " " + pose
             return missing_art
         art = enemy_combat_art(monster_id)
+        if not art and monster_id in ("forest_queen","silk_spider"):
+            art = enemy_combat_art("venom_spider")
         if monster_id == "cave_bat":
             return dungeon_enemy_image(monster_id)
         return Transform(art, xzoom=-1) if art else missing_art
@@ -82,7 +86,7 @@ init python:
             return _("Заклинания")
         if action == "heal":
             if actor["key"] == "aurelia" and not battle.dark_aspect(actor):
-                title = _("Исцеление Светом")
+                title = _("Свет и очищение")
             return "{} · {} MP".format(renpy.translate_string(title), aw_mana(actor,combat_heal_cost))
         return renpy.translate_string(title)
 

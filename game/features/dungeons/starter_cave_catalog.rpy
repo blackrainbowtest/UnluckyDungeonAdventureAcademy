@@ -112,7 +112,7 @@ define starter_cave_findings = {
         "description": _("На земле лежит потёртый кошелёк."),
         "depleted_text": _("Кошелёк пуст."),
         "action": _("Подобрать кошелёк"),
-        "gold": 1, "map_icon": "purse.webp",
+        "gold_range": (3, 8), "map_icon": "purse.webp",
     },
     "travelers_skeleton": {
         "notice": _("Найден скелет путешественника"),

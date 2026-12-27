@@ -30,9 +30,14 @@ screen travel_button(button_id, title, travel_action, width, direction=None, ena
                 elif enabled and direction and not (icon_path and renpy.loadable(icon_path)):
                     add Transform("images/ui/dungeon_map/arrow.svg", rotate=travel_arrows.get(direction,90), rotate_pad=False, xysize=(badge_size-6,badge_size-6)) align (.5,.5)
                 elif enabled:
-                    add Transform(game_art(icon_path), xysize=(badge_size, badge_size), fit="contain") align (0.5, 0.5)
+                    add Transform(game_art(icon_path), xysize=(badge_size-6, badge_size-6), fit="contain") align (0.5, 0.5)
+                elif icon_path and renpy.loadable(icon_path):
+                    add Transform(icon_path, xysize=(badge_size-6,badge_size-6), fit="contain", alpha=.65) align (.5,.5)
+                    add "images/ui/hud/ui_lock.webp" xysize (26,26) align (1.,1.)
                 else:
                     add Transform("images/ui/hud/ui_lock.webp", xysize=(badge_size - 14, badge_size - 14)) align (0.5, 0.5)
+                if enabled and guided and not (momo_morning_stage or guild_gate_tutorial):
+                    add ForgeCircle(16,"#ff8b24") align (1.,0.)
 
             text label:
                 yalign 0.5
@@ -71,6 +76,10 @@ init python:
             return ()
         guests = list(dormitory_guests(destination)) if not momo_morning_stage else []
         fixed = {"academy_forge":"ironclad","academy_alchemy":"morvel","director_office":"director","academy_guild":"liriel"}
+        if destination == "academy_classroom" and cael_available():
+            guests.append("cael")
+        if destination == "academy_classroom" and lirissa_available():
+            guests.append("lirissa")
         if destination in fixed:
             guests.append(fixed[destination])
         if academy_aurelia_at_table():

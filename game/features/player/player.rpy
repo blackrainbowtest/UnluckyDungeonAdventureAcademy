@@ -113,7 +113,7 @@ init python:
         def equipped(key):
             return equipment_bonus(key) if gear is None else gear.get(key,0)
         bonus = momo_bond_attack if stat == "atk" and momo_bond_earned else 0
-        value = player_base_stat(stat) + pending_points + bonus + equipped(stat) + daily_food_bonuses.get(stat, 0) + (satiety_bonus("nyra", stat) if fed else 0)
+        value = player_base_stat(stat) + pending_points + bonus + equipped(stat) + (daily_food_bonuses.get(stat, 0) + satiety_bonus("nyra", stat) if fed else 0)
         if stat == "luck":
             value = value * (100 + equipped("luck_percent")) // 100
         return max(0, value)
@@ -148,7 +148,7 @@ init python:
     def player_apply_food(bonuses):
         for stat, value in bonuses.items():
             if stat == "energy":
-                energy_restore(value)
+                energy_add_bonus(value)
                 continue
             increase = value - daily_food_bonuses.get(stat, 0)
             if increase <= 0:

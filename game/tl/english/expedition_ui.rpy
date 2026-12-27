@@ -1551,8 +1551,11 @@ translate english strings:
     old "Левое крыло"
     new "Left wing"
 
-    old "Леон"
-    new "Leon"
+    old "Каэль"
+    new "Cael"
+
+    old "Белый лис, паладин Ордена Бездонного Света. Преподаёт историю академии. Бережёт старые карты и помнит имена тех, кто прокладывал тропы."
+    new "A white fox and paladin of the Order of the Abyssal Light. He teaches academy history, preserves old maps and remembers the names of the trailblazers."
 
     old "Лепёшка охотника"
     new "Hunter’s Flatbread"
@@ -1668,8 +1671,11 @@ translate english strings:
     old "Мимик побеждён. Найра забирает добычу."
     new "Mimic defeated. Nyra collects the loot."
 
-    old "Мира"
-    new "Mira"
+    old "Капитан Тайдборн"
+    new "Captain Tideborn"
+
+    old "Паладин королевства и преподаватель боя. Отец Серафины Тайдборн. Участвовал в войне тридцать лет назад."
+    new "A royal paladin and combat instructor. Father of Seraphina Tideborn. He fought in the war thirty years ago."
 
     old "Мне ещё рано переодеваться."
     new "It’s too early to change."
@@ -2676,8 +2682,11 @@ translate english strings:
     old "Руки побереги. Они тебе ещё у наковальни понадобятся."
     new "You'll need them at the anvil."
 
-    old "Рута"
-    new "Ruta"
+    old "Виразита"
+    new "Vyrazitha"
+
+    old "Драконица, путешественница и преподавательница монстроведения. Ведёт два полевых дневника. Второй пахнет чесноком."
+    new "A dragonkin traveler who teaches Monster Studies. She keeps two field journals. The second smells of garlic."
 
     old "Ручей"
     new "Stream"
@@ -2823,8 +2832,11 @@ translate english strings:
     old "Сегодня обойдусь без тренировки."
     new "I'm not going to practice today."
 
-    old "Селена"
-    new "Selena"
+    old "Лирисса"
+    new "Lirissa"
+
+    old "Белая лисица, хранительница Лунного равновесия. Преподаёт все школы магии. Терпеть не может семь из восьми."
+    new "A white fox and Keeper of the Lunar Balance. She teaches all eight schools of magic. She can’t stand seven of them."
 
     old "Сердце"
     new "Heart"
@@ -3116,9 +3128,6 @@ translate english strings:
 
     old "Сюжет · "
     new "Story · "
-
-    old "Тавин"
-    new "Tavin"
 
     old "Так вот чем ты решила меня приворожить. Запишу пропорции."
     new "So that's what you decided to bewitch me, I'll write down the proportions."

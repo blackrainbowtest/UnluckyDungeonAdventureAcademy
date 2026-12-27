@@ -137,3 +137,6 @@ translate english strings:
     new "What's in the pink bottle? (Lab closes until tomorrow)"
     old "Алхимия · до завтра закрыто"
     new "Alchemy · Closed until tomorrow"
+
+translate english morvel_lab_after_silverleaf:
+    morvel "You already know how to identify silverleaf. Now I'll show you how to use it."

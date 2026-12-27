@@ -245,6 +245,12 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                             if (item_id in tonic_items or item_id in ("health_potion","mana_potion","energy_drink")) and len(selected_stack)>2:
                                 text alchemy_caption(selected_stack[2],item_id) size 28 color "#91F5DE"
                             if equipment_is_unit(selected_stack):
+                                $ worn_by = equipment_wearer(selected_stack)
+                                if worn_by:
+                                    hbox:
+                                        spacing 18
+                                        add Transform(character_portrait(worn_by), xysize=(86,86), fit="contain")
+                                        text squad_display_name(worn_by) yalign .5 color "#FFD992" size 34
                                 use equipment_item_attributes(selected_stack)
                             elif item.get("uses"):
                                 $ uses = inventory_tool_uses(selected_stack)

@@ -328,6 +328,10 @@ transform forge_rebound:
     ease .19 rotate -80. yoffset -145 alpha 0.
 
 screen forge_minigame(job):
+    on "show" action SetField(config, "skipping", None)
+    key "skip" action NullAction()
+    key "toggle_skip" action NullAction()
+    key "fast_skip" action NullAction()
     modal True
     zorder 180
     default finishing = False

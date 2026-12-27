@@ -25,20 +25,20 @@ translate english academy_guild_alchemy_lesson_e07f95a8:
 # game/story/day_03/guild_lessons.rpy:17
 translate english academy_guild_alchemy_lesson_51e599f8:
 
-    # instructor "У одного образца листья идут попарно. Переверните их. Что нужно искать у серебролиста?"
-    instructor "One sample has two leaves. Turn them over. What do you look for in a silver leaf?"
+    # morvel "У одного образца листья идут попарно. Переверните их. Что нужно искать у серебролиста?"
+    morvel "One sample has leaves growing in pairs. Turn them over. What should you look for on silverleaf?"
 
 # game/story/day_03/guild_lessons.rpy:21
 translate english academy_guild_alchemy_lesson_05f9b27e:
 
-    # instructor "Верно. И на растении отметьте, где вы срежете листья, чтобы оно отросло."
-    instructor "And on the plant, mark where you're going to cut the leaves so that it grows back."
+    # morvel "Верно. И на растении отметьте, где вы срежете листья, чтобы оно отросло."
+    morvel "Correct. Now mark where you would cut the leaves so the plant can grow back."
 
 # game/story/day_03/guild_lessons.rpy:23
 translate english academy_guild_alchemy_lesson_6342e976:
 
-    # instructor "Переверни оба образца. У нужного листья сидят попарно, снизу видно серебристый ворс."
-    instructor "Turn over both samples. The right leaves sit in pairs, you can see a silver pile from the bottom."
+    # morvel "Переверни оба образца. У нужного листья сидят попарно, снизу видно серебристый ворс."
+    morvel "Turn over both samples. Look for paired leaves with fine silver hairs underneath."
 
 # game/story/day_03/guild_lessons.rpy:25
 translate english academy_guild_alchemy_lesson_8320e335:
@@ -67,8 +67,8 @@ translate english academy_guild_alchemy_lesson_ed893f32:
 # game/story/day_03/guild_lessons.rpy:46
 translate english academy_guild_combat_lesson_efe30b4b:
 
-    # "Инструктор разложил на полу маты. Узкая полоса между ними изображала ручей, два деревянных кружка — мокрые камни."
-    "The instructor laid mats on the floor, and the narrow stripe between them represented a stream, two wooden mugs - wet stones."
+    # "Капитан Тайдборн разложил на полу маты. Узкая полоса между ними изображала ручей, два деревянных кружка — мокрые камни."
+    "Captain Tideborn laid mats on the floor. The gap between them was a stream, and two wooden discs stood in for slippery rocks."
 
 # game/story/day_03/guild_lessons.rpy:47
 translate english academy_guild_combat_lesson_ae29e93a:
@@ -91,20 +91,20 @@ translate english academy_guild_combat_lesson_72c82c14:
 # game/story/day_03/guild_lessons.rpy:53
 translate english academy_guild_combat_lesson_5b9a42fd:
 
-    # instructor "Союзнице нужно дать пройти обратно. Где встанешь?"
-    instructor "Ally's got to get back in the way."
+    # tideborn "Найра, прикрой отход союзницы. Где встанешь?"
+    tideborn "Nyra, cover your ally’s retreat. Where do you take position?"
 
 # game/story/day_03/guild_lessons.rpy:57
 translate english academy_guild_combat_lesson_aba7e2c6:
 
-    # instructor "Хорошо. Она видит тебя и может отступить."
-    instructor "She can see you and she can back off."
+    # tideborn "Верно. Она видит тебя, а путь к берегу свободен."
+    tideborn "Correct. She can see you, and the way back to shore is clear."
 
 # game/story/day_03/guild_lessons.rpy:59
 translate english academy_guild_combat_lesson_1c5ef87a:
 
-    # instructor "С камня вам придётся слезать вдвоём. Встань сбоку на берегу и оставь ей проход."
-    instructor "The two of you will have to get off the rock, stand on the side of the beach and leave it a passageway."
+    # tideborn "Стой! Теперь с камня придётся снимать обеих. На берег, шаг в сторону. Оставь ей проход."
+    tideborn "Halt! Now we have to rescue both of you. Back to the bank, one step to the side. Give her room."
 
 # game/story/day_03/guild_lessons.rpy:62
 translate english academy_guild_combat_lesson_85bf6691:
@@ -121,8 +121,8 @@ translate english academy_guild_combat_lesson_64f0b139:
 # game/story/day_03/guild_lessons.rpy:76
 translate english academy_guild_history_lesson_44579931:
 
-    # "На старой карте у переправы виднелись две зарубки. Инструктор предложил отметить короткую дорогу к воротам."
-    "The old map showed two notches at the crossing, and the instructor suggested that we mark a short road to the gate."
+    # "На старой карте у переправы виднелись две зарубки. Каэль попросил показать короткую дорогу к воротам."
+    "Two notches marked the crossing on the old map. Cael asked the class to trace the shortest way back to the gates."
 
 # game/story/day_03/guild_lessons.rpy:77
 translate english academy_guild_history_lesson_a32197dc:
@@ -145,14 +145,14 @@ translate english academy_guild_history_lesson_fe944aed:
 # game/story/day_03/guild_lessons.rpy:83
 translate english academy_guild_history_lesson_0e434b44:
 
-    # instructor "Так и есть. Эти метки ставили со стороны возвращения. Передайте карту дальше."
-    instructor "It's true. They've been tagged from the return side. Pass the map on."
+    # cael "Верно, Найра. Ты заметила то, что я в первый раз пропустил. С берега этих зарубок не видно."
+    cael "Exactly, Nyra. You spotted what I missed the first time. You can’t see those marks from the bank."
 
 # game/story/day_03/guild_lessons.rpy:85
 translate english academy_guild_history_lesson_f4b2ed91:
 
-    # instructor "Метки ставили на развилке со стороны возвращения. Запомните их расположение и поищите, если будете проходить мимо ручья."
-    instructor "The tags were placed at the fork on the side of the return, so remember their location and look for them if you pass by the stream."
+    # cael "Когда дойдёшь до ручья, обернись на развилке. С тропы зарубок не видно, а с воды они укажут путь домой."
+    cael "When you reach the stream, look back at the fork. You can’t see the marks from the trail, but from the water they’ll show you the way home."
 
 # game/story/day_03/guild_lessons.rpy:88
 translate english academy_guild_history_lesson_bdcd6a90:
@@ -165,3 +165,12 @@ translate english academy_guild_history_lesson_194ac1f8:
 
     # aurelia "Найра, давай поторопимся, пока ходит автобус! Открой глобальную карту и нажми на главные ворота."
     aurelia "Nyra, let's hurry up while the bus goes! Open the global map and press the main gate."
+
+translate english cael_intro:
+    cael "My name is Cael. When I joined the Order of the Abyssal Light, the first thing they gave me was a map. I held it upside down."
+
+translate english cael_marks:
+    cael "Our guide cut the first notch. His daughter cut the second one lower down. She was seven, and she couldn’t see her father’s mark from the boat."
+
+translate english cael_guide:
+    cael "Ever since, I’ve asked the shortest member of the party to check the route. Momo, will you take the map?"

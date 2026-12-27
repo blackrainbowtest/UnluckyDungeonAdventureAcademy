@@ -34,8 +34,8 @@ init python:
         attributes = renpy.get_attributes("day01_momo_sprite")
         if attributes:
             emotion = attributes[0]
-            path = "images/characters/momo/sprites/momo_" + emotion + ".webp"
-            if renpy.loadable(path):
+            path = character_sprite_path("momo", emotion)
+            if path and renpy.loadable(path):
                 return Transform(path, crop=(150, 0, 760, 760), xzoom=-1.0)
             return missing_art
         return npc_dialogue_portraits.get("momo")

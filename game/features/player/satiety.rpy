@@ -82,7 +82,7 @@ init python:
         effects = companion_food_bonuses.setdefault(owner, {})
         for key, value in bonuses.items():
             if key == "energy":
-                energy_restore(value)
+                energy_add_bonus(value)
                 continue
             increase = value - effects.get(key, 0)
             if increase <= 0:

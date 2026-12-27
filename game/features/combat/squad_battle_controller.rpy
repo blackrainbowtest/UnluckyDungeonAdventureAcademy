@@ -7,12 +7,12 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
     $ squad_battle = SquadCombat(monster_id, starting_hp, difficulty, route_risk, support, roster=roster)
     $ squad_battle.spoils = RoomRewards(reward_kind,difficulty,patron) if reward_kind else None
     if monster_id == "cave_mimic" and reward_kind == "cave":
-        $ squad_battle.add_effect(renpy.random.choice(squad_battle.living("ally")), "tentacles")
+        $ mimic_targets = [u for u in squad_battle.living("ally") if u["key"] != "aurelia"]
+        if mimic_targets:
+            $ squad_battle.add_effect(renpy.random.choice(mimic_targets), "tentacles")
     $ squad_battle.background_kind = background_kind
     $ squad_battle.background_file = battle_location_background(background_kind)
     call dungeon_hide_expedition_scene from dungeon_after_hiding_expedition_scene
-    if background_kind != "beginner_forest_stream":
-        call combat_intro from dungeon_after_combat_intro
     $ squad_previous_quick_menu = quick_menu
     show screen squad_battle_backdrop(squad_battle)
     show screen squad_battle_scene(squad_battle)
@@ -28,6 +28,10 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
                     call screen stream_training
                     hide screen squad_battle_controls
                     $ stream_briefed = dungeon_combat_taught = True
+                elif not dungeon_combat_taught:
+                    show screen squad_battle_controls(squad_battle)
+                    call combat_intro from dungeon_after_combat_intro
+                    hide screen squad_battle_controls
                 call screen squad_battle_controls(squad_battle)
             $ squad_battle.target_mode = None
             $ squad_battle.aim_part = False
@@ -62,7 +66,6 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
     $ squad_defeated_support = squad_battle.finish(squad_outcome)
     $ squad_battle_rewards = squad_defeated_support if squad_outcome == "victory" else ()
     if squad_outcome=="victory" and squad_battle.spoils:
-        hide screen squad_battle_scene
         call room_open(squad_battle.spoils.items)
         $ room_received = squad_battle.spoils.claim()
         call room_absorb(squad_battle.spoils.items,room_received,reward_kind)
