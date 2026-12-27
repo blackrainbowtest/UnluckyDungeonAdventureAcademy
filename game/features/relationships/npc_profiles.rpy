@@ -47,7 +47,12 @@ init python:
     def character_give_food(npc_id, item_id):
         if (npc_id not in character_profiles or not character_can_act(npc_id, "gift")
                 or not item_database.get(item_id, {}).get("edible")
-                or not inventory_has(item_id) or not inventory_take_portion(item_id)):
+                or not inventory_has(item_id)):
+            return None
+        if npc_id in squad_members and npc_id in squad_roles:
+            if not inventory_consume_food(item_id, eater=npc_id):
+                return None
+        elif not inventory_take_portion(item_id):
             return None
         affinity = character_food_affinity(npc_id, item_id)
         character_note_food(npc_id, item_id, affinity)
