@@ -190,7 +190,7 @@ style input:
 
 define dialogue_choice_art = "gui/choice/"
 
-screen choice(items, question=None, question_speaker=None, question_portrait=None, keep_question=False, reverse_answers=False):
+screen choice(items, question=None, question_speaker=None, question_portrait=None, keep_question=False, reverse_answers=False, lesson=False):
     if keep_question:
         $ previous_line = renpy.last_say()
         $ question = previous_line.what
@@ -198,7 +198,7 @@ screen choice(items, question=None, question_speaker=None, question_portrait=Non
         $ question_portrait = current_npc_dialogue_portrait()
     $ touch = renpy.variant("touch")
     $ width = 1620 if touch else 1440
-    $ speaker_on_right = any(tag in character_registry and tag != "nyra" for tag in renpy.get_showing_tags())
+    $ speaker_on_right = not lesson and any(tag in character_registry and tag != "nyra" for tag in renpy.get_showing_tags())
     frame:
         xalign (0.0 if speaker_on_right else 1.0)
         xoffset (60 if speaker_on_right else -60)
@@ -212,12 +212,14 @@ screen choice(items, question=None, question_speaker=None, question_portrait=Non
             background None
             vbox:
                 spacing 14
+                if lesson and question:
+                    text question size (38 if touch else 34) color "#FFF1DC" xalign .5 text_align .5
                 text _("Выбери ответ") xalign 0.5 size (39 if touch else 35) color "#F7D79D"
                 add Transform(dialogue_choice_art + "choice_header_divider.webp", xysize=(490, 28), fit="contain") xalign 0.5
                 viewport:
                     id "choice_scroll"
                     xfill True
-                    ysize min((410 if touch else 455) if question else 745, sum(max(195 if touch else 150, 54 * (1 + len(item.caption) // 48) + 44) + 8 for item in items))
+                    ysize min(710 if lesson else (410 if touch else 455) if question else 745, sum(max(195 if touch else 150, 54 * (1 + len(item.caption) // 48) + 44) + 8 for item in items))
                     mousewheel True
                     draggable True
                     scrollbars "vertical"
@@ -237,7 +239,7 @@ screen choice(items, question=None, question_speaker=None, question_portrait=Non
                                 yminimum (195 if touch else 150)
                                 text_size (54 if touch else 48)
 
-    if question:
+    if question and not lesson:
         use dialogue_panel(question_speaker, question, portrait=question_portrait)
 
 style choice_button is button:

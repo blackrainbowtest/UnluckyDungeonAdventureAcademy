@@ -6,6 +6,7 @@ init python:
         if changed:
             days_passed = calendar_elapsed_days() - previous_day
             if days_passed > 0:
+                companion_daily_training(days_passed)
                 satiety_advance_days(days_passed, training_run is not None or starter_cave_run is not None)
             energy_reset_day()
             dungeon_reset_day()

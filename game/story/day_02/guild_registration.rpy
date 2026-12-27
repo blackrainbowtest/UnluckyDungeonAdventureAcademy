@@ -124,8 +124,8 @@ label guild_liriel_visit:
             liriel "Все указатели на месте. Отнесу их плотнику. Может, на этот раз он нарисует стрелки с обеих сторон."
         $ quest_claim(guild_spider_order)
     elif any(quest_status(key) == "ready" for key, definition in quest_definitions.items()
-            if definition.get("guild_rank") and not definition.get("story_turn_in")):
-        show screen academy_quests(board="guild_board", claim_at="academy_guild")
+            if quest_remote_claim(definition)):
+        show screen academy_quests(journal=True, claim_at="liriel")
         jump academy_location_hud
     else:
         $ rank = guild_rank()

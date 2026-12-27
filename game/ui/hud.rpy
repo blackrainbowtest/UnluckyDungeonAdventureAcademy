@@ -163,7 +163,7 @@ screen hud(story_mode=False, location_title=None):
                             alt title
                             action shortcut_action
                             sensitive (not momo_morning_stage or tutorial_inventory)
-                        if guided:
+                        if guided or (button_id=="hud_skills" and growth_pending("nyra")):
                             use tutorial_marker(shortcut_size[0] // 2, color=("#D8B7F9" if button_id == "hud_skills" else "#FFDC56"))
 
             if quest_tracked and (not story_mode or momo_morning_stage):

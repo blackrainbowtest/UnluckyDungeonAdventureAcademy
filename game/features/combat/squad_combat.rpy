@@ -18,7 +18,7 @@ init python:
         return stats
 
     def squad_health_limit(key,stats):
-        return player["max_hp"] if key == "nyra" else 48 + equipment_bonus("max_hp",key) + stats["vit"] * 5 + 3 * (member_level(key) - 1)
+        return player["max_hp"] if key == "nyra" else 75 + equipment_bonus("max_hp",key) + stats["vit"] * 5 + 5 * (member_level(key) - 1)
 
     class SquadCombat:
         background_kind = None
@@ -249,6 +249,8 @@ init python:
             before = unit[stat]
             unit[stat] = max(0, min(unit["max_" + stat], before + delta))
             change = unit[stat] - before
+            if stat=="hp" and change<0 and unit["side"]=="ally" and unit["key"]!="nyra":
+                unit["took_damage"] = True
             if change and self.resource_changes is not None:
                 self.resource_changes.append((unit["key"], stat, change))
             if stat == "hp" and before == 0 and unit[stat] > 0:
@@ -735,6 +737,9 @@ init python:
                 earned = sum(u["data"].get("xp",training_victory_xp) for u in self.units.values()
                              if u["side"]=="enemy" and u["hp"]==0)
                 companion_gain(allies,earned)
+                if earned:
+                    trained = [k for k in allies if self.units[k].get("took_damage")]
+                    companion_gain(trained,max(1,earned//10))
             hero = self.units["nyra"]
             player["hp"] = hero["hp"] if result == "defeated" else max(1, hero["hp"])
             player["mp"] = hero["mp"]

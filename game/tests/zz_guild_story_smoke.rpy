@@ -264,6 +264,8 @@ testcase web_contract_rewards:
     run Start("web_checks_start")
     advance until id "shelf_read_stance"
     run SetVariable("web_previous_points",character_skill_points["nyra"])
+    click id "shelf_place_stance_1"
+    assert eval shelf_row("stance")==1
     click id "shelf_read_stance"
     assert eval "stance" in shelf_read and character_skill_points["nyra"]==web_previous_points+1
     click id "player_panel_close"
@@ -305,7 +307,12 @@ testcase web_school_trip:
     run SetField(web_timing,"step",web_timing.center)
     click id "kitchen_timing_hit"
     pause 0.45
+    advance until id "inventory_select_tutorial"
+    click id "inventory_select_tutorial"
+    click id "inventory_consume"
     advance until screen "choice"
+    pause 0.2
+    assert eval web_subject=="monsters" and renpy.showing("nyra")
     click "Он будет ходить реже."
     advance until screen "choice"
     click "Исцелить навыком и ударить оружием."

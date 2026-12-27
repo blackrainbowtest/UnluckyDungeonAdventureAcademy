@@ -31,6 +31,8 @@ screen nyra_squad_contents(panel_width, panel_height):
                     fixed:
                         if npc_id:
                             text "Lv. {}".format(member_level(npc_id)) size 26 color "#FFD992" pos (4,6)
+                            if growth_pending(npc_id):
+                                use tutorial_marker(287,22)
                             $ portrait = character_portrait(npc_id)
                             if portrait and renpy.loadable(portrait):
                                 add Transform(portrait, xysize=(153, 158), fit="contain") align (0.5, 0.0)

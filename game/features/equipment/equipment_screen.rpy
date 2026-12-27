@@ -148,7 +148,7 @@ screen equipment_slot_choice(sheet, width, height, owner="nyra"):
                 elif choices:
                     text _("Выберите вещь ниже") size 24 color "#d7b4fb"
         if choices:
-            $ columns = max(1, width // 110)
+            $ columns = max(1, width // 214)
             vpgrid:
                 id "equipment_eligible_items"
                 cols columns
@@ -163,14 +163,23 @@ screen equipment_slot_choice(sheet, width, height, owner="nyra"):
                     $ icon = equipment_icon(stack[0])
                     button:
                         id ("equipment_candidate_" + str(serial))
-                        xysize (104,104)
+                        xysize (208,208)
                         padding (4,4)
                         background Solid("#755437" if selected == stack else "#392846")
                         hover_background Solid("#5E426E")
                         action SetDict(sheet, "equipment_selected", serial)
                         fixed:
                             if icon:
-                                add icon xysize (78,78) align (.5,.5)
+                                add Transform(icon, xysize=(196,196), fit="contain") align (.5,.5)
+                                $ wearer = equipment_wearer(stack)
+                                if wearer:
+                                    $ face = character_portrait(wearer) or squad_sprite(wearer)
+                                    frame:
+                                        align (1.,1.)
+                                        xysize (68,68)
+                                        padding (3,3)
+                                        background Solid("#271735ED")
+                                        add Transform(face,xysize=(62,62),fit="contain")
                             else:
                                 text forge_item_name(stack[0]) size 16
                             text mark align (1.,0.) size 32 color tint outlines [(2,"#160F20",0,0)]

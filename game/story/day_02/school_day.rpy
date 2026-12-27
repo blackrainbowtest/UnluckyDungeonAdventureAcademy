@@ -48,7 +48,7 @@ label academy_magic_lesson:
         instructor "Выберите одну точку над ладонью. Дышите ровно и удерживайте внимание на этой точке, даже если огонёк дрогнет." id academy_magic_lesson_c571468a
         instructor "Что сделать, если свет начал мерцать?" id academy_magic_lesson_ff6f1e28
         $ lesson_flip = renpy.random.choice((False, True))
-        menu (keep_question=True, reverse_answers=lesson_flip):
+        menu (keep_question=True, lesson=True, reverse_answers=lesson_flip):
             "Вернуть внимание к выбранной точке и дышать ровно.":
                 instructor "Верно." id academy_magic_lesson_94fd5129
             "Задержать дыхание и следить за каждым движением огонька.":
@@ -83,7 +83,7 @@ label academy_monsters_lesson:
         "Инструктор поставил на стол лоток. Слизень переполз через покрытое пылью дно."
         instructor "Когда монстра не видно, посмотрите, что осталось на земле. Какой след мог оставить этот слизень?" id academy_monsters_lesson_0ccbabf6
         $ lesson_flip = renpy.random.choice((False, True))
-        menu (keep_question=True, reverse_answers=lesson_flip):
+        menu (keep_question=True, lesson=True, reverse_answers=lesson_flip):
             "Непрерывную блестящую полосу.":
                 instructor "Верно." id academy_monsters_lesson_94fd5129
             "Два ряда мелких отпечатков лап.":

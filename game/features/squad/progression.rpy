@@ -73,8 +73,23 @@ init python:
             record["free_points"] += gained*player_level_stat_points
             character_skill_points[owner] += gained
 
+    def growth_pending(owner):
+        record = player if owner=="nyra" else companion_progress.get(owner,{})
+        return record.get("free_points",0) + character_skill_points.get(owner,0)
+
+    def squad_growth_pending():
+        return any(growth_pending(k) for k in squad_members if k)
+
+    def companion_daily_training(days):
+        for key,record in companion_progress.items():
+            if key not in squad_members and not nyra_character_has_met(key):
+                continue
+            for day in range(days):
+                gap = max(0,player.get("exp",0) - record["exp"])
+                companion_gain((key,),max(5,min(gap,academy_daily_lesson_xp + gap//3)))
+
     def growth_can_edit(owner):
-        return squad_editable() and (owner=="nyra" or owner in squad_members)
+        return squad_editable() and (owner=="nyra" or owner in squad_members or owner in squad_recruits())
 
     def growth_adjust(owner,draft,key,step):
         if not growth_can_edit(owner) or step not in (-1,1):
