@@ -63,6 +63,8 @@ init python:
         fixed = {"academy_forge":"ironclad","academy_alchemy":"morvel","director_office":"director","academy_guild":"liriel"}
         if destination in fixed:
             guests.append(fixed[destination])
-        if destination=="dining_hall" and academy_aurelia_at_table():
-            guests.append("aurelia")
+        if academy_aurelia_at_table():
+            guests = [key for key in guests if key!="aurelia"]
+            if destination=="dining_hall":
+                guests.append("aurelia")
         return tuple(dict.fromkeys(guests))

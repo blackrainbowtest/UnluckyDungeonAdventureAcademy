@@ -71,6 +71,7 @@ define academy_building_links = {
     "academy_guild": ((_("В главный коридор"), "academy_hall"),),
     "bus_stop": ((_("Вернуться к главным воротам"), "main_gate"),),
     "beginner_forest": ((_("Автобус обратно к академии"), "bus_stop"),),
+    "quest_board": ((_("В главный коридор"), "academy_hall"),),
     "dining_hall": ((_("Выйти"), "academy_left_wing"),),
     "academy_workshop_hall": ((_("В кузню"), "academy_forge"), (_("В алхимическую комнату"), "academy_alchemy"),
                               (_("Подняться в главный корпус"), "academy_hall")),
@@ -81,8 +82,8 @@ define academy_building_links = {
 define academy_courtyard_destinations = (
     "main_gate", "academy_garden",
     "dormitory_1", "dormitory_2", "dormitory_3", "dormitory_4", "dormitory_5",
-    "library", "greenhouse", "training_grounds", "dining_hall",
-    "quest_board", "bathhouse_spa", "observatory",
+    "library", "greenhouse", "training_grounds",
+    "bathhouse_spa", "observatory", "harbor", "beach",
 )
 
 define academy_lesson_unlocks = {
@@ -146,16 +147,12 @@ init python:
             and location_database[location_id].get("map_destination", location_id) == location_id
         )
 
-# Map bounds use the original 1672×941 image coordinates.
-# The fifth value reserves space for the icon already printed on each plaque.
 define location_database = {
     "main_gate": {
         "name": _("Главные ворота"),
-        "map_plaque": (744, 796, 163, 49, 49),
     },
     "academy_courtyard": {
         "name": _("Площадь академии"),
-        "map_plaque": (728, 461, 188, 37, 0),
         "background": "images/locations/academy_courtyard.webp",
         "connections": ["academy_hall", *academy_courtyard_destinations],
         "fast_travel_allowed": True,
@@ -164,7 +161,6 @@ define location_database = {
     },
     "academy_hall": {
         "name": _("Главный корпус академии"),
-        "map_plaque": (693, 79, 262, 62, 77),
         "background": "images/locations/academy_main_hall.webp",
     },
     "academy_guild": {
@@ -207,7 +203,6 @@ define location_database = {
     },
     "academy_garden": {
         "name": _("Сад академии"),
-        "map_plaque": (539, 587, 215, 53, 57),
         "background": "images/locations/academy_garden.webp",
         "connections": ["academy_courtyard"],
         "fast_travel_allowed": True,
@@ -216,23 +211,18 @@ define location_database = {
     },
     "dormitory_1": {
         "name": _("Общежитие 1"),
-        "map_plaque": (411, 163, 167, 50, 48),
     },
     "dormitory_2": {
         "name": _("Общежитие 2"),
-        "map_plaque": (389, 280, 170, 51, 49),
     },
     "dormitory_3": {
         "name": _("Общежитие 3"),
-        "map_plaque": (434, 448, 170, 51, 48),
     },
     "dormitory_4": {
         "name": _("Общежитие 4"),
-        "map_plaque": (1095, 160, 171, 51, 49),
     },
     "dormitory_5": {
         "name": _("Общежитие № 5"),
-        "map_plaque": (1062, 305, 175, 53, 52),
         "map_destination": "dormitory_5_corridor",
         "background": "images/locations/dormitory_05_exterior.webp",
     },
@@ -243,48 +233,38 @@ define location_database = {
     **dormitory_5_shared_rooms,
     "library": {
         "name": _("Библиотека"),
-        "map_plaque": (244, 438, 151, 53, 49),
     },
     "greenhouse": {
         "name": _("Оранжерея"),
-        "map_plaque": (148, 329, 183, 53, 52),
     },
     "training_grounds": {
         "name": _("Тренировочная площадка"),
-        "map_plaque": (152, 74, 228, 54, 54),
         "background": "images/locations/training_grounds.webp",
     },
     "dining_hall": {
         "name": _("Столовая"),
-        "map_plaque": (1127, 465, 175, 52, 51),
         "background": "images/locations/dining_hall.webp",
         "fallback_background": "images/locations/dormitory_05_kitchen.webp",
     },
     "quest_board": {
         "name": _("Доска заданий"),
-        "map_plaque": (1215, 246, 175, 52, 50),
         "fallback_background": "images/locations/academy_main_hall.webp",
     },
     "bathhouse_spa": {
         "name": _("Баня и спа"),
-        "map_plaque": (1174, 569, 207, 54, 53),
     },
     "observatory": {
         "name": _("Обсерватория"),
-        "map_plaque": (1373, 71, 198, 62, 64),
     },
     "harbor": {
         "name": _("Гавань"),
-        "map_plaque": (1482, 340, 160, 52, 54),
     },
     "beach": {
         "name": _("Пляж"),
-        "map_plaque": (1470, 669, 140, 51, 51),
     },
     "bus_stop": {
         "name": _("Автобусная остановка"),
         "background": "images/locations/bus_stop.webp",
-        "map_plaque": (115, 642, 159, 53, 50),
     },
 }
 
