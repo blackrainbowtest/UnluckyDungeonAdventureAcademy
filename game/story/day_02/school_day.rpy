@@ -108,22 +108,53 @@ label academy_monsters_lesson:
 
     scene academy_classroom_bg
     show nyra curious at nyra_courtyard_position
-    show expression academy_instructor_art["monsters"] as lesson_instructor at partner_position
-    show training_slime_sprite at guild_companion_position
+    $ nyra_meet_character("vyrazitha")
+    show vyrazitha neutral at partner_position
     window auto
     if "monsters" in academy_completed_subjects:
-        instructor "Посмотрите на след под слизнем. Зарисуйте, где полоса обрывается насухо, а где тянется дальше." id academy_monsters_lesson_09171df2
+        show training_slime_sprite at guild_companion_position
+        if vyrazitha_lesson_count % 2 == 0:
+            show vyrazitha surprised
+            nyra "Пудинг опять ползёт к двери. Он вас боится?" id vyrazitha_class_9
+            show vyrazitha wink
+            vyrazitha "Он знает, когда в столовой дают компот. В прошлый раз я отстала от него на два пролёта." id vyrazitha_class_10
+        else:
+            show vyrazitha teaching
+            vyrazitha "По каким признакам вы отличите голодного хищника?" id vyrazitha_class_11
+            nyra "Он смотрит на часы и грызёт мел." id vyrazitha_class_12
+            show vyrazitha embarrassed
+            vyrazitha "Это безе. И за наблюдательность я бы тебя похвалила, если бы ты смотрела на лоток." id vyrazitha_class_13
+        $ vyrazitha_lesson_count += 1
+        show vyrazitha teaching
+        vyrazitha "Посмотрите на след под слизнем. Зарисуйте, где полоса обрывается насухо, а где тянется дальше." id academy_monsters_lesson_09171df2
         "Найра отметила непрерывный след на схеме."
     else:
-        "Инструктор поставил на стол лоток. Слизень переполз через покрытое пылью дно."
-        instructor "Когда монстра не видно, посмотрите, что осталось на земле. Какой след мог оставить этот слизень?" id academy_monsters_lesson_0ccbabf6
+        vyrazitha "Я Виразита. И я просто обожаю монстров!" id vyrazitha_class_1
+        show vyrazitha hungry
+        vyrazitha "Особенно на гриле. А ещё запечённых, с чесночком… Варёных тоже! А ещё, а ещё…" id vyrazitha_class_2
+        show momo awkward at guild_companion_position
+        momo "Найра, у тебя в расписании тоже монстроведение?" id vyrazitha_class_3
+        nyra "Да. А я уже успела записать «на слабом огне»." id vyrazitha_class_4
+        show vyrazitha surprised
+        vyrazitha "Ой!" id vyrazitha_class_5
+        show vyrazitha embarrassed
+        vyrazitha "Простите, я забылась. Момо, солонку можешь убрать." id vyrazitha_class_6
+        momo "Это вы мне её передали." id vyrazitha_class_7
+        hide momo
+        show vyrazitha teaching
+        vyrazitha "Знакомьтесь, Пудинг. Мой ассистент. Кто спросит, съедобный ли он, тот до конца семестра моет лоток." id vyrazitha_class_8
+        show training_slime_sprite at guild_companion_position
+        "Виразита поставила на стол лоток. Пудинг переполз через покрытое пылью дно." id academy_monsters_lesson_8c6487ee
+        vyrazitha "Когда монстра не видно, посмотрите, что осталось на земле. Какой след мог оставить этот слизень?" id academy_monsters_lesson_0ccbabf6
         $ lesson_flip = renpy.random.choice((False, True))
         menu (keep_question=True, lesson=True, reverse_answers=lesson_flip):
             "Непрерывную блестящую полосу.":
-                instructor "Верно." id academy_monsters_lesson_94fd5129
+                show vyrazitha wink
+                vyrazitha "Верно." id academy_monsters_lesson_94fd5129
             "Два ряда мелких отпечатков лап.":
-                instructor "По таким отпечаткам я бы искал кого-нибудь с лапами." id academy_monsters_lesson_ae7211da
-        instructor "Слизень скользит всем телом. За ним остаётся непрерывная блестящая полоса без отпечатков лап." id academy_monsters_lesson_d3d1c463
+                vyrazitha "По таким отпечаткам я бы искала кого-нибудь с лапами." id academy_monsters_lesson_ae7211da
+        show vyrazitha teaching
+        vyrazitha "Слизень скользит всем телом. За ним остаётся непрерывная блестящая полоса без отпечатков лап." id academy_monsters_lesson_d3d1c463
 
     $ academy_finish_lesson(monsters_slot)
     if momo_morning_stage == "monsters_lesson":
@@ -131,7 +162,7 @@ label academy_monsters_lesson:
     if encyclopedia_learn("slime", "trail"):
         "Найра записала новый факт о слизнях в энциклопедию."
     hide training_slime_sprite
-    hide lesson_instructor
+    hide vyrazitha
     if academy_first_school_day() and not day_02_after_classes_done:
         call day_02_after_classes from academy_after_day_02_classes
     jump academy_location

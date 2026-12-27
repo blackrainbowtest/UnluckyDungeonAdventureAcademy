@@ -2682,8 +2682,11 @@ translate english strings:
     old "Руки побереги. Они тебе ещё у наковальни понадобятся."
     new "You'll need them at the anvil."
 
-    old "Рута"
-    new "Ruta"
+    old "Виразита"
+    new "Vyrazitha"
+
+    old "Драконица, путешественница и преподавательница монстроведения. Ведёт два полевых дневника. Второй пахнет чесноком."
+    new "A dragonkin traveler who teaches Monster Studies. She keeps two field journals. The second smells of garlic."
 
     old "Ручей"
     new "Stream"

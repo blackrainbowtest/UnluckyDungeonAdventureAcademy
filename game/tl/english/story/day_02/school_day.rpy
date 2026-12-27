@@ -115,8 +115,8 @@ translate english academy_magic_lesson_e71afbef:
 # game/story/day_02/school_day.rpy:121
 translate english academy_monsters_lesson_09171df2:
 
-    # instructor "Посмотрите на след под слизнем. Зарисуйте, где полоса обрывается насухо, а где тянется дальше."
-    instructor "Look at the trail underneath the slime. Sketch where the ground is dry and where the trail continues."
+    # vyrazitha "Посмотрите на след под слизнем. Зарисуйте, где полоса обрывается насухо, а где тянется дальше."
+    vyrazitha "Look at the trail underneath the slime. Sketch where the ground is dry and where the trail continues."
 
 # game/story/day_02/school_day.rpy:122
 translate english academy_monsters_lesson_fa25fa90:
@@ -127,32 +127,32 @@ translate english academy_monsters_lesson_fa25fa90:
 # game/story/day_02/school_day.rpy:124
 translate english academy_monsters_lesson_8c6487ee:
 
-    # "Инструктор поставил на стол лоток. Слизень переполз через покрытое пылью дно."
-    "The instructor set a tray on the desk. A slime slid across the dusty bottom."
+    # "Виразита поставила на стол лоток. Пудинг переполз через покрытое пылью дно."
+    "Vyrazitha set a tray on the desk. Pudding slid across the dusty bottom."
 
 # game/story/day_02/school_day.rpy:125
 translate english academy_monsters_lesson_0ccbabf6:
 
-    # instructor "Когда монстра не видно, посмотрите, что осталось на земле. Какой след мог оставить этот слизень?"
-    instructor "When you can’t see the creature, look at what it left on the ground. Which trail could this slime have made?"
+    # vyrazitha "Когда монстра не видно, посмотрите, что осталось на земле. Какой след мог оставить этот слизень?"
+    vyrazitha "When you can’t see the creature, look at what it left on the ground. Which trail could this slime have made?"
 
 # game/story/day_02/school_day.rpy:128
 translate english academy_monsters_lesson_94fd5129:
 
-    # instructor "Верно."
-    instructor "That’s right."
+    # vyrazitha "Верно."
+    vyrazitha "That’s right."
 
 # game/story/day_02/school_day.rpy:130
 translate english academy_monsters_lesson_ae7211da:
 
-    # instructor "По таким отпечаткам я бы искал кого-нибудь с лапами."
-    instructor "If I saw those prints, I’d look for something with feet."
+    # vyrazitha "По таким отпечаткам я бы искала кого-нибудь с лапами."
+    vyrazitha "If I saw those prints, I’d look for something with feet."
 
 # game/story/day_02/school_day.rpy:131
 translate english academy_monsters_lesson_d3d1c463:
 
-    # instructor "Слизень скользит всем телом. За ним остаётся непрерывная блестящая полоса без отпечатков лап."
-    instructor "A slime slides on its whole body. It leaves a continuous, shiny streak with no footprints."
+    # vyrazitha "Слизень скользит всем телом. За ним остаётся непрерывная блестящая полоса без отпечатков лап."
+    vyrazitha "A slime slides on its whole body. It leaves a continuous, shiny streak with no footprints."
 
 # game/story/day_02/school_day.rpy:133
 translate english academy_monsters_lesson_f773db2b:
@@ -225,3 +225,42 @@ translate english lirissa_dark:
 
 translate english lirissa_light:
     lirissa "Aim the beam at the page. The reader should see the letters, not their own skull."
+
+translate english vyrazitha_class_1:
+    vyrazitha "I’m Vyrazitha. And I absolutely adore monsters!"
+
+translate english vyrazitha_class_2:
+    vyrazitha "Especially grilled. Or roasted with a little garlic… Boiled too! Oh, and, and…"
+
+translate english vyrazitha_class_3:
+    momo "Nyra, does your timetable say Monster Studies too?"
+
+translate english vyrazitha_class_4:
+    nyra "Yes. And I’ve already written down “simmer gently”."
+
+translate english vyrazitha_class_5:
+    vyrazitha "Oh!"
+
+translate english vyrazitha_class_6:
+    vyrazitha "Sorry, I got carried away. Momo, you can put the salt away."
+
+translate english vyrazitha_class_7:
+    momo "You handed it to me."
+
+translate english vyrazitha_class_8:
+    vyrazitha "Meet Pudding, my assistant. Anyone who asks if he’s edible gets to wash his tray for the rest of the term."
+
+translate english vyrazitha_class_9:
+    nyra "Pudding’s heading for the door again. Is he scared of you?"
+
+translate english vyrazitha_class_10:
+    vyrazitha "He knows when the cafeteria serves fruit punch. Last time he beat me there by two flights of stairs."
+
+translate english vyrazitha_class_11:
+    vyrazitha "How do you spot a hungry predator?"
+
+translate english vyrazitha_class_12:
+    nyra "It checks the clock and chews on the chalk."
+
+translate english vyrazitha_class_13:
+    vyrazitha "It’s a meringue. And I’d commend your powers of observation if you were looking at the tray."
