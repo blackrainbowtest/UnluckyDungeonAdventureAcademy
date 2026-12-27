@@ -11,6 +11,9 @@ init python:
         return (left + index % columns * step[0], index // columns * step[1])
 
     def inventory_select_slot(sheet, category, index):
+        if sheet.get("batch"):
+            bag_toggle(sheet,category,index)
+            return
         sheet["inventory_selected"] = index
         slots = inventory["slots"][category]
         if index < len(slots) and slots[index]:
@@ -46,6 +49,8 @@ screen nyra_inventory(tutorial_food=None):
 screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_height, battle=None):
     default sort_field = "name"
     default sort_descending = False
+    $ batch = sheet.get("batch",{})
+    $ manageable = not tutorial_food and battle is None and squad_battle is None
     $ tab = sheet["inventory_category"]
     $ selected = sheet["inventory_selected"]
     $ touch = renpy.variant("touch")
@@ -83,25 +88,33 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                 ]
                 use inventory_control_caption("tab_" + category, title, 31 if touch else 28, "inventory_tab_button_text")
 
-    hbox:
-        pos (grid_x, panel_height - 139)
-        spacing 12
-        for field, title in (("name", _("По имени")), ("price", _("По цене")), ("quantity", _("По количеству"))):
+    if batch:
+        hbox:
+            pos (grid_x,panel_height-139)
+            spacing 22
+            text renpy.translate_string(_("Выбрано стопок — {}")).format(len(batch)) size 32 yalign .5
+            use bag_operations(sheet,dict(batch))
+            textbutton _("Отмена") style "modal_button" yalign .5 action SetDict(sheet,"batch",{})
+    else:
+        hbox:
+            pos (grid_x, panel_height - 139)
+            spacing 12
+            for field, title in (("name", _("По имени")), ("price", _("По цене")), ("quantity", _("По количеству"))):
+                button:
+                    id ("inventory_sort_" + field)
+                    style "inventory_action_button"
+                    selected sort_field == field
+                    action [SetLocalVariable("sort_field", field), SetDict(sheet, "inventory_selected", None),
+                            Function(inventory_sort, tab, field, sort_descending)]
+                    use inventory_control_caption("sort_" + field, title, 30 if touch else 26)
             button:
-                id ("inventory_sort_" + field)
+                id "inventory_sort_direction"
                 style "inventory_action_button"
-                selected sort_field == field
-                action [SetLocalVariable("sort_field", field), SetDict(sheet, "inventory_selected", None),
-                        Function(inventory_sort, tab, field, sort_descending)]
-                use inventory_control_caption("sort_" + field, title, 30 if touch else 26)
-        button:
-            id "inventory_sort_direction"
-            style "inventory_action_button"
-            alt (_("По убыванию") if sort_descending else _("По возрастанию"))
-            action [SetLocalVariable("sort_descending", not sort_descending), SetDict(sheet, "inventory_selected", None),
-                    Function(inventory_sort, tab, sort_field, not sort_descending)]
-            use inventory_control_caption(("sort_descending" if sort_descending else "sort_ascending"),
-                ("↓" if sort_descending else "↑"), 30 if touch else 26)
+                alt (_("По убыванию") if sort_descending else _("По возрастанию"))
+                action [SetLocalVariable("sort_descending", not sort_descending), SetDict(sheet, "inventory_selected", None),
+                        Function(inventory_sort, tab, sort_field, not sort_descending)]
+                use inventory_control_caption(("sort_descending" if sort_descending else "sort_ascending"),
+                    ("↓" if sort_descending else "↑"), 30 if touch else 26)
 
     text "{}/{}".format(inventory_occupied(tab), inventory_capacity(tab)):
         id "inventory_capacity"
@@ -127,7 +140,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                 drag:
                     drag_name (tab, index)
                     pos inventory_slot_position(index, columns, slot_step, left=0)
-                    draggable (stack is not None and not tutorial_food)
+                    draggable (stack is not None and not tutorial_food and not batch)
                     droppable True
                     drag_offscreen True
                     drag_handle ((0, 0, handle_size, handle_size) if stack else (0.0, 0.0, 1.0, 1.0))
@@ -142,7 +155,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                         hover_background Transform(inventory_art + "slot_hover.webp", xysize=(slot_size, slot_size))
 
                         fixed:
-                            use inventory_slot(stack, slot_size=slot_size, handle_size=handle_size, rarity_tint=True)
+                            use inventory_slot(stack, show_drag_handle=not batch, slot_size=slot_size, handle_size=handle_size, rarity_tint=True)
 
                             if stack and stack[0] not in inventory_seen_items and not tutorial_food:
                                 text "●":
@@ -160,19 +173,30 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                             if stack:
                                 button:
                                     id ("inventory_select_tutorial" if tutorial_target else "inventory_select_%s_%d" % (tab, index))
-                                    ypos (0 if tutorial_food else handle_size)
-                                    xysize (slot_size, slot_size if tutorial_food else slot_size - handle_size)
+                                    ypos (0 if tutorial_food or batch else handle_size)
+                                    xysize (slot_size, slot_size if tutorial_food or batch else slot_size - handle_size)
                                     sensitive (not tutorial_food or tutorial_target)
                                     background None
                                     action Function(inventory_select_slot, sheet, tab, index)
 
-                                if not tutorial_food:
+                                    alternate (Function(bag_toggle,sheet,tab,index) if manageable and bag_movable(stack) else None)
+                                if batch and bag_movable(stack):
+                                    fixed:
+                                        xysize (handle_size,handle_size)
+                                        add Solid("#7bdcff")
+                                        add Solid("#62697c") pos (4,4) xysize (handle_size-8,handle_size-8)
+                                        if (tab,index) in batch:
+                                            text "✓" color "#ffffff" size 44 align (.5,.5)
+                                if not tutorial_food and not batch:
                                     button:
                                         xpos handle_size
                                         xysize (slot_size - handle_size, handle_size)
                                         background None
                                         keyboard_focus False
                                         action Function(inventory_select_slot, sheet, tab, index)
+                                        alternate (Function(bag_toggle,sheet,tab,index) if manageable and bag_movable(stack) else None)
+                                    if manageable and not touch and bag_movable(stack) and selected is None:
+                                        add BagHold(sheet,tab,index,slot_size,handle_size)
 
     if content_height > grid_height:
         vbar:
@@ -203,9 +227,14 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                     style "modal_close_button"
                     xalign 1.0
                     action dismiss_item
+                if manageable and bag_movable(selected_stack):
+                    fixed:
+                        align (1.,1.)
+                        xysize (412,94)
+                        use bag_operations(sheet,{(tab,selected):selected_stack})
                 viewport:
                     ypos 145
-                    ysize (card_height - 285)
+                    ysize (card_height - (385 if manageable else 285))
                     mousewheel True
                     draggable True
                     vbox:
@@ -239,14 +268,11 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                                 $ use_item = Function(inventory_eat_food, item_id, item_id == tutorial_food, selected)
                             elif item.get("unlocks_recipe"):
                                 if kitchen_knows_recipe(item["unlocks_recipe"]):
-                                    $ use_label = _("Выбросить")
-                                    $ use_item = [Function(inventory_remove, item_id), Function(renpy.retain_after_load)]
+                                    $ use_item = None
                                 else:
                                     $ use_label = _("Изучить рецепт")
                                     $ use_item = Function(kitchen_read_scroll, item_id)
-                            elif item_id == "spoiled_food":
-                                $ use_label = _("Выбросить")
-                                $ use_item = [Function(inventory_remove, item_id), Function(renpy.retain_after_load)]
+
 
                             if battle is not None:
                                 $ potion = next((key for key, spec in squad_potion_actions.items() if spec[0] == item_id), None)
