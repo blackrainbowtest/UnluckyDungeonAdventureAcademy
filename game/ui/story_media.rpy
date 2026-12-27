@@ -10,6 +10,8 @@ screen story_television(channel):
         pos (290, 160)
         xysize (1980, 1120)
         $ broadcast = "images/tv/day01_{}.png".format(channel)
+        if renpy.loadable("images/tv/day01_{}.webp".format(channel)):
+            $ broadcast = "images/tv/day01_{}.webp".format(channel)
         if renpy.loadable(broadcast):
             add Transform(broadcast, xysize=(1980, 1120), fit="contain", align=(0.5, 0.5)) id "story_tv_frame"
         elif channel == "ad":
@@ -22,7 +24,7 @@ screen story_television(channel):
                 bold True
                 color "#FFE6AC"
         else:
-            add Transform(missing_art, xysize=(1980, 1120))
+            add Transform("images/locations/tv_news.webp" if channel == "report" else "images/locations/academy_courtyard_day.webp", xysize=(1980, 1120))
             add Transform(character_sprite_path("tv_presenter") or character_sprite("tv_presenter"),
                           xysize=(1040, 1040), fit="contain", xalign=0.5, yalign=1.0) id "story_tv_presenter"
 
