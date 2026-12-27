@@ -70,3 +70,7 @@ define 5 momo_data = character_data(
     relationships=True,
     required_poses="affectionate awkward celebrating confident curious excited explaining follow_me giggling happy holding_cookie holding_phone laughing neutral offering_cookie pointing presenting proud showing_compass showing_phone smile surprised teasing thinking very_happy waving worried",
 )
+
+init 6 python hide:
+    if "happy" not in momo_data["sprites"] and "smile" in momo_data["sprites"]:
+        momo_data["sprites"]["happy"] = momo_data["sprites"]["smile"]
