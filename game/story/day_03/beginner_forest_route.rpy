@@ -75,7 +75,7 @@ label forest_bus_with_momo(aurelia_travels):
 
     show momo showing_compass at bus_right
     momo "Смотри, я купила тот самый компас из рекламы. Стрелка показывает туда, о чём думаешь."
-    show expression Transform("images/ui/story/momo_compass_closeup.png", xysize=(480, 480), fit="contain") as forest_compass at truecenter
+    show expression Transform("story_compass", xysize=(480, 480), fit="contain") as forest_compass at truecenter
     "Стрелка повернулась в сторону общежития."
     nyra "Ты думаешь о доме?"
     momo "О печенье. Оно дома."

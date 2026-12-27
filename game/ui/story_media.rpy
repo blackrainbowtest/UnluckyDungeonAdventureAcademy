@@ -13,10 +13,11 @@ screen story_television(channel):
         if renpy.loadable(broadcast):
             add Transform(broadcast, xysize=(1980, 1120), fit="contain", align=(0.5, 0.5)) id "story_tv_frame"
         elif channel == "ad":
-            add Transform(missing_art, xysize=(1980, 1120))
+            add Solid("#251637")
+            add Transform("story_compass",xysize=(480,480),fit="contain") align (.5,.23)
             text _("Магический компас"):
                 xalign 0.5
-                ypos 410
+                ypos 670
                 size 98
                 bold True
                 color "#FFE6AC"
@@ -85,3 +86,23 @@ screen story_phone_chat(contact, avatar, messages, replies=(), finished=False):
                     yminimum 84
                     text_size 36
                     action Return()
+
+init python:
+    class StoryCompass(renpy.Displayable):
+        def render(self, width, height, st, at):
+            result = renpy.Render(480,480)
+            face = result.canvas()
+            for radius, color in ((229,"#462442"),(221,"#D99144"),(210,"#FFE5A0"),(200,"#251A40"),(168,"#49325C"),(162,"#281F46")):
+                face.circle(color,(240,240),radius)
+            for dx,dy in ((0,1),(1,0),(0,-1),(-1,0)):
+                face.polygon("#C79854",[(240+dx*192,240+dy*192),(240+dy*36,240+dx*36),(240-dy*36,240-dx*36)])
+            face.polygon("#AAB8EF",[(121,359),(215,215),(265,265)])
+            face.polygon("#FF606A",[(359,121),(215,215),(265,265)])
+            face.circle("#FFE1A3",(240,240),24)
+            face.circle("#CE638C",(240,240),14)
+            return result
+
+image story_compass = ConditionSwitch(
+    "renpy.loadable('images/ui/story/momo_compass_closeup.webp')", "images/ui/story/momo_compass_closeup.webp",
+    "renpy.loadable('images/ui/story/momo_compass_closeup.png')", "images/ui/story/momo_compass_closeup.png",
+    "True", StoryCompass())
