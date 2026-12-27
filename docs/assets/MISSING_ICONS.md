@@ -1,12 +1,5 @@
 | Файл | Описание |
 |---|---|
-| `game/images/characters/aurelia/avatars/aurelia.webp` | Аватар для контактов — Аурелия |
-| `game/images/characters/director/avatars/director.webp` | Аватар для контактов — Директор |
-| `game/images/characters/instructor/avatars/instructor.webp` | Аватар для контактов — Инструктор |
-| `game/images/characters/ironclad/avatars/ironclad.webp` | Аватар для контактов — Айронклад |
-| `game/images/characters/liriel/avatars/liriel.webp` | Аватар для контактов — Лириэль |
-| `game/images/characters/merchant/avatars/merchant.webp` | Аватар для контактов — Торговец |
-| `game/images/characters/tv_presenter/avatars/tv_presenter.webp` | Аватар для контактов — Телеведущая |
 <!-- | `game/images/items/small/acid_chitin.webp` | Кислотный хитин |
 | `game/images/items/small/acid_salt.webp` | Кислотная соль |
 | `game/images/items/small/acid_venom.webp` | Кислотный яд |

@@ -105,7 +105,7 @@ screen world_map(story_mode=False):
                             background modal_surface("#201735","#f9d797","#927345")
                             padding (4,4)
                             xysize (62,62)
-                            add Transform(character_portrait(person) or missing_art,xysize=(54,54),fit="contain") align (.5,.5)
+                            add Transform(resident_portrait(person),xysize=(54,54),fit="contain") align (.5,.5)
             if guild_gate_tutorial and target=="main_gate":
                 fixed:
                     pos (x-width//2,y-32)

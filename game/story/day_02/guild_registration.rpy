@@ -34,7 +34,8 @@ label guild_first_registration:
 
     $ world_state["current_location"] = "academy_guild"
     scene guild_hall_bg
-    show expression guild_passer() as guild_hall_passer
+    if guild_passers_enabled:
+        show expression guild_passer() as guild_hall_passer
     show nyra listening at nyra_courtyard_position
     show aurelia talking at guild_companion_position
     show liriel greeting at partner_position
