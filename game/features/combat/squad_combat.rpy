@@ -170,7 +170,7 @@ init python:
             if action == "heal" or action in squad_potion_actions:
                 stat = "mp" if action == "potion_mp" else "hp"
                 return [unit for unit in self.units.values() if unit["side"] == "ally"
-                        and unit[stat] < unit["max_" + stat] and (stat == "hp" or unit["hp"])]
+                        and (unit[stat] < unit["max_" + stat] or (action == "heal" and self.actor == "aurelia" and any(k != "rally" for k in unit["effects"]))) and (stat == "hp" or unit["hp"])]
             return []
 
         def alchemy_restore(self,target,traits):
@@ -284,6 +284,8 @@ init python:
                     and abs(enemy["cell"][0] - row) + abs(enemy["cell"][1] - lane) == 1]
 
         def add_effect(self, target, effect):
+            if target["key"] == "aurelia" and effect in ("web", "tentacles"):
+                return
             if effect=="web" and (target.get("web_grace") or "web" in target["effects"]):
                 return
             duration = dungeon_effect_specs[effect][1]
@@ -506,6 +508,10 @@ init python:
             elif action == "heal":
                 self.change(actor, "mp", -aw_mana(actor,combat_heal_cost))
                 light_bonus = 5 if actor["key"] == "aurelia" else 0
+                if light_bonus:
+                    for effect in list(target["effects"]):
+                        if effect != "rally":
+                            del target["effects"][effect]
                 restored = self.change(target, "hp", 8 + 3 * self.stat(actor, "matk") // 2 + light_bonus)
                 self.note(_("{target}: восстановлено {amount} HP."), target=target["name"], amount=restored)
             elif action in tonic_items:
