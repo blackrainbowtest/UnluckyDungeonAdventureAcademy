@@ -66,7 +66,8 @@ label last_bus_5:
     show director neutral at partner_position
     academy_director "За спасение тропы тебе полагается премия. А теперь познакомься с нашей новой рекордсменкой."
     hide director
-    show expression game_art("images/characters/riot/sprites/riot_neutral.webp") as bus_riot at partner_position
+    if renpy.loadable("images/characters/riot/sprites/riot_neutral.webp"):
+        show expression Transform("images/characters/riot/sprites/riot_neutral.webp", xysize=(960,1020), fit="contain", yalign=1.) as bus_riot at partner_position
     nyra "Риот?! Ты здесь откуда?"
     riot "Вообще-то, старшая сестра, я тоже рада тебя видеть."
     "Риот так крепко обнимает Найру, что медаль оставляет на щеке отпечаток единицы."
