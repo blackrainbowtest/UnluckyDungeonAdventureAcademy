@@ -55,7 +55,7 @@ screen web_route():
         align (.96,.59)
         xsize 890
         padding (56,56)
-        background Frame(inventory_art+"inventory_panel.webp",85,85)
+        background opaque_panel
         vbox:
             spacing 18
             text _("Логово пауков") size 48 color "#FFD992"

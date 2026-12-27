@@ -12,7 +12,7 @@ define encyclopedia_monsters = {
     "vishap":{"rarity":_("Легендарный"),"rank":"A","facts":{"basic":("common",_("Свод шахты покоился на его спине четырнадцать лет. Удар по голове срывает выдох."))}},
     "shade_hound":{"rarity":_("Редкий"),"rank":"E","facts":{"basic":("common",_("Тень отделилась от гончей у колокола. Сама гончая охраняет детей."))}},
     "forest_queen":{"rarity":_("Редкий"),"rank":"E","facts":{"basic":("common",_("Опутывает цель. Когда здоровье падает до половины, атака возрастает на 4."))}},
-    "silk_spider":{"rarity":_("Обычный"),"rank":"F","facts":{"basic":("common",_("Опутывает добычу, снижая скорость на 3."))}},
+    "silk_spider":{"rarity":_("Обычный"),"rank":"F","facts":{"basic":("common",_("Паутина снижает скорость на 3 и блокирует основное действие на два хода."))}},
     **deep_cave_encyclopedia,
     "slime": {
         "rarity": _("Обычный"),
@@ -44,7 +44,7 @@ define encyclopedia_monsters = {
     "cave_mimic": {
         "rarity": _("Необычный"),
         "rank": "D",
-        "facts": {"basic": ("common", None)},
+        "facts": {"basic": ("common", _("При открытии ложного сундука щупальца лишают одного героя основного действия на первый ход."))},
     },
 }
 

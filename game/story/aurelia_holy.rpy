@@ -51,6 +51,12 @@ label aurelia_holy_topics:
             show aurelia talking
             aurelia "Я попросила Свет указать, куда делся второй носок. Потом проверила рукав. В следующий раз начну с рукава." id aurelia_holy_topics_5b72359b
 
+        "Передать копию рецепта для приюта" if spare_recipes() and not aurelia_dark_aspect():
+            call screen aurelia_recipe_picker
+            if _return and aurelia_donate_recipe(_return):
+                show aurelia warm_smile
+                aurelia "Спасибо! Передам свиток повару приюта. Ребята уже спорят, кому первому пробовать." id aurelia_recipe_thanks
+
         "Пожертвовать храму 10 монет" if character_can_act("aurelia", "temple_donation"):
             if aurelia_donate_gold():
                 show aurelia warm_smile

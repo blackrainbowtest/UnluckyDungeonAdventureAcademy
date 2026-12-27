@@ -136,9 +136,9 @@ init python:
                     "ironclad":_("Руки побереги. Они тебе ещё у наковальни понадобятся."),
                     "morvel":_("Ещё немного, и я вспомню одно очень смешное проклятие."),
                     "director":_("Кажется, я достаточно ясно попросила мне не мешать.")}.get(who,_("Эй, хватит меня тыкать!"))
-            renpy.notify(character_short_name(who)+" — "+line)
+            renpy.show_screen("poke_reply", speaker=who, reply=line)
         elif count==8:
-            renpy.notify(character_short_name(who)+" — "+(_("Всё! Дальше сама карту читай!") if who=="nyra" and poke_location[0]=="cave" else _("Всё, с меня хватит. Увидимся позже!")))
+            renpy.show_screen("poke_reply", speaker=who, reply=(_("Всё! Дальше сама карту читай!") if who=="nyra" and poke_location[0]=="cave" else _("Всё, с меня хватит. Увидимся позже!")))
         if tag and renpy.showing(tag):
             if count==8:
                 renpy.hide(tag)
@@ -161,3 +161,11 @@ screen poke_sprite(who,tag,art):
             focus_mask Transform(art)
             alt character_short_name(who)
             action Function(poke_character,who,tag)
+
+screen poke_reply(speaker, reply):
+    zorder 290
+    modal True
+    $ dismiss_reply = Hide("poke_reply")
+    key "dismiss" action dismiss_reply
+    key "game_menu" action dismiss_reply
+    use dialogue_panel(character_short_name(speaker), reply, speaker=="nyra", character_portrait(speaker), on_dismiss=dismiss_reply)

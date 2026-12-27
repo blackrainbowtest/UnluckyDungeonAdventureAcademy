@@ -259,6 +259,8 @@ init python:
         satiety_change(eater, food_satiety_points(item_id))
         if eater == "nyra":
             player_apply_food(food_bonuses(item_id, quality))
+        else:
+            companion_apply_food(eater, food_bonuses(item_id, quality))
         return True
 
     def inventory_food_quality(stack):

@@ -88,6 +88,8 @@ label academy_location:
         if quest_completed(guild_herb_order) and not web_stage:
             jump web_invitation
         hide liriel
+    if world_state["current_location"] == "academy_alchemy" and morvel_lab_closed():
+        $ world_state["current_location"] = "academy_workshop_hall"
     $ location_id = world_state["current_location"]
     $ poke_enter("academy",location_id)
     if location_id == "main_gate":
@@ -111,6 +113,8 @@ label academy_location:
         academy_director "Найра, я сейчас занята. Пожалуйста, не мешай мне."
     elif location_id == "academy_alchemy":
         show morvel neutral at partner_position
+        if morvel_spill_day is not None and calendar_elapsed_days() > morvel_spill_day and not morvel_apologized:
+            call morvel_apology from morvel_apology_on_return
     elif location_id == "academy_forge":
         show ironclad neutral at partner_position
     if location_id == "academy_guild":

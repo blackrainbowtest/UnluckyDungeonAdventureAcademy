@@ -97,8 +97,8 @@ init python:
         record = player if owner=="nyra" else companion_progress[owner]
         if key in dict(nyra_stat_labels):
             available = record["free_points"]-sum(draft.get(k,0) for k,label in nyra_stat_labels)
-        elif key in combat_passives[owner]:
-            available = character_skill_points[owner]-sum(draft.get(k,0) for k in combat_passives[owner])
+        elif key in growth_skills(owner):
+            available = character_skill_points[owner]-sum(draft.get(k,0) for k in growth_skills(owner))
             if step>0 and character_skill_ranks.get(key,0)+draft.get(key,0)>=growth_skill_cap:
                 return
         else:
@@ -111,7 +111,7 @@ init python:
             return
         record = player if owner=="nyra" else companion_progress[owner]
         stats = {k:draft.get(k,0) for k,label in nyra_stat_labels}
-        skills = {k:draft.get(k,0) for k in combat_passives[owner]}
+        skills = {k:draft.get(k,0) for k in growth_skills(owner)}
         if any(type(v) is not int or v<0 for v in draft.values()):
             return
         if sum(stats.values())>record["free_points"] or sum(skills.values())>character_skill_points[owner]:

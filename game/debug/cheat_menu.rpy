@@ -199,7 +199,7 @@ screen academy_cheat_menu():
     fixed:
         align (0.5, 0.5)
         xysize ((2100, 1300) if touch else (1840, 1200))
-        add Frame(inventory_art + "inventory_panel.webp", 85, 85)
+        add opaque_panel
 
         text _("Чит-меню") xalign 0.5 ypos 42 size (64 if touch else 56) color "#FFF1C1"
 
@@ -498,7 +498,7 @@ screen cheat_perks(flags, options, limit):
         align (.5, .5)
         xysize (1680, 1240)
         padding (90, 78)
-        background Frame(inventory_art + "inventory_panel.webp", 85, 85)
+        background opaque_panel
         vbox:
             spacing 16
             text _("Перки экипировки · [count]/[limit]") size 46 color "#FFDA98"
@@ -560,7 +560,7 @@ screen cheat_stats(values):
         align (.5,.5)
         xysize (1460, 1280)
         padding (80,74)
-        background Frame(inventory_art+"inventory_panel.webp",85,85)
+        background opaque_panel
         vbox:
             spacing 12
             text _("Бонусы снаряжения") size 44 color "#ffd990"

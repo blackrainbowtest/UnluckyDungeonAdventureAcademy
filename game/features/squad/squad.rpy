@@ -6,7 +6,7 @@ define 25 squad_roles = {
 define squad_lines = (_("Передний ряд"), _("Средний ряд"), _("Задний ряд"))
 define squad_line_bonuses = ({"def": 3, "mdef": 1}, {"atk": 2, "matk": 2}, {"eva": 2, "spd": 2})
 define squad_line_tips = (_("+3 защита, +1 маг. защита"), _("+2 атака, +2 маг. атака"),
-                          _("За ход +3 HP и MP, +2 уклонение и скорость"))
+                          _("Каждый третий ход +1 HP и MP, +2 уклонение и скорость"))
 define squad_formations = {
     "balanced": (_("Двое спереди, двое сзади"), ((1, 1), (0, 0), (0, 2), (2, 0), (2, 2))),
     "wedge": (_("Клин"), ((0, 1), (1, 0), (1, 2), (2, 0), (2, 2))),
@@ -22,8 +22,15 @@ init python:
         return [npc_id for npc_id in squad_roles
                 if nyra_character_has_met(npc_id) and character_friendship(npc_id) >= 60]
 
+    def squad_lock_hint():
+        if training_run is not None or starter_cave_run is not None:
+            return _("Завершите вылазку, чтобы внести изменения.")
+        if squad_battle is not None:
+            return _("Дождитесь окончания боя, чтобы внести изменения.")
+        return None
+
     def squad_editable():
-        return training_run is None and starter_cave_run is None and squad_battle is None
+        return squad_lock_hint() is None
 
     def squad_assign(index, npc_id):
         global squad_members
@@ -35,6 +42,8 @@ init python:
         if previous and previous not in roster:
             squad_equipped.pop(previous, None)
         squad_members = tuple(roster)
+        if npc_id and satiety_value(npc_id) < auto_meal_threshold:
+            hungry_waiting.add(npc_id)
         renpy.retain_after_load()
 
     def squad_set_formation(formation):
@@ -75,14 +84,17 @@ init python:
                 stats["atk"] += 3
             for key,amount in companion_progress[npc_id]["assigned"].items():
                 stats[key] += amount
-            stats = {key: max(0, value + gear.get(key,0) + (satiety_bonus(npc_id, key) if fed else 0)) for key, value in stats.items()}
+            stats = {key: max(0, value + gear.get(key,0) + (satiety_bonus(npc_id, key) + meal_effects(npc_id).get(key, 0) if fed else 0)) for key, value in stats.items()}
         if position is not None:
             for key, amount in squad_line_bonuses[position[0]].items():
                 stats[key] += amount
         return stats
 
     def squad_begin_expedition():
-        squad_expedition_vitals.clear()
+        for owner in squad_members:
+            if owner and owner in squad_expedition_vitals:
+                hp,mp = squad_expedition_vitals[owner]
+                squad_expedition_vitals[owner] = (max(1,hp),mp)
 
     def squad_guest_roster(guest, replacement=None):
         if guest in squad_members:
@@ -93,3 +105,24 @@ init python:
             return None
         slots[index] = guest
         return tuple(slots)
+
+default squad_auto_feed = {}
+init python:
+    def squad_meal_price(owner):
+        return max(0,(100-satiety_value(owner)+9)//10)
+
+    def squad_daily_care():
+        for owner in companion_progress:
+            if owner in squad_members and not auto_meal(owner) and squad_auto_feed.get(owner,True) and squad_battle is None:
+                price = squad_meal_price(owner)
+                if price and inventory["gold"]>=price:
+                    inventory_spend_gold(price)
+                    satiety_change(owner,100-satiety_value(owner))
+                elif price:
+                    renpy.notify(character_short_name(owner)+_(" — не хватает золота на еду."))
+            if owner in squad_expedition_vitals:
+                stats = squad_allied_stats(owner)
+                cap = squad_health_limit(owner,stats)
+                mp_cap = squad_mana_limit(owner,stats)
+                hp,mp = squad_expedition_vitals[owner]
+                squad_expedition_vitals[owner] = (min(cap,hp+(cap+3)//4),min(mp_cap,mp+(mp_cap+3)//4))

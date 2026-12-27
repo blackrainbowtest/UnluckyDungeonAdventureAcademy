@@ -45,17 +45,25 @@ screen starter_cave_actions(interactive=True):
             if blocker and not aggressive and player_talent("stealth")=="invisibility":
                 use starter_cave_finding_tile("starter_cave_bypass",_("Обойти · [training_invisibility_cost] MP"),"bypass",Return(("bypass",enemy_id)),interactive and player["mp"]>=training_invisibility_cost,244)
     if interactive and not blocker and (finding_id or room.get("searchable") or room_id in ("ore_corridor","inner_passage")):
-        use starter_cave_finding_actions(room_id,finding_id,finding_status)
+        $ finds = room.get("vault") or ([room["finding"]] + room["extras"] if room.get("extras") else [finding_id])
+        $ columns = min(2,len(finds))
+        $ rows = (len(finds)+columns-1)//columns
+        grid columns rows:
+            xalign .5
+            ycenter (1000 if enemy_id else 720)
+            spacing 24
+            for index,entry in enumerate(finds):
+                use starter_cave_finding_actions(room_id,entry,starter_cave_state["findings"].get(entry),index)
+            if len(finds)%columns:
+                null width 1 height 1
 
-screen starter_cave_finding_actions(room_id, finding_id, status):
+screen starter_cave_finding_actions(room_id, finding_id, status, index=0):
     $ finding = starter_cave_findings.get(finding_id)
     $ size = 216 if renpy.variant("touch") else 186
-
+    $ suffix = ("_"+finding_id) if index else ""
     vbox:
         xalign .5
-        ycenter (1000 if starter_cave_room_enemy(room_id) else 720)
         spacing 12
-
         if status == "found":
             $ problem = starter_cave_finding_problem(finding_id)
             if starter_cave_finding_locked(finding_id):
@@ -73,15 +81,15 @@ screen starter_cave_finding_actions(room_id, finding_id, status):
                 if not has_key and not has_picks:
                     text _("Нужны отмычки или подходящий ключ.") style "starter_cave_finding_status"
             else:
-                use starter_cave_finding_tile("starter_cave_harvest", finding["action"], finding.get("art_name", finding_id),
+                use starter_cave_finding_tile("starter_cave_harvest"+suffix, finding["action"], finding.get("art_name", finding_id),
                     Return(("harvest", finding_id)), not problem, size)
             if problem:
                 text renpy.translate_string(problem) id "starter_cave_harvest_problem" style "starter_cave_finding_status"
         elif status == "depleted":
-            if finding.get("tool") or finding.get("map_icon")=="potion.webp":
-                add Transform(cave_empty_art(finding),xysize=(size*2,size*2),fit="contain")
-            else:
-                text renpy.translate_string(finding["depleted_text"]) style "starter_cave_finding_status"
+            fixed:
+                xysize (size,size)
+                add Transform(cave_empty_art(finding_id),xysize=(size,size),fit="contain")
+                add "images/ui/dungeon_findings/searched.svg" align (1.,1.) xysize (66,66)
         elif room_id not in starter_cave_state.get("empty_searched", ()):
             use starter_cave_finding_tile("starter_cave_inspect", _("Осмотреться"), "inspect",
                 Return(("inspect", finding_id)), True, size)
@@ -166,7 +174,7 @@ screen cave_door_choice(dest):
     $ remaining = 6+4*starter_cave_difficulty()-starter_cave_state.get("door_damage",{}).get(dest,0)
     frame:
         align (.5,.5)
-        background Frame(inventory_art+"inventory_panel.webp",85,85)
+        background opaque_panel
         padding (74,64)
         vbox:
             spacing 22
@@ -175,3 +183,39 @@ screen cave_door_choice(dest):
             textbutton _("Выбить · ударить") id "door_force" style "modal_primary_button" xfill True action Return("force")
             textbutton _("Вскрыть отмычкой") id "door_pick" style "modal_action_button" xfill True sensitive inventory_has("lockpick") action Return("pick")
             textbutton _("Отойти") id "door_cancel" style "modal_action_button" xfill True action Return("cancel")
+
+screen cave_difficulty_picker(level):
+    modal True
+    key "game_menu" action Return(0)
+    use nyra_player_panel(_("Начальная пещера"),_("Назад"),Return(0),(1550,850)):
+        vbox:
+            pos (95,164)
+            spacing 18
+            for difficulty,title,icon,rank in ((1,_("Обычная"),"ore_vein",""),(2,_("Средняя"),"common_chest","D"),(3,_("Сложная"),"guardian_chest","C")):
+                $ cost = expedition_cost(difficulty)
+                $ low,high = cave_room_range(difficulty,level)
+                $ allowed = guild_cave_difficulty_allowed(difficulty)
+                $ ready = allowed and energy_can_spend(cost)
+                button:
+                    style "modal_button"
+                    xysize (1360,150)
+                    sensitive ready
+                    action Return(difficulty)
+                    fixed:
+                        add ("images/ui/dungeon_findings/"+icon+".webp") xysize (118,118) yalign .5
+                        vbox:
+                            xpos 142
+                            yalign .5
+                            text title size 38 color ("#ffeda8" if ready else "#b7a8b9")
+                            text "{}–{} комнат".format(low,high) size 28
+                        if not ready:
+                            add "images/ui/hud/ui_lock.webp" xysize (72,72) align (.5,.5)
+                            text (("Ранг "+rank) if not allowed else _("Мало энергии")) pos (724,.5) yanchor .5 size 27
+                        hbox:
+                            align (.97,.5)
+                            spacing 8
+                            text str(cost) size 42 color "#ffdb75" yalign .5
+                            for n in range(4):
+                                add ("images/ui/hud/energy/energy_"+("active" if n<cost else "empty")+".webp") xysize (43,97)
+            text _("Энергия списывается один раз за спуск. Тайные комнаты не входят в расчёт.") size 29 xalign .5
+            textbutton _("Остаться на площадке") style "modal_button" xalign .5 action Return(0)

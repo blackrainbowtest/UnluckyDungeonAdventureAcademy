@@ -2,7 +2,7 @@
 # Эмоции и позы с собственным изображением
 # affectionate, awkward, celebrating, combat, confident, curious, excited, explaining,
 # follow_me, giggling, happy, holding_cookie, holding_phone, laughing, neutral,
-# offering_cookie, pointing, presenting, proud, showing_phone, smile, surprised, teasing,
+# offering_cookie, pointing, pouting, presenting, proud, showing_phone, smile, surprised, teasing,
 # thinking, very_happy, waving, worried
 
 define -10 momo_name = _("Момо")

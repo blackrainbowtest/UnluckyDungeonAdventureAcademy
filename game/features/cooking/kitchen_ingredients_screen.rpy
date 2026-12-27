@@ -31,7 +31,7 @@ screen day_02_breakfast_counter(wrong_recipe, tutorial, freeform=False, target=N
         align (0.5, 0.5)
         xsize 1540
         padding (52, 40)
-        background Frame(inventory_art + "inventory_panel.webp", 85, 85)
+        background opaque_panel
 
         vbox:
             xalign 0.5
@@ -200,7 +200,7 @@ screen kitchen_recipe_book():
     fixed:
         align (0.5, 0.5)
         xysize (1740, 1160)
-        add Frame(inventory_art + "inventory_panel.webp", 85, 85)
+        add opaque_panel
         text _("Рецепты") xalign 0.5 ypos 48 size 56 color "#FFF1C1"
         text _("Свитки из подземелий можно изучить в сумке.") xalign 0.5 ypos 111 size 26 color "#E0C9EB"
         viewport:

@@ -1,6 +1,7 @@
 define travel_arrows = {"enter":90,"right":90,"exit":270,"left":270,"forward":0,"back":180}
 
-screen travel_button(button_id, title, travel_action, width, direction=None, enabled=True, guided=False):
+screen travel_button(button_id, title, travel_action, width, direction=None, enabled=True, guided=False, destination=None):
+    $ residents = room_occupants(destination)
     $ label = renpy.translate_string(title)
     $ touch = renpy.variant("touch")
     $ badge_size = 52 if touch else 44
@@ -26,7 +27,7 @@ screen travel_button(button_id, title, travel_action, width, direction=None, ena
                 add Solid("#274638" if guided else "#211229")
                 if enabled and guided and (momo_morning_stage or guild_gate_tutorial or (academy_first_school_day() and quest_tracked and quest_tracked.startswith("academy_story_"))):
                     use tutorial_marker(badge_size // 2, badge_size // 2)
-                elif enabled and direction:
+                elif enabled and direction and not (icon_path and renpy.loadable(icon_path)):
                     add Transform("images/ui/dungeon_map/arrow.svg", rotate=travel_arrows.get(direction,90), rotate_pad=False, xysize=(badge_size-6,badge_size-6)) align (.5,.5)
                 elif enabled:
                     add Transform(game_art(icon_path), xysize=(badge_size, badge_size), fit="contain") align (0.5, 0.5)
@@ -35,10 +36,12 @@ screen travel_button(button_id, title, travel_action, width, direction=None, ena
 
             text label:
                 yalign 0.5
-                xmaximum (width - 48 - badge_size - 14)
+                xmaximum (width - 62 - badge_size - len(residents)*(badge_size+14))
                 size (37 if touch else 32)
                 color ("#FFF1C1" if enabled else "#C6B6CC")
                 substitute False
+            for resident in residents:
+                add Transform(character_portrait(resident) or missing_art,xysize=(badge_size,badge_size),fit="contain") yalign .5
 
 style travel_button is button:
     background Frame(inventory_art + "slot_idle.webp", 22, 22)
@@ -51,3 +54,17 @@ style travel_button is button:
 style travel_button:
     variant "touch"
     yminimum 102
+
+init python:
+    def room_occupants(destination):
+        if not destination:
+            return ()
+        guests = list(dormitory_guests(destination)) if not momo_morning_stage else []
+        fixed = {"academy_forge":"ironclad","academy_alchemy":"morvel","director_office":"director","academy_guild":"liriel"}
+        if destination in fixed:
+            guests.append(fixed[destination])
+        if academy_aurelia_at_table():
+            guests = [key for key in guests if key!="aurelia"]
+            if destination=="dining_hall":
+                guests.append("aurelia")
+        return tuple(dict.fromkeys(guests))

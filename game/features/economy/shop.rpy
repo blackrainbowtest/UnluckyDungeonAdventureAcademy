@@ -47,7 +47,7 @@ init python:
 
     def academy_shop_category(item_id):
         item = item_database[item_id]
-        if item.get("edible") or item.get("cooking_ingredient"):
+        if item.get("edible") or item.get("cooking_ingredient") or item.get("unlocks_recipe"):
             return "food"
         return item["type"]
 
@@ -57,6 +57,8 @@ init python:
         return academy_shop_base_prices.get(item_id, item.get("value", values.get(item.get("rarity"), 3)))
 
     def academy_shop_sale_offer(item_id):
+        if item_id in kitchen_scroll_items and not duplicate_recipe(item_id):
+            return None
         item = item_database[item_id]
         if item["type"] in ("key", "quest") or not item.get("tradeable", True) or not item.get("sellable", True):
             return None
@@ -78,6 +80,8 @@ init python:
                 condition, maximum = 1, 1
             reference = gear_data(stack)["reference_vp"] if equipment_is_unit(stack) else value
             price = market_price(reference,condition/float(maximum),"sell")
+            if item_id in kitchen_scroll_items:
+                price = max(1, price)
             cap = resale_limit(item_id,stack)
             if cap is not None:
                 price = min(price,cap)

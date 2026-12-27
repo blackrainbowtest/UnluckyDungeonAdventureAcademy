@@ -1549,6 +1549,19 @@ style slider_vbox:
 ##
 ## https://www.renpy.org/doc/html/history.html
 
+init python:
+    def stamp_dialogue(entry):
+        entry.story_day = calendar_elapsed_days()+1 if getattr(renpy.store,"game_calendar",None) else 1
+
+    config.history_callbacks.append(stamp_dialogue)
+
+    def journal_groups(entries):
+        result = {}
+        for entry in entries:
+            day = getattr(entry,"story_day",1)
+            result.setdefault((day-1)//7,{}).setdefault(day,[]).append(entry)
+        return result
+
 screen history():
 
     tag menu
@@ -1557,34 +1570,26 @@ screen history():
     ## массивным.
     predict False
 
-    use game_menu(_("История"), scroll=("vpgrid" if gui.history_height else "viewport"), yinitial=1.0, spacing=gui.history_spacing):
-
-        style_prefix "history"
-
-        for h in _history_list:
-
-            window:
-
-                ## Это всё правильно уравняет, если history_height будет
-                ## установлен на None.
-                has fixed:
-                    yfit True
-
-                if h.who:
-
-                    label h.who:
-                        style "history_name"
-                        substitute False
-
-                        ## Берёт цвет из who параметра персонажа, если он
-                        ## установлен.
-                        if "color" in h.who_args:
-                            text_color h.who_args["color"]
-
-                $ what = renpy.filter_text_tags(h.what, allow=gui.history_allow_tags)
-                text what:
-                    substitute False
-
+    default week_open = (getattr(_history_list[-1],"story_day",1)-1)//7 if _history_list else 0
+    default day_open = getattr(_history_list[-1],"story_day",1) if _history_list else 1
+    $ groups = journal_groups(_history_list)
+    use game_menu(_("История"),scroll="viewport",spacing=14):
+        for week,days in reversed(list(groups.items())):
+            textbutton "{}  Неделя {}".format("▼" if week_open==week else "▶",week+1) style "modal_button" xsize 1510 action SetScreenVariable("week_open",None if week_open==week else week)
+            if week_open==week:
+                for day,entries in reversed(list(days.items())):
+                    textbutton "{}  День {}  ·  {}".format("−" if day_open==day else "+",day,len(entries)) style "inventory_tab_button" xsize 1470 action SetScreenVariable("day_open",None if day_open==day else day)
+                    if day_open==day:
+                        for h in entries:
+                            frame:
+                                background Solid("#1a112be0")
+                                padding (28,16)
+                                xsize 1460
+                                vbox:
+                                    spacing 5
+                                    if h.who:
+                                        text h.who size 34 color "#ffd584" xmaximum 1390 substitute False
+                                    text renpy.filter_text_tags(h.what,allow=gui.history_allow_tags) size 32 color "#fff7eb" xmaximum 1390 substitute False
         if not _history_list:
             label _("История диалогов пуста.")
 

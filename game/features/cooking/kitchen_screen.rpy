@@ -14,7 +14,7 @@ screen kitchen_workspace(initial_dish):
     fixed:
         align (0.5, 0.5)
         xysize (2020, 1210)
-        add Frame(inventory_art + "inventory_panel.webp", 85, 85)
+        add opaque_panel
         text _("Готовка") xalign 0.5 ypos 57 size 54 color "#FFF1C1"
         textbutton _("Закрыть"):
             id "kitchen_close"
@@ -108,7 +108,7 @@ screen kitchen_recipe_picker(selected):
     fixed:
         align (0.5, 0.5)
         xysize (2020, 1210)
-        add Frame(inventory_art + "inventory_panel.webp", 85, 85)
+        add opaque_panel
         text _("Книга рецептов") xpos 100 ypos 168 size 43 color "#E9B2FF"
         $ recipes = [key for key in kitchen_recipes if kitchen_knows_recipe(key)]
         vpgrid:

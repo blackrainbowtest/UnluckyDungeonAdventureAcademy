@@ -1,15 +1,3 @@
-# game/features/dungeons/starter_cave_controller.rpy:53
-translate english starter_cave_entry_fc397639:
-
-    # "Лириэль открывает этот маршрут с рангом D."
-    "Lyriel opens this route with the rank D."
-
-# game/features/dungeons/starter_cave_controller.rpy:58
-translate english starter_cave_entry_33c92750:
-
-    # "Лириэль открывает этот маршрут с рангом C."
-    "Lyriel opens this route with the rank C."
-
 # game/features/dungeons/starter_cave_controller.rpy:82
 translate english starter_cave_explore_2678db54:
 

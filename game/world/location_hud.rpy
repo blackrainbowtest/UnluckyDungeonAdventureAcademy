@@ -13,6 +13,7 @@ init python:
                       for guest in guests]
         if location == "dormitory_5" and player.get("room_access"):
             activities.extend((
+                ("room_storage", _("Склад"), Show("bedroom_storage")),
                 ("room_bed", _("Кровать"), Jump("academy_room_rest")),
                 ("room_computer", _("Компьютер"), Show("nyra_computer_desktop")),
                 ("room_bookshelf", _("Книжная полка"), Jump("room_books")),
@@ -168,6 +169,8 @@ screen academy_interaction_tile(button_id, title, activity, size, guided=False, 
     $ art_id = {"ironclad_visit": "ironclad_talk", "forge_anvil": "ironclad_visit"}.get(art_id, art_id)
     $ icon_base = "images/ui/actions/" + art_id
     $ path = icon_base + ".webp" if renpy.loadable(icon_base + ".webp") else icon_base + ".png"
+    if button_id=="room_storage":
+        $ path = "images/ui/dungeon_findings/guardian_chest.webp"
     $ label = renpy.translate_string(title)
     $ tile_frame = nyra_creation_art + "portraits/slot_empty.webp"
     $ tile_tint = TintMatrix("#A1E6BE") if guided else IdentityMatrix()
@@ -389,4 +392,4 @@ screen academy_route_list(location,travel_options,next_location,travel_width,tou
                     $ travel_action = [SetVariable("academy_stay_reason", academy_refusal(destination)), Jump("academy_stay")]
                 else:
                     $ travel_action = [SetDict(world_state, "current_location", destination), Jump("academy_location")]
-            use travel_button(button_id, title, travel_action, travel_width, direction=direction, enabled=enabled, guided=guided)
+            use travel_button(button_id, title, travel_action, travel_width, direction=direction, enabled=enabled, guided=guided, destination=destination)

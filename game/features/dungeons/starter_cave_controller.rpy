@@ -39,26 +39,10 @@ label starter_cave_entry:
         jump academy_location
 
     $ cave_level = player.get("level", 1)
-    $ cave_normal_rooms = starter_cave_room_count(1, cave_level)
-    $ cave_hard_rooms = starter_cave_room_count(2, cave_level)
-    $ cave_dangerous_rooms = starter_cave_room_count(3, cave_level)
-    menu:
-        "Энергия за весь спуск · обычная 2, средняя 3, сложная 4."
-
-        "Обычная · [cave_normal_rooms] комн.":
-            $ cave_difficulty = 1
-        "Средняя · [cave_hard_rooms] комн." if guild_cave_difficulty_allowed(2):
-            $ cave_difficulty = 2
-        "Средняя · требуется ранг D" if not guild_cave_difficulty_allowed(2):
-            "Лириэль открывает этот маршрут с рангом D."
-            jump starter_cave_entry
-        "Сложная · [cave_dangerous_rooms] комн." if guild_cave_difficulty_allowed(3):
-            $ cave_difficulty = 3
-        "Сложная · требуется ранг C" if not guild_cave_difficulty_allowed(3):
-            "Лириэль открывает этот маршрут с рангом C."
-            jump starter_cave_entry
-        "Остаться на площадке":
-            jump academy_location
+    call screen cave_difficulty_picker(cave_level)
+    $ cave_difficulty = _return
+    if not cave_difficulty:
+        jump academy_location
 
     if not starter_cave_enter(cave_difficulty):
         if nyra_energy["locked"]:
@@ -76,6 +60,11 @@ label starter_cave_explore:
         show nyra holding_map at nyra_courtyard_position
     $ cave_here = starter_cave_state["room"]
     $ cave_target = starter_cave_room_enemy(cave_here)
+    if starter_cave_state.get("ambush"):
+        $ cave_target = starter_cave_state["ambush"]
+        window auto
+        nyra "Тихо… За нами кто-то увязался. Берегись!"
+        jump starter_cave_ambush
     if cave_target and starter_cave_current_rooms()[cave_here].get("boss") and cave_here not in starter_cave_state.get("sealed",()):
         $ starter_cave_state.setdefault("sealed",[]).append(cave_here)
         window auto
@@ -110,6 +99,7 @@ label starter_cave_explore:
             $ starter_cave_move(cave_target)
     elif cave_action == "inspect":
         $ cave_description = starter_cave_discover(cave_target)
+        $ cave_reveal_bonus(cave_here)
         if cave_search_door():
             $ cave_description = _("За осыпью обнаружилась запертая дверь. На карте отмечена кладовая.")
         show screen starter_cave_actions(interactive=False)
@@ -174,7 +164,7 @@ label starter_cave_explore:
                 jump starter_cave_defeat
         elif cave_hazard == "mimic":
             window auto
-            "Сундук раскрывает пасть. Это мимик!" id starter_cave_mimic_reveal
+            "Мимик! Щупальца схватили одного из нас. В первый ход у жертвы останутся только дополнительные действия." id starter_cave_mimic_reveal
             $ cave_target = "cave_mimic"
             jump starter_cave_ambush
     elif cave_action == "bypass":
@@ -198,11 +188,14 @@ label starter_cave_fight:
     hide nyra
     window auto
     $ cave_battle_room = starter_cave_current_rooms()[starter_cave_state["room"]]
-    call dungeon_combat(cave_target, difficulty=starter_cave_difficulty(), route_risk=cave_battle_room.get("route_risk"), support=squad_cave_pack(starter_cave_state["room"], cave_target, starter_cave_difficulty()), background_kind="boss_room" if cave_battle_room.get("boss") else "cave", reward_kind="cave") from starter_cave_after_combat
+    call dungeon_combat(cave_target, difficulty=starter_cave_difficulty(), route_risk=cave_battle_room.get("route_risk"), support=() if starter_cave_state.get("ambush") else squad_cave_pack(starter_cave_state["room"], cave_target, starter_cave_difficulty()), background_kind="boss_room" if cave_battle_room.get("boss") else "cave", reward_kind="cave") from starter_cave_after_combat
     if _return == "defeated":
         jump starter_cave_defeat
     if _return == "retreat":
         jump starter_cave_exit
+    if starter_cave_state.get("ambush"):
+        $ starter_cave_state.pop("ambush")
+        jump starter_cave_explore
     if cave_target == "cave_mimic":
         "Мимик побеждён. Найра забирает добычу." id starter_cave_mimic_defeated
         jump starter_cave_explore

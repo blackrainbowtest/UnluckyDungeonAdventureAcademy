@@ -175,7 +175,9 @@ init python:
         if quest_status(quest_tracked) == "ready":
             if quest_tracked in (aurelia_toy_quest, aurelia_search_quest):
                 return character_current_room("aurelia") if not aurelia_dark_aspect() else None
-            return definition.get("location") or ("quest_board" if definition["source"] == "academy_board" else None)
+            if definition["source"]=="academy_board" and definition.get("location") in (None,"quest_board"):
+                return "academy_hall"
+            return definition.get("location")
         if quest_tracked=="guild_web_nest" and web_stage in ("evening","books","brief"):
             return "academy_guild" if web_stage=="brief" else "dormitory_5"
         if world_state["current_location"] == "bus_stop" and definition.get("stop_button"):
