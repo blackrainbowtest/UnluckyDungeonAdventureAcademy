@@ -136,6 +136,7 @@ screen nyra_profile_content():
                 add Transform(game_art(portrait),xysize=(500,500),fit="contain") align (.5,.5)
                 add ("images/ui/combat/"+magic_type("nyra")+".svg") xysize (92,92) align (.9,.9)
             text renpy.translate_string(growth_roles[player["role"]][0]) size 39 xalign .5 color "#f4d598"
+            textbutton _("Активные эффекты") style "modal_action_button" xysize (565,84) action Show("nyra_effects")
             if guild_registered:
                 $ badge = guild_rank()
                 textbutton (renpy.translate_string(_("Гильдейская карточка"))+"   ·   "+badge):
@@ -193,3 +194,33 @@ screen xp_meter(value,goal):
             value StaticValue(max(0,value),max(1,goal))
             left_bar Transform("images/ui/hud/hud_hp_fill.webp",xysize=(1099,72),matrixcolor=TintMatrix("#ffbd36")*BrightnessMatrix(.4)*SaturationMatrix(0.))
         text "{} / {} XP".format(value,goal) align (.5,.5) size 35 color "#ffecaf" outlines [(3,"#2b1238",0,0)]
+
+screen nyra_effects():
+    modal True
+    zorder 185
+    use nyra_player_panel(_("Активные эффекты"), _("Закрыть"), Hide("nyra_effects"), (1480,1060)):
+        viewport:
+            pos (90,160)
+            xysize (1300,810)
+            mousewheel True
+            draggable True
+            scrollbars "vertical"
+            vbox:
+                spacing 18
+                text _("Еда · до конца дня") size 44 color "#FFDB93"
+                if not daily_food_bonuses:
+                    text _("Бонусов блюд пока нет") size 34
+                for stat, title in food_bonus_labels:
+                    if daily_food_bonuses.get(stat):
+                        text "{}  +{}".format(renpy.translate_string(title),daily_food_bonuses[stat]) size 34 color "#ABEEC4"
+                text renpy.translate_string(_("Сытость · {}%")).format(satiety_value()) size 44 color "#FFDB93"
+                for stat, title in nyra_stat_labels:
+                    if satiety_bonus("nyra",stat):
+                        text "{}  +{}".format(renpy.translate_string(title),satiety_bonus("nyra",stat)) size 34 color "#ABEEC4"
+                if nyra_energy["locked"]:
+                    text _("Переутомление · энергия недоступна до завтра") size 34 color "#FF969C"
+                else:
+                    text renpy.translate_string(_("Бонусная энергия · {}")).format(nyra_energy["bonus"]) size 34
+                if squad_battle is not None and "nyra" in squad_battle.units:
+                    for effect, title, turns, positive in combat_statuses(squad_battle.units["nyra"]):
+                        text renpy.translate_string(_("{} · ходов осталось {}")).format(title,turns) size 34 color ("#ABEEC4" if positive else "#FF969C")
