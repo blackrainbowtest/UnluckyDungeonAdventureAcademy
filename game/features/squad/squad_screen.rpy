@@ -480,14 +480,18 @@ screen growth_body(owner,open_skills=False):
                             $ equipped = combat_passive_selected(owner)==key
                             $ invested = character_skill_ranks.get(key,0)+draft.get(key,0)
                             $ chance = combat_passive_chance(owner,key)+2*draft.get(key,0)
-                            hbox:
-                                spacing 20
-                                add squad_passive_art(effect) xysize (90,90) yalign .5
-                                vbox:
-                                    xsize 1010
-                                    text "{}{} · {}/{} · {}%".format("✓ " if equipped else "",renpy.translate_string(name),invested,growth_skill_cap,chance) size 36 color "#FFE2A3"
-                                    text renpy.translate_string(description) size 29 color "#E9DCEF"
-                                use growth_controls(owner,draft,key,can_edit,skill_left>0 and invested<growth_skill_cap)
+                            frame:
+                                background Solid("#563950" if equipped else "#271D38")
+                                padding (18,14)
+                                hbox:
+                                    spacing 20
+                                    add squad_passive_art(effect) xysize (90,90) yalign .5
+                                    vbox:
+                                        xsize 965
+                                        text "{}{} · {}/{} · {}%".format("✓ " if equipped else "",renpy.translate_string(name),invested,growth_skill_cap,chance) size 36 color "#FFE2A3"
+                                        bar value StaticValue(invested, growth_skill_cap) xsize 930 ysize 8 left_bar Solid("#EDBF73") right_bar Solid("#594868")
+                                        text renpy.translate_string(description) size 29 color "#E9DCEF"
+                                    use growth_controls(owner,draft,key,can_edit,skill_left>0 and invested<growth_skill_cap)
                     else:
                         grid 2 5:
                             spacing 16
