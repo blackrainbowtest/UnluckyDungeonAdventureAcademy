@@ -54,21 +54,37 @@ label morvel_seal:
     return
 
 label morvel_spill:
+    show nyra curious at nyra_courtyard_position
     show morvel smile at partner_position
     morvel "А это моё последнее изобретение. Любовное зелье с очень коротким сроком действия." id morvel_spill_line_1
     nyra "Насколько коротким?" id morvel_spill_line_2
     show morvel thinking at partner_position
     morvel "Сейчас посмотрим. Подай мне песочные…" id morvel_spill_line_4
+    window hide None
+    hide screen character_relationship
+    show expression "images/cg/morvel/slip.webp" as potion_closeup zorder 50
+    play sound "audio/sfx/morvel_slip.ogg"
+    pause 1.0
+    show expression "images/cg/morvel/shatter.webp" as potion_closeup zorder 50
+    play sound "audio/sfx/morvel_shatter.ogg"
+    pause 0.65
+    window auto
     "Кисточка на конце рукава цепляется за горлышко. Флакон со звоном разбивается у ног Морвель." id morvel_spill_line_5
+    hide potion_closeup
+    show nyra shocked at nyra_courtyard_position
     show morvel angry at partner_position
+    with Dissolve(0.2)
     morvel "Да чтоб тебя! Я же вчера подшила этот рукав!" id morvel_spill_line_7
     show morvel casting at partner_position
     "Морвель распахивает окна взмахом руки. Розовый дымок успевает лизнуть её нос." id morvel_spill_line_9
     show morvel teasing at partner_position
+    show nyra confused at nyra_courtyard_position
     morvel "Найра… А у тебя глаза всегда были такие красивые? Можно я…" id morvel_spill_line_11
+    show nyra stop at nyra_courtyard_position
     nyra "Воу-воу! Знаете, я, пожалуй, сегодня оставлю вас одну." id morvel_spill_line_12
     show morvel serious at partner_position
     morvel "Хорошая мысль. Прикрой за собой дверь. Я повешу табличку." id morvel_spill_line_14
+    hide nyra with dissolve
     "За спиной щёлкает замок. На двери проступают слова «Проветривание. До завтра»." id morvel_spill_line_15
     $ morvel_spill_day = calendar_elapsed_days()
     $ world_state["current_location"] = "academy_workshop_hall"
@@ -77,22 +93,27 @@ label morvel_spill:
 label morvel_apology:
     window auto
     show morvel serious at partner_position
+    show nyra listening at nyra_courtyard_position
     morvel "Найра, прости меня за тот случай. Я должна была убрать флакон под вытяжку. Надеюсь, я тебя не напугала?" id morvel_apology_line_1
     nyra "Я больше переживала за того, кто первым зайдёт после меня." id morvel_apology_line_2
     show morvel thinking at partner_position
     morvel "Никого не впустила. Сидела у окна и ждала, пока перестану писать тебе стихи." id morvel_apology_line_4
+    show nyra curious at nyra_courtyard_position
     nyra "И долго ждали?" id morvel_apology_line_5
     show morvel smile at partner_position
     morvel "Четырнадцать строф." id morvel_apology_line_7
     nyra "Хорошо, что я ушла. А то вы бы ещё позвали меня на свидание." id morvel_apology_line_8
     show morvel teasing at partner_position
     morvel "Хотя я бы не против…" id morvel_apology_line_10
+    show nyra confused at nyra_courtyard_position
     nyra "Что?!" id morvel_apology_line_11
     show morvel thinking at partner_position
     morvel "Ой. Кажется, зелье ещё не выветрилось. Не обращай внимания." id morvel_apology_line_13
+    show nyra suspicious at nyra_courtyard_position
     nyra "А стихи вы выбросили?" id morvel_apology_line_14
     show morvel laughing at partner_position
     morvel "С чего бы? Там впервые за десять лет нашлась рифма к слову «алхимия»!" id morvel_apology_line_16
+    hide nyra
     $ morvel_apologized = True
     show morvel neutral at partner_position
     return
