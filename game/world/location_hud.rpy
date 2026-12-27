@@ -46,6 +46,8 @@ init python:
             ))
         elif location == "academy_classroom":
             activities.append(("academy_timetable_open", _("Расписание"), Show("academy_timetable_panel")))
+            if cael_available():
+                activities.append(("cael_visit", _("Поговорить с Каэлем"), Jump("cael_visit")))
             if lirissa_available():
                 activities.append(("lirissa_visit", _("Поговорить с Лириссой"), Jump("lirissa_visit")))
             if quest_status("academy_library_dust") == "ready":

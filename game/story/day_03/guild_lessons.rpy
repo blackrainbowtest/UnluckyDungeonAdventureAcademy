@@ -81,6 +81,10 @@ label academy_guild_history_lesson:
     window auto
     if "history" not in academy_completed_subjects:
         cael "Меня зовут Каэль. Когда я вступил в Орден Бездонного Света, мне первым делом вручили карту. Я держал её вверх ногами." id cael_intro
+    elif cael_map_joke:
+        show cael smile
+        cael "Найра, сегодня карту держишь ты. Если выйдем к кухне, первую победу над голодом делим поровну." id cael_break_27
+        $ cael_map_joke = False
     show cael map
     "На старой карте у переправы виднелись две зарубки. Каэль попросил показать короткую дорогу к воротам." id academy_guild_history_lesson_44579931
     momo "Я бы нарисовала стрелку прямо на воротах. Чтобы уж точно не перепутать."

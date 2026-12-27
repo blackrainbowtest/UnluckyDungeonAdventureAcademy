@@ -8,3 +8,8 @@ define 5 cael_data = character_data(
     profile={"name": cael_name, "description": _("Белый лис, паладин Ордена Бездонного Света. Преподаёт историю академии. Бережёт старые карты и помнит имена тех, кто прокладывал тропы.")},
     relationships=False, required_poses="neutral map smile",
 )
+
+init python:
+    def cael_available():
+        return ("history" in academy_completed_subjects and not momo_morning_stage
+                and 9 <= game_calendar["hour"] < 15 and academy_current_lesson() is None)
