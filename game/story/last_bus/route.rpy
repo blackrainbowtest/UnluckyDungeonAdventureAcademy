@@ -1,5 +1,11 @@
 define riot = Character(_("Риот"), color="#ff86bd")
 define sylviel = Character(_("Сильвиэль"), color="#c8abff")
+image bus_riot stern = Transform("images/characters/riot/sprites/riot_stern.webp", xysize=(960,1020), fit="contain", yalign=1.)
+image bus_riot happy = Transform("images/characters/riot/sprites/riot_happy.webp", xysize=(960,1020), fit="contain", yalign=1.)
+image bus_riot neutral = Transform("images/characters/riot/sprites/riot_neutral.webp", xysize=(960,1020), fit="contain", yalign=1.)
+image bus_riot playful = Transform("images/characters/riot/sprites/riot_playful.webp", xysize=(960,1020), fit="contain", yalign=1.)
+image bus_riot worried = Transform("images/characters/riot/sprites/riot_worried.webp", xysize=(960,1020), fit="contain", yalign=1.)
+image bus_riot warning = Transform("images/characters/riot/sprites/riot_warning.webp", xysize=(960,1020), fit="contain", yalign=1.)
 
 image bus_syl neutral = Transform("images/characters/sylvelle/sprites/sylvelle_neutral.webp", xysize=(960,1020), fit="contain", yalign=1.)
 image bus_syl smirk = Transform("images/characters/sylvelle/sprites/sylvelle_smirk.webp", xysize=(960,1020), fit="contain", yalign=1.)
@@ -36,7 +42,9 @@ label last_bus:
 
 label bus_train:
     if bus_training and bus_training[0]==calendar_elapsed_days():
+        show bus_riot stern at partner_position
         riot "На сегодня хватит. Ты мне второй секундомер не купишь."
+        hide bus_riot
         jump academy_location
     menu:
         "Одна энергия. До конца дня выбранная характеристика Найры в бою вырастет на 2."
@@ -50,7 +58,9 @@ label bus_train:
             jump academy_location
     if energy_spend(1):
         $ bus_training = (calendar_elapsed_days(),bus_stat)
+        show bus_riot happy at partner_position
         riot "Личный рекорд! Честно. В этот раз часы шли."
+        hide bus_riot
     else:
         nyra "Сначала бы отдышаться."
     jump academy_location
@@ -73,11 +83,12 @@ label last_bus_5:
     show director neutral at partner_position
     academy_director "За спасение тропы тебе полагается премия. А теперь познакомься с нашей новой рекордсменкой."
     hide director
-    if renpy.loadable("images/characters/riot/sprites/riot_neutral.webp"):
-        show expression Transform("images/characters/riot/sprites/riot_neutral.webp", xysize=(960,1020), fit="contain", yalign=1.) as bus_riot at partner_position
+    show bus_riot neutral at partner_position
     nyra "Риот?! Ты здесь откуда?"
+    show bus_riot playful at partner_position
     riot "Вообще-то, старшая сестра, я тоже рада тебя видеть."
     "Риот так крепко обнимает Найру, что медаль оставляет на щеке отпечаток единицы."
+    show bus_riot happy at partner_position
     riot "Заходи в спортзал. Побила рекорд по бегу и сломала секундомер. Или наоборот. Душ тоже открыт!"
     hide bus_riot
     academy_director "Как закончите семейный совет, загляни в гильдию. В старой шахте пропала смена. Допуск на нормальную сложность я подписала."
@@ -210,13 +221,18 @@ label last_bus_9:
     scene beginner_forest_bg
     "Чёрные плащи мелькают на крыше автобуса. Один из разведчиков бросает Найре моток верёвки."
     "Разведчик" "Найтшейд! Держи!"
+    show bus_riot worried at partner_position
     riot "Найра, ты же сказала, что завязала."
     nyra "Смотри, какой узел."
+    show bus_riot stern at partner_position
     riot "Я про «Чёрный хвост»."
+    hide bus_riot
     "Найра узнаёт голос с поляны. Разведчик передаёт ей список тех, кого культ обещает вернуть. Посередине страницы — имя мамы."
     menu:
         "Показать список Риот и доверить ей погоню":
+            show bus_riot worried at partner_position
             riot "Я поведу. А ты держи меня за руку, ладно?"
+            hide bus_riot
             call bus_fight(bus_packs["cave_bat"],"forest")
             if _return=="retry":
                 return "retry"
@@ -230,7 +246,9 @@ label last_bus_9:
 
 label last_bus_10:
     if not bus_flags.get("trust"):
+        show bus_riot worried at partner_position
         riot "Разведчик рассказал мне про маму. Ты хоть раз спросила, страшно ли мне оставаться одной?"
+        hide bus_riot
     morvel "Три глотка. Три чужие памяти. Если увидишь себя в окне — не открывай."
     scene forest_bus_interior
     $ bus_views = []
@@ -324,7 +342,9 @@ label last_bus_13:
                 menu:
                     "Бежать навстречу, натягивая верёвку":
                         $ bus_flags["riot"] = True
+                        show bus_riot happy at partner_position
                         riot "Поймали! Завтра повторим. Только давай без зрителей."
+                        hide bus_riot
                     "Дождаться свистка и бросить конец вниз":
                         "Разведчик цепляется за верёвку. Риот молча показывает на оборванный второй конец."
             "Момо · Чужой голос · сорвать выдох" if "mimic" not in bus_help:
@@ -366,7 +386,9 @@ label last_bus_14:
     "Двери открываются прямо в шахту. Кондуктор снова пересчитывает пассажиров. Одного не хватает."
     if bus_flags.get("loop"):
         nyra "Ждём третьего круга… Сейчас!"
+    show bus_riot warning at partner_position
     riot "Слева! Он расправляет крылья!"
+    hide bus_riot
     nyra "Выберем, куда бить. Крылья прикрывают сердце. Когда замахнётся хвостом, ударим по отмеченной части. Перед выдохом цельтесь в голову!"
     call bus_fight(bus_packs["vishap"],"boss_room")
     if _return=="retry":
