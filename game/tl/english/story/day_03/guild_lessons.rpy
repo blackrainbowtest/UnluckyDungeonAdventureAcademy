@@ -121,8 +121,8 @@ translate english academy_guild_combat_lesson_64f0b139:
 # game/story/day_03/guild_lessons.rpy:76
 translate english academy_guild_history_lesson_44579931:
 
-    # "На старой карте у переправы виднелись две зарубки. Инструктор предложил отметить короткую дорогу к воротам."
-    "The old map showed two notches at the crossing, and the instructor suggested that we mark a short road to the gate."
+    # "На старой карте у переправы виднелись две зарубки. Каэль попросил показать короткую дорогу к воротам."
+    "Two notches marked the crossing on the old map. Cael asked the class to trace the shortest way back to the gates."
 
 # game/story/day_03/guild_lessons.rpy:77
 translate english academy_guild_history_lesson_a32197dc:
@@ -145,14 +145,14 @@ translate english academy_guild_history_lesson_fe944aed:
 # game/story/day_03/guild_lessons.rpy:83
 translate english academy_guild_history_lesson_0e434b44:
 
-    # instructor "Так и есть. Эти метки ставили со стороны возвращения. Передайте карту дальше."
-    instructor "It's true. They've been tagged from the return side. Pass the map on."
+    # cael "Верно, Найра. Ты заметила то, что я в первый раз пропустил. С берега этих зарубок не видно."
+    cael "Exactly, Nyra. You spotted what I missed the first time. You can’t see those marks from the bank."
 
 # game/story/day_03/guild_lessons.rpy:85
 translate english academy_guild_history_lesson_f4b2ed91:
 
-    # instructor "Метки ставили на развилке со стороны возвращения. Запомните их расположение и поищите, если будете проходить мимо ручья."
-    instructor "The tags were placed at the fork on the side of the return, so remember their location and look for them if you pass by the stream."
+    # cael "Когда дойдёшь до ручья, обернись на развилке. С тропы зарубок не видно, а с воды они укажут путь домой."
+    cael "When you reach the stream, look back at the fork. You can’t see the marks from the trail, but from the water they’ll show you the way home."
 
 # game/story/day_03/guild_lessons.rpy:88
 translate english academy_guild_history_lesson_bdcd6a90:
@@ -165,3 +165,12 @@ translate english academy_guild_history_lesson_194ac1f8:
 
     # aurelia "Найра, давай поторопимся, пока ходит автобус! Открой глобальную карту и нажми на главные ворота."
     aurelia "Nyra, let's hurry up while the bus goes! Open the global map and press the main gate."
+
+translate english cael_intro:
+    cael "My name is Cael. When I joined the Order of the Abyssal Light, the first thing they gave me was a map. I held it upside down."
+
+translate english cael_marks:
+    cael "Our guide cut the first notch. His daughter cut the second one lower down. She was seven, and she couldn’t see her father’s mark from the boat."
+
+translate english cael_guide:
+    cael "Ever since, I’ve asked the shortest member of the party to check the route. Momo, will you take the map?"

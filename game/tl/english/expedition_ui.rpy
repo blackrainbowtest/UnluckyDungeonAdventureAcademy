@@ -1551,8 +1551,11 @@ translate english strings:
     old "Левое крыло"
     new "Left wing"
 
-    old "Леон"
-    new "Leon"
+    old "Каэль"
+    new "Cael"
+
+    old "Белый лис, паладин Ордена Бездонного Света. Преподаёт историю академии. Бережёт старые карты и помнит имена тех, кто прокладывал тропы."
+    new "A white fox and paladin of the Order of the Abyssal Light. He teaches academy history, preserves old maps and remembers the names of the trailblazers."
 
     old "Лепёшка охотника"
     new "Hunter’s Flatbread"

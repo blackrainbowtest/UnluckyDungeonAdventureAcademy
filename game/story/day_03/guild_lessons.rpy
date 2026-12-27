@@ -74,28 +74,34 @@ label academy_guild_history_lesson:
     if not guest_lesson:
         jump academy_location
     scene academy_classroom_bg
-    show expression academy_instructor_art["history"] as lesson_instructor at guild_companion_position
+    $ nyra_meet_character("cael")
+    show cael neutral at guild_companion_position
     show momo thinking at partner_position
     show nyra curious at nyra_courtyard_position
     window auto
-    "На старой карте у переправы виднелись две зарубки. Инструктор предложил отметить короткую дорогу к воротам."
+    if "history" not in academy_completed_subjects:
+        cael "Меня зовут Каэль. Когда я вступил в Орден Бездонного Света, мне первым делом вручили карту. Я держал её вверх ногами." id cael_intro
+    show cael map
+    "На старой карте у переправы виднелись две зарубки. Каэль попросил показать короткую дорогу к воротам." id academy_guild_history_lesson_44579931
     momo "Я бы нарисовала стрелку прямо на воротах. Чтобы уж точно не перепутать."
     nyra "Когда уже видишь ворота, половину работы стрелка, считай, пропустила."
     hide momo
-    show expression academy_instructor_art["history"] as lesson_instructor at partner_position
+    show cael map at partner_position
     if beginner_forest_stream_passed:
         nyra "В лесу я видела такие зарубки у ручья. Они заметны с воды, когда ищешь дорогу обратно."
-        instructor "Так и есть. Эти метки ставили со стороны возвращения. Передайте карту дальше."
+        cael "Верно, Найра. Ты заметила то, что я в первый раз пропустил. С берега этих зарубок не видно." id academy_guild_history_lesson_0e434b44
     else:
-        instructor "Метки ставили на развилке со стороны возвращения. Запомните их расположение и поищите, если будете проходить мимо ручья."
-    hide lesson_instructor
+        cael "Когда дойдёшь до ручья, обернись на развилке. С тропы зарубок не видно, а с воды они укажут путь домой." id academy_guild_history_lesson_f4b2ed91
+    show cael smile
+    cael "Первую зарубку сделал наш проводник. Вторую, пониже, его дочь. Ей было семь, и из лодки она папину метку не видела." id cael_marks
+    cael "С тех пор я прошу самого маленького в отряде проверить дорогу. Момо, доверю тебе карту?" id cael_guide
+    hide cael
     show momo proud at partner_enter, sprite_happy
     momo "Хорошо. Стрелку на нашей двери я всё равно нарисую. Если опоздаю к ужину, буду знать, кого будить."
     $ academy_finish_lesson(guest_lesson)
     if not guild_gate_hint_seen and not beginner_forest_first_ride and beginner_forest_can_leave() and quest_completed("academy_story_history"):
         $ guild_gate_hint_seen = True
         hide momo
-        hide lesson_instructor
         show aurelia greeting at partner_enter
         aurelia "Найра, давай поторопимся, пока ходит автобус! Открой глобальную карту и нажми на главные ворота."
         $ guild_gate_tutorial = True
