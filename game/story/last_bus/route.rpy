@@ -80,7 +80,9 @@ label last_bus_5:
     nyra "Боюсь спросить, откуда знаете вы."
     liriel "Я тоже не знаю. А она знает."
     hide liriel
-    show expression game_art("images/characters/sylviel/sprites/sylviel_neutral.webp") as bus_syl at partner_position
+    $ bus_syl_art = "images/characters/sylcelle/sprites/sylcelle_neutral.webp" if renpy.loadable("images/characters/sylcelle/sprites/sylcelle_neutral.webp") else "images/characters/sylviel/sprites/sylviel_neutral.webp"
+    if renpy.loadable(bus_syl_art):
+        show expression Transform(bus_syl_art, xysize=(960,1020), fit="contain", yalign=1.) as bus_syl at partner_position
     sylviel "Сильвиэль. Некромантка. Если вы закончили допрос мебели, взгляните в глаз королевы."
     scene forest_bus_interior
     "Доски ящика. Руки в чёрных рукавах. В щели трижды мелькает столб с одной глубокой зарубкой."
