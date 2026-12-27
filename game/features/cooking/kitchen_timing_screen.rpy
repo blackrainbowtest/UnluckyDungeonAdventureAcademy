@@ -25,6 +25,10 @@ init python:
             return render
 
 screen kitchen_timing(timing):
+    on "show" action SetField(config, "skipping", None)
+    key "skip" action NullAction()
+    key "toggle_skip" action NullAction()
+    key "fast_skip" action NullAction()
     modal True
     zorder 180
     key "game_menu" action NullAction()

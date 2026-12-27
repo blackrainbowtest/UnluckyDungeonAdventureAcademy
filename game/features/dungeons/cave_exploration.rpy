@@ -152,6 +152,10 @@ init 2 python:
         renpy.set_screen_variable("score",score)
 
 screen cave_mine(finding, spots):
+    on "show" action SetField(config, "skipping", None)
+    key "skip" action NullAction()
+    key "toggle_skip" action NullAction()
+    key "fast_skip" action NullAction()
     modal True
     zorder 180
     default hits = 0

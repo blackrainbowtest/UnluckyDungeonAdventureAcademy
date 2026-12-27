@@ -72,6 +72,10 @@ screen momo_rps_table(nyra_move="neutral", momo_move="neutral"):
     add Transform(momo_rps_art + "momo_" + momo_move + ".webp", xysize=(640, 640)) pos (1710, 620) anchor (0.5, 0.5)
 
 screen momo_rps_round(rps_round, nyra_score, momo_score):
+    on "show" action SetField(config, "skipping", None)
+    key "skip" action NullAction()
+    key "toggle_skip" action NullAction()
+    key "fast_skip" action NullAction()
     modal True
     zorder 150
     use momo_rps_table

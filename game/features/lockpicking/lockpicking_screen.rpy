@@ -31,6 +31,10 @@ init python:
                 raise renpy.IgnoreEvent()
 
 screen lockpicking_screen(session, chest_name):
+    on "show" action SetField(config, "skipping", None)
+    key "skip" action NullAction()
+    key "toggle_skip" action NullAction()
+    key "fast_skip" action NullAction()
     modal True
     zorder 150
     default drag_input = LockpickingDrag(session)
