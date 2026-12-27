@@ -183,3 +183,39 @@ screen cave_door_choice(dest):
             textbutton _("Выбить · ударить") id "door_force" style "modal_primary_button" xfill True action Return("force")
             textbutton _("Вскрыть отмычкой") id "door_pick" style "modal_action_button" xfill True sensitive inventory_has("lockpick") action Return("pick")
             textbutton _("Отойти") id "door_cancel" style "modal_action_button" xfill True action Return("cancel")
+
+screen cave_difficulty_picker(level):
+    modal True
+    key "game_menu" action Return(0)
+    use nyra_player_panel(_("Начальная пещера"),_("Назад"),Return(0),(1550,850)):
+        vbox:
+            pos (95,164)
+            spacing 18
+            for difficulty,title,icon,rank in ((1,_("Обычная"),"ore_vein",""),(2,_("Средняя"),"common_chest","D"),(3,_("Сложная"),"guardian_chest","C")):
+                $ cost = expedition_cost(difficulty)
+                $ low,high = cave_room_range(difficulty,level)
+                $ allowed = guild_cave_difficulty_allowed(difficulty)
+                $ ready = allowed and energy_can_spend(cost)
+                button:
+                    style "modal_button"
+                    xysize (1360,150)
+                    sensitive ready
+                    action Return(difficulty)
+                    fixed:
+                        add ("images/ui/dungeon_findings/"+icon+".webp") xysize (118,118) yalign .5
+                        vbox:
+                            xpos 142
+                            yalign .5
+                            text title size 38 color ("#ffeda8" if ready else "#b7a8b9")
+                            text "{}–{} комнат".format(low,high) size 28
+                        if not ready:
+                            add "images/ui/hud/ui_lock.webp" xysize (72,72) align (.5,.5)
+                            text (("Ранг "+rank) if not allowed else _("Мало энергии")) pos (724,.5) yanchor .5 size 27
+                        hbox:
+                            align (.97,.5)
+                            spacing 8
+                            text str(cost) size 42 color "#ffdb75" yalign .5
+                            for n in range(4):
+                                add ("images/ui/hud/energy/energy_"+("active" if n<cost else "empty")+".webp") xysize (43,97)
+            text _("Энергия списывается один раз за спуск. Тайные комнаты не входят в расчёт.") size 29 xalign .5
+            textbutton _("Остаться на площадке") style "modal_button" xalign .5 action Return(0)

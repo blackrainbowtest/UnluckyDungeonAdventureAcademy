@@ -1,6 +1,7 @@
 define travel_arrows = {"enter":90,"right":90,"exit":270,"left":270,"forward":0,"back":180}
 
-screen travel_button(button_id, title, travel_action, width, direction=None, enabled=True, guided=False):
+screen travel_button(button_id, title, travel_action, width, direction=None, enabled=True, guided=False, destination=None):
+    $ residents = room_occupants(destination)
     $ label = renpy.translate_string(title)
     $ touch = renpy.variant("touch")
     $ badge_size = 52 if touch else 44
@@ -35,10 +36,12 @@ screen travel_button(button_id, title, travel_action, width, direction=None, ena
 
             text label:
                 yalign 0.5
-                xmaximum (width - 48 - badge_size - 14)
+                xmaximum (width - 62 - badge_size - len(residents)*(badge_size+14))
                 size (37 if touch else 32)
                 color ("#FFF1C1" if enabled else "#C6B6CC")
                 substitute False
+            for resident in residents:
+                add Transform(character_portrait(resident) or missing_art,xysize=(badge_size,badge_size),fit="contain") yalign .5
 
 style travel_button is button:
     background Frame(inventory_art + "slot_idle.webp", 22, 22)
@@ -51,3 +54,15 @@ style travel_button is button:
 style travel_button:
     variant "touch"
     yminimum 102
+
+init python:
+    def room_occupants(destination):
+        if not destination:
+            return ()
+        guests = list(dormitory_guests(destination)) if not momo_morning_stage else []
+        fixed = {"academy_forge":"ironclad","academy_alchemy":"morvel","director_office":"director","academy_guild":"liriel"}
+        if destination in fixed:
+            guests.append(fixed[destination])
+        if destination=="dining_hall" and academy_aurelia_at_table():
+            guests.append("aurelia")
+        return tuple(dict.fromkeys(guests))

@@ -39,26 +39,10 @@ label starter_cave_entry:
         jump academy_location
 
     $ cave_level = player.get("level", 1)
-    $ cave_normal_rooms = starter_cave_room_count(1, cave_level)
-    $ cave_hard_rooms = starter_cave_room_count(2, cave_level)
-    $ cave_dangerous_rooms = starter_cave_room_count(3, cave_level)
-    menu:
-        "Энергия за весь спуск · обычная 2, средняя 3, сложная 4."
-
-        "Обычная · [cave_normal_rooms] комн.":
-            $ cave_difficulty = 1
-        "Средняя · [cave_hard_rooms] комн." if guild_cave_difficulty_allowed(2):
-            $ cave_difficulty = 2
-        "Средняя · требуется ранг D" if not guild_cave_difficulty_allowed(2):
-            "Лириэль открывает этот маршрут с рангом D."
-            jump starter_cave_entry
-        "Сложная · [cave_dangerous_rooms] комн." if guild_cave_difficulty_allowed(3):
-            $ cave_difficulty = 3
-        "Сложная · требуется ранг C" if not guild_cave_difficulty_allowed(3):
-            "Лириэль открывает этот маршрут с рангом C."
-            jump starter_cave_entry
-        "Остаться на площадке":
-            jump academy_location
+    call screen cave_difficulty_picker(cave_level)
+    $ cave_difficulty = _return
+    if not cave_difficulty:
+        jump academy_location
 
     if not starter_cave_enter(cave_difficulty):
         if nyra_energy["locked"]:

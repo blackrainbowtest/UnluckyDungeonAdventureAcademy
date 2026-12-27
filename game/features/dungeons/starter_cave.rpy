@@ -12,6 +12,10 @@ init python:
     def starter_cave_room_count(difficulty, level):
         return 4 * difficulty + 2 * min(8, (max(1, level) - 1) // 2)
 
+    def cave_room_range(difficulty,level):
+        low = starter_cave_room_count(difficulty,level)
+        return low,low+2+difficulty
+
     def starter_cave_difficulty():
         return starter_cave_state.get("difficulty", 1)
 
@@ -52,7 +56,7 @@ init python:
         return parents,depth
 
     def starter_cave_generate_rooms(difficulty, level, two_bosses=False):
-        parents,depth = cave_grow(starter_cave_room_count(difficulty,level))
+        parents,depth = cave_grow(renpy.random.randint(*cave_room_range(difficulty,level)))
         leaves = [p for p in parents if p not in parents.values()]
         renpy.random.shuffle(leaves)
         leaves.sort(key=lambda p:depth[p], reverse=True)

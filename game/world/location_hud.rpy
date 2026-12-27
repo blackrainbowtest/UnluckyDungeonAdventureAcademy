@@ -389,4 +389,4 @@ screen academy_route_list(location,travel_options,next_location,travel_width,tou
                     $ travel_action = [SetVariable("academy_stay_reason", academy_refusal(destination)), Jump("academy_stay")]
                 else:
                     $ travel_action = [SetDict(world_state, "current_location", destination), Jump("academy_location")]
-            use travel_button(button_id, title, travel_action, travel_width, direction=direction, enabled=enabled, guided=guided)
+            use travel_button(button_id, title, travel_action, travel_width, direction=direction, enabled=enabled, guided=guided, destination=destination)

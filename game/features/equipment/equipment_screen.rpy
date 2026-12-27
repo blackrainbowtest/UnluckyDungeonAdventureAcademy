@@ -21,8 +21,16 @@ init python:
         return sum((after.get(k,0)-before.get(k,0))*power_cost(k,1) for k in power_keys)
 
     def equipment_slot_center(index):
-        angle = math.tau * index / len(nyra_equipment_slots) - math.pi / 2
-        return round(585 + 462 * math.cos(angle)), round(450 + 364 * math.sin(angle))
+        left = (0,1,9,11,12,10,8)
+        right = (2,5,6,3,4,7)
+        return (236,69+left.index(index)*127) if index in left else (924,92+right.index(index)*144)
+
+    def equipment_zone(slot):
+        return {"head":(0,86,180),"shoulders":(0,161,220),"amulet":(0,185,90),
+                "cloak":(0,226,268),"body":(0,256,154),"bag":(-78,401,90),
+                "legs":(0,560,210),"feet":(0,813,228),"hands":(0,394,292),
+                "main_hand":(-112,430,80),"off_hand":(112,430,80),
+                "ring_left":(113,453,56),"ring_right":(-113,453,56)}[slot]
 
     def equipment_connection(x, y, active):
         dx, dy = x - 585, y - 450
@@ -44,27 +52,18 @@ screen nyra_equipment_contents(sheet, panel_width, panel_height, owner="nyra"):
         pos (42, 218)
         xysize (1140, 924)
 
-        for index, (slot_id, slot_name) in enumerate(nyra_equipment_slots):
-            $ x, y = equipment_slot_center(index)
-            $ stack = equipment_stack(loadout.get(slot_id))
-            if equipment_durability(stack):
-                add equipment_connection(x, y, True) at equipment_connection_glow:
-                    pos ((x + 585) // 2, (y + 450) // 2)
-                    anchor (0.5, 0.5)
-            else:
-                add equipment_connection(x, y, False):
-                    pos ((x + 585) // 2, (y + 450) // 2)
-                    anchor (0.5, 0.5)
-
         fixed:
             pos (585, 450)
             anchor (0.5, 0.5)
-            xysize (400, 510)
+            xysize (486,864)
             add Frame(inventory_art + "slot_idle.webp", 22, 22)
             $ portrait = game_art(character_sprite_path("nyra", "equipment"))
             if owner != "nyra":
                 $ portrait = squad_sprite(owner)
-            add Transform(portrait, xysize=(372, 482), fit="contain") align (0.5, 0.5)
+            add Transform(portrait, xysize=(486,864), fit="contain") align (0.5, 0.5)
+            if sheet["equipment_slot"] and owner=="nyra":
+                $ dx,cy,span = equipment_zone(sheet["equipment_slot"])
+                add Transform("images/ui/inventory/zone.svg",xysize=(span,70)) xcenter (243+dx) ycenter cy at equipment_connection_glow
 
         for index, (slot_id, slot_name) in enumerate(nyra_equipment_slots):
             $ x, y = equipment_slot_center(index)
@@ -75,7 +74,7 @@ screen nyra_equipment_contents(sheet, panel_width, panel_height, owner="nyra"):
                 style "inventory_action_button"
                 pos (x, y)
                 anchor (0.5, 0.5)
-                xysize (136, 136)
+                xysize (146, 121)
                 padding (6, 6)
                 selected (sheet["equipment_slot"] == slot_id)
                 alt slot_name
@@ -83,7 +82,7 @@ screen nyra_equipment_contents(sheet, panel_width, panel_height, owner="nyra"):
                 fixed:
                     if stack:
                         if icon:
-                            add Transform(icon, xysize=(78, 72), fit="contain") align (0.5, 0.0)
+                            add Transform(icon, xysize=(74, 62), fit="contain") align (0.5, 0.0)
                         else:
                             $ item_name = renpy.translate_string(item_database[stack[0]]["name"])
                             text item_name align (0.5, 0.0) xmaximum 118 text_align 0.5 size 18 color "#FFF1D3"
@@ -91,7 +90,7 @@ screen nyra_equipment_contents(sheet, panel_width, panel_height, owner="nyra"):
                             value StaticValue(equipment_durability(stack), equipment_max_durability(stack))
                             xysize (104, 7)
                             xalign 0.5
-                            ypos 74
+                            ypos 63
                             left_bar Solid("#FFE4A3")
                             right_bar Solid("#60493D")
                             thumb None
