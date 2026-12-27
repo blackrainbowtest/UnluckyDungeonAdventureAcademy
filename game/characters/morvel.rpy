@@ -1,4 +1,4 @@
-# Морвель. Поза neutral ожидает спрайт. Чёрный, фиолетовый, серебро и золото, знак лапы.
+# Морвель. Эмоции и позы с собственным изображением — neutral.
 define -10 morvel_name = _("Морвель")
 define -10 morvel_short_name = None
 define morvel = Character(morvel_name, image="morvel", color="#CB9CF8")
