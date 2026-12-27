@@ -8,6 +8,36 @@ init 2 python:
             _entry.pop("lock",None)
             starter_cave_findings["vault%d_%s"%(_vault,_source)] = _entry
 
+    starter_cave_findings["passage_chest"] = dict(starter_cave_findings["common_chest"],art_name="common_chest",chance=25)
+    starter_cave_findings["passage_chest"].pop("lock",None)
+    for _hall in ("guardian_hall","basalt_hall"):
+        for _source in ("common_chest","health_stash","mana_stash","coin_purse"):
+            _entry = dict(starter_cave_findings[_source],art_name=_source,chance=0)
+            _entry.pop("lock",None)
+            starter_cave_findings[_hall+"_"+_source] = _entry
+
+    def cave_reveal_bonus(room_id):
+        room = starter_cave_current_rooms()[room_id]
+        if "rooms" not in starter_cave_state or not room.get("boss") or "extras" in room or starter_cave_room_enemy(room_id):
+            return
+        sources = [renpy.random.choice(("coin_purse","health_stash","mana_stash"))]
+        if gear_roll(35):
+            sources.append("common_chest")
+        room["extras"] = [room_id+"_"+k for k in sources]
+        for key in room["extras"]:
+            starter_cave_state["findings"][key] = "found"
+
+    def cave_check_ambush(dest):
+        state = starter_cave_state
+        room = starter_cave_current_rooms()[dest]
+        if (dest=="entrance" or room.get("boss") or room.get("vault") or starter_cave_room_enemy(dest)
+                or state.get("sneak",{}).get(dest) or state.get("ambush")):
+            return
+        seen = state.setdefault("ambush_rooms",[])
+        if len(seen)<2 and dest not in seen and gear_roll(8):
+            seen.append(dest)
+            state["ambush"] = renpy.random.choice(("cave_rat","cave_bat","beetle"))
+
     def cave_door_locked(dest):
         room = starter_cave_current_rooms()[dest]
         return ((room.get("vault") or room.get("locked_door")) and
@@ -94,16 +124,19 @@ init 2 python:
             return
         for room in path:
             starter_cave_move(room)
-            if starter_cave_state["room"]!=room or starter_cave_room_enemy(room):
+            if starter_cave_state["room"]!=room or starter_cave_room_enemy(room) or starter_cave_state.get("ambush"):
                 break
 
-    def cave_empty_art(finding):
-        key = finding.get("art_name","")
+    def cave_empty_art(finding_id):
+        finding = starter_cave_findings[finding_id]
+        key = finding.get("art_name",finding_id)
+        folder = "images/ui/dungeon_findings/"
         if finding.get("tool"):
-            return "images/ui/dungeon_findings/ore_vein_empty.svg"
-        elif finding.get("map_icon")=="potion.webp":
-            key = "niche"
-        return game_art("images/ui/dungeon_findings/"+key+"_empty.webp")
+            return folder+"ore_vein_empty.svg"
+        empty = folder+("niche" if finding.get("map_icon")=="potion.webp" else key)+"_empty.webp"
+        if renpy.loadable(empty):
+            return empty
+        return Transform(game_art(folder+key+".webp"),matrixcolor=SaturationMatrix(0.),alpha=.5)
 
     def cave_mine_hit(critical):
         game_fx("mine")

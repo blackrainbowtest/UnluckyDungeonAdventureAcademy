@@ -126,6 +126,9 @@ init python:
     def starter_cave_room_finding(room_id):
         layout = starter_cave_state.get("layout")
         room = starter_cave_current_rooms()[room_id]
+        if room.get("extras"):
+            keys = [room["finding"]] + room["extras"]
+            return next((k for k in keys if starter_cave_state["findings"].get(k)=="found"),keys[0])
         if room.get("vault"):
             return next((k for k in room["vault"] if starter_cave_state["findings"].get(k)=="found"),room["vault"][-1])
         if layout is not None and (room.get("searchable") or room_id in ("ore_corridor", "inner_passage")):
@@ -190,7 +193,9 @@ init python:
                 starter_cave_state["entry_from"] = room_id
                 starter_cave_state["room"] = destination
                 visited = starter_cave_run.setdefault("visited",["entrance"])
-                if destination not in visited:
+                if destination in visited:
+                    cave_check_ambush(destination)
+                else:
                     visited.append(destination)
                     quest_event("room",destination)
                     if (len(visited)-1)%4==0:
@@ -217,6 +222,12 @@ init python:
         rooms = starter_cave_generate_rooms(difficulty, player.get("level", 1), two_bosses)
         starter_cave_state.update(difficulty=difficulty, rooms=rooms,
                                   layout=starter_cave_roll_findings(difficulty, rooms))
+        # One extra unlocked chest can occupy an otherwise empty ordinary room.
+        candidates = [key for key,room in rooms.items() if not room.get("treasure")
+                      and (room.get("searchable") or key in ("ore_corridor","inner_passage"))
+                      and not starter_cave_state["layout"].get(key)]
+        if candidates and gear_roll(40):
+            starter_cave_state["layout"][renpy.random.choice(candidates)] = "passage_chest"
         squad_generate_cave_packs(rooms, difficulty)
         starter_cave_roll_room_background(starter_cave_state["room"])
         return True
@@ -381,17 +392,16 @@ init python:
                 inventory_add(key,count)
             if item_id:
                 amount = items.get(item_id,0)
-        starter_cave_run["gold"] += gold
         starter_cave_state["findings"][finding_id] = "depleted"
-        if tool or finding.get("map_icon")=="potion.webp":
-            if uses_left==0:
-                renpy.notify(_("Кирка сломалась."))
-            return ("collect",{item_id:amount} if tool else items)
-        messages = ["{} ×{}".format(forge_item_name(k),n) for k,n in items.items()]
+        drops = {item_id:amount} if tool else dict(items)
+        starter_cave_run["room_items"] = starter_cave_run.get("room_items",0)+sum(drops.values())
         if gold:
-            messages.append(renpy.translate_string(_("Золото: {amount}")).format(amount=gold))
-        if messages:
-            renpy.notify(" · ".join(messages))
+            inventory_gain_gold(gold)
+            starter_cave_run["room_gold"] = starter_cave_run.get("room_gold",0)+gold
+            drops["gold"] = gold
+        if uses_left==0:
+            renpy.notify(_("Кирка сломалась."))
+        return ("collect",drops)
 
     def starter_cave_open_chest(finding_id, finding):
         chests = starter_cave_state.setdefault("chests", {})

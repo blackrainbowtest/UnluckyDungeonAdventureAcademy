@@ -45,17 +45,25 @@ screen starter_cave_actions(interactive=True):
             if blocker and not aggressive and player_talent("stealth")=="invisibility":
                 use starter_cave_finding_tile("starter_cave_bypass",_("Обойти · [training_invisibility_cost] MP"),"bypass",Return(("bypass",enemy_id)),interactive and player["mp"]>=training_invisibility_cost,244)
     if interactive and not blocker and (finding_id or room.get("searchable") or room_id in ("ore_corridor","inner_passage")):
-        use starter_cave_finding_actions(room_id,finding_id,finding_status)
+        $ finds = room.get("vault") or ([room["finding"]] + room["extras"] if room.get("extras") else [finding_id])
+        $ columns = min(2,len(finds))
+        $ rows = (len(finds)+columns-1)//columns
+        grid columns rows:
+            xalign .5
+            ycenter (1000 if enemy_id else 720)
+            spacing 24
+            for index,entry in enumerate(finds):
+                use starter_cave_finding_actions(room_id,entry,starter_cave_state["findings"].get(entry),index)
+            if len(finds)%columns:
+                null width 1 height 1
 
-screen starter_cave_finding_actions(room_id, finding_id, status):
+screen starter_cave_finding_actions(room_id, finding_id, status, index=0):
     $ finding = starter_cave_findings.get(finding_id)
     $ size = 216 if renpy.variant("touch") else 186
-
+    $ suffix = ("_"+finding_id) if index else ""
     vbox:
         xalign .5
-        ycenter (1000 if starter_cave_room_enemy(room_id) else 720)
         spacing 12
-
         if status == "found":
             $ problem = starter_cave_finding_problem(finding_id)
             if starter_cave_finding_locked(finding_id):
@@ -73,15 +81,15 @@ screen starter_cave_finding_actions(room_id, finding_id, status):
                 if not has_key and not has_picks:
                     text _("Нужны отмычки или подходящий ключ.") style "starter_cave_finding_status"
             else:
-                use starter_cave_finding_tile("starter_cave_harvest", finding["action"], finding.get("art_name", finding_id),
+                use starter_cave_finding_tile("starter_cave_harvest"+suffix, finding["action"], finding.get("art_name", finding_id),
                     Return(("harvest", finding_id)), not problem, size)
             if problem:
                 text renpy.translate_string(problem) id "starter_cave_harvest_problem" style "starter_cave_finding_status"
         elif status == "depleted":
-            if finding.get("tool") or finding.get("map_icon")=="potion.webp":
-                add Transform(cave_empty_art(finding),xysize=(size*2,size*2),fit="contain")
-            else:
-                text renpy.translate_string(finding["depleted_text"]) style "starter_cave_finding_status"
+            fixed:
+                xysize (size,size)
+                add Transform(cave_empty_art(finding_id),xysize=(size,size),fit="contain")
+                add "images/ui/dungeon_findings/searched.svg" align (1.,1.) xysize (66,66)
         elif room_id not in starter_cave_state.get("empty_searched", ()):
             use starter_cave_finding_tile("starter_cave_inspect", _("Осмотреться"), "inspect",
                 Return(("inspect", finding_id)), True, size)
