@@ -5,6 +5,14 @@ label lirissa_visit:
     show lirissa thinking at partner_position
     window auto
     menu:
+        "Синий конверт" if lirissa_letter_stage == 0:
+            call lirissa_letter from lirissa_mail_visit_0
+        "Семь печатей" if lirissa_letter_stage == 1:
+            call lirissa_letter from lirissa_mail_visit_1
+        "Второй обход" if lirissa_letter_stage == 2:
+            call lirissa_letter from lirissa_mail_visit_2
+        "Как дела с обходом?" if lirissa_letter_stage == 3:
+            call lirissa_letter from lirissa_mail_visit_3
         "Почему именно лёд?":
             show lirissa thinking
             lirissa "В детстве я жила у переправы. Мама по утрам проверяла лёд, а я шла следом и ставила ноги точно в её следы." id lirissa_break_1
