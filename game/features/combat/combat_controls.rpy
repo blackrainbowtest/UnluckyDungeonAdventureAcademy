@@ -41,9 +41,19 @@ style combat_command_text is button_text:
     textalign 0.5
 
 init python:
+    def monster_icon_file(filename):
+        path = encyclopedia_art + filename
+        if renpy.loadable(path):
+            return path
+        if filename == "cave_bat.webp":
+            return "images/characters/cave_bat/sprites/cave_bat_neutral.webp"
+        if filename in ("forest_queen.webp","silk_spider.webp"):
+            return encyclopedia_art + "venom_spider.webp"
+        return path
+
     def combat_portrait(side, entity):
         if side == "enemy":
-            path = encyclopedia_art + entity + ".webp"
+            path = monster_icon_file(entity + ".webp")
             return game_art(path)
         return character_portrait(entity)
 

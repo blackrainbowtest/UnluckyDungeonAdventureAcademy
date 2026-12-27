@@ -50,6 +50,8 @@ init python:
                 return tag + " " + pose
             return missing_art
         art = enemy_combat_art(monster_id)
+        if not art and monster_id in ("forest_queen","silk_spider"):
+            art = enemy_combat_art("venom_spider")
         if monster_id == "cave_bat":
             return dungeon_enemy_image(monster_id)
         return Transform(art, xzoom=-1) if art else missing_art
