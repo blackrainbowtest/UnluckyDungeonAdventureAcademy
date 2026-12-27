@@ -68,6 +68,7 @@ screen hud(story_mode=False, location_title=None):
 
         if not hud_collapsed or momo_morning_stage or guild_gate_tutorial:
             use hud_calendar(location_title)
+            use hud_level_progress()
 
             $ avatar_path = character_portrait("nyra")
             $ max_hp = player.get("max_hp", player_start_max_hp)
@@ -180,6 +181,18 @@ screen hud(story_mode=False, location_title=None):
             use academy_activity_buttons(tuple(g for g in guests if poke_visible(g)))
 
         use tutorial_focus("hud", momo_morning_hud_target(), "aurelia" if guild_gate_tutorial else "momo")
+
+
+screen hud_level_progress():
+    $ earned, goal = player_level_progress()
+    $ filled = min(config.screen_width, max(0, config.screen_width * earned // max(1, goal)))
+    fixed:
+        xysize (config.screen_width, 8)
+        pos (0, 0)
+        add Solid("#24132F") xysize (config.screen_width, 8)
+        if filled:
+            add Solid("#FFB638") xysize (filled, 7)
+            add Solid("#FFE69B") xysize (filled, 2)
 
 
 screen hud_calendar(location_title=None, show_location=True):
