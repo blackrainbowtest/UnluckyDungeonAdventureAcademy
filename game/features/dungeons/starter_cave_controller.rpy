@@ -174,7 +174,7 @@ label starter_cave_explore:
                 jump starter_cave_defeat
         elif cave_hazard == "mimic":
             window auto
-            "Сундук раскрывает пасть. Это мимик!" id starter_cave_mimic_reveal
+            "Мимик! Щупальца схватили одного из нас. В первый ход у жертвы останутся только дополнительные действия." id starter_cave_mimic_reveal
             $ cave_target = "cave_mimic"
             jump starter_cave_ambush
     elif cave_action == "bypass":

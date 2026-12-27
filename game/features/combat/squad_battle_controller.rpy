@@ -6,6 +6,8 @@ default squad_command_used = False
 label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, support, background_kind=None, roster=None, reward_kind=None, patron=None):
     $ squad_battle = SquadCombat(monster_id, starting_hp, difficulty, route_risk, support, roster=roster)
     $ squad_battle.spoils = RoomRewards(reward_kind,difficulty,patron) if reward_kind else None
+    if monster_id == "cave_mimic" and reward_kind == "cave":
+        $ squad_battle.add_effect(renpy.random.choice(squad_battle.living("ally")), "tentacles")
     $ squad_battle.background_kind = background_kind
     $ squad_battle.background_file = battle_location_background(background_kind)
     call dungeon_hide_expedition_scene from dungeon_after_hiding_expedition_scene
@@ -18,7 +20,7 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
     while not squad_battle.result():
         if squad_battle.units[squad_battle.actor]["side"] == "ally":
             $ squad_battle.prepare_actor()
-            if not squad_battle.actions_left("main"):
+            if not any(squad_battle.actions_left(pool) for pool in squad_action_base):
                 $ _return = ("end_turn", None, False)
             else:
                 if background_kind == "beginner_forest_stream" and not stream_briefed:

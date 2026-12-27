@@ -21,6 +21,7 @@ init python:
         return player["max_hp"] if key == "nyra" else 75 + equipment_bonus("max_hp",key) + stats["vit"] * 5 + 5 * (member_level(key) - 1)
 
     class SquadCombat:
+        hover_unit = None
         background_kind = None
         background_file = None
         inspection_side = "enemy"
@@ -172,7 +173,15 @@ init python:
         def dark_aspect(self, actor):
             return actor["key"] == "aurelia" and aurelia_dark_aspect()
 
+        def main_blocked(self, unit):
+            return unit.get("staggered") or any(k in unit["effects"] for k in ("web","tentacles","daze"))
+
         def action_limit(self, pool):
+            unit = self.units[self.actor]
+            if "stun" in unit["effects"] or "freeze" in unit["effects"]:
+                return 0
+            if pool == "main" and self.main_blocked(unit):
+                return 0
             return max(0, squad_action_base[pool] + equipment_bonus(squad_action_equipment_stats[pool], self.actor))
 
         def actions_left(self, pool):
@@ -198,6 +207,8 @@ init python:
                 return True
             pool = self.action_pool(action)
             if pool is None or not self.actions_left(pool):
+                return False
+            if action in ("spell", "heal") and "shock" in actor["effects"]:
                 return False
             if action == "inventory_use":
                 return actor["key"] == "nyra" and not self.formation_rules
@@ -264,6 +275,8 @@ init python:
                     and abs(enemy["cell"][0] - row) + abs(enemy["cell"][1] - lane) == 1]
 
         def add_effect(self, target, effect):
+            if effect=="web" and (target.get("web_grace") or "web" in target["effects"]):
+                return
             duration = dungeon_effect_specs[effect][1]
             target["effects"][effect] = max(duration, target["effects"].get(effect, 0))
 
@@ -447,7 +460,9 @@ init python:
             self.prepare_actor()
             if action == "end_turn":
                 self.feedback = ""
-                if "stun" in actor["effects"]:
+                if "freeze" in actor["effects"]:
+                    self.note(_("{actor} пропускает ход из-за заморозки."),actor=actor["name"])
+                elif "stun" in actor["effects"]:
                     self.note(_("{actor} пропускает ход из-за оглушения."),actor=actor["name"])
                 self.end_ally_turn(actor)
                 return True
@@ -505,7 +520,7 @@ init python:
                 if talent == "medicine":
                     actor["used_talent"] = True
                     restored = self.change(actor, "hp", 12)
-                    effect = next((key for key in ("poison", "burn", "web") if key in actor["effects"]), None)
+                    effect = next((key for key in ("tentacles", "web", "daze", "poison", "burn") if key in actor["effects"]), None)
                     if effect:
                         del actor["effects"][effect]
                     self.note(_("Найра перевязывает раны и восстанавливает {hp} HP."), hp=restored)
@@ -519,7 +534,7 @@ init python:
                 self.turn_delay_action = action
             if action == "talent":
                 self.turn_used_talent = True
-            if self.result() or self.action_budget["main"][0] == 0:
+            if self.result() or (not self.actions_left("main") and (pool == "main" or not self.actions_left("bonus"))):
                 self.end_ally_turn(actor)
             return True
 
@@ -538,7 +553,7 @@ init python:
             actor["turns"] += 1
             target = self.enemy_target()
             self.inspect(actor["key"])
-            spells = data.get("spells", ())
+            spells = () if "shock" in actor["effects"] else data.get("spells", ())
             charging = actor["charging"]
             if "stun" in actor["effects"] or "freeze" in actor["effects"]:
                 actor["charging"] = None
@@ -546,9 +561,16 @@ init python:
                     self.note(_("{actor} пропускает ход из-за заморозки."),actor=actor["name"])
                 else:
                     self.note(_("{actor} пропускает ход из-за оглушения."), actor=actor["name"])
-            elif actor["staggered"]:
+            elif self.main_blocked(actor):
+                actor["charging"] = None
                 actor["staggered"] = False
-                self.note(_("{actor} пропускает ход после поломки части тела."), actor=actor["name"])
+                if "heal" in spells and actor["mp"] >= dungeon_enemy_spell_cost["heal"] and actor["hp"] < actor["max_hp"]:
+                    self.change(actor, "mp", -dungeon_enemy_spell_cost["heal"])
+                    amount = self.change(actor, "hp", max(8, actor["max_hp"] // 4))
+                    self.note(_("{actor} лечится на {amount} HP."), actor=actor["name"], amount=amount)
+                else:
+                    self.change(actor, "mp", 2)
+                    self.note(_("{actor} не может атаковать и восстанавливает ману."),actor=actor["name"])
             elif actor["entity"]=="vishap":
                 dragon_turn(self,actor,target)
             elif not charging and "heal" in spells and actor["mp"] >= dungeon_enemy_spell_cost["heal"] and actor["hp"] * 2 <= actor["max_hp"]:
@@ -644,7 +666,7 @@ init python:
             if effect and self.resisted(target,effect):
                 effect = None
             if charged and target["hp"] and gear_roll(35) and not self.resisted(target,"stun"):
-                self.add_effect(target,"stun")
+                self.add_effect(target,"daze")
             ward = False
             if target["hp"] and effect == "drain":
                 self.change(target, "mp", -4)
@@ -654,7 +676,7 @@ init python:
                 if ward:
                     target["web_ward_used"] = True
                 else:
-                    target["effects"][effect] = dungeon_effect_specs[effect][1]
+                    self.add_effect(target,effect)
             self.note(_("{actor} → {target}: {damage} урона."), actor=actor["name"], target=target["name"], damage=damage)
             if ward:
                 self.feedback += " " + renpy.translate_string(_("Венец рассеивает паутину."))
@@ -684,6 +706,7 @@ init python:
             elif self.formation_rules:
                 self.change(actor, "hp", back + actor["data"].get("regen", 0))
                 self.change(actor, "mp", back)
+            actor["web_grace"] = actor["effects"].get("web")==1
             for effect, turns in tuple(actor["effects"].items()):
                 tick = dungeon_effect_specs[effect][2]
                 if tick and actor["hp"]:

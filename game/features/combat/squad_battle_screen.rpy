@@ -91,6 +91,8 @@ init python:
     def squad_battle_action_note(battle, actor, action):
         if action=="retreat" and battle.background_kind=="boss_room":
             return _("Двери заперты")
+        if action in ("heal","spell") and "shock" in actor["effects"]:
+            return _("Шок блокирует магию")
         if not battle.actions_left(battle.action_pool(action)):
             return _("Действие потрачено")
         if action == "spell" and actor["mp"] < aw_mana(actor,training_spell_cost):
@@ -148,6 +150,15 @@ screen squad_battle_scene(battle):
         $ contact = visual and visual["impact"] and visual.get("contact")
         $ kick = int(visual["shake"]*.55)*(1 if visual["dx"]>=0 else -1) if contact else 0
         fixed at (strike_kick(kick) if contact else Transform()):
+            for unit in ordered_units:
+                if unit["hp"]:
+                    $ key = unit["key"]
+                    $ x,y = squad_battle_position(unit)
+                    $ focused = unit is selected if battle.target_mode else key == battle.inspected_units[battle.inspection_side] if battle.menu_group == "inspect" or (battle.selection and battle.selection[0]) else key == battle.actor
+                    $ footprint = ("active" if key==battle.actor else "selected") if focused else "shadow"
+                    add ("images/ui/combat/foot_"+footprint+".svg") xcenter x ycenter (y-26)
+                    if controlling and getattr(battle,"hover_unit",None)==key:
+                        add "images/ui/combat/foot_hover.svg" xcenter x ycenter (y-26) alpha (.45 if focused else 1.)
             for unit in sprite_order:
                 use squad_battle_unit(battle, unit, unit is selected, unit in legal, unit in affected, controlling)
             if contact:
@@ -167,11 +178,14 @@ screen squad_battle_scene(battle):
                     button:
                         id ("squad_unit_" + key)
                         xcenter x
-                        ypos (y - 98)
-                        xysize (228, 100)
+                        ypos (y - 79)
+                        xysize (300, 106)
                         padding (0, 0)
                         background None
-                        hover_background Solid("#EFD8AB19")
+                        hover_background None
+                        focus_mask "images/ui/combat/foot_shadow.svg"
+                        hovered SetField(battle,"hover_unit",key)
+                        unhovered SetField(battle,"hover_unit",None)
                         alt unit["name"]
                         action Function(squad_select_on_field,battle,key,unit in legal)
         if visual and visual["impact"]:
@@ -204,36 +218,50 @@ screen squad_battle_details(battle, display):
     vbox:
         spacing 9
         $ role_title = enemy_growth[display["data"]["role"]][0] if display["side"]=="enemy" else growth_roles[member_role(display["key"])][0]
-        text "{} · {}".format(display["name"],renpy.translate_string(role_title)) size 31 color combat_gold substitute False
-        $ vitals = "{}/{} HP".format(display["hp"], display["max_hp"])
-        if display["max_mp"]:
-            $ vitals += "  ·  {}/{} MP".format(display["mp"], display["max_mp"])
-        text vitals size 30 color combat_ink
+        hbox:
+            spacing 18
+            use combat_portrait_tile(combat_portrait(display["side"],display["entity"]),display["name"],104)
+            vbox:
+                spacing 8
+                text "{} · {}".format(display["name"],renpy.translate_string(role_title)) size 31 color combat_gold substitute False
+                hbox:
+                    spacing 14
+                    for resource,icon in (("hp","vit"),("mp","mana")):
+                        add combat_symbol("stats",icon) xysize (38,38)
+                        text "{}  {} / {}".format(resource.upper(),display[resource],display["max_"+resource]) size 28 yalign .5 xsize 244 color combat_ink
         grid 2 3:
-            spacing 8
+            spacing 12
             for stat, title in (("atk", _("Атака")), ("def", _("Защита")), ("spd", _("Скорость")),
                                 ("matk", _("Маг. атака")), ("mdef", _("Маг. защита")), ("eva", _("Уклонение"))):
                 $ value = battle.effective_speed(display) if stat == "spd" else battle.stat(display, stat)
+                $ delta = value - display["stats"][stat]
                 hbox:
                     spacing 10
-                    add combat_symbol("stats",stat) xysize (36,36)
-                    text "{} · {}".format(renpy.translate_string(title), value) size 27 color combat_ink xminimum 266
+                    add combat_symbol("stats",stat) xysize (38,38)
+                    text title size 26 xsize 188 yalign .5 color combat_ink
+                    text (str(value) + (" ({:+})".format(delta) if delta else "")) size 26 xsize 194 yalign .5 color ("#96efba" if delta>0 else "#ff928b" if delta<0 else combat_ink)
         $ statuses = combat_statuses(display)
+        null height 12
         text renpy.translate_string(_("Эффекты · {}")).format(len(statuses)) size 32 color combat_gold
         if statuses:
             viewport:
-                ymaximum 232
+                ysize min(228,76*len(statuses))
                 mousewheel True
                 draggable True
                 scrollbars "vertical"
                 vbox:
-                    spacing 7
+                    spacing 6
                     for symbol, caption, duration, positive in statuses:
-                        hbox:
-                            spacing 10
-                            add combat_symbol("effects",symbol) xysize (40,40)
-                            text caption xsize 510 size 25 color ("#A7F0C4" if positive else "#FFB5AB") substitute False
-                            text ("×{}".format(duration) if duration else "—") size 26 color combat_gold
+                        button:
+                            background Solid("#281b40")
+                            hover_background Solid("#493362")
+                            padding (14,6)
+                            action Show("combat_status_info",symbol=symbol,caption=caption,duration=duration)
+                            hbox:
+                                spacing 16
+                                add combat_symbol("effects",symbol) xysize (56,56)
+                                text caption xsize 626 yalign .5 size 25 color ("#A7F0C4" if positive else "#FFB5AB") substitute False
+                                text ("×{}".format(duration) if duration else "—") yalign .5 size 26 color combat_gold
             text _("× — осталось ходов носителя") size 23 color combat_muted
         if display.get("data", {}).get("arm_hp"):
             $ part = renpy.translate_string(dungeon_part_name(display["data"]))
@@ -295,17 +323,6 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
             else:
                 add art align (0.5, 1.0)
 
-    $ focused = selected if battle.target_mode else key == battle.inspected_units[battle.inspection_side] if battle.menu_group == "inspect" or (battle.selection and battle.selection[0]) else active
-    if living and focused:
-        $ accent = "#FFE292" if active else "#8FF5FF"
-        fixed:
-            xcenter x
-            yanchor 1.0
-            ypos y
-            xysize (262,310)
-            for edge in (0.,1.):
-                add Solid(accent) xysize (262,4) yalign edge
-                add Solid(accent) xysize (4,310) xalign edge
     if living and (active or selected or targetable or affected):
         $ marker, color = ("▼", combat_gold) if selected else ("◆", "#AEE7EC") if active else ("◇", "#F3AE79") if affected else ("·", combat_muted)
         text marker xcenter (x - 111) ycenter (y - 13) size 37 color color outlines [(2, "#21152B", 0, 0)]
@@ -322,6 +339,8 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
                 background None
                 focus_mask Transform(sprite, xysize=sprite_size, fit="contain")
                 keyboard_focus False
+                hovered SetField(battle,"hover_unit",key)
+                unhovered SetField(battle,"hover_unit",None)
                 action select_unit
 
 screen squad_battle_sprite_layer(art, visual, key, living, before_hp):
@@ -354,8 +373,8 @@ screen squad_battle_unit_status(battle, unit, selected, targetable, affected, da
                 spacing 4
                 for symbol, caption, duration, positive in badges[:6]:
                     fixed:
-                        xysize (38,38)
-                        add combat_symbol("effects",symbol) xysize (36,36)
+                        xysize (46,46)
+                        add combat_symbol("effects",symbol) xysize (46,46)
                         if duration:
                             text str(duration) align (1.,1.) size 21 outlines [(2,"#150921",0,0)]
                 if len(badges)>6:
@@ -474,6 +493,8 @@ screen squad_battle_controls(battle):
         key "game_menu" action (back if menu_group else ShowMenu())
 
         use squad_action_budget(battle)
+        if battle.main_blocked(actor) and not menu_group:
+            text _("Доступны только дополнительные действия") xpos combat_edge ypos 1130 size 28 color combat_gold outlines [(2,"#180e30",0,0)]
         $ boss = battle.units["enemy_0"]
         if boss["entity"]=="vishap" and not menu_group and not selected_action:
             $ aim_title = renpy.translate_string(_("Фаза {} · Цель · {}")).format(dragon_phase(boss),renpy.translate_string(dragon_parts[boss["aim"]]))
@@ -506,12 +527,12 @@ screen squad_battle_controls(battle):
                 action Return(("end_turn", None, False))
 
         if menu_group:
-            $ panel_width = 860 if menu_group in ("inspect", "log") else 1190
+            $ panel_width = 1000 if menu_group in ("inspect", "log") else 1190
             frame:
                 align (.5,.47)
                 xsize panel_width
                 padding (46,46)
-                background Frame(inventory_art+"inventory_panel.webp",85,85)
+                background opaque_panel
                 vbox:
                     xfill True
                     spacing 12
@@ -522,7 +543,7 @@ screen squad_battle_controls(battle):
                             $ candidates = battle.living()
                             $ chosen_index = candidates.index(inspected) if inspected in candidates else 0
                             textbutton "◀" style "inventory_tab_button" xysize (90,70) action Function(squad_select_on_field,battle,candidates[chosen_index-1]["key"],False)
-                            text renpy.translate_string(_("Осмотр · {} / {}")).format(chosen_index+1,len(candidates)) size 33 color combat_gold yalign .5 xsize 480 textalign .5
+                            text renpy.translate_string(_("Осмотр · {} / {}")).format(chosen_index+1,len(candidates)) size 33 color combat_gold yalign .5 xsize 680 textalign .5
                             textbutton "▶" style "inventory_tab_button" xysize (90,70) action Function(squad_select_on_field,battle,candidates[(chosen_index+1)%len(candidates)]["key"],False)
                         use squad_battle_details(battle, inspected)
                     elif menu_group == "log":
@@ -668,7 +689,7 @@ init python:
             reaction = visual["reactions"].get(key)
             if visual["impact"] and reaction in ("hit","critical","block","evade"):
                 return "combat_"+dict(hit="hurt",critical="hurt",block="defend",evade="dodge")[reaction]
-        for effect,pose in (("stun","stunned"),("freeze","frozen"),("web","webbed"),("shock","paralyzed"),
+        for effect,pose in (("stun","stunned"),("tentacles","entangled"),("daze","confused"),("freeze","frozen"),("web","webbed"),("shock","paralyzed"),
                             ("burn","burning"),("poison","poisoned"),("fear","fear"),("blind","confused"),
                             ("slow","debuff"),("armor_break","debuff"),("bleed","debuff")):
             if effect in unit["effects"]:
@@ -677,6 +698,8 @@ init python:
 
     def combat_statuses(unit):
         rows = []
+        if unit.get("staggered"):
+            rows.append(("daze",_("Ошеломление"),1,False))
         for key,turns in unit["effects"].items():
             name,duration,tick = dungeon_effect_specs[key]
             title = renpy.translate_string(name)
@@ -695,3 +718,51 @@ init python:
         if unit.get("guard"):
             rows.append((unit["guard"],_("Блок до удара") if unit["guard"]=="guard" else _("Уклонение до удара"),None,True))
         return rows
+
+define combat_effect_help = {
+    "tentacles": _("Щупальца удерживают героя. Можно использовать только дополнительные действия."),
+    "web": _("Скорость −3. Доступны только дополнительные действия. Огонь может поджечь паутину."),
+    "daze": _("Основное действие потеряно. Противник может вылечиться или восстановить ману."),
+    "stun": _("Полный пропуск хода, включая дополнительные действия. Прерывает подготовку удара."),
+    "freeze": _("Полный пропуск хода. Тяжёлый удар может расколоть лёд."),
+    "slow": _("Скорость −2. Следующий ход наступит позже. Из нескольких замедлений действует сильнейшее."),
+    "shock": _("Скорость −3. Нельзя использовать заклинания и магическое лечение."),
+    "wet": _("Удар молнией может вызвать цепную реакцию и ранить всех врагов."),
+    "bleed": _("В конце каждого хода теряется 4 HP."),
+    "poison": _("В конце хода наносит 3 урона до учёта сопротивления яду."),
+    "burn": _("Атака −10%. В конце хода наносит 5 урона до учёта сопротивления огню."),
+    "armor_break": _("Физическая защита снижена на 20%. Магическая защита не меняется."),
+    "fear": _("Противник наносит на 25% меньше урона."),
+    "blind": _("Противник промахивается при атаке. Может лечиться."),
+    "rally": _("Физическая атака увеличена на 3."),
+    "barrier": _("Поглощает входящий урон до исчерпания запаса барьера."),
+    "guard": _("Усиливает защиту от следующего удара."),
+    "evade": _("Шанс уклониться от следующей физической атаки выше на 28 процентных пунктов."),
+    "hp": _("В конце хода восстанавливает 2 HP."),
+    "mp": _("В конце хода восстанавливает 2 MP."),
+}
+
+screen combat_status_info(symbol,caption,duration):
+    modal True
+    zorder 260
+    key "game_menu" action Hide("combat_status_info")
+    button:
+        xfill True
+        yfill True
+        background Solid("#0c071cda")
+        action Hide("combat_status_info")
+    frame:
+        align (.5,.5)
+        background opaque_panel
+        xsize 920
+        padding (70,65)
+        vbox:
+            spacing 22
+            hbox:
+                spacing 20
+                add combat_symbol("effects",symbol) xysize (82,82)
+                text caption size 34 xsize 660 yalign .5 color combat_gold substitute False
+            text combat_effect_help.get(symbol,_("Временный бонус к характеристике. Его величина уже учтена в окне осмотра.")) size 30 color combat_ink
+            if duration:
+                text _("Осталось ходов носителя — [duration]") size 27 color combat_muted
+            textbutton _("Понятно") style "modal_button" xalign .5 action Hide("combat_status_info")
