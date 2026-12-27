@@ -36,15 +36,22 @@ init python:
         return (definition.get("guild_rank") or (run or {}).get("rewards",{}).get("rank")
                 or qp_ranks[quest_rank_index(quest_points(definition))])
 
+    def quest_remote_claim(definition):
+        return definition.get("source") in ("academy_board","guild_board") and not definition.get("story_turn_in")
+
     def quest_rows(tab, journal, board="academy_board", claim_at=None):
         rows = []
         for key, definition in quest_definitions.items():
             if definition.get("test") and not config.developer:
                 continue
+            if claim_at == "liriel" and not quest_remote_claim(definition):
+                continue
             if not journal and (definition["source"] != board or (claim_at and definition.get("location") != claim_at)):
                 continue
             run = quest_archived(key) if tab == "archive" else quest_current(key)
             status = quest_status(key, run)
+            if claim_at == "liriel" and tab == "active" and status != "ready":
+                continue
             if tab == "active" and status in ("accepted", "progress", "ready"):
                 rows.append((key, run, status))
             elif tab == "archive" and run:
@@ -222,7 +229,7 @@ screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_b
             xysize (32, panel_size[1] - 409)
             value YScrollValue("quest_description")
             unscrollable "hide"
-        $ action_width = (panel_size[0] - 1040) // (3 if tab == "active" and status == "ready" and not journal and not definition.get("story_turn_in") else 2)
+        $ action_width = (panel_size[0] - 1040) // (3 if tab == "active" and status == "ready" and not definition.get("story_turn_in") else 2)
         hbox:
             xpos 900
             ypos (panel_size[1] - 137 + top)
@@ -241,7 +248,7 @@ screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_b
             elif tab == "active":
                 $ handoff = definition.get("location")
                 $ can_claim_here = (board == "academy_board" and handoff in (None, "quest_board") or (claim_at is not None and claim_at == handoff))
-                if status == "ready" and not journal and can_claim_here and not definition.get("story_turn_in"):
+                if status == "ready" and ((journal and quest_remote_claim(definition)) or (not journal and can_claim_here and not definition.get("story_turn_in"))):
                     textbutton _("Получить награду"):
                         id "quest_claim"
                         style "inventory_action_button"

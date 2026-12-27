@@ -64,7 +64,10 @@ screen nyra_character_sheet_content(initial_tab, owner, tutorial_food=None, batt
             ypos 118
             spacing 14
             for tab_id, title in nyra_sheet_tabs:
-                textbutton title:
+                $ pending = (tab_id=="skills" and growth_pending("nyra")) or (tab_id=="squad" and squad_growth_pending())
+                textbutton renpy.translate_string(title):
+                    text_color ("#FFDA70" if pending else "#FFF1DA")
+                    text_outlines ([(3,"#905415")] if pending else [])
                     id ("nyra_sheet_tab_" + tab_id)
                     style "inventory_tab_button"
                     xysize (242, 100 if renpy.variant("touch") else 72)
@@ -75,6 +78,10 @@ screen nyra_character_sheet_content(initial_tab, owner, tutorial_food=None, batt
                     sensitive (not (tutorial_food or battle) or tab_id == "inventory") and (tab_id != "quests" or squad_battle is None)
                     action SetDict(sheet, "tab", tab_id)
 
+        if squad_growth_pending():
+            use tutorial_marker(panel_width//2-640,120)
+        if growth_pending("nyra") and not player_points_tutorial:
+            use tutorial_marker(panel_width//2+128,120,color="#D8B7F9")
         if player_points_tutorial and tab != "skills":
             fixed:
                 xysize (216, 48)
@@ -169,6 +176,13 @@ screen nyra_profile_content():
 screen nyra_skills_content(draft):
     $ pending_points = sum(draft.values())
     $ remaining = player["free_points"] - pending_points
+    textbutton renpy.translate_string(_("Навыки · {}")).format(character_skill_points["nyra"]):
+        id "nyra_open_skills"
+        style "modal_action_button"
+        pos (1360,926)
+        text_size 32
+        sensitive (not pending_points)
+        action Show("member_growth", owner="nyra", open_skills=True)
     if player_points_tutorial:
         timer 0.1 action SetVariable("player_points_tutorial", False)
     if player["free_points"]:

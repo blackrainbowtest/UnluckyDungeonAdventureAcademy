@@ -158,6 +158,22 @@ screen squad_battle_scene(battle):
             if unit in affected:
                 $ damage = battle.forgebreaker_damage(acting, unit, False)
             use squad_battle_unit_status(battle, unit, unit is selected, unit in legal, unit in affected, damage)
+        # Keep each unit's target button above overlapping foreground sprites.
+        if controlling:
+            for unit in ordered_units:
+                if unit["hp"]:
+                    $ key = unit["key"]
+                    $ x,y = squad_battle_position(unit)
+                    button:
+                        id ("squad_unit_" + key)
+                        xcenter x
+                        ypos (y - 98)
+                        xysize (228, 100)
+                        padding (0, 0)
+                        background None
+                        hover_background Solid("#EFD8AB19")
+                        alt unit["name"]
+                        action Function(squad_select_on_field,battle,key,unit in legal)
         if visual and visual["impact"]:
             for unit in ordered_units:
                 use squad_battle_numbers(unit, visual)
@@ -307,16 +323,6 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
                 focus_mask Transform(sprite, xysize=sprite_size, fit="contain")
                 keyboard_focus False
                 action select_unit
-        button:
-            id ("squad_unit_" + key)
-            xcenter x
-            ypos (y - 98)
-            xysize (228, 100)
-            padding (0, 0)
-            background None
-            hover_background Solid("#EFD8AB19")
-            alt unit["name"]
-            action select_unit
 
 screen squad_battle_sprite_layer(art, visual, key, living, before_hp):
     $ reaction = squad_sprite_reaction(visual, key, living or not before_hp)

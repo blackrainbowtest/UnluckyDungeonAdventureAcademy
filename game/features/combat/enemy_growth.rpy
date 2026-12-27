@@ -63,6 +63,12 @@ init python:
     def adapt_enemy(enemy, roster):
         run = starter_cave_run or training_run
         pressure = run["pressure"] if run else squad_gear_pressure(roster)
+        if training_run is None:
+            party = sum(1 for member in roster if member and member!="nyra")
+            enemy["hp"] = (enemy["hp"]*(150+20*party)+99)//100
+            for stat in ("attack","magic_attack","charged_attack"):
+                if stat in enemy:
+                    enemy[stat] += max(1,enemy[stat]//8)
         for key in ("hp", "attack", "magic_attack", "charged_attack"):
             if key in enemy:
                 enemy[key] += enemy[key] * pressure // (100 if key == "hp" else 200)

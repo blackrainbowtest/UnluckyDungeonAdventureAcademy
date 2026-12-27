@@ -8,6 +8,7 @@ define web_quiz = {
 }
 
 label web_lesson(slot):
+    show nyra thinking at nyra_courtyard_position
     $ web_subject = academy_weekly_schedule[calendar_weekday()][slot]
     $ web_start,web_end = academy_lesson_hours[slot]
     $ calendar_set_hour(web_start)
@@ -16,7 +17,13 @@ label web_lesson(slot):
     $ web_question = web_quiz[web_subject]
     $ web_options = [(web_question[i],i) for i in (1,2,3)]
     $ renpy.random.shuffle(web_options)
-    $ web_answer = renpy.display_menu([(web_question[0],None)]+web_options)
+    menu (lesson=True, question=renpy.translate_string(web_question[0])):
+        "[web_options[0][0]!t]":
+            $ web_answer = web_options[0][1]
+        "[web_options[1][0]!t]":
+            $ web_answer = web_options[1][1]
+        "[web_options[2][0]!t]":
+            $ web_answer = web_options[2][1]
     if web_answer == 1:
         "Верно! [web_question[4]!t]"
         $ notify_player_level(gain_player_exp(4)[1])
@@ -56,7 +63,10 @@ label web_morning:
     call screen kitchen_timing(web_timing)
     $ kitchen_select_recipe("walnut_porridge")
     $ web_dish = day_02_cook_breakfast(quality=_return,story_meal=True)
-    $ inventory_consume_food("walnut_porridge")
+    if web_dish == "walnut_porridge" and inventory_has(web_dish):
+        window hide
+        call screen nyra_inventory(tutorial_food="walnut_porridge")
+        window auto
     $ satiety_change("momo",food_satiety_points("walnut_porridge"))
     show momo eating
     momo "Ты оставила мне самую хрустящую корочку!"
