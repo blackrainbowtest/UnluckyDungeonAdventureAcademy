@@ -13,8 +13,6 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
     $ squad_battle.background_kind = background_kind
     $ squad_battle.background_file = battle_location_background(background_kind)
     call dungeon_hide_expedition_scene from dungeon_after_hiding_expedition_scene
-    if background_kind != "beginner_forest_stream":
-        call combat_intro from dungeon_after_combat_intro
     $ squad_previous_quick_menu = quick_menu
     show screen squad_battle_backdrop(squad_battle)
     show screen squad_battle_scene(squad_battle)
@@ -30,6 +28,10 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
                     call screen stream_training
                     hide screen squad_battle_controls
                     $ stream_briefed = dungeon_combat_taught = True
+                elif not dungeon_combat_taught:
+                    show screen squad_battle_controls(squad_battle)
+                    call combat_intro from dungeon_after_combat_intro
+                    hide screen squad_battle_controls
                 call screen squad_battle_controls(squad_battle)
             $ squad_battle.target_mode = None
             $ squad_battle.aim_part = False
