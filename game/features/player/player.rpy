@@ -148,7 +148,7 @@ init python:
     def player_apply_food(bonuses):
         for stat, value in bonuses.items():
             if stat == "energy":
-                energy_restore(value)
+                energy_add_bonus(value)
                 continue
             increase = value - daily_food_bonuses.get(stat, 0)
             if increase <= 0:

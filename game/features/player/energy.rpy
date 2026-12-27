@@ -62,8 +62,8 @@ init python:
         else:
             strength, turns, extra = traits[:3]
             alchemy_restore(traits)
-            energy_add_bonus(1 + int(strength>=120))
-            satiety_change("nyra", turns + extra)
+            energy_add_bonus(1 + int(strength>=120) + int(bool(extra)))
+            satiety_change("nyra", turns)
         quest_event("use", "energy_drink")
         return True
 
