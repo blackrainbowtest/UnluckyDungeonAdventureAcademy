@@ -43,6 +43,10 @@ init 2 python:
         return ((room.get("vault") or room.get("locked_door")) and
                 lockpicking_is_locked(starter_cave_state["locks"],dest))
 
+    def cave_door_hp(dest):
+        maximum = 6 + 4 * starter_cave_difficulty()
+        return max(0, maximum - starter_cave_state.get("door_damage", {}).get(dest, 0)), maximum
+
     def cave_force_door(dest):
         state = starter_cave_state
         here = state["room"]
@@ -52,7 +56,7 @@ init 2 python:
         damage = state.setdefault("door_damage",{})
         damage[dest] = damage.get(dest,0)+max(1,player_stat_value("atk"))
         game_fx("mine")
-        if damage[dest] < 6+4*starter_cave_difficulty():
+        if cave_door_hp(dest)[0] > 0:
             return False
         lockpicking_unlock(state["locks"],dest)
         return True

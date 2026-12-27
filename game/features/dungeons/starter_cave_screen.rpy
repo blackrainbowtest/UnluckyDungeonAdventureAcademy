@@ -171,7 +171,8 @@ screen cave_door_choice(dest):
     key "game_menu" action Return("cancel")
     add Solid("#10091eb0")
     $ strength = max(1,player_stat_value("atk"))
-    $ remaining = 6+4*starter_cave_difficulty()-starter_cave_state.get("door_damage",{}).get(dest,0)
+    $ remaining, maximum = cave_door_hp(dest)
+    $ strikes = (remaining + strength - 1) // strength
     frame:
         align (.5,.5)
         background opaque_panel
@@ -179,7 +180,8 @@ screen cave_door_choice(dest):
         vbox:
             spacing 22
             text _("Запертая дверь") size 54 color "#FFD992"
-            text _("Прочность [remaining]  ·  Атака Найры [strength]") size 34
+            bar value StaticValue(remaining,maximum) xysize (820,24) left_bar Solid("#f7b856") right_bar Solid("#503347") thumb None
+            text _("Прочность [remaining]/[maximum] · Урон [strength] · Ударов [strikes]") size 34
             textbutton _("Выбить · ударить") id "door_force" style "modal_primary_button" xfill True action Return("force")
             textbutton _("Вскрыть отмычкой") id "door_pick" style "modal_action_button" xfill True sensitive inventory_has("lockpick") action Return("pick")
             textbutton _("Отойти") id "door_cancel" style "modal_action_button" xfill True action Return("cancel")
