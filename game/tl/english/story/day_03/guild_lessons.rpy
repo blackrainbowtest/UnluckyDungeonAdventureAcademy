@@ -25,20 +25,20 @@ translate english academy_guild_alchemy_lesson_e07f95a8:
 # game/story/day_03/guild_lessons.rpy:17
 translate english academy_guild_alchemy_lesson_51e599f8:
 
-    # instructor "У одного образца листья идут попарно. Переверните их. Что нужно искать у серебролиста?"
-    instructor "One sample has two leaves. Turn them over. What do you look for in a silver leaf?"
+    # morvel "У одного образца листья идут попарно. Переверните их. Что нужно искать у серебролиста?"
+    morvel "One sample has leaves growing in pairs. Turn them over. What should you look for on silverleaf?"
 
 # game/story/day_03/guild_lessons.rpy:21
 translate english academy_guild_alchemy_lesson_05f9b27e:
 
-    # instructor "Верно. И на растении отметьте, где вы срежете листья, чтобы оно отросло."
-    instructor "And on the plant, mark where you're going to cut the leaves so that it grows back."
+    # morvel "Верно. И на растении отметьте, где вы срежете листья, чтобы оно отросло."
+    morvel "Correct. Now mark where you would cut the leaves so the plant can grow back."
 
 # game/story/day_03/guild_lessons.rpy:23
 translate english academy_guild_alchemy_lesson_6342e976:
 
-    # instructor "Переверни оба образца. У нужного листья сидят попарно, снизу видно серебристый ворс."
-    instructor "Turn over both samples. The right leaves sit in pairs, you can see a silver pile from the bottom."
+    # morvel "Переверни оба образца. У нужного листья сидят попарно, снизу видно серебристый ворс."
+    morvel "Turn over both samples. Look for paired leaves with fine silver hairs underneath."
 
 # game/story/day_03/guild_lessons.rpy:25
 translate english academy_guild_alchemy_lesson_8320e335:

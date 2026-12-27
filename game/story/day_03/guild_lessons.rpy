@@ -3,27 +3,29 @@ label academy_guild_alchemy_lesson:
     if not guest_lesson:
         jump academy_location
     scene academy_classroom_bg
-    show expression academy_instructor_art["alchemy"] as lesson_instructor at partner_position
+    $ nyra_meet_character("morvel")
+    show morvel neutral at partner_position
     show nyra thinking at nyra_courtyard_position
     window auto
     "На подносе лежат два гербарных стебля. К каждому привязана бирка с одной и той же надписью: «Проверить»."
-    show expression academy_instructor_art["alchemy"] as lesson_instructor at guild_companion_slide
+    show morvel teasing at guild_companion_slide
     show momo awkward at partner_enter
     momo "Я бы выбрала левый. Мне кажется, лекарственная трава должна выглядеть… уверенно."
     nyra "А трава справа что сделала такого, чтобы потерять твоё доверие?"
     momo "У неё листья круглые и лоснятся. Как будто она уже знает ответ и не хочет делиться."
     hide momo
-    show expression academy_instructor_art["alchemy"] as lesson_instructor at partner_position
-    instructor "У одного образца листья идут попарно. Переверните их. Что нужно искать у серебролиста?"
+    show morvel silverleaf at partner_position
+    morvel "У одного образца листья идут попарно. Переверните их. Что нужно искать у серебролиста?" id academy_guild_alchemy_lesson_51e599f8
     $ lesson_flip = renpy.random.choice((False, True))
     menu (keep_question=True, lesson=True, reverse_answers=lesson_flip):
         "Парные листья с серебристой нижней стороной":
-            instructor "Верно. И на растении отметьте, где вы срежете листья, чтобы оно отросло."
+            show morvel smile
+            morvel "Верно. И на растении отметьте, где вы срежете листья, чтобы оно отросло." id academy_guild_alchemy_lesson_05f9b27e
         "Круглые листья по одному вдоль стебля":
-            instructor "Переверни оба образца. У нужного листья сидят попарно, снизу видно серебристый ворс."
+            morvel "Переверни оба образца. У нужного листья сидят попарно, снизу видно серебристый ворс." id academy_guild_alchemy_lesson_6342e976
             show nyra curious
             nyra "Теперь вижу. У второго и форма другая, и листья один за другим."
-    hide lesson_instructor
+    hide morvel
     show momo thinking at partner_enter, sprite_happy
     momo "Значит, листья срезаем, корень оставляем. А когда я завариваю траву, почему дома говорят: не трогай чайник?"
     nyra "Может, он тоже должен отрасти."

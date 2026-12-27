@@ -5,7 +5,10 @@ label morvel_visit:
     window auto
     if "morvel" not in player_contacts:
         $ player_contacts["morvel"] = {"friendship": 0}
-        morvel "Морвель. Я снимаю проклятия и варю зелья. Иногда в обратном порядке, если кто-то перепутал этикетки."
+        if "alchemy" not in academy_completed_subjects:
+            morvel "Морвель. Я снимаю проклятия и варю зелья. Иногда в обратном порядке, если кто-то перепутал этикетки." id morvel_visit_86559afa
+        else:
+            morvel "Серебролист ты уже умеешь отличать. Теперь покажу, что с ним делать." id morvel_lab_after_silverleaf
         nyra "А с чего мне начать?"
         morvel "Возьми ступку и котелок. Рецепты здоровья и маны уже лежат на столе. Остальным научу по два в день."
     menu:

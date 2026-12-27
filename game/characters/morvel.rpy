@@ -1,5 +1,5 @@
 # Морвель. Эмоции и позы с собственным изображением
-# angry, casting, laughing, lovestruck, neutral, pounce, serious, smile, teasing, thinking
+# angry, casting, laughing, lovestruck, neutral, pounce, serious, silverleaf, smile, teasing, thinking
 define -10 morvel_name = _("Морвель")
 define -10 morvel_short_name = None
 define morvel = Character(morvel_name, image="morvel", color="#CB9CF8")
@@ -38,5 +38,5 @@ define -5 morvel_profile = {
 define 5 morvel_data = character_data(
     key="morvel", name=morvel_name, speaker=morvel, role="npc",
     short_name=morvel_short_name, avatars=morvel_avatars, profile=morvel_profile,
-    relationships=True, required_poses="angry casting laughing lovestruck neutral pounce serious smile teasing thinking",
+    relationships=True, required_poses="angry casting laughing lovestruck neutral pounce serious silverleaf smile teasing thinking",
 )

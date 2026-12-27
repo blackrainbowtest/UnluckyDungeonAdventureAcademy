@@ -3117,9 +3117,6 @@ translate english strings:
     old "Сюжет · "
     new "Story · "
 
-    old "Тавин"
-    new "Tavin"
-
     old "Так вот чем ты решила меня приворожить. Запишу пропорции."
     new "So that's what you decided to bewitch me, I'll write down the proportions."
 
