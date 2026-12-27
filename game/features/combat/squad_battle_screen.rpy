@@ -34,6 +34,8 @@ init python:
     def squad_battle_sprite(battle, unit):
         if unit["side"] == "ally":
             pose = combat_pose(battle.visual, unit)
+            if unit["entity"] == "aurelia" and not character_sprite_path("aurelia",pose):
+                pose = "worried" if pose in ("combat_hurt","combat_defeated") and character_sprite_path("aurelia","worried") else "neutral"
             return game_art(character_sprite_path(unit["entity"], pose))
         monster_id = unit["entity"]
         if not unit["hp"] and (not battle.visual or battle.visual["impact"]):
