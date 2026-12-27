@@ -45,7 +45,8 @@ screen nyra_squad_contents(panel_width, panel_height):
                             text _("Добавить друга") align (0.5, 0.9) size 30 color "#E9DCEF"
 
         if locked:
-            text _("Состав и позиции можно менять между вылазками.") xalign 0.5 ypos 490 size 30 color "#FFD992"
+            $ restriction = renpy.translate_string(squad_lock_hint())
+            text (renpy.translate_string(_("Состав, позиции, прокачка и снаряжение спутников заблокированы.")) + " " + restriction) xalign 0.5 ypos 490 size 30 color "#FFD992"
         if squad_view["picker"] is not None:
             use squad_picker(squad_view, panel_width, panel_height)
         else:
@@ -316,6 +317,8 @@ screen squad_passive_picker(npc_id):
     zorder 155
     $ title_template = renpy.translate_string(_("Пассивные способности · {name}"))
     $ title = title_template.format(name=character_short_name(npc_id))
+    if not squad_editable():
+        $ title = _("Пассивные способности · только просмотр")
     $ chosen = combat_passive_selected(npc_id)
     $ touch = renpy.variant("touch")
     key "game_menu" action Hide("squad_passive_picker")
@@ -400,6 +403,9 @@ screen growth_body(owner,open_skills=False):
     $ xp = record["exp"]-player_exp_for_level(level)
     $ needed = player_exp_for_level(level+1)-player_exp_for_level(level)
     $ can_edit = growth_can_edit(owner)
+    $ lock_hint = squad_lock_hint() if not can_edit else None
+    $ point_hint = _("Нет свободных очков навыков") if skills_tab else _("Нет свободных очков характеристик")
+    $ no_points = not (skill_left if skills_tab else stats_left) and not sum(draft.values())
     vbox:
         xsize 1810
         spacing 16
@@ -479,10 +485,19 @@ screen growth_body(owner,open_skills=False):
             vbar value YScrollValue("growth_scroll") style "nyra_inventory_scrollbar" xysize (34,615) unscrollable "hide"
 
 
-        hbox:
-            spacing 22
-            textbutton _("Сохранить") style "modal_primary_button" xysize (750,122) sensitive (can_edit and sum(draft.values())>0) action Function(growth_save,owner,draft)
-            textbutton _("Сбросить изменения") style "modal_action_button" xysize (850,122) action Function(draft.clear)
+        if not can_edit:
+            frame:
+                background modal_surface("#39243A", "#CE995A", "#755437")
+                xysize (1810,122)
+                vbox:
+                    align (.5,.5)
+                    text _("Характеристики, навыки и магия · только просмотр") size 36 color "#FFD992" xalign .5
+                    text (lock_hint or _("Познакомьтесь с персонажем и повысьте дружбу до 60.")) size 32 color "#FFF1DA" xalign .5
+        else:
+            hbox:
+                spacing 22
+                textbutton (point_hint if no_points else _("Сохранить")) text_size (30 if no_points else 36) style "modal_primary_button" xysize (750,122) sensitive (can_edit and sum(draft.values())>0) action Function(growth_save,owner,draft)
+                textbutton _("Сбросить изменения") style "modal_action_button" xysize (850,122) action Function(draft.clear)
 
 
 screen growth_controls(owner,draft,key,can_edit,available,value=None,left=0):

@@ -22,8 +22,15 @@ init python:
         return [npc_id for npc_id in squad_roles
                 if nyra_character_has_met(npc_id) and character_friendship(npc_id) >= 60]
 
+    def squad_lock_hint():
+        if training_run is not None or starter_cave_run is not None:
+            return _("Завершите вылазку, чтобы внести изменения.")
+        if squad_battle is not None:
+            return _("Дождитесь окончания боя, чтобы внести изменения.")
+        return None
+
     def squad_editable():
-        return training_run is None and starter_cave_run is None and squad_battle is None
+        return squad_lock_hint() is None
 
     def squad_assign(index, npc_id):
         global squad_members

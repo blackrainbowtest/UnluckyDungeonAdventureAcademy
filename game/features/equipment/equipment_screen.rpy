@@ -48,6 +48,7 @@ transform equipment_connection_glow:
 
 screen nyra_equipment_contents(sheet, panel_width, panel_height, owner="nyra"):
     $ loadout = equipment_loadout(owner)
+    $ gear_lock = squad_lock_hint() if owner != "nyra" else None
     fixed:
         pos (42, 218)
         xysize (1140, 924)
@@ -109,24 +110,41 @@ screen nyra_equipment_contents(sheet, panel_width, panel_height, owner="nyra"):
         xysize (width, height)
         padding (25, 22)
         background modal_surface("#21152B","#876390","#523562")
-        if sheet["equipment_slot"]:
-            use equipment_slot_choice(sheet, width - 50, height - 44, owner)
-        else:
-            vbox:
-                align (.5,.5)
-                spacing 26
-                add inventory_art + "tab_equipment.webp" xysize (144,144) xalign .5
-                text _("Выбери слот, чтобы сравнить вещи из инвентаря.") xmaximum (width - 130) text_align .5 xalign .5 size 38 color "#FFF1D3"
-                add Solid("#ba8a58") xysize (210,3) xalign .5
+        vbox:
+            xysize (width-50, height-44)
+            if gear_lock:
+                text _("Снаряжение спутника · только просмотр") size 32 color "#FFD992"
+                text gear_lock size 28 color "#FFF1DA"
+            if sheet["equipment_slot"]:
+                use equipment_slot_choice(sheet, width - 50, height - 44, owner, gear_lock)
+            else:
+                null height 105
+                vbox:
+                    spacing 26
+                    add inventory_art + "tab_equipment.webp" xysize (144,144) xalign .5
+                    text _("Выбери слот, чтобы сравнить вещи из инвентаря.") xmaximum (width - 130) text_align .5 xalign .5 size 38 color "#FFF1D3"
+                    add Solid("#ba8a58") xysize (210,3) xalign .5
 
-screen equipment_slot_choice(sheet, width, height, owner="nyra"):
+screen equipment_slot_choice(sheet, width, height, owner="nyra", gear_lock=None):
     $ slot = sheet["equipment_slot"]
     $ equipped = equipment_stack(equipment_loadout(owner).get(slot))
     $ selected = equipment_stack(sheet["equipment_selected"])
     $ choices = equipment_choices(slot)
+    $ reason = None
+    if selected and not gear_lock:
+        $ wearer = equipment_wearer(selected)
+        if selected == equipped:
+            $ reason = _("Эта вещь уже надета.")
+        elif wearer not in (None, owner):
+            $ reason = renpy.translate_string(_("Сначала снимите вещь с персонажа «{}».")).format(squad_display_name(wearer))
+        elif equipment_durability(selected) <= 0:
+            $ reason = _("Вещь сломана. Сначала почините её.")
+        elif not gear_level_ok(selected, owner):
+            $ reason = renpy.translate_string(_("Уровень вещи — {}. Сейчас можно надеть до {} уровня.")).format(gear_data(selected)["item_level"], gear_owner_limit(owner))
+    $ reserved = 88 if gear_lock else 0
     $ worn_name = renpy.translate_string(item_database[equipped[0]]["name"]) if equipped else renpy.translate_string(_("Пусто"))
     vbox:
-        xysize (width, height)
+        xysize (width, height - reserved)
         spacing 13
         $ current_stats = gear_comparison(owner, gear_totals(equipment_loadout(owner)))
         hbox:
@@ -191,7 +209,7 @@ screen equipment_slot_choice(sheet, width, height, owner="nyra"):
 
         if selected:
             viewport:
-                xysize (width, 246 if renpy.variant("touch") else 315)
+                xysize (width, (246 if renpy.variant("touch") else 315) - reserved - (76 if reason else 0))
                 mousewheel True
                 draggable True
                 vbox:
@@ -214,6 +232,8 @@ screen equipment_slot_choice(sheet, width, height, owner="nyra"):
                                 text "{:+d} → {:+d}".format(before, after) size 28 color "#E0C9EB"
                                 $ arrow, shade = gear_indicator(after-before)
                                 text arrow id ("equipment_delta_" + key) size 28 color shade
+        if reason:
+            text reason size 28 xmaximum width color "#FFD992"
         hbox:
             spacing 14
             if selected:
@@ -221,14 +241,14 @@ screen equipment_slot_choice(sheet, width, height, owner="nyra"):
                     id "equipment_apply"
                     style "modal_action_button"
                     text_size 38
-                    sensitive (gear_level_ok(selected,owner) and equipment_durability(selected) > 0 and selected != equipped and equipment_wearer(selected) in (None, owner) and (owner == "nyra" or squad_editable()))
+                    sensitive (not gear_lock and not reason)
                     action Function(equipment_set, slot, selected[2], owner)
             if equipped:
                 textbutton _("Снять"):
                     id "equipment_remove"
                     style "modal_action_button"
                     text_size 38
-                    sensitive (owner == "nyra" or squad_editable())
+                    sensitive (not gear_lock)
                     action Function(equipment_set, slot, None, owner)
 
 screen equipment_item_attributes(stack, show_stats=True):
