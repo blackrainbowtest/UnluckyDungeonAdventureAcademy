@@ -2,7 +2,8 @@ image beginner_forest_bg = day01_background("beginner_forest", _("Лес нов�
 image beginner_stream_bg = day01_background("beginner_forest_stream", _("Ручей"), fallback="academy_garden")
 image beginner_clearing_bg = day01_background("beginner_forest_clearing", _("Поляна серебролиста"), fallback="academy_garden")
 image beginner_spider_hollow_bg = day01_background("beginner_spider_hollow", _("Паучья ложбина"), fallback="academy_garden")
-image forest_bus_interior = day01_background("forest_bus_interior", _("Автобус"))
+image forest_bus_interior = day01_background("forest_bus_interior", _("Автобус"), fallback="bus_stop")
+image forest_bus_exterior = day01_background("forest_bus_exterior", _("Остановка"), fallback="bus_stop")
 
 default momo_forest_compass_seen = False
 default guild_gate_tutorial = False
@@ -56,6 +57,9 @@ label beginner_forest_bus:
                 show aurelia warm_smile at partner_position
                 aurelia "Я позвала тебя за травами, так что первый билет с меня. Вот двадцать золотых. Билет действует и обратно, придержи его."
             if beginner_forest_buy_ride():
+                scene forest_bus_exterior
+                show nyra curious at bus_left
+                with dissolve
                 if not momo_forest_compass_seen:
                     call forest_bus_with_momo(forest_aurelia_pays) from guild_after_forest_bus_with_momo
                 else:
