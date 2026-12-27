@@ -62,7 +62,6 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
     $ squad_defeated_support = squad_battle.finish(squad_outcome)
     $ squad_battle_rewards = squad_defeated_support if squad_outcome == "victory" else ()
     if squad_outcome=="victory" and squad_battle.spoils:
-        hide screen squad_battle_scene
         call room_open(squad_battle.spoils.items)
         $ room_received = squad_battle.spoils.claim()
         call room_absorb(squad_battle.spoils.items,room_received,reward_kind)
