@@ -180,6 +180,7 @@ screen academy_interaction_tile(button_id, title, activity, size, guided=False, 
         button:
             id button_id
             style "inventory_action_button"
+            padding (0,0)
             xalign 0.5
             xysize (size, size)
             background Transform(tile_frame, xysize=(size, size), fit="contain", matrixcolor=tile_tint)
@@ -188,12 +189,15 @@ screen academy_interaction_tile(button_id, title, activity, size, guided=False, 
             action activity
             alt label
             fixed:
+                xysize (size,size)
                 add Transform(game_art(path), xysize=(size - 20, size - 20), fit="contain",
                               alpha=(0.55 if show_lock and activity is None else 1.0)) align (0.5, 0.5)
                 if show_lock and activity is None:
                     add Transform("images/ui/hud/ui_lock.webp", xysize=(76, 76), fit="contain") align (0.5, 0.5)
                 if guided and (momo_morning_stage or guild_gate_tutorial):
                     use tutorial_marker(size // 2, 24)
+                elif guided and activity is not None:
+                    add ForgeCircle(30,"#ff8b24") align (.94,.06)
         text label:
             xalign 0.5
             text_align 0.5
