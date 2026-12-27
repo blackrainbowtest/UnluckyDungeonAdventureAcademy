@@ -49,8 +49,8 @@ translate english day_02_short_break_716f26e0:
 # game/story/day_02/school_day.rpy:89
 translate english academy_magic_lesson_9c0367c9:
 
-    # instructor "Зажгите огонёк и удерживайте его на месте, пока я считаю до трёх."
-    instructor "Make a light and hold it in place while I count to three."
+    # lirissa "Зажгите огонёк и удерживайте его на месте, пока я считаю до трёх."
+    lirissa "Make a light and hold it in place while I count to three."
 
 # game/story/day_02/school_day.rpy:90
 translate english academy_magic_lesson_28a5f7a3:
@@ -67,32 +67,32 @@ translate english academy_magic_lesson_0539f403:
 # game/story/day_02/school_day.rpy:93
 translate english academy_magic_lesson_c571468a:
 
-    # instructor "Выберите одну точку над ладонью. Дышите ровно и удерживайте внимание на этой точке, даже если огонёк дрогнет."
-    instructor "Pick a point above your palm. Breathe steadily and keep your attention there, even if the light flickers."
+    # lirissa "Выберите одну точку над ладонью. Дышите ровно и удерживайте внимание на этой точке, даже если огонёк дрогнет."
+    lirissa "Pick a point above your palm. Breathe steadily and keep your attention there, even if the light flickers."
 
 # game/story/day_02/school_day.rpy:94
 translate english academy_magic_lesson_ff6f1e28:
 
-    # instructor "Что сделать, если свет начал мерцать?"
-    instructor "What should you do if your light starts to flicker?"
+    # lirissa "Что сделать, если свет начал мерцать?"
+    lirissa "What should you do if your light starts to flicker?"
 
 # game/story/day_02/school_day.rpy:97
 translate english academy_magic_lesson_94fd5129:
 
-    # instructor "Верно."
-    instructor "That’s right."
+    # lirissa "Верно."
+    lirissa "That’s right."
 
 # game/story/day_02/school_day.rpy:99
 translate english academy_magic_lesson_1f57f714:
 
-    # instructor "Так ты будешь отвлекаться на каждое колебание."
-    instructor "Every flicker will pull your attention away."
+    # lirissa "Так ты будешь отвлекаться на каждое колебание."
+    lirissa "Every flicker will pull your attention away."
 
 # game/story/day_02/school_day.rpy:100
 translate english academy_magic_lesson_f00b82f1:
 
-    # instructor "Продолжай дышать и возвращай внимание к одной точке. Когда фокус устойчив, свет выравнивается."
-    instructor "Keep breathing and bring your attention back to that one point. When your focus steadies, so does the light."
+    # lirissa "Продолжай дышать и возвращай внимание к одной точке. Когда фокус устойчив, свет выравнивается."
+    lirissa "Keep breathing and bring your attention back to that one point. When your focus steadies, so does the light."
 
 # game/story/day_02/school_day.rpy:101
 translate english academy_magic_lesson_24bd43fa:
@@ -189,3 +189,39 @@ translate english day_02_after_classes_32b02b6d:
 
     # nyra "Спасибо. Сначала решу, куда мне хочется пойти."
     nyra "Thanks. I’ll decide where I feel like going first."
+
+translate english lirissa_intro:
+    lirissa "I’m Lirissa. This term I’ll be teaching you ice magic."
+
+translate english lirissa_schedule:
+    nyra "But there are seven more schools on the timetable…"
+
+translate english lirissa_seven:
+    lirissa "I know. Every year I ask them to cross those out. Every year they give me a fresh stick of chalk."
+
+translate english lirissa_duty:
+    lirissa "I can’t stand them. But if you leave my class unable to make light in a dark cave, that’s on me. Palm up."
+
+translate english lirissa_ice:
+    lirissa "Ice! Finally. Freeze the droplet from the edges in. See the facets meet? Beautiful."
+
+translate english lirissa_fire:
+    lirissa "Fire. Again. Lower the flame until the wick stops smoking. And move my notebook."
+
+translate english lirissa_water:
+    lirissa "Hold the drop over the cup. Over the cup, Nyra. My tail is still wet."
+
+translate english lirissa_earth:
+    lirissa "Lift one pebble. Leave the rest alone. The floor, too."
+
+translate english lirissa_wind:
+    lirissa "Move the feather a finger’s width. If the notes fly away, you’re fetching them."
+
+translate english lirissa_lightning:
+    lirissa "Send a spark between the copper pins. My ears are not part of the circuit."
+
+translate english lirissa_dark:
+    lirissa "Hide the coin in shadow. Good. Now let me see the desk again."
+
+translate english lirissa_light:
+    lirissa "Aim the beam at the page. The reader should see the letters, not their own skull."

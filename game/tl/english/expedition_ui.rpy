@@ -2826,8 +2826,11 @@ translate english strings:
     old "Сегодня обойдусь без тренировки."
     new "I'm not going to practice today."
 
-    old "Селена"
-    new "Selena"
+    old "Лирисса"
+    new "Lirissa"
+
+    old "Белая лисица, хранительница Лунного равновесия. Преподаёт все школы магии. Терпеть не может семь из восьми."
+    new "A white fox and Keeper of the Lunar Balance. She teaches all eight schools of magic. She can’t stand seven of them."
 
     old "Сердце"
     new "Heart"

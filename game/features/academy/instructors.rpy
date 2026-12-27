@@ -1,6 +1,6 @@
 define academy_instructor_names = {
     "orientation": _("Ивар"),
-    "magic": _("Селена"),
+    "magic": lirissa_name,
     "monsters": _("Рута"),
     "alchemy": morvel_name,
     "combat": tideborn_name,
@@ -10,6 +10,9 @@ define academy_instructor_names = {
 init 2 python:
     academy_instructor_art = {}
     for subject, name in academy_instructor_names.items():
+        if subject == "magic":
+            academy_instructor_art[subject] = "lirissa neutral"
+            continue
         if subject == "combat":
             academy_instructor_art[subject] = "tideborn neutral"
             continue

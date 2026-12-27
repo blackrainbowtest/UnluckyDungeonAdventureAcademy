@@ -37,28 +37,54 @@ label academy_magic_lesson:
         jump academy_location
 
     scene academy_classroom_bg
-    show expression academy_instructor_art["magic"] as lesson_instructor at partner_position
+    $ nyra_meet_character("lirissa")
+    show lirissa neutral at partner_position
     show nyra thinking at nyra_courtyard_position
     window auto
     if "magic" in academy_completed_subjects:
-        instructor "Зажгите огонёк и удерживайте его на месте, пока я считаю до трёх." id academy_magic_lesson_9c0367c9
+        if magic_type("nyra") == "ice":
+            show lirissa ice
+            lirissa "Лёд! Наконец-то. Заморозь каплю с краёв. Видишь, как сходятся грани? Красота." id lirissa_ice
+        elif magic_type("nyra") == "fire":
+            lirissa "Огонь. Опять. Убавь пламя, пока фитиль не перестанет коптить. И отодвинь мою тетрадь." id lirissa_fire
+        elif magic_type("nyra") == "water":
+            lirissa "Удержи каплю над чашкой. Именно над чашкой, Найра. Хвост у меня до сих пор мокрый." id lirissa_water
+        elif magic_type("nyra") == "earth":
+            lirissa "Подними один камешек. Остальные оставь в покое. Пол тоже." id lirissa_earth
+        elif magic_type("nyra") == "wind":
+            lirissa "Сдвинь перо на ширину пальца. Если придётся ловить конспекты, пойдёшь за ними сама." id lirissa_wind
+        elif magic_type("nyra") == "lightning":
+            lirissa "Пусти искру между медными штырями. Уши у меня в цепь не входят." id lirissa_lightning
+        elif magic_type("nyra") == "dark":
+            lirissa "Спрячь в тени монету. Хорошо. Теперь верни мне возможность видеть стол." id lirissa_dark
+        elif magic_type("nyra") == "light":
+            lirissa "Направь луч на страницу. Читатель должен видеть буквы, а не собственный череп." id lirissa_light
+        show lirissa light
+        lirissa "Зажгите огонёк и удерживайте его на месте, пока я считаю до трёх." id academy_magic_lesson_9c0367c9
         "Огонёк Найры дрогнул, но не погас."
     else:
+        show lirissa ice
+        lirissa "Я Лирисса. В этом семестре я преподаю вам магию льда." id lirissa_intro
+        nyra "А в расписании ещё семь школ…" id lirissa_schedule
+        show lirissa neutral
+        lirissa "Я знаю. Каждый год прошу их вычеркнуть. Каждый год мне выдают новый кусок мела." id lirissa_seven
+        lirissa "Терпеть их не могу. Но если ты выйдешь отсюда, не умея зажечь свет в тёмной пещере, это будет моя вина. Ладонь вверх." id lirissa_duty
+        show lirissa light
         "Над ладонью инструктора зажёгся маленький белый огонёк."
-        instructor "Выберите одну точку над ладонью. Дышите ровно и удерживайте внимание на этой точке, даже если огонёк дрогнет." id academy_magic_lesson_c571468a
-        instructor "Что сделать, если свет начал мерцать?" id academy_magic_lesson_ff6f1e28
+        lirissa "Выберите одну точку над ладонью. Дышите ровно и удерживайте внимание на этой точке, даже если огонёк дрогнет." id academy_magic_lesson_c571468a
+        lirissa "Что сделать, если свет начал мерцать?" id academy_magic_lesson_ff6f1e28
         $ lesson_flip = renpy.random.choice((False, True))
         menu (keep_question=True, lesson=True, reverse_answers=lesson_flip):
             "Вернуть внимание к выбранной точке и дышать ровно.":
-                instructor "Верно." id academy_magic_lesson_94fd5129
+                lirissa "Верно." id academy_magic_lesson_94fd5129
             "Задержать дыхание и следить за каждым движением огонька.":
-                instructor "Так ты будешь отвлекаться на каждое колебание." id academy_magic_lesson_1f57f714
-        instructor "Продолжай дышать и возвращай внимание к одной точке. Когда фокус устойчив, свет выравнивается." id academy_magic_lesson_f00b82f1
+                lirissa "Так ты будешь отвлекаться на каждое колебание." id academy_magic_lesson_1f57f714
+        lirissa "Продолжай дышать и возвращай внимание к одной точке. Когда фокус устойчив, свет выравнивается." id academy_magic_lesson_f00b82f1
         "Найра удержала свой первый огонёк до конца упражнения."
 
     $ academy_finish_lesson(magic_slot)
     if academy_first_school_day() and not quest_completed("momo_first_cafeteria"):
-        hide lesson_instructor
+        hide lirissa
         show momo happy at partner_enter, sprite_happy
         momo "Пойдём обедать? Столовая тут же, в левом корпусе. Покажу, где лучше сесть." id academy_magic_lesson_aabf9dcd
         "Момо отметила дорогу к столовой." id academy_magic_lesson_e71afbef
