@@ -31,6 +31,7 @@ screen nyra_squad_contents(panel_width, panel_height):
                     fixed:
                         if npc_id:
                             text "Lv. {}".format(member_level(npc_id)) size 26 color "#FFD992" pos (4,6)
+                            add ("images/ui/combat/"+magic_type(npc_id)+".svg") pos (4,56) xysize (56,56)
                             if growth_pending(npc_id):
                                 use tutorial_marker(287,22)
                             $ portrait = character_portrait(npc_id)
@@ -75,12 +76,15 @@ screen squad_picker(squad_view, panel_width, panel_height):
                         $ title = "{} · {}".format(squad_display_name(npc_id), renpy.translate_string(squad_roles[npc_id][0]))
                         if npc_id in squad_members:
                             $ title += " · " + renpy.translate_string(_("В отряде"))
-                        textbutton title:
+                        button:
                             id ("squad_invite_" + npc_id)
                             style "inventory_tab_button"
                             xfill True
                             yminimum 74
-                            text_size 35
+                            hbox:
+                                spacing 18
+                                use school_badge(magic_type(npc_id))
+                                text title size 35 yalign .5
                             action [SetDict(squad_view,"arrival",npc_id), Function(squad_assign, squad_view["picker"] - 1, npc_id), SetDict(squad_view, "picker", None)]
 
 init python:
@@ -154,14 +158,17 @@ screen squad_formation_editor(squad_view, roster, locked):
         spacing 16
         hbox:
             spacing 18
-            for formation, (title, _positions) in squad_formations.items():
-                textbutton title:
-                    id ("squad_preset_" + formation)
+            $ presets = list(squad_formations)
+            $ current = next((k for k in presets if squad_formations[k][1]==squad_formation),None)
+            $ idx = presets.index(current) if current else 0
+            for arrow in (-1,0,1):
+                $ target_preset = presets[(idx+arrow)%len(presets)]
+                textbutton (("◀" if arrow<0 else "▶") if arrow else squad_formations[current][0] if current else _("Своя расстановка")):
                     style "inventory_tab_button"
                     text_size 27
-                    yminimum 64
+                    xysize ((92 if arrow else 550),76)
                     sensitive (not locked and not previous)
-                    action [SetDict(squad_view,"previous",squad_formation), Function(squad_set_formation, formation)]
+                    action ([SetDict(squad_view,"previous",squad_formation),Function(squad_set_formation,target_preset)] if arrow else Show("formation_list",view=squad_view))
         fixed:
             xysize (810,558)
             for depth in (2,1,0):
@@ -195,16 +202,16 @@ screen squad_formation_editor(squad_view, roster, locked):
     if active_id:
         $ stats = squad_allied_stats(active_id, squad_formation[active_index])
         vbox:
-            pos (1110, 486)
+            pos (1110, 510)
             xsize 800
             spacing 4
             $ points = (player if active_id=="nyra" else companion_progress[active_id])["free_points"]
             $ skills = character_skill_points[active_id]
-            textbutton _("Развитие · [points] / [skills]"):
+            textbutton _("Развитие  |  Характеристики [points]  |  Навыки [skills]"):
                 id "squad_growth"
                 style "modal_action_button"
-                xysize (670,84)
-                text_size 33
+                xysize (820,76)
+                text_size 27
                 action Show("member_growth",owner=active_id)
             hbox:
                 spacing 18
@@ -280,9 +287,12 @@ screen squad_feed_picker(npc_id):
             xsize 1004
             spacing 16
             text renpy.translate_string(_("Сытость: {value}%")).format(value=satiety_value(npc_id)) size 36 color "#FFD992"
+            $ auto = squad_auto_feed.get(npc_id,True)
+            textbutton (_("Автопитание ✓") if auto else _("Автопитание выключено")) style "modal_button" action SetDict(squad_auto_feed,npc_id,not auto)
+            text _("Утром до 100% · 1 монета за каждые 10% из кошелька Найры") size 26
             if portions:
                 viewport:
-                    xysize (1004, 625)
+                    xysize (1004, 480)
                     mousewheel True
                     draggable True
                     scrollbars "vertical"
@@ -368,74 +378,115 @@ screen member_growth(owner,open_skills=False,lesson=False):
     $ close_growth = Return() if lesson else Hide("member_growth")
     modal True
     zorder 165
+    key "game_menu" action close_growth
+    $ title = "{} · Ур. {}".format(squad_display_name(owner),member_level(owner))
+    use nyra_player_panel(title,_("Закрыть"),close_growth,(2040,1310)):
+        fixed:
+            pos (110,160)
+            xysize (1820,1090)
+            use growth_body(owner,open_skills)
+
+screen growth_body(owner,open_skills=False):
+    default school = magic_type(owner)
     default draft = {}
     default skills_tab = open_skills
-    key "game_menu" action close_growth
     $ record = player if owner=="nyra" else companion_progress[owner]
     $ level = member_level(owner)
     $ role = member_role(owner)
     $ title = "{} · {} · Lv. {}".format(squad_display_name(owner),renpy.translate_string(growth_roles[role][0]),level)
     $ stats_left = record["free_points"]-sum(draft.get(k,0) for k,label in nyra_stat_labels)
-    $ skill_left = character_skill_points[owner]-sum(draft.get(k,0) for k in combat_passives[owner])
+    $ skill_left = character_skill_points[owner]-sum(draft.get(k,0) for k in growth_skills(owner))
     $ stats = squad_allied_stats(owner)
     $ xp = record["exp"]-player_exp_for_level(level)
     $ needed = player_exp_for_level(level+1)-player_exp_for_level(level)
     $ can_edit = growth_can_edit(owner)
-    use nyra_player_panel(title,_("Закрыть"),close_growth,(2040,1310)):
-        vbox:
-            pos (110,165)
-            spacing 16
-            text role_summary(role) size 32 color "#FFD992"
-            hbox:
-                spacing 30
-                bar value StaticValue(xp,needed) xysize (1370,28) yalign .5
-                text "[xp] / [needed] XP" size 32 color "#FFF1DA"
-            hbox:
-                spacing 20
-                textbutton _("Характеристики · [stats_left]") style "modal_action_button" xysize (830,118) selected (not skills_tab) action SetScreenVariable("skills_tab",False)
-                textbutton _("Навыки · [skill_left]") style "modal_action_button" xysize (830,118) selected skills_tab action SetScreenVariable("skills_tab",True)
-            viewport:
-                id "growth_scroll"
-                xysize (1810,615)
-                draggable True
-                mousewheel True
-                scrollbars "vertical"
-                vbox:
-                    spacing 14
-                    if skills_tab:
-                        text _("Очко даёт +2 п.п. к шансу. Практика тоже повышает шанс. Действует выбранный талант.") size 29 color "#DDBBFA" xmaximum 1680
-                        for key,(name,description,base,effect) in combat_passives[owner].items():
-                            $ equipped = combat_passive_selected(owner)==key
-                            $ invested = character_skill_ranks.get(key,0)+draft.get(key,0)
-                            $ chance = combat_passive_chance(owner,key)+2*draft.get(key,0)
-                            hbox:
-                                spacing 20
-                                add squad_passive_art(effect) xysize (90,90) yalign .5
-                                vbox:
-                                    xsize 1010
-                                    text "{}{} · {}/{} · {}%".format("✓ " if equipped else "",renpy.translate_string(name),invested,growth_skill_cap,chance) size 36 color "#FFE2A3"
-                                    text renpy.translate_string(description) size 29 color "#E9DCEF"
-                                use growth_controls(owner,draft,key,can_edit,skill_left>0 and invested<growth_skill_cap)
-                    else:
-                        grid 2 5:
-                            spacing 16
-                            allow_underfull True
-                            for key,label in nyra_stat_labels:
-                                $ amount = draft.get(key,0)
-                                $ value = player_stat_value(key,amount) if owner=="nyra" else stats[key]+amount
-                                fixed:
-                                    xysize (845,106)
-                                    add Transform(nyra_creation_art+"stats/stat_row_bg.webp",xysize=(845,106))
-                                    text renpy.translate_string(label) size 36 color "#FFF1DA" xpos 26 yalign .5
-                                    use growth_controls(owner,draft,key,can_edit,stats_left>0,value,490)
-            hbox:
-                spacing 22
-                textbutton _("Сохранить") style "modal_primary_button" xysize (750,122) sensitive (can_edit and sum(draft.values())>0) action Function(growth_save,owner,draft)
-                textbutton _("Сбросить изменения") style "modal_action_button" xysize (850,122) action Function(draft.clear)
+    vbox:
+        xsize 1810
+        spacing 16
+        text role_summary(role) size 32 color "#FFD992"
+        hbox:
+            spacing 30
+            use xp_meter(xp,needed)
+            use school_badge(magic_type(owner))
+            text (arcana[magic_type(owner)][0]+(_(" · Резонанс +20%") if resonance(squad_members,magic_type(owner)) else "")) size 30 color "#ffd891" yalign .5
+        hbox:
+            spacing 20
+            textbutton _("Характеристики · [stats_left]") style "modal_action_button" xysize (570,100) selected (not skills_tab) action SetLocalVariable("skills_tab",False)
+            textbutton _("Навыки · [skill_left]") style "modal_action_button" xysize (570,100) selected (skills_tab==True) action SetLocalVariable("skills_tab",True)
+            textbutton _("Магия · [skill_left]") style "modal_action_button" xysize (570,100) selected (skills_tab=="magic") action SetLocalVariable("skills_tab","magic")
+        viewport:
+            id "growth_scroll"
+            xysize (1810,615)
+            draggable True
+            mousewheel True
+            scrollbars "vertical"
+            vscrollbar_style "nyra_inventory_scrollbar"
+            vscrollbar_unscrollable "hide"
+            vbox:
+                spacing 14
+                if skills_tab=="magic":
+                    hbox:
+                        spacing 10
+                        for element in arcana:
+                            button:
+                                style "inventory_tab_button"
+                                xysize (196,88)
+                                padding (6,4)
+                                selected (element==school)
+                                action SetLocalVariable("school",element)
+                                hbox:
+                                    spacing 5
+                                    use school_badge(element,46)
+                                    text arcana[element][0] size 25 yalign .5
+                    hbox:
+                        spacing 24
+                        textbutton _("Сделать основной") style "modal_button" sensitive (can_edit and school!=magic_type(owner)) action Function(change_focus,owner,school)
+                        text renpy.translate_string(_("Основная школа — {}   |   3 героя одной школы дают +20% урона её заклинаниям")).format(arcana[magic_type(owner)][0]) size 26 yalign .5 color "#ffe8ae"
+                    text _("Магия и навыки используют общие очки. Уровень заклинания даёт +8 п.п. силы.") size 26
+                    for i,name in enumerate(arcana[school][2]):
+                        $ key = spell_key(owner,school,i)
+                        $ rank = spell_rank(owner,school,i)+draft.get(key,0)
+                        hbox:
+                            spacing 18
+                            use school_badge(school)
+                            text name size 32 xsize 410 yalign .5
+                            text "{} MP · {}% · {} {}%".format(spell_costs[i]+2*(school!=magic_type(owner)),spell_power[i]+8*(rank-1)+10*(school==magic_type(owner)),dungeon_effect_specs[arcana[school][1]][0],spell_chances[i]) size 25 xsize 798 yalign .5
+                            use growth_controls(owner,draft,key,can_edit,skill_left>0 and rank<=growth_skill_cap,rank)
+                elif skills_tab:
+                    text _("Очко даёт +2 п.п. к шансу. Практика тоже повышает шанс. Действует выбранный талант.") size 29 color "#DDBBFA" xmaximum 1680
+                    for key,(name,description,base,effect) in combat_passives[owner].items():
+                        $ equipped = combat_passive_selected(owner)==key
+                        $ invested = character_skill_ranks.get(key,0)+draft.get(key,0)
+                        $ chance = combat_passive_chance(owner,key)+2*draft.get(key,0)
+                        hbox:
+                            spacing 20
+                            add squad_passive_art(effect) xysize (90,90) yalign .5
+                            vbox:
+                                xsize 1010
+                                text "{}{} · {}/{} · {}%".format("✓ " if equipped else "",renpy.translate_string(name),invested,growth_skill_cap,chance) size 36 color "#FFE2A3"
+                                text renpy.translate_string(description) size 29 color "#E9DCEF"
+                            use growth_controls(owner,draft,key,can_edit,skill_left>0 and invested<growth_skill_cap)
+                else:
+                    grid 2 5:
+                        spacing 16
+                        allow_underfull True
+                        for key,label in nyra_stat_labels:
+                            $ amount = draft.get(key,0)
+                            $ value = player_stat_value(key,amount) if owner=="nyra" else stats[key]+amount
+                            fixed:
+                                xysize (845,106)
+                                add Transform(nyra_creation_art+"stats/stat_row_bg.webp",xysize=(845,106))
+                                text renpy.translate_string(label) size 36 color "#FFF1DA" xpos 26 yalign .5
+                                use growth_controls(owner,draft,key,can_edit,stats_left>0,value,490)
+        hbox:
+            spacing 22
+            textbutton _("Сохранить") style "modal_primary_button" xysize (750,122) sensitive (can_edit and sum(draft.values())>0) action Function(growth_save,owner,draft)
+            textbutton _("Сбросить изменения") style "modal_action_button" xysize (850,122) action Function(draft.clear)
+
 
 screen growth_controls(owner,draft,key,can_edit,available,value=None,left=0):
     $ invested = draft.get(key,0)
-    $ title = dict(nyra_stat_labels).get(key) or combat_passives[owner][key][0]
+    $ title = dict(nyra_stat_labels).get(key) or combat_passives[owner].get(key,(_("Заклинание"),))[0]
     fixed:
         xpos left
         yalign .5
@@ -444,3 +495,14 @@ screen growth_controls(owner,draft,key,can_edit,available,value=None,left=0):
         add Transform(nyra_creation_art+"stats/stat_value.webp",xysize=(134,68)) align (.5,.5)
         text (str(value) if value is not None else "+{}".format(invested)) align (.5,.5) size 37 color ("#A9EDC2" if invested else "#FFF1C1")
         use nyra_creation_stat_button(key,title,True,258,Function(growth_adjust,owner,draft,key,1),can_edit and available)
+
+screen formation_list(view):
+    modal True
+    zorder 178
+    key "game_menu" action Hide("formation_list")
+    use nyra_player_panel(_("Построение"),_("Закрыть"),Hide("formation_list"),(1050,620)):
+        vbox:
+            pos (100,176)
+            spacing 18
+            for key,(title,positions) in squad_formations.items():
+                textbutton title style "modal_button" xysize (850,106) action [SetDict(view,"previous",squad_formation),Function(squad_set_formation,key),Hide("formation_list")]

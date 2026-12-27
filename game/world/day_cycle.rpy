@@ -7,7 +7,9 @@ init python:
             days_passed = calendar_elapsed_days() - previous_day
             if days_passed > 0:
                 companion_daily_training(days_passed)
-                satiety_advance_days(days_passed, training_run is not None or starter_cave_run is not None)
+                for day_index in range(days_passed):
+                    satiety_advance_days(1, training_run is not None or starter_cave_run is not None)
+                    squad_daily_care()
             energy_reset_day()
             dungeon_reset_day()
             player_reset_food()

@@ -1,6 +1,6 @@
 define nyra_sheet_tabs = (
     ("profile", _("Профиль")), ("squad", _("Отряд")), ("equipment", _("Экипировка")),
-    ("inventory", _("Инвентарь")), ("skills", _("Характеристики")),
+    ("inventory", _("Инвентарь")), ("skills", _("Развитие")),
     ("contacts", _("Контакты")), ("quests", _("Задания")),
     ("achievements", _("Достижения")),
 )
@@ -21,7 +21,6 @@ screen nyra_skills():
     use nyra_character_sheet_content("skills", "nyra_skills")
 
 screen nyra_character_sheet_content(initial_tab, owner, tutorial_food=None, battle=None):
-    default skill_draft = {}
     default sheet = {"tab": initial_tab, "inventory_category": "resources",
                      "inventory_selected": None, "equipment_slot": None, "equipment_selected": None}
     $ tab = sheet["tab"]
@@ -97,7 +96,7 @@ screen nyra_character_sheet_content(initial_tab, owner, tutorial_food=None, batt
         elif tab == "equipment":
             use nyra_equipment_contents(sheet, panel_width, panel_height)
         elif tab == "skills":
-            use nyra_skills_content(skill_draft)
+            use nyra_skills_content()
         elif tab == "achievements":
             use achievement_journal(panel_width, panel_height)
         elif tab == "quests":
@@ -135,6 +134,7 @@ screen nyra_profile_content():
                 xysize (565,520)
                 add "images/ui/hud/hud_panel_avatar_bg.webp" xysize (520,520) xalign .5
                 add Transform(game_art(portrait),xysize=(500,500),fit="contain") align (.5,.5)
+                add ("images/ui/combat/"+magic_type("nyra")+".svg") xysize (92,92) align (.9,.9)
             text renpy.translate_string(growth_roles[player["role"]][0]) size 39 xalign .5 color "#f4d598"
             if guild_registered:
                 $ badge = guild_rank()
@@ -156,12 +156,7 @@ screen nyra_profile_content():
                 xysize (1200,54)
                 text renpy.translate_string(_("Опыт: {} XP")).format(player.get("exp",0)) id "profile_xp" size 35 color "#ffe6b0"
                 text progress_format.format(progress=level_exp,cost=level_cost,level=level+1) id "profile_level_progress" size 35 color "#efceff" xalign 1.
-            bar:
-                value StaticValue(level_exp,max(1,level_cost))
-                xysize (1200,22)
-                left_bar Solid("#f6c379")
-                right_bar Solid("#50345c")
-                thumb None
+            use xp_meter(level_exp,level_cost)
             null height 10
             for stat_id, title, value in stats:
                 frame:
@@ -173,75 +168,28 @@ screen nyra_profile_content():
                         text title pos (28,0.5) yanchor .5 size 37 color "#f3e5ff"
                         text str(value) id ("profile_stat_"+stat_id) align (1.,.5) size 42 bold True color "#ffe1a2"
 
-screen nyra_skills_content(draft):
-    $ pending_points = sum(draft.values())
-    $ remaining = player["free_points"] - pending_points
-    textbutton renpy.translate_string(_("Навыки · {}")).format(character_skill_points["nyra"]):
-        id "nyra_open_skills"
-        style "modal_action_button"
-        pos (1360,926)
-        text_size 32
-        sensitive (not pending_points)
-        action Show("member_growth", owner="nyra", open_skills=True)
+screen nyra_skills_content():
     if player_points_tutorial:
-        timer 0.1 action SetVariable("player_points_tutorial", False)
-    if player["free_points"]:
-        text _("Распредели очки кнопками + и −, затем нажми «Сохранить».") xalign 0.5 ypos 222 size 26 color "#FFD992"
-    text renpy.translate_string(_("Свободные очки: {}")).format(remaining):
-        id "skills_free_points"
-        xalign 0.5
-        ypos 255
-        size 44
-        color "#E9B2FF"
-    grid 2 5:
-        xalign 0.5
-        ypos 322
-        spacing 14
-        for stat_key, stat_label in nyra_stat_labels:
-            $ invested = draft.get(stat_key, 0)
-            fixed:
-                xysize (680, 106)
-                add Transform(nyra_creation_art + "stats/stat_row_bg.webp", xysize=(680, 106))
-                text renpy.translate_string(stat_label):
-                    xpos 24
-                    xsize 350
-                    yalign 0.5
-                    size 36
-                    color "#FFF1DA"
-                use nyra_creation_stat_button(stat_key, stat_label, False, 390,
-                    SetDict(draft, stat_key, invested - 1), invested > 0)
-                add Transform(nyra_creation_art + "stats/stat_value.webp", xysize=(108, 58)) xcenter 526 yalign 0.5
-                text str(player_stat_value(stat_key, invested)):
-                    id ("skill_value_" + stat_key)
-                    xpos 526
-                    xanchor 0.5
-                    yalign 0.5
-                    size 42
-                    color ("#AEE8A8" if invested else "#FFF1C1")
-                use nyra_creation_stat_button(stat_key, stat_label, True, 592,
-                    SetDict(draft, stat_key, invested + 1), remaining > 0)
-        null
-    textbutton _("Сохранить"):
-        id "skills_save_allocation"
-        style "inventory_action_button"
-        xalign 0.5
-        ypos 926
-        xysize (320, 88)
-        text_size 38
-        sensitive (0 < pending_points <= player["free_points"])
-        action Function(player_save_stat_allocation, draft)
-    if momo_bond_earned:
-        text _("Дружба с Момо · +[momo_bond_attack] к атаке"):
-            xalign 0.5
-            ypos 1042
-            size 32
-            color "#E9B2FF"
+        timer .1 action SetVariable("player_points_tutorial",False)
+    fixed:
+        pos (240,228)
+        xysize (1810,1080)
+        at Transform(zoom=.87,xanchor=0.)
+        use growth_body("nyra")
     hbox:
-        xalign 0.5
-        ypos 1102
-        spacing 36
-        for skill, title in craft_mastery_labels:
-            text "{} · {} · {} XP".format(renpy.translate_string(title), craft_mastery_level(skill), craft_mastery.get(skill, 0)):
-                id ("craft_mastery_" + skill)
-                size 29
-                color "#E9B2FF"
+        xalign .5
+        ypos 1110
+        spacing 30
+        for skill,title in craft_mastery_labels:
+            text "{} · {} · {} XP".format(title,craft_mastery_level(skill),craft_mastery.get(skill,0)) size 26
+
+screen xp_meter(value,goal):
+    fixed:
+        xysize (1099,72)
+        add "images/ui/hud/hud_hp_bg.webp" xysize (1099,72)
+        bar:
+            style "hud_resource_bar"
+            ysize 72
+            value StaticValue(max(0,value),max(1,goal))
+            left_bar Transform("images/ui/hud/hud_hp_fill.webp",xysize=(1099,72),matrixcolor=TintMatrix("#ffbd36")*BrightnessMatrix(.4)*SaturationMatrix(0.))
+        text "{} / {} XP".format(value,goal) align (.5,.5) size 35 color "#ffecaf" outlines [(3,"#2b1238",0,0)]

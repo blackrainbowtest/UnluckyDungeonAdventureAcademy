@@ -79,9 +79,7 @@ init python:
 
     def squad_battle_title(battle, actor, action, title):
         if action == "spell":
-            if actor["key"] == "aurelia":
-                title = _("Теневой удар") if battle.dark_aspect(actor) else _("Вспышка Света")
-            return "{} · {} MP".format(renpy.translate_string(title), aw_mana(actor,training_spell_cost))
+            return _("Заклинания")
         if action == "heal":
             if actor["key"] == "aurelia" and not battle.dark_aspect(actor):
                 title = _("Исцеление Светом")
@@ -489,7 +487,7 @@ screen squad_battle_controls(battle):
         $ selected_action = battle.target_mode
         $ reset_action = [SetField(battle, "target_mode", None), SetField(battle, "aim_part", False)]
         $ close_panel = reset_action + [SetField(battle, "menu_group", None)]
-        $ back = reset_action if selected_action else close_panel
+        $ back = reset_action if selected_action else ([SetField(battle,"school",None)] if battle.school else [SetField(battle,"menu_group","magic")]) if menu_group=="spells" else close_panel
         key "game_menu" action (back if menu_group else ShowMenu())
 
         use squad_action_budget(battle)
@@ -527,7 +525,7 @@ screen squad_battle_controls(battle):
                 action Return(("end_turn", None, False))
 
         if menu_group:
-            $ panel_width = 1000 if menu_group in ("inspect", "log") else 1190
+            $ panel_width = 1000 if menu_group in ("inspect", "log") else 1480 if menu_group=="spells" else (1450 if battle.formation_rules and target and target["arm"] else 1120) if menu_group=="attack" else 960 if menu_group=="magic" and actor["key"]!="nyra" else 1160
             frame:
                 align (.5,.47)
                 xsize panel_width
@@ -546,6 +544,8 @@ screen squad_battle_controls(battle):
                             text renpy.translate_string(_("Осмотр · {} / {}")).format(chosen_index+1,len(candidates)) size 33 color combat_gold yalign .5 xsize 680 textalign .5
                             textbutton "▶" style "inventory_tab_button" xysize (90,70) action Function(squad_select_on_field,battle,candidates[(chosen_index+1)%len(candidates)]["key"],False)
                         use squad_battle_details(battle, inspected)
+                    elif menu_group=="spells":
+                        use spell_menu(battle,actor)
                     elif menu_group == "log":
                         use combat_log_lines(battle.journal)
                     elif menu_group == "items":
@@ -576,35 +576,38 @@ screen squad_battle_controls(battle):
                                     sensitive battle.available("inventory_use")
                     else:
                         $ actions = squad_control_groups[menu_group]
-                        if menu_group == "attack" and not battle.formation_rules:
-                            $ actions = tuple((key, title) for key, title in actions if key != "part")
+                        if menu_group == "attack" and (not battle.formation_rules or not target or not target["arm"]):
+                            $ actions = actions[:3]
                         if menu_group == "magic":
-                            $ actions = tuple((key, title) for key, title in actions if actor["key"] == "nyra" or (actor["key"] == "aurelia" and key != "talent"))
-                            if actor["key"] == "ironclad":
-                                $ actions = (("forgebreaker", _("Сокрушитель наковален")),)
-                            if not actions:
-                                text _("У бойца нет доступных навыков") size 32 color combat_muted
+                            $ actions = tuple(pair for pair in actions if pair[0]=="spell" or actor["key"]=="nyra" or (pair[0]=="heal" and actor["key"]=="aurelia"))
+                            if actor["key"]=="ironclad":
+                                $ actions += (("forgebreaker",_("Сокрушитель наковален")),)
                         if actions:
                             hbox:
                                 spacing 8
                                 for action, title in actions:
                                     $ title = squad_battle_title(battle, actor, action, title)
-                                    $ enabled = battle.available(action)
+                                    $ enabled = ("shock" not in actor["effects"]) if action=="spell" else battle.available(action)
                                     $ option_target = target if target in battle.targets(action) else None
                                     $ preview = squad_battle_forecast(battle, action, option_target)
                                     button:
                                         id ("squad_action_" + action)
                                         style "combat_command"
                                         at combat_lift
-                                        xsize ((panel_width - 44 - (len(actions) - 1) * 8) // len(actions))
+                                        xsize ((panel_width - 96 - (len(actions) - 1) * 8) // len(actions))
                                         yminimum (108 if touch else 94)
-                                        action [SetField(battle, "target_mode", action), SetField(battle, "aim_part", False)]
+                                        action ([SetField(battle,"school",None),SetField(battle,"target_mode",None),SetField(battle,"menu_group","spells")] if action=="spell" else [SetField(battle, "target_mode", action), SetField(battle, "aim_part", False)])
                                         sensitive enabled
                                         selected action == selected_action
                                         vbox:
                                             spacing 4
-                                            text title size 29 color combat_ink xalign 0.5 textalign 0.5 substitute False
-                                            if preview:
+                                            hbox:
+                                                xalign .5
+                                                spacing 8
+                                                if menu_group=="attack":
+                                                    use school_badge(action,48)
+                                                text title size 27 color combat_ink yalign .5 textalign 0.5 substitute False
+                                            if preview and action!="spell":
                                                 text str(preview[0]) size 26 color combat_gold xalign 0.5
                                             elif not enabled:
                                                 text squad_battle_action_note(battle, actor, action) size 23 color combat_muted xalign 0.5

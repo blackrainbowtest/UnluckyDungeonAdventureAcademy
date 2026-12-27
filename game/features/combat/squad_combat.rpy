@@ -21,7 +21,13 @@ init python:
         return player["max_hp"] if key == "nyra" else 75 + equipment_bonus("max_hp",key) + stats["vit"] * 5 + 5 * (member_level(key) - 1)
 
     class SquadCombat:
+        school = None
+        spell_index = 0
         hover_unit = None
+
+        def spell_data(self,actor):
+            school = self.school or magic_type(actor["key"])
+            return spell_details(actor,school,self.spell_index)
         background_kind = None
         background_file = None
         inspection_side = "enemy"
@@ -213,7 +219,7 @@ init python:
             if action == "inventory_use":
                 return actor["key"] == "nyra" and not self.formation_rules
             if action == "spell":
-                return actor["key"] in ("nyra", "aurelia") and actor["mp"] >= aw_mana(actor,training_spell_cost)
+                return actor["mp"] >= self.spell_data(actor)[0]
             if action == "heal":
                 return (actor["key"] in ("nyra", "aurelia") and not self.dark_aspect(actor)
                         and actor["mp"] >= aw_mana(actor,combat_heal_cost) and bool(self.targets(action)))
@@ -339,6 +345,11 @@ init python:
                 accuracy=equipment_bonus("accuracy", actor["key"]),
             )
 
+            if action=="spell":
+                school = self.school or magic_type(actor["key"])
+                damage = max(1,round(damage*self.spell_data(actor)[1]/100.*(1.2 if resonance(self.roster,school) else 1.)))
+                if target["entity"]=="slime":
+                    damage *= {"ice":2,"lightning":3}.get(school,1)
             if target["entity"]=="vishap":
                 damage = dragon_damage(target,damage)
             return damage, miss
@@ -349,7 +360,7 @@ init python:
             actor["first_strike"] = False
             damage, miss = self.ally_attack_values(actor, target, action)
             if action == "spell":
-                self.change(actor, "mp", -aw_mana(actor,training_spell_cost))
+                self.change(actor, "mp", -self.spell_data(actor)[0])
             elif not critical and renpy.random.randrange(100) < miss:
                 self.outcome = (action, target["key"], "evade")
                 self.note(_("{target} уклоняется."), target=target["name"])
@@ -382,6 +393,11 @@ init python:
                     recovered,actor["drain_credit"] = divmod(total,100)
                     if recovered:
                         self.change(actor,"hp",recovered)
+                if action=="spell" and target["hp"]:
+                    school = self.school or magic_type(actor["key"])
+                    effect = arcana[school][1]
+                    if effect not in target["data"].get("immunities",()) and gear_roll(spell_chances[self.spell_index]):
+                        self.add_effect(target,effect)
                 if shadow_spell and target["hp"]:
                     target["effects"]["slow"] = max(2, target["effects"].get("slow", 0))
                     self.note(_("Теневой удар → {target}: {damage} урона и −2 к скорости."), target=target["name"], damage=damage)
@@ -694,10 +710,12 @@ init python:
                         del actor["infusions"][resource]
                     else:
                         actor["infusions"][resource] -= 1
+                actor["recovery_turn"] = actor.get("recovery_turn",0)+1
+                back = int(bool(back) and actor["recovery_turn"]%3==0)
                 regen = daily_food_bonuses.get("combat_hp_regen", 0) if actor["key"] == "nyra" else 0
                 regen += battle_bonus(actor,"combat_hp_regen")
-                self.change(actor, "hp", back + self.stat(actor, "vit") // 4 + regen)
-                self.change(actor, "mp", back + self.stat(actor, "mana") // 3 + battle_bonus(actor,"mp_regen"))
+                self.change(actor, "hp", back + self.stat(actor, "vit") // 20 + regen)
+                self.change(actor, "mp", back + self.stat(actor, "mana") // 20 + battle_bonus(actor,"mp_regen"))
 
                 if not skip_talent_tick and actor["buff_turns"]:
                     actor["buff_turns"] -= 1

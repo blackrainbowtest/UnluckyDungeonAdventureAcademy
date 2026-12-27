@@ -6,7 +6,7 @@ define 25 squad_roles = {
 define squad_lines = (_("Передний ряд"), _("Средний ряд"), _("Задний ряд"))
 define squad_line_bonuses = ({"def": 3, "mdef": 1}, {"atk": 2, "matk": 2}, {"eva": 2, "spd": 2})
 define squad_line_tips = (_("+3 защита, +1 маг. защита"), _("+2 атака, +2 маг. атака"),
-                          _("За ход +3 HP и MP, +2 уклонение и скорость"))
+                          _("Каждый третий ход +1 HP и MP, +2 уклонение и скорость"))
 define squad_formations = {
     "balanced": (_("Двое спереди, двое сзади"), ((1, 1), (0, 0), (0, 2), (2, 0), (2, 2))),
     "wedge": (_("Клин"), ((0, 1), (1, 0), (1, 2), (2, 0), (2, 2))),
@@ -82,7 +82,10 @@ init python:
         return stats
 
     def squad_begin_expedition():
-        squad_expedition_vitals.clear()
+        for owner in squad_members:
+            if owner and owner in squad_expedition_vitals:
+                hp,mp = squad_expedition_vitals[owner]
+                squad_expedition_vitals[owner] = (max(1,hp),mp)
 
     def squad_guest_roster(guest, replacement=None):
         if guest in squad_members:
@@ -93,3 +96,24 @@ init python:
             return None
         slots[index] = guest
         return tuple(slots)
+
+default squad_auto_feed = {}
+init python:
+    def squad_meal_price(owner):
+        return max(0,(100-satiety_value(owner)+9)//10)
+
+    def squad_daily_care():
+        for owner in companion_progress:
+            if owner in squad_members and squad_auto_feed.get(owner,True):
+                price = squad_meal_price(owner)
+                if price and inventory["gold"]>=price:
+                    inventory_spend_gold(price)
+                    satiety_change(owner,100-satiety_value(owner))
+                elif price:
+                    renpy.notify(character_short_name(owner)+_(" — не хватает золота на еду."))
+            if owner in squad_expedition_vitals:
+                stats = squad_allied_stats(owner)
+                cap = squad_health_limit(owner,stats)
+                mp_cap = 20+5*stats["mana"]
+                hp,mp = squad_expedition_vitals[owner]
+                squad_expedition_vitals[owner] = (min(cap,hp+(cap+3)//4),min(mp_cap,mp+(mp_cap+3)//4))

@@ -34,6 +34,8 @@ screen nyra_contacts_content(panel_width, panel_height):
                                 add Transform(portrait, xysize=(146, 146), fit="contain") align (0.5, 0.5)
                             else:
                                 text character_name(npc_id)[0] align (0.5, 0.5) size 72 color "#E9B2FF"
+                        if revealed and npc_id in arcana_native:
+                            use school_badge(magic_type(npc_id))
                         vbox:
                             xsize 620
                             spacing 10
