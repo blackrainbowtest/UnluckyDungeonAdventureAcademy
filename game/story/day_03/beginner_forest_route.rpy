@@ -69,9 +69,11 @@ label beginner_forest_bus:
 label forest_bus_with_momo(aurelia_travels):
     $ momo_forest_compass_seen = True
     if aurelia_travels:
-        show aurelia thinking at guild_companion_slide
+        show nyra curious at bus_left
+        show aurelia thinking at guild_companion_position
+        with move
 
-    show momo showing_compass at partner_enter
+    show momo showing_compass at bus_right
     momo "Смотри, я купила тот самый компас из рекламы. Стрелка показывает туда, о чём думаешь."
     show expression Transform("images/ui/story/momo_compass_closeup.png", xysize=(480, 480), fit="contain") as forest_compass at truecenter
     "Стрелка повернулась в сторону общежития."
@@ -81,8 +83,8 @@ label forest_bus_with_momo(aurelia_travels):
     if inventory_has("momo_magic_compass") or inventory_add("momo_magic_compass"):
         momo "Возьми на вылазку. Тут мелким шрифтом написано, что лучше думать о предмете, который уже видела."
     scene forest_bus_interior
-    show nyra curious at nyra_courtyard_position
-    show momo worried at partner_position
+    show nyra curious at bus_left
+    show momo worried at bus_right
     if aurelia_travels:
         show aurelia thinking at guild_companion_position
         momo "Аурелия, благословишь меня, чтобы опять не укачало?"
@@ -327,3 +329,13 @@ label forest_tree_rest:
         "Остаться на опушке":
             pass
     jump academy_location
+
+transform bus_left:
+    xcenter 435
+    yalign 1.0
+    zoom .88
+
+transform bus_right:
+    xcenter 2110
+    yalign 1.0
+    zoom .88
