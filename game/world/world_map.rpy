@@ -11,6 +11,10 @@ define campus_points = (
 )
 
 init python:
+    def campus_icon(room):
+        prefix = "academy_to_" if room in ("academy_hall", "academy_courtyard", "bus_stop") else "academy_route_"
+        return "images/ui/actions/" + prefix + room + ".webp"
+
     def campus_parent(room):
         if room in dormitory_5_shared_rooms or room=="dormitory_5_corridor":
             return "dormitory_5"
@@ -89,11 +93,15 @@ screen world_map(story_mode=False):
                 hbox:
                     align (.5,.5)
                     spacing 8
-                    if not available:
-                        add "images/ui/hud/ui_lock.webp" id ("map_lock_"+location_id) xysize (32,32) yalign .5
-                    elif here:
-                        text "◆" color "#9be4ff" size 21 yalign .5
-                    text title size 21 color ("#fff2cc" if available else "#c6bfce") yalign .5 textalign .5 xmaximum (width-62)
+                    fixed:
+                        xysize (36,36)
+                        yalign .5
+                        add Transform(campus_icon(location_id), xysize=(36,36), alpha=1.0 if available else .55)
+                        if not available:
+                            add "images/ui/hud/ui_lock.webp" id ("map_lock_"+location_id) xysize (24,24) align (1.,1.)
+                        elif here:
+                            text "◆" color "#9be4ff" size 16 align (1.,1.)
+                    text title size 21 color ("#fff2cc" if available else "#c6bfce") yalign .5 textalign .5 xmaximum (width-66)
             if residents.get(location_id):
                 hbox:
                     xcenter x
@@ -132,10 +140,13 @@ screen world_map(story_mode=False):
                     vbox:
                         spacing 6
                         for dest in others:
-                            textbutton location_database[dest]["name"]:
+                            button:
                                 style "modal_button"
-                                text_size 22
                                 action [Hide("world_map"),SetDict(world_state,"current_location",dest),Jump("academy_location")]
+                                hbox:
+                                    spacing 10
+                                    add campus_icon(dest) xysize (34,34) yalign .5
+                                    text location_database[dest]["name"] style "modal_button_text" size 22
         if blocked or story_mode:
             frame:
                 xalign .5

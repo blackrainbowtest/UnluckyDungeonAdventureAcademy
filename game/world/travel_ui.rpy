@@ -31,6 +31,9 @@ screen travel_button(button_id, title, travel_action, width, direction=None, ena
                     add Transform("images/ui/dungeon_map/arrow.svg", rotate=travel_arrows.get(direction,90), rotate_pad=False, xysize=(badge_size-6,badge_size-6)) align (.5,.5)
                 elif enabled:
                     add Transform(game_art(icon_path), xysize=(badge_size-6, badge_size-6), fit="contain") align (0.5, 0.5)
+                elif icon_path and renpy.loadable(icon_path):
+                    add Transform(icon_path, xysize=(badge_size-6,badge_size-6), fit="contain", alpha=.65) align (.5,.5)
+                    add "images/ui/hud/ui_lock.webp" xysize (26,26) align (1.,1.)
                 else:
                     add Transform("images/ui/hud/ui_lock.webp", xysize=(badge_size - 14, badge_size - 14)) align (0.5, 0.5)
                 if enabled and guided and not (momo_morning_stage or guild_gate_tutorial):

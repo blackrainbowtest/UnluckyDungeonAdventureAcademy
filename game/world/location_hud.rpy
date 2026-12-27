@@ -165,12 +165,10 @@ screen academy_activity_buttons(guests):
 
 
 screen academy_interaction_tile(button_id, title, activity, size, guided=False, icon_id=None, show_lock=False):
-    $ art_id = "academy_order" if button_id in ("academy_route_order", "guild_board") else (icon_id or button_id)
-    $ art_id = {"ironclad_visit": "ironclad_talk", "forge_anvil": "ironclad_visit"}.get(art_id, art_id)
+    $ art_id = "academy_order" if button_id == "academy_route_order" else (icon_id or button_id)
+    $ art_id = {"ironclad_visit": "ironclad_talk"}.get(art_id, art_id)
     $ icon_base = "images/ui/actions/" + art_id
     $ path = icon_base + ".webp" if renpy.loadable(icon_base + ".webp") else icon_base + ".png"
-    if button_id=="room_storage":
-        $ path = "images/ui/dungeon_findings/guardian_chest.webp"
     $ label = renpy.translate_string(title)
     $ tile_frame = nyra_creation_art + "portraits/slot_empty.webp"
     $ tile_tint = TintMatrix("#A1E6BE") if guided else IdentityMatrix()
@@ -253,12 +251,18 @@ screen academy_routes():
                 $ route = location_database[route_id]
                 $ destination = route.get("map_destination", route_id)
                 $ available = not forest_map_blocked() and academy_location_available(route_id)
-                textbutton renpy.translate_string(route["name"]):
+                button:
                     id ("academy_route_" + route_id)
                     style "modal_action_button"
                     xysize (route_width, 154 if touch else 100)
                     sensitive available
                     action ([close_routes, SetVariable("academy_stay_reason", academy_refusal(destination)), Jump("academy_stay")] if academy_refusal(destination) else [close_routes, SetDict(world_state, "current_location", destination), Jump("academy_location")])
+
+                    hbox:
+                        align (.5,.5)
+                        spacing 16
+                        add campus_icon(route_id) xysize (64,64) yalign .5
+                        text renpy.translate_string(route["name"]) style "modal_action_button_text" xmaximum (route_width-128)
 
         vbar:
             style "nyra_inventory_scrollbar"

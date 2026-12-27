@@ -46,8 +46,8 @@ define academy_building_links = {
     "academy_hall": (
         (_("Левый корпус"), "academy_left_wing"),
         (_("Правый корпус"), "academy_right_wing"),
-        (_("Лазарет"), None),
-        (_("Лестница на второй этаж (закрыто)"), None),
+        (_("Лазарет"), None, "academy_to_infirmary"),
+        (_("Лестница на второй этаж (закрыто)"), None, "academy_to_second_floor"),
         (_("Спуститься в холл мастерских"), "academy_workshop_hall"),
         (_("Выйти на площадь академии"), "academy_courtyard"),
     ),
@@ -122,7 +122,8 @@ init python:
         if location == "academy_hall":
             add("academy_to_academy_guild", _("В гильдию экспедиций"), "academy_guild", enabled=guild_registered)
 
-        for title, destination in academy_building_links.get(location, ()):
+        for link in academy_building_links.get(location, ()):
+            title, destination = link[:2]
             enabled = destination is not None and (destination not in academy_lesson_unlocks or academy_location_available(destination))
             if destination == "academy_alchemy" and morvel_lab_closed():
                 enabled = False
@@ -132,7 +133,8 @@ init python:
             direction = "exit" if destination == "academy_courtyard" or (destination == "academy_hall" and location != "academy_courtyard") else "enter"
             if location == "academy_hall" and destination == "academy_left_wing":
                 direction = "left"
-            add("academy_to_" + destination if destination else None, title, destination, enabled, direction)
+            button_id = link[2] if len(link) > 2 else ("academy_to_" + destination if destination else None)
+            add(button_id, title, destination, enabled, direction)
 
         if location=="academy_courtyard" and not momo_morning_stage:
             for route in academy_courtyard_destinations:
