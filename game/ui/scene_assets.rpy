@@ -56,12 +56,14 @@ init python:
         return Transform(missing_art, xysize=(500, 860), yalign=1.0)
 
 
+define guild_passers_enabled = False
+
 init python:
     def guild_passer():
         paths = sorted(path for path in renpy.list_files()
                        if path.startswith("images/locations/guild_passers/") and path.lower().endswith((".png", ".webp")))
         if not paths:
-            return Image(missing_art)
+            return Null()
         renpy.random.shuffle(paths)
         sprites = tuple(guild_passer_steps(Transform(path, xysize=(320, 480), fit="contain")) for path in paths)
         return DynamicDisplayable(_guild_passer_frame, sprites, renpy.random.uniform(9.0, 15.0))

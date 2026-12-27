@@ -82,19 +82,6 @@
 | `game/images/characters/director/sprites/director_strict.png` | Строгое выражение при предупреждении. |
 | `game/images/characters/director/sprites/director_warm_smile.png` | Тёплая прощальная улыбка. |
 
-### Портреты NPC для диалогов и отряда
-
-Прозрачные PNG 384 × 384 px (1:1) с читаемым лицом в области 250 × 250 px справа. Приоритет средний. Стандартный загрузчик связывает имя `<id>.png` и папку персонажа с тегом его реплик.
-
-| Путь от корня проекта | Что должно быть на изображении |
-| --- | --- |
-| `game/images/characters/director/avatars/director.png` | Портрет директора для деловых и дружелюбных реплик в кабинете. |
-| `game/images/characters/tv_presenter/avatars/tv_presenter.png` | Портрет ведущей, совпадающий с её обликом в прологе. |
-| `game/images/characters/instructor/avatars/instructor.png` | Портрет преподавателя для занятий и инструктажа. |
-| `game/images/characters/merchant/avatars/merchant.png` | Портрет торговца академии для реплик в магазине. |
-| `game/images/characters/aurelia/avatars/aurelia.png` | Доброжелательная Аурелия Фоксблейд с чуть смущённой улыбкой, как при знакомстве в столовой. |
-| `game/images/characters/ironclad/avatars/ironclad.png` | Лицо и наплечники Айронклад по центру. Квадрат 384 × 384 px для диалогов, карточки бойца и очереди ходов. |
-
 ## Интерфейс, карта и задания
 
 ### Панель заданий и действия академии

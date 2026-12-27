@@ -41,7 +41,7 @@ screen travel_button(button_id, title, travel_action, width, direction=None, ena
                 color ("#FFF1C1" if enabled else "#C6B6CC")
                 substitute False
             for resident in residents:
-                add Transform(character_portrait(resident) or missing_art,xysize=(badge_size,badge_size),fit="contain") yalign .5
+                add Transform(resident_portrait(resident),xysize=(badge_size,badge_size),fit="contain") yalign .5
 
 style travel_button is button:
     background Frame(inventory_art + "slot_idle.webp", 22, 22)
@@ -56,6 +56,16 @@ style travel_button:
     yminimum 102
 
 init python:
+    def resident_portrait(key):
+        portrait = character_portrait(key)
+        if portrait and portrait != missing_art:
+            return portrait
+        sprite = character_sprite_path(key) if key in character_registry else None
+        if sprite:
+            return sprite
+        name = character_short_name(key) if key in character_registry else key
+        return Text(name[:1].upper(), size=38, color="#FFD992")
+
     def room_occupants(destination):
         if not destination:
             return ()
