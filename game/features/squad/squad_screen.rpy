@@ -414,70 +414,71 @@ screen growth_body(owner,open_skills=False):
             textbutton _("Характеристики · [stats_left]") style "modal_action_button" xysize (570,100) selected (not skills_tab) action SetLocalVariable("skills_tab",False)
             textbutton _("Навыки · [skill_left]") style "modal_action_button" xysize (570,100) selected (skills_tab==True) action SetLocalVariable("skills_tab",True)
             textbutton _("Магия · [skill_left]") style "modal_action_button" xysize (570,100) selected (skills_tab=="magic") action SetLocalVariable("skills_tab","magic")
-        viewport:
-            id "growth_scroll"
-            xysize (1810,615)
-            draggable True
-            mousewheel True
-            scrollbars "vertical"
-            vscrollbar_style "nyra_inventory_scrollbar"
-            vscrollbar_unscrollable "hide"
-            vbox:
-                spacing 14
-                if skills_tab=="magic":
-                    hbox:
-                        spacing 10
-                        for element in arcana:
-                            button:
-                                style "inventory_tab_button"
-                                xysize (196,88)
-                                padding (6,4)
-                                selected (element==school)
-                                action SetLocalVariable("school",element)
-                                hbox:
-                                    spacing 5
-                                    use school_badge(element,46)
-                                    text arcana[element][0] size 25 yalign .5
-                    hbox:
-                        spacing 24
-                        textbutton _("Сделать основной") style "modal_button" sensitive (can_edit and school!=magic_type(owner)) action Function(change_focus,owner,school)
-                        text renpy.translate_string(_("Основная школа — {}   |   3 героя одной школы дают +20% урона её заклинаниям")).format(arcana[magic_type(owner)][0]) size 26 yalign .5 color "#ffe8ae"
-                    text _("Магия и навыки используют общие очки. Уровень заклинания даёт +8 п.п. силы.") size 26
-                    for i,name in enumerate(arcana[school][2]):
-                        $ key = spell_key(owner,school,i)
-                        $ rank = spell_rank(owner,school,i)+draft.get(key,0)
+        hbox:
+            viewport:
+                id "growth_scroll"
+                xysize (1766,615)
+                draggable True
+                mousewheel True
+                vbox:
+                    spacing 14
+                    if skills_tab=="magic":
                         hbox:
-                            spacing 18
-                            use school_badge(school)
-                            text name size 32 xsize 410 yalign .5
-                            text "{} MP · {}% · {} {}%".format(spell_costs[i]+2*(school!=magic_type(owner)),spell_power[i]+8*(rank-1)+10*(school==magic_type(owner)),dungeon_effect_specs[arcana[school][1]][0],spell_chances[i]) size 25 xsize 798 yalign .5
-                            use growth_controls(owner,draft,key,can_edit,skill_left>0 and rank<=growth_skill_cap,rank)
-                elif skills_tab:
-                    text _("Очко даёт +2 п.п. к шансу. Практика тоже повышает шанс. Действует выбранный талант.") size 29 color "#DDBBFA" xmaximum 1680
-                    for key,(name,description,base,effect) in combat_passives[owner].items():
-                        $ equipped = combat_passive_selected(owner)==key
-                        $ invested = character_skill_ranks.get(key,0)+draft.get(key,0)
-                        $ chance = combat_passive_chance(owner,key)+2*draft.get(key,0)
+                            spacing 10
+                            for element in arcana:
+                                button:
+                                    style "inventory_tab_button"
+                                    xysize (196,88)
+                                    padding (6,4)
+                                    selected (element==school)
+                                    action SetLocalVariable("school",element)
+                                    hbox:
+                                        spacing 5
+                                        use school_badge(element,46)
+                                        text arcana[element][0] size 25 yalign .5
                         hbox:
-                            spacing 20
-                            add squad_passive_art(effect) xysize (90,90) yalign .5
-                            vbox:
-                                xsize 1010
-                                text "{}{} · {}/{} · {}%".format("✓ " if equipped else "",renpy.translate_string(name),invested,growth_skill_cap,chance) size 36 color "#FFE2A3"
-                                text renpy.translate_string(description) size 29 color "#E9DCEF"
-                            use growth_controls(owner,draft,key,can_edit,skill_left>0 and invested<growth_skill_cap)
-                else:
-                    grid 2 5:
-                        spacing 16
-                        allow_underfull True
-                        for key,label in nyra_stat_labels:
-                            $ amount = draft.get(key,0)
-                            $ value = player_stat_value(key,amount) if owner=="nyra" else stats[key]+amount
-                            fixed:
-                                xysize (845,106)
-                                add Transform(nyra_creation_art+"stats/stat_row_bg.webp",xysize=(845,106))
-                                text renpy.translate_string(label) size 36 color "#FFF1DA" xpos 26 yalign .5
-                                use growth_controls(owner,draft,key,can_edit,stats_left>0,value,490)
+                            spacing 24
+                            textbutton _("Сделать основной") style "modal_button" sensitive (can_edit and school!=magic_type(owner)) action Function(change_focus,owner,school)
+                            text renpy.translate_string(_("Основная школа — {}   |   3 героя одной школы дают +20% урона её заклинаниям")).format(arcana[magic_type(owner)][0]) size 26 yalign .5 color "#ffe8ae"
+                        text _("Магия и навыки используют общие очки. Уровень заклинания даёт +8 п.п. силы.") size 26
+                        for i,name in enumerate(arcana[school][2]):
+                            $ key = spell_key(owner,school,i)
+                            $ rank = spell_rank(owner,school,i)+draft.get(key,0)
+                            hbox:
+                                spacing 18
+                                use school_badge(school)
+                                text name size 32 xsize 410 yalign .5
+                                text "{} MP · {}% · {} {}%".format(spell_costs[i]+2*(school!=magic_type(owner)),spell_power[i]+8*(rank-1)+10*(school==magic_type(owner)),dungeon_effect_specs[arcana[school][1]][0],spell_chances[i]) size 25 xsize 798 yalign .5
+                                use growth_controls(owner,draft,key,can_edit,skill_left>0 and rank<=growth_skill_cap,rank)
+                    elif skills_tab:
+                        text _("Очко даёт +2 п.п. к шансу. Практика тоже повышает шанс. Действует выбранный талант.") size 29 color "#DDBBFA" xmaximum 1680
+                        for key,(name,description,base,effect) in combat_passives[owner].items():
+                            $ equipped = combat_passive_selected(owner)==key
+                            $ invested = character_skill_ranks.get(key,0)+draft.get(key,0)
+                            $ chance = combat_passive_chance(owner,key)+2*draft.get(key,0)
+                            hbox:
+                                spacing 20
+                                add squad_passive_art(effect) xysize (90,90) yalign .5
+                                vbox:
+                                    xsize 1010
+                                    text "{}{} · {}/{} · {}%".format("✓ " if equipped else "",renpy.translate_string(name),invested,growth_skill_cap,chance) size 36 color "#FFE2A3"
+                                    text renpy.translate_string(description) size 29 color "#E9DCEF"
+                                use growth_controls(owner,draft,key,can_edit,skill_left>0 and invested<growth_skill_cap)
+                    else:
+                        grid 2 5:
+                            spacing 16
+                            allow_underfull True
+                            for key,label in nyra_stat_labels:
+                                $ amount = draft.get(key,0)
+                                $ value = player_stat_value(key,amount) if owner=="nyra" else stats[key]+amount
+                                fixed:
+                                    xysize (845,106)
+                                    add Transform(nyra_creation_art+"stats/stat_row_bg.webp",xysize=(845,106))
+                                    text renpy.translate_string(label) size 36 color "#FFF1DA" xpos 26 yalign .5
+                                    use growth_controls(owner,draft,key,can_edit,stats_left>0,value,490)
+            vbar value YScrollValue("growth_scroll") style "nyra_inventory_scrollbar" xysize (34,615) unscrollable "hide"
+
+
         hbox:
             spacing 22
             textbutton _("Сохранить") style "modal_primary_button" xysize (750,122) sensitive (can_edit and sum(draft.values())>0) action Function(growth_save,owner,draft)

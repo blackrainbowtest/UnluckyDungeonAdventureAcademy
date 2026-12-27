@@ -89,12 +89,14 @@ screen character_profile(npc_id, in_visit=False, from_contacts=False):
                     else:
                         text character_name(npc_id)[0] align (0.5, 0.5) size 132 color "#E9B2FF"
 
+                if npc_id in arcana_native:
+                    add ("images/ui/combat/"+magic_type(npc_id)+".svg") pos (338,444) xysize (84,84)
                 if npc_id in companion_roles and squad_battle is None and (npc_id in squad_members or npc_id in squad_recruits()):
                     hbox:
                         pos (26,700)
                         spacing 12
                         textbutton _("Экипировка") id "profile_open_gear" style "modal_button" text_size 29 action Show("profile_gear",member=npc_id)
-                        textbutton _("Характеристики") id "profile_open_stats" style "modal_button" text_size 29 action Show("member_growth",owner=npc_id)
+                        textbutton _("Развитие") id "profile_open_stats" style "modal_button" text_size 29 action Show("member_growth",owner=npc_id)
                         textbutton renpy.translate_string(_("Навыки · {}")).format(character_skill_points[npc_id]) id "profile_open_skills" style "modal_button" text_size 29 action Show("member_growth",owner=npc_id,open_skills=True)
                 if (from_contacts or can_interact) and squad_battle is None:
                     textbutton (_("Поболтать") if character_can_act(npc_id, "chat") else _("Уже общались")):

@@ -611,7 +611,7 @@ screen squad_battle_controls(battle):
                                                 text str(preview[0]) size 26 color combat_gold xalign 0.5
                                             elif not enabled:
                                                 text squad_battle_action_note(battle, actor, action) size 23 color combat_muted xalign 0.5
-                                            elif action in squad_attack_actions and target is not None:
+                                            elif action in squad_attack_actions and action!="spell" and target is not None:
                                                 text _("Другая цель") size 23 color combat_muted xalign 0.5
                         if selected_action == "guard":
                             text _("Блок снижает урон следующего удара. Эффект зависит от защиты и выносливости.") size 28 color combat_ink
