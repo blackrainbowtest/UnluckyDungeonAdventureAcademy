@@ -71,3 +71,30 @@ init python:
                 inventory_take_portion(item_id)
         character_change_friendship("aurelia", "orphanage_donation", 5)
         return True
+
+default aurelia_recipe_donations = {}
+
+init python:
+    def aurelia_donate_recipe(scroll):
+        if aurelia_dark_aspect() or not duplicate_recipe(scroll) or not inventory_remove(scroll):
+            return False
+        aurelia_recipe_donations[scroll] = aurelia_recipe_donations.get(scroll, 0) + 1
+        return True
+
+screen aurelia_recipe_picker():
+    modal True
+    zorder 155
+    key "game_menu" action Return(None)
+    use nyra_player_panel(_("Свитки для приюта"), _("Закрыть"), Return(None), (1500, 960)):
+        viewport:
+            pos (75, 165)
+            xysize (1350, 730)
+            mousewheel True
+            draggable True
+            scrollbars "vertical"
+            vbox:
+                spacing 16
+                for scroll in spare_recipes():
+                    $ dish = kitchen_scroll_items[scroll]["unlocks_recipe"]
+                    $ caption = renpy.translate_string(item_database[dish]["name"]) + " ×" + str(inventory_count(scroll))
+                    textbutton caption style "modal_action_button" xysize (1280, 104) action Return(scroll)

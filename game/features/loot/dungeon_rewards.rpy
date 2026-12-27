@@ -66,7 +66,7 @@ init python:
         pool,chance,limit = material_table(enemy_id,difficulty,budget)
         if not pool or renpy.random.random()>=chance:
             return {}
-        extra = renpy.random.random()<daily_food_bonuses.get("loot",0)/100.
+        extra = renpy.random.random()<party_food_bonus("loot")/100.
         key = renpy.random.choice(pool)
         return {key:min(1+int(extra),limit//resource_vp(key))}
 

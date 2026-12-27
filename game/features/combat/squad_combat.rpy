@@ -18,7 +18,10 @@ init python:
         return stats
 
     def squad_health_limit(key,stats):
-        return player["max_hp"] if key == "nyra" else 75 + equipment_bonus("max_hp",key) + stats["vit"] * 5 + 5 * (member_level(key) - 1)
+        return player["max_hp"] if key == "nyra" else 75 + meal_effects(key).get("max_hp", 0) + equipment_bonus("max_hp",key) + stats["vit"] * 5 + 5 * (member_level(key) - 1)
+
+    def squad_mana_limit(key, stats):
+        return player["max_mp"] if key == "nyra" else 20 + stats["mana"] * 5 + meal_effects(key).get("max_mp", 0)
 
     class SquadCombat:
         school = None
@@ -77,7 +80,7 @@ init python:
         def add_ally(self, key, cell):
             stats = squad_allied_stats(key, cell if self.formation_rules else None)
             maximum_hp = squad_health_limit(key,stats)
-            maximum_mp = player["max_mp"] if key == "nyra" else 20 + stats["mana"] * 5
+            maximum_mp = squad_mana_limit(key, stats)
             saved = (player["hp"], player["mp"]) if key == "nyra" else squad_expedition_vitals.get(key, (maximum_hp, maximum_mp))
             time = dungeon_turn_gap(stats["spd"])
             self.units[key] = dict(key=key, entity=key, name=squad_display_name(key), side="ally", cell=cell,
@@ -712,7 +715,7 @@ init python:
                         actor["infusions"][resource] -= 1
                 actor["recovery_turn"] = actor.get("recovery_turn",0)+1
                 back = int(bool(back) and actor["recovery_turn"]%3==0)
-                regen = daily_food_bonuses.get("combat_hp_regen", 0) if actor["key"] == "nyra" else 0
+                regen = meal_effects(actor["key"]).get("combat_hp_regen", 0)
                 regen += battle_bonus(actor,"combat_hp_regen")
                 self.change(actor, "hp", back + self.stat(actor, "vit") // 20 + regen)
                 self.change(actor, "mp", back + self.stat(actor, "mana") // 20 + battle_bonus(actor,"mp_regen"))

@@ -370,7 +370,7 @@ init python:
             yields = starter_cave_state.setdefault("mining_yields", {})
             if finding_id not in yields:
                 bonus = int(gear_roll(10+equipment_bonus("mining_bonus")))
-                loot_bonus = daily_food_bonuses.get("loot", 0)
+                loot_bonus = party_food_bonus("loot")
                 extra = int(bool(loot_bonus) and renpy.random.randrange(100) < loot_bonus)
                 yields[finding_id] = renpy.random.randint(1, 2) + bonus + extra
             item_id,amount = loot_resource((item_id,),"ore",loot_budget("ore",player["level"],starter_cave_difficulty()),yields[finding_id])
@@ -423,7 +423,7 @@ init python:
             budget = max(0,loot_budget("chest",level,difficulty)-sum(resource_vp(k)*v for k,v in contents["items"].items()))
             contents["items"].update(dungeon_roll_equipment(difficulty, level, reserved=starter_cave_reserved_gear(),pending=contents.setdefault("gear",{}),profile="chest",remaining=budget))
             budget -= sum(d["reference_vp"] for entries in contents["gear"].values() for d in entries)
-            if renpy.random.randrange(100) < 30 + daily_food_bonuses.get("loot", 0):
+            if renpy.random.randrange(100) < 30 + party_food_bonus("loot"):
                 ingredient = renpy.random.choice(("blueberries", "walnuts", "dried_mushrooms", "honey", "bread"))
                 if power_available(ingredient,"chest") and resource_vp(ingredient)<=budget:
                     contents["items"][ingredient] = contents["items"].get(ingredient, 0) + 1

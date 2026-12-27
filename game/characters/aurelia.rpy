@@ -1,6 +1,6 @@
 # Аурелия Фоксблейд
 # Эмоции и позы с собственным изображением
-# combat, confused, curious, explaining, farewell, greeting, listening, neutral, talking,
+# combat, confused, curious, explaining, farewell, greeting, listening, neutral, pouting, talking,
 # thinking, warm_smile, worried
 
 define -10 aurelia_name = _("Аурелия Фоксблейд")

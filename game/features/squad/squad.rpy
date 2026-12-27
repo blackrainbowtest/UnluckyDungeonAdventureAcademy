@@ -42,6 +42,8 @@ init python:
         if previous and previous not in roster:
             squad_equipped.pop(previous, None)
         squad_members = tuple(roster)
+        if npc_id and satiety_value(npc_id) < auto_meal_threshold:
+            hungry_waiting.add(npc_id)
         renpy.retain_after_load()
 
     def squad_set_formation(formation):
@@ -82,7 +84,7 @@ init python:
                 stats["atk"] += 3
             for key,amount in companion_progress[npc_id]["assigned"].items():
                 stats[key] += amount
-            stats = {key: max(0, value + gear.get(key,0) + (satiety_bonus(npc_id, key) if fed else 0)) for key, value in stats.items()}
+            stats = {key: max(0, value + gear.get(key,0) + (satiety_bonus(npc_id, key) + meal_effects(npc_id).get(key, 0) if fed else 0)) for key, value in stats.items()}
         if position is not None:
             for key, amount in squad_line_bonuses[position[0]].items():
                 stats[key] += amount
@@ -111,7 +113,7 @@ init python:
 
     def squad_daily_care():
         for owner in companion_progress:
-            if owner in squad_members and squad_auto_feed.get(owner,True):
+            if owner in squad_members and not auto_meal(owner) and squad_auto_feed.get(owner,True) and squad_battle is None:
                 price = squad_meal_price(owner)
                 if price and inventory["gold"]>=price:
                     inventory_spend_gold(price)
@@ -121,6 +123,6 @@ init python:
             if owner in squad_expedition_vitals:
                 stats = squad_allied_stats(owner)
                 cap = squad_health_limit(owner,stats)
-                mp_cap = 20+5*stats["mana"]
+                mp_cap = squad_mana_limit(owner,stats)
                 hp,mp = squad_expedition_vitals[owner]
                 squad_expedition_vitals[owner] = (min(cap,hp+(cap+3)//4),min(mp_cap,mp+(mp_cap+3)//4))

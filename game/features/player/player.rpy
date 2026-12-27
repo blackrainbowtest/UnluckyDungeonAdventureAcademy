@@ -130,7 +130,7 @@ init python:
         renpy.retain_after_load()
 
     def player_loot_luck():
-        return max(0, player_stat_value("luck") - 5)
+        return max(0, player_stat_value("luck") - 5 + party_food_bonus("luck") - daily_food_bonuses.get("luck", 0))
 
     def player_talent(category):
         return player["talents"].get(category)
@@ -162,6 +162,7 @@ init python:
                 change_player_mp(increase)
 
     def player_reset_food():
+        companion_food_bonuses.clear()
         if not daily_food_bonuses:
             return
         player["max_hp"] = player.get("max_hp", player_start_max_hp) - daily_food_bonuses.get("max_hp", 0)

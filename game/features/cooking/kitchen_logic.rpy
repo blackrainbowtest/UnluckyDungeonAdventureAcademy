@@ -259,3 +259,10 @@ init 1 python:
                 return
             self.target_radius = 12-2*self.hits
             return super(GuildBreakfastTiming,self).complete_toss(rating)
+
+init python:
+    def duplicate_recipe(scroll):
+        return scroll in kitchen_scroll_items and kitchen_knows_recipe(kitchen_scroll_items[scroll]["unlocks_recipe"])
+
+    def spare_recipes():
+        return [key for key in kitchen_scroll_items if duplicate_recipe(key) and inventory_has(key)]

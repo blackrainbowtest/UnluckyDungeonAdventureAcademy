@@ -268,6 +268,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                                 $ use_item = Function(inventory_eat_food, item_id, item_id == tutorial_food, selected)
                             elif item.get("unlocks_recipe"):
                                 if kitchen_knows_recipe(item["unlocks_recipe"]):
+                                    text _("Уже изучено. Продайте свиток торговцу или передайте Аурелии для приюта во время дневной встречи.") size 32 color "#FFD992" xmaximum (details_width - 120)
                                     $ use_item = None
                                 else:
                                     $ use_label = _("Изучить рецепт")

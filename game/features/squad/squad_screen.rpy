@@ -289,16 +289,20 @@ screen squad_feed_picker(npc_id):
             spacing 16
             text renpy.translate_string(_("Сытость: {value}%")).format(value=satiety_value(npc_id)) size 36 color "#FFD992"
             $ auto = squad_auto_feed.get(npc_id,True)
-            textbutton (_("Автопитание ✓") if auto else _("Автопитание выключено")) style "modal_button" action SetDict(squad_auto_feed,npc_id,not auto)
+            textbutton (_("Платный завтрак ✓") if auto else _("Платный завтрак выключен")) style "modal_button" action SetDict(squad_auto_feed,npc_id,not auto)
             text _("Утром до 100% · 1 монета за каждые 10% из кошелька Найры") size 26
-            if portions:
-                viewport:
-                    xysize (1004, 480)
-                    mousewheel True
-                    draggable True
-                    scrollbars "vertical"
-                    vbox:
-                        spacing 8
+            text _("Ниже 20% сытости спутница сама возьмёт самую сытную еду из сумки вместо платного завтрака.") size 27 color "#FFD992"
+            $ active_food = ", ".join("{} +{}".format(renpy.translate_string(label), meal_effects(npc_id)[key]) for key, label in food_bonus_labels if key in meal_effects(npc_id))
+            viewport:
+                xysize (1004, 375)
+                mousewheel True
+                draggable True
+                scrollbars "vertical"
+                vbox:
+                    spacing 8
+                    if active_food:
+                        text renpy.translate_string(_("До конца дня: {bonuses}")).format(bonuses=active_food) size 28 xmaximum 940 color "#9AE9CB"
+                    if portions:
                         for item_id, amount in portions:
                             $ food_name = renpy.translate_string(item_database[item_id]["name"])
                             $ caption = renpy.translate_string(_("{food} ×{amount} · +{points} сытости")).format(food=food_name, amount=amount, points=food_satiety_points(item_id))
@@ -309,8 +313,8 @@ screen squad_feed_picker(npc_id):
                                 yminimum 76
                                 action Function(inventory_eat_food, item_id, eater=npc_id)
                                 text caption size 31 substitute False yalign 0.5
-            else:
-                text _("В сумке нет еды.") size 34 color "#E9DCEF"
+                    else:
+                        text _("В сумке нет еды.") size 34 color "#E9DCEF"
 
 screen squad_passive_picker(npc_id):
     modal True

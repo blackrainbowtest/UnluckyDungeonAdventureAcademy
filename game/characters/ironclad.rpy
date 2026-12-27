@@ -1,6 +1,6 @@
 # Айронклад
 # Эмоции и позы с собственным изображением
-# combat, listening, neutral, serious, smile, talking, thinking
+# combat, listening, neutral, pouting, serious, smile, talking, thinking
 
 define -10 ironclad_name = _("Айронклад")
 define -10 ironclad_short_name = None

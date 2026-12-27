@@ -93,7 +93,7 @@ init python:
 
     def character_friendship_delta(npc_id, amount):
         if amount > 0:
-            amount += daily_food_bonuses.get("friendship", 0)
+            amount += max(daily_food_bonuses.get("friendship", 0), meal_effects(npc_id).get("friendship", 0))
         current = character_friendship(npc_id)
         return max(0, min(100, current + amount)) - current
 
