@@ -24,7 +24,7 @@ init python:
         enemy["role"] = role
         danger = max(0,difficulty-1)
         gained = max(0,enemy["level"]-base_level)
-        steps = gained+danger
+        steps = max(gained, danger)
         enemy.setdefault("magic_attack",12+round(base_level*1.5))
         enemy.setdefault("speed",5)
         original_attack = enemy["attack"]
@@ -32,9 +32,6 @@ init python:
             enemy[key] = enemy.get(key,0)+steps*rate//10
         enemy["speed"] = min(25,enemy["speed"])
         enemy["evasion"] = min(60,enemy["evasion"])
-        enemy["hp"] += risk*7+danger*max(1,enemy["hp"]//15)
-        enemy["attack"] += risk*2
-        enemy["armor"] += risk
         if "charged_attack" in enemy:
             enemy["charged_attack"] += enemy["attack"]-original_attack+steps
         if enemy.get("arm_hp"):
@@ -52,7 +49,7 @@ init python:
         return round(amount * (1 + .05 * min(20, max(0, level - base))))
 
     def squad_gear_pressure(roster):
-        members = ["nyra"] + [key for key in roster if key]
+        members = list(dict.fromkeys(["nyra"] + [key for key in roster if key]))
         total = 0
         for owner in members:
             bonuses = gear_totals(equipment_loadout(owner))
@@ -64,7 +61,7 @@ init python:
         run = starter_cave_run or training_run
         pressure = run["pressure"] if run else squad_gear_pressure(roster)
         if training_run is None:
-            party = sum(1 for member in roster if member and member!="nyra")
+            party = len({member for member in roster if member and member != "nyra"})
             enemy["hp"] = (enemy["hp"]*(150+20*party)+99)//100
             for stat in ("attack","magic_attack","charged_attack"):
                 if stat in enemy:
