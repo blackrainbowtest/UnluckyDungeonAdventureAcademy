@@ -1668,8 +1668,11 @@ translate english strings:
     old "Мимик побеждён. Найра забирает добычу."
     new "Mimic defeated. Nyra collects the loot."
 
-    old "Мира"
-    new "Mira"
+    old "Капитан Тайдборн"
+    new "Captain Tideborn"
+
+    old "Паладин королевства и преподаватель боя. Отец Серафины Тайдборн. Участвовал в войне тридцать лет назад."
+    new "A royal paladin and combat instructor. Father of Seraphina Tideborn. He fought in the war thirty years ago."
 
     old "Мне ещё рано переодеваться."
     new "It’s too early to change."

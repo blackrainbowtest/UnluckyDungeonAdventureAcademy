@@ -40,26 +40,29 @@ label academy_guild_combat_lesson:
     $ guest_lesson = academy_classroom_lesson("combat")
     if not guest_lesson:
         jump academy_location
+    $ nyra_meet_character("tideborn")
     scene academy_classroom_bg
-    show expression academy_instructor_art["combat"] as lesson_instructor at guild_companion_position
+    show tideborn neutral at guild_companion_position
     show aurelia explaining at partner_position
     show nyra listening at nyra_courtyard_position
     window auto
-    "Инструктор разложил на полу маты. Узкая полоса между ними изображала ручей, два деревянных кружка — мокрые камни."
+    "Капитан Тайдборн разложил на полу маты. Узкая полоса между ними изображала ручей, два деревянных кружка — мокрые камни." id academy_guild_combat_lesson_efe30b4b
     aurelia "Мне велели изобразить ученицу, которая осталась на скользких камнях. Я в этом упражнении очень убедительна. У меня был натурный опыт."
     nyra "Это связано с третьей ступенькой у фонаря?"
     show aurelia confused
     aurelia "У меня больше одного натурного опыта, Найра."
     hide aurelia
-    show expression academy_instructor_art["combat"] as lesson_instructor at partner_position
-    instructor "Союзнице нужно дать пройти обратно. Где встанешь?"
+    show tideborn neutral at partner_position
+    tideborn "Найра, прикрой отход союзницы. Где встанешь?" id academy_guild_combat_lesson_5b9a42fd
     $ lesson_flip = renpy.random.choice((False, True))
     menu (keep_question=True, lesson=True, reverse_answers=lesson_flip):
         "На сухом берегу, сбоку от пути отхода":
-            instructor "Хорошо. Она видит тебя и может отступить."
+            show tideborn approving
+            tideborn "Верно. Она видит тебя, а путь к берегу свободен." id academy_guild_combat_lesson_aba7e2c6
         "Рядом с союзницей на мокром камне":
-            instructor "С камня вам придётся слезать вдвоём. Встань сбоку на берегу и оставь ей проход."
-    hide lesson_instructor
+            show tideborn command
+            tideborn "Стой! Теперь с камня придётся снимать обеих. На берег, шаг в сторону. Оставь ей проход." id academy_guild_combat_lesson_1c5ef87a
+    hide tideborn
     show aurelia warm_smile at partner_enter
     aurelia "В лесу сделаем так же. Если придётся сражаться, я прикрою тебе отход и смогу тебя подлечить. Если можно просто уйти, уйдём."
     nyra "Мне нравится план, в котором часть плана — возможность его прекратить."

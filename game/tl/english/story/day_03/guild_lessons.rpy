@@ -67,8 +67,8 @@ translate english academy_guild_alchemy_lesson_ed893f32:
 # game/story/day_03/guild_lessons.rpy:46
 translate english academy_guild_combat_lesson_efe30b4b:
 
-    # "Инструктор разложил на полу маты. Узкая полоса между ними изображала ручей, два деревянных кружка — мокрые камни."
-    "The instructor laid mats on the floor, and the narrow stripe between them represented a stream, two wooden mugs - wet stones."
+    # "Капитан Тайдборн разложил на полу маты. Узкая полоса между ними изображала ручей, два деревянных кружка — мокрые камни."
+    "Captain Tideborn laid mats on the floor. The gap between them was a stream, and two wooden discs stood in for slippery rocks."
 
 # game/story/day_03/guild_lessons.rpy:47
 translate english academy_guild_combat_lesson_ae29e93a:
@@ -91,20 +91,20 @@ translate english academy_guild_combat_lesson_72c82c14:
 # game/story/day_03/guild_lessons.rpy:53
 translate english academy_guild_combat_lesson_5b9a42fd:
 
-    # instructor "Союзнице нужно дать пройти обратно. Где встанешь?"
-    instructor "Ally's got to get back in the way."
+    # tideborn "Найра, прикрой отход союзницы. Где встанешь?"
+    tideborn "Nyra, cover your ally’s retreat. Where do you take position?"
 
 # game/story/day_03/guild_lessons.rpy:57
 translate english academy_guild_combat_lesson_aba7e2c6:
 
-    # instructor "Хорошо. Она видит тебя и может отступить."
-    instructor "She can see you and she can back off."
+    # tideborn "Верно. Она видит тебя, а путь к берегу свободен."
+    tideborn "Correct. She can see you, and the way back to shore is clear."
 
 # game/story/day_03/guild_lessons.rpy:59
 translate english academy_guild_combat_lesson_1c5ef87a:
 
-    # instructor "С камня вам придётся слезать вдвоём. Встань сбоку на берегу и оставь ей проход."
-    instructor "The two of you will have to get off the rock, stand on the side of the beach and leave it a passageway."
+    # tideborn "Стой! Теперь с камня придётся снимать обеих. На берег, шаг в сторону. Оставь ей проход."
+    tideborn "Halt! Now we have to rescue both of you. Back to the bank, one step to the side. Give her room."
 
 # game/story/day_03/guild_lessons.rpy:62
 translate english academy_guild_combat_lesson_85bf6691:
