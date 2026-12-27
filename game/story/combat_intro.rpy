@@ -26,7 +26,7 @@ screen stream_training():
     frame:
         align (.5,.45)
         xsize 1160
-        background Frame(inventory_art+"inventory_panel.webp",85,85)
+        background opaque_panel
         padding (68,62)
         vbox:
             spacing 24

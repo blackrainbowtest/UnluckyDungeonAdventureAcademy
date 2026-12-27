@@ -49,7 +49,7 @@ screen nyra_character_sheet_content(initial_tab, owner, tutorial_food=None, batt
     fixed:
         align (0.5, 0.5)
         xysize (panel_width, panel_height)
-        add Frame(inventory_art + "inventory_panel.webp", 85, 85)
+        add opaque_panel
         if tab != "profile":
             text name xalign 0.5 ypos 45 color "#FFF1C1" size 56 substitute False
         textbutton "×":

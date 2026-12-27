@@ -67,7 +67,7 @@ screen dungeon_floor_plan(rooms,current_room,id_prefix,markers=None):
     frame:
         align (.5,.5)
         xysize (2200,1320)
-        background Frame(inventory_art+"inventory_panel.webp",85,85)
+        background opaque_panel
         padding (0,0)
         text (_("Начальная пещера") if id_prefix=="starter_cave" else _("Логово пауков") if id_prefix=="web" else _("Учебное подземелье")) xalign .5 ypos 54 color "#ffd992" size 52
         textbutton "×" id "floor_close" align (.965,.045) style "modal_action_button" action Hide("dungeon_floor_plan")

@@ -166,7 +166,7 @@ screen cave_door_choice(dest):
     $ remaining = 6+4*starter_cave_difficulty()-starter_cave_state.get("door_damage",{}).get(dest,0)
     frame:
         align (.5,.5)
-        background Frame(inventory_art+"inventory_panel.webp",85,85)
+        background opaque_panel
         padding (74,64)
         vbox:
             spacing 22

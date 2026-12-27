@@ -27,7 +27,7 @@ screen expedition_prompt(command,injured=()):
     frame:
         align (.5,.5)
         padding (80,70)
-        background Frame(inventory_art+"inventory_panel.webp",85,85)
+        background opaque_panel
         vbox:
             spacing 28
             if injured:

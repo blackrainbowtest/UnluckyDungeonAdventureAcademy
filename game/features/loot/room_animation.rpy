@@ -211,7 +211,7 @@ screen treasure_summary(items):
         background Solid("#10091ed9")
         action NullAction()
     frame:
-        background Frame(inventory_art+"inventory_panel.webp",85,85)
+        background opaque_panel
         xysize (max(1000,min(7,len(items))*232+150), 760 if len(items)<=7 else (922 if len(items)<=14 else 1140))
         align (.5,.5)
         padding (0,0)

@@ -51,7 +51,7 @@ screen shop_purchase_dialog(items, prices, total, confirm_id, purchase):
     fixed:
         align (0.5, 0.5)
         xysize (1140, max(610, 450 + 108 * len(items)))
-        add Frame(inventory_art + "inventory_panel.webp", 85, 85)
+        add opaque_panel
         use shop_purchase_summary(items, prices, total, confirm_id, [purchase, back], back)
 
 screen academy_shop(expedition=False, cafeteria=False, initial_feedback=None, guided_lunch=False, forge_vendor=False, morvel=False):
@@ -97,7 +97,7 @@ screen academy_shop(expedition=False, cafeteria=False, initial_feedback=None, gu
     fixed:
         align (0.5, 0.5)
         xysize (panel_width, panel_height)
-        add Frame(inventory_art + "inventory_panel.webp", 85, 85)
+        add opaque_panel
 
         text shop_title xalign 0.5 ypos 44 size (64 if touch else 56) color "#FFF1C1"
         textbutton "×":

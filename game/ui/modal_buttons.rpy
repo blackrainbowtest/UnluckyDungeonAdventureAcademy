@@ -1,3 +1,7 @@
+define opaque_panel = Frame(Composite((600,900),
+    (32,32), Solid("#180e30", xysize=(536,836)),
+    (0,0), "images/ui/inventory/inventory_panel.webp"), 85,85)
+
 # Общая рамка действий в окнах. Перемещение по сцене оформлено в travel_ui.
 init -10 python:
     def modal_surface(fill, border, highlight):

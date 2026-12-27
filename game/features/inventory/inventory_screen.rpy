@@ -192,7 +192,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
             align (.5,.5)
             xysize (details_width, card_height)
             padding (68,66)
-            background Frame(inventory_art + "inventory_panel.webp",85,85)
+            background opaque_panel
             fixed:
                 fixed:
                     xysize (124,124)
