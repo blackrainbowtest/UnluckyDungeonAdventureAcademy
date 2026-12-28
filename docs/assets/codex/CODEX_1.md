@@ -156,7 +156,7 @@
 | `aurelia_combat_fast_attack.webp` | Быстрый выпад | — ✅ |
 | `aurelia_combat_heavy_attack.webp` | Тяжёлый удар с замахом | — ✅ |
 | `aurelia_combat_critical.webp` | Критическое попадание по врагу | — ✅ |
-| `aurelia_combat_defend.webp` | Защитная стойка | — |
+| `aurelia_combat_defend.webp` | Защитная стойка | — ✅ |
 | `aurelia_combat_dodge.webp` | Уход с линии удара | — |
 | `aurelia_combat_cast_magic.webp` | Применение магии | — |
 | `aurelia_combat_heal.webp` | Восстановление здоровья | — |
