@@ -178,12 +178,12 @@ define location_database = {
     },
     "academy_guild": {
         "name": _("Гильдия экспедиций"),
-        "background": "images/locations/academy_guild.png",
+        "background": "images/locations/academy_guild.webp",
         "fallback_background": "images/locations/academy_main_hall.webp",
     },
     "beginner_forest": {
         "name": _("Лес новичков"),
-        "background": "images/locations/beginner_forest.png",
+        "background": "images/locations/beginner_forest.webp",
         "fallback_background": "images/locations/academy_garden.webp",
     },
     "academy_left_wing": {
@@ -191,15 +191,15 @@ define location_database = {
         "background": "images/locations/academy_left_wing.webp",
     },
     "academy_workshop_hall": {
-        "name": _("Холл мастерских"), "background": "images/locations/academy_workshop_hall.png",
+        "name": _("Холл мастерских"), "background": "images/locations/academy_workshop_hall.webp",
         "fallback_background": "images/locations/academy_main_hall.webp",
     },
     "academy_forge": {
-        "name": _("Кузня академии"), "background": "images/locations/academy_forge.png",
+        "name": _("Кузня академии"), "background": "images/locations/academy_forge.webp",
         "fallback_background": "images/locations/academy_main_hall.webp",
     },
     "academy_alchemy": {
-        "name": _("Алхимическая комната"), "background": "images/locations/academy_alchemy.png",
+        "name": _("Алхимическая комната"), "background": "images/locations/academy_alchemy.webp",
         "fallback_background": "images/locations/academy_main_hall.webp",
     },
     "academy_right_wing": {

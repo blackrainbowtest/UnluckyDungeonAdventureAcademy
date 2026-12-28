@@ -14,17 +14,17 @@ define squad_bottom_padding = {
 }
 
 define squad_battle_backgrounds = {
-    "stone_dungeon": "images/locations/battle/stone_dungeon.png",
-    "cave": "images/locations/battle/cave.png",
-    "forest": "images/locations/battle/forest.png",
-    "beginner_forest_stream": "images/locations/battle/forest.png",
-    "beginner_watchpost": "images/locations/battle/forest.png",
-    "beginner_spider_hollow": "images/locations/battle/forest.png",
-    "beginner_forest_edge": "images/locations/battle/forest.png",
-    "academy_arena": "images/locations/battle/academy_arena.png",
-    "boss_room": "images/locations/battle/boss_room.png",
-    "sewer_corridor": "images/locations/sewer_corridor.png",
-    "sewer_weaver_nest": "images/locations/sewer_weaver_nest.png",
+    "stone_dungeon": "images/locations/battle/stone_dungeon.webp",
+    "cave": "images/locations/battle/cave.webp",
+    "forest": "images/locations/battle/forest.webp",
+    "beginner_forest_stream": "images/locations/battle/forest.webp",
+    "beginner_watchpost": "images/locations/battle/forest.webp",
+    "beginner_spider_hollow": "images/locations/battle/forest.webp",
+    "beginner_forest_edge": "images/locations/battle/forest.webp",
+    "academy_arena": "images/locations/battle/academy_arena.webp",
+    "boss_room": "images/locations/battle/boss_room.webp",
+    "sewer_corridor": "images/locations/sewer_corridor.webp",
+    "sewer_weaver_nest": "images/locations/sewer_weaver_nest.webp",
 }
 
 init python:

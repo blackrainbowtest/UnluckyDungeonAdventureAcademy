@@ -76,7 +76,7 @@ define nyra_equipment_items = {
         "description": _("Один раз за бой снимает первое опутывание."),
         "type": "equipment", "slot": "head", "max_stack": 1, "rarity": "unique", "availability": {"story_sources": ("quest",)}, "bound": True,
         "affinities": ('combat_hp_regen',),
-        "icons": {"small": "images/items/small/gear_quiet_prayer.png"},
+        "icons": {"small": "images/items/small/gear_quiet_prayer.webp"},
     },
     "gear_leather_helm": {
         "name": _("Кожаный шлем"),
