@@ -285,7 +285,7 @@
 | `frost_crawler_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
 | `frost_crawler_combat_critical.webp` | Пиковый момент точного удара. | — |
 | `frost_crawler_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
-| `frost_crawler_combat_dodge.webp` | Уходит с линии удара. | — |
+| `frost_crawler_combat_dodge.webp` | Уходит с линии удара. | ✅ |
 | `frost_crawler_combat_frozen.webp` | Лёд сковал тело. | — |
 | `frost_crawler_combat_webbed.webp` | Паутина стягивает конечности. | — |
 | `frost_crawler_combat_entangled.webp` | Щупальца удерживают корпус. | — |
