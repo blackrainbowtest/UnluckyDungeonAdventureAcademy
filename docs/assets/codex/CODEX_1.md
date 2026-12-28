@@ -260,7 +260,7 @@
 | `cave_mimic_combat_heavy_attack.webp` | Мощный удар всей массой. | ✅ резерв |
 | `cave_mimic_combat_critical.webp` | Пиковый момент точного удара. | ✅ резерв |
 | `cave_mimic_combat_defend.webp` | Прикрывает уязвимую часть тела. | ✅ резерв |
-| `cave_mimic_combat_dodge.webp` | Уходит с линии удара. | — |
+| `cave_mimic_combat_dodge.webp` | Уходит с линии удара. | ✅ резерв |
 | `cave_mimic_combat_frozen.webp` | Лёд сковал тело. | — |
 | `cave_mimic_combat_webbed.webp` | Паутина стягивает конечности. | — |
 | `cave_mimic_combat_entangled.webp` | Щупальца удерживают корпус. | — |
