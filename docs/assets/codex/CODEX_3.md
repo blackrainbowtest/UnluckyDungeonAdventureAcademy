@@ -258,7 +258,7 @@
 | `cave_moth_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
 | `cave_moth_combat_dodge.webp` | Уходит с линии удара. | — ✅ |
 | `cave_moth_combat_frozen.webp` | Лёд сковал тело. | — |
-| `cave_moth_combat_webbed.webp` | Паутина стягивает конечности. | — |
+| `cave_moth_combat_webbed.webp` | Паутина стягивает конечности. | — ✅ |
 | `cave_moth_combat_entangled.webp` | Щупальца удерживают корпус. | — |
 | `cave_moth_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
 | `cave_moth_combat_burning.webp` | Пламя по краям силуэта. | — |
