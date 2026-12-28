@@ -1,6 +1,24 @@
 define -90 missing_art = "gui/shared/missing.svg"
 
+define -90 shared_action_icons = {
+    "shared_room_to_corridor": "room_door",
+    "academy_route_main_gate": "academy_to_main_gate",
+    "corridor_dormitory_5_bathroom": "take_shower",
+    "academy_to_school_shower": "take_shower",
+    "corridor_courtyard": "academy_to_academy_courtyard",
+}
+
 init -80 python:
+    def action_icon_path(key):
+        # A dedicated replacement overrides shared artwork.
+        base = "images/ui/actions/" + key
+        for ext in (".webp", ".png"):
+            if renpy.loadable(base + ext):
+                return base + ext
+        if key == "cael_visit":
+            return "images/characters/cael/avatars/cael.webp"
+        return "images/ui/actions/" + shared_action_icons.get(key, key) + ".webp"
+
     def game_art(path):
         return path if path and renpy.loadable(path) else missing_art
 

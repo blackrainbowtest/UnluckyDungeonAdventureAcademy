@@ -5,7 +5,7 @@ screen travel_button(button_id, title, travel_action, width, direction=None, ena
     $ label = renpy.translate_string(title)
     $ touch = renpy.variant("touch")
     $ badge_size = 52 if touch else 44
-    $ icon_path = "images/ui/actions/" + button_id + ".webp" if button_id else None
+    $ icon_path = action_icon_path(button_id) if button_id else None
 
     button:
         id button_id

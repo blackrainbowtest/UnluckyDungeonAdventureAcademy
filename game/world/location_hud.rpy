@@ -171,8 +171,7 @@ screen academy_activity_buttons(guests):
 screen academy_interaction_tile(button_id, title, activity, size, guided=False, icon_id=None, show_lock=False):
     $ art_id = "academy_order" if button_id == "academy_route_order" else (icon_id or button_id)
     $ art_id = {"ironclad_visit": "ironclad_talk"}.get(art_id, art_id)
-    $ icon_base = "images/ui/actions/" + art_id
-    $ path = icon_base + ".webp" if renpy.loadable(icon_base + ".webp") else icon_base + ".png"
+    $ path = action_icon_path(art_id)
     $ label = renpy.translate_string(title)
     $ tile_frame = nyra_creation_art + "portraits/slot_empty.webp"
     $ tile_tint = TintMatrix("#A1E6BE") if guided else IdentityMatrix()
