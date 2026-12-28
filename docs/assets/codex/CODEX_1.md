@@ -81,7 +81,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `slime_windup.png` | Бирюзовое тело сплющено и собрано к центру перед прыжком, глаза напряжённо прищурены. | [MISSING_ASSETS](../MISSING_ASSETS.md#L40) |
+| `slime_windup.png` | Бирюзовое тело сплющено и собрано к центру перед прыжком, глаза напряжённо прищурены. | [MISSING_ASSETS](../MISSING_ASSETS.md#L40) ✅ |
 
 ### `game/images/characters/slime/sprites/combat/`
 
