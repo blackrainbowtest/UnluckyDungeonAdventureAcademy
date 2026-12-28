@@ -120,7 +120,7 @@
 | `silk_spider_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — ✅ |
 | `silk_spider_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — ✅ |
 | `silk_spider_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — ✅ |
-| `silk_spider_combat_defeated.webp` | Поражение, тело осело на землю. | — |
+| `silk_spider_combat_defeated.webp` | Поражение, тело осело на землю. | — ✅ |
 
 ### `game/images/characters/venom_spider/sprites/combat/`
 
