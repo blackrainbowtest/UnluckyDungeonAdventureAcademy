@@ -27,7 +27,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `stone_guardian_windup.png` | Страж поднимает целый кулак над плечом перед тяжёлым ударом. Каменные стопы остаются на тех же местах. | [MISSING_ASSETS](../MISSING_ASSETS.md#L38) |
+| `stone_guardian_windup.png` | Страж поднимает целый кулак над плечом перед тяжёлым ударом. Каменные стопы остаются на тех же местах. | [MISSING_ASSETS](../MISSING_ASSETS.md#L38) ✅ |
 
 ### `game/images/characters/stone_guardian/sprites/combat/`
 
