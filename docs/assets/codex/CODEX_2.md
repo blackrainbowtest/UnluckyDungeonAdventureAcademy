@@ -160,7 +160,7 @@
 | Файл | Что создать | Источник |
 | --- | --- | --- |
 | `tonic_lightning_resistance.webp` | Громоотвод · малое | ✅ |
-| `tonic_lightning_resistance_medium.webp` | Громоотвод · среднее | — |
+| `tonic_lightning_resistance_medium.webp` | Громоотвод · среднее | ✅ |
 | `tonic_lightning_resistance_large.webp` | Громоотвод · большое | — |
 | `tonic_poison_resistance.webp` | Змеиная сыворотка · малое | — |
 | `tonic_poison_resistance_medium.webp` | Змеиная сыворотка · среднее | — |
