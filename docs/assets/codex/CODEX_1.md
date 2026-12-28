@@ -27,7 +27,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `cave_beetle_attack.png` | Жук выдвигает голову вперёд, разводит челюсти, передние лапы согнуты для выпада. | [MISSING_ASSETS](../MISSING_ASSETS.md#L41) |
+| `cave_beetle_attack.png` | Жук выдвигает голову вперёд, разводит челюсти, передние лапы согнуты для выпада. | [MISSING_ASSETS](../MISSING_ASSETS.md#L41) ✅ |
 | `cave_beetle_guard.png` | Жук слегка поджимает лапы и закрывает голову передним краем синего панциря. Кадр рассчитан на будущую механику защиты. | [MISSING_ASSETS](../MISSING_ASSETS.md#L42) |
 
 ### `game/images/characters/cave_beetle/sprites/combat/`
