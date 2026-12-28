@@ -287,7 +287,7 @@
 | `frost_crawler_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
 | `frost_crawler_combat_dodge.webp` | Уходит с линии удара. | ✅ |
 | `frost_crawler_combat_frozen.webp` | Лёд сковал тело. | — |
-| `frost_crawler_combat_webbed.webp` | Паутина стягивает конечности. | — |
+| `frost_crawler_combat_webbed.webp` | Паутина стягивает конечности. | ✅ |
 | `frost_crawler_combat_entangled.webp` | Щупальца удерживают корпус. | — |
 | `frost_crawler_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
 | `frost_crawler_combat_burning.webp` | Пламя по краям силуэта. | — |
