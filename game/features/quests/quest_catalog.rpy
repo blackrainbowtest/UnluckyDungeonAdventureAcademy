@@ -139,12 +139,12 @@ define quest_definitions = {
     },
     "academy_library_dust": {
         "title": _("Пыль на книжных полках"),
-        "description": _("Протри полки в библиотеке и доложи инструктору Ивару. После приёмки он выдаст постоянный доступ."),
+        "description": _("Протри полки в библиотеке и доложи инструктору. После приёмки он выдаст постоянный доступ."),
         "category": "side", "source": "academy_board", "location": "academy_classroom",
         "accept_if": lambda: quest_completed("academy_story_monsters"),
         "available": lambda: quest_completed("academy_story_monsters"),
         "waypoint": "library", "waypoint_button": "library_dust",
-        "ready_button": "academy_ivar_quests",
+        "ready_button": "academy_library_report",
         "objectives": (("tidy", None, 1),), "rewards": {"gold": 8, "xp": 10},
     },
     "guild_silverleaf_order": {

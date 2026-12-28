@@ -1236,9 +1236,6 @@ translate english strings:
     old "Золотой слиток"
     new "Gold Ingot"
 
-    old "Ивар"
-    new "Ivar"
-
     old "Игра"
     new "Game"
 
@@ -2505,8 +2502,8 @@ translate english strings:
     old "Противников в комнате: [group_size]"
     new "Enemies in room: [group_size]"
 
-    old "Протри полки в библиотеке и доложи инструктору Ивару. После приёмки он выдаст постоянный доступ."
-    new "Wipe the shelves in the library and report to instructor Ivar, who will give you permanent access after admission."
+    old "Протри полки в библиотеке и доложи инструктору. После приёмки он выдаст постоянный доступ."
+    new "Wipe the shelves in the library and report to the instructor to receive permanent library access."
 
     old "Профессия · Ассасинка"
     new "Profession · Assassin"
@@ -2826,8 +2823,8 @@ translate english strings:
     old "Сдано контрактов · {total}"
     new "Contracts completed · {total}"
 
-    old "Сдать поручение Ивару"
-    new "Report to Ivar"
+    old "Сдать поручение инструктору"
+    new "Report to the instructor"
 
     old "Сегодня обойдусь без тренировки."
     new "I'm not going to practice today."

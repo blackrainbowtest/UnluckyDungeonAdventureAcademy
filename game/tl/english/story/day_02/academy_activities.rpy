@@ -95,7 +95,7 @@ translate english academy_library_clean_9ab01a17:
     "Nyra wipes the shelves and lays the returned books on the tags on the roots."
 
 # game/story/day_02/academy_activities.rpy:80
-translate english academy_ivar_quests_76557a2c:
+translate english academy_library_report_76557a2c:
 
     # instructor "Полки в порядке. Теперь можешь заходить в библиотеку сама."
     instructor "The shelves are fine. Now you can go into the library yourself."
