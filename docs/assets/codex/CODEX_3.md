@@ -88,7 +88,7 @@
 | Файл | Что создать | Источник |
 | --- | --- | --- |
 | `forest_queen_combat.webp` | Боевой спрайт forest_queen | [MISSING_ASSETS](../MISSING_ASSETS.md#L451) ✅ |
-| `forest_queen_combat_attack.webp` | Выпад в сторону цели. | — |
+| `forest_queen_combat_attack.webp` | Выпад в сторону цели. | — ✅ |
 | `forest_queen_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — |
 | `forest_queen_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — |
 | `forest_queen_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
