@@ -240,7 +240,7 @@
 | `shade_hound_combat_fast_attack.webp` | Короткий резкий бросок. | ✅ резерв |
 | `shade_hound_combat_heavy_attack.webp` | Мощный удар всей массой. | ✅ резерв |
 | `shade_hound_combat_critical.webp` | Пиковый момент точного удара. | ✅ резерв |
-| `shade_hound_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
+| `shade_hound_combat_defend.webp` | Прикрывает уязвимую часть тела. | ✅ резерв |
 | `shade_hound_combat_dodge.webp` | Уходит с линии удара. | ✅ |
 | `shade_hound_combat_frozen.webp` | Лёд сковал тело. | ✅ |
 | `shade_hound_combat_webbed.webp` | Паутина стягивает конечности. | ✅ |
