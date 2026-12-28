@@ -118,7 +118,7 @@
 | `crystal_crab_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — ✅ |
 | `crystal_crab_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — ✅ |
 | `crystal_crab_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — ✅ |
-| `crystal_crab_combat_defeated.webp` | Поражение, тело осело на землю. | — |
+| `crystal_crab_combat_defeated.webp` | Поражение, тело осело на землю. | — ✅ |
 
 ### `game/images/characters/moss_slug/sprites/combat/`
 
