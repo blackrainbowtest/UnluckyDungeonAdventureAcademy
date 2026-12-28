@@ -175,7 +175,7 @@
 | `tonic_stun_resistance_medium.webp` | Ясная голова · среднее | ✅ |
 | `tonic_stun_resistance_large.webp` | Ясная голова · большое | ✅ |
 | `tonic_status_resistance.webp` | Невозмутимость · малое | ✅ |
-| `tonic_status_resistance_medium.webp` | Невозмутимость · среднее | — |
+| `tonic_status_resistance_medium.webp` | Невозмутимость · среднее | ✅ |
 | `tonic_status_resistance_large.webp` | Невозмутимость · большое | — |
 | `tonic_critical_chance.webp` | Острый глаз · малое | — |
 | `tonic_critical_chance_medium.webp` | Острый глаз · среднее | — |
