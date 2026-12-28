@@ -282,7 +282,7 @@
 | `slime_combat_heavy_attack.webp` | Мощный удар всей массой. | ✅ резерв |
 | `slime_combat_critical.webp` | Пиковый момент точного удара. | ✅ резерв |
 | `slime_combat_defend.webp` | Прикрывает уязвимую часть тела. | ✅ резерв |
-| `slime_combat_dodge.webp` | Уходит с линии удара. | — |
+| `slime_combat_dodge.webp` | Уходит с линии удара. | ✅ резерв |
 | `slime_combat_frozen.webp` | Лёд сковал тело. | — |
 | `slime_combat_webbed.webp` | Паутина стягивает конечности. | — |
 | `slime_combat_entangled.webp` | Щупальца удерживают корпус. | — |
