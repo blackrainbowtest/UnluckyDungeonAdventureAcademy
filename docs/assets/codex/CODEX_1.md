@@ -160,7 +160,7 @@
 | `aurelia_combat_dodge.webp` | Уход с линии удара | — ✅ |
 | `aurelia_combat_cast_magic.webp` | Применение магии | — ✅ |
 | `aurelia_combat_heal.webp` | Восстановление здоровья | — |
-| `aurelia_combat_buff.webp` | Усиление | — |
+| `aurelia_combat_buff.webp` | Усиление | — ✅ |
 | `aurelia_combat_stunned.webp` | Оглушение | — |
 | `aurelia_combat_confused.webp` | Дезориентация | — |
 | `aurelia_combat_frozen.webp` | Скована льдом | — |
