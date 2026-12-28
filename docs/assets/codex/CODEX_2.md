@@ -227,7 +227,7 @@
 | `vishap_combat_burning.webp` | Пламя по краям силуэта. | ✅ |
 | `vishap_combat_poisoned.webp` | Судорога, зеленоватая дымка. | ✅ |
 | `vishap_combat_fear.webp` | Пятится, сжимается от страха. | ✅ |
-| `vishap_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
+| `vishap_combat_confused.webp` | Дезориентация, неуверенный разворот. | ✅ |
 | `vishap_combat_buff.webp` | Собранная поза, сияние усиления. | — |
 | `vishap_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
 | `vishap_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
