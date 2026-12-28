@@ -271,7 +271,7 @@
 | `cave_mimic_combat_confused.webp` | Дезориентация, неуверенный разворот. | ✅ резерв |
 | `cave_mimic_combat_buff.webp` | Собранная поза, сияние усиления. | ✅ резерв |
 | `cave_mimic_combat_skill.webp` | Характерный приём вида по бестиарию. | ✅ резерв |
-| `cave_mimic_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
+| `cave_mimic_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | ✅ резерв |
 | `cave_mimic_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
 
 ### `game/images/characters/slime/sprites/combat/`
