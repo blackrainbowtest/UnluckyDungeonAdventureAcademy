@@ -363,4 +363,4 @@
 | `rootling_combat_buff.webp` | Собранная поза, сияние усиления. | — |
 | `rootling_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
 | `rootling_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
-| `rootling_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
+| `rootling_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | ✅ |
