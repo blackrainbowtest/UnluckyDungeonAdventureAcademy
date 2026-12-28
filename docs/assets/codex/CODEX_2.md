@@ -134,7 +134,7 @@
 | `ironclad_combat_fast_attack.webp` | Быстрый выпад | ✅ |
 | `ironclad_combat_heavy_attack.webp` | Тяжёлый удар с замахом | ✅ |
 | `ironclad_combat_critical.webp` | Критическое попадание по врагу | ✅ |
-| `ironclad_combat_defend.webp` | Защитная стойка | — |
+| `ironclad_combat_defend.webp` | Защитная стойка | ✅ |
 | `ironclad_combat_dodge.webp` | Уход с линии удара | — |
 | `ironclad_combat_cast_magic.webp` | Применение магии | — |
 | `ironclad_combat_heal.webp` | Восстановление здоровья | — |
