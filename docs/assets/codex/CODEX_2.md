@@ -194,7 +194,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `stone_guardian_combat_fast_attack.webp` | Короткий резкий бросок. | — |
+| `stone_guardian_combat_fast_attack.webp` | Короткий резкий бросок. | ✅ резерв |
 | `stone_guardian_combat_critical.webp` | Пиковый момент точного удара. | — |
 | `stone_guardian_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
 | `stone_guardian_combat_dodge.webp` | Уходит с линии удара. | ✅ |
