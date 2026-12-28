@@ -82,6 +82,8 @@ init python:
 
         player["stats"][stat] = current + amount
         player["free_points"] -= amount
+        if amount > 0:
+            squad_unspent_levels["nyra"] = 0
         if stat == "mana":
             had_full_mana = player["mp"] >= player.get("max_mp", player_start_max_mp)
             player_sync_mana_capacity()

@@ -51,6 +51,7 @@ init python:
         for key,value in role_stats(player["role"],level).items():
             player["stats"][key] += value-before[key]
         character_skill_points["nyra"] += level-previous
+        squad_unspent_levels["nyra"] = squad_unspent_levels.get("nyra", 0) + level - previous
         hp = 5*(level-previous)
         player["max_hp"] += hp
         player["hp"] += hp
@@ -72,6 +73,7 @@ init python:
             gained = record["level"]-before
             record["free_points"] += gained*player_level_stat_points
             character_skill_points[owner] += gained
+            squad_unspent_levels[owner] = squad_unspent_levels.get(owner, 0) + gained
 
     def growth_pending(owner):
         record = player if owner=="nyra" else companion_progress.get(owner,{})
@@ -127,6 +129,8 @@ init python:
         for key,n in skills.items():
             character_skill_ranks[key] = character_skill_ranks.get(key,0)+n
         character_skill_points[owner] -= sum(skills.values())
+        if any(stats.values()) or any(skills.values()):
+            squad_unspent_levels[owner] = 0
         draft.clear()
         renpy.retain_after_load()
 
