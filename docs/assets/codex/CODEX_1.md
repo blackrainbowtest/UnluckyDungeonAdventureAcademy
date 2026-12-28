@@ -43,7 +43,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `cave_bat_attack.png` | Мышь подаёт морду и лапы вперёд, чуть складывает крылья для броска. | [MISSING_ASSETS](../MISSING_ASSETS.md#L39) |
+| `cave_bat_attack.png` | Мышь подаёт морду и лапы вперёд, чуть складывает крылья для броска. | [MISSING_ASSETS](../MISSING_ASSETS.md#L39) ✅ |
 
 ### `game/images/ui/encyclopedia/`
 
