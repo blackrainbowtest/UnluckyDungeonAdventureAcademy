@@ -145,7 +145,7 @@
 | `forest_ritual.webp` | Поляна обряда, клетка со светящимися мотыльками и фонари среди деревьев. [Сцена](../../../game/story/last_bus/route.rpy#L133) | — ✅ |
 | `orphanage.webp` | Спальня приюта, ряд простых кроватей и личные вещи воспитанников. [Сцена](../../../game/story/last_bus/route.rpy#L286) | — ✅ |
 | `old_depot.webp` | Старое депо с постом караула, воротами и глубокими тенями. [Сцена](../../../game/story/last_bus/route.rpy#L303) | — ✅ |
-| `forest_bus_exterior.webp` | Остановка у леса. Покажи автобус снаружи, сверяйся с салоном и фоном bus_stop. [Сцена](../../../game/story/day_03/beginner_forest_route.rpy#L6) | — |
+| `forest_bus_exterior.webp` | Остановка у леса. Покажи автобус снаружи, сверяйся с салоном и фоном bus_stop. [Сцена](../../../game/story/day_03/beginner_forest_route.rpy#L6) | — ✅ |
 
 ## Эффекты
 
