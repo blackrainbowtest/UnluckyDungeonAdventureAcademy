@@ -242,7 +242,7 @@
 | `cave_bat_combat_frozen.webp` | Лёд сковал тело. | ✅ резерв |
 | `cave_bat_combat_webbed.webp` | Паутина стягивает конечности. | ✅ резерв |
 | `cave_bat_combat_entangled.webp` | Щупальца удерживают корпус. | ✅ резерв |
-| `cave_bat_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
+| `cave_bat_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | ✅ резерв |
 | `cave_bat_combat_burning.webp` | Пламя по краям силуэта. | — |
 | `cave_bat_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
 | `cave_bat_combat_fear.webp` | Пятится, сжимается от страха. | — |
