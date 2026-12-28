@@ -185,7 +185,7 @@
 | `tonic_lifesteal_medium.webp` | Рубиновая кровь · среднее | — ✅ |
 | `tonic_lifesteal_large.webp` | Рубиновая кровь · большое | — ✅ |
 | `tonic_healing_bonus.webp` | Живая вода · малое | — ✅ |
-| `tonic_healing_bonus_medium.webp` | Живая вода · среднее | — |
+| `tonic_healing_bonus_medium.webp` | Живая вода · среднее | — ✅ |
 | `tonic_healing_bonus_large.webp` | Живая вода · большое | — |
 | `tonic_damage_reduction.webp` | Драконья чешуя · малое | — |
 | `tonic_damage_reduction_medium.webp` | Драконья чешуя · среднее | — |
