@@ -213,7 +213,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `cave_beetle_combat_fast_attack.webp` | Короткий резкий бросок. | — |
+| `cave_beetle_combat_fast_attack.webp` | Короткий резкий бросок. | ✅ резерв |
 | `cave_beetle_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
 | `cave_beetle_combat_critical.webp` | Пиковый момент точного удара. | — |
 | `cave_beetle_combat_dodge.webp` | Уходит с линии удара. | — |
