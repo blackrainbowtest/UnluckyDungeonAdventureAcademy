@@ -345,7 +345,7 @@
 | `silk_spider_combat_critical.webp` | Пиковый момент точного удара. | — |
 | `silk_spider_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
 | `silk_spider_combat_dodge.webp` | Уходит с линии удара. | — ✅ |
-| `silk_spider_combat_frozen.webp` | Лёд сковал тело. | — |
+| `silk_spider_combat_frozen.webp` | Лёд сковал тело. | — ✅ |
 | `silk_spider_combat_webbed.webp` | Паутина стягивает конечности. | — ✅ |
 | `silk_spider_combat_entangled.webp` | Щупальца удерживают корпус. | — |
 | `silk_spider_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — ✅ |
