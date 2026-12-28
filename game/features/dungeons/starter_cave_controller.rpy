@@ -1,7 +1,7 @@
 image starter_cave_bat = scene_sprite("cave_bat", "neutral", "Пещерная летучая мышь", renpy.list_files(), fallback=dungeon_enemy_placeholder())
 image starter_cave_guardian = scene_sprite("stone_guardian", "neutral", "Каменный страж", renpy.list_files(), mirror=False, fallback_pose="combat")
 image starter_cave_guardian neutral = "starter_cave_guardian"
-image starter_cave_guardian arm_broken = scene_sprite("stone_guardian", "arm_broken", "Каменный страж", renpy.list_files(), fallback=dungeon_enemy_placeholder())
+image starter_cave_guardian arm_broken = scene_sprite("stone_guardian", "arm_broken", "Каменный страж", renpy.list_files(), mirror=False, fallback=dungeon_enemy_placeholder())
 image starter_cave_guardian heavy_attack = scene_sprite("stone_guardian", "heavy_attack", "Каменный страж", renpy.list_files())
 image starter_cave_mimic = scene_sprite("cave_mimic", "neutral", "Мимик", renpy.list_files(), fallback_pose="combat")
 
@@ -80,11 +80,7 @@ label starter_cave_explore:
 
     if cave_action == "flee":
         jump starter_cave_exit
-    if cave_action == "move":
-        $ starter_cave_move(cave_target)
-    elif cave_action == "route":
-        $ cave_route(cave_target)
-    elif cave_action == "door":
+    if cave_action == "door":
         $ door_active = True
         while door_active and cave_door_locked(cave_target) and not starter_cave_room_enemy(cave_here):
             call screen cave_door_choice(cave_target)
@@ -95,7 +91,17 @@ label starter_cave_explore:
                 $ cave_force_door(cave_target)
             else:
                 $ door_active = False
-        if not cave_door_locked(cave_target):
+        if cave_door_locked(cave_target):
+            jump starter_cave_explore
+        $ cave_action = "move"
+    if cave_action in ("move", "route"):
+        if starter_cave_current_rooms()[cave_target].get("boss") and starter_cave_room_enemy(cave_target):
+            call screen dungeon_boss_warning()
+            if not _return:
+                jump starter_cave_explore
+        if cave_action == "route":
+            $ cave_route(cave_target)
+        else:
             $ starter_cave_move(cave_target)
     elif cave_action == "inspect":
         $ cave_description = starter_cave_discover(cave_target)

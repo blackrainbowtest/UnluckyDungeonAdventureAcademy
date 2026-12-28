@@ -89,5 +89,30 @@ screen dungeon_directions(room_id,room,training=False,interactive=True):
                 action move_action
                 fixed:
                     add Transform("images/ui/dungeon_map/arrow.svg",rotate=angle,rotate_pad=False,alpha=1. if allowed else .2) align (.5,.5)
+                    if dest and not training and starter_cave_current_rooms()[dest].get("boss"):
+                        add "images/ui/starter_cave/boss.webp" xysize (68,68) align (.04,.04)
                     if locked and allowed:
                         add Transform("images/ui/hud/ui_lock.webp",xysize=(54,54)) align (.95,.95)
+
+screen dungeon_boss_warning():
+    modal True
+    zorder 149
+    key "game_menu" action Return(False)
+    add Solid("#10091eb0")
+    frame:
+        align (.5,.5)
+        background opaque_panel
+        padding (70,58)
+        vbox:
+            xsize 1170
+            spacing 26
+            hbox:
+                spacing 24
+                add "images/ui/starter_cave/boss.webp" xysize (98,98)
+                text _("Впереди комната босса") size 52 color "#FFD992" yalign .5
+            text _("Проверьте снаряжение, здоровье и запас зелий. Внутри сменить экипировку уже не получится.") size 36 color "#FFF1DA"
+            textbutton _("Экипировка") style "modal_action_button" xfill True action Show("nyra_character_sheet",initial_tab="equipment")
+            hbox:
+                spacing 20
+                textbutton _("Отойти") id "boss_cancel" style "modal_action_button" xsize 575 action Return(False)
+                textbutton _("Войти") id "boss_enter" style "modal_primary_button" xsize 575 action Return(True)

@@ -3674,3 +3674,10 @@ translate english strings:
 
     old "Ударов до разрушения: [strikes]"
     new "Hits to break: [strikes]"
+
+translate english strings:
+    old "Впереди комната босса"
+    new "Boss room ahead"
+
+    old "Проверьте снаряжение, здоровье и запас зелий. Внутри сменить экипировку уже не получится."
+    new "Check your gear, health and potions. You won't be able to change equipment inside."

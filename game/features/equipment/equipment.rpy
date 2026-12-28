@@ -78,7 +78,7 @@ init python:
             return _("Дождитесь окончания боя, чтобы внести изменения.")
         cave_boss = (starter_cave_run is not None and
                      starter_cave_current_rooms().get(starter_cave_state.get("room"), {}).get("boss"))
-        if cave_boss or (renpy.get_screen("web_route") and web_wave >= len(web_waves)-1):
+        if cave_boss or web_boss_entered:
             return _("В комнате босса нельзя менять снаряжение.")
         return None
 

@@ -27,6 +27,7 @@ testcase dungeon_talents_world:
     assert eval starter_cave_state["room"]=="inner_passage"
     run Function(lockpicking_unlock,starter_cave_state["locks"],"guardian_hall")
     click id ("starter_cave_"+starter_cave_opposite[starter_cave_current_rooms()["guardian_hall"]["retreat"]])
+    click id "boss_enter"
     advance until id "starter_cave_fight"
     assert not id "starter_cave_bypass"
     assert not id "starter_cave_harvest"

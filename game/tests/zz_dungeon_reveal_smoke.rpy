@@ -80,6 +80,7 @@ testcase dungeon_reveal_smoke:
     run Function(lockpicking_unlock,starter_cave_state["locks"],"guardian_hall")
     assert not id "dungeon_room_enemy"
     click id ("starter_cave_"+starter_cave_opposite[starter_cave_current_rooms()["guardian_hall"]["retreat"]])
+    click id "boss_enter"
     advance until id "dungeon_room_enemy"
     assert eval starter_cave_room_enemy("guardian_hall") == "stone_guardian"
     run Function(dungeon_reveal_capture, "guardian")

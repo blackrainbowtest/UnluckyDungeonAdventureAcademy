@@ -116,6 +116,7 @@ testcase cave_force_smoke:
     assert eval cave_door_locked("guardian_hall")
     click id ("starter_cave_door_"+starter_cave_opposite[starter_cave_current_rooms()["guardian_hall"]["retreat"]])
     click id "door_force"
+    click id "boss_enter"
     advance until id "starter_cave_fight"
     assert eval not cave_door_locked("guardian_hall") and starter_cave_state["room"]=="guardian_hall"
     assert eval nyra_energy["regular"]==energy_capacity-2

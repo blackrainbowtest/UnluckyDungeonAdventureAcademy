@@ -51,6 +51,10 @@ init python:
         if defeated:
             art = enemy_combat_art(monster_id,"combat_dead") or enemy_combat_art(monster_id,"combat_defeated")
             return Transform(art,xzoom=-1) if art else missing_art
+        # The intact action frames would grow the arm back. Keep the damaged
+        # silhouette throughout the lunge and reactions, including the last hit.
+        if monster_id == "stone_guardian" and unit["data"].get("arm_hp") and not unit["arm"]:
+            return enemy_combat_art(monster_id, "arm_broken") or missing_art
         tag = dungeon_enemy_sprite_tag(monster_id)
         if not resting and battle.heavy_pose == unit["key"] and renpy.has_image((tag,"heavy_attack"),exact=True):
             return tag + " heavy_attack"
@@ -64,7 +68,7 @@ init python:
             if art:
                 return Transform(art,xzoom=-1)
         if unit["data"].get("arm_hp") and not unit["arm"]:
-            broken = "arm_broken" if monster_id == "stone_guardian" else "part_broken"
+            broken = "part_broken"
             if renpy.has_image((tag, broken), exact=True):
                 return tag + " " + broken
             for extension in ("webp","png"):

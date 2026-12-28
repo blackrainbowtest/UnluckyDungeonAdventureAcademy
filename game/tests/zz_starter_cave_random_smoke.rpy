@@ -38,6 +38,7 @@ testcase starter_cave_random_smoke:
     assert eval 2 <= starter_cave_run["gold"]+starter_cave_run["room_gold"] <= 4
     assert eval nyra_adventure_stats.get("chests_opened") == 1
     click id ("starter_cave_"+starter_cave_opposite[starter_cave_current_rooms()["guardian_hall"]["retreat"]])
+    click id "boss_enter"
     advance until id "starter_cave_fight"
     assert eval starter_cave_room_enemy("guardian_hall") == "stone_guardian"
 
