@@ -317,7 +317,7 @@
 | `sporecap_combat_fear.webp` | Пятится, сжимается от страха. | ✅ |
 | `sporecap_combat_confused.webp` | Дезориентация, неуверенный разворот. | ✅ |
 | `sporecap_combat_buff.webp` | Собранная поза, сияние усиления. | — |
-| `sporecap_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
+| `sporecap_combat_skill.webp` | Характерный приём вида по бестиарию. | ✅ |
 | `sporecap_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
 | `sporecap_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | ✅ |
 
