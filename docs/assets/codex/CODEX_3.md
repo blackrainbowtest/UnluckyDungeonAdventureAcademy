@@ -92,7 +92,7 @@
 | `forest_queen_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — ✅ |
 | `forest_queen_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — ✅ |
 | `forest_queen_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — ✅ |
-| `forest_queen_combat_defeated.webp` | Поражение, тело осело на землю. | — |
+| `forest_queen_combat_defeated.webp` | Поражение, тело осело на землю. | — ✅ |
 
 ### `game/images/characters/sewer_weaver/sprites/`
 
