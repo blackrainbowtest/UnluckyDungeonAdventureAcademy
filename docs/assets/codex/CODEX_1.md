@@ -48,7 +48,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `gear_arachnid_boots.webp` | gear arachnid boots | [MISSING_ASSETS](../MISSING_ASSETS.md#L449) |
+| `gear_arachnid_boots.webp` | gear arachnid boots | [MISSING_ASSETS](../MISSING_ASSETS.md#L449) ✅ Готово |
 | `gear_arachnid_buckler.webp` | gear arachnid buckler | [MISSING_ASSETS](../MISSING_ASSETS.md#L449) |
 | `gear_arachnid_vest.webp` | gear arachnid vest | [MISSING_ASSETS](../MISSING_ASSETS.md#L449) |
 | `gear_azure_rapier.webp` | Тонкая рапира с синей эмалью на гарде. Синяя редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L158) |
