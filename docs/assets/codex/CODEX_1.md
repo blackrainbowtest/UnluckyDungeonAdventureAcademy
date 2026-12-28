@@ -188,7 +188,7 @@
 | `tonic_def_medium.webp` | Каменная кожа · среднее | — ✅ ✅ |
 | `tonic_def_large.webp` | Каменная кожа · большое | — ✅ ✅ |
 | `tonic_matk.webp` | Ясность разума · малое | — ✅ |
-| `tonic_matk_medium.webp` | Ясность разума · среднее | — ✅ |
+| `tonic_matk_medium.webp` | Ясность разума · среднее | — ✅ ✅ |
 | `tonic_matk_large.webp` | Ясность разума · большое | — ✅ |
 | `tonic_mdef.webp` | Зеркальная вуаль · малое | — |
 | `tonic_mdef_medium.webp` | Зеркальная вуаль · среднее | — |
