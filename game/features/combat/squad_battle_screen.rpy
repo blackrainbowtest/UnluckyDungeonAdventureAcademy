@@ -87,7 +87,7 @@ init python:
         return min(targets, key=lambda unit: unit["cell"])
 
     def squad_battle_forecast(battle, action, target):
-        if action not in squad_attack_actions or target is None or not battle.available(action):
+        if battle.support_kind(action) or action not in squad_attack_actions or target is None or not battle.available(action):
             return None
         actor = battle.units[battle.actor]
         damage, miss = battle.ally_attack_values(actor, target, action)
@@ -768,7 +768,30 @@ screen squad_battle_controls(battle):
 
                     $ legal = battle.targets(selected_action) if selected_action else []
                     $ aim_part = False
-                    if legal and target in legal:
+                    $ support = battle.support_kind(selected_action)
+                    if support:
+                        if not legal:
+                            text _("Нет подходящей цели") size 26 color combat_muted
+                        else:
+                            $ magnitude = support_amount(battle,actor,support)
+                            text "{} · +{}".format(renpy.translate_string(support_labels[support]),magnitude) size 28 color combat_gold
+                            hbox:
+                                spacing 12
+                                for ally in battle.living("ally"):
+                                    button:
+                                        id ("spell_target_"+ally["key"])
+                                        style "inventory_tab_button"
+                                        xysize (258,158)
+                                        selected (ally in legal if support in ("party_heal","renew") else ally is target)
+                                        sensitive (ally in legal)
+                                        action Function(squad_select_on_field,battle,ally["key"],True)
+                                        vbox:
+                                            align (.5,.5)
+                                            spacing 5
+                                            add Transform(character_portrait(ally["key"]),xysize=(74,74),fit="contain") xalign .5
+                                            text "{} · {}/{}".format(ally["name"],ally["hp"],ally["max_hp"]) size 21 xalign .5 substitute False
+                                            bar value ally["hp"] range ally["max_hp"] xysize (198,12) left_bar Solid("#db676c") right_bar Solid("#22142d") xalign .5
+                    elif legal and target in legal:
                         hbox:
                             spacing 22
                             if len(legal)>1:
@@ -856,6 +879,8 @@ init python:
             if tick:
                 title += renpy.translate_string(_(" · −{} HP/ход")).format(tick)
             rows.append((key,title,turns,key=="rally"))
+        for key,(amount,turns) in unit.get("blessings",{}).items():
+            rows.append(("tonic_"+key,renpy.translate_string(support_labels[key])+" +{}".format(amount),turns,True))
         for key,(amount,turns) in unit.get("tonics",{}).items():
             rows.append(("tonic_"+key,forge_item_name("tonic_"+key)+" +{}".format(amount),turns,True))
         for key,turns in unit.get("infusions",{}).items():

@@ -1,13 +1,13 @@
 # School, six spells in ascending cost order, associated status.
 define arcana = {
-    "dark": (_("Тьма"), "fear", ("Теневой шип","Шёпот бездны","Лунный серп","Оковы ночи","Чёрное солнце","Затмение")),
-    "light": (_("Свет"), "blind", ("Искра зари","Солнечный луч","Копьё веры","Вспышка","Звёздный дождь","Суд небес")),
-    "earth": (_("Земля"), "armor_break", ("Каменный зуб","Удар глины","Базальтовый кулак","Разлом","Оползень","Землетрясение")),
-    "fire": (_("Огонь"), "burn", ("Фаербол","Огненная стрела","Взрыв углей","Клеймо пламени","Огненный торнадо","Метеорит")),
-    "water": (_("Вода"), "wet", ("Водяная плеть","Струя","Прилив","Водоворот","Гейзер","Цунами")),
-    "ice": (_("Лёд"), "slow", ("Сосулька","Ледяная игла","Хрустальное копьё","Иней","Метель","Сердце зимы")),
-    "lightning": (_("Молния"), "shock", ("Разряд","Вольтова дуга","Громовой удар","Перегрузка","Грозовой фронт","Кара небес")),
-    "wind": (_("Воздух"), "daze", ("Порыв","Воздушное лезвие","Резонанс","Шквал","Смерч","Глаз бури")),
+    "dark": (_("Тьма"), "fear", ("Теневой шип","Ночная регенерация","Лунный серп","Мощь бездны","Чёрное солнце","Затмение")),
+    "light": (_("Свет"), "blind", ("Искра зари","Свет исцеления","Чистый свет","Святой покров","Звёздный дождь","Рассвет")),
+    "earth": (_("Земля"), "armor_break", ("Каменный зуб","Живые корни","Базальтовый кулак","Каменная броня","Оползень","Землетрясение")),
+    "fire": (_("Огонь"), "burn", ("Фаербол","Тепло очага","Взрыв углей","Пламенный дух","Огненный торнадо","Метеорит")),
+    "water": (_("Вода"), "wet", ("Водяная плеть","Целебный ручей","Прилив","Покров прилива","Гейзер","Цунами")),
+    "ice": (_("Лёд"), "slow", ("Сосулька","Снежный бальзам","Хрустальное копьё","Ледяной щит","Метель","Сердце зимы")),
+    "lightning": (_("Молния"), "shock", ("Разряд","Импульс жизни","Громовой удар","Ускорение","Грозовой фронт","Кара небес")),
+    "wind": (_("Воздух"), "daze", ("Порыв","Второе дыхание","Резонанс","Попутный ветер","Смерч","Глаз бури")),
 }
 define arcana_native = {"nyra":"dark","momo":"earth","aurelia":"light","ironclad":"fire","morvel":"dark","liriel":"wind","director":"light"}
 define spell_costs = (6,9,12,14,18,24)
@@ -42,6 +42,86 @@ init python:
             arcana_focus[owner] = school
             renpy.retain_after_load()
 
+# The rank key remains (owner, school, slot) for all six slots.
+define spell_blessings = dict(dark="matk",earth="def",fire="atk",water="mdef",
+                              ice="barrier",lightning="spd",wind="eva")
+define light_spells = (None, "heal", "purify", "barrier", "party_heal", "renew")
+define support_labels = {
+    "heal": _("Лечение"), "purify": _("Очищение и лечение"), "barrier": _("Барьер"),
+    "party_heal": _("Лечение отряда"), "renew": _("Лечение и очищение отряда"),
+    "matk": _("Маг. атака"), "atk": _("Атака"), "def": _("Защита"),
+    "mdef": _("Маг. защита"), "spd": _("Скорость"), "eva": _("Уклонение"),
+}
+
+init python:
+    def spell_support(school,index):
+        if school=="light":
+            return light_spells[index]
+        if index==1:
+            return "heal"
+        if index==3:
+            return spell_blessings.get(school)
+
+    def spell_summary(school,index,power):
+        kind = spell_support(school,index)
+        if kind:
+            label = renpy.translate_string(support_labels[kind])
+            if kind in spell_buff_stats:
+                label += renpy.translate_string(_(" · 3 хода"))
+            return "{} · {}%".format(label,power)
+        status = renpy.translate_string(dungeon_effect_specs[arcana[school][1]][0]).split(" · ")[0]
+        return "{}% · {} {}%".format(power,status,spell_chances[index])
+
+    def spell_cleanse(unit):
+        for effect in tuple(unit["effects"]):
+            if effect!="rally":
+                del unit["effects"][effect]
+
+    def support_amount(battle, actor, kind):
+        school = battle.school or magic_type(actor["key"])
+        power = battle.spell_data(actor)[1]
+        base = (8 + 1.5*battle.stat(actor,"matk")) * power / 100.
+        if resonance(battle.roster,school):
+            base *= 1.2
+        if kind in spell_buff_stats:
+            return max(1,min(6 if kind in ("eva","spd") else 12,round(base/(10 if kind in ("eva","spd") else 6))))
+        coefficient = dict(heal=1.2 if school=="light" else .8,purify=.45,
+                           barrier=1.15 if school=="light" else .85,party_heal=.5,renew=.42)
+        return max(1,round(base*coefficient[kind]))
+
+    def support_targets(battle,actor,kind):
+        amount = support_amount(battle,actor,kind)
+        candidates = []
+        for unit in battle.living("ally"):
+            if kind=="barrier":
+                useful = unit.get("barrier",0)<amount
+            elif kind in spell_buff_stats:
+                value,turns = unit.get("blessings",{}).get(kind,(0,0))
+                useful = value<amount or (value==amount and turns<3)
+            else:
+                useful = unit["hp"]<unit["max_hp"] or (kind in ("purify","renew") and any(e!="rally" for e in unit["effects"]))
+            if useful:
+                candidates.append(unit)
+        return candidates
+
+    def cast_support(battle, actor, target, kind):
+        targets = support_targets(battle,actor,kind) if kind in ("party_heal","renew") else [target]
+        amount = support_amount(battle,actor,kind)
+        battle.change(actor,"mp",-battle.spell_data(actor)[0])
+        for unit in targets:
+            if kind=="barrier":
+                unit["barrier"] = amount
+            elif kind in spell_buff_stats:
+                unit.setdefault("blessings",{})[kind] = (amount,3)
+            else:
+                if kind in ("purify","renew"):
+                    spell_cleanse(unit)
+                battle.change(unit,"hp",amount)
+        battle.outcome = ("heal" if kind not in spell_buff_stats and kind!="barrier" else "spell",target["key"],None)
+        battle.feedback = renpy.translate_string(support_labels[kind])+" · "+", ".join(u["name"] for u in targets)
+
+define spell_buff_stats = ("atk","matk","def","mdef","spd","eva")
+
 screen school_badge(school, side=54):
     add ("images/ui/combat/"+school+".svg") xysize (side,side) yalign .5
 
@@ -63,7 +143,7 @@ screen spell_menu(battle,actor):
     if school:
         $ boosted = resonance(battle.roster,school)
         $ affinity = magic_type(actor["key"])==school
-        text (" · ".join([arcana[school][0],dungeon_effect_specs[arcana[school][1]][0]]+([_("Сродство +10 п.п.")] if affinity else [])+([_("Резонанс +20%")] if boosted else []))) size 27 color combat_gold
+        text (" · ".join([renpy.translate_string(arcana[school][0])]+([_("Сродство +10 п.п.")] if affinity else [])+([_("Резонанс +20%")] if boosted else []))) size 27 color combat_gold
         grid 3 2:
             spacing 10
             for i,name in enumerate(arcana[school][2]):
@@ -71,12 +151,13 @@ screen spell_menu(battle,actor):
                 button:
                     style "inventory_tab_button"
                     xysize (443,122)
+                    id ("spell_choice_"+str(i))
                     sensitive (cost<=actor["mp"] and "shock" not in actor["effects"])
                     selected (battle.target_mode=="spell" and battle.spell_index==i)
                     action [SetField(battle,"spell_index",i),SetField(battle,"target_mode","spell")]
                     vbox:
                         align (.5,.5)
-                        text "{} · Ур. {}".format(name,spell_rank(actor["key"],school,i)) size 27 xalign .5
-                        text "{} MP  |  {}%  |  эффект {}%".format(cost,power,spell_chances[i]) size 23 color ("#ffd385" if cost<=actor["mp"] else "#ed9393")
+                        text renpy.translate_string(_("{} · Ур. {}")).format(renpy.translate_string(name),spell_rank(actor["key"],school,i)) size 27 xalign .5
+                        text "{} MP · {}".format(cost,spell_summary(school,i,power)) size 21 xalign .5 textalign .5 color ("#ffd385" if cost<=actor["mp"] else "#ed9393")
     else:
         text _("Выбери школу магии") size 32 color combat_gold

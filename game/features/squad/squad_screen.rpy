@@ -468,7 +468,7 @@ screen growth_body(owner,open_skills=False):
                         hbox:
                             spacing 24
                             textbutton _("Сделать основной") style "modal_button" sensitive (can_edit and school!=magic_type(owner)) action Function(change_focus,owner,school)
-                            text renpy.translate_string(_("Основная школа — {}   |   3 героя одной школы дают +20% урона её заклинаниям")).format(arcana[magic_type(owner)][0]) size 26 yalign .5 color "#ffe8ae"
+                            text renpy.translate_string(_("Основная школа — {}   |   3 героя одной школы дают +20% силы её заклинаниям")).format(arcana[magic_type(owner)][0]) size 26 yalign .5 color "#ffe8ae"
                         text _("Магия и навыки используют общие очки. Уровень заклинания даёт +8 п.п. силы.") size 26
                         for i,name in enumerate(arcana[school][2]):
                             $ key = spell_key(owner,school,i)
@@ -477,7 +477,8 @@ screen growth_body(owner,open_skills=False):
                                 spacing 18
                                 use school_badge(school)
                                 text name size 32 xsize 410 yalign .5
-                                text "{} MP · {}% · {} {}%".format(spell_costs[i]+2*(school!=magic_type(owner)),spell_power[i]+8*(rank-1)+10*(school==magic_type(owner)),dungeon_effect_specs[arcana[school][1]][0],spell_chances[i]) size 25 xsize 798 yalign .5
+                                $ mana_cost, strength = spell_details(dict(side="ally",key=owner),school,i)
+                                text "{} MP · {}".format(mana_cost,spell_summary(school,i,strength+8*draft.get(key,0))) size 25 xsize 798 yalign .5
                                 use growth_controls(owner,draft,key,can_edit,skill_left>0 and rank<=growth_skill_cap,rank)
                     elif skills_tab:
                         text _("Очко даёт +2 п.п. к шансу. Практика тоже повышает шанс. Действует выбранный талант.") size 29 color "#DDBBFA" xmaximum 1680
