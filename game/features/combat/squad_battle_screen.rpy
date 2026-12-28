@@ -32,14 +32,15 @@ init python:
         if character_id == "beetle":
             character_id = "cave_beetle"
         path = "images/characters/{0}/sprites/combat/{0}_{1}.webp".format(character_id,pose)
-        return path if renpy.loadable(path) else None
+        return clean_sprite_matte(path, character_id, pose) if renpy.loadable(path) else None
 
     def squad_battle_sprite(battle, unit):
         if unit["side"] == "ally":
             pose = combat_pose(battle.visual, unit)
             if unit["entity"] == "aurelia" and not character_sprite_path("aurelia",pose):
                 pose = "worried" if pose in ("combat_hurt","combat_defeated") and character_sprite_path("aurelia","worried") else "neutral"
-            return game_art(character_sprite_path(unit["entity"], pose))
+            asset = game_art(character_sprite_path(unit["entity"], pose))
+            return clean_sprite_matte(asset, unit["entity"], pose)
         monster_id = unit["entity"]
         visual = battle.visual
         defeated = not unit["hp"] and (not visual or visual["impact"])

@@ -45,10 +45,11 @@ init python:
 
         asset = asset_for(emotion)
         if not asset and fallback_pose:
-            asset = asset_for(fallback_pose)
+            emotion = fallback_pose
+            asset = asset_for(emotion)
         if asset:
             return Transform(
-                asset,
+                clean_sprite_matte(asset, character_id, emotion),
                 xysize=(960, 1020),
                 fit="contain",
                 yalign=1.0,
