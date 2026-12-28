@@ -307,7 +307,7 @@
 | `ash_salamander_combat_dodge.webp` | Уходит с линии удара. | ✅ резерв |
 | `ash_salamander_combat_frozen.webp` | Лёд сковал тело. | ✅ резерв |
 | `ash_salamander_combat_webbed.webp` | Паутина стягивает конечности. | ✅ резерв |
-| `ash_salamander_combat_entangled.webp` | Щупальца удерживают корпус. | — |
+| `ash_salamander_combat_entangled.webp` | Щупальца удерживают корпус. | ✅ резерв |
 | `ash_salamander_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
 | `ash_salamander_combat_burning.webp` | Пламя по краям силуэта. | — |
 | `ash_salamander_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
