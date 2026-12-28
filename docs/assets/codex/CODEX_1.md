@@ -150,7 +150,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `aurelia_combat_attack.webp` | Обычный удар | — |
+| `aurelia_combat_attack.webp` | Обычный удар | — ✅ |
 | `aurelia_combat_hurt.webp` | Отдача от попадания | — |
 | `aurelia_combat_defeated.webp` | Поражение, опустилась на землю | — |
 | `aurelia_combat_fast_attack.webp` | Быстрый выпад | — |
