@@ -85,7 +85,7 @@
 | `frost_crawler_combat_attack.webp` | Выпад в сторону цели. | ✅ |
 | `frost_crawler_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | ✅ |
 | `frost_crawler_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | ✅ |
-| `frost_crawler_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
+| `frost_crawler_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | ✅ |
 | `frost_crawler_combat_defeated.webp` | Поражение, тело осело на землю. | — |
 
 ### `game/images/characters/sporecap/sprites/combat/`
