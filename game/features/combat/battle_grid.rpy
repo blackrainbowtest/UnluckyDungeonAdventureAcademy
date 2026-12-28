@@ -67,14 +67,17 @@ init python:
 
     def squad_floor_point(side, depth, lane):
         scale = squad_floor_scale(lane)
-        offset = (52 + 388 * depth) * scale
+        # Shared corners keep the mirrored wedge and click masks aligned.
+        bend = min(1.0, lane, 3 - lane)
+        offset = (52 + 388 * depth - 45 * bend) * scale
         return round(1280 + (-offset if side == "ally" else offset)), round(squad_horizon + (1145 - squad_horizon) * scale)
 
     def squad_motion_scale(y, offset):
         return 1.0 + offset / float(y - squad_horizon)
 
     def squad_unit_lane(unit):
-        return max(l for d,l in squad_cells(unit)) + .5
+        lane = max(l for d,l in squad_cells(unit))
+        return lane + (.5, .6, .9)[lane]
 
     def squad_battle_position(unit):
         cells = squad_cells(unit)

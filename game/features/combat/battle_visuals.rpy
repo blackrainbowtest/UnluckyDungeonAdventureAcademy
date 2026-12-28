@@ -160,14 +160,23 @@ transform battle_lunge(approach, windup, back_x, back_y, dx, dy, perspective):
         easeout ((approach-windup)*.7) xzoom (1.22*(.4+.6*perspective)) yzoom (.91*(.4+.6*perspective))
         easein ((approach-windup)*.3) xzoom (1.12*perspective) yzoom (.95*perspective)
 
+# Switch the child without restarting stride, perspective or recoil.
+transform squad_pose_change(start_art, end_art, delay):
+    start_art
+    pause delay
+    end_art
+
+define squad_contact_time = .10
+
 transform battle_lunge_return(duration, dx, dy, perspective):
     subpixel True
     xoffset dx yoffset dy xzoom (1.12*perspective) yzoom (.95*perspective)
     easeout .055 xzoom (.92*perspective) yzoom (1.07*perspective)
+    pause (squad_contact_time - .055)
     parallel:
-        easeout (duration-.055) xoffset 0 yoffset 0
+        easeout (duration-squad_contact_time) xoffset 0 yoffset 0
     parallel:
-        easeout (duration-.055) xzoom 1. yzoom 1.
+        easeout (duration-squad_contact_time) xzoom 1. yzoom 1.
 
 transform battle_damage(dx, dy, faded):
     subpixel True

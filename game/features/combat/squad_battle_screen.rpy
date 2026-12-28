@@ -34,21 +34,21 @@ init python:
         path = "images/characters/{0}/sprites/combat/{0}_{1}.webp".format(character_id,pose)
         return clean_sprite_matte(path, character_id, pose) if renpy.loadable(path) else None
 
-    def squad_battle_sprite(battle, unit):
+    def squad_battle_sprite(battle, unit, resting=False):
+        visual = None if resting else battle.visual
         if unit["side"] == "ally":
-            pose = combat_pose(battle.visual, unit)
+            pose = combat_pose(visual, unit)
             if unit["entity"] == "aurelia" and not character_sprite_path("aurelia",pose):
                 pose = "worried" if pose in ("combat_hurt","combat_defeated") and character_sprite_path("aurelia","worried") else "neutral"
             asset = game_art(character_sprite_path(unit["entity"], pose))
             return clean_sprite_matte(asset, unit["entity"], pose)
         monster_id = unit["entity"]
-        visual = battle.visual
         defeated = not unit["hp"] and (not visual or visual["impact"])
         if defeated:
             art = enemy_combat_art(monster_id,"combat_dead") or enemy_combat_art(monster_id,"combat_defeated")
             return Transform(art,xzoom=-1) if art else missing_art
         tag = dungeon_enemy_sprite_tag(monster_id)
-        if battle.heavy_pose == unit["key"] and renpy.has_image((tag,"heavy_attack"),exact=True):
+        if not resting and battle.heavy_pose == unit["key"] and renpy.has_image((tag,"heavy_attack"),exact=True):
             return tag + " heavy_attack"
         pose = combat_pose(visual,unit) if unit["hp"] else "combat"
         if pose == "combat" and unit.get("charging"):
@@ -409,11 +409,14 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
     $ art = Transform(sprite, xysize=sprite_size, fit="contain", alpha=shade) if sprite else Text(unit["name"][:2].upper(), size=52, color=combat_gold, outlines=[(4, "#21152B", 0, 0)], substitute=False)
 
     if moving:
+        $ rest_sprite = squad_battle_sprite(battle, unit, resting=True)
+        $ rest_art = Transform(rest_sprite, xysize=sprite_size, fit="contain", alpha=shade) if rest_sprite else art
         $ perspective = squad_motion_scale(y,visual["dy"])
         $ facing = 1 if visual["dx"] >= 0 else -1
         if visual["dx"] or visual["dy"]:
             use battle_tracks(visual, x, y, facing)
         if impact:
+            $ art = squad_pose_change(art, rest_art, squad_contact_time)
             fixed at battle_lunge_return(visual["hold"], visual["dx"], visual["dy"], perspective):
                 xcenter x
                 ypos sprite_y
@@ -424,7 +427,9 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
                     xysize sprite_size
                     use squad_battle_sprite_layer(art, visual, key, living, before_hp, sprite_size)
         else:
-            use dash_trail(visual,art,x,sprite_y,sprite_size[0],sprite_size[1])
+            use dash_trail(visual,rest_art,x,sprite_y,sprite_size[0],sprite_size[1])
+            $ strike_at = visual["approach"] - .16 * (visual["approach"] - visual["windup"])
+            $ art = squad_pose_change(rest_art, art, strike_at)
             fixed at battle_lunge(visual["approach"], visual["windup"], visual["back_x"], visual["back_y"], visual["dx"], visual["dy"], perspective):
                 xcenter x
                 ypos sprite_y
