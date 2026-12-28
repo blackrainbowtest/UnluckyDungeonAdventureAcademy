@@ -168,7 +168,7 @@
 | `tonic_dark_resistance.webp` | Солнечная настойка · малое | ✅ |
 | `tonic_dark_resistance_medium.webp` | Солнечная настойка · среднее | ✅ |
 | `tonic_dark_resistance_large.webp` | Солнечная настойка · большое | ✅ |
-| `tonic_holy_resistance.webp` | Сумеречная настойка · малое | — |
+| `tonic_holy_resistance.webp` | Сумеречная настойка · малое | ✅ |
 | `tonic_holy_resistance_medium.webp` | Сумеречная настойка · среднее | — |
 | `tonic_holy_resistance_large.webp` | Сумеречная настойка · большое | — |
 | `tonic_stun_resistance.webp` | Ясная голова · малое | — |
