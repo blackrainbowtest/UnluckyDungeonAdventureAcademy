@@ -198,7 +198,7 @@
 | `tonic_eva_large.webp` | Кошачий шаг · большое | — ✅ |
 | `tonic_fire_resistance.webp` | Зелье огнестойкости · малое | — ✅ |
 | `tonic_fire_resistance_medium.webp` | Зелье огнестойкости · среднее | — ✅ |
-| `tonic_fire_resistance_large.webp` | Зелье огнестойкости · большое | — |
+| `tonic_fire_resistance_large.webp` | Зелье огнестойкости · большое | — ✅ |
 | `tonic_ice_resistance.webp` | Зимнее тепло · малое | — |
 | `tonic_ice_resistance_medium.webp` | Зимнее тепло · среднее | — |
 | `tonic_ice_resistance_large.webp` | Зимнее тепло · большое | — |
