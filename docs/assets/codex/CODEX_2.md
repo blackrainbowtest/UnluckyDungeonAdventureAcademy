@@ -290,7 +290,7 @@
 | `frost_crawler_combat_webbed.webp` | Паутина стягивает конечности. | ✅ |
 | `frost_crawler_combat_entangled.webp` | Щупальца удерживают корпус. | — |
 | `frost_crawler_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | ✅ |
-| `frost_crawler_combat_burning.webp` | Пламя по краям силуэта. | — |
+| `frost_crawler_combat_burning.webp` | Пламя по краям силуэта. | ✅ |
 | `frost_crawler_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
 | `frost_crawler_combat_fear.webp` | Пятится, сжимается от страха. | — |
 | `frost_crawler_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
