@@ -308,7 +308,7 @@
 | `forest_queen_combat_burning.webp` | Пламя по краям силуэта. | — ✅ |
 | `forest_queen_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — ✅ |
 | `forest_queen_combat_fear.webp` | Пятится, сжимается от страха. | — ✅ |
-| `forest_queen_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
+| `forest_queen_combat_confused.webp` | Дезориентация, неуверенный разворот. | — ✅ |
 | `forest_queen_combat_buff.webp` | Собранная поза, сияние усиления. | — |
 | `forest_queen_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
 | `forest_queen_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
