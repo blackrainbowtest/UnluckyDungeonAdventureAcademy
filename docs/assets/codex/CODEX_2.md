@@ -325,7 +325,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `blade_stalker_combat_fast_attack.webp` | Короткий резкий бросок. | — |
+| `blade_stalker_combat_fast_attack.webp` | Короткий резкий бросок. | ✅ резерв |
 | `blade_stalker_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
 | `blade_stalker_combat_critical.webp` | Пиковый момент точного удара. | — |
 | `blade_stalker_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
