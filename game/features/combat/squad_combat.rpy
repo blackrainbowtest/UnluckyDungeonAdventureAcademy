@@ -101,6 +101,13 @@ init python:
                                    level=member_level(key), guard=None, buff=None, buff_turns=0, used_talent=False,
                                    first_strike=key == "nyra" and player_talent("stealth") == "silent_step")
 
+        def apply_prepared_tonics(self):
+            for unit in self.living("ally"):
+                doses = prepared_tonics.pop(unit["key"], {})
+                for item_id, traits in doses.values():
+                    tonic_apply(unit, item_id, traits)
+                    self.alchemy_restore(unit, traits)
+
         def add_enemy(self, index, monster_id, data, cells, line, starting_hp):
             key = "enemy_{}".format(index)
             if index:
@@ -228,7 +235,7 @@ init python:
             if action in ("spell", "heal") and "shock" in actor["effects"]:
                 return False
             if action == "inventory_use":
-                return actor["key"] == "nyra" and not self.formation_rules
+                return actor["key"] == "nyra"
             if action == "spell":
                 return actor["mp"] >= self.spell_data(actor)[0]
             if action == "heal":
@@ -452,7 +459,12 @@ init python:
         def use_inventory_item(self, selection):
             if not selection:
                 return False
-            item_id, slot = selection
+            item_id, slot = selection[:2]
+            eater = selection[2] if len(selection) > 2 else "nyra"
+            if len(selection) > 2 and (eater not in inventory_party(self)
+                    or not item_database.get(item_id, {}).get("edible")
+                    or not inventory_recipient(item_id, eater, self)[1]):
+                return False
             resources = inventory["slots"]["resources"]
             if not 0 <= slot < len(resources) or not resources[slot] or resources[slot][0] != item_id:
                 return False
@@ -460,16 +472,24 @@ init python:
             if item_id == "energy_drink":
                 used = energy_use_drink(slot)
             else:
-                used = inventory_consume_food(item_id, slot)
+                used = inventory_consume_food(item_id, slot, eater, battle=self)
                 if used:
                     quest_event("use", item_id)
             if used:
-                hero = self.units["nyra"]
+                hero = self.units[eater]
                 previous = {stat: hero[stat] for stat in ("hp", "mp")}
-                self.close_inventory()
+                if eater == "nyra":
+                    self.close_inventory()
+                else:
+                    stats = squad_allied_stats(eater, hero["cell"] if self.formation_rules else None)
+                    hero["stats"] = stats
+                    for stat, limit in (("hp", squad_health_limit), ("mp", squad_mana_limit)):
+                        cap = limit(eater, stats)
+                        hero[stat] = min(cap, hero[stat] + max(0, cap - hero["max_" + stat]))
+                        hero["max_" + stat] = cap
                 if self.resource_changes is not None:
                     for stat in previous:
-                        self.resource_changes.append(("nyra", stat, hero[stat] - previous[stat]))
+                        self.resource_changes.append((eater, stat, hero[stat] - previous[stat]))
                 self.note(_("Использовано: {item}."), item=renpy.translate_string(item_database[item_id]["name"]))
             return used
 

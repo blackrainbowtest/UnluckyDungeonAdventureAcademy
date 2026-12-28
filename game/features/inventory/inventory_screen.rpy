@@ -281,6 +281,11 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                                     $ use_item = Function(kitchen_read_scroll, item_id)
 
 
+                            $ potion = None
+                            if battle is None and item_id in tonic_items and manageable:
+                                $ use_item = Function(inventory_share, item_id, selected, "nyra")
+                                $ usable = inventory_recipient(item_id, "nyra", None)[1]
+                                text _("Подействует в следующем бою.") size 30 color "#FFD992"
                             if battle is not None:
                                 $ potion = next((key for key, spec in squad_potion_actions.items() if spec[0] == item_id), None)
                                 if potion:
@@ -303,6 +308,17 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                                     text_size (42 if touch else 34)
                                     action [dismiss_item, use_item]
                                     sensitive usable
+
+                            if (not tutorial_food and (manageable or battle is not None) and tab == "resources"
+                                and (item.get("edible") or item_id in tonic_items or item_id in ("health_potion", "mana_potion"))
+                                and item_id != "energy_drink" and len(inventory_party(battle)) > 1):
+                                textbutton _("Дать члену отряда"):
+                                    style "inventory_action_button"
+                                    xfill True
+                                    yminimum (104 if touch else 80)
+                                    text_size (42 if touch else 34)
+                                    action Show("inventory_give", item_id=item_id, slot=selected, sheet=sheet, owner=owner, battle=battle, potion=potion)
+                                    sensitive (battle is None or battle.available("inventory_use"))
 
 screen inventory_control_caption(icon, title, font_size, text_style="inventory_action_button_text"):
     $ path = inventory_art + icon + ".webp"
@@ -380,3 +396,56 @@ style inventory_tab_button is modal_button:
 style inventory_tab_button_text is modal_button_text:
     color "#E9C9FF"
     selected_color "#FFF1C1"
+
+screen inventory_give(item_id, slot, sheet, owner, battle, potion):
+    modal True
+    zorder 260
+    key "game_menu" action Hide("inventory_give")
+    add Solid("#0D0619D9")
+    $ party = inventory_party(battle)
+    frame:
+        align (.5, .5)
+        background opaque_panel
+        padding (72, 62)
+        vbox:
+            spacing 30
+            xalign .5
+            text _("Кому дать?") size 52 color "#FFD992" xalign .5
+            text renpy.translate_string(item_database[item_id]["name"]) size 38 color "#FFF1DA" xalign .5
+            if item_id in tonic_items and battle is None:
+                text _("Усиление сработает в следующем бою героя.") size 31 color "#CDB8E4" xalign .5
+            hbox:
+                spacing 22
+                xalign .5
+                for member in party:
+                    $ meter, allowed = inventory_recipient(item_id, member, battle)
+                    if battle is None:
+                        $ give = [Hide("inventory_give"), SetDict(sheet, "inventory_selected", None), Function(inventory_share, item_id, slot, member)]
+                    else:
+                        $ command = (potion, member, False, slot) if potion else ("inventory_use", (item_id, slot, member), False)
+                        $ give = [Hide("inventory_give"), Hide(owner), Return(command)]
+                    button:
+                        xysize (350, 410)
+                        background Solid("#352644")
+                        hover_background Solid("#634475")
+                        insensitive_background Solid("#251E30")
+                        sensitive allowed
+                        action give
+                        vbox:
+                            align (.5, .5)
+                            spacing 13
+                            add Transform(character_portrait(member), xysize=(208,208), fit="contain", alpha=1.0 if allowed else .5) xalign .5
+                            text squad_display_name(member) size 34 color "#FFE4AA" xalign .5
+                            if meter:
+                                $ title, current, maximum, tint = meter
+                                bar:
+                                    xysize (286, 20)
+                                    xalign .5
+                                    value current
+                                    range max(1, maximum)
+                                    left_bar Solid(tint)
+                                    right_bar Solid("#140E20")
+                                text "[title]  [current] / [maximum]" size 29 color tint xalign .5
+                            elif not allowed:
+                                text (_("Уже подготовлено") if inventory_vitals(member, battle)["hp"] else _("Без сознания")) size 27 color "#BEACC8" xalign .5
+            textbutton _("Назад") style "modal_action_button" xalign .5 action Hide("inventory_give")

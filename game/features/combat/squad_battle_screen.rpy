@@ -317,6 +317,75 @@ screen squad_battle_details(battle, display):
         if display["side"] == "enemy":
             use combat_known_monster_facts(display["entity"])
 
+# Дыхание и боковая реакция независимы. Компенсация нижнего поля
+# сохраняет высоту опоры даже у спрайтов с прозрачным отступом.
+transform squad_status_motion(seconds, rise, margin, drift, reaction):
+    subpixel True
+    transform_anchor True
+    offset (0, 0)
+    yzoom 1.0
+    parallel:
+        ease seconds yzoom (1.0 + rise) yoffset (margin * rise)
+        ease seconds yzoom 1.0 yoffset 0
+        repeat
+    parallel:
+        if reaction == "struggle":
+            easein .32 xoffset (-drift)
+            easeout .16 xoffset drift
+            ease .24 xoffset (-drift * .55)
+            ease .38 xoffset 0
+            pause 1.05
+            repeat
+        elif reaction == "sway":
+            ease 1.05 xoffset drift
+            ease 2.1 xoffset (-drift)
+            ease 1.05 xoffset 0
+            repeat
+        elif reaction == "flinch":
+            pause .72
+            easeout .09 xoffset drift
+            ease .14 xoffset (-drift * .6)
+            ease .19 xoffset 0
+            pause .48
+            repeat
+        elif reaction == "tremble":
+            ease .09 xoffset drift
+            ease .13 xoffset (-drift)
+            ease .10 xoffset 0
+            pause .58
+            repeat
+        else:
+            pause .1
+
+# Множитель длительности вдоха, глубина, сдвиг как доля размера спрайта.
+define squad_motion_profiles = {
+    "combat_entangled": (.68, 1.25, .021, "struggle"),
+    "combat_webbed":    (.76, 1.15, .016, "struggle"),
+    "combat_stunned":   (1.32, .56, .014, "sway"),
+    "combat_confused":  (1.10, .80, .020, "sway"),
+    "combat_burning":   (.55, 1.28, .009, "flinch"),
+    "combat_poisoned":  (1.22, 1.24, .006, "sway"),
+    "combat_paralyzed": (1.35, .32, .005, "tremble"),
+    "combat_fear":      (.60, .90, .007, "tremble"),
+    "combat_debuff":    (1.18, .85, 0, "still"),
+}
+
+init python:
+    def squad_rest_motion(unit, margin, size):
+        entity = unit["entity"]
+        pose = combat_pose(None, unit)
+        if pose == "combat_frozen":
+            return Transform()
+        if unit["side"] == "enemy" and pose == "combat":
+            return monster_idle_motion(entity, margin, size / 850.0)
+
+        # Разные персонажи не должны дышать в унисон.
+        seconds, rise = monster_breath.get(entity, (1.50 + sum(map(ord, entity)) % 9 * .06, .017))
+        if pose not in squad_motion_profiles:
+            return monster_breathe(seconds, rise, margin)
+        tempo, depth, shift, reaction = squad_motion_profiles[pose]
+        return squad_status_motion(seconds * tempo, rise * depth, margin, size * shift, reaction)
+
 screen squad_battle_unit(battle, unit, selected, targetable, affected, controlling):
     $ key = unit["key"]
     $ x, y = squad_battle_position(unit)
@@ -371,12 +440,13 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
                     add art at battle_selection_pulse(battle_visual_timing["selection"], battle_visual_style["selection_zoom"]):
                         id ("squad_pulse_{}_{}".format(key, serial))
                         align (0.5, 1.0)
-            elif (living and unit["side"] == "enemy" and visual is None
-                  and unit["entity"] != "cave_bat" and not unit.get("charging")
-                  and battle.heavy_pose != key and not Enrage.bonus(unit)
-                  and not (unit["data"].get("arm_hp") and not unit["arm"])
-                  and combat_pose(None, unit) == "combat"):
-                add art align (.5, 1.) at monster_idle_motion(unit["entity"], sprite_y - y, min(sprite_size) / 850.0)
+            elif (living and visual is None and battle.heavy_pose != key
+                  and (unit["side"] == "ally" or combat_pose(None, unit) != "combat"
+                       or (unit["entity"] != "cave_bat" and not unit.get("charging")
+                           and not Enrage.bonus(unit)
+                           and not (unit["data"].get("arm_hp") and not unit["arm"])))):
+                add art align (.5, 1.) at squad_rest_motion(unit, sprite_y - y, min(sprite_size)):
+                    id ("squad_idle_{}_{}".format(key, combat_pose(None, unit)))
             else:
                 add art align (0.5, 1.0)
 
@@ -637,7 +707,7 @@ screen squad_battle_controls(battle):
                                         for action, item_id, count in carried:
                                             use combat_item_row(item_id, count, SetField(battle, "target_mode", action),
                                                                 "squad_action_" + action, battle.available(action))
-                            if not battle.formation_rules:
+                            if battle.actor == "nyra":
                                 textbutton _("Инвентарь"):
                                     id "squad_full_inventory"
                                     style "combat_command"

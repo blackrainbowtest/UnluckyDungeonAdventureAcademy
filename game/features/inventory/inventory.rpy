@@ -238,12 +238,14 @@ init python:
             return inventory_use_tool(item_id, slot_index=slot_index) is not None
         return inventory_remove(item_id)
 
-    def inventory_consume_food(item_id, slot_index=None, eater="nyra"):
+    def inventory_consume_food(item_id, slot_index=None, eater="nyra", battle=None):
         item = item_database.get(item_id, {})
         if not item.get("edible"):
             return False
-        if eater != "nyra" and (eater not in squad_roles or eater not in squad_members or squad_battle is not None):
-            return False
+        if eater != "nyra":
+            roster = squad_members if battle is None else battle.roster
+            if eater not in squad_roles or eater not in roster or battle is not squad_battle:
+                return False
         slots = inventory["slots"]["resources"]
         quality = 100
         if item_id in kitchen_recipes:

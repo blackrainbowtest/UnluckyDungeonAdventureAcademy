@@ -91,14 +91,81 @@ label academy_shower:
         $ renpy.notify(_("Найра смыла с себя пыль. Энергия не изменилась."))
     jump academy_location
 
+# Координаты лица и пузыря заданы в общей системе 600 × 610.
+# Нос во всех кадрах на (310, 434). Хлопок на 4,2 секунды.
+image shower_nyra_expression:
+    "images/events/shower/calm.webp"
+    pause 1.65
+    "images/events/shower/up.webp"
+    pause 1.05
+    "images/events/shower/curious.webp"
+    pause 1.50
+    "images/events/shower/calm.webp"
+    pause .18
+    "images/events/shower/annoyed.webp"
+
+transform shower_room_pan:
+    subpixel True
+    align (.5, .5) zoom 1.12 xoffset -64
+    ease 6.2 xoffset 42 zoom 1.16
+
+transform shower_closeup:
+    subpixel True
+    anchor (310, 434) pos (1300, 952) zoom 2.04
+    ease 3.2 xpos 1280 ypos 963 zoom 2.12
+    pause 1.0
+    easeout .12 ypos 941 zoom 2.06
+    ease .55 ypos 965 zoom 2.10
+    ease 1.33 ypos 955 zoom 2.12
+
+transform shower_foam_pan:
+    subpixel True
+    xanchor .5 pos (1380, 810) zoom 1.72
+    ease 6.2 xpos 1190 ypos 825
+
+transform shower_soap_bubble:
+    subpixel True
+    anchor (.5, .5) pos (710, 175) zoom .23
+    ease 1.65 pos (400, 175) zoom .32
+    ease 1.05 pos (300, 353)
+    easein .34 pos (310, 403)
+    easeout .14 ypos 393
+    easein .14 ypos 403
+    ease .88 zoom .36 ypos 400
+    linear .08 zoom .52 alpha 0.0
+
+transform shower_splash(dx, dy):
+    subpixel True
+    anchor (.5, .5) pos (310, 400) alpha 0.0 zoom .06
+    pause 4.2
+    alpha 1.0
+    easeout .28 xoffset dx yoffset dy zoom .015 alpha 0.0
+
 screen shower_cutaway():
     modal True
     zorder 300
     add Solid("#000")
-    if renpy.loadable("images/events/nyra_shower.webp"):
-        add "images/events/nyra_shower.webp" xysize (config.screen_width, config.screen_height) fit "contain"
-    timer 3.4 action Return()
+    if not _preferences.transitions:
+        add "images/events/nyra_shower.webp" xysize (config.screen_width, config.screen_height)
+        timer 3.4 action Return()
+    else:
+        add "images/locations/dormitory_05_bathroom_day.webp" xysize (2560, 1440) at shower_room_pan
+        fixed:
+            xysize (600, 610)
+            at shower_closeup
+            add "shower_nyra_expression"
+            add "images/events/shower/bubble.webp" at shower_soap_bubble
+            for dx, dy in ((-65, -60), (10, -85), (78, -35), (-82, 24), (52, 45)):
+                add "images/events/shower/bubble.webp" at shower_splash(dx, dy)
+        add "images/events/shower/foam.webp" at shower_foam_pan
+        timer 6.2 action Return()
+
+    textbutton _("Пропустить"):
+        style "modal_action_button"
+        align (.98, .96)
+        action Return()
     key "dismiss" action Return()
+    key "game_menu" action Return()
 
 label shower_interlude:
     play game_fx "audio/sfx/ud_shower.ogg"
