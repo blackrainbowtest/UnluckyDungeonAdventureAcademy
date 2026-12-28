@@ -366,7 +366,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `cave_rat_combat_fast_attack.webp` | Короткий резкий бросок. | — |
+| `cave_rat_combat_fast_attack.webp` | Короткий резкий бросок. | ✅ резерв |
 | `cave_rat_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
 | `cave_rat_combat_critical.webp` | Пиковый момент точного удара. | — |
 | `cave_rat_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
