@@ -235,7 +235,7 @@
 | Файл | Что создать | Источник |
 | --- | --- | --- |
 | `cave_bat_combat_fast_attack.webp` | Короткий резкий бросок. | ✅ резерв |
-| `cave_bat_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
+| `cave_bat_combat_heavy_attack.webp` | Мощный удар всей массой. | ✅ резерв |
 | `cave_bat_combat_critical.webp` | Пиковый момент точного удара. | — |
 | `cave_bat_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
 | `cave_bat_combat_dodge.webp` | Уходит с линии удара. | — |
