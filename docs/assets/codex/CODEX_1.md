@@ -264,7 +264,7 @@
 | `cave_mimic_combat_frozen.webp` | Лёд сковал тело. | ✅ резерв |
 | `cave_mimic_combat_webbed.webp` | Паутина стягивает конечности. | ✅ резерв |
 | `cave_mimic_combat_entangled.webp` | Щупальца удерживают корпус. | ✅ резерв |
-| `cave_mimic_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
+| `cave_mimic_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | ✅ резерв |
 | `cave_mimic_combat_burning.webp` | Пламя по краям силуэта. | ✅ резерв |
 | `cave_mimic_combat_poisoned.webp` | Судорога, зеленоватая дымка. | ✅ резерв |
 | `cave_mimic_combat_fear.webp` | Пятится, сжимается от страха. | ✅ резерв |
