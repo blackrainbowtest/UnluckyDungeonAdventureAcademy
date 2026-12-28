@@ -225,7 +225,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `hud_quests.png` | Журнал или свиток заданий для верхней панели. | [MISSING_ASSETS](../MISSING_ASSETS.md#L93) |
+| `hud_quests.png` | Журнал или свиток заданий для верхней панели. | [MISSING_ASSETS](../MISSING_ASSETS.md#L93) ✅ Готово |
 | `hud_quests_hover.png` | Подсвеченный кадр той же иконки. | [MISSING_ASSETS](../MISSING_ASSETS.md#L94) |
 
 ### `game/images/ui/minigames/`
