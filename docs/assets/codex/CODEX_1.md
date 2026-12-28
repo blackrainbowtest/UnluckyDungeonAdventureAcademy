@@ -84,7 +84,7 @@
 | `gear_sapphire_ring.webp` | Серебряное кольцо с крупным синим сапфиром. Синяя редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L159) ✅ Готово |
 | `gear_silver_buckler.webp` | Круглый щит с серебряной накладкой. Зелёная редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L156) ✅ Готово |
 | `gear_starblade.webp` | Светлый клинок со светящейся линией вдоль лезвия. Золотая редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L166) ✅ Готово |
-| `gear_suncrest_amulet.webp` | Золотой круглый амулет в форме солнечного венца. Золотая редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L167) |
+| `gear_suncrest_amulet.webp` | Золотой круглый амулет в форме солнечного венца. Золотая редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L167) ✅ Готово |
 | `gear_watch_cloak.webp` | Сложенный плащ дозорного с двойной подкладкой. Синяя редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L160) |
 
 ### `game/images/locations/battle/`
