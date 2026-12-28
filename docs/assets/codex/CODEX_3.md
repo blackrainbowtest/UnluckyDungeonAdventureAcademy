@@ -370,7 +370,7 @@
 | `venom_spider_combat_frozen.webp` | Лёд сковал тело. | — |
 | `venom_spider_combat_webbed.webp` | Паутина стягивает конечности. | — ✅ |
 | `venom_spider_combat_entangled.webp` | Щупальца удерживают корпус. | — |
-| `venom_spider_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
+| `venom_spider_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — ✅ |
 | `venom_spider_combat_burning.webp` | Пламя по краям силуэта. | — |
 | `venom_spider_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
 | `venom_spider_combat_fear.webp` | Пятится, сжимается от страха. | — |
