@@ -13,7 +13,7 @@ define campus_points = (
 init python:
     def campus_icon(room):
         prefix = "academy_to_" if room in ("academy_hall", "academy_courtyard", "bus_stop") else "academy_route_"
-        return "images/ui/actions/" + prefix + room + ".webp"
+        return action_icon_path(prefix + room)
 
     def campus_parent(room):
         if room in dormitory_5_shared_rooms or room=="dormitory_5_corridor":

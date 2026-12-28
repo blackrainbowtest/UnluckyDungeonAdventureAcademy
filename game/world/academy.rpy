@@ -39,6 +39,12 @@ init python:
                 candidate = "{}{}.{}".format(stem, suffix, candidate_extension)
                 if renpy.loadable(candidate):
                     return candidate
+        # Keep directional artwork and older saves usable when corridors share one view.
+        if stem.startswith("images/locations/dungeons/"):
+            theme, _, exits = stem.rsplit("/", 1)[1].partition("_")
+            if theme in ("plain", "lava", "crystal", "acid") and exits in (
+                    "left", "right", "left_right", "forward_left", "forward_right", "forward_left_right"):
+                return location_background_file("images/locations/dungeons/{}_forward.webp".format(theme), period)
         return None
 
     def _location_backdrop_frame(st, at, path, title, period, fallback):

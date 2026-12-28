@@ -26,6 +26,30 @@ init python:
 default prepared_tonics = {}
 
 init python:
+    def battle_consumable(item_id):
+        if item_id == "energy_drink":
+            return None
+        if item_id in tonic_items:
+            return item_id
+        if item_id in ("health_potion", "mana_potion"):
+            return "potion_hp" if item_id=="health_potion" else "potion_mp"
+        if item_database.get(item_id, {}).get("edible"):
+            return "inventory_use"
+
+    def battle_bag_rows(battle):
+        seen = set()
+        for slot, stack in enumerate(inventory["slots"]["resources"]):
+            if not stack:
+                continue
+            item_id, count = stack[:2]
+            cmd = battle_consumable(item_id)
+            if cmd:
+                enabled = battle.available(cmd) and any(inventory_recipient(item_id,k,battle)[1] for k in inventory_party(battle))
+                tag = cmd if cmd!="inventory_use" else item_id
+                widget = "squad_action_" + tag + ("_"+str(slot) if tag in seen else "")
+                seen.add(tag)
+                yield slot, item_id, count, cmd, enabled, widget
+
     def inventory_party(battle):
         if battle is not None:
             return [u["key"] for u in battle.units.values() if u["side"] == "ally"]

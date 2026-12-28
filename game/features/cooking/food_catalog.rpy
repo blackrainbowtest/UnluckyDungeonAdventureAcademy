@@ -97,7 +97,7 @@ define kitchen_scroll_items = {
         "name": _("Свиток рецепта") + " · " + name,
         "description": _("Прочитай свиток, чтобы добавить рецепт блюда в кухонную книгу."),
         "type": "recipe", "max_stack": 20, "unlocks_recipe": dish, "rarity": kitchen_dish_rarity[dish],
-        "icons": {"small": "images/items/small/kitchen_recipe_scroll.png"},
+        "icons": {"small": "images/items/small/kitchen_recipe_scroll.webp"},
     }
     for dish, name in tuple((item_id, row[0]) for item_id, row in kitchen_dishes.items())
     if dish not in kitchen_starter_recipes

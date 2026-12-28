@@ -14,17 +14,17 @@ define squad_bottom_padding = {
 }
 
 define squad_battle_backgrounds = {
-    "stone_dungeon": "images/locations/battle/stone_dungeon.png",
-    "cave": "images/locations/battle/cave.png",
-    "forest": "images/locations/battle/forest.png",
-    "beginner_forest_stream": "images/locations/battle/forest.png",
-    "beginner_watchpost": "images/locations/battle/forest.png",
-    "beginner_spider_hollow": "images/locations/battle/forest.png",
-    "beginner_forest_edge": "images/locations/battle/forest.png",
-    "academy_arena": "images/locations/battle/academy_arena.png",
-    "boss_room": "images/locations/battle/boss_room.png",
-    "sewer_corridor": "images/locations/sewer_corridor.png",
-    "sewer_weaver_nest": "images/locations/sewer_weaver_nest.png",
+    "stone_dungeon": "images/locations/battle/stone_dungeon.webp",
+    "cave": "images/locations/battle/cave.webp",
+    "forest": "images/locations/battle/forest.webp",
+    "beginner_forest_stream": "images/locations/battle/forest.webp",
+    "beginner_watchpost": "images/locations/battle/forest.webp",
+    "beginner_spider_hollow": "images/locations/battle/forest.webp",
+    "beginner_forest_edge": "images/locations/battle/forest.webp",
+    "academy_arena": "images/locations/battle/academy_arena.webp",
+    "boss_room": "images/locations/battle/boss_room.webp",
+    "sewer_corridor": "images/locations/sewer_corridor.webp",
+    "sewer_weaver_nest": "images/locations/sewer_weaver_nest.webp",
 }
 
 init python:
@@ -87,7 +87,7 @@ init python:
         return min(targets, key=lambda unit: unit["cell"])
 
     def squad_battle_forecast(battle, action, target):
-        if action not in squad_attack_actions or target is None or not battle.available(action):
+        if battle.support_kind(action) or action not in squad_attack_actions or target is None or not battle.available(action):
             return None
         actor = battle.units[battle.actor]
         damage, miss = battle.ally_attack_values(actor, target, action)
@@ -329,45 +329,48 @@ transform squad_status_motion(seconds, rise, margin, drift, reaction):
         ease seconds yzoom 1.0 yoffset 0
         repeat
     parallel:
-        if reaction == "struggle":
-            easein .32 xoffset (-drift)
-            easeout .16 xoffset drift
-            ease .24 xoffset (-drift * .55)
-            ease .38 xoffset 0
-            pause 1.05
-            repeat
-        elif reaction == "sway":
-            ease 1.05 xoffset drift
-            ease 2.1 xoffset (-drift)
-            ease 1.05 xoffset 0
-            repeat
-        elif reaction == "flinch":
-            pause .72
-            easeout .09 xoffset drift
-            ease .14 xoffset (-drift * .6)
-            ease .19 xoffset 0
-            pause .48
-            repeat
-        elif reaction == "tremble":
-            ease .09 xoffset drift
-            ease .13 xoffset (-drift)
-            ease .10 xoffset 0
-            pause .58
-            repeat
-        else:
-            pause .1
+        reaction(drift)
+
+transform squad_struggle(drift):
+    easein .32 xoffset (-drift)
+    easeout .16 xoffset drift
+    ease .24 xoffset (-drift * .55)
+    ease .38 xoffset 0
+    pause 1.05
+    repeat
+
+transform squad_sway(drift):
+    ease 1.05 xoffset drift
+    ease 2.1 xoffset (-drift)
+    ease 1.05 xoffset 0
+    repeat
+
+transform squad_flinch(drift):
+    pause .72
+    easeout .09 xoffset drift
+    ease .14 xoffset (-drift * .6)
+    ease .19 xoffset 0
+    pause .48
+    repeat
+
+transform squad_tremble(drift):
+    ease .09 xoffset drift
+    ease .13 xoffset (-drift)
+    ease .10 xoffset 0
+    pause .58
+    repeat
 
 # Множитель длительности вдоха, глубина, сдвиг как доля размера спрайта.
 define squad_motion_profiles = {
-    "combat_entangled": (.68, 1.25, .021, "struggle"),
-    "combat_webbed":    (.76, 1.15, .016, "struggle"),
-    "combat_stunned":   (1.32, .56, .014, "sway"),
-    "combat_confused":  (1.10, .80, .020, "sway"),
-    "combat_burning":   (.55, 1.28, .009, "flinch"),
-    "combat_poisoned":  (1.22, 1.24, .006, "sway"),
-    "combat_paralyzed": (1.35, .32, .005, "tremble"),
-    "combat_fear":      (.60, .90, .007, "tremble"),
-    "combat_debuff":    (1.18, .85, 0, "still"),
+    "combat_entangled": (.68, 1.25, .021, squad_struggle),
+    "combat_webbed":    (.76, 1.15, .016, squad_struggle),
+    "combat_stunned":   (1.32, .56, .014, squad_sway),
+    "combat_confused":  (1.10, .80, .020, squad_sway),
+    "combat_burning":   (.55, 1.28, .009, squad_flinch),
+    "combat_poisoned":  (1.22, 1.24, .006, squad_sway),
+    "combat_paralyzed": (1.35, .32, .005, squad_tremble),
+    "combat_fear":      (.60, .90, .007, squad_tremble),
+    "combat_debuff":    (1.18, .85, 0, None),
 }
 
 init python:
@@ -384,6 +387,8 @@ init python:
         if pose not in squad_motion_profiles:
             return monster_breathe(seconds, rise, margin)
         tempo, depth, shift, reaction = squad_motion_profiles[pose]
+        if reaction is None:
+            return monster_breathe(seconds * tempo, rise * depth, margin)
         return squad_status_motion(seconds * tempo, rise * depth, margin, size * shift, reaction)
 
 screen squad_battle_unit(battle, unit, selected, targetable, affected, controlling):
@@ -689,31 +694,26 @@ screen squad_battle_controls(battle):
                     elif menu_group == "log":
                         use combat_log_lines(battle.journal)
                     elif menu_group == "items":
-                        if selected_action:
-                            $ item_id = squad_potion_actions[selected_action][0]
-                            text item_database[item_id]["name"] size 36 color combat_gold
-                            text item_database[item_id]["effect"] size 28 color combat_ink
+                        $ carried = list(battle_bag_rows(battle))
+                        text _("Боевой инвентарь") size 36 color combat_gold
+                        if not carried:
+                            text _("Нет боевых предметов") size 30 color combat_muted
                         else:
-                            $ carried = [(key, spec[0], inventory_count(spec[0])) for key, spec in squad_potion_actions.items() if inventory_has(spec[0])]
-                            text _("Боевой инвентарь") size 36 color combat_gold
-                            if not carried:
-                                text _("Нет боевых предметов") size 30 color combat_muted
-                            if carried:
-                                viewport:
-                                    ymaximum 520
-                                    draggable True
-                                    mousewheel True
-                                    vbox:
-                                        for action, item_id, count in carried:
-                                            use combat_item_row(item_id, count, SetField(battle, "target_mode", action),
-                                                                "squad_action_" + action, battle.available(action))
-                            if battle.actor == "nyra":
-                                textbutton _("Инвентарь"):
-                                    id "squad_full_inventory"
-                                    style "combat_command"
-                                    at combat_lift
-                                    action Show("nyra_character_sheet", initial_tab="inventory", battle=battle)
-                                    sensitive battle.available("inventory_use")
+                            viewport:
+                                ymaximum 520
+                                draggable True
+                                mousewheel True
+                                vbox:
+                                    for slot, item_id, count, cmd, enabled, widget in carried:
+                                        $ choose = Show("inventory_give",item_id=item_id,slot=slot,sheet=None,owner=None,battle=battle,potion=None if cmd=="inventory_use" else cmd)
+                                        use combat_item_row(item_id, count, choose, widget, enabled)
+                        if battle.actor == "nyra":
+                            textbutton _("Инвентарь"):
+                                id "squad_full_inventory"
+                                style "combat_command"
+                                at combat_lift
+                                action Show("nyra_character_sheet", initial_tab="inventory", battle=battle)
+                                sensitive battle.available("inventory_use")
                     else:
                         $ actions = squad_control_groups[menu_group]
                         if menu_group == "attack" and (not battle.formation_rules or not target or not target["arm"]):
@@ -768,7 +768,30 @@ screen squad_battle_controls(battle):
 
                     $ legal = battle.targets(selected_action) if selected_action else []
                     $ aim_part = False
-                    if legal and target in legal:
+                    $ support = battle.support_kind(selected_action)
+                    if support:
+                        if not legal:
+                            text _("Нет подходящей цели") size 26 color combat_muted
+                        else:
+                            $ magnitude = support_amount(battle,actor,support)
+                            text "{} · +{}".format(renpy.translate_string(support_labels[support]),magnitude) size 28 color combat_gold
+                            hbox:
+                                spacing 12
+                                for ally in battle.living("ally"):
+                                    button:
+                                        id ("spell_target_"+ally["key"])
+                                        style "inventory_tab_button"
+                                        xysize (258,158)
+                                        selected (ally in legal if support in ("party_heal","renew") else ally is target)
+                                        sensitive (ally in legal)
+                                        action Function(squad_select_on_field,battle,ally["key"],True)
+                                        vbox:
+                                            align (.5,.5)
+                                            spacing 5
+                                            add Transform(character_portrait(ally["key"]),xysize=(74,74),fit="contain") xalign .5
+                                            text "{} · {}/{}".format(ally["name"],ally["hp"],ally["max_hp"]) size 21 xalign .5 substitute False
+                                            bar value ally["hp"] range ally["max_hp"] xysize (198,12) left_bar Solid("#db676c") right_bar Solid("#22142d") xalign .5
+                    elif legal and target in legal:
                         hbox:
                             spacing 22
                             if len(legal)>1:
@@ -856,6 +879,8 @@ init python:
             if tick:
                 title += renpy.translate_string(_(" · −{} HP/ход")).format(tick)
             rows.append((key,title,turns,key=="rally"))
+        for key,(amount,turns) in unit.get("blessings",{}).items():
+            rows.append(("tonic_"+key,renpy.translate_string(support_labels[key])+" +{}".format(amount),turns,True))
         for key,(amount,turns) in unit.get("tonics",{}).items():
             rows.append(("tonic_"+key,forge_item_name("tonic_"+key)+" +{}".format(amount),turns,True))
         for key,turns in unit.get("infusions",{}).items():

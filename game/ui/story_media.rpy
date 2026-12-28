@@ -9,9 +9,7 @@ screen story_television(channel):
     fixed:
         pos (290, 160)
         xysize (1980, 1120)
-        $ broadcast = "images/tv/day01_{}.png".format(channel)
-        if renpy.loadable("images/tv/day01_{}.webp".format(channel)):
-            $ broadcast = "images/tv/day01_{}.webp".format(channel)
+        $ broadcast = "images/tv/day01_{}.webp".format(channel)
         if renpy.loadable(broadcast):
             add Transform(broadcast, xysize=(1980, 1120), fit="contain", align=(0.5, 0.5)) id "story_tv_frame"
         elif channel == "ad":
@@ -106,5 +104,4 @@ init python:
 
 image story_compass = ConditionSwitch(
     "renpy.loadable('images/ui/story/momo_compass_closeup.webp')", "images/ui/story/momo_compass_closeup.webp",
-    "renpy.loadable('images/ui/story/momo_compass_closeup.png')", "images/ui/story/momo_compass_closeup.png",
     "True", StoryCompass())

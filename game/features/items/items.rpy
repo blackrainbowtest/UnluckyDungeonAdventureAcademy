@@ -148,7 +148,7 @@ define item_database = {
         "description": _("Стрелка ищет то, о чём думает владелица. Момо уже проверила на печенье."),
         "type": "quest",
         "max_stack": 1,
-        "icons": {"small": "images/items/small/momo_magic_compass.png"},
+        "icons": {"small": "images/items/small/momo_magic_compass.webp"},
     },
     "forest_pebble": {
         "icons": {"small": "images/items/small/forest_pebble.webp"},

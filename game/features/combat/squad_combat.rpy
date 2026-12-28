@@ -156,6 +156,7 @@ init python:
         def stat(self, unit, key):
             value = unit["stats"][key] + combat_talent_bonuses.get(unit.get("buff"), {}).get(key, 0)
             value += unit.get("tonics",{}).get(key,(0,0))[0]
+            value += unit.get("blessings",{}).get(key,(0,0))[0]
             if unit["key"]=="nyra" and bus_training==(calendar_elapsed_days(),key):
                 value += 2
             if key=="atk" and unit["entity"]=="vishap":
@@ -177,7 +178,14 @@ init python:
         def gap(self, unit, action=None):
             return dungeon_turn_gap(self.effective_speed(unit)) * {"quick": 80, "heavy": 125, "forgebreaker": 125}.get(action, 100) // 100
 
+        def support_kind(self, action):
+            if action=="spell":
+                return spell_support(self.school or magic_type(self.actor),self.spell_index)
+
         def targets(self, action):
+            kind = self.support_kind(action)
+            if kind:
+                return support_targets(self,self.units[self.actor],kind)
             if action in squad_attack_actions:
                 return [unit for unit in self.living("enemy") if action != "part" or unit["arm"]]
             if action in tonic_items:
@@ -235,9 +243,9 @@ init python:
             if action in ("spell", "heal") and "shock" in actor["effects"]:
                 return False
             if action == "inventory_use":
-                return actor["key"] == "nyra"
+                return True
             if action == "spell":
-                return actor["mp"] >= self.spell_data(actor)[0]
+                return actor["mp"] >= self.spell_data(actor)[0] and bool(self.targets(action))
             if action == "heal":
                 return (actor["key"] in ("nyra", "aurelia") and not self.dark_aspect(actor)
                         and actor["mp"] >= aw_mana(actor,combat_heal_cost) and bool(self.targets(action)))
@@ -460,6 +468,8 @@ init python:
             if not selection:
                 return False
             item_id, slot = selection[:2]
+            if self.actor != "nyra" and (len(selection)<3 or item_id=="energy_drink"):
+                return False
             eater = selection[2] if len(selection) > 2 else "nyra"
             if len(selection) > 2 and (eater not in inventory_party(self)
                     or not item_database.get(item_id, {}).get("edible")
@@ -531,15 +541,15 @@ init python:
                     return False
             elif action == "forgebreaker":
                 self.forgebreaker(actor, target)
+            elif self.support_kind(action):
+                cast_support(self,actor,target,self.support_kind(action))
             elif action in squad_attack_actions:
                 self.ally_attack(actor, target, action, aim_part)
             elif action == "heal":
                 self.change(actor, "mp", -aw_mana(actor,combat_heal_cost))
                 light_bonus = 5 if actor["key"] == "aurelia" else 0
                 if light_bonus:
-                    for effect in list(target["effects"]):
-                        if effect != "rally":
-                            del target["effects"][effect]
+                    spell_cleanse(target)
                 restored = self.change(target, "hp", 8 + 3 * self.stat(actor, "matk") // 2 + light_bonus)
                 self.note(_("{target}: восстановлено {amount} HP."), target=target["name"], amount=restored)
             elif action in tonic_items:
@@ -749,6 +759,7 @@ init python:
                     actor["effects"][effect] = turns - 1
 
             if actor["side"]=="ally":
+                actor["blessings"] = {k:(n,t-1) for k,(n,t) in actor.get("blessings",{}).items() if t>1}
                 actor["tonics"] = {k:(n,t-1) for k,(n,t) in actor.get("tonics",{}).items() if t>1}
 
         def update_actor(self):

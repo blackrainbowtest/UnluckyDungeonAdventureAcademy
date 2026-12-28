@@ -10,14 +10,21 @@ init python:
     def inventory_slot_position(index, columns=2, step=(264, 220), left=50):
         return (left + index % columns * step[0], index // columns * step[1])
 
-    def inventory_select_slot(sheet, category, index):
+    def inventory_select_slot(sheet, category, index, battle=None, owner=None):
         if sheet.get("batch"):
             bag_toggle(sheet,category,index)
             return
         sheet["inventory_selected"] = index
         slots = inventory["slots"][category]
         if index < len(slots) and slots[index]:
-            inventory_inspect_item(slots[index][0])
+            item_id = slots[index][0]
+            inventory_inspect_item(item_id)
+            if battle is not None and category == "resources":
+                cmd = battle_consumable(item_id)
+                if cmd:
+                    sheet["inventory_selected"] = None
+                    renpy.show_screen("inventory_give",item_id=item_id,slot=index,sheet=sheet,owner=owner,
+                                      battle=battle,potion=None if cmd=="inventory_use" else cmd)
 
     def inventory_finish_drag(owner, sheet, columns, step, grid_size, drags, drop):
         source = drags[0]
@@ -145,7 +152,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                     drag_offscreen True
                     drag_handle ((0, 0, handle_size, handle_size) if stack else (0.0, 0.0, 1.0, 1.0))
                     mouse_drop True
-                    clicked (Function(inventory_select_slot, sheet, tab, index) if not tutorial_food or tutorial_target else None)
+                    clicked (Function(inventory_select_slot, sheet, tab, index, battle, owner) if not tutorial_food or tutorial_target else None)
                     dragged renpy.curry(inventory_finish_drag)(owner, sheet, columns, slot_step, grid_size)
 
                     window:
@@ -177,7 +184,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                                     xysize (slot_size, slot_size if tutorial_food or batch else slot_size - handle_size)
                                     sensitive (not tutorial_food or tutorial_target)
                                     background None
-                                    action Function(inventory_select_slot, sheet, tab, index)
+                                    action Function(inventory_select_slot, sheet, tab, index, battle, owner)
 
                                     alternate (Function(bag_toggle,sheet,tab,index) if manageable and bag_movable(stack) else None)
                                 if batch and bag_movable(stack):
@@ -193,7 +200,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                                         xysize (slot_size - handle_size, handle_size)
                                         background None
                                         keyboard_focus False
-                                        action Function(inventory_select_slot, sheet, tab, index)
+                                        action Function(inventory_select_slot, sheet, tab, index, battle, owner)
                                         alternate (Function(bag_toggle,sheet,tab,index) if manageable and bag_movable(stack) else None)
                                     if manageable and not touch and bag_movable(stack) and selected is None:
                                         add BagHold(sheet,tab,index,slot_size,handle_size)
@@ -423,8 +430,10 @@ screen inventory_give(item_id, slot, sheet, owner, battle, potion):
                         $ give = [Hide("inventory_give"), SetDict(sheet, "inventory_selected", None), Function(inventory_share, item_id, slot, member)]
                     else:
                         $ command = (potion, member, False, slot) if potion else ("inventory_use", (item_id, slot, member), False)
-                        $ give = [Hide("inventory_give"), Hide(owner), Return(command)]
+                        $ allowed = allowed and battle.available(potion or "inventory_use")
+                        $ give = [Hide("inventory_give")] + ([Hide(owner)] if owner else []) + [Return(command)]
                     button:
+                        id ("give_to_"+member)
                         xysize (350, 410)
                         background Solid("#352644")
                         hover_background Solid("#634475")
@@ -438,14 +447,21 @@ screen inventory_give(item_id, slot, sheet, owner, battle, potion):
                             text squad_display_name(member) size 34 color "#FFE4AA" xalign .5
                             if meter:
                                 $ title, current, maximum, tint = meter
-                                bar:
-                                    xysize (286, 20)
+                                $ symbol = "images/items/small/bread.webp" if item_database[item_id].get("edible") else combat_symbol("effects",title.lower())
+                                hbox:
                                     xalign .5
-                                    value current
-                                    range max(1, maximum)
-                                    left_bar Solid(tint)
-                                    right_bar Solid("#140E20")
+                                    spacing 10
+                                    add Transform(symbol,xysize=(46,46),fit="contain")
+                                    bar:
+                                        yalign .5
+                                        xysize (234, 20)
+                                        value current
+                                        range max(1, maximum)
+                                        left_bar Solid(tint)
+                                        right_bar Solid("#140E20")
                                 text "[title]  [current] / [maximum]" size 29 color tint xalign .5
+                            elif allowed:
+                                add Transform(combat_symbol("effects","tonic_"+tonic_catalog[item_id][0]),xysize=(56,56),fit="contain") xalign .5
                             elif not allowed:
                                 text (_("Уже подготовлено") if inventory_vitals(member, battle)["hp"] else _("Без сознания")) size 27 color "#BEACC8" xalign .5
             textbutton _("Назад") style "modal_action_button" xalign .5 action Hide("inventory_give")

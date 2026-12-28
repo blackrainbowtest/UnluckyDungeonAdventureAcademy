@@ -242,6 +242,15 @@ init python:
     build.classify('**/thumbs.db', None)
 
     ## Локальные копии проекта и сохранения от тестовых запусков.
+    # Keep development tools in the working copy only.
+    build.classify('docs/', None)
+    build.classify('game/tests/', None)
+    build.classify('game/debug/', None)
+    build.classify('**.psd', None)
+    build.classify('**.xcf', None)
+    build.classify('**.kra', None)
+    build.classify('**.tmp', None)
+    build.classify('**.log', None)
     build.classify('game/cache/codex-*/', None)
     build.classify('game/cache/computer-test-saves/', None)
 

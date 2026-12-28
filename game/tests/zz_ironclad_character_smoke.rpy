@@ -51,9 +51,9 @@ label ironclad_forgebreaker_smoke_start:
         for unit in squad_battle.living("enemy"):
             unit.update(hp=100, max_hp=100)
             unit["stats"].update({"def": 10, "vit": 0, "eva": 0})
-    $ ironclad_test_main["cell"] = (1, 1)
-    $ ironclad_test_side["cell"] = (0, 1)
-    $ ironclad_test_diagonal["cell"] = (0, 0)
+    $ ironclad_test_main.update(cell=(1, 1), cells=((1, 1),))
+    $ ironclad_test_side.update(cell=(0, 1), cells=((0, 1),))
+    $ ironclad_test_diagonal.update(cell=(0, 0), cells=((0, 0),))
     show screen squad_battle_scene(squad_battle)
     call screen squad_battle_controls(squad_battle)
     $ assert squad_battle.ally_turn(*_return)
