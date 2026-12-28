@@ -217,7 +217,7 @@
 | --- | --- | --- |
 | `vishap_combat_fast_attack.webp` | Короткий резкий бросок. | ✅ резерв |
 | `vishap_combat_heavy_attack.webp` | Мощный удар всей массой. | ✅ резерв |
-| `vishap_combat_critical.webp` | Пиковый момент точного удара. | — |
+| `vishap_combat_critical.webp` | Пиковый момент точного удара. | ✅ резерв |
 | `vishap_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
 | `vishap_combat_dodge.webp` | Уходит с линии удара. | ✅ |
 | `vishap_combat_frozen.webp` | Лёд сковал тело. | — |
