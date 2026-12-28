@@ -222,7 +222,7 @@
 | `acid_centipede_combat_fear.webp` | Пятится, сжимается от страха. | — ✅ |
 | `acid_centipede_combat_confused.webp` | Дезориентация, неуверенный разворот. | — ✅ |
 | `acid_centipede_combat_buff.webp` | Собранная поза, сияние усиления. | — |
-| `acid_centipede_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
+| `acid_centipede_combat_skill.webp` | Замах перед тяжёлым ударом. | ✅ |
 | `acid_centipede_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
 | `acid_centipede_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
 
