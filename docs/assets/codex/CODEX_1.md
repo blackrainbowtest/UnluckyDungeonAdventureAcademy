@@ -359,7 +359,7 @@
 | `moss_slug_combat_confused.webp` | Дезориентация, неуверенный разворот. | ✅ резерв |
 | `moss_slug_combat_buff.webp` | Собранная поза, сияние усиления. | ✅ резерв |
 | `moss_slug_combat_skill.webp` | Характерный приём вида по бестиарию. | ✅ резерв |
-| `moss_slug_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
+| `moss_slug_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | ✅ резерв |
 | `moss_slug_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
 
 ### `game/images/characters/cave_rat/sprites/combat/`
