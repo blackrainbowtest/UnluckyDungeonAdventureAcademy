@@ -201,7 +201,7 @@
 | `tonic_fire_resistance_large.webp` | Зелье огнестойкости · большое | — ✅ |
 | `tonic_ice_resistance.webp` | Зимнее тепло · малое | — ✅ |
 | `tonic_ice_resistance_medium.webp` | Зимнее тепло · среднее | — ✅ |
-| `tonic_ice_resistance_large.webp` | Зимнее тепло · большое | — |
+| `tonic_ice_resistance_large.webp` | Зимнее тепло · большое | — ✅ |
 
 ## Резервные позы монстров
 
