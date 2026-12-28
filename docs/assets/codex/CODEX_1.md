@@ -11,7 +11,7 @@
 
 - Начни с действующих спрайтов. Для персонажей используй общий промпт, описание героя и правила экспорта из [календаря](../CHARACTER_ART_DAILY_PLAN.md). Сохраняй лицо, костюм, масштаб и линию стоп. Для инструкторов нужен полный рост на прозрачном холсте 1024 × 1536. Для Найры следуй отдельному описанию в таблице.
 - Сверь боевые позы и портреты с [требованиями к врагам](../MISSING_ASSETS.md#L9). Для портрета сохрани детали боевого образа. Боевые фоны делай непрозрачными, 2560 × 1440, со свободным центром и ровным полом. Сохраняй камеру во всей серии одной арены.
-- Иконки экипировки рисуй на прозрачном холсте 256 × 256, без рамок и текста. Соблюдай цвет редкости. Для девяти заготовок кузницы используй прозрачный WebP 512 × 512 по образцу sword_blank.webp. Имена предложены по шаблону forge_blank_art. В отчёте укажи для каждой несколько точек удара (x, y) от верхнего левого угла. Подключение в forge_blank_kind остаётся отдельной задачей.
+- Иконки экипировки рисуй на прозрачном холсте 256 × 256, без рамок и текста. Соблюдай цвет редкости. Для девяти заготовок кузницы, которые пока заменяют иконки предметов, используй прозрачный WebP 512 × 512 по образцу sword_blank.webp. Имена предложены по шаблону forge_blank_art. В отчёте укажи для каждой несколько точек удара (x, y) от верхнего левого угла. Подключение в forge_blank_kind остаётся отдельной задачей.
 - Для обложек книг используй прозрачные PNG 384 × 512, для мисок — 512 × 512. Для кнопок журнала нужны прозрачные PNG 256 × 256.
 - Тебе также принадлежат шаблоны боевых поз из [строк 446–451](../MISSING_ASSETS.md#L446). Сверь недостающие сочетания с required_poses и combat_pose и перечисли дополнительные пути в отчёте. Не размножай все позы на всех героев автоматически.
 
@@ -166,41 +166,41 @@
 | `gear_arachnid_boots.webp` | gear arachnid boots | [MISSING_ASSETS](../MISSING_ASSETS.md#L449) |
 | `gear_arachnid_buckler.webp` | gear arachnid buckler | [MISSING_ASSETS](../MISSING_ASSETS.md#L449) |
 | `gear_arachnid_vest.webp` | gear arachnid vest | [MISSING_ASSETS](../MISSING_ASSETS.md#L449) |
-| `gear_azure_rapier.webp` | Тонкая рапира с синей эмалью на гарде. Синяя редкость. | [MISSING_ICONS](../MISSING_ICONS.md#L54), [MISSING_ASSETS](../MISSING_ASSETS.md#L158) |
-| `gear_basalt_vest.webp` | Жилет с тёмными базальтовыми пластинами. Фиолетовая редкость. | [MISSING_ICONS](../MISSING_ICONS.md#L55), [MISSING_ASSETS](../MISSING_ASSETS.md#L162) |
-| `gear_blue_legs.webp` | Поножи со вставками из синей стали. | [MISSING_ICONS](../MISSING_ICONS.md#L56), [MISSING_ASSETS](../MISSING_ASSETS.md#L185) |
-| `gear_blue_shoulders.webp` | Стальные наплечники с кристаллическими накладками. | [MISSING_ICONS](../MISSING_ICONS.md#L57), [MISSING_ASSETS](../MISSING_ASSETS.md#L186) |
-| `gear_blue_vest.webp` | Жилет с синими стальными пластинами. | [MISSING_ICONS](../MISSING_ICONS.md#L58), [MISSING_ASSETS](../MISSING_ASSETS.md#L184) |
-| `gear_bronze_charm.webp` | Янтарный оберег в бронзовой оправе. | [MISSING_ICONS](../MISSING_ICONS.md#L59), [MISSING_ASSETS](../MISSING_ASSETS.md#L176) |
-| `gear_bronze_helm.webp` | Бронзовый шлем с узкой прорезью. Зелёная редкость. | [MISSING_ICONS](../MISSING_ICONS.md#L60), [MISSING_ASSETS](../MISSING_ASSETS.md#L154) |
-| `gear_bronze_ring.webp` | Широкое бронзовое кольцо с янтарём. | [MISSING_ICONS](../MISSING_ICONS.md#L61), [MISSING_ASSETS](../MISSING_ASSETS.md#L177) |
-| `gear_bronze_shoulders.webp` | Пара широких наплечников на кожаных ремнях. | [MISSING_ICONS](../MISSING_ICONS.md#L62), [MISSING_ASSETS](../MISSING_ASSETS.md#L182) |
-| `gear_bronze_sword.webp` | Бронзовый меч с широкой гардой. | [MISSING_ICONS](../MISSING_ICONS.md#L63), [MISSING_ASSETS](../MISSING_ASSETS.md#L175) |
-| `gear_bronze_vest.webp` | Льняной жилет с бронзовыми пластинами. | [MISSING_ICONS](../MISSING_ICONS.md#L64), [MISSING_ASSETS](../MISSING_ASSETS.md#L180) |
-| `gear_darksteel_rapier.webp` | Тёмная рапира со светлой мифриловой кромкой. | [MISSING_ICONS](../MISSING_ICONS.md#L65), [MISSING_ASSETS](../MISSING_ASSETS.md#L187) |
-| `gear_echo_ring.webp` | Тёмное кольцо со светящейся зелёной полосой внутри. Золотая редкость. | [MISSING_ICONS](../MISSING_ICONS.md#L66), [MISSING_ASSETS](../MISSING_ASSETS.md#L169) |
-| `gear_ember_amulet.webp` | Амулет с тлеющим углём в металлической клетке. Фиолетовая редкость. | [MISSING_ICONS](../MISSING_ICONS.md#L67), [MISSING_ASSETS](../MISSING_ASSETS.md#L163) |
-| `gear_ember_ring.webp` | Мифриловое кольцо с рубином, светящимся как уголёк. | [MISSING_ICONS](../MISSING_ICONS.md#L68), [MISSING_ASSETS](../MISSING_ASSETS.md#L189) |
+| `gear_azure_rapier.webp` | Тонкая рапира с синей эмалью на гарде. Синяя редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L158) |
+| `gear_basalt_vest.webp` | Жилет с тёмными базальтовыми пластинами. Фиолетовая редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L162) |
+| `gear_blue_legs.webp` | Поножи со вставками из синей стали. | [MISSING_ASSETS](../MISSING_ASSETS.md#L185) |
+| `gear_blue_shoulders.webp` | Стальные наплечники с кристаллическими накладками. | [MISSING_ASSETS](../MISSING_ASSETS.md#L186) |
+| `gear_blue_vest.webp` | Жилет с синими стальными пластинами. | [MISSING_ASSETS](../MISSING_ASSETS.md#L184) |
+| `gear_bronze_charm.webp` | Янтарный оберег в бронзовой оправе. | [MISSING_ASSETS](../MISSING_ASSETS.md#L176) |
+| `gear_bronze_helm.webp` | Бронзовый шлем с узкой прорезью. Зелёная редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L154) |
+| `gear_bronze_ring.webp` | Широкое бронзовое кольцо с янтарём. | [MISSING_ASSETS](../MISSING_ASSETS.md#L177) |
+| `gear_bronze_shoulders.webp` | Пара широких наплечников на кожаных ремнях. | [MISSING_ASSETS](../MISSING_ASSETS.md#L182) |
+| `gear_bronze_sword.webp` | Бронзовый меч с широкой гардой. | [MISSING_ASSETS](../MISSING_ASSETS.md#L175) |
+| `gear_bronze_vest.webp` | Льняной жилет с бронзовыми пластинами. | [MISSING_ASSETS](../MISSING_ASSETS.md#L180) |
+| `gear_darksteel_rapier.webp` | Тёмная рапира со светлой мифриловой кромкой. | [MISSING_ASSETS](../MISSING_ASSETS.md#L187) |
+| `gear_echo_ring.webp` | Тёмное кольцо со светящейся зелёной полосой внутри. Золотая редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L169) |
+| `gear_ember_amulet.webp` | Амулет с тлеющим углём в металлической клетке. Фиолетовая редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L163) |
+| `gear_ember_ring.webp` | Мифриловое кольцо с рубином, светящимся как уголёк. | [MISSING_ASSETS](../MISSING_ASSETS.md#L189) |
 | `gear_guild_fists.webp` | gear guild fists | [MISSING_ASSETS](../MISSING_ASSETS.md#L449) |
 | `gear_guild_guard.webp` | gear guild guard | [MISSING_ASSETS](../MISSING_ASSETS.md#L449) |
 | `gear_guild_torch.webp` | gear guild torch | [MISSING_ASSETS](../MISSING_ASSETS.md#L449) |
-| `gear_hunters_gloves.webp` | Перчатки из мягкой кожи с широкими манжетами. Зелёная редкость. | [MISSING_ICONS](../MISSING_ICONS.md#L69), [MISSING_ASSETS](../MISSING_ASSETS.md#L157) |
-| `gear_leather_legs.webp` | Кожаные поножи с усиленными коленями. | [MISSING_ICONS](../MISSING_ICONS.md#L70), [MISSING_ASSETS](../MISSING_ASSETS.md#L181) |
-| `gear_leather_pack.webp` | Кожаный рюкзак на прочных ремнях. | [MISSING_ICONS](../MISSING_ICONS.md#L71), [MISSING_ASSETS](../MISSING_ASSETS.md#L179) |
-| `gear_moonweave_cloak.webp` | Сложенный плащ с серебряной тесьмой и лунным отливом. | [MISSING_ICONS](../MISSING_ICONS.md#L72), [MISSING_ASSETS](../MISSING_ASSETS.md#L188) |
-| `gear_moonweave_legs.webp` | Поножи из переливающейся ткани с гибкими вставками. Фиолетовая редкость. | [MISSING_ICONS](../MISSING_ICONS.md#L73), [MISSING_ASSETS](../MISSING_ASSETS.md#L164) |
-| `gear_nightmantle.webp` | Сложенная полупрозрачная мантия с дымчатым краем. Золотая редкость. | [MISSING_ICONS](../MISSING_ICONS.md#L74), [MISSING_ASSETS](../MISSING_ASSETS.md#L168) |
-| `gear_obsidian_shoulders.webp` | Пара чёрных обсидиановых наплечников с гранёной кромкой. Фиолетовая редкость. | [MISSING_ICONS](../MISSING_ICONS.md#L75), [MISSING_ASSETS](../MISSING_ASSETS.md#L165) |
-| `gear_prospectors_pack.webp` | Рюкзак старателя с мягкими ремнями и наружными карманами. Синяя редкость. | [MISSING_ICONS](../MISSING_ICONS.md#L76), [MISSING_ASSETS](../MISSING_ASSETS.md#L161) |
-| `gear_quartz_charm.webp` | Оберег с ледяным кварцем в серебряной проволоке. | [MISSING_ICONS](../MISSING_ICONS.md#L77), [MISSING_ASSETS](../MISSING_ASSETS.md#L183) |
-| `gear_quiet_prayer.png` | Иконка Венца тихой молитвы. | [MISSING_ICONS](../MISSING_ICONS.md#L78), [MISSING_ASSETS](../MISSING_ASSETS.md#L424) |
-| `gear_ranger_boots.webp` | Кожаные сапоги следопыта с цепкой подошвой. Зелёная редкость. | [MISSING_ICONS](../MISSING_ICONS.md#L79), [MISSING_ASSETS](../MISSING_ASSETS.md#L155) |
-| `gear_ranger_cloak.webp` | Сложенный плащ следопыта с плотной тихой подкладкой. | [MISSING_ICONS](../MISSING_ICONS.md#L80), [MISSING_ASSETS](../MISSING_ASSETS.md#L178) |
-| `gear_sapphire_ring.webp` | Серебряное кольцо с крупным синим сапфиром. Синяя редкость. | [MISSING_ICONS](../MISSING_ICONS.md#L81), [MISSING_ASSETS](../MISSING_ASSETS.md#L159) |
-| `gear_silver_buckler.webp` | Круглый щит с серебряной накладкой. Зелёная редкость. | [MISSING_ICONS](../MISSING_ICONS.md#L82), [MISSING_ASSETS](../MISSING_ASSETS.md#L156) |
-| `gear_starblade.webp` | Светлый клинок со светящейся линией вдоль лезвия. Золотая редкость. | [MISSING_ICONS](../MISSING_ICONS.md#L83), [MISSING_ASSETS](../MISSING_ASSETS.md#L166) |
-| `gear_suncrest_amulet.webp` | Золотой круглый амулет в форме солнечного венца. Золотая редкость. | [MISSING_ICONS](../MISSING_ICONS.md#L84), [MISSING_ASSETS](../MISSING_ASSETS.md#L167) |
-| `gear_watch_cloak.webp` | Сложенный плащ дозорного с двойной подкладкой. Синяя редкость. | [MISSING_ICONS](../MISSING_ICONS.md#L85), [MISSING_ASSETS](../MISSING_ASSETS.md#L160) |
+| `gear_hunters_gloves.webp` | Перчатки из мягкой кожи с широкими манжетами. Зелёная редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L157) |
+| `gear_leather_legs.webp` | Кожаные поножи с усиленными коленями. | [MISSING_ASSETS](../MISSING_ASSETS.md#L181) |
+| `gear_leather_pack.webp` | Кожаный рюкзак на прочных ремнях. | [MISSING_ASSETS](../MISSING_ASSETS.md#L179) |
+| `gear_moonweave_cloak.webp` | Сложенный плащ с серебряной тесьмой и лунным отливом. | [MISSING_ASSETS](../MISSING_ASSETS.md#L188) |
+| `gear_moonweave_legs.webp` | Поножи из переливающейся ткани с гибкими вставками. Фиолетовая редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L164) |
+| `gear_nightmantle.webp` | Сложенная полупрозрачная мантия с дымчатым краем. Золотая редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L168) |
+| `gear_obsidian_shoulders.webp` | Пара чёрных обсидиановых наплечников с гранёной кромкой. Фиолетовая редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L165) |
+| `gear_prospectors_pack.webp` | Рюкзак старателя с мягкими ремнями и наружными карманами. Синяя редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L161) |
+| `gear_quartz_charm.webp` | Оберег с ледяным кварцем в серебряной проволоке. | [MISSING_ASSETS](../MISSING_ASSETS.md#L183) |
+| `gear_quiet_prayer.png` | Иконка Венца тихой молитвы. | [MISSING_ASSETS](../MISSING_ASSETS.md#L424) |
+| `gear_ranger_boots.webp` | Кожаные сапоги следопыта с цепкой подошвой. Зелёная редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L155) |
+| `gear_ranger_cloak.webp` | Сложенный плащ следопыта с плотной тихой подкладкой. | [MISSING_ASSETS](../MISSING_ASSETS.md#L178) |
+| `gear_sapphire_ring.webp` | Серебряное кольцо с крупным синим сапфиром. Синяя редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L159) |
+| `gear_silver_buckler.webp` | Круглый щит с серебряной накладкой. Зелёная редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L156) |
+| `gear_starblade.webp` | Светлый клинок со светящейся линией вдоль лезвия. Золотая редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L166) |
+| `gear_suncrest_amulet.webp` | Золотой круглый амулет в форме солнечного венца. Золотая редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L167) |
+| `gear_watch_cloak.webp` | Сложенный плащ дозорного с двойной подкладкой. Синяя редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L160) |
 
 ### `game/images/locations/battle/`
 
@@ -212,43 +212,43 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `academy_arena_day.webp` | Боевая площадка — арена академии, свободный центр под бойцов · день | [MISSING_BACKGROUNDS](../MISSING_BACKGROUNDS.md#L8) |
-| `academy_arena_evening.webp` | Боевая площадка — арена академии, свободный центр под бойцов · вечер | [MISSING_BACKGROUNDS](../MISSING_BACKGROUNDS.md#L9) |
-| `academy_arena_morning.webp` | Боевая площадка — арена академии, свободный центр под бойцов · рассвет | [MISSING_BACKGROUNDS](../MISSING_BACKGROUNDS.md#L7) |
-| `academy_arena_night.webp` | Боевая площадка — арена академии, свободный центр под бойцов · ночь | [MISSING_BACKGROUNDS](../MISSING_BACKGROUNDS.md#L10) |
+| `academy_arena_day.webp` | Боевая площадка — арена академии, свободный центр под бойцов · день | — |
+| `academy_arena_evening.webp` | Боевая площадка — арена академии, свободный центр под бойцов · вечер | — |
+| `academy_arena_morning.webp` | Боевая площадка — арена академии, свободный центр под бойцов · рассвет | — |
+| `academy_arena_night.webp` | Боевая площадка — арена академии, свободный центр под бойцов · ночь | — |
 
 ### `game/images/locations/battle/beginner_forest_edge/`
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `beginner_forest_edge_day.webp` | Боевая площадка — опушка Леса новичков, свободный центр под бойцов · день | [MISSING_BACKGROUNDS](../MISSING_BACKGROUNDS.md#L12) |
-| `beginner_forest_edge_evening.webp` | Боевая площадка — опушка Леса новичков, свободный центр под бойцов · вечер | [MISSING_BACKGROUNDS](../MISSING_BACKGROUNDS.md#L13) |
-| `beginner_forest_edge_morning.webp` | Боевая площадка — опушка Леса новичков, свободный центр под бойцов · рассвет | [MISSING_BACKGROUNDS](../MISSING_BACKGROUNDS.md#L11) |
-| `beginner_forest_edge_night.webp` | Боевая площадка — опушка Леса новичков, свободный центр под бойцов · ночь | [MISSING_BACKGROUNDS](../MISSING_BACKGROUNDS.md#L14) |
+| `beginner_forest_edge_day.webp` | Боевая площадка — опушка Леса новичков, свободный центр под бойцов · день | — |
+| `beginner_forest_edge_evening.webp` | Боевая площадка — опушка Леса новичков, свободный центр под бойцов · вечер | — |
+| `beginner_forest_edge_morning.webp` | Боевая площадка — опушка Леса новичков, свободный центр под бойцов · рассвет | — |
+| `beginner_forest_edge_night.webp` | Боевая площадка — опушка Леса новичков, свободный центр под бойцов · ночь | — |
 
 ### `game/images/locations/battle/beginner_forest_stream/`
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `beginner_forest_stream_day.webp` | Боевая площадка — берег ручья, свободный центр под бойцов · день | [MISSING_BACKGROUNDS](../MISSING_BACKGROUNDS.md#L16) |
-| `beginner_forest_stream_evening.webp` | Боевая площадка — берег ручья, свободный центр под бойцов · вечер | [MISSING_BACKGROUNDS](../MISSING_BACKGROUNDS.md#L17) |
-| `beginner_forest_stream_morning.webp` | Боевая площадка — берег ручья, свободный центр под бойцов · рассвет | [MISSING_BACKGROUNDS](../MISSING_BACKGROUNDS.md#L15) |
-| `beginner_forest_stream_night.webp` | Боевая площадка — берег ручья, свободный центр под бойцов · ночь | [MISSING_BACKGROUNDS](../MISSING_BACKGROUNDS.md#L18) |
+| `beginner_forest_stream_day.webp` | Боевая площадка — берег ручья, свободный центр под бойцов · день | — |
+| `beginner_forest_stream_evening.webp` | Боевая площадка — берег ручья, свободный центр под бойцов · вечер | — |
+| `beginner_forest_stream_morning.webp` | Боевая площадка — берег ручья, свободный центр под бойцов · рассвет | — |
+| `beginner_forest_stream_night.webp` | Боевая площадка — берег ручья, свободный центр под бойцов · ночь | — |
 
 ### `game/images/locations/battle/beginner_spider_hollow/`
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `beginner_spider_hollow.webp` | Боевая площадка — Паучья ложбина, свободный центр под бойцов | [MISSING_BACKGROUNDS](../MISSING_BACKGROUNDS.md#L19) |
+| `beginner_spider_hollow.webp` | Боевая площадка — Паучья ложбина, свободный центр под бойцов | — |
 
 ### `game/images/locations/battle/beginner_watchpost/`
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `beginner_watchpost_day.webp` | Боевая площадка — лесная сторожка, свободный центр под бойцов · день | [MISSING_BACKGROUNDS](../MISSING_BACKGROUNDS.md#L21) |
-| `beginner_watchpost_evening.webp` | Боевая площадка — лесная сторожка, свободный центр под бойцов · вечер | [MISSING_BACKGROUNDS](../MISSING_BACKGROUNDS.md#L22) |
-| `beginner_watchpost_morning.webp` | Боевая площадка — лесная сторожка, свободный центр под бойцов · рассвет | [MISSING_BACKGROUNDS](../MISSING_BACKGROUNDS.md#L20) |
-| `beginner_watchpost_night.webp` | Боевая площадка — лесная сторожка, свободный центр под бойцов · ночь | [MISSING_BACKGROUNDS](../MISSING_BACKGROUNDS.md#L23) |
+| `beginner_watchpost_day.webp` | Боевая площадка — лесная сторожка, свободный центр под бойцов · день | — |
+| `beginner_watchpost_evening.webp` | Боевая площадка — лесная сторожка, свободный центр под бойцов · вечер | — |
+| `beginner_watchpost_morning.webp` | Боевая площадка — лесная сторожка, свободный центр под бойцов · рассвет | — |
+| `beginner_watchpost_night.webp` | Боевая площадка — лесная сторожка, свободный центр под бойцов · ночь | — |
 
 ### `game/images/locations/battle/`
 
@@ -260,7 +260,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `boss_room.webp` | Боевая площадка — зал босса, свободный центр под бойцов | [MISSING_BACKGROUNDS](../MISSING_BACKGROUNDS.md#L24) |
+| `boss_room.webp` | Боевая площадка — зал босса, свободный центр под бойцов | — |
 
 ### `game/images/locations/battle/`
 
@@ -272,7 +272,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `cave.webp` | Боевая площадка — пещера, свободный центр под бойцов | [MISSING_BACKGROUNDS](../MISSING_BACKGROUNDS.md#L25) |
+| `cave.webp` | Боевая площадка — пещера, свободный центр под бойцов | — |
 
 ### `game/images/locations/battle/`
 
@@ -284,22 +284,22 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `forest_day.webp` | Боевая площадка — лесная поляна, свободный центр под бойцов · день | [MISSING_BACKGROUNDS](../MISSING_BACKGROUNDS.md#L27) |
-| `forest_evening.webp` | Боевая площадка — лесная поляна, свободный центр под бойцов · вечер | [MISSING_BACKGROUNDS](../MISSING_BACKGROUNDS.md#L28) |
-| `forest_morning.webp` | Боевая площадка — лесная поляна, свободный центр под бойцов · рассвет | [MISSING_BACKGROUNDS](../MISSING_BACKGROUNDS.md#L26) |
-| `forest_night.webp` | Боевая площадка — лесная поляна, свободный центр под бойцов · ночь | [MISSING_BACKGROUNDS](../MISSING_BACKGROUNDS.md#L29) |
+| `forest_day.webp` | Боевая площадка — лесная поляна, свободный центр под бойцов · день | — |
+| `forest_evening.webp` | Боевая площадка — лесная поляна, свободный центр под бойцов · вечер | — |
+| `forest_morning.webp` | Боевая площадка — лесная поляна, свободный центр под бойцов · рассвет | — |
+| `forest_night.webp` | Боевая площадка — лесная поляна, свободный центр под бойцов · ночь | — |
 
 ### `game/images/locations/battle/sewer_corridor/`
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `sewer_corridor.webp` | Боевая площадка — канализация, свободный центр под бойцов | [MISSING_BACKGROUNDS](../MISSING_BACKGROUNDS.md#L30) |
+| `sewer_corridor.webp` | Боевая площадка — канализация, свободный центр под бойцов | — |
 
 ### `game/images/locations/battle/sewer_weaver_nest/`
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `sewer_weaver_nest.webp` | Боевая площадка — гнездо Ткачихи, свободный центр под бойцов | [MISSING_BACKGROUNDS](../MISSING_BACKGROUNDS.md#L31) |
+| `sewer_weaver_nest.webp` | Боевая площадка — гнездо Ткачихи, свободный центр под бойцов | — |
 
 ### `game/images/locations/battle/`
 
@@ -311,7 +311,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `stone_dungeon.webp` | Боевая площадка — учебное подземелье, свободный центр под бойцов | [MISSING_BACKGROUNDS](../MISSING_BACKGROUNDS.md#L32) |
+| `stone_dungeon.webp` | Боевая площадка — учебное подземелье, свободный центр под бойцов | — |
 
 ### `game/images/ui/books/`
 
@@ -326,24 +326,24 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `ash_salamander.webp` | Портрет для энциклопедии — Пепельная саламандра Крупный план для портрета. | [MISSING_ICONS](../MISSING_ICONS.md#L162), [MISSING_ASSETS](../MISSING_ASSETS.md#L30) |
-| `basalt_construct.webp` | Портрет для энциклопедии — Базальтовый голем Крупный план для портрета. | [MISSING_ICONS](../MISSING_ICONS.md#L163), [MISSING_ASSETS](../MISSING_ASSETS.md#L21) |
-| `cave_bat.webp` | Портрет для энциклопедии — Пещерная летучая мышь | [MISSING_ICONS](../MISSING_ICONS.md#L164) |
-| `sewer_weaver.webp` | Портрет для энциклопедии — Ткачиха стоков | [MISSING_ICONS](../MISSING_ICONS.md#L165) |
+| `ash_salamander.webp` | Портрет для энциклопедии — Пепельная саламандра Крупный план для портрета. | [MISSING_ASSETS](../MISSING_ASSETS.md#L30) |
+| `basalt_construct.webp` | Портрет для энциклопедии — Базальтовый голем Крупный план для портрета. | [MISSING_ASSETS](../MISSING_ASSETS.md#L21) |
+| `cave_bat.webp` | Портрет для энциклопедии — Пещерная летучая мышь | — |
+| `sewer_weaver.webp` | Портрет для энциклопедии — Ткачиха стоков | — |
 
 ### `game/images/ui/forge/`
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `amulet_blank.webp` | Заготовка для кузницы, амулет (предложенное имя) | [MINIGAME_ART](../MINIGAME_ART.md#L5) |
-| `bag_blank.webp` | Заготовка для кузницы, сумка (предложенное имя) | [MINIGAME_ART](../MINIGAME_ART.md#L5) |
-| `boots_blank.webp` | Заготовка для кузницы, обувь (предложенное имя) | [MINIGAME_ART](../MINIGAME_ART.md#L5) |
-| `cloak_blank.webp` | Заготовка для кузницы, плащ (предложенное имя) | [MINIGAME_ART](../MINIGAME_ART.md#L5) |
-| `gloves_blank.webp` | Заготовка для кузницы, перчатки (предложенное имя) | [MINIGAME_ART](../MINIGAME_ART.md#L5) |
-| `greaves_blank.webp` | Заготовка для кузницы, поножи (предложенное имя) | [MINIGAME_ART](../MINIGAME_ART.md#L5) |
-| `ring_blank.webp` | Заготовка для кузницы, кольцо (предложенное имя) | [MINIGAME_ART](../MINIGAME_ART.md#L5) |
-| `shield_blank.webp` | Заготовка для кузницы, щит (предложенное имя) | [MINIGAME_ART](../MINIGAME_ART.md#L5) |
-| `shoulders_blank.webp` | Заготовка для кузницы, наплечники (предложенное имя) | [MINIGAME_ART](../MINIGAME_ART.md#L5) |
+| `amulet_blank.webp` | Заготовка для кузницы, амулет (предложенное имя) | — |
+| `bag_blank.webp` | Заготовка для кузницы, сумка (предложенное имя) | — |
+| `boots_blank.webp` | Заготовка для кузницы, обувь (предложенное имя) | — |
+| `cloak_blank.webp` | Заготовка для кузницы, плащ (предложенное имя) | — |
+| `gloves_blank.webp` | Заготовка для кузницы, перчатки (предложенное имя) | — |
+| `greaves_blank.webp` | Заготовка для кузницы, поножи (предложенное имя) | — |
+| `ring_blank.webp` | Заготовка для кузницы, кольцо (предложенное имя) | — |
+| `shield_blank.webp` | Заготовка для кузницы, щит (предложенное имя) | — |
+| `shoulders_blank.webp` | Заготовка для кузницы, наплечники (предложенное имя) | — |
 
 ### `game/images/ui/hud/`
 

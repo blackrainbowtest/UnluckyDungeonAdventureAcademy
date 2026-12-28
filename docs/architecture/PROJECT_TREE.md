@@ -15,10 +15,13 @@
 │   │   ├── MODULE_DEPENDENCIES.md
 │   │   └── PROJECT_TREE.md
 │   ├── assets/
+│   │   ├── codex/
+│   │   │   ├── CODEX_1.md
+│   │   │   ├── CODEX_2.md
+│   │   │   └── CODEX_3.md
 │   │   ├── ACADEMY_INSTRUCTORS.md
+│   │   ├── CHARACTER_ART_DAILY_PLAN.md
 │   │   ├── MISSING_ASSETS.md
-│   │   ├── MISSING_BACKGROUNDS.md
-│   │   ├── MISSING_ICONS.md
 │   │   └── MISSING_EMOTIONS.md
 │   ├── design/
 │   │   ├── udaa_daily_routine.md
