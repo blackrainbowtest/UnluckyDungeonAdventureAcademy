@@ -205,7 +205,7 @@
 | `stone_guardian_combat_burning.webp` | Пламя по краям силуэта. | ✅ |
 | `stone_guardian_combat_poisoned.webp` | Судорога, зеленоватая дымка. | ✅ |
 | `stone_guardian_combat_fear.webp` | Пятится, сжимается от страха. | ✅ |
-| `stone_guardian_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
+| `stone_guardian_combat_confused.webp` | Дезориентация, неуверенный разворот. | ✅ |
 | `stone_guardian_combat_buff.webp` | Собранная поза, сияние усиления. | — |
 | `stone_guardian_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
 | `stone_guardian_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
