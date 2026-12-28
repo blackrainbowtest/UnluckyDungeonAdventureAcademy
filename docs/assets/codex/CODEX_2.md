@@ -207,7 +207,7 @@
 | `stone_guardian_combat_fear.webp` | Пятится, сжимается от страха. | ✅ |
 | `stone_guardian_combat_confused.webp` | Дезориентация, неуверенный разворот. | ✅ |
 | `stone_guardian_combat_buff.webp` | Собранная поза, сияние усиления. | — |
-| `stone_guardian_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
+| `stone_guardian_combat_skill.webp` | Характерный приём вида по бестиарию. | ✅ |
 | `stone_guardian_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
 | `stone_guardian_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
 
