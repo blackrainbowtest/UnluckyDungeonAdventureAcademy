@@ -25,6 +25,8 @@ screen starter_cave_actions(interactive=True):
             xfill True
             spacing 9
             text renpy.translate_string(room["name"]) style "starter_cave_finding_status" size 43
+            if interactive and not equipment_lock_hint():
+                textbutton _("Экипировка") style "inventory_tab_button" text_size 30 xfill True action Show("nyra_character_sheet", initial_tab="equipment")
             if room.get("boss") and starter_cave_state["completed"]:
                 text _("Пещера пройдена") id "starter_cave_completed" style "starter_cave_finding_status" color "#a6e2b9"
             elif total_bosses>1:

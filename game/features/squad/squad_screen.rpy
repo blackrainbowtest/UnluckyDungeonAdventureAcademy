@@ -46,7 +46,7 @@ screen nyra_squad_contents(panel_width, panel_height):
 
         if locked:
             $ restriction = renpy.translate_string(squad_lock_hint())
-            text (renpy.translate_string(_("Состав, позиции, прокачка и снаряжение спутников заблокированы.")) + " " + restriction) xalign 0.5 ypos 490 size 30 color "#FFD992"
+            text (renpy.translate_string(_("Состав, позиции и прокачка спутников заблокированы.")) + " " + restriction) xalign 0.5 ypos 490 size 30 color "#FFD992"
         if squad_view["picker"] is not None:
             use squad_picker(squad_view, panel_width, panel_height)
         else:

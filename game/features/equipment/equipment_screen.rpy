@@ -48,7 +48,7 @@ transform equipment_connection_glow:
 
 screen nyra_equipment_contents(sheet, panel_width, panel_height, owner="nyra"):
     $ loadout = equipment_loadout(owner)
-    $ gear_lock = squad_lock_hint() if owner != "nyra" else None
+    $ gear_lock = equipment_lock_hint()
     fixed:
         pos (42, 218)
         xysize (1140, 924)
