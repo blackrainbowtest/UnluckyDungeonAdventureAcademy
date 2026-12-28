@@ -384,4 +384,4 @@
 
 - Сцена `web_morning` вызывает общий `shower_interlude` из [контроллера отдыха](../../../game/world/rest_controller.rpy). Отдельная иллюстрация для этой сцены не требуется.
 - Проверь [динамические ключи](../../../game/features/combat/squad_battle_screen.rpy#L716) значков эффектов `tonic_*`. Это отдельные значки для боя, не флаконы из инвентаря.
-- Для [сдачи поручения](../../../game/world/location_hud.rpy#L54) сверить возможность переименования старой иконки в `academy_library_report.webp` без новой генерации.
+- Для [сдачи поручения](../../../game/world/location_hud.rpy#L54) используется свиток с галочкой `academy_library_report.webp`.
