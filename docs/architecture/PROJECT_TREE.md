@@ -18,7 +18,8 @@
 │   │   ├── codex/
 │   │   │   ├── CODEX_1.md
 │   │   │   ├── CODEX_2.md
-│   │   │   └── CODEX_3.md
+│   │   │   ├── CODEX_3.md
+│   │   │   └── CODEX_4.md
 │   │   ├── ACADEMY_INSTRUCTORS.md
 │   │   ├── CHARACTER_ART_DAILY_PLAN.md
 │   │   ├── MISSING_ASSETS.md
