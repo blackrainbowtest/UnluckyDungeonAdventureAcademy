@@ -346,7 +346,7 @@
 | --- | --- | --- |
 | `moss_slug_combat_fast_attack.webp` | Короткий резкий бросок. | ✅ резерв |
 | `moss_slug_combat_heavy_attack.webp` | Мощный удар всей массой. | ✅ резерв |
-| `moss_slug_combat_critical.webp` | Пиковый момент точного удара. | — |
+| `moss_slug_combat_critical.webp` | Пиковый момент точного удара. | ✅ резерв |
 | `moss_slug_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
 | `moss_slug_combat_dodge.webp` | Уходит с линии удара. | — |
 | `moss_slug_combat_frozen.webp` | Лёд сковал тело. | — |
