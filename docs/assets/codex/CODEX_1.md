@@ -224,7 +224,7 @@
 | `cave_beetle_combat_burning.webp` | Пламя по краям силуэта. | ✅ резерв |
 | `cave_beetle_combat_poisoned.webp` | Судорога, зеленоватая дымка. | ✅ резерв |
 | `cave_beetle_combat_fear.webp` | Пятится, сжимается от страха. | ✅ резерв |
-| `cave_beetle_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
+| `cave_beetle_combat_confused.webp` | Дезориентация, неуверенный разворот. | ✅ резерв |
 | `cave_beetle_combat_buff.webp` | Собранная поза, сияние усиления. | — |
 | `cave_beetle_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
 | `cave_beetle_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
