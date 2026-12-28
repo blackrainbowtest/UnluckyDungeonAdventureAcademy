@@ -279,7 +279,7 @@
 | Файл | Что создать | Источник |
 | --- | --- | --- |
 | `slime_combat_fast_attack.webp` | Короткий резкий бросок. | ✅ резерв |
-| `slime_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
+| `slime_combat_heavy_attack.webp` | Мощный удар всей массой. | ✅ резерв |
 | `slime_combat_critical.webp` | Пиковый момент точного удара. | — |
 | `slime_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
 | `slime_combat_dodge.webp` | Уходит с линии удара. | — |
