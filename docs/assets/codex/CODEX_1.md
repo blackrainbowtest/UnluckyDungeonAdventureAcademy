@@ -114,7 +114,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `crystal_crab_combat_attack.webp` | Выпад в сторону цели. | — |
+| `crystal_crab_combat_attack.webp` | Выпад в сторону цели. | — ✅ |
 | `crystal_crab_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — |
 | `crystal_crab_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — |
 | `crystal_crab_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
