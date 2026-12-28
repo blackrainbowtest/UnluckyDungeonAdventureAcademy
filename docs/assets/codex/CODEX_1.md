@@ -36,7 +36,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `ironclad_inspecting_weapon.webp` | **Подключить.** Осматривает повреждённый клинок Найры перед починкой, держит за рукоять, взгляд следит за кромкой, оружие без следов огня. | [CHARACTER_ART_DAILY_PLAN](../CHARACTER_ART_DAILY_PLAN.md#L146) |
+| `ironclad_inspecting_weapon.webp` | **Подключить.** Осматривает повреждённый клинок Найры перед починкой, держит за рукоять, взгляд следит за кромкой, оружие без следов огня. | [CHARACTER_ART_DAILY_PLAN](../CHARACTER_ART_DAILY_PLAN.md#L146) ✅ Готово |
 
 ### `game/images/characters/nyra/sprites/special/`
 
