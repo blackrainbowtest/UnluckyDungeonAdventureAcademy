@@ -44,7 +44,7 @@
 | Файл | Что создать | Источник |
 | --- | --- | --- |
 | `vishap.webp` | Голова Вишапа на основе боевого образа. | ✅ |
-| `shade_hound.webp` | Силуэт головы Тени гончей. | — |
+| `shade_hound.webp` | Силуэт головы Тени гончей. | ✅ |
 
 ### `game/images/characters/vishap/sprites/combat/`
 
