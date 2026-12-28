@@ -306,7 +306,7 @@
 | `sporecap_combat_fast_attack.webp` | Короткий резкий бросок. | ✅ резерв |
 | `sporecap_combat_heavy_attack.webp` | Мощный удар всей массой. | ✅ резерв |
 | `sporecap_combat_critical.webp` | Пиковый момент точного удара. | ✅ резерв |
-| `sporecap_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
+| `sporecap_combat_defend.webp` | Прикрывает уязвимую часть тела. | ✅ резерв |
 | `sporecap_combat_dodge.webp` | Уходит с линии удара. | ✅ |
 | `sporecap_combat_frozen.webp` | Лёд сковал тело. | ✅ |
 | `sporecap_combat_webbed.webp` | Паутина стягивает конечности. | ✅ |
