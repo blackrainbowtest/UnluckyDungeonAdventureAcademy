@@ -288,7 +288,7 @@
 | `slime_combat_entangled.webp` | Щупальца удерживают корпус. | ✅ резерв |
 | `slime_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | ✅ резерв |
 | `slime_combat_burning.webp` | Пламя по краям силуэта. | ✅ резерв |
-| `slime_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
+| `slime_combat_poisoned.webp` | Судорога, зеленоватая дымка. | ✅ резерв |
 | `slime_combat_fear.webp` | Пятится, сжимается от страха. | — |
 | `slime_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
 | `slime_combat_buff.webp` | Собранная поза, сияние усиления. | — |
