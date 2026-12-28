@@ -313,7 +313,7 @@
 | `sporecap_combat_entangled.webp` | Щупальца удерживают корпус. | — |
 | `sporecap_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | ✅ |
 | `sporecap_combat_burning.webp` | Пламя по краям силуэта. | ✅ |
-| `sporecap_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
+| `sporecap_combat_poisoned.webp` | Судорога, зеленоватая дымка. | ✅ |
 | `sporecap_combat_fear.webp` | Пятится, сжимается от страха. | — |
 | `sporecap_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
 | `sporecap_combat_buff.webp` | Собранная поза, сияние усиления. | — |
