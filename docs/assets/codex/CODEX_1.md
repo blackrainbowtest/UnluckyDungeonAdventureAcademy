@@ -267,7 +267,7 @@
 | `cave_mimic_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
 | `cave_mimic_combat_burning.webp` | Пламя по краям силуэта. | ✅ резерв |
 | `cave_mimic_combat_poisoned.webp` | Судорога, зеленоватая дымка. | ✅ резерв |
-| `cave_mimic_combat_fear.webp` | Пятится, сжимается от страха. | — |
+| `cave_mimic_combat_fear.webp` | Пятится, сжимается от страха. | ✅ резерв |
 | `cave_mimic_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
 | `cave_mimic_combat_buff.webp` | Собранная поза, сияние усиления. | — |
 | `cave_mimic_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
