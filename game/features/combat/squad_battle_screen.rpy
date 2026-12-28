@@ -707,7 +707,7 @@ screen squad_battle_controls(battle):
                                         for action, item_id, count in carried:
                                             use combat_item_row(item_id, count, SetField(battle, "target_mode", action),
                                                                 "squad_action_" + action, battle.available(action))
-                            if not battle.formation_rules:
+                            if battle.actor == "nyra":
                                 textbutton _("Инвентарь"):
                                     id "squad_full_inventory"
                                     style "combat_command"
