@@ -331,7 +331,7 @@
 | `blade_stalker_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
 | `blade_stalker_combat_dodge.webp` | Уходит с линии удара. | ✅ |
 | `blade_stalker_combat_frozen.webp` | Лёд сковал тело. | — |
-| `blade_stalker_combat_webbed.webp` | Паутина стягивает конечности. | — |
+| `blade_stalker_combat_webbed.webp` | Паутина стягивает конечности. | ✅ |
 | `blade_stalker_combat_entangled.webp` | Щупальца удерживают корпус. | — |
 | `blade_stalker_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
 | `blade_stalker_combat_burning.webp` | Пламя по краям силуэта. | — |
