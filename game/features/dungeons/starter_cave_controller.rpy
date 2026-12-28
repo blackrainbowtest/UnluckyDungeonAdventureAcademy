@@ -176,6 +176,10 @@ label starter_cave_explore:
     jump starter_cave_explore
 
 label starter_cave_ambush:
+    window hide None
+    show screen dungeon_encounter_glimpse(cave_target)
+    pause 1.2
+    hide screen dungeon_encounter_glimpse
     $ cave_injured = dungeon_wounded()
     if cave_injured:
         $ cave_warning = renpy.translate_string(_("Засада! Мало здоровья")) + "\n" + "\n".join(cave_injured)

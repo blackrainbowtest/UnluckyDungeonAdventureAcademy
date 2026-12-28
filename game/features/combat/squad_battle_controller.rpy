@@ -81,6 +81,12 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
     return squad_outcome
 
 label dungeon_combat(monster_id, starting_hp=None, difficulty=1, route_risk=None, support=(), background_kind=None, roster=None, reward_kind=None, patron=None):
+    # Regular cave, web and training encounters already show the leader on the map.
+    if reward_kind in ("patrol", "story", "field", "sewer"):
+        window hide None
+        show screen dungeon_encounter_glimpse(monster_id, background_kind, reward_kind)
+        pause 1.2
+        hide screen dungeon_encounter_glimpse
     $ squad_battle_rewards = ()
     $ combat_pickpockets = ()
     call dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, support, background_kind, roster, reward_kind, patron) from dungeon_after_squad_combat

@@ -52,18 +52,39 @@ define web_floor = {
     "queen":dict(map_pos=(150,-300),links={"back":"nest"},boss=True),
 }
 
+screen dungeon_room_subject(enemy_id, room_x=1410):
+    $ lift = dungeon_room_clearance.get(enemy_id, 0)
+    $ body_width = dungeon_room_profiles.get(enemy_id, (None, 800))[1]
+    $ shadow_span = round(body_width * (.46 if lift else .79))
+    add SquadGroundShadow(shadow_span) xcenter room_x ycenter 1042
+    add dungeon_room_figure(enemy_id):
+        xcenter room_x
+        ypos (1060 - lift)
+        yanchor 1.0
+        id "dungeon_room_enemy"
+
+# Direct encounters have no exploration screen. Keep story backgrounds intact.
+screen dungeon_encounter_glimpse(enemy_id, arena=None, encounter=None):
+    zorder 148
+    if encounter == "field":
+        if arena == "beginner_forest_stream":
+            add "beginner_stream_bg"
+        elif arena == "beginner_spider_hollow":
+            add "beginner_spider_hollow_bg"
+        else:
+            add "beginner_forest_bg"
+    elif encounter in ("story", "patrol"):
+        if arena == "forest":
+            add "beginner_forest_bg"
+        else:
+            add "images/locations/dungeons/plain_forward.webp" xysize (config.screen_width, config.screen_height)
+    if encounter is not None:
+        add "nyra holding_map" at nyra_courtyard_position
+    use dungeon_room_subject(enemy_id)
+
 screen dungeon_room_map(rooms, current_room, id_prefix, markers=None, enemy_id=None):
     if enemy_id:
-        $ room_x = 1140 if id_prefix == "web" else 1410
-        $ lift = dungeon_room_clearance.get(enemy_id, 0)
-        $ body_width = dungeon_room_profiles.get(enemy_id, (None, 800))[1]
-        $ shadow_span = round(body_width * (.46 if lift else .79))
-        add SquadGroundShadow(shadow_span) xcenter room_x ycenter 1042
-        add dungeon_room_figure(enemy_id):
-            xcenter room_x
-            ypos (1060 - lift)
-            yanchor 1.0
-            id "dungeon_room_enemy"
+        use dungeon_room_subject(enemy_id, 1140 if id_prefix == "web" else 1410)
     button:
         id (id_prefix+"_map_open")
         align (.025,.5)
