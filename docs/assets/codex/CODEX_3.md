@@ -116,7 +116,7 @@
 | Файл | Что создать | Источник |
 | --- | --- | --- |
 | `silk_spider_combat.webp` | Боевой спрайт silk_spider | [MISSING_ASSETS](../MISSING_ASSETS.md#L451) ✅ |
-| `silk_spider_combat_attack.webp` | Выпад в сторону цели. | — |
+| `silk_spider_combat_attack.webp` | Выпад в сторону цели. | — ✅ |
 | `silk_spider_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — |
 | `silk_spider_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — |
 | `silk_spider_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
