@@ -176,7 +176,7 @@
 | `tonic_armor_penetration_medium.webp` | Кислотный клинок · среднее | — ✅ |
 | `tonic_armor_penetration_large.webp` | Кислотный клинок · большое | — ✅ |
 | `tonic_magic_penetration.webp` | Разрыв чар · малое | — ✅ |
-| `tonic_magic_penetration_medium.webp` | Разрыв чар · среднее | — |
+| `tonic_magic_penetration_medium.webp` | Разрыв чар · среднее | — ✅ |
 | `tonic_magic_penetration_large.webp` | Разрыв чар · большое | — |
 | `tonic_block_chance.webp` | Несокрушимость · малое | — |
 | `tonic_block_chance_medium.webp` | Несокрушимость · среднее | — |
