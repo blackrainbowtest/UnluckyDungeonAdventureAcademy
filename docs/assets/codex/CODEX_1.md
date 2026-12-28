@@ -287,7 +287,7 @@
 | `slime_combat_webbed.webp` | Паутина стягивает конечности. | ✅ резерв |
 | `slime_combat_entangled.webp` | Щупальца удерживают корпус. | ✅ резерв |
 | `slime_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | ✅ резерв |
-| `slime_combat_burning.webp` | Пламя по краям силуэта. | — |
+| `slime_combat_burning.webp` | Пламя по краям силуэта. | ✅ резерв |
 | `slime_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
 | `slime_combat_fear.webp` | Пятится, сжимается от страха. | — |
 | `slime_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
