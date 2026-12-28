@@ -329,45 +329,48 @@ transform squad_status_motion(seconds, rise, margin, drift, reaction):
         ease seconds yzoom 1.0 yoffset 0
         repeat
     parallel:
-        if reaction == "struggle":
-            easein .32 xoffset (-drift)
-            easeout .16 xoffset drift
-            ease .24 xoffset (-drift * .55)
-            ease .38 xoffset 0
-            pause 1.05
-            repeat
-        elif reaction == "sway":
-            ease 1.05 xoffset drift
-            ease 2.1 xoffset (-drift)
-            ease 1.05 xoffset 0
-            repeat
-        elif reaction == "flinch":
-            pause .72
-            easeout .09 xoffset drift
-            ease .14 xoffset (-drift * .6)
-            ease .19 xoffset 0
-            pause .48
-            repeat
-        elif reaction == "tremble":
-            ease .09 xoffset drift
-            ease .13 xoffset (-drift)
-            ease .10 xoffset 0
-            pause .58
-            repeat
-        else:
-            pause .1
+        reaction(drift)
+
+transform squad_struggle(drift):
+    easein .32 xoffset (-drift)
+    easeout .16 xoffset drift
+    ease .24 xoffset (-drift * .55)
+    ease .38 xoffset 0
+    pause 1.05
+    repeat
+
+transform squad_sway(drift):
+    ease 1.05 xoffset drift
+    ease 2.1 xoffset (-drift)
+    ease 1.05 xoffset 0
+    repeat
+
+transform squad_flinch(drift):
+    pause .72
+    easeout .09 xoffset drift
+    ease .14 xoffset (-drift * .6)
+    ease .19 xoffset 0
+    pause .48
+    repeat
+
+transform squad_tremble(drift):
+    ease .09 xoffset drift
+    ease .13 xoffset (-drift)
+    ease .10 xoffset 0
+    pause .58
+    repeat
 
 # Множитель длительности вдоха, глубина, сдвиг как доля размера спрайта.
 define squad_motion_profiles = {
-    "combat_entangled": (.68, 1.25, .021, "struggle"),
-    "combat_webbed":    (.76, 1.15, .016, "struggle"),
-    "combat_stunned":   (1.32, .56, .014, "sway"),
-    "combat_confused":  (1.10, .80, .020, "sway"),
-    "combat_burning":   (.55, 1.28, .009, "flinch"),
-    "combat_poisoned":  (1.22, 1.24, .006, "sway"),
-    "combat_paralyzed": (1.35, .32, .005, "tremble"),
-    "combat_fear":      (.60, .90, .007, "tremble"),
-    "combat_debuff":    (1.18, .85, 0, "still"),
+    "combat_entangled": (.68, 1.25, .021, squad_struggle),
+    "combat_webbed":    (.76, 1.15, .016, squad_struggle),
+    "combat_stunned":   (1.32, .56, .014, squad_sway),
+    "combat_confused":  (1.10, .80, .020, squad_sway),
+    "combat_burning":   (.55, 1.28, .009, squad_flinch),
+    "combat_poisoned":  (1.22, 1.24, .006, squad_sway),
+    "combat_paralyzed": (1.35, .32, .005, squad_tremble),
+    "combat_fear":      (.60, .90, .007, squad_tremble),
+    "combat_debuff":    (1.18, .85, 0, None),
 }
 
 init python:
@@ -384,6 +387,8 @@ init python:
         if pose not in squad_motion_profiles:
             return monster_breathe(seconds, rise, margin)
         tempo, depth, shift, reaction = squad_motion_profiles[pose]
+        if reaction is None:
+            return monster_breathe(seconds * tempo, rise * depth, margin)
         return squad_status_motion(seconds * tempo, rise * depth, margin, size * shift, reaction)
 
 screen squad_battle_unit(battle, unit, selected, targetable, affected, controlling):
