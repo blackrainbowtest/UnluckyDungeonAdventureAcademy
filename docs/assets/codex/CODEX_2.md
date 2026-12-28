@@ -215,7 +215,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `vishap_combat_fast_attack.webp` | Короткий резкий бросок. | — |
+| `vishap_combat_fast_attack.webp` | Короткий резкий бросок. | ✅ резерв |
 | `vishap_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
 | `vishap_combat_critical.webp` | Пиковый момент точного удара. | — |
 | `vishap_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
