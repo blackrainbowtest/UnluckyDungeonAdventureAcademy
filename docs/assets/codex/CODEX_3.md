@@ -51,7 +51,7 @@
 | `basalt_construct_combat_attack.webp` | Выпад в сторону цели. | — ✅ |
 | `basalt_construct_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — ✅ |
 | `basalt_construct_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — ✅ |
-| `basalt_construct_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
+| `basalt_construct_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — ✅ |
 | `basalt_construct_combat_defeated.webp` | Поражение, тело осело на землю. | — |
 
 ### `game/images/ui/encyclopedia/`
