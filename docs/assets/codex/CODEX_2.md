@@ -356,7 +356,7 @@
 | `rootling_combat_webbed.webp` | Паутина стягивает конечности. | ✅ |
 | `rootling_combat_entangled.webp` | Щупальца удерживают корпус. | — |
 | `rootling_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | ✅ |
-| `rootling_combat_burning.webp` | Пламя по краям силуэта. | — |
+| `rootling_combat_burning.webp` | Пламя по краям силуэта. | ✅ |
 | `rootling_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
 | `rootling_combat_fear.webp` | Пятится, сжимается от страха. | — |
 | `rootling_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
