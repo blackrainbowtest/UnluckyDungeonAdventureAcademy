@@ -316,7 +316,7 @@
 | `ash_salamander_combat_buff.webp` | Собранная поза, сияние усиления. | ✅ резерв |
 | `ash_salamander_combat_skill.webp` | Характерный приём вида по бестиарию. | ✅ резерв |
 | `ash_salamander_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | ✅ резерв |
-| `ash_salamander_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
+| `ash_salamander_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | ✅ резерв |
 
 ### `game/images/characters/crystal_crab/sprites/combat/`
 
