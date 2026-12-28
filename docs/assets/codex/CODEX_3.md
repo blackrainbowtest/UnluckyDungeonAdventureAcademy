@@ -236,7 +236,7 @@
 | `basalt_construct_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
 | `basalt_construct_combat_dodge.webp` | Уходит с линии удара. | — ✅ |
 | `basalt_construct_combat_frozen.webp` | Лёд сковал тело. | — |
-| `basalt_construct_combat_webbed.webp` | Паутина стягивает конечности. | — |
+| `basalt_construct_combat_webbed.webp` | Паутина стягивает конечности. | — ✅ |
 | `basalt_construct_combat_entangled.webp` | Щупальца удерживают корпус. | — |
 | `basalt_construct_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
 | `basalt_construct_combat_burning.webp` | Пламя по краям силуэта. | — |
