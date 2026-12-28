@@ -300,7 +300,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `ash_salamander_combat_fast_attack.webp` | Короткий резкий бросок. | — |
+| `ash_salamander_combat_fast_attack.webp` | Короткий резкий бросок. | ✅ резерв |
 | `ash_salamander_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
 | `ash_salamander_combat_critical.webp` | Пиковый момент точного удара. | — |
 | `ash_salamander_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
