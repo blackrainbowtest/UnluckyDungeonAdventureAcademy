@@ -369,7 +369,7 @@
 | `cave_rat_combat_fast_attack.webp` | Короткий резкий бросок. | ✅ резерв |
 | `cave_rat_combat_heavy_attack.webp` | Мощный удар всей массой. | ✅ резерв |
 | `cave_rat_combat_critical.webp` | Пиковый момент точного удара. | ✅ резерв |
-| `cave_rat_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
+| `cave_rat_combat_defend.webp` | Прикрывает уязвимую часть тела. | ✅ резерв |
 | `cave_rat_combat_dodge.webp` | Уходит с линии удара. | — |
 | `cave_rat_combat_frozen.webp` | Лёд сковал тело. | — |
 | `cave_rat_combat_webbed.webp` | Паутина стягивает конечности. | — |
