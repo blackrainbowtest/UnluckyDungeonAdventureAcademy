@@ -242,7 +242,7 @@
 | `shade_hound_combat_critical.webp` | Пиковый момент точного удара. | — |
 | `shade_hound_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
 | `shade_hound_combat_dodge.webp` | Уходит с линии удара. | ✅ |
-| `shade_hound_combat_frozen.webp` | Лёд сковал тело. | — |
+| `shade_hound_combat_frozen.webp` | Лёд сковал тело. | ✅ |
 | `shade_hound_combat_webbed.webp` | Паутина стягивает конечности. | ✅ |
 | `shade_hound_combat_entangled.webp` | Щупальца удерживают корпус. | — |
 | `shade_hound_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | ✅ |
