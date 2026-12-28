@@ -130,7 +130,7 @@
 | `venom_spider_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — ✅ |
 | `venom_spider_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — ✅ |
 | `venom_spider_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — ✅ |
-| `venom_spider_combat_defeated.webp` | Поражение, тело осело на землю. | — |
+| `venom_spider_combat_defeated.webp` | Поражение, тело осело на землю. | — ✅ |
 
 ## Локации
 
