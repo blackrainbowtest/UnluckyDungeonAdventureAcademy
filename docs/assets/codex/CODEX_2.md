@@ -143,7 +143,7 @@
 | `ironclad_combat_stunned.webp` | Оглушение | — |
 | `ironclad_combat_confused.webp` | Дезориентация | ✅ |
 | `ironclad_combat_frozen.webp` | Скована льдом | — |
-| `ironclad_combat_webbed.webp` | Опутана паутиной | — |
+| `ironclad_combat_webbed.webp` | Опутана паутиной | ✅ |
 | `ironclad_combat_entangled.webp` | Захват щупальцами | — |
 | `ironclad_combat_paralyzed.webp` | Паралич от разряда | — |
 | `ironclad_combat_burning.webp` | Горение | — |
