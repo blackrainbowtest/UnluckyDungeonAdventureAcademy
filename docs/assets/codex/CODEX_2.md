@@ -219,7 +219,7 @@
 | `vishap_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
 | `vishap_combat_critical.webp` | Пиковый момент точного удара. | — |
 | `vishap_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
-| `vishap_combat_dodge.webp` | Уходит с линии удара. | — |
+| `vishap_combat_dodge.webp` | Уходит с линии удара. | ✅ |
 | `vishap_combat_frozen.webp` | Лёд сковал тело. | — |
 | `vishap_combat_webbed.webp` | Паутина стягивает конечности. | — |
 | `vishap_combat_entangled.webp` | Щупальца удерживают корпус. | — |
