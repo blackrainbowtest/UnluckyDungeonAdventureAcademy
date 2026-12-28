@@ -238,7 +238,7 @@
 | `basalt_construct_combat_frozen.webp` | Лёд сковал тело. | — |
 | `basalt_construct_combat_webbed.webp` | Паутина стягивает конечности. | — ✅ |
 | `basalt_construct_combat_entangled.webp` | Щупальца удерживают корпус. | — |
-| `basalt_construct_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
+| `basalt_construct_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — ✅ |
 | `basalt_construct_combat_burning.webp` | Пламя по краям силуэта. | — |
 | `basalt_construct_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
 | `basalt_construct_combat_fear.webp` | Пятится, сжимается от страха. | — |
