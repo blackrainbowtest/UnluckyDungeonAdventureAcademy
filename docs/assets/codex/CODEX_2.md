@@ -225,7 +225,7 @@
 | `vishap_combat_entangled.webp` | Щупальца удерживают корпус. | — |
 | `vishap_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | ✅ |
 | `vishap_combat_burning.webp` | Пламя по краям силуэта. | ✅ |
-| `vishap_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
+| `vishap_combat_poisoned.webp` | Судорога, зеленоватая дымка. | ✅ |
 | `vishap_combat_fear.webp` | Пятится, сжимается от страха. | — |
 | `vishap_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
 | `vishap_combat_buff.webp` | Собранная поза, сияние усиления. | — |
