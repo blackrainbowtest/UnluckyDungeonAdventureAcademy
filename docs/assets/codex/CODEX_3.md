@@ -220,7 +220,7 @@
 | `acid_centipede_combat_burning.webp` | Пламя по краям силуэта. | — ✅ |
 | `acid_centipede_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — ✅ |
 | `acid_centipede_combat_fear.webp` | Пятится, сжимается от страха. | — ✅ |
-| `acid_centipede_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
+| `acid_centipede_combat_confused.webp` | Дезориентация, неуверенный разворот. | — ✅ |
 | `acid_centipede_combat_buff.webp` | Собранная поза, сияние усиления. | — |
 | `acid_centipede_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
 | `acid_centipede_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
