@@ -68,7 +68,7 @@
 | `gear_ember_ring.webp` | Мифриловое кольцо с рубином, светящимся как уголёк. | [MISSING_ASSETS](../MISSING_ASSETS.md#L189) ✅ Готово |
 | `gear_guild_fists.webp` | gear guild fists | [MISSING_ASSETS](../MISSING_ASSETS.md#L449) ✅ Готово |
 | `gear_guild_guard.webp` | gear guild guard | [MISSING_ASSETS](../MISSING_ASSETS.md#L449) ✅ Готово |
-| `gear_guild_torch.webp` | gear guild torch | [MISSING_ASSETS](../MISSING_ASSETS.md#L449) |
+| `gear_guild_torch.webp` | gear guild torch | [MISSING_ASSETS](../MISSING_ASSETS.md#L449) ✅ Готово |
 | `gear_hunters_gloves.webp` | Перчатки из мягкой кожи с широкими манжетами. Зелёная редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L157) |
 | `gear_leather_legs.webp` | Кожаные поножи с усиленными коленями. | [MISSING_ASSETS](../MISSING_ASSETS.md#L181) |
 | `gear_leather_pack.webp` | Кожаный рюкзак на прочных ремнях. | [MISSING_ASSETS](../MISSING_ASSETS.md#L179) |
