@@ -103,7 +103,7 @@
 | Файл | Что создать | Источник |
 | --- | --- | --- |
 | `blade_stalker_combat_attack.webp` | Выпад в сторону цели. | ✅ |
-| `blade_stalker_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — |
+| `blade_stalker_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | ✅ |
 | `blade_stalker_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — |
 | `blade_stalker_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
 | `blade_stalker_combat_defeated.webp` | Поражение, тело осело на землю. | — |
