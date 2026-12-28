@@ -99,7 +99,7 @@
 | --- | --- | --- |
 | `ash_salamander_combat.webp` | Весь противник в боевой стойке. | [MISSING_ASSETS](../MISSING_ASSETS.md#L29) ✅ |
 | `ash_salamander_combat_attack.webp` | Выпад в сторону цели. | — ✅ |
-| `ash_salamander_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — |
+| `ash_salamander_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — ✅ |
 | `ash_salamander_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — |
 | `ash_salamander_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
 | `ash_salamander_combat_defeated.webp` | Поражение, тело осело на землю. | — |
