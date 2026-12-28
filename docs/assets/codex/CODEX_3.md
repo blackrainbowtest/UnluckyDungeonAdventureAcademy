@@ -196,7 +196,7 @@
 | `tonic_mp_regen.webp` | Звёздная роса · малое | — |
 | `tonic_mp_regen_medium.webp` | Звёздная роса · среднее | — |
 | `tonic_mp_regen_large.webp` | Звёздная роса · большое | — |
-| `gear_dragonstar.webp` | [Сердце Полярной звезды](../../../game/features/equipment/catalog.rpy#L37). Мифический клинок с огнём внутри остывшего металла, диагональная композиция. | — |
+| `gear_dragonstar.webp` | [Сердце Полярной звезды](../../../game/features/equipment/catalog.rpy#L37). Мифический клинок с огнём внутри остывшего металла, диагональная композиция. | — ✅ |
 
 ## Резервные позы монстров
 
