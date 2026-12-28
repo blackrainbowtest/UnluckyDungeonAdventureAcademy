@@ -35,7 +35,11 @@ init python:
         return clean_sprite_matte(path, character_id, pose) if renpy.loadable(path) else None
 
     def squad_battle_sprite(battle, unit, resting=False):
-        visual = None if resting else battle.visual
+        sequence = battle.visual
+        if sequence and not sequence["impact"] and (resting or unit["key"] != sequence["actor"]):
+            unit = dict(unit, **sequence.get("before_pose", {}).get(unit["key"], {}))
+            resting = True
+        visual = None if resting else sequence
         if unit["side"] == "ally":
             pose = combat_pose(visual, unit)
             if unit["entity"] == "aurelia" and not character_sprite_path("aurelia",pose):
@@ -443,6 +447,11 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
             yanchor 1.0
             xysize sprite_size
             if impact and (living or before_hp):
+                if living and visual["reactions"].get(key) in ("hit", "critical", "block", "evade") and key != visual["actor"]:
+                    $ recovered = squad_battle_sprite(battle, unit, resting=True)
+                    if recovered:
+                        $ recovered_art = Transform(recovered, xysize=sprite_size, fit="contain", alpha=shade)
+                        $ art = squad_pose_change(art, recovered_art, min(.28, visual["hold"] * .75))
                 use squad_battle_sprite_layer(art, visual, key, living, before_hp, sprite_size)
             elif select_pulse:
                 # Key the transform cache by click so the pulse replays on the same unit.
