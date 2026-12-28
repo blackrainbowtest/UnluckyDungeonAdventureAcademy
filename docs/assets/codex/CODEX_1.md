@@ -284,7 +284,7 @@
 | `slime_combat_defend.webp` | Прикрывает уязвимую часть тела. | ✅ резерв |
 | `slime_combat_dodge.webp` | Уходит с линии удара. | ✅ резерв |
 | `slime_combat_frozen.webp` | Лёд сковал тело. | ✅ резерв |
-| `slime_combat_webbed.webp` | Паутина стягивает конечности. | — |
+| `slime_combat_webbed.webp` | Паутина стягивает конечности. | ✅ резерв |
 | `slime_combat_entangled.webp` | Щупальца удерживают корпус. | — |
 | `slime_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
 | `slime_combat_burning.webp` | Пламя по краям силуэта. | — |
