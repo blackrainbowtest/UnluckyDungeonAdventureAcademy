@@ -61,7 +61,7 @@
 | `basalt_construct.webp` | Портрет для энциклопедии — Базальтовый голем Крупный план для портрета. | [MISSING_ASSETS](../MISSING_ASSETS.md#L21) ✅ |
 | `forest_queen.webp` | Королева пауков, выделить признаки босса. | — ✅ |
 | `sewer_weaver.webp` | Портрет для энциклопедии — Ткачиха стоков | — ✅ |
-| `silk_spider.webp` | Паук-прядильщик, характерные глаза и жвалы. | — |
+| `silk_spider.webp` | Паук-прядильщик, характерные глаза и жвалы. | — ✅ |
 
 ### `game/images/characters/cave_moth/sprites/combat/`
 
