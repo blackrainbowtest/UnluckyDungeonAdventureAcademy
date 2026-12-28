@@ -350,7 +350,7 @@
 | `silk_spider_combat_entangled.webp` | Щупальца удерживают корпус. | — |
 | `silk_spider_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — ✅ |
 | `silk_spider_combat_burning.webp` | Пламя по краям силуэта. | — ✅ |
-| `silk_spider_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
+| `silk_spider_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — ✅ |
 | `silk_spider_combat_fear.webp` | Пятится, сжимается от страха. | — |
 | `silk_spider_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
 | `silk_spider_combat_buff.webp` | Собранная поза, сияние усиления. | — |
