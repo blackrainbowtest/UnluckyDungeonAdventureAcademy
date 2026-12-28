@@ -81,7 +81,7 @@
 | `ember_lizard_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — ✅ |
 | `ember_lizard_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — ✅ |
 | `ember_lizard_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — ✅ |
-| `ember_lizard_combat_defeated.webp` | Поражение, тело осело на землю. | — |
+| `ember_lizard_combat_defeated.webp` | Поражение, тело осело на землю. | — ✅ |
 
 ### `game/images/characters/forest_queen/sprites/combat/`
 
