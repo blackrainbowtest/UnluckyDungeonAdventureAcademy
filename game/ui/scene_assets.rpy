@@ -24,7 +24,7 @@ init python:
         fallback_path = "images/locations/{}.webp".format(fallback) if fallback else None
         return location_backdrop(path, title, period=period, fallback=fallback_path)
 
-    def scene_sprite(character_id, emotion, name, sprite_files, mirror=None, fallback=None):
+    def scene_sprite(character_id, emotion, name, sprite_files, mirror=None, fallback=None, fallback_pose=None):
         path = "images/characters/" + character_id + "/sprites/"
         if mirror is None:
             mirror = character_id != "nyra"
@@ -44,6 +44,8 @@ init python:
             return None
 
         asset = asset_for(emotion)
+        if not asset and fallback_pose:
+            asset = asset_for(fallback_pose)
         if asset:
             return Transform(
                 asset,

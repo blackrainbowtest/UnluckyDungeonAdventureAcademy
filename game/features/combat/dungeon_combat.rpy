@@ -94,7 +94,7 @@ init 1 python hide:
     for monster_id, enemy in deep_cave_enemies.items():
         renpy.image(dungeon_enemy_sprite_tag(monster_id),
                     scene_sprite(monster_id, "neutral", enemy["name"], png_files,
-                                 fallback=dungeon_enemy_placeholder()))
+                                 fallback_pose="combat"))
 
 init python:
     def dungeon_enemy_stats(enemy_id, difficulty=1, route_risk=None, roster=None, hp_rate=None):
