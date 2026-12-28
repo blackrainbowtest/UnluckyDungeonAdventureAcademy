@@ -230,7 +230,7 @@
 | `vishap_combat_confused.webp` | Дезориентация, неуверенный разворот. | ✅ |
 | `vishap_combat_buff.webp` | Собранная поза, сияние усиления. | — |
 | `vishap_combat_skill.webp` | Характерный приём вида по бестиарию. | ✅ |
-| `vishap_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
+| `vishap_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | ✅ |
 | `vishap_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
 
 ### `game/images/characters/shade_hound/sprites/combat/`
