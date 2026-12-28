@@ -190,7 +190,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `stone_dungeon.png` | Учебное подземелье. Ровный каменный пол, стены и факелы по краям. · Высокий | [MISSING_ASSETS](../MISSING_ASSETS.md#L320) |
+| `stone_dungeon.png` | Учебное подземелье. Ровный каменный пол, стены и факелы по краям. · Высокий | [MISSING_ASSETS](../MISSING_ASSETS.md#L320) ✅ Готово |
 
 ### `game/images/locations/battle/stone_dungeon/`
 
