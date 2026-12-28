@@ -353,7 +353,7 @@
 | `rootling_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
 | `rootling_combat_dodge.webp` | Уходит с линии удара. | ✅ |
 | `rootling_combat_frozen.webp` | Лёд сковал тело. | — |
-| `rootling_combat_webbed.webp` | Паутина стягивает конечности. | — |
+| `rootling_combat_webbed.webp` | Паутина стягивает конечности. | ✅ |
 | `rootling_combat_entangled.webp` | Щупальца удерживают корпус. | — |
 | `rootling_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
 | `rootling_combat_burning.webp` | Пламя по краям силуэта. | — |
