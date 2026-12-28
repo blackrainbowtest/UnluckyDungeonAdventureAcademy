@@ -46,7 +46,7 @@ init python:
         turn_delay_action = None
         turn_used_talent = False
 
-        def __init__(self, monster_id, starting_hp, difficulty, route_risk, support, roster=None):
+        def __init__(self, monster_id, starting_hp, difficulty, route_risk, support, roster=None, adaptive=True):
             self.units = {}
             self.journal = ()
             self.turn_number = 1
@@ -59,14 +59,17 @@ init python:
             self.roster = roster
             support = tuple(support)
             has_allies = any(roster)
-            # Keep the existing encounter balance while both rosters use the same turn loop.
+            # Formation bonuses only apply to group encounters.
             self.formation_rules = bool(has_allies or support)
             for index, npc_id in enumerate(("nyra",) + roster):
                 if npc_id:
                     cell = squad_formation[index] if self.formation_rules else (1, 1)
                     self.add_ally(npc_id, cell)
             ids = (monster_id,) + support[:8]
-            stats = [dungeon_enemy_stats(k, difficulty, route_risk, self.roster) for k in ids]
+            self.hp_rate = None
+            if adaptive and training_run is None and "vishap" not in ids:
+                self.hp_rate = encounter_hp_rate(roster,difficulty,remember=True)
+            stats = [dungeon_enemy_stats(k, difficulty, route_risk, roster, self.hp_rate) for k in ids]
             depths = [2 if data.get("spells") else 0 if data.get("armor", 0) >= 3 else 1 for data in stats]
             layout = squad_enemy_layout(list(zip(ids, depths)))
             for index, enemy_id in enumerate(ids):
