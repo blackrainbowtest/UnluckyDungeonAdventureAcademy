@@ -283,7 +283,7 @@
 | --- | --- | --- |
 | `frost_crawler_combat_fast_attack.webp` | Короткий резкий бросок. | ✅ резерв |
 | `frost_crawler_combat_heavy_attack.webp` | Мощный удар всей массой. | ✅ резерв |
-| `frost_crawler_combat_critical.webp` | Пиковый момент точного удара. | — |
+| `frost_crawler_combat_critical.webp` | Пиковый момент точного удара. | ✅ резерв |
 | `frost_crawler_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
 | `frost_crawler_combat_dodge.webp` | Уходит с линии удара. | ✅ |
 | `frost_crawler_combat_frozen.webp` | Лёд сковал тело. | ✅ |
