@@ -222,7 +222,7 @@
 | `cave_beetle_combat_entangled.webp` | Щупальца удерживают корпус. | ✅ резерв |
 | `cave_beetle_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | ✅ резерв |
 | `cave_beetle_combat_burning.webp` | Пламя по краям силуэта. | ✅ резерв |
-| `cave_beetle_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
+| `cave_beetle_combat_poisoned.webp` | Судорога, зеленоватая дымка. | ✅ резерв |
 | `cave_beetle_combat_fear.webp` | Пятится, сжимается от страха. | — |
 | `cave_beetle_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
 | `cave_beetle_combat_buff.webp` | Собранная поза, сияние усиления. | — |
