@@ -302,7 +302,7 @@
 | `forest_queen_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
 | `forest_queen_combat_dodge.webp` | Уходит с линии удара. | — ✅ |
 | `forest_queen_combat_frozen.webp` | Лёд сковал тело. | — |
-| `forest_queen_combat_webbed.webp` | Паутина стягивает конечности. | — |
+| `forest_queen_combat_webbed.webp` | Паутина стягивает конечности. | — ✅ |
 | `forest_queen_combat_entangled.webp` | Щупальца удерживают корпус. | — |
 | `forest_queen_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
 | `forest_queen_combat_burning.webp` | Пламя по краям силуэта. | — |
