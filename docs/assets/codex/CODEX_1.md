@@ -337,7 +337,7 @@
 | `crystal_crab_combat_confused.webp` | Дезориентация, неуверенный разворот. | — ✅ |
 | `crystal_crab_combat_buff.webp` | Собранная поза, сияние усиления. | ✅ резерв |
 | `crystal_crab_combat_skill.webp` | Характерный приём вида по бестиарию. | ✅ резерв |
-| `crystal_crab_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
+| `crystal_crab_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | ✅ резерв |
 | `crystal_crab_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
 
 ### `game/images/characters/moss_slug/sprites/combat/`
