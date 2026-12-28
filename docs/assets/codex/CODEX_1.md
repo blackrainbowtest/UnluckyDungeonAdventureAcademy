@@ -22,7 +22,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `aurelia_cafeteria_seated.webp` | **Путь.** Сидит в столовой, расслабленная поза, руки у края стола. Это прозрачный слой на холсте 2560 × 1440. Выстави положение по действующему фону столовой, оставь стол и мебель на фоне игры. | [CHARACTER_ART_DAILY_PLAN](../CHARACTER_ART_DAILY_PLAN.md#L124), [ACADEMY_INSTRUCTORS](../ACADEMY_INSTRUCTORS.md#L16) |
+| `aurelia_cafeteria_seated.webp` | **Путь.** Сидит в столовой, расслабленная поза, руки у края стола. Это прозрачный слой на холсте 2560 × 1440. Выстави положение по действующему фону столовой, оставь стол и мебель на фоне игры. | [CHARACTER_ART_DAILY_PLAN](../CHARACTER_ART_DAILY_PLAN.md#L124), [ACADEMY_INSTRUCTORS](../ACADEMY_INSTRUCTORS.md#L16) ✅ Готово |
 | `aurelia_dark_neutral.webp` | **Подключить.** Тёмная Аурелия в ночной встрече. Те же лицо и броня, плечи свободнее, взгляд прямой и вызывающий, мягкий холодный свет по краю. | [CHARACTER_ART_DAILY_PLAN](../CHARACTER_ART_DAILY_PLAN.md#L126) ✅ Готово |
 | `aurelia_dark_smile.webp` | **Подключить.** Ночной разговор после знакомства. Та же поза и свет, односторонняя уверенная улыбка, чуть наклонённая голова. | [CHARACTER_ART_DAILY_PLAN](../CHARACTER_ART_DAILY_PLAN.md#L127) ✅ Готово |
 | `aurelia_devout.webp` | Говорит о долге паладина, ладонь лежит поверх нагрудника, взгляд прямой, выражение убеждённое. Воодушевлённый рассказ о Свете. | [CHARACTER_ART_DAILY_PLAN](../CHARACTER_ART_DAILY_PLAN.md#L115), [MISSING_ASSETS](../MISSING_ASSETS.md#L417) ✅ Готово |
