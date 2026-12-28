@@ -304,7 +304,7 @@
 | `ash_salamander_combat_heavy_attack.webp` | Мощный удар всей массой. | ✅ резерв |
 | `ash_salamander_combat_critical.webp` | Пиковый момент точного удара. | ✅ резерв |
 | `ash_salamander_combat_defend.webp` | Прикрывает уязвимую часть тела. | ✅ резерв |
-| `ash_salamander_combat_dodge.webp` | Уходит с линии удара. | — |
+| `ash_salamander_combat_dodge.webp` | Уходит с линии удара. | ✅ резерв |
 | `ash_salamander_combat_frozen.webp` | Лёд сковал тело. | — |
 | `ash_salamander_combat_webbed.webp` | Паутина стягивает конечности. | — |
 | `ash_salamander_combat_entangled.webp` | Щупальца удерживают корпус. | — |
