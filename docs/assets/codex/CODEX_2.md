@@ -270,7 +270,7 @@
 | `mana_wisp_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | ✅ |
 | `mana_wisp_combat_burning.webp` | Пламя по краям силуэта. | ✅ |
 | `mana_wisp_combat_poisoned.webp` | Судорога, зеленоватая дымка. | ✅ |
-| `mana_wisp_combat_fear.webp` | Пятится, сжимается от страха. | — |
+| `mana_wisp_combat_fear.webp` | Пятится, сжимается от страха. | ✅ |
 | `mana_wisp_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
 | `mana_wisp_combat_buff.webp` | Собранная поза, сияние усиления. | — |
 | `mana_wisp_combat_skill.webp` | Характерный приём вида по бестиарию. | ✅ |
