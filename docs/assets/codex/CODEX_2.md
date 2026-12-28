@@ -249,7 +249,7 @@
 | `shade_hound_combat_burning.webp` | Пламя по краям силуэта. | ✅ |
 | `shade_hound_combat_poisoned.webp` | Судорога, зеленоватая дымка. | ✅ |
 | `shade_hound_combat_fear.webp` | Пятится, сжимается от страха. | ✅ |
-| `shade_hound_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
+| `shade_hound_combat_confused.webp` | Дезориентация, неуверенный разворот. | ✅ |
 | `shade_hound_combat_buff.webp` | Собранная поза, сияние усиления. | — |
 | `shade_hound_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
 | `shade_hound_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
