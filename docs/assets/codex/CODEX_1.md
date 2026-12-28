@@ -139,7 +139,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `boss_room.png` | Зал босса. Просторная площадка, дальний свод и акцентный свет. · Высокий | [MISSING_ASSETS](../MISSING_ASSETS.md#L322) |
+| `boss_room.png` | Зал босса. Просторная площадка, дальний свод и акцентный свет. · Высокий | [MISSING_ASSETS](../MISSING_ASSETS.md#L322) ✅ Готово |
 
 ### `game/images/locations/battle/boss_room/`
 
