@@ -347,7 +347,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `rootling_combat_fast_attack.webp` | Короткий резкий бросок. | — |
+| `rootling_combat_fast_attack.webp` | Короткий резкий бросок. | ✅ резерв |
 | `rootling_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
 | `rootling_combat_critical.webp` | Пиковый момент точного удара. | — |
 | `rootling_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
