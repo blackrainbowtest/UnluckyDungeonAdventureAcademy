@@ -175,8 +175,13 @@ init python:
             penalty = 3 if "shock" in effects or "web" in effects else 2 if "slow" in effects else 0
             return max(0, self.stat(unit, "spd") - penalty)
 
+        def interval_percent(self, unit, action):
+            if action == "heavy" and unit["side"] == "ally" and unit.get("heavy_fatigue"):
+                return 175
+            return {"quick": 80, "heavy": 125, "forgebreaker": 125}.get(action, 100)
+
         def gap(self, unit, action=None):
-            return dungeon_turn_gap(self.effective_speed(unit)) * {"quick": 80, "heavy": 125, "forgebreaker": 125}.get(action, 100) // 100
+            return dungeon_turn_gap(self.effective_speed(unit)) * self.interval_percent(unit, action) // 100
 
         def support_kind(self, action):
             if action=="spell":
@@ -506,6 +511,8 @@ init python:
         def end_ally_turn(self, actor):
             if not self.retreat and (self.formation_rules or self.living("enemy")):
                 self.advance(actor, self.turn_delay_action, skip_talent_tick=self.turn_used_talent)
+            if self.turn_delay_action in squad_main_actions:
+                actor["heavy_fatigue"] = self.turn_delay_action == "heavy"
             if actor.pop("extra_pending",False) and actor["hp"]:
                 self.bonus_actor = actor["key"]
             self.action_budget = None

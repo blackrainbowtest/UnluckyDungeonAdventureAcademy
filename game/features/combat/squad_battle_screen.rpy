@@ -754,12 +754,17 @@ screen squad_battle_controls(battle):
                                                 if menu_group=="attack":
                                                     use school_badge(action,48)
                                                 text title size 27 color combat_ink yalign .5 textalign 0.5 substitute False
+                                            if menu_group == "attack" and not getattr(battle,"bonus_active",False):
+                                                $ cost = battle.interval_percent(actor, action)
+                                                text renpy.translate_string(_("Интервал {}%")).format(cost) size 23 color ("#ff928b" if cost > 125 else combat_ink) xalign .5
                                             if preview and action!="spell":
                                                 text str(preview[0]) size 26 color combat_gold xalign 0.5
                                             elif not enabled:
                                                 text squad_battle_action_note(battle, actor, action) size 23 color combat_muted xalign 0.5
                                             elif action in squad_attack_actions and action!="spell" and target is not None:
                                                 text _("Другая цель") size 23 color combat_muted xalign 0.5
+                        if menu_group == "attack":
+                            text _("Тяжёлая подряд задержит следующий ход на 75%. Смените основной приём, чтобы снять усталость.") size 24 color combat_gold
                         if selected_action == "guard":
                             text (charge_forecast(battle,actor) or _("Блок снижает урон следующего удара. Эффект зависит от защиты и выносливости.")) size 28 color combat_ink
                         elif selected_action == "evade":
