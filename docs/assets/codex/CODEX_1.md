@@ -244,7 +244,7 @@
 | `cave_bat_combat_entangled.webp` | Щупальца удерживают корпус. | ✅ резерв |
 | `cave_bat_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | ✅ резерв |
 | `cave_bat_combat_burning.webp` | Пламя по краям силуэта. | ✅ резерв |
-| `cave_bat_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
+| `cave_bat_combat_poisoned.webp` | Судорога, зеленоватая дымка. | ✅ резерв |
 | `cave_bat_combat_fear.webp` | Пятится, сжимается от страха. | — |
 | `cave_bat_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
 | `cave_bat_combat_buff.webp` | Собранная поза, сияние усиления. | — |
