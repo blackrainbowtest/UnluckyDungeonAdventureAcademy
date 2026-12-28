@@ -27,6 +27,7 @@ init python:
         school = None
         spell_index = 0
         hover_unit = None
+        hover_attack = None
 
         def spell_data(self,actor):
             school = self.school or magic_type(actor["key"])
@@ -119,18 +120,19 @@ init python:
             if living:
                 return min(living, key=lambda unit: unit["time"])["key"]
 
-        def preview(self, count=5):
+        def preview(self, count=5, proposed=None):
             times = {unit["key"]: unit["time"] for unit in self.living()}
             result = []
             if self.actor in times and count and getattr(self,"bonus_active",False):
                 result.append(self.actor)
                 count -= 1
+                proposed = None
             for index in range(count):
                 if not times:
                     break
                 key = min(times, key=times.get)
                 result.append(key)
-                action = self.turn_delay_action if index == 0 and key == self.actor else None
+                action = (proposed or self.turn_delay_action) if index == 0 and key == self.actor else None
                 times[key] += self.gap(self.units[key], action)
             return result
 
@@ -624,7 +626,7 @@ init python:
                     charging = None
                 self.inspect(target["key"])
                 regenerated = self.change(actor, "hp", data.get("regen", 0)) if not self.formation_rules else 0
-                if charging and actor["entity"] == "stone_guardian":
+                if charging:
                     self.heavy_pose = actor["key"]
                 self.enemy_strike(actor, target, bool(charging))
                 if regenerated:

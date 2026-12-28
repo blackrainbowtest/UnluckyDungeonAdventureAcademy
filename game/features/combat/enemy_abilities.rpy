@@ -96,10 +96,13 @@ init python:
     def enemy_physical_damage(battle, actor, target, charged, blocked):
         attack = enemy_strike_power(battle,actor,charged)
         defense, endurance = battle.stat(target,"def"), battle.stat(target,"vit")
+        return battle.enemy_damage(actor,physical_hit_power(attack,defense,endurance,blocked))
+
+    def physical_hit_power(attack, defense, endurance, blocked=False):
         mitigation = 0.75 * defense + 0.35 * endurance
         if blocked:
             mitigation += 0.9 * defense + 0.65 * endurance
-        return battle.enemy_damage(actor,max(attack * (0.05 if blocked else 0.15),attack - mitigation))
+        return max(attack * (0.05 if blocked else 0.15),attack - mitigation)
 
     def enemy_behaviors(actor):
         return actor["abilities"] if "abilities" in actor else enemy_ability_keys(actor["data"])
@@ -109,7 +112,7 @@ init python:
                        "mana_wisp":"holy","cave_mimic":"dark","venom_spider":"poison"}.get(actor["entity"],"physical")
 
     def charge_forecast(battle, target):
-        for enemy in battle.living("enemy"):
+        for enemy in sorted(battle.living("enemy"), key=lambda u:u["time"]):
             if enemy.get("charging") == target["key"]:
                 hits = [battle.incoming_damage(target,enemy_physical_damage(battle,enemy,target,True,guard),
                                               enemy_hit_element(enemy)) for guard in (False,True)]

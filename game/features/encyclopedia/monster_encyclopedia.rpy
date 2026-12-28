@@ -50,6 +50,7 @@ define encyclopedia_monsters = {
 
 # A tuple preserves acquisition order and keeps each fact unique in saves.
 default encyclopedia_knowledge = {}
+default last_studied_stats = None
 
 init python:
     def encyclopedia_learn(monster_id, fact_id):
@@ -61,6 +62,9 @@ init python:
         if fact_id in learned:
             return False
 
+        global last_studied_stats
+        if entry["facts"][fact_id][1] is None:
+            last_studied_stats = monster_id
         encyclopedia_knowledge[monster_id] = learned + (fact_id,)
         return True
 

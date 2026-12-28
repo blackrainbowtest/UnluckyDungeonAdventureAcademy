@@ -129,3 +129,38 @@ init python:
         character_skill_points[owner] -= sum(skills.values())
         draft.clear()
         renpy.retain_after_load()
+
+init python:
+    def growth_projection(owner, stats, draft, key, enemy=None):
+        # Preview one point before allocation, then compare the draft with that row reverted.
+        count = draft.get(key,0)
+        before = dict(stats)
+        for stat in stats:
+            if stat != key and draft.get(stat):
+                before[stat] = player_stat_value(stat,draft[stat]) if owner=="nyra" else stats[stat]+draft[stat]
+        after = before.copy()
+        after[key] = player_stat_value(key,count or 1) if owner=="nyra" else stats[key]+(count or 1)
+        def result(title, metric):
+            return "{} {} {} → {}".format("+"+str(count or 1),renpy.translate_string(title),metric(before),metric(after))
+        if enemy and key=="atk":
+            armor = max(0,enemy["armor"]-equipment_bonus("armor_penetration",owner))
+            return result(_("Обычный удар"),lambda s:dungeon_attack_values("normal",s.__getitem__,armor,enemy.get("endurance",0),0,0)[0])
+        if enemy and key in ("def","vit"):
+            element = enemy_hit_element(dict(entity=last_studied_stats))
+            reduction = min(75,equipment_bonus("damage_reduction",owner)+equipment_bonus(element+"_resistance",owner))
+            return result(_("Входящий удар"),lambda s:max(1,int(physical_hit_power(enemy["attack"],s["def"],s["vit"]))*(100-reduction)//100))
+        if key in ("atk","matk"):
+            action = "normal" if key=="atk" else "spell"
+            return result(_("База удара") if key=="atk" else _("База магии"),
+                          lambda s: dungeon_attack_values(action,s.__getitem__,0,0,0,0)[0])
+        if key=="spd":
+            return result(_("Интервал хода"),lambda s:dungeon_turn_gap(s["spd"]))
+        if key=="eva":
+            return result(_("Уклонение до SPD врага"),lambda s:str(5+3*s["eva"])+"%")
+        if key=="mdef":
+            return result(_("Снижение маг. урона"),lambda s:round(.9*s["mdef"],1))
+        if key in ("def","vit"):
+            return result(_("Снижение физ. урона"),lambda s:round(.75*s["def"]+.35*s["vit"],2))
+        if key=="mana":
+            return result(_("Макс. MP"),lambda s:squad_mana_limit(owner,before)+(s[key]-before[key])*(4 if owner=="nyra" else 5))
+        return result(_("Итоговая удача"),lambda s:s[key])

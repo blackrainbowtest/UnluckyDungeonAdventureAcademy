@@ -47,9 +47,11 @@ init python:
             art = enemy_combat_art(monster_id,"combat_dead") or enemy_combat_art(monster_id,"combat_defeated")
             return Transform(art,xzoom=-1) if art else missing_art
         tag = dungeon_enemy_sprite_tag(monster_id)
-        if battle.heavy_pose == unit["key"]:
+        if battle.heavy_pose == unit["key"] and renpy.has_image((tag,"heavy_attack"),exact=True):
             return tag + " heavy_attack"
         pose = combat_pose(visual,unit) if unit["hp"] else "combat"
+        if pose == "combat" and unit.get("charging"):
+            pose = "combat_skill"
         if pose == "combat" and Enrage.bonus(unit):
             pose = "combat_buff"
         if pose != "combat":
@@ -205,9 +207,12 @@ screen squad_battle_scene(battle):
             for unit in ordered_units:
                 use squad_battle_numbers(unit, visual)
 
-        $ order = [(combat_portrait(unit["side"], unit["entity"]), unit["name"]) for unit in (battle.units[key] for key in battle.preview(5))]
+        $ proposed = (battle.hover_attack if controlling and battle.menu_group=="attack" else None) or action
+        $ queue = [battle.units[key] for key in battle.preview(5,proposed)]
+        $ warnings = [i for i,u in enumerate(queue) if u.get("charging") and u not in queue[:i]]
+        $ order = [(combat_portrait(unit["side"], unit["entity"]), unit["name"]) for unit in queue]
         use combat_header(order, battle.turn_number,
-                          [SetField(battle, "target_mode", None), SetField(battle, "menu_group", "log")] if controlling else None, ShowMenu())
+                          [SetField(battle, "target_mode", None), SetField(battle, "menu_group", "log")] if controlling else None, ShowMenu(), warnings=warnings)
         $ hero_before = visual["before"][hero["key"]] if visual else (hero["hp"], hero["mp"])
         $ hero_hp, hero_mp = hero_before if visual and not visual["impact"] else (hero["hp"], hero["mp"])
         use combat_actor_card(hero["name"], hero["level"], combat_portrait("ally", hero["entity"]),
@@ -398,7 +403,9 @@ screen squad_battle_unit_status(battle, unit, selected, targetable, affected, da
                             text str(duration) align (1.,1.) size 21 outlines [(2,"#150921",0,0)]
                 if len(badges)>6:
                     text "+{}".format(len(badges)-6) size 23
-    if unit.get("charging"):
+    if unit["hp"] and any(e.get("charging")==unit["key"] for e in battle.living("enemy")):
+        text "!" pos (x - 104, y - 102) size 47 color "#FF6666" outlines [(3, "#21152B", 0, 0)]
+    if unit.get("charging") and unit["hp"]:
         text "!" pos (x + 104, y - 102) size 47 color "#FFD36C" outlines [(3, "#21152B", 0, 0)]
 
 screen squad_vitals_card(unit, hp, mp, before, damage, active, selected, targetable, affected):
@@ -627,6 +634,8 @@ screen squad_battle_controls(battle):
                                         yminimum (108 if touch else 94)
                                         action ([SetField(battle,"school",None),SetField(battle,"target_mode",None),SetField(battle,"menu_group","spells")] if action=="spell" else [SetField(battle, "target_mode", action), SetField(battle, "aim_part", False)])
                                         sensitive enabled
+                                        hovered SetField(battle,"hover_attack",action)
+                                        unhovered SetField(battle,"hover_attack",None)
                                         selected action == selected_action
                                         vbox:
                                             spacing 4
@@ -643,7 +652,7 @@ screen squad_battle_controls(battle):
                                             elif action in squad_attack_actions and action!="spell" and target is not None:
                                                 text _("Другая цель") size 23 color combat_muted xalign 0.5
                         if selected_action == "guard":
-                            text _("Блок снижает урон следующего удара. Эффект зависит от защиты и выносливости.") size 28 color combat_ink
+                            text (charge_forecast(battle,actor) or _("Блок снижает урон следующего удара. Эффект зависит от защиты и выносливости.")) size 28 color combat_ink
                         elif selected_action == "evade":
                             text _("Повысить шанс уклониться от следующего удара.") size 28 color combat_ink
                         elif selected_action == "talent":
@@ -665,7 +674,8 @@ screen squad_battle_controls(battle):
                                 textbutton "▶" style "inventory_tab_button" xysize (90,68) action Function(squad_select_on_field,battle,legal[(legal.index(target)+1)%len(legal)]["key"],True)
                         $ forecast = squad_battle_forecast(battle, selected_action, target)
                         if forecast:
-                            text combat_forecast_text(forecast) size 30 color combat_ink substitute False
+                            $ interval = renpy.translate_string(_(" · Интервал {}")).format(battle.gap(actor,selected_action)) if selected_action in squad_main_actions and not getattr(battle,"bonus_active",False) else ""
+                            text (combat_forecast_text(forecast)+interval) size 27 color combat_ink substitute False
                         if battle.can_aim_part(selected_action, target):
                             $ aim_part = battle.aim_part
                             hbox:
@@ -683,7 +693,11 @@ screen squad_battle_controls(battle):
                                     selected aim_part
                                     action SetField(battle, "aim_part", True)
                         if (aim_part or selected_action == "part") and forecast:
-                            use combat_vitals(target["arm"], target["data"]["arm_hp"], damage=forecast[0], width=212)
+                            hbox:
+                                spacing 24
+                                use combat_vitals(target["arm"], target["data"]["arm_hp"], damage=forecast[0], width=212)
+                                if target.get("charging") and forecast[0]>=target["arm"]:
+                                    text _("Попадание сорвёт замах") size 25 color combat_gold
                     hbox:
                         spacing 12
                         textbutton _("Назад") style "combat_command" xminimum 180 yminimum 80 action back
