@@ -71,7 +71,7 @@ init python:
             return dungeon_enemy_image(monster_id)
         if not art:
             return missing_art
-        return Transform(art, xzoom=-1)
+        return Transform(art, xzoom=dungeon_idle_facing(monster_id))
 
     def squad_battle_target(battle):
         action = battle.target_mode or "normal"

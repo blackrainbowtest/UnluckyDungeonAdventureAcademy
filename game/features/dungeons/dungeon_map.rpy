@@ -1,8 +1,8 @@
 # Visible bounds of the full-body WebPs, then desired width in room coordinates.
 # Keep the feet on the same floor plane despite different transparent margins.
 define dungeon_room_profiles = {
-    "acid_centipede": ((0,195,1024,633), 890),
-    "ash_salamander": ((62,344,900,460), 880),
+    "acid_centipede": ((0,195,1024,633), 1000),
+    "ash_salamander": ((62,344,900,460), 940),
     "basalt_construct": ((37,231,950,751), 940),
     "blade_stalker": ((11,195,1000,641), 860),
     "beetle": ((78,225,873,599), 745),
@@ -19,13 +19,19 @@ define dungeon_room_profiles = {
     "sewer_weaver": ((37,181,950,800), 930),
     "shade_hound": ((17,320,990,644), 855),
     "silk_spider": ((37,307,950,675), 790),
-    "slime": ((143,345,736,367), 705),
+    "slime": ((143,345,736,367), 615),
     "sporecap": ((198,182,616,599), 640),
     "stone_guardian": ((27,48,1198,1173), 860),
     "venom_spider": ((20,262,1217,796), 800),
     "vishap": ((12,389,1000,580), 950),
 }
 
+# Offsets are relative to the floor, not the bottom of the transparent canvas.
+# Contact points are fractions of the displayed width (x from left, y above bottom).
+define dungeon_room_ground = {
+    "beetle": (19, .98, .075, ((.005,.064),(.347,.111),(.38,.003),(.79,.035),(.995,.076))),
+    "acid_centipede": (79, .96, .135, ((.28,.072),(.465,.119),(.52,.16),(.653,.157),(.73,.139),(.815,.133),(.88,.14),(.93,.146),(.97,.165))),
+}
 define dungeon_room_clearance = {"cave_bat": 115, "cave_moth": 155, "mana_wisp": 185}
 
 init python:
@@ -38,7 +44,7 @@ init python:
         bounds, width = profile
         height = round(width * bounds[3] / bounds[2])
         body = Transform(art, crop=bounds)
-        return Transform(body, xysize=(width,height), xzoom=1.0 if enemy_id=="beetle" else -1.0)
+        return Transform(body, xysize=(width,height), xzoom=dungeon_idle_facing(enemy_id))
 
 transform dungeon_room_enemy_position:
     xcenter 1410
@@ -52,14 +58,19 @@ define web_floor = {
     "queen":dict(map_pos=(150,-300),links={"back":"nest"},boss=True),
 }
 
-screen dungeon_room_subject(enemy_id, room_x=1410):
+screen dungeon_room_subject(enemy_id, center=1410):
+    $ room_x = center + {"acid_centipede": -24, "ash_salamander": 12}.get(enemy_id, 0)
     $ lift = dungeon_room_clearance.get(enemy_id, 0)
     $ body_width = dungeon_room_profiles.get(enemy_id, (None, 800))[1]
-    $ shadow_span = round(body_width * (.46 if lift else .79))
-    add SquadGroundShadow(shadow_span) xcenter room_x ycenter 1042
+    $ drop, span, inset, contacts = dungeon_room_ground.get(enemy_id, (0, .46 if lift else .79, None, ()))
+    $ bottom = 1060 + drop - lift
+    $ shadow_y = bottom - round(body_width * inset) if inset else 1042
+    add SquadGroundShadow(round(body_width * span)) xcenter room_x ycenter shadow_y
+    for fx, fy in contacts:
+        add SquadGroundShadow(round(body_width * .125)) xcenter (room_x + round(body_width * (fx - .5))) ycenter (bottom - round(body_width * fy))
     add dungeon_room_figure(enemy_id):
         xcenter room_x
-        ypos (1060 - lift)
+        ypos bottom
         yanchor 1.0
         id "dungeon_room_enemy"
 

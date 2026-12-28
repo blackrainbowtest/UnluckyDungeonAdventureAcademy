@@ -41,6 +41,10 @@ init python:
     def dungeon_enemy_sprite_tag(monster_id):
         return dungeon_enemy_sprite_tags.get(monster_id, "dungeon_enemy_" + monster_id)
 
+    def dungeon_idle_facing(monster_id):
+        # These two idle WebPs already face the party. Action frames face right.
+        return 1.0 if monster_id in ("beetle", "stone_guardian") else -1.0
+
     def dungeon_enemy_image(monster_id):
         tag = dungeon_enemy_sprite_tag(monster_id)
         if monster_id == "cave_bat":
@@ -50,7 +54,7 @@ init python:
         # Resolve the same full-body artwork as the battle screen at display time.
         art = enemy_combat_art(monster_id)
         if art:
-            return Transform(art, xzoom=1.0 if monster_id == "beetle" else -1.0, xysize=(960, 1020), fit="contain")
+            return Transform(art, xzoom=dungeon_idle_facing(monster_id), xysize=(960, 1020), fit="contain")
         return tag if renpy.has_image(tag, exact=True) else dungeon_enemy_placeholder()
 
     def dungeon_enemy_placeholder():
