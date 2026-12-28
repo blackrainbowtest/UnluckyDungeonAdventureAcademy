@@ -327,7 +327,7 @@
 | `sewer_weaver_combat_webbed.webp` | Паутина стягивает конечности. | — ✅ |
 | `sewer_weaver_combat_entangled.webp` | Щупальца удерживают корпус. | — |
 | `sewer_weaver_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — ✅ |
-| `sewer_weaver_combat_burning.webp` | Пламя по краям силуэта. | — |
+| `sewer_weaver_combat_burning.webp` | Пламя по краям силуэта. | — ✅ |
 | `sewer_weaver_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
 | `sewer_weaver_combat_fear.webp` | Пятится, сжимается от страха. | — |
 | `sewer_weaver_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
