@@ -234,7 +234,7 @@
 | `basalt_construct_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
 | `basalt_construct_combat_critical.webp` | Пиковый момент точного удара. | — |
 | `basalt_construct_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
-| `basalt_construct_combat_dodge.webp` | Уходит с линии удара. | — |
+| `basalt_construct_combat_dodge.webp` | Уходит с линии удара. | — ✅ |
 | `basalt_construct_combat_frozen.webp` | Лёд сковал тело. | — |
 | `basalt_construct_combat_webbed.webp` | Паутина стягивает конечности. | — |
 | `basalt_construct_combat_entangled.webp` | Щупальца удерживают корпус. | — |
