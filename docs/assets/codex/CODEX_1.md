@@ -50,7 +50,7 @@
 | Файл | Что создать | Источник |
 | --- | --- | --- |
 | `cave_bat.webp` | Портрет для энциклопедии — Пещерная летучая мышь | — ✅ |
-| `ash_salamander.webp` | Портрет для энциклопедии — Пепельная саламандра Крупный план для портрета. | [MISSING_ASSETS](../MISSING_ASSETS.md#L30) |
+| `ash_salamander.webp` | Портрет для энциклопедии — Пепельная саламандра Крупный план для портрета. | [MISSING_ASSETS](../MISSING_ASSETS.md#L30) ✅ |
 
 ### `game/images/characters/cave_bat/sprites/combat/`
 
