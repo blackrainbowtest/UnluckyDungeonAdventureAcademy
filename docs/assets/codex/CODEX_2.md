@@ -179,7 +179,7 @@
 | `tonic_status_resistance_large.webp` | Невозмутимость · большое | ✅ |
 | `tonic_critical_chance.webp` | Острый глаз · малое | ✅ |
 | `tonic_critical_chance_medium.webp` | Острый глаз · среднее | ✅ |
-| `tonic_critical_chance_large.webp` | Острый глаз · большое | — |
+| `tonic_critical_chance_large.webp` | Острый глаз · большое | ✅ |
 | `tonic_critical_damage.webp` | Ярость · малое | — |
 | `tonic_critical_damage_medium.webp` | Ярость · среднее | — |
 | `tonic_critical_damage_large.webp` | Ярость · большое | — |
