@@ -91,7 +91,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `academy_arena.png` | Арена. Песчаная площадка и дальние трибуны без фигур. · Низкий | [MISSING_ASSETS](../MISSING_ASSETS.md#L324) |
+| `academy_arena.png` | Арена. Песчаная площадка и дальние трибуны без фигур. · Низкий | [MISSING_ASSETS](../MISSING_ASSETS.md#L324) ✅ Готово |
 
 ### `game/images/locations/battle/academy_arena/`
 
