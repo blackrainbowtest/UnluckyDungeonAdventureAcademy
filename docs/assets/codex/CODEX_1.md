@@ -238,7 +238,7 @@
 | `cave_bat_combat_heavy_attack.webp` | Мощный удар всей массой. | ✅ резерв |
 | `cave_bat_combat_critical.webp` | Пиковый момент точного удара. | ✅ резерв |
 | `cave_bat_combat_defend.webp` | Прикрывает уязвимую часть тела. | ✅ резерв |
-| `cave_bat_combat_dodge.webp` | Уходит с линии удара. | — |
+| `cave_bat_combat_dodge.webp` | Уходит с линии удара. | ✅ резерв |
 | `cave_bat_combat_frozen.webp` | Лёд сковал тело. | — |
 | `cave_bat_combat_webbed.webp` | Паутина стягивает конечности. | — |
 | `cave_bat_combat_entangled.webp` | Щупальца удерживают корпус. | — |
