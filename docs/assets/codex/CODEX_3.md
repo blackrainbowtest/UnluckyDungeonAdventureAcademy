@@ -1,162 +1,381 @@
-# Codex 3 — Материалы, предметы и инвентарь
+# Codex 3 — локации и эффекты, монстры и предметы
 
-Создай недостающие ресурсы из своей таблицы (135 файлов). Работай от корня репозитория. У трёх других агентов свои списки.
+В работе **90 основных изображений**. Отдельно указано **136 резервных поз**. Всего 226 файлов.
 
-1. Проверь путь и соседние файлы с тем же именем в других форматах. Готовое пропускай. Если загрузчик явно требует другое расширение, отметь расхождение в отчёте. Не создавай дубль.
-2. Используй генератор изображений и стиль готовой графики игры. Ссылки в таблице ведут к исходным описаниям. При нескольких форматах выбран один экспорт. Пометки о подключении относятся к дальнейшей интеграции.
-3. Добавляй только файлы из своей таблицы. Не меняй код, документы и чужие ресурсы. Работай сериями, возобновляй с первого отсутствующего файла. Не оставляй заглушек.
-4. Проверь декодирование, формат, размер, прозрачность и края каждого результата. В конце сообщи количество созданных и пропущенных файлов, оставшиеся пути и вопросы по интеграции.
+## Как работать
 
-## Требования
+1. Работай от корня репозитория только с файлами из своих таблиц. Путь складывается из заголовка папки и имени в строке. Два других агента ведут свои списки.
+2. Сначала выполни основные строки. Если изображение уже появилось, в том числе в другом формате, пропусти его. Если нет нужного контента или референса, укажи причину в отчёте.
+3. Резервные позы создавай только после подтверждения соответствующего действия или эффекта для конкретного монстра в коде. Не размножай неподдерживаемые позы.
+4. Для каждой готовой картинки поставь ✅ в её строке. Не меняй чужие списки и код игры. В конце перечисли созданные, пропущенные и неподтверждённые позиции.
 
-- Сверь стиль с готовыми файлами в game/images/items/small и game/images/ui/inventory. Рисуй один предмет на прозрачном холсте 256 × 256, без текста, рамки и подложки. Сохраняй одинаковый масштаб и направление света. Проверь силуэт в размере игрового слота.
-- Минералы показывай необработанными, кроме проволоки и слитков. Для смолы, спор, пыли и геля достаточно небольшой порции. Части монстров рисуй отдельно. Для иконок сортировки используй единые толщину линий и отступы.
-- Для материалов из cave_bestiary.rpy используй WebP, включая acid_chitin, acid_salt, acid_venom, algae_fiber, amber и amethyst. Для компаса сверяйся с готовым крупным планом.
+## Монстры
 
-## Список файлов
+Для каждого из восьми противников используй его собственный спрайт как образец. Если нет базового кадра, начни с него. Затем сделай портрет и особые позы, атаку, реакцию на удар, оглушение, ослабление и поражение. Сверяйся с [описаниями](../MISSING_ASSETS.md#L5), [энциклопедией](../../../game/features/encyclopedia/monster_encyclopedia.rpy) и [реестром](../../../game/features/combat/enemy_growth.rpy).
 
+Сохраняй ракурс, анатомию, масштаб, холст и точку опоры. Для новых существ используй прозрачный холст 1024 × 1024, для портретов 384 × 384. Без текста и рамок. Силуэт должен читаться при 515 × 590.
+
+[Экран боя](../../../game/features/combat/squad_battle_screen.rpy#L34) ищет базовые WebP и кадры поражения. Для боевой стойки используй расширение из таблицы. Подключение дополнительных реакций в игре выполняется отдельно.
+
+### `game/images/characters/acid_centipede/sprites/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `acid_centipede_part_broken.png` | Крупная передняя ходильная нога обломана у сустава, передняя часть тела наклонена вниз. | [MISSING_ASSETS](../MISSING_ASSETS.md#L46) |
+
+### `game/images/characters/acid_centipede/sprites/combat/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `acid_centipede_combat_attack.webp` | Выпад в сторону цели. | — |
+| `acid_centipede_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — |
+| `acid_centipede_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — |
+| `acid_centipede_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
+| `acid_centipede_combat_defeated.webp` | Поражение, тело осело на землю. | — |
+
+### `game/images/characters/basalt_construct/sprites/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `basalt_construct_part_broken.png` | Одна нога с расколотой пластиной у колена, голем переносит вес на целую ногу. | [MISSING_ASSETS](../MISSING_ASSETS.md#L45) |
+
+### `game/images/characters/basalt_construct/sprites/combat/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `basalt_construct_combat.webp` | Весь противник в боевой стойке. | [MISSING_ASSETS](../MISSING_ASSETS.md#L20) |
+| `basalt_construct_combat_attack.webp` | Выпад в сторону цели. | — |
+| `basalt_construct_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — |
+| `basalt_construct_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — |
+| `basalt_construct_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
+| `basalt_construct_combat_defeated.webp` | Поражение, тело осело на землю. | — |
+
+### `game/images/ui/encyclopedia/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `basalt_construct.webp` | Портрет для энциклопедии — Базальтовый голем Крупный план для портрета. | [MISSING_ASSETS](../MISSING_ASSETS.md#L21) |
+| `forest_queen.webp` | Королева пауков, выделить признаки босса. | — |
+| `sewer_weaver.webp` | Портрет для энциклопедии — Ткачиха стоков | — |
+| `silk_spider.webp` | Паук-прядильщик, характерные глаза и жвалы. | — |
+
+### `game/images/characters/cave_moth/sprites/combat/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `cave_moth_combat_attack.webp` | Выпад в сторону цели. | — |
+| `cave_moth_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — |
+| `cave_moth_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — |
+| `cave_moth_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
+| `cave_moth_combat_defeated.webp` | Поражение, тело осело на землю. | — |
+
+### `game/images/characters/ember_lizard/sprites/combat/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `ember_lizard_combat_attack.webp` | Выпад в сторону цели. | — |
+| `ember_lizard_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — |
+| `ember_lizard_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — |
+| `ember_lizard_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
+| `ember_lizard_combat_defeated.webp` | Поражение, тело осело на землю. | — |
+
+### `game/images/characters/forest_queen/sprites/combat/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `forest_queen_combat.webp` | Боевой спрайт forest_queen | [MISSING_ASSETS](../MISSING_ASSETS.md#L451) |
+| `forest_queen_combat_attack.webp` | Выпад в сторону цели. | — |
+| `forest_queen_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — |
+| `forest_queen_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — |
+| `forest_queen_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
+| `forest_queen_combat_defeated.webp` | Поражение, тело осело на землю. | — |
+
+### `game/images/characters/sewer_weaver/sprites/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `sewer_weaver_neutral.png` | Облик босса с человеческим торсом и паучьими лапами. | [MISSING_ASSETS](../MISSING_ASSETS.md#L421) |
+
+### `game/images/characters/sewer_weaver/sprites/combat/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `sewer_weaver_combat.webp` | Боевая стойка в полный рост | — |
+| `sewer_weaver_combat_attack.webp` | Выпад в сторону цели. | — |
+| `sewer_weaver_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — |
+| `sewer_weaver_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — |
+| `sewer_weaver_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
+| `sewer_weaver_combat_defeated.webp` | Поражение, тело осело на землю. | — |
+
+### `game/images/characters/silk_spider/sprites/combat/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `silk_spider_combat.webp` | Боевой спрайт silk_spider | [MISSING_ASSETS](../MISSING_ASSETS.md#L451) |
+| `silk_spider_combat_attack.webp` | Выпад в сторону цели. | — |
+| `silk_spider_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — |
+| `silk_spider_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — |
+| `silk_spider_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
+| `silk_spider_combat_defeated.webp` | Поражение, тело осело на землю. | — |
+
+### `game/images/characters/venom_spider/sprites/combat/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `venom_spider_combat_attack.webp` | Выпад в сторону цели. | — |
+| `venom_spider_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — |
+| `venom_spider_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — |
+| `venom_spider_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
+| `venom_spider_combat_defeated.webp` | Поражение, тело осело на землю. | — |
+
+## Локации
+
+Непрозрачные фоны 2560 × 1440 без персонажей и интерфейса. Сохраняй свободный передний план для диалогов.
+
+### `game/images/locations/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `gym.webp` | Спортзал академии с тренировочным инвентарём у стен. [Сцена](../../../game/world/locations.rpy#L210) | — |
+| `school_shower.webp` | Пустая душевая академии, плитка, перегородки и скамья. [Сцена](../../../game/world/locations.rpy#L211) | — |
+| `forest_ritual.webp` | Поляна обряда, клетка со светящимися мотыльками и фонари среди деревьев. [Сцена](../../../game/story/last_bus/route.rpy#L133) | — |
+| `orphanage.webp` | Спальня приюта, ряд простых кроватей и личные вещи воспитанников. [Сцена](../../../game/story/last_bus/route.rpy#L286) | — |
+| `old_depot.webp` | Старое депо с постом караула, воротами и глубокими тенями. [Сцена](../../../game/story/last_bus/route.rpy#L303) | — |
+| `forest_bus_exterior.webp` | Остановка у леса. Покажи автобус снаружи, сверяйся с салоном и фоном bus_stop. [Сцена](../../../game/story/day_03/beginner_forest_route.rpy#L6) | — |
+
+## Эффекты
+
+[Статусы в бою](../../../game/features/combat/squad_battle_screen.rpy#L706). Прозрачный квадрат, читаемый при 46 × 46. Для бонусов ориентируйся на одноимённые значки stats. Символ должен отличаться от базовой характеристики.
+
+### `game/images/ui/combat/effects/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `daze.webp` | Ошеломление, звёздочки над головой. | — |
+| `wet.webp` | Промокание, капли воды. | — |
+| `tentacles.webp` | Захват мимика, скрученные щупальца. | — |
+| `atk.webp` | Бонус атаки, меч. | — |
+| `vit.webp` | Бонус живучести, сердце. | — |
+| `eva.webp` | Бонус уклонения, уходящий силуэт. | — |
+| `spd.webp` | Бонус скорости, крыло. | — |
+| `def.webp` | Бонус защиты, щит. | — |
+
+## Предметы
+
+Прозрачные иконки 256 × 256 без рамок и текста. [Каталог зелий](../../../game/features/crafting/tonics.rpy#L29) задаёт три разных файла на свойство. Внутри серии сохраняй цвет жидкости и знак свойства, меняй объём и силуэт флакона.
 
 ### `game/images/items/small/`
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `acid_chitin.webp` | Кислотный хитин | [MISSING_ASSETS](../MISSING_ASSETS.md#L305) |
-| `acid_salt.webp` | Кислотная соль | [MISSING_ASSETS](../MISSING_ASSETS.md#L198) |
-| `acid_venom.webp` | Кислотный яд | [MISSING_ASSETS](../MISSING_ASSETS.md#L306) |
-| `algae_fiber.webp` | Волокно водорослей | [MISSING_ASSETS](../MISSING_ASSETS.md#L250) |
-| `amber.webp` | Янтарь | [MISSING_ASSETS](../MISSING_ASSETS.md#L259) |
-| `amethyst.webp` | Аметист | [MISSING_ASSETS](../MISSING_ASSETS.md#L271) |
-| `ash_scale.webp` | Пепельная чешуя | [MISSING_ASSETS](../MISSING_ASSETS.md#L293) |
-| `ash_wood.webp` | Древесина ясеня | [MISSING_ASSETS](../MISSING_ASSETS.md#L257) |
-| `basalt.webp` | Базальт | [MISSING_ASSETS](../MISSING_ASSETS.md#L287) |
-| `bat_fang.webp` | Клык мыши | [MISSING_ASSETS](../MISSING_ASSETS.md#L210) |
-| `bat_fur.webp` | Мех летучей мыши | [MISSING_ASSETS](../MISSING_ASSETS.md#L211) |
-| `bat_membrane.webp` | Перепонка мыши | [MISSING_ASSETS](../MISSING_ASSETS.md#L209) |
-| `beetle_horn.webp` | Рог жука | [MISSING_ASSETS](../MISSING_ASSETS.md#L205) |
-| `beetle_shell.webp` | Панцирь жука | [MISSING_ASSETS](../MISSING_ASSETS.md#L204) |
-| `beetle_wax.webp` | Воск жука | [MISSING_ASSETS](../MISSING_ASSETS.md#L206) |
-| `berry_herbal_tea.webp` | Чашка ягодного чая с лимоном и веточкой мяты. | [MISSING_ASSETS](../MISSING_ASSETS.md#L129) |
-| `black_flint.webp` | Чёрный кремень | [MISSING_ASSETS](../MISSING_ASSETS.md#L208) |
-| `black_marble.webp` | Чёрный мрамор | [MISSING_ASSETS](../MISSING_ASSETS.md#L291) |
-| `blue_clay.webp` | Синяя глина | [MISSING_ASSETS](../MISSING_ASSETS.md#L265) |
-| `bone_fragment.webp` | Костяной осколок | [MISSING_ASSETS](../MISSING_ASSETS.md#L254) |
-| `brass_hinge.webp` | Латунная петля | [MISSING_ASSETS](../MISSING_ASSETS.md#L222) |
-| `cabbage_stew.webp` | Тушёная капуста с морковью в томатном соусе. | [MISSING_ASSETS](../MISSING_ASSETS.md#L121) |
-| `calcite.webp` | Кальцит | [MISSING_ASSETS](../MISSING_ASSETS.md#L273) |
-| `cave_hair.webp` | Паучья щетина | [MISSING_ASSETS](../MISSING_ASSETS.md#L232) |
-| `centipede_leg.webp` | Нога многоножки | [MISSING_ASSETS](../MISSING_ASSETS.md#L307) |
-| `charcoal.webp` | Древесный уголь | [MISSING_ASSETS](../MISSING_ASSETS.md#L237) |
-| `chitin.webp` | Хитин | [MISSING_ASSETS](../MISSING_ASSETS.md#L203) |
-| `cinder_bone.webp` | Угольная кость | [MISSING_ASSETS](../MISSING_ASSETS.md#L235) |
-| `clear_membrane.webp` | Прозрачная мембрана | [MISSING_ASSETS](../MISSING_ASSETS.md#L200) |
-| `cold_iron.webp` | Холодное железо | [MISSING_ASSETS](../MISSING_ASSETS.md#L268) |
-| `corrosive_crystal.webp` | Едкий кристалл | [MISSING_ASSETS](../MISSING_ASSETS.md#L310) |
-| `crystal_claw.webp` | Хрустальная клешня | [MISSING_ASSETS](../MISSING_ASSETS.md#L272) |
-| `darksteel.webp` | Тёмная сталь | [MISSING_ASSETS](../MISSING_ASSETS.md#L302) |
-| `deep_seed.webp` | Подземное семя | [MISSING_ASSETS](../MISSING_ASSETS.md#L262) |
-| `discarded_nail.webp` | Старый гвоздь | [MISSING_ASSETS](../MISSING_ASSETS.md#L256) |
-| `echo_stone.webp` | Камень эха | [MISSING_ASSETS](../MISSING_ASSETS.md#L212) |
-| `ember_gland.webp` | Огненная железа | [MISSING_ASSETS](../MISSING_ASSETS.md#L234) |
-| `ember_scale.webp` | Огненная чешуя | [MISSING_ASSETS](../MISSING_ASSETS.md#L233) |
-| `fine_down.webp` | Тонкий пух | [MISSING_ASSETS](../MISSING_ASSETS.md#L243) |
-| `fire_opal.webp` | Огненный опал | [MISSING_ASSETS](../MISSING_ASSETS.md#L238) |
-| `fire_ruby.webp` | Огненный рубин | [MISSING_ASSETS](../MISSING_ASSETS.md#L296) |
-| `forest_amber.webp` | Лесной янтарь | — |
-| `forest_dry_leaf.webp` | Сухой лист | — |
-| `forest_mushroom.webp` | Сумеречный гриб | — |
-| `forest_pebble.webp` | Камешек | — |
-| `forest_twig.webp` | Сухая ветка | — |
-| `frost_gland.webp` | Морозная железа | [MISSING_ASSETS](../MISSING_ASSETS.md#L266) |
-| `frost_scale.webp` | Морозная чешуя | [MISSING_ASSETS](../MISSING_ASSETS.md#L263) |
-| `fungal_cap.webp` | Грибная шляпка | [MISSING_ASSETS](../MISSING_ASSETS.md#L282) |
-| `fungal_fiber.webp` | Грибное волокно | [MISSING_ASSETS](../MISSING_ASSETS.md#L285) |
-| `fungal_spores.webp` | Грибные споры | [MISSING_ASSETS](../MISSING_ASSETS.md#L281) |
-| `ghost_glass.webp` | Призрачное стекло | [MISSING_ASSETS](../MISSING_ASSETS.md#L277) |
-| `glow_lichen.webp` | Светящийся лишайник | [MISSING_ASSETS](../MISSING_ASSETS.md#L286) |
-| `golem_rivet.webp` | Заклёпка голема | [MISSING_ASSETS](../MISSING_ASSETS.md#L290) |
-| `granite.webp` | Гранит | [MISSING_ASSETS](../MISSING_ASSETS.md#L217) |
-| `guano.webp` | Гуано | [MISSING_ASSETS](../MISSING_ASSETS.md#L214) |
-| `guardian_core.webp` | Ядро стража | [MISSING_ASSETS](../MISSING_ASSETS.md#L218) |
-| `guild_exit_permit.webp` | Пропуск гильдии | — |
-| `ice_quartz.webp` | Ледяной кварц | [MISSING_ASSETS](../MISSING_ASSETS.md#L264) |
-| `iron_ingot.webp` | Железный слиток | [MISSING_ASSETS](../MISSING_ASSETS.md#L220) |
-| `iron_ore.webp` | Железная руда | [MISSING_ASSETS](../MISSING_ASSETS.md#L215) |
-| `ironbark.webp` | Железная кора | [MISSING_ASSETS](../MISSING_ASSETS.md#L261) |
-| `kitchen_recipe_scroll.png` | Общий свиток рецепта Свёрнутый кухонный рецепт с бечёвкой и маленьким знаком ложки на печати. | [MISSING_ASSETS](../MISSING_ASSETS.md#L127) |
-| `lapis_lazuli.webp` | Лазурит | [MISSING_ASSETS](../MISSING_ASSETS.md#L269) |
-| `limestone.webp` | Известняк | [MISSING_ASSETS](../MISSING_ASSETS.md#L249) |
-| `living_drop.webp` | Живая капля | [MISSING_ASSETS](../MISSING_ASSETS.md#L202) |
-| `lock_spring.webp` | Пружина замка | [MISSING_ASSETS](../MISSING_ASSETS.md#L224) |
-| `lodestone.webp` | Магнитный камень | [MISSING_ASSETS](../MISSING_ASSETS.md#L292) |
-| `magma_ash.webp` | Вулканический пепел | [MISSING_ASSETS](../MISSING_ASSETS.md#L297) |
-| `magma_pearl.webp` | Магмовая жемчужина | [MISSING_ASSETS](../MISSING_ASSETS.md#L294) |
-| `malachite.webp` | Малахит | [MISSING_ASSETS](../MISSING_ASSETS.md#L308) |
-| `mana_dust.webp` | Пыль маны | [MISSING_ASSETS](../MISSING_ASSETS.md#L275) |
-| `mica.webp` | Слюда | [MISSING_ASSETS](../MISSING_ASSETS.md#L279) |
-| `mimic_tooth.webp` | Зуб мимика | [MISSING_ASSETS](../MISSING_ASSETS.md#L223) |
-| `mithril_ingot.webp` | Мифриловый слиток | [MISSING_ASSETS](../MISSING_ASSETS.md#L289) |
-| `mithril_ore.webp` | Мифриловая руда | [MISSING_ASSETS](../MISSING_ASSETS.md#L288) |
-| `molten_glass.webp` | Вулканическое стекло | [MISSING_ASSETS](../MISSING_ASSETS.md#L298) |
-| `momo_magic_compass.png` | Магический компас Момо Иконка того же компаса для сумки. Прозрачный квадрат 256 × 256. | [MISSING_EMOTIONS](../MISSING_EMOTIONS.md#L33) |
-| `moonstone.webp` | Лунный камень | [MISSING_ASSETS](../MISSING_ASSETS.md#L241) |
-| `moss.webp` | Пещерный мох | [MISSING_ASSETS](../MISSING_ASSETS.md#L245) |
-| `moth_antenna.webp` | Усик мотылька | [MISSING_ASSETS](../MISSING_ASSETS.md#L244) |
-| `moth_powder.webp` | Пыльца мотылька | [MISSING_ASSETS](../MISSING_ASSETS.md#L240) |
-| `moth_wing.webp` | Крыло мотылька | [MISSING_ASSETS](../MISSING_ASSETS.md#L239) |
-| `mycelium.webp` | Грибница | [MISSING_ASSETS](../MISSING_ASSETS.md#L283) |
-| `obsidian.webp` | Обсидиан | [MISSING_ASSETS](../MISSING_ASSETS.md#L207) |
-| `onyx.webp` | Оникс | [MISSING_ASSETS](../MISSING_ASSETS.md#L301) |
-| `pear_walnut_salad.webp` | Ломтики груши, сыр и грецкие орехи на светлой тарелке. | [MISSING_ASSETS](../MISSING_ASSETS.md#L128) |
-| `peat.webp` | Торф | [MISSING_ASSETS](../MISSING_ASSETS.md#L246) |
-| `phosphor_dust.webp` | Фосфорная пыль | [MISSING_ASSETS](../MISSING_ASSETS.md#L213) |
-| `pumice.webp` | Пемза | [MISSING_ASSETS](../MISSING_ASSETS.md#L295) |
-| `quartz.webp` | Кварц | [MISSING_ASSETS](../MISSING_ASSETS.md#L270) |
-| `queen_eye.webp` | queen eye | [MISSING_ASSETS](../MISSING_ASSETS.md#L449) |
-| `rat_hide.webp` | Крысиная шкура | [MISSING_ASSETS](../MISSING_ASSETS.md#L251) |
-| `rat_tail.webp` | Крысиный хвост | [MISSING_ASSETS](../MISSING_ASSETS.md#L252) |
-| `rat_whisker.webp` | Крысиный ус | [MISSING_ASSETS](../MISSING_ASSETS.md#L253) |
-| `root_fiber.webp` | Корневое волокно | [MISSING_ASSETS](../MISSING_ASSETS.md#L258) |
-| `rough_twine.webp` | Грубая бечёвка | [MISSING_ASSETS](../MISSING_ASSETS.md#L255) |
-| `rune_shard.webp` | Осколок руны | [MISSING_ASSETS](../MISSING_ASSETS.md#L219) |
-| `salt_crystal.webp` | Кристалл соли | [MISSING_ASSETS](../MISSING_ASSETS.md#L274) |
-| `shadow_hide.webp` | Теневая шкура | [MISSING_ASSETS](../MISSING_ASSETS.md#L300) |
-| `shadow_silk.webp` | Теневой шёлк | [MISSING_ASSETS](../MISSING_ASSETS.md#L304) |
-| `silk_cocoon.webp` | Шёлковый кокон | [MISSING_ASSETS](../MISSING_ASSETS.md#L230) |
-| `silver_ore.webp` | Серебряная руда | [MISSING_ASSETS](../MISSING_ASSETS.md#L278) |
-| `silver_thread.webp` | Серебряная нить | [MISSING_ASSETS](../MISSING_ASSETS.md#L242) |
-| `silver_wire.webp` | Серебряная проволока | [MISSING_ASSETS](../MISSING_ASSETS.md#L226) |
-| `silverleaf.webp` | Серебролист | — |
-| `slick_gel.webp` | Скользкий гель | [MISSING_ASSETS](../MISSING_ASSETS.md#L247) |
-| `slime_core.webp` | Ядро слизи | [MISSING_ASSETS](../MISSING_ASSETS.md#L199) |
-| `slime_gel.webp` | Слизистый гель | [MISSING_ASSETS](../MISSING_ASSETS.md#L197) |
-| `snow_crystal.webp` | Снежный кристалл | [MISSING_ASSETS](../MISSING_ASSETS.md#L267) |
-| `soft_resin.webp` | Мягкая смола | [MISSING_ASSETS](../MISSING_ASSETS.md#L201) |
-| `spark_fragment.webp` | Осколок искры | [MISSING_ASSETS](../MISSING_ASSETS.md#L280) |
-| `spider_eye.webp` | Паучий глаз | [MISSING_ASSETS](../MISSING_ASSETS.md#L229) |
-| `spider_fang.webp` | Паучье жало | [MISSING_ASSETS](../MISSING_ASSETS.md#L231) |
-| `spider_silk.webp` | Паучий шёлк | [MISSING_ASSETS](../MISSING_ASSETS.md#L227) |
-| `stalker_claw.webp` | Коготь охотника | [MISSING_ASSETS](../MISSING_ASSETS.md#L299) |
-| `stalker_tendon.webp` | Сухожилие охотника | [MISSING_ASSETS](../MISSING_ASSETS.md#L303) |
-| `stone.webp` | Камень | [MISSING_ASSETS](../MISSING_ASSETS.md#L216) |
-| `sulfur.webp` | Сера | [MISSING_ASSETS](../MISSING_ASSETS.md#L236) |
-| `toxic_pollen.webp` | Ядовитая пыльца | [MISSING_ASSETS](../MISSING_ASSETS.md#L284) |
-| `trail_sandwich.webp` | Походный бутерброд с сыром и солёным огурцом. | [MISSING_ASSETS](../MISSING_ASSETS.md#L120) |
-| `tree_sap.webp` | Древесный сок | [MISSING_ASSETS](../MISSING_ASSETS.md#L260) |
-| `venom_gland.webp` | Ядовитая железа | [MISSING_ASSETS](../MISSING_ASSETS.md#L228) |
-| `verdigris.webp` | Медная патина | [MISSING_ASSETS](../MISSING_ASSETS.md#L309) |
-| `wet_clay.webp` | Влажная глина | [MISSING_ASSETS](../MISSING_ASSETS.md#L248) |
-| `wisp_core.webp` | Ядро светляка | [MISSING_ASSETS](../MISSING_ASSETS.md#L276) |
-| `wood.webp` | Древесина | [MISSING_ASSETS](../MISSING_ASSETS.md#L221) |
-| `worn_leather.webp` | Потёртая кожа | [MISSING_ASSETS](../MISSING_ASSETS.md#L225) |
+| `tonic_armor_penetration.webp` | Кислотный клинок · малое | — |
+| `tonic_armor_penetration_medium.webp` | Кислотный клинок · среднее | — |
+| `tonic_armor_penetration_large.webp` | Кислотный клинок · большое | — |
+| `tonic_magic_penetration.webp` | Разрыв чар · малое | — |
+| `tonic_magic_penetration_medium.webp` | Разрыв чар · среднее | — |
+| `tonic_magic_penetration_large.webp` | Разрыв чар · большое | — |
+| `tonic_block_chance.webp` | Несокрушимость · малое | — |
+| `tonic_block_chance_medium.webp` | Несокрушимость · среднее | — |
+| `tonic_block_chance_large.webp` | Несокрушимость · большое | — |
+| `tonic_lifesteal.webp` | Рубиновая кровь · малое | — |
+| `tonic_lifesteal_medium.webp` | Рубиновая кровь · среднее | — |
+| `tonic_lifesteal_large.webp` | Рубиновая кровь · большое | — |
+| `tonic_healing_bonus.webp` | Живая вода · малое | — |
+| `tonic_healing_bonus_medium.webp` | Живая вода · среднее | — |
+| `tonic_healing_bonus_large.webp` | Живая вода · большое | — |
+| `tonic_damage_reduction.webp` | Драконья чешуя · малое | — |
+| `tonic_damage_reduction_medium.webp` | Драконья чешуя · среднее | — |
+| `tonic_damage_reduction_large.webp` | Драконья чешуя · большое | — |
+| `tonic_combat_hp_regen.webp` | Зелье регенерации · малое | — |
+| `tonic_combat_hp_regen_medium.webp` | Зелье регенерации · среднее | — |
+| `tonic_combat_hp_regen_large.webp` | Зелье регенерации · большое | — |
+| `tonic_mp_regen.webp` | Звёздная роса · малое | — |
+| `tonic_mp_regen_medium.webp` | Звёздная роса · среднее | — |
+| `tonic_mp_regen_large.webp` | Звёздная роса · большое | — |
+| `gear_dragonstar.webp` | [Сердце Полярной звезды](../../../game/features/equipment/catalog.rpy#L37). Мифический клинок с огнём внутри остывшего металла, диагональная композиция. | — |
 
-### `game/images/ui/inventory/`
+## Резервные позы монстров
+
+Ниже только условные задания. Для каждого файла сначала подтверди механику в игре.
+
+### `game/images/characters/acid_centipede/sprites/combat/`
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `sort_ascending.webp` | Стрелка вверх 256 × 256 · Стрелка вверх · Средний | [MISSING_ASSETS](../MISSING_ASSETS.md#L113) |
-| `sort_descending.webp` | Стрелка вниз 256 × 256 · Стрелка вниз · Средний | [MISSING_ASSETS](../MISSING_ASSETS.md#L114) |
-| `sort_name.webp` | Алфавит 256 × 256 · Сортировка по алфавиту · Средний | [MISSING_ASSETS](../MISSING_ASSETS.md#L110) |
-| `sort_price.webp` | Монета 256 × 256 · Монета · Средний | [MISSING_ASSETS](../MISSING_ASSETS.md#L111) |
-| `sort_quantity.webp` | Стопка предметов 256 × 256 · Три предмета в стопке · Средний | [MISSING_ASSETS](../MISSING_ASSETS.md#L112) |
-| `tab_keys.webp` | Ключи 256 × 256 · Связка ключей · Средний | [MISSING_ASSETS](../MISSING_ASSETS.md#L109) |
-| `tab_quest.webp` | Свиток задания 256 × 256 · Свиток задания · Средний | [MISSING_ASSETS](../MISSING_ASSETS.md#L108) |
+| `acid_centipede_combat_fast_attack.webp` | Короткий резкий бросок. | — |
+| `acid_centipede_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
+| `acid_centipede_combat_critical.webp` | Пиковый момент точного удара. | — |
+| `acid_centipede_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
+| `acid_centipede_combat_dodge.webp` | Уходит с линии удара. | — |
+| `acid_centipede_combat_frozen.webp` | Лёд сковал тело. | — |
+| `acid_centipede_combat_webbed.webp` | Паутина стягивает конечности. | — |
+| `acid_centipede_combat_entangled.webp` | Щупальца удерживают корпус. | — |
+| `acid_centipede_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
+| `acid_centipede_combat_burning.webp` | Пламя по краям силуэта. | — |
+| `acid_centipede_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
+| `acid_centipede_combat_fear.webp` | Пятится, сжимается от страха. | — |
+| `acid_centipede_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
+| `acid_centipede_combat_buff.webp` | Собранная поза, сияние усиления. | — |
+| `acid_centipede_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
+| `acid_centipede_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
+| `acid_centipede_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
+
+### `game/images/characters/basalt_construct/sprites/combat/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `basalt_construct_combat_fast_attack.webp` | Короткий резкий бросок. | — |
+| `basalt_construct_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
+| `basalt_construct_combat_critical.webp` | Пиковый момент точного удара. | — |
+| `basalt_construct_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
+| `basalt_construct_combat_dodge.webp` | Уходит с линии удара. | — |
+| `basalt_construct_combat_frozen.webp` | Лёд сковал тело. | — |
+| `basalt_construct_combat_webbed.webp` | Паутина стягивает конечности. | — |
+| `basalt_construct_combat_entangled.webp` | Щупальца удерживают корпус. | — |
+| `basalt_construct_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
+| `basalt_construct_combat_burning.webp` | Пламя по краям силуэта. | — |
+| `basalt_construct_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
+| `basalt_construct_combat_fear.webp` | Пятится, сжимается от страха. | — |
+| `basalt_construct_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
+| `basalt_construct_combat_buff.webp` | Собранная поза, сияние усиления. | — |
+| `basalt_construct_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
+| `basalt_construct_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
+| `basalt_construct_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
+
+### `game/images/characters/cave_moth/sprites/combat/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `cave_moth_combat_fast_attack.webp` | Короткий резкий бросок. | — |
+| `cave_moth_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
+| `cave_moth_combat_critical.webp` | Пиковый момент точного удара. | — |
+| `cave_moth_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
+| `cave_moth_combat_dodge.webp` | Уходит с линии удара. | — |
+| `cave_moth_combat_frozen.webp` | Лёд сковал тело. | — |
+| `cave_moth_combat_webbed.webp` | Паутина стягивает конечности. | — |
+| `cave_moth_combat_entangled.webp` | Щупальца удерживают корпус. | — |
+| `cave_moth_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
+| `cave_moth_combat_burning.webp` | Пламя по краям силуэта. | — |
+| `cave_moth_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
+| `cave_moth_combat_fear.webp` | Пятится, сжимается от страха. | — |
+| `cave_moth_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
+| `cave_moth_combat_buff.webp` | Собранная поза, сияние усиления. | — |
+| `cave_moth_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
+| `cave_moth_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
+| `cave_moth_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
+
+### `game/images/characters/ember_lizard/sprites/combat/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `ember_lizard_combat_fast_attack.webp` | Короткий резкий бросок. | — |
+| `ember_lizard_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
+| `ember_lizard_combat_critical.webp` | Пиковый момент точного удара. | — |
+| `ember_lizard_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
+| `ember_lizard_combat_dodge.webp` | Уходит с линии удара. | — |
+| `ember_lizard_combat_frozen.webp` | Лёд сковал тело. | — |
+| `ember_lizard_combat_webbed.webp` | Паутина стягивает конечности. | — |
+| `ember_lizard_combat_entangled.webp` | Щупальца удерживают корпус. | — |
+| `ember_lizard_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
+| `ember_lizard_combat_burning.webp` | Пламя по краям силуэта. | — |
+| `ember_lizard_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
+| `ember_lizard_combat_fear.webp` | Пятится, сжимается от страха. | — |
+| `ember_lizard_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
+| `ember_lizard_combat_buff.webp` | Собранная поза, сияние усиления. | — |
+| `ember_lizard_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
+| `ember_lizard_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
+| `ember_lizard_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
+
+### `game/images/characters/forest_queen/sprites/combat/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `forest_queen_combat_fast_attack.webp` | Короткий резкий бросок. | — |
+| `forest_queen_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
+| `forest_queen_combat_critical.webp` | Пиковый момент точного удара. | — |
+| `forest_queen_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
+| `forest_queen_combat_dodge.webp` | Уходит с линии удара. | — |
+| `forest_queen_combat_frozen.webp` | Лёд сковал тело. | — |
+| `forest_queen_combat_webbed.webp` | Паутина стягивает конечности. | — |
+| `forest_queen_combat_entangled.webp` | Щупальца удерживают корпус. | — |
+| `forest_queen_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
+| `forest_queen_combat_burning.webp` | Пламя по краям силуэта. | — |
+| `forest_queen_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
+| `forest_queen_combat_fear.webp` | Пятится, сжимается от страха. | — |
+| `forest_queen_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
+| `forest_queen_combat_buff.webp` | Собранная поза, сияние усиления. | — |
+| `forest_queen_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
+| `forest_queen_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
+| `forest_queen_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
+
+### `game/images/characters/sewer_weaver/sprites/combat/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `sewer_weaver_combat_fast_attack.webp` | Короткий резкий бросок. | — |
+| `sewer_weaver_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
+| `sewer_weaver_combat_critical.webp` | Пиковый момент точного удара. | — |
+| `sewer_weaver_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
+| `sewer_weaver_combat_dodge.webp` | Уходит с линии удара. | — |
+| `sewer_weaver_combat_frozen.webp` | Лёд сковал тело. | — |
+| `sewer_weaver_combat_webbed.webp` | Паутина стягивает конечности. | — |
+| `sewer_weaver_combat_entangled.webp` | Щупальца удерживают корпус. | — |
+| `sewer_weaver_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
+| `sewer_weaver_combat_burning.webp` | Пламя по краям силуэта. | — |
+| `sewer_weaver_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
+| `sewer_weaver_combat_fear.webp` | Пятится, сжимается от страха. | — |
+| `sewer_weaver_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
+| `sewer_weaver_combat_buff.webp` | Собранная поза, сияние усиления. | — |
+| `sewer_weaver_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
+| `sewer_weaver_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
+| `sewer_weaver_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
+
+### `game/images/characters/silk_spider/sprites/combat/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `silk_spider_combat_fast_attack.webp` | Короткий резкий бросок. | — |
+| `silk_spider_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
+| `silk_spider_combat_critical.webp` | Пиковый момент точного удара. | — |
+| `silk_spider_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
+| `silk_spider_combat_dodge.webp` | Уходит с линии удара. | — |
+| `silk_spider_combat_frozen.webp` | Лёд сковал тело. | — |
+| `silk_spider_combat_webbed.webp` | Паутина стягивает конечности. | — |
+| `silk_spider_combat_entangled.webp` | Щупальца удерживают корпус. | — |
+| `silk_spider_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
+| `silk_spider_combat_burning.webp` | Пламя по краям силуэта. | — |
+| `silk_spider_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
+| `silk_spider_combat_fear.webp` | Пятится, сжимается от страха. | — |
+| `silk_spider_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
+| `silk_spider_combat_buff.webp` | Собранная поза, сияние усиления. | — |
+| `silk_spider_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
+| `silk_spider_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
+| `silk_spider_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
+
+### `game/images/characters/venom_spider/sprites/combat/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `venom_spider_combat_fast_attack.webp` | Короткий резкий бросок. | — |
+| `venom_spider_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
+| `venom_spider_combat_critical.webp` | Пиковый момент точного удара. | — |
+| `venom_spider_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
+| `venom_spider_combat_dodge.webp` | Уходит с линии удара. | — |
+| `venom_spider_combat_frozen.webp` | Лёд сковал тело. | — |
+| `venom_spider_combat_webbed.webp` | Паутина стягивает конечности. | — |
+| `venom_spider_combat_entangled.webp` | Щупальца удерживают корпус. | — |
+| `venom_spider_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
+| `venom_spider_combat_burning.webp` | Пламя по краям силуэта. | — |
+| `venom_spider_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
+| `venom_spider_combat_fear.webp` | Пятится, сжимается от страха. | — |
+| `venom_spider_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
+| `venom_spider_combat_buff.webp` | Собранная поза, сияние усиления. | — |
+| `venom_spider_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
+| `venom_spider_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
+| `venom_spider_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
+
+## Только для отчёта, вне количества изображений
+
+- Уточни пути для [прохожих гильдии](../ACADEMY_INSTRUCTORS.md#L22) и [сцены web_morning](../MISSING_ASSETS.md#L452). Сверь последнюю со [вставкой душевой](../../../game/world/rest_controller.rpy#L98), чтобы не заказывать кадр дважды.
+- Проверь [динамические ключи](../../../game/features/combat/squad_battle_screen.rpy#L716) значков эффектов `tonic_*`. Это отдельные значки для боя, не флаконы из инвентаря.
+- Для [сдачи поручения](../../../game/world/location_hud.rpy#L54) сверить возможность переименования старой иконки в `academy_library_report.webp` без новой генерации.

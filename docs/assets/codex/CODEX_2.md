@@ -1,183 +1,360 @@
-# Codex 2 — Локации, телефон, телевидение, эффекты боя и звуки
+# Codex 2 — Айронклад, монстры и предметы
 
-Создай недостающие ресурсы из своей таблицы (135 файлов). Работай от корня репозитория. У трёх других агентов свои списки.
+В работе **91 основных изображений**. Отдельно указано **135 резервных поз**. Всего 226 файлов.
 
-1. Проверь путь и соседние файлы с тем же именем в других форматах. Готовое пропускай. Если загрузчик явно требует другое расширение, отметь расхождение в отчёте. Не создавай дубль.
-2. Используй генератор изображений и стиль готовой графики игры. Ссылки в таблице ведут к исходным описаниям. При нескольких форматах выбран один экспорт. Пометки о подключении относятся к дальнейшей интеграции.
-3. Добавляй только файлы из своей таблицы. Не меняй код, документы и чужие ресурсы. Работай сериями, возобновляй с первого отсутствующего файла. Не оставляй заглушек.
-4. Проверь декодирование, формат, размер, прозрачность и края каждого результата. В конце сообщи количество созданных и пропущенных файлов, оставшиеся пути и вопросы по интеграции.
+## Как работать
 
-## Требования
+1. Работай от корня репозитория только с файлами из своих таблиц. Путь складывается из заголовка папки и имени в строке. Два других агента ведут свои списки.
+2. Сначала выполни основные строки. Если изображение уже появилось, в том числе в другом формате, пропусти его. Если нет нужного контента или референса, укажи причину в отчёте.
+3. Резервные позы создавай только после подтверждения соответствующего действия или эффекта для конкретного монстра в коде. Не размножай неподдерживаемые позы.
+4. Для каждой готовой картинки поставь ✅ в её строке. Не меняй чужие списки и код игры. В конце перечисли созданные, пропущенные и неподтверждённые позиции.
 
-- Сначала сделай дневной фон каждой локации. Используй его как референс для остальных времён суток. Сохраняй камеру, геометрию, окна, мебель и свободное место под персонажей. Меняй освещение и атмосферу. Фоны непрозрачные, 2560 × 1440, без интерфейса и текста.
-- Для телефона и ТВ соблюдай индивидуальные размеры в таблице. Иллюстрации из game/images/ui/tv экспортируй как непрозрачные PNG 2560 × 1440. У рамки оставь прозрачный центр. Для эффектов боя используй прозрачный WebP по образцу game/images/ui/combat/stats. Проверь читаемость при 46 × 46. Дополнительные ключи талантов и tonic_* из [списка](../MISSING_ASSETS.md#L445) уточни по вызовам combat_symbol и перечисли в отчёте.
-- Для взлома создай короткие различимые звуки Ogg Vorbis без тишины в начале и без перегрузки. Проверь воспроизведение. Если генератор звука недоступен, отдельно отметь оставшиеся файлы.
-- За тобой также закреплены прохожие гильдии из [описания](../ACADEMY_INSTRUCTORS.md#L21) и сцена web_morning из [списка](../MISSING_ASSETS.md#L452). Для них нет точного набора имён. Предложи пути в отчёте.
+## Монстры
 
-## Список файлов
+Для каждого из восьми противников используй его собственный спрайт как образец. Если нет базового кадра, начни с него. Затем сделай портрет и особые позы, атаку, реакцию на удар, оглушение, ослабление и поражение. Сверяйся с [описаниями](../MISSING_ASSETS.md#L5), [энциклопедией](../../../game/features/encyclopedia/monster_encyclopedia.rpy) и [реестром](../../../game/features/combat/enemy_growth.rpy).
 
+Сохраняй ракурс, анатомию, масштаб, холст и точку опоры. Для новых существ используй прозрачный холст 1024 × 1024, для портретов 384 × 384. Без текста и рамок. Силуэт должен читаться при 515 × 590.
 
-### `game/audio/sfx/lockpicking/`
+[Экран боя](../../../game/features/combat/squad_battle_screen.rpy#L34) ищет базовые WebP и кадры поражения. Для боевой стойки используй расширение из таблицы. Подключение дополнительных реакций в игре выполняется отдельно.
 
-| Файл | Что создать | Источник |
-| --- | --- | --- |
-| `lock_open.ogg` | Финальное открытие замка. | [MISSING_ASSETS](../MISSING_ASSETS.md#L438) |
-| `lock_resistance.ogg` | Короткое сопротивление механизма. | [MISSING_ASSETS](../MISSING_ASSETS.md#L435) |
-| `lock_turn.ogg` | Начало поворота сердцевины. | [MISSING_ASSETS](../MISSING_ASSETS.md#L433) |
-| `lockpick_break.ogg` | Поломка отмычки. | [MISSING_ASSETS](../MISSING_ASSETS.md#L436) |
-| `lockpick_hint.ogg` | Тихий металлический звук рядом с подходящим углом. | [MISSING_ASSETS](../MISSING_ASSETS.md#L432) |
-| `lockpick_replace.ogg` | Установка новой отмычки. | [MISSING_ASSETS](../MISSING_ASSETS.md#L437) |
-| `lockpick_success.ogg` | Успешный щелчок одного этапа. | [MISSING_ASSETS](../MISSING_ASSETS.md#L434) |
+Для Стража оставь существующие тяжёлую атаку, сломанную руку и слой низкого здоровья.
 
-### `game/images/locations/`
+### `game/images/characters/stone_guardian/sprites/`
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `academy_guild.png` | academy guild | [ACADEMY_INSTRUCTORS](../ACADEMY_INSTRUCTORS.md#L22) |
-| `bathhouse_spa_day.webp` | Спа академии, тёплая купель, пар и деревянные настилы · день | — |
-| `bathhouse_spa_evening.webp` | Спа академии, тёплая купель, пар и деревянные настилы · вечер | — |
-| `bathhouse_spa_morning.webp` | Спа академии, тёплая купель, пар и деревянные настилы · рассвет | — |
-| `bathhouse_spa_night.webp` | Спа академии, тёплая купель, пар и деревянные настилы · ночь | — |
-| `beach_day.webp` | Песчаный берег у гавани, скалы и линия прибоя · день | — |
-| `beach_evening.webp` | Песчаный берег у гавани, скалы и линия прибоя · вечер | — |
-| `beach_morning.webp` | Песчаный берег у гавани, скалы и линия прибоя · рассвет | — |
-| `beach_night.webp` | Песчаный берег у гавани, скалы и линия прибоя · ночь | — |
-| `bus_stop_day.webp` | Навес, скамья и дорога от ворот академии к лесу · день | — |
-| `bus_stop_evening.webp` | Навес, скамья и дорога от ворот академии к лесу · вечер | — |
-| `bus_stop_morning.webp` | Навес, скамья и дорога от ворот академии к лесу · рассвет | — |
-| `bus_stop_night.webp` | Навес, скамья и дорога от ворот академии к лесу · ночь | — |
-| `dining_hall_day.webp` | Столовая академии, длинные столы и стойка раздачи · день | — |
-| `dining_hall_evening.webp` | Столовая академии, длинные столы и стойка раздачи · вечер | — |
-| `dining_hall_morning.webp` | Столовая академии, длинные столы и стойка раздачи · рассвет | — |
-| `dining_hall_night.webp` | Столовая академии, длинные столы и стойка раздачи · ночь | — |
-| `director_office_day.webp` | Кабинет директора, массивный стол и шкафы с документами · день | — |
-| `director_office_evening.webp` | Кабинет директора, массивный стол и шкафы с документами · вечер | — |
-| `director_office_morning.webp` | Кабинет директора, массивный стол и шкафы с документами · рассвет | — |
-| `director_office_night.webp` | Кабинет директора, массивный стол и шкафы с документами · ночь | — |
-| `dormitory_05_bathroom_day.webp` | Душевые общежития № 5, кабинки, зеркала и шкафчики · день | — |
-| `dormitory_05_bathroom_evening.webp` | Душевые общежития № 5, кабинки, зеркала и шкафчики · вечер | — |
-| `dormitory_05_bathroom_morning.webp` | Душевые общежития № 5, кабинки, зеркала и шкафчики · рассвет | — |
-| `dormitory_05_bathroom_night.webp` | Душевые общежития № 5, кабинки, зеркала и шкафчики · ночь | — |
-| `dormitory_05_bathroom_wash_eyes.png` | Найра у раковины в душевых общежития № 5, смачивает глаза водой. · Отдельная иллюстрация для действия «Намочить глазки». Оставить место для реплики внизу. | [MISSING_ASSETS](../MISSING_ASSETS.md#L386) |
-| `dormitory_05_corridor_day.webp` | Коридор общежития № 5, двери комнат и указатели общих помещений · день | — |
-| `dormitory_05_corridor_evening.webp` | Коридор общежития № 5, двери комнат и указатели общих помещений · вечер | — |
-| `dormitory_05_corridor_morning.webp` | Коридор общежития № 5, двери комнат и указатели общих помещений · рассвет | — |
-| `dormitory_05_corridor_night.webp` | Коридор общежития № 5, двери комнат и указатели общих помещений · ночь | — |
-| `dormitory_05_exterior_day.webp` | Фасад пятого общежития, крыльцо и вход · день | — |
-| `dormitory_05_exterior_evening.webp` | Фасад пятого общежития, крыльцо и вход · вечер | — |
-| `dormitory_05_exterior_morning.webp` | Фасад пятого общежития, крыльцо и вход · рассвет | — |
-| `dormitory_05_exterior_night.webp` | Фасад пятого общежития, крыльцо и вход · ночь | — |
-| `dormitory_05_kitchen_day.webp` | Кухня общежития № 5, очаг, рабочий стол и полки с посудой · день | — |
-| `dormitory_05_kitchen_evening.webp` | Кухня общежития № 5, очаг, рабочий стол и полки с посудой · вечер | — |
-| `dormitory_05_kitchen_morning.webp` | Кухня общежития № 5, очаг, рабочий стол и полки с посудой · рассвет | — |
-| `dormitory_05_kitchen_night.webp` | Кухня общежития № 5, очаг, рабочий стол и полки с посудой · ночь | — |
-| `dormitory_05_laundry_day.webp` | Прачечная общежития № 5, корзины и развешанное бельё · день | — |
-| `dormitory_05_laundry_evening.webp` | Прачечная общежития № 5, корзины и развешанное бельё · вечер | — |
-| `dormitory_05_laundry_morning.webp` | Прачечная общежития № 5, корзины и развешанное бельё · рассвет | — |
-| `dormitory_05_laundry_night.webp` | Прачечная общежития № 5, корзины и развешанное бельё · ночь | — |
-| `dormitory_05_lobby_day.webp` | Вестибюль общежития № 5, лестница и стойка дежурного · день | — |
-| `dormitory_05_lobby_evening.webp` | Вестибюль общежития № 5, лестница и стойка дежурного · вечер | — |
-| `dormitory_05_lobby_morning.webp` | Вестибюль общежития № 5, лестница и стойка дежурного · рассвет | — |
-| `dormitory_05_lobby_night.webp` | Вестибюль общежития № 5, лестница и стойка дежурного · ночь | — |
-| `dormitory_05_lounge_day.webp` | Гостиная общежития № 5, диван, низкий стол и настольные игры · день | — |
-| `dormitory_05_lounge_evening.webp` | Гостиная общежития № 5, диван, низкий стол и настольные игры · вечер | — |
-| `dormitory_05_lounge_morning.webp` | Гостиная общежития № 5, диван, низкий стол и настольные игры · рассвет | — |
-| `dormitory_05_lounge_night.webp` | Гостиная общежития № 5, диван, низкий стол и настольные игры · ночь | — |
-| `dormitory_1_day.webp` | Фасад общежития № 1, вход, вывеска с номером и дорожка · день | — |
-| `dormitory_1_evening.webp` | Фасад общежития № 1, вход, вывеска с номером и дорожка · вечер | — |
-| `dormitory_1_morning.webp` | Фасад общежития № 1, вход, вывеска с номером и дорожка · рассвет | — |
-| `dormitory_1_night.webp` | Фасад общежития № 1, вход, вывеска с номером и дорожка · ночь | — |
-| `dormitory_2_day.webp` | Фасад общежития № 2, вход, вывеска с номером и дорожка · день | — |
-| `dormitory_2_evening.webp` | Фасад общежития № 2, вход, вывеска с номером и дорожка · вечер | — |
-| `dormitory_2_morning.webp` | Фасад общежития № 2, вход, вывеска с номером и дорожка · рассвет | — |
-| `dormitory_2_night.webp` | Фасад общежития № 2, вход, вывеска с номером и дорожка · ночь | — |
-| `dormitory_3_day.webp` | Фасад общежития № 3, вход, вывеска с номером и дорожка · день | — |
-| `dormitory_3_evening.webp` | Фасад общежития № 3, вход, вывеска с номером и дорожка · вечер | — |
-| `dormitory_3_morning.webp` | Фасад общежития № 3, вход, вывеска с номером и дорожка · рассвет | — |
-| `dormitory_3_night.webp` | Фасад общежития № 3, вход, вывеска с номером и дорожка · ночь | — |
-| `dormitory_4_day.webp` | Фасад общежития № 4, вход, вывеска с номером и дорожка · день | — |
-| `dormitory_4_evening.webp` | Фасад общежития № 4, вход, вывеска с номером и дорожка · вечер | — |
-| `dormitory_4_morning.webp` | Фасад общежития № 4, вход, вывеска с номером и дорожка · рассвет | — |
-| `dormitory_4_night.webp` | Фасад общежития № 4, вход, вывеска с номером и дорожка · ночь | — |
-| `dormitory_path_day.webp` | Аллея от площади к общежитиям · день | — |
-| `dormitory_path_evening.webp` | Аллея от площади к общежитиям · вечер | — |
-| `dormitory_path_morning.webp` | Аллея от площади к общежитиям · рассвет | — |
-| `dormitory_path_night.webp` | Аллея от площади к общежитиям · ночь | — |
-| `forest_bus_interior.png` | Салон автобуса, переднее сиденье и открывающееся окно. | [MISSING_EMOTIONS](../MISSING_EMOTIONS.md#L34), [ACADEMY_INSTRUCTORS](../ACADEMY_INSTRUCTORS.md#L23) |
-| `forest_bus_interior_day.webp` | Салон автобуса, сиденья и вид на лес через окна · день | — |
-| `forest_bus_interior_evening.webp` | Салон автобуса, сиденья и вид на лес через окна · вечер | — |
-| `forest_bus_interior_morning.webp` | Салон автобуса, сиденья и вид на лес через окна · рассвет | — |
-| `forest_bus_interior_night.webp` | Салон автобуса, сиденья и вид на лес через окна · ночь | — |
-| `greenhouse_day.webp` | Стеклянная оранжерея, грядки лечебных трав и узкие проходы · день | — |
-| `greenhouse_evening.webp` | Стеклянная оранжерея, грядки лечебных трав и узкие проходы · вечер | — |
-| `greenhouse_morning.webp` | Стеклянная оранжерея, грядки лечебных трав и узкие проходы · рассвет | — |
-| `greenhouse_night.webp` | Стеклянная оранжерея, грядки лечебных трав и узкие проходы · ночь | — |
-| `harbor_day.webp` | Гавань с деревянными причалами, лодками и портовыми складами · день | — |
-| `harbor_evening.webp` | Гавань с деревянными причалами, лодками и портовыми складами · вечер | — |
-| `harbor_morning.webp` | Гавань с деревянными причалами, лодками и портовыми складами · рассвет | — |
-| `harbor_night.webp` | Гавань с деревянными причалами, лодками и портовыми складами · ночь | — |
-| `library_day.webp` | Библиотека, высокие стеллажи, лестница и столы для чтения · день | — |
-| `library_evening.webp` | Библиотека, высокие стеллажи, лестница и столы для чтения · вечер | — |
-| `library_morning.webp` | Библиотека, высокие стеллажи, лестница и столы для чтения · рассвет | — |
-| `library_night.webp` | Библиотека, высокие стеллажи, лестница и столы для чтения · ночь | — |
-| `main_gate_day.webp` | Арка главных ворот академии, пост охраны и дорога к остановке · день | — |
-| `main_gate_evening.webp` | Арка главных ворот академии, пост охраны и дорога к остановке · вечер | — |
-| `main_gate_morning.webp` | Арка главных ворот академии, пост охраны и дорога к остановке · рассвет | — |
-| `main_gate_night.webp` | Арка главных ворот академии, пост охраны и дорога к остановке · ночь | — |
-| `nyra_room_morning.webp` | Комната Найры, кровать, компьютер и книжная полка · рассвет | — |
-| `observatory_day.webp` | Обсерватория, раскрытый купол, телескоп и звёздные карты · день | — |
-| `observatory_evening.webp` | Обсерватория, раскрытый купол, телескоп и звёздные карты · вечер | — |
-| `observatory_morning.webp` | Обсерватория, раскрытый купол, телескоп и звёздные карты · рассвет | — |
-| `observatory_night.webp` | Обсерватория, раскрытый купол, телескоп и звёздные карты · ночь | — |
-| `quest_board_day.webp` | Доска академии в холле с приколотыми листками без читаемых надписей · день | — |
-| `quest_board_evening.webp` | Доска академии в холле с приколотыми листками без читаемых надписей · вечер | — |
-| `quest_board_morning.webp` | Доска академии в холле с приколотыми листками без читаемых надписей · рассвет | — |
-| `quest_board_night.webp` | Доска академии в холле с приколотыми листками без читаемых надписей · ночь | — |
-| `training_grounds_day.webp` | Открытая площадка, манекены, мишени и входы в подземелья · день | — |
-| `training_grounds_evening.webp` | Открытая площадка, манекены, мишени и входы в подземелья · вечер | — |
-| `training_grounds_morning.webp` | Открытая площадка, манекены, мишени и входы в подземелья · рассвет | — |
-| `training_grounds_night.webp` | Открытая площадка, манекены, мишени и входы в подземелья · ночь | — |
+| `stone_guardian_windup.png` | Страж поднимает целый кулак над плечом перед тяжёлым ударом. Каменные стопы остаются на тех же местах. | [MISSING_ASSETS](../MISSING_ASSETS.md#L38) |
 
-### `game/images/tv/`
+### `game/images/characters/stone_guardian/sprites/combat/`
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `day01_ad.png` | Кадр рекламы магического компаса, 1980 × 1120. | [MISSING_EMOTIONS](../MISSING_EMOTIONS.md#L23) |
-| `day01_report.png` | Кадр репортажа с ведущим, 1980 × 1120. | [MISSING_EMOTIONS](../MISSING_EMOTIONS.md#L22) |
-| `day01_weather.png` | Кадр прогноза погоды с ведущим, 1980 × 1120. | [MISSING_EMOTIONS](../MISSING_EMOTIONS.md#L24) |
+| `stone_guardian_combat_attack.webp` | Выпад в сторону цели. | — |
+| `stone_guardian_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — |
+| `stone_guardian_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — |
+| `stone_guardian_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
+| `stone_guardian_combat_defeated.webp` | Поражение, тело осело на землю. | — |
 
-### `game/images/ui/combat/effects/`
-
-| Файл | Что создать | Источник |
-| --- | --- | --- |
-| `armor_break.webp` | armor break | [MISSING_ASSETS](../MISSING_ASSETS.md#L445) |
-| `barrier.webp` | barrier | [MISSING_ASSETS](../MISSING_ASSETS.md#L445) |
-| `bleed.webp` | bleed | [MISSING_ASSETS](../MISSING_ASSETS.md#L445) |
-| `blind.webp` | blind | [MISSING_ASSETS](../MISSING_ASSETS.md#L445) |
-| `burn.webp` | burn | [MISSING_ASSETS](../MISSING_ASSETS.md#L445) |
-| `evade.webp` | evade | [MISSING_ASSETS](../MISSING_ASSETS.md#L445) |
-| `fear.webp` | fear | [MISSING_ASSETS](../MISSING_ASSETS.md#L445) |
-| `freeze.webp` | freeze | [MISSING_ASSETS](../MISSING_ASSETS.md#L445) |
-| `guard.webp` | guard | [MISSING_ASSETS](../MISSING_ASSETS.md#L445) |
-| `hp.webp` | hp | [MISSING_ASSETS](../MISSING_ASSETS.md#L445) |
-| `mp.webp` | mp | [MISSING_ASSETS](../MISSING_ASSETS.md#L445) |
-| `poison.webp` | poison | [MISSING_ASSETS](../MISSING_ASSETS.md#L445) |
-| `rally.webp` | rally | [MISSING_ASSETS](../MISSING_ASSETS.md#L445) |
-| `shock.webp` | shock | [MISSING_ASSETS](../MISSING_ASSETS.md#L445) |
-| `slow.webp` | slow | [MISSING_ASSETS](../MISSING_ASSETS.md#L445) |
-| `stun.webp` | stun | [MISSING_ASSETS](../MISSING_ASSETS.md#L445) |
-| `web.webp` | web | [MISSING_ASSETS](../MISSING_ASSETS.md#L445) |
-
-### `game/images/ui/phone/`
+### `game/images/ui/encyclopedia/`
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `frame.png` | Прозрачная рамка телефона, 850 × 1240. Центр прозрачный, переписку рисует игра. | [MISSING_EMOTIONS](../MISSING_EMOTIONS.md#L21) |
+| `vishap.webp` | Голова Вишапа на основе боевого образа. | — |
+| `shade_hound.webp` | Силуэт головы Тени гончей. | — |
 
-### `game/images/ui/tv/`
+### `game/images/characters/vishap/sprites/combat/`
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `tv_anime.png` | Кадр внутриигрового аниме. · Оставить нижнюю часть спокойной для текста программы. | [MISSING_ASSETS](../MISSING_ASSETS.md#L385) |
-| `tv_film.png` | Кадр внутриигрового фильма. · Оставить нижнюю часть спокойной для текста программы. | [MISSING_ASSETS](../MISSING_ASSETS.md#L384) |
-| `tv_news.png` | Кадр новостей академии или студия для уже готового спрайта ведущей. · Для просмотра телевизора в свободном режиме. Текст выводится поверх изображения внизу. | [MISSING_ASSETS](../MISSING_ASSETS.md#L383) |
+| `vishap_combat.webp` | Боевая стойка в полный рост | — |
+| `vishap_combat_attack.webp` | Выпад в сторону цели. | — |
+| `vishap_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — |
+| `vishap_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — |
+| `vishap_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
+| `vishap_combat_defeated.webp` | Поражение, тело осело на землю. | — |
+
+### `game/images/characters/shade_hound/sprites/combat/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `shade_hound_combat.webp` | Боевая стойка в полный рост | — |
+| `shade_hound_combat_attack.webp` | Выпад в сторону цели. | — |
+| `shade_hound_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — |
+| `shade_hound_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — |
+| `shade_hound_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
+| `shade_hound_combat_defeated.webp` | Поражение, тело осело на землю. | — |
+
+### `game/images/characters/mana_wisp/sprites/combat/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `mana_wisp_combat_attack.webp` | Выпад в сторону цели. | — |
+| `mana_wisp_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — |
+| `mana_wisp_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — |
+| `mana_wisp_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
+| `mana_wisp_combat_defeated.webp` | Поражение, тело осело на землю. | — |
+
+### `game/images/characters/frost_crawler/sprites/combat/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `frost_crawler_combat_attack.webp` | Выпад в сторону цели. | — |
+| `frost_crawler_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — |
+| `frost_crawler_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — |
+| `frost_crawler_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
+| `frost_crawler_combat_defeated.webp` | Поражение, тело осело на землю. | — |
+
+### `game/images/characters/sporecap/sprites/combat/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `sporecap_combat_attack.webp` | Выпад в сторону цели. | — |
+| `sporecap_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — |
+| `sporecap_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — |
+| `sporecap_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
+| `sporecap_combat_defeated.webp` | Поражение, тело осело на землю. | — |
+
+### `game/images/characters/blade_stalker/sprites/combat/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `blade_stalker_combat_attack.webp` | Выпад в сторону цели. | — |
+| `blade_stalker_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — |
+| `blade_stalker_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — |
+| `blade_stalker_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
+| `blade_stalker_combat_defeated.webp` | Поражение, тело осело на землю. | — |
+
+### `game/images/characters/rootling/sprites/combat/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `rootling_combat_attack.webp` | Выпад в сторону цели. | — |
+| `rootling_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — |
+| `rootling_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — |
+| `rootling_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
+| `rootling_combat_defeated.webp` | Поражение, тело осело на землю. | — |
+
+## Боевые позы союзника
+
+[Экран отряда](../../../game/features/combat/squad_battle_screen.rpy#L34) использует [combat_pose](../../../game/features/combat/squad_battle_screen.rpy#L682). В каждой папке бери за основу готовый боевой WebP без суффикса. Повторяй его холст, масштаб, направление, экипировку и линию стоп. Фон прозрачный. Сначала создай атаку, получение урона и поражение. Перед рисованием статуса проверь его применимость в текущей версии игры.
+
+Айронклад. Сохрани молот, рабочий фартук и пропорции.
+
+### `game/images/characters/ironclad/sprites/combat/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `ironclad_combat_attack.webp` | Обычный удар | — |
+| `ironclad_combat_hurt.webp` | Отдача от попадания | — |
+| `ironclad_combat_defeated.webp` | Поражение, опустилась на землю | — |
+| `ironclad_combat_fast_attack.webp` | Быстрый выпад | — |
+| `ironclad_combat_heavy_attack.webp` | Тяжёлый удар с замахом | — |
+| `ironclad_combat_critical.webp` | Критическое попадание по врагу | — |
+| `ironclad_combat_defend.webp` | Защитная стойка | — |
+| `ironclad_combat_dodge.webp` | Уход с линии удара | — |
+| `ironclad_combat_cast_magic.webp` | Применение магии | — |
+| `ironclad_combat_heal.webp` | Восстановление здоровья | — |
+| `ironclad_combat_buff.webp` | Усиление | — |
+| `ironclad_combat_skill.webp` | Сокрушитель наковален | — |
+| `ironclad_combat_stunned.webp` | Оглушение | — |
+| `ironclad_combat_confused.webp` | Дезориентация | — |
+| `ironclad_combat_frozen.webp` | Скована льдом | — |
+| `ironclad_combat_webbed.webp` | Опутана паутиной | — |
+| `ironclad_combat_entangled.webp` | Захват щупальцами | — |
+| `ironclad_combat_paralyzed.webp` | Паралич от разряда | — |
+| `ironclad_combat_burning.webp` | Горение | — |
+| `ironclad_combat_poisoned.webp` | Отравление | — |
+| `ironclad_combat_fear.webp` | Отступает в страхе | — |
+| `ironclad_combat_debuff.webp` | Ослабление, пошатнувшаяся стойка | — |
+
+## Предметы
+
+Прозрачные иконки 256 × 256 без рамок и текста. [Каталог зелий](../../../game/features/crafting/tonics.rpy#L29) задаёт три разных файла на свойство. Внутри серии сохраняй цвет жидкости и знак свойства, меняй объём и силуэт флакона.
+
+### `game/images/items/small/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `tonic_lightning_resistance.webp` | Громоотвод · малое | — |
+| `tonic_lightning_resistance_medium.webp` | Громоотвод · среднее | — |
+| `tonic_lightning_resistance_large.webp` | Громоотвод · большое | — |
+| `tonic_poison_resistance.webp` | Змеиная сыворотка · малое | — |
+| `tonic_poison_resistance_medium.webp` | Змеиная сыворотка · среднее | — |
+| `tonic_poison_resistance_large.webp` | Змеиная сыворотка · большое | — |
+| `tonic_dark_resistance.webp` | Солнечная настойка · малое | — |
+| `tonic_dark_resistance_medium.webp` | Солнечная настойка · среднее | — |
+| `tonic_dark_resistance_large.webp` | Солнечная настойка · большое | — |
+| `tonic_holy_resistance.webp` | Сумеречная настойка · малое | — |
+| `tonic_holy_resistance_medium.webp` | Сумеречная настойка · среднее | — |
+| `tonic_holy_resistance_large.webp` | Сумеречная настойка · большое | — |
+| `tonic_stun_resistance.webp` | Ясная голова · малое | — |
+| `tonic_stun_resistance_medium.webp` | Ясная голова · среднее | — |
+| `tonic_stun_resistance_large.webp` | Ясная голова · большое | — |
+| `tonic_status_resistance.webp` | Невозмутимость · малое | — |
+| `tonic_status_resistance_medium.webp` | Невозмутимость · среднее | — |
+| `tonic_status_resistance_large.webp` | Невозмутимость · большое | — |
+| `tonic_critical_chance.webp` | Острый глаз · малое | — |
+| `tonic_critical_chance_medium.webp` | Острый глаз · среднее | — |
+| `tonic_critical_chance_large.webp` | Острый глаз · большое | — |
+| `tonic_critical_damage.webp` | Ярость · малое | — |
+| `tonic_critical_damage_medium.webp` | Ярость · среднее | — |
+| `tonic_critical_damage_large.webp` | Ярость · большое | — |
+
+## Резервные позы монстров
+
+Ниже только условные задания. Для каждого файла сначала подтверди механику в игре.
+
+### `game/images/characters/stone_guardian/sprites/combat/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `stone_guardian_combat_fast_attack.webp` | Короткий резкий бросок. | — |
+| `stone_guardian_combat_critical.webp` | Пиковый момент точного удара. | — |
+| `stone_guardian_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
+| `stone_guardian_combat_dodge.webp` | Уходит с линии удара. | — |
+| `stone_guardian_combat_frozen.webp` | Лёд сковал тело. | — |
+| `stone_guardian_combat_webbed.webp` | Паутина стягивает конечности. | — |
+| `stone_guardian_combat_entangled.webp` | Щупальца удерживают корпус. | — |
+| `stone_guardian_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
+| `stone_guardian_combat_burning.webp` | Пламя по краям силуэта. | — |
+| `stone_guardian_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
+| `stone_guardian_combat_fear.webp` | Пятится, сжимается от страха. | — |
+| `stone_guardian_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
+| `stone_guardian_combat_buff.webp` | Собранная поза, сияние усиления. | — |
+| `stone_guardian_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
+| `stone_guardian_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
+| `stone_guardian_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
+
+### `game/images/characters/vishap/sprites/combat/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `vishap_combat_fast_attack.webp` | Короткий резкий бросок. | — |
+| `vishap_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
+| `vishap_combat_critical.webp` | Пиковый момент точного удара. | — |
+| `vishap_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
+| `vishap_combat_dodge.webp` | Уходит с линии удара. | — |
+| `vishap_combat_frozen.webp` | Лёд сковал тело. | — |
+| `vishap_combat_webbed.webp` | Паутина стягивает конечности. | — |
+| `vishap_combat_entangled.webp` | Щупальца удерживают корпус. | — |
+| `vishap_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
+| `vishap_combat_burning.webp` | Пламя по краям силуэта. | — |
+| `vishap_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
+| `vishap_combat_fear.webp` | Пятится, сжимается от страха. | — |
+| `vishap_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
+| `vishap_combat_buff.webp` | Собранная поза, сияние усиления. | — |
+| `vishap_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
+| `vishap_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
+| `vishap_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
+
+### `game/images/characters/shade_hound/sprites/combat/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `shade_hound_combat_fast_attack.webp` | Короткий резкий бросок. | — |
+| `shade_hound_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
+| `shade_hound_combat_critical.webp` | Пиковый момент точного удара. | — |
+| `shade_hound_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
+| `shade_hound_combat_dodge.webp` | Уходит с линии удара. | — |
+| `shade_hound_combat_frozen.webp` | Лёд сковал тело. | — |
+| `shade_hound_combat_webbed.webp` | Паутина стягивает конечности. | — |
+| `shade_hound_combat_entangled.webp` | Щупальца удерживают корпус. | — |
+| `shade_hound_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
+| `shade_hound_combat_burning.webp` | Пламя по краям силуэта. | — |
+| `shade_hound_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
+| `shade_hound_combat_fear.webp` | Пятится, сжимается от страха. | — |
+| `shade_hound_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
+| `shade_hound_combat_buff.webp` | Собранная поза, сияние усиления. | — |
+| `shade_hound_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
+| `shade_hound_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
+| `shade_hound_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
+
+### `game/images/characters/mana_wisp/sprites/combat/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `mana_wisp_combat_fast_attack.webp` | Короткий резкий бросок. | — |
+| `mana_wisp_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
+| `mana_wisp_combat_critical.webp` | Пиковый момент точного удара. | — |
+| `mana_wisp_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
+| `mana_wisp_combat_dodge.webp` | Уходит с линии удара. | — |
+| `mana_wisp_combat_frozen.webp` | Лёд сковал тело. | — |
+| `mana_wisp_combat_webbed.webp` | Паутина стягивает конечности. | — |
+| `mana_wisp_combat_entangled.webp` | Щупальца удерживают корпус. | — |
+| `mana_wisp_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
+| `mana_wisp_combat_burning.webp` | Пламя по краям силуэта. | — |
+| `mana_wisp_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
+| `mana_wisp_combat_fear.webp` | Пятится, сжимается от страха. | — |
+| `mana_wisp_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
+| `mana_wisp_combat_buff.webp` | Собранная поза, сияние усиления. | — |
+| `mana_wisp_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
+| `mana_wisp_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
+| `mana_wisp_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
+
+### `game/images/characters/frost_crawler/sprites/combat/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `frost_crawler_combat_fast_attack.webp` | Короткий резкий бросок. | — |
+| `frost_crawler_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
+| `frost_crawler_combat_critical.webp` | Пиковый момент точного удара. | — |
+| `frost_crawler_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
+| `frost_crawler_combat_dodge.webp` | Уходит с линии удара. | — |
+| `frost_crawler_combat_frozen.webp` | Лёд сковал тело. | — |
+| `frost_crawler_combat_webbed.webp` | Паутина стягивает конечности. | — |
+| `frost_crawler_combat_entangled.webp` | Щупальца удерживают корпус. | — |
+| `frost_crawler_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
+| `frost_crawler_combat_burning.webp` | Пламя по краям силуэта. | — |
+| `frost_crawler_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
+| `frost_crawler_combat_fear.webp` | Пятится, сжимается от страха. | — |
+| `frost_crawler_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
+| `frost_crawler_combat_buff.webp` | Собранная поза, сияние усиления. | — |
+| `frost_crawler_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
+| `frost_crawler_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
+| `frost_crawler_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
+
+### `game/images/characters/sporecap/sprites/combat/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `sporecap_combat_fast_attack.webp` | Короткий резкий бросок. | — |
+| `sporecap_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
+| `sporecap_combat_critical.webp` | Пиковый момент точного удара. | — |
+| `sporecap_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
+| `sporecap_combat_dodge.webp` | Уходит с линии удара. | — |
+| `sporecap_combat_frozen.webp` | Лёд сковал тело. | — |
+| `sporecap_combat_webbed.webp` | Паутина стягивает конечности. | — |
+| `sporecap_combat_entangled.webp` | Щупальца удерживают корпус. | — |
+| `sporecap_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
+| `sporecap_combat_burning.webp` | Пламя по краям силуэта. | — |
+| `sporecap_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
+| `sporecap_combat_fear.webp` | Пятится, сжимается от страха. | — |
+| `sporecap_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
+| `sporecap_combat_buff.webp` | Собранная поза, сияние усиления. | — |
+| `sporecap_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
+| `sporecap_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
+| `sporecap_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
+
+### `game/images/characters/blade_stalker/sprites/combat/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `blade_stalker_combat_fast_attack.webp` | Короткий резкий бросок. | — |
+| `blade_stalker_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
+| `blade_stalker_combat_critical.webp` | Пиковый момент точного удара. | — |
+| `blade_stalker_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
+| `blade_stalker_combat_dodge.webp` | Уходит с линии удара. | — |
+| `blade_stalker_combat_frozen.webp` | Лёд сковал тело. | — |
+| `blade_stalker_combat_webbed.webp` | Паутина стягивает конечности. | — |
+| `blade_stalker_combat_entangled.webp` | Щупальца удерживают корпус. | — |
+| `blade_stalker_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
+| `blade_stalker_combat_burning.webp` | Пламя по краям силуэта. | — |
+| `blade_stalker_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
+| `blade_stalker_combat_fear.webp` | Пятится, сжимается от страха. | — |
+| `blade_stalker_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
+| `blade_stalker_combat_buff.webp` | Собранная поза, сияние усиления. | — |
+| `blade_stalker_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
+| `blade_stalker_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
+| `blade_stalker_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
+
+### `game/images/characters/rootling/sprites/combat/`
+
+| Файл | Что создать | Источник |
+| --- | --- | --- |
+| `rootling_combat_fast_attack.webp` | Короткий резкий бросок. | — |
+| `rootling_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
+| `rootling_combat_critical.webp` | Пиковый момент точного удара. | — |
+| `rootling_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
+| `rootling_combat_dodge.webp` | Уходит с линии удара. | — |
+| `rootling_combat_frozen.webp` | Лёд сковал тело. | — |
+| `rootling_combat_webbed.webp` | Паутина стягивает конечности. | — |
+| `rootling_combat_entangled.webp` | Щупальца удерживают корпус. | — |
+| `rootling_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
+| `rootling_combat_burning.webp` | Пламя по краям силуэта. | — |
+| `rootling_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
+| `rootling_combat_fear.webp` | Пятится, сжимается от страха. | — |
+| `rootling_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
+| `rootling_combat_buff.webp` | Собранная поза, сияние усиления. | — |
+| `rootling_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
+| `rootling_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
+| `rootling_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
