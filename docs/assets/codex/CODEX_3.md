@@ -300,7 +300,7 @@
 | `forest_queen_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
 | `forest_queen_combat_critical.webp` | Пиковый момент точного удара. | — |
 | `forest_queen_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
-| `forest_queen_combat_dodge.webp` | Уходит с линии удара. | — |
+| `forest_queen_combat_dodge.webp` | Уходит с линии удара. | — ✅ |
 | `forest_queen_combat_frozen.webp` | Лёд сковал тело. | — |
 | `forest_queen_combat_webbed.webp` | Паутина стягивает конечности. | — |
 | `forest_queen_combat_entangled.webp` | Щупальца удерживают корпус. | — |
