@@ -180,7 +180,7 @@
 | `tonic_magic_penetration_large.webp` | Разрыв чар · большое | — ✅ |
 | `tonic_block_chance.webp` | Несокрушимость · малое | — ✅ |
 | `tonic_block_chance_medium.webp` | Несокрушимость · среднее | — ✅ |
-| `tonic_block_chance_large.webp` | Несокрушимость · большое | — |
+| `tonic_block_chance_large.webp` | Несокрушимость · большое | — ✅ |
 | `tonic_lifesteal.webp` | Рубиновая кровь · малое | — |
 | `tonic_lifesteal_medium.webp` | Рубиновая кровь · среднее | — |
 | `tonic_lifesteal_large.webp` | Рубиновая кровь · большое | — |
