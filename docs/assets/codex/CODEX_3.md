@@ -192,7 +192,7 @@
 | `tonic_damage_reduction_large.webp` | Драконья чешуя · большое | — ✅ |
 | `tonic_combat_hp_regen.webp` | Зелье регенерации · малое | — ✅ |
 | `tonic_combat_hp_regen_medium.webp` | Зелье регенерации · среднее | — ✅ |
-| `tonic_combat_hp_regen_large.webp` | Зелье регенерации · большое | — |
+| `tonic_combat_hp_regen_large.webp` | Зелье регенерации · большое | — ✅ |
 | `tonic_mp_regen.webp` | Звёздная роса · малое | — |
 | `tonic_mp_regen_medium.webp` | Звёздная роса · среднее | — |
 | `tonic_mp_regen_large.webp` | Звёздная роса · большое | — |
