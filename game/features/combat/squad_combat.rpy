@@ -108,7 +108,7 @@ init python:
             self.units[key] = dict(key=key, name=renpy.translate_string(data["name"]), entity=monster_id, side="enemy", cell=cells[0], cells=cells, line=line,
                                    stats=stats, hp=data["hp"] if starting_hp is None else min(starting_hp, data["hp"]),
                                    max_hp=data["hp"], mp=data.get("mp", 0), max_mp=data.get("mp", 0),
-                                   time=dungeon_turn_gap(stats["spd"]), effects={}, data=data, level=data["level"],
+                                   time=dungeon_turn_gap(stats["spd"]), effects={}, data=data, abilities=enemy_ability_keys(data), level=data["level"],
                                    guard=None, arm=data.get("arm_hp", 0), turns=0, charging=None, staggered=False)
 
         def living(self, side=None):
@@ -390,6 +390,8 @@ init python:
                     target["charging"] = None
                     target["staggered"] = True
                 note = dungeon_combat_note(_("Урон по части тела {target}: {damage}."), target=target["name"], damage=damage)
+                if previous_arm and not target["arm"] and target.get("staggered"):
+                    note += " " + renpy.translate_string(_("Замах сорван. Противник потерял основное действие."))
                 self.feedback = "{} {}".format(note, self.feedback).strip() if not self.formation_rules else note
             else:
                 dealt = -self.change(target, "hp", -damage)
@@ -608,26 +610,18 @@ init python:
                 actor["charging"] = None
                 self.inspect(target["key"])
                 self.note(_("{actor} ослеплён и промахивается."), actor=actor["name"])
-            elif not charging and "shock" in spells and actor["mp"] >= dungeon_enemy_spell_cost["shock"] and "shock" not in target["effects"]:
-                self.inspect(target["key"])
-                self.change(actor, "mp", -dungeon_enemy_spell_cost["shock"])
-                self.outcome = ("spell", target["key"], "block" if target["guard"] == "guard" else None)
-                mitigation = self.stat(target, "mdef") * (1.4 if target["guard"] == "guard" else 0.9)
-                damage = self.enemy_damage(actor, self.stat(actor,"matk") - mitigation)
-                damage = self.receive_hit(actor,target,damage,"lightning")
-                gear_wear_action(target,"armor")
-                if target["hp"] and not self.resisted(target,"shock"):
-                    target["effects"]["shock"] = 2
-                target["guard"] = None
-                self.note(_("{actor} поражает {target} током: {damage} урона."), actor=actor["name"], target=target["name"], damage=damage)
-            elif not charging and data.get("charged_attack") and (not data.get("arm_hp") or actor["arm"]) and actor["turns"] % 3 == 2:
-                actor["charging"] = target["key"]
-                self.outcome = ("charge", actor["key"], None)
-                self.note(_("{actor} готовит тяжёлый удар по бойцу {target}."), actor=actor["name"], target=target["name"])
             else:
+                ability = None if charging else enemy_active_ability(self,actor,target)
+                if ability:
+                    ability.execute(self,actor,target)
+                    if actor["hp"]:
+                        self.advance(actor, "charge" if actor["charging"] else None)
+                    return
                 marked_target = self.units.get(charging)
                 if marked_target and marked_target["hp"]:
                     target = marked_target
+                else:
+                    charging = None
                 self.inspect(target["key"])
                 regenerated = self.change(actor, "hp", data.get("regen", 0)) if not self.formation_rules else 0
                 if charging and actor["entity"] == "stone_guardian":
@@ -652,9 +646,12 @@ init python:
                 chance += battle_bonus(target,kind+"_resistance")
             return gear_roll(min(90,chance))
 
-        def receive_hit(self,actor,target,damage,element):
+        def incoming_damage(self,target,damage,element):
             reduction = min(75,battle_bonus(target,"damage_reduction")+battle_bonus(target,element+"_resistance"))
-            damage = max(1,damage*(100-reduction)//100)
+            return max(1,damage*(100-reduction)//100)
+
+        def receive_hit(self,actor,target,damage,element):
+            damage = self.incoming_damage(target,damage,element)
             before = target["hp"]
             self.change(target,"hp",-damage)
             if target["hp"] and actor["hp"]:
@@ -665,16 +662,9 @@ init python:
 
         def enemy_strike(self, actor, target, charged):
             data = actor["data"]
-            attack = data["charged_attack"] * (90 if "burn" in actor["effects"] else 100)//100 if charged else self.stat(actor, "atk")
-            if actor["hp"] * 2 <= actor["max_hp"]:
-                attack += data.get("rage", 0)
             evasion = 5 + 3 * self.stat(target, "eva") - self.stat(actor, "spd")
             evasion += 28 if target["guard"] == "evade" else 0
-            defense, endurance = self.stat(target, "def"), self.stat(target, "vit")
-            mitigation = 0.75 * defense + 0.35 * endurance
             blocked = target["guard"] == "guard" or gear_roll(battle_bonus(target,"block_chance"))
-            if blocked:
-                mitigation += 0.9 * defense + 0.65 * endurance
             target["guard"] = None
             action = "heavy" if charged else "normal"
             if renpy.random.randrange(100) < max(0, min(85, evasion)):
@@ -683,25 +673,10 @@ init python:
                 return
             self.outcome = (action, target["key"], "block" if blocked else None)
             gear_wear_action(target,"guard" if blocked else "armor")
-            damage = self.enemy_damage(actor, max(attack * (0.05 if blocked else 0.15), attack - mitigation))
-            effect = data.get("effect")
-            element = {"ember_lizard":"fire","ash_salamander":"fire","frost_crawler":"ice",
-                       "mana_wisp":"holy","cave_mimic":"dark","venom_spider":"poison"}.get(actor["entity"],"physical")
+            damage = enemy_physical_damage(self,actor,target,charged,blocked)
+            element = enemy_hit_element(actor)
             damage = self.receive_hit(actor,target,damage,element)
-            if effect and self.resisted(target,effect):
-                effect = None
-            if charged and target["hp"] and gear_roll(35) and not self.resisted(target,"stun"):
-                self.add_effect(target,"daze")
-            ward = False
-            if target["hp"] and effect == "drain":
-                self.change(target, "mp", -4)
-            elif target["hp"] and effect in dungeon_effect_specs:
-                ward = (effect == "web" and not target.get("web_ward_used")
-                        and equipment_bonus("web_ward", target["key"]) > 0)
-                if ward:
-                    target["web_ward_used"] = True
-                else:
-                    self.add_effect(target,effect)
+            ward = OnHitStatus.apply(self,actor,target,charged)
             self.note(_("{actor} → {target}: {damage} урона."), actor=actor["name"], target=target["name"], damage=damage)
             if ward:
                 self.feedback += " " + renpy.translate_string(_("Венец рассеивает паутину."))
@@ -710,7 +685,10 @@ init python:
             if not getattr(self,"bonus_active",False):
                 actor["time"] += self.gap(actor, action)
             if action == "charge":
-                actor["time"] = max(actor["time"], min(unit["time"] for unit in self.living("ally")) + int(self.formation_rules))
+                allies = self.living("ally")
+                ready = [u for u in allies if not self.main_blocked(u) and not ("stun" in u["effects"] or "freeze" in u["effects"])]
+                if allies:
+                    actor["time"] = max(actor["time"], min(u["time"] for u in ready or allies) + 1)
             back = 3 if self.formation_rules and actor.get("line", actor["cell"][0]) == 2 else 0
             if actor["side"] == "ally":
                 for resource, remaining in tuple(actor.get("infusions",{}).items()):

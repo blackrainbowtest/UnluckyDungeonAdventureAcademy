@@ -28,10 +28,10 @@ define squad_battle_backgrounds = {
 }
 
 init python:
-    def enemy_combat_art(character_id):
+    def enemy_combat_art(character_id, pose="combat"):
         if character_id == "beetle":
             character_id = "cave_beetle"
-        path = "images/characters/{0}/sprites/combat/{0}_combat.webp".format(character_id)
+        path = "images/characters/{0}/sprites/combat/{0}_{1}.webp".format(character_id,pose)
         return path if renpy.loadable(path) else None
 
     def squad_battle_sprite(battle, unit):
@@ -41,23 +41,30 @@ init python:
                 pose = "worried" if pose in ("combat_hurt","combat_defeated") and character_sprite_path("aurelia","worried") else "neutral"
             return game_art(character_sprite_path(unit["entity"], pose))
         monster_id = unit["entity"]
-        if not unit["hp"] and (not battle.visual or battle.visual["impact"]):
-            for suffix in ("dead","defeated"):
-                path = "images/characters/{0}/sprites/combat/{0}_combat_{1}.webp".format(monster_id,suffix)
-                if renpy.loadable(path):
-                    return Transform(path,xzoom=-1)
+        visual = battle.visual
+        defeated = not unit["hp"] and (not visual or visual["impact"])
+        if defeated:
+            art = enemy_combat_art(monster_id,"combat_dead") or enemy_combat_art(monster_id,"combat_defeated")
+            return Transform(art,xzoom=-1) if art else missing_art
         tag = dungeon_enemy_sprite_tag(monster_id)
         if battle.heavy_pose == unit["key"]:
             return tag + " heavy_attack"
+        pose = combat_pose(visual,unit) if unit["hp"] else "combat"
+        if pose == "combat" and Enrage.bonus(unit):
+            pose = "combat_buff"
+        if pose != "combat":
+            art = enemy_combat_art(monster_id,pose)
+            if art:
+                return Transform(art,xzoom=-1)
         if unit["data"].get("arm_hp") and not unit["arm"]:
-            pose = "arm_broken" if monster_id == "stone_guardian" else "part_broken"
-            if renpy.has_image((tag, pose), exact=True):
-                return tag + " " + pose
-            return missing_art
+            broken = "arm_broken" if monster_id == "stone_guardian" else "part_broken"
+            if renpy.has_image((tag, broken), exact=True):
+                return tag + " " + broken
+            for extension in ("webp","png"):
+                path = "images/characters/{0}/sprites/{0}_{1}.{2}".format(monster_id,broken,extension)
+                if renpy.loadable(path):
+                    return Transform(path,xzoom=-1)
         art = enemy_combat_art(monster_id)
-        if not art and monster_id in ("forest_queen","silk_spider"):
-            monster_id = "venom_spider"
-            art = enemy_combat_art(monster_id)
         if monster_id == "cave_bat":
             return dungeon_enemy_image(monster_id)
         if not art:
