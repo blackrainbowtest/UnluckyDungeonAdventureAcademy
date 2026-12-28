@@ -25,7 +25,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `acid_centipede_part_broken.png` | Крупная передняя ходильная нога обломана у сустава, передняя часть тела наклонена вниз. | [MISSING_ASSETS](../MISSING_ASSETS.md#L46) |
+| `acid_centipede_part_broken.png` | Крупная передняя ходильная нога обломана у сустава, передняя часть тела наклонена вниз. | [MISSING_ASSETS](../MISSING_ASSETS.md#L46) ✅ |
 
 ### `game/images/characters/acid_centipede/sprites/combat/`
 
