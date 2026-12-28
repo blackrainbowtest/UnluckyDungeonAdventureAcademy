@@ -356,7 +356,7 @@
 | `moss_slug_combat_burning.webp` | Пламя по краям силуэта. | ✅ резерв |
 | `moss_slug_combat_poisoned.webp` | Судорога, зеленоватая дымка. | ✅ резерв |
 | `moss_slug_combat_fear.webp` | Пятится, сжимается от страха. | ✅ резерв |
-| `moss_slug_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
+| `moss_slug_combat_confused.webp` | Дезориентация, неуверенный разворот. | ✅ резерв |
 | `moss_slug_combat_buff.webp` | Собранная поза, сияние усиления. | — |
 | `moss_slug_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
 | `moss_slug_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
