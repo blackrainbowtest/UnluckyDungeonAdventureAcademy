@@ -121,19 +121,23 @@ init python:
                 return min(living, key=lambda unit: unit["time"])["key"]
 
         def preview(self, count=5, proposed=None):
+            return [entry[0] for entry in self.turn_schedule(count, proposed)]
+
+        def turn_schedule(self, count=5, proposed=None):
             times = {unit["key"]: unit["time"] for unit in self.living()}
             result = []
             if self.actor in times and count and getattr(self,"bonus_active",False):
-                result.append(self.actor)
+                result.append((self.actor, min(times.values()), 0))
                 count -= 1
                 proposed = None
             for index in range(count):
                 if not times:
                     break
                 key = min(times, key=times.get)
-                result.append(key)
                 action = (proposed or self.turn_delay_action) if index == 0 and key == self.actor else None
-                times[key] += self.gap(self.units[key], action)
+                interval = self.gap(self.units[key], action)
+                result.append((key, times[key], interval))
+                times[key] += interval
             return result
 
         def inspect(self, key):
