@@ -69,7 +69,7 @@
 | --- | --- | --- |
 | `cave_moth_combat_attack.webp` | Выпад в сторону цели. | — ✅ |
 | `cave_moth_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — ✅ |
-| `cave_moth_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — |
+| `cave_moth_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — ✅ |
 | `cave_moth_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
 | `cave_moth_combat_defeated.webp` | Поражение, тело осело на землю. | — |
 
