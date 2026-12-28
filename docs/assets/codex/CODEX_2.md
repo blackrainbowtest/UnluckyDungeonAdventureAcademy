@@ -294,7 +294,7 @@
 | `frost_crawler_combat_poisoned.webp` | Судорога, зеленоватая дымка. | ✅ |
 | `frost_crawler_combat_fear.webp` | Пятится, сжимается от страха. | ✅ |
 | `frost_crawler_combat_confused.webp` | Дезориентация, неуверенный разворот. | ✅ |
-| `frost_crawler_combat_buff.webp` | Собранная поза, сияние усиления. | — |
+| `frost_crawler_combat_buff.webp` | Собранная поза, сияние усиления. | ✅ резерв |
 | `frost_crawler_combat_skill.webp` | Характерный приём вида по бестиарию. | ✅ |
 | `frost_crawler_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | ✅ |
 | `frost_crawler_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
