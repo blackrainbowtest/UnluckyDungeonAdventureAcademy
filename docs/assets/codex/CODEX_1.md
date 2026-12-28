@@ -59,7 +59,7 @@
 | `gear_bronze_charm.webp` | Янтарный оберег в бронзовой оправе. | [MISSING_ASSETS](../MISSING_ASSETS.md#L176) ✅ Готово |
 | `gear_bronze_helm.webp` | Бронзовый шлем с узкой прорезью. Зелёная редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L154) ✅ Готово |
 | `gear_bronze_ring.webp` | Широкое бронзовое кольцо с янтарём. | [MISSING_ASSETS](../MISSING_ASSETS.md#L177) ✅ Готово |
-| `gear_bronze_shoulders.webp` | Пара широких наплечников на кожаных ремнях. | [MISSING_ASSETS](../MISSING_ASSETS.md#L182) |
+| `gear_bronze_shoulders.webp` | Пара широких наплечников на кожаных ремнях. | [MISSING_ASSETS](../MISSING_ASSETS.md#L182) ✅ Готово |
 | `gear_bronze_sword.webp` | Бронзовый меч с широкой гардой. | [MISSING_ASSETS](../MISSING_ASSETS.md#L175) |
 | `gear_bronze_vest.webp` | Льняной жилет с бронзовыми пластинами. | [MISSING_ASSETS](../MISSING_ASSETS.md#L180) |
 | `gear_darksteel_rapier.webp` | Тёмная рапира со светлой мифриловой кромкой. | [MISSING_ASSETS](../MISSING_ASSETS.md#L187) |
