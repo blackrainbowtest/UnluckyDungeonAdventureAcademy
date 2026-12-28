@@ -319,7 +319,7 @@
 | Файл | Что создать | Источник |
 | --- | --- | --- |
 | `sewer_weaver_combat_fast_attack.webp` | Короткий резкий бросок. | — |
-| `sewer_weaver_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
+| `sewer_weaver_combat_heavy_attack.webp` | Мощный удар всей массой. | — ✅ |
 | `sewer_weaver_combat_critical.webp` | Пиковый момент точного удара. | — |
 | `sewer_weaver_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
 | `sewer_weaver_combat_dodge.webp` | Уходит с линии удара. | — ✅ |
