@@ -327,7 +327,7 @@
 | `crystal_crab_combat_critical.webp` | Пиковый момент точного удара. | ✅ резерв |
 | `crystal_crab_combat_defend.webp` | Прикрывает уязвимую часть тела. | ✅ резерв |
 | `crystal_crab_combat_dodge.webp` | Уходит с линии удара. | — ✅ |
-| `crystal_crab_combat_frozen.webp` | Лёд сковал тело. | — |
+| `crystal_crab_combat_frozen.webp` | Лёд сковал тело. | ✅ резерв |
 | `crystal_crab_combat_webbed.webp` | Паутина стягивает конечности. | — |
 | `crystal_crab_combat_entangled.webp` | Щупальца удерживают корпус. | — |
 | `crystal_crab_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — ✅ |
