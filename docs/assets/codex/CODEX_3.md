@@ -47,7 +47,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `basalt_construct_combat.webp` | Весь противник в боевой стойке. | [MISSING_ASSETS](../MISSING_ASSETS.md#L20) |
+| `basalt_construct_combat.webp` | Весь противник в боевой стойке. | [MISSING_ASSETS](../MISSING_ASSETS.md#L20) ✅ |
 | `basalt_construct_combat_attack.webp` | Выпад в сторону цели. | — |
 | `basalt_construct_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — |
 | `basalt_construct_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — |
