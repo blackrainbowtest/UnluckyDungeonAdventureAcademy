@@ -126,7 +126,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `venom_spider_combat_attack.webp` | Выпад в сторону цели. | — |
+| `venom_spider_combat_attack.webp` | Выпад в сторону цели. | — ✅ |
 | `venom_spider_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — |
 | `venom_spider_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — |
 | `venom_spider_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
