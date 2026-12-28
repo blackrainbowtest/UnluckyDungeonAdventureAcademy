@@ -4,7 +4,7 @@ define enemy_footprints = {
     "cave_moth": (1,1), "mana_wisp": (1,1), "rootling": (1,1), "sporecap": (1,1),
     "venom_spider": (1,1), "silk_spider": (1,1), "moss_slug": (1,1),
     "ember_lizard": (2,1), "frost_crawler": (2,1), "blade_stalker": (2,1),
-    "shade_hound": (2,1), "acid_centipede": (2,1), "ash_salamander": (2,1),
+    "shade_hound": (2,1), "acid_centipede": (3,1), "ash_salamander": (2,1),
     "crystal_crab": (2,2), "cave_mimic": (2,2), "stone_guardian": (2,2),
     "basalt_construct": (3,2), "forest_queen": (3,2), "sewer_weaver": (3,2),
     "vishap": (3,3),
@@ -53,7 +53,7 @@ init python:
             return False
 
         # Oversized custom packs keep every participant. Compact support before the leader.
-        smaller = {(3,3):(3,2), (3,2):(2,2), (2,2):(2,1), (2,1):(1,1)}
+        smaller = {(3,3):(3,2), (3,2):(2,2), (2,2):(2,1), (3,1):(2,1), (2,1):(1,1)}
         while True:
             order = sorted(range(len(sizes)), key=lambda i: sizes[i], reverse=True)
             if sum(w*h for w,h in sizes) <= 9 and pack(order, set(), set()):
@@ -82,7 +82,7 @@ init python:
         return squad_floor_point(unit["side"], depth, squad_unit_lane(unit))
 
     def squad_battle_sprite_size(unit):
-        width,height = {1:(515,590), 2:(670,635), 4:(760,725), 6:(970,790),
+        width,height = {1:(515,590), 2:(670,635), 3:(890,890), 4:(760,725), 6:(970,790),
                         9:(1110,850)}[len(squad_cells(unit))]
         # Мимик выглядит как мелкий наземный противник независимо от площади группы.
         if unit["entity"] == "cave_mimic":
