@@ -118,7 +118,7 @@
 | `beginner_forest_stream_day.webp` | Боевая площадка — берег ручья, свободный центр под бойцов · день | — ✅ Готово |
 | `beginner_forest_stream_evening.webp` | Боевая площадка — берег ручья, свободный центр под бойцов · вечер | — ✅ Готово |
 | `beginner_forest_stream_morning.webp` | Боевая площадка — берег ручья, свободный центр под бойцов · рассвет | — ✅ Готово |
-| `beginner_forest_stream_night.webp` | Боевая площадка — берег ручья, свободный центр под бойцов · ночь | — |
+| `beginner_forest_stream_night.webp` | Боевая площадка — берег ручья, свободный центр под бойцов · ночь | — ✅ Готово |
 
 ### `game/images/locations/battle/beginner_spider_hollow/`
 
