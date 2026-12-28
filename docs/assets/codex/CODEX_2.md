@@ -94,7 +94,7 @@
 | --- | --- | --- |
 | `sporecap_combat_attack.webp` | Выпад в сторону цели. | ✅ |
 | `sporecap_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | ✅ |
-| `sporecap_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — |
+| `sporecap_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | ✅ |
 | `sporecap_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
 | `sporecap_combat_defeated.webp` | Поражение, тело осело на землю. | — |
 
