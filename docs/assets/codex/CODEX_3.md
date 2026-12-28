@@ -107,7 +107,7 @@
 | `sewer_weaver_combat.webp` | Боевая стойка в полный рост | — ✅ |
 | `sewer_weaver_combat_attack.webp` | Выпад в сторону цели. | — ✅ |
 | `sewer_weaver_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — ✅ |
-| `sewer_weaver_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — |
+| `sewer_weaver_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — ✅ |
 | `sewer_weaver_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
 | `sewer_weaver_combat_defeated.webp` | Поражение, тело осело на землю. | — |
 
