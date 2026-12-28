@@ -263,7 +263,7 @@
 | `mana_wisp_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
 | `mana_wisp_combat_critical.webp` | Пиковый момент точного удара. | — |
 | `mana_wisp_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
-| `mana_wisp_combat_dodge.webp` | Уходит с линии удара. | — |
+| `mana_wisp_combat_dodge.webp` | Уходит с линии удара. | ✅ |
 | `mana_wisp_combat_frozen.webp` | Лёд сковал тело. | — |
 | `mana_wisp_combat_webbed.webp` | Паутина стягивает конечности. | — |
 | `mana_wisp_combat_entangled.webp` | Щупальца удерживают корпус. | — |
