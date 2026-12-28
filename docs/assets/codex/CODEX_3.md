@@ -173,7 +173,7 @@
 | Файл | Что создать | Источник |
 | --- | --- | --- |
 | `tonic_armor_penetration.webp` | Кислотный клинок · малое | — ✅ |
-| `tonic_armor_penetration_medium.webp` | Кислотный клинок · среднее | — |
+| `tonic_armor_penetration_medium.webp` | Кислотный клинок · среднее | — ✅ |
 | `tonic_armor_penetration_large.webp` | Кислотный клинок · большое | — |
 | `tonic_magic_penetration.webp` | Разрыв чар · малое | — |
 | `tonic_magic_penetration_medium.webp` | Разрыв чар · среднее | — |
