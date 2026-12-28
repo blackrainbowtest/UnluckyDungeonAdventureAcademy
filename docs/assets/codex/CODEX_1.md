@@ -195,7 +195,7 @@
 | `tonic_mdef_large.webp` | Зеркальная вуаль · большое | — ✅ |
 | `tonic_eva.webp` | Кошачий шаг · малое | — ✅ |
 | `tonic_eva_medium.webp` | Кошачий шаг · среднее | — ✅ |
-| `tonic_eva_large.webp` | Кошачий шаг · большое | — |
+| `tonic_eva_large.webp` | Кошачий шаг · большое | — ✅ |
 | `tonic_fire_resistance.webp` | Зелье огнестойкости · малое | — |
 | `tonic_fire_resistance_medium.webp` | Зелье огнестойкости · среднее | — |
 | `tonic_fire_resistance_large.webp` | Зелье огнестойкости · большое | — |
