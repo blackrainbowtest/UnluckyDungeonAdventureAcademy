@@ -35,7 +35,7 @@
 | `acid_centipede_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — ✅ |
 | `acid_centipede_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — ✅ |
 | `acid_centipede_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — ✅ |
-| `acid_centipede_combat_defeated.webp` | Поражение, тело осело на землю. | — |
+| `acid_centipede_combat_defeated.webp` | Поражение, тело осело на землю. | — ✅ |
 
 ### `game/images/characters/basalt_construct/sprites/`
 
