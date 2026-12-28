@@ -52,7 +52,7 @@
 | `gear_arachnid_buckler.webp` | gear arachnid buckler | [MISSING_ASSETS](../MISSING_ASSETS.md#L449) ✅ Готово |
 | `gear_arachnid_vest.webp` | gear arachnid vest | [MISSING_ASSETS](../MISSING_ASSETS.md#L449) ✅ Готово |
 | `gear_azure_rapier.webp` | Тонкая рапира с синей эмалью на гарде. Синяя редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L158) ✅ Готово |
-| `gear_basalt_vest.webp` | Жилет с тёмными базальтовыми пластинами. Фиолетовая редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L162) |
+| `gear_basalt_vest.webp` | Жилет с тёмными базальтовыми пластинами. Фиолетовая редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L162) ✅ Готово |
 | `gear_blue_legs.webp` | Поножи со вставками из синей стали. | [MISSING_ASSETS](../MISSING_ASSETS.md#L185) |
 | `gear_blue_shoulders.webp` | Стальные наплечники с кристаллическими накладками. | [MISSING_ASSETS](../MISSING_ASSETS.md#L186) |
 | `gear_blue_vest.webp` | Жилет с синими стальными пластинами. | [MISSING_ASSETS](../MISSING_ASSETS.md#L184) |
