@@ -231,7 +231,7 @@
 | `vishap_combat_buff.webp` | Собранная поза, сияние усиления. | ✅ резерв |
 | `vishap_combat_skill.webp` | Характерный приём вида по бестиарию. | ✅ |
 | `vishap_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | ✅ |
-| `vishap_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
+| `vishap_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | ✅ резерв |
 
 ### `game/images/characters/shade_hound/sprites/combat/`
 
