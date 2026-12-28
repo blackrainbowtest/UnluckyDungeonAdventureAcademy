@@ -190,7 +190,7 @@
 | `tonic_matk.webp` | Ясность разума · малое | — ✅ |
 | `tonic_matk_medium.webp` | Ясность разума · среднее | — ✅ ✅ |
 | `tonic_matk_large.webp` | Ясность разума · большое | — ✅ ✅ |
-| `tonic_mdef.webp` | Зеркальная вуаль · малое | — |
+| `tonic_mdef.webp` | Зеркальная вуаль · малое | — ✅ |
 | `tonic_mdef_medium.webp` | Зеркальная вуаль · среднее | — |
 | `tonic_mdef_large.webp` | Зеркальная вуаль · большое | — |
 | `tonic_eva.webp` | Кошачий шаг · малое | — |
