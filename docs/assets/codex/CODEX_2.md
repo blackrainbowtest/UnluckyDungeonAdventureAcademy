@@ -253,7 +253,7 @@
 | `shade_hound_combat_buff.webp` | Собранная поза, сияние усиления. | ✅ резерв |
 | `shade_hound_combat_skill.webp` | Характерный приём вида по бестиарию. | ✅ резерв |
 | `shade_hound_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | ✅ резерв |
-| `shade_hound_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
+| `shade_hound_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | ✅ резерв |
 
 ### `game/images/characters/mana_wisp/sprites/combat/`
 
