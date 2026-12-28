@@ -84,6 +84,9 @@ init python:
     def squad_battle_sprite_size(unit):
         width,height = {1:(515,590), 2:(670,635), 4:(760,725), 6:(970,790),
                         9:(1110,850)}[len(squad_cells(unit))]
+        # Мимик выглядит как мелкий наземный противник независимо от площади группы.
+        if unit["entity"] == "cave_mimic":
+            width, height = 515, 590
         scale = squad_floor_scale(squad_unit_lane(unit)) / squad_floor_scale(2.5)
         return round(width * scale), round(height * scale)
 
