@@ -238,7 +238,7 @@
 | Файл | Что создать | Источник |
 | --- | --- | --- |
 | `shade_hound_combat_fast_attack.webp` | Короткий резкий бросок. | ✅ резерв |
-| `shade_hound_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
+| `shade_hound_combat_heavy_attack.webp` | Мощный удар всей массой. | ✅ резерв |
 | `shade_hound_combat_critical.webp` | Пиковый момент точного удара. | — |
 | `shade_hound_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
 | `shade_hound_combat_dodge.webp` | Уходит с линии удара. | ✅ |
