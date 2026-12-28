@@ -184,7 +184,7 @@
 | `tonic_atk.webp` | Зелье силы · малое | — ✅ |
 | `tonic_atk_medium.webp` | Зелье силы · среднее | — ✅ |
 | `tonic_atk_large.webp` | Зелье силы · большое | — ✅ |
-| `tonic_def.webp` | Каменная кожа · малое | — |
+| `tonic_def.webp` | Каменная кожа · малое | — ✅ |
 | `tonic_def_medium.webp` | Каменная кожа · среднее | — |
 | `tonic_def_large.webp` | Каменная кожа · большое | — |
 | `tonic_matk.webp` | Ясность разума · малое | — |
