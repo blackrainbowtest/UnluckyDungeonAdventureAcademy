@@ -58,7 +58,7 @@
 | --- | --- | --- |
 | `cave_bat_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — ✅ |
 | `cave_bat_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — ✅ |
-| `cave_bat_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
+| `cave_bat_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — ✅ |
 | `cave_bat_combat_defeated.webp` | Поражение, тело осело на землю. | — |
 
 ### `game/images/characters/cave_mimic/sprites/`
