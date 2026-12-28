@@ -63,7 +63,7 @@
 | `gear_bronze_sword.webp` | Бронзовый меч с широкой гардой. | [MISSING_ASSETS](../MISSING_ASSETS.md#L175) ✅ Готово |
 | `gear_bronze_vest.webp` | Льняной жилет с бронзовыми пластинами. | [MISSING_ASSETS](../MISSING_ASSETS.md#L180) ✅ Готово |
 | `gear_darksteel_rapier.webp` | Тёмная рапира со светлой мифриловой кромкой. | [MISSING_ASSETS](../MISSING_ASSETS.md#L187) ✅ Готово |
-| `gear_echo_ring.webp` | Тёмное кольцо со светящейся зелёной полосой внутри. Золотая редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L169) |
+| `gear_echo_ring.webp` | Тёмное кольцо со светящейся зелёной полосой внутри. Золотая редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L169) ✅ Готово |
 | `gear_ember_amulet.webp` | Амулет с тлеющим углём в металлической клетке. Фиолетовая редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L163) |
 | `gear_ember_ring.webp` | Мифриловое кольцо с рубином, светящимся как уголёк. | [MISSING_ASSETS](../MISSING_ASSETS.md#L189) |
 | `gear_guild_fists.webp` | gear guild fists | [MISSING_ASSETS](../MISSING_ASSETS.md#L449) |
