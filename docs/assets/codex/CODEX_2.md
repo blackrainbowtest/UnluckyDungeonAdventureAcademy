@@ -221,7 +221,7 @@
 | `vishap_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
 | `vishap_combat_dodge.webp` | Уходит с линии удара. | ✅ |
 | `vishap_combat_frozen.webp` | Лёд сковал тело. | — |
-| `vishap_combat_webbed.webp` | Паутина стягивает конечности. | — |
+| `vishap_combat_webbed.webp` | Паутина стягивает конечности. | ✅ |
 | `vishap_combat_entangled.webp` | Щупальца удерживают корпус. | — |
 | `vishap_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
 | `vishap_combat_burning.webp` | Пламя по краям силуэта. | — |
