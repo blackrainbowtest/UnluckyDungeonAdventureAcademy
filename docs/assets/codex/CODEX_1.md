@@ -124,7 +124,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `moss_slug_combat_attack.webp` | Выпад в сторону цели. | — |
+| `moss_slug_combat_attack.webp` | Выпад в сторону цели. | — ✅ |
 | `moss_slug_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — |
 | `moss_slug_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — |
 | `moss_slug_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
