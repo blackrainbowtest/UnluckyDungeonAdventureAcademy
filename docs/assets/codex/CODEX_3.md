@@ -98,7 +98,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `sewer_weaver_neutral.png` | Облик босса с человеческим торсом и паучьими лапами. | [MISSING_ASSETS](../MISSING_ASSETS.md#L421) |
+| `sewer_weaver_neutral.png` | Облик босса с человеческим торсом и паучьими лапами. | [MISSING_ASSETS](../MISSING_ASSETS.md#L421) ✅ |
 
 ### `game/images/characters/sewer_weaver/sprites/combat/`
 
