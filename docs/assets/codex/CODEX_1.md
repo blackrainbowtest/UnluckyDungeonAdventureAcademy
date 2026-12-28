@@ -240,7 +240,7 @@
 | `cave_bat_combat_defend.webp` | Прикрывает уязвимую часть тела. | ✅ резерв |
 | `cave_bat_combat_dodge.webp` | Уходит с линии удара. | ✅ резерв |
 | `cave_bat_combat_frozen.webp` | Лёд сковал тело. | ✅ резерв |
-| `cave_bat_combat_webbed.webp` | Паутина стягивает конечности. | — |
+| `cave_bat_combat_webbed.webp` | Паутина стягивает конечности. | ✅ резерв |
 | `cave_bat_combat_entangled.webp` | Щупальца удерживают корпус. | — |
 | `cave_bat_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
 | `cave_bat_combat_burning.webp` | Пламя по краям силуэта. | — |
