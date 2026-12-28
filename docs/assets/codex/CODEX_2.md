@@ -338,7 +338,7 @@
 | `blade_stalker_combat_poisoned.webp` | Судорога, зеленоватая дымка. | ✅ |
 | `blade_stalker_combat_fear.webp` | Пятится, сжимается от страха. | ✅ |
 | `blade_stalker_combat_confused.webp` | Дезориентация, неуверенный разворот. | ✅ |
-| `blade_stalker_combat_buff.webp` | Собранная поза, сияние усиления. | — |
+| `blade_stalker_combat_buff.webp` | Собранная поза, сияние усиления. | ✅ |
 | `blade_stalker_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
 | `blade_stalker_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
 | `blade_stalker_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
