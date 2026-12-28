@@ -128,7 +128,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `ironclad_combat_attack.webp` | Обычный удар | — |
+| `ironclad_combat_attack.webp` | Обычный удар | ✅ |
 | `ironclad_combat_hurt.webp` | Отдача от попадания | — |
 | `ironclad_combat_defeated.webp` | Поражение, опустилась на землю | — |
 | `ironclad_combat_fast_attack.webp` | Быстрый выпад | — |
