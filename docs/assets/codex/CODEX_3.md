@@ -231,7 +231,7 @@
 | Файл | Что создать | Источник |
 | --- | --- | --- |
 | `basalt_construct_combat_fast_attack.webp` | Короткий резкий бросок. | — |
-| `basalt_construct_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
+| `basalt_construct_combat_heavy_attack.webp` | Мощный удар всей массой. | — ✅ |
 | `basalt_construct_combat_critical.webp` | Пиковый момент точного удара. | — |
 | `basalt_construct_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
 | `basalt_construct_combat_dodge.webp` | Уходит с линии удара. | — ✅ |
