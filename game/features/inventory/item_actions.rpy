@@ -36,6 +36,19 @@ init python:
         if item_database.get(item_id, {}).get("edible"):
             return "inventory_use"
 
+    def battle_bag_groups(battle):
+        groups = {"supplies": [], "food": [], "potions": []}
+        for row in battle_bag_rows(battle):
+            item_id = row[1]
+            if item_id in tonic_items or item_id in ("health_potion", "mana_potion"):
+                category = "potions"
+            elif item_database[item_id].get("edible"):
+                category = "food"
+            else:
+                category = "supplies"
+            groups[category].append(row)
+        return groups
+
     def battle_bag_rows(battle):
         seen = set()
         for slot, stack in enumerate(inventory["slots"]["resources"]):

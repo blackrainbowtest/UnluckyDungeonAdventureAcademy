@@ -22,6 +22,8 @@ screen training_dungeon_actions():
             xfill True
             spacing 9
             text renpy.translate_string(room["name"]) style "starter_cave_finding_status" size 43
+            if not equipment_lock_hint():
+                textbutton _("Экипировка") style "inventory_tab_button" text_size 30 xfill True action Show("nyra_character_sheet", initial_tab="equipment")
             if enemy_id:
                 text encyclopedia_name(enemy_id) style "starter_cave_finding_status" size 32
     hbox:

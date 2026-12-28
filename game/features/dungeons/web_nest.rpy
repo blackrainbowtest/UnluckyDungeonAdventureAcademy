@@ -14,8 +14,12 @@ init python:
     def web_pack(key):
         if key in web_set:
             data = power_generate(key,"nest",level=min(50,player["level"]))
-            return bool(data and inventory_add(key,instance=data))
-        return inventory_add(key)
+            received = bool(data and inventory_add(key,instance=data))
+        else:
+            received = inventory_add(key)
+        if received and key in nyra_equipment_items:
+            squad_offer_drop(equipment_serial)
+        return received
 
     def web_collect():
         global web_stage

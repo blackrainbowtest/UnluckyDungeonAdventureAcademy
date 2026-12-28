@@ -30,6 +30,8 @@ init python:
         delivered = 0
         queue = (pending or {}).get(item_id,[])
         while delivered < amount and inventory_add(item_id,instance=queue[0] if queue else None):
+            if item_id in nyra_equipment_items:
+                squad_offer_drop(equipment_serial)
             if queue:
                 queue.pop(0)
             delivered += 1

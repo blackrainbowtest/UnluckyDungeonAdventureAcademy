@@ -25,6 +25,8 @@ screen starter_cave_actions(interactive=True):
             xfill True
             spacing 9
             text renpy.translate_string(room["name"]) style "starter_cave_finding_status" size 43
+            if interactive and not equipment_lock_hint():
+                textbutton _("Экипировка") style "inventory_tab_button" text_size 30 xfill True action Show("nyra_character_sheet", initial_tab="equipment")
             if room.get("boss") and starter_cave_state["completed"]:
                 text _("Пещера пройдена") id "starter_cave_completed" style "starter_cave_finding_status" color "#a6e2b9"
             elif total_bosses>1:
@@ -174,6 +176,7 @@ screen cave_door_choice(dest):
     add Solid("#10091eb0")
     $ strength = max(1,player_stat_value("atk"))
     $ remaining, maximum = cave_door_hp(dest)
+    $ required_atk = cave_door_requirement(dest)
     $ strikes = (remaining + strength - 1) // strength
     frame:
         align (.5,.5)
@@ -183,8 +186,12 @@ screen cave_door_choice(dest):
             spacing 22
             text _("Запертая дверь") size 54 color "#FFD992"
             bar value StaticValue(remaining,maximum) xysize (820,24) left_bar Solid("#f7b856") right_bar Solid("#503347") thumb None
-            text _("Прочность [remaining]/[maximum] · Урон [strength] · Ударов [strikes]") size 34
-            textbutton _("Выбить · ударить") id "door_force" style "modal_primary_button" xfill True action Return("force")
+            text _("Прочность [remaining]/[maximum] · Атака [strength]") size 34
+            if strength < required_atk:
+                text _("Нужно [required_atk] атаки. Используйте отмычку.") size 30 color "#FF998C"
+            else:
+                text _("Ударов до разрушения: [strikes]") size 30 color "#AAEDBD"
+            textbutton _("Выбить · ударить") id "door_force" style "modal_primary_button" xfill True sensitive (strength >= required_atk) action Return("force")
             textbutton _("Вскрыть отмычкой") id "door_pick" style "modal_action_button" xfill True sensitive inventory_has("lockpick") action Return("pick")
             textbutton _("Отойти") id "door_cancel" style "modal_action_button" xfill True action Return("cancel")
 

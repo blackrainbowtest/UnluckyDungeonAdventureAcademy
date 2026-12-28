@@ -73,8 +73,17 @@ init python:
         return [stack for stack in inventory["slots"]["equipment"]
                 if equipment_is_unit(stack) and item_database[stack[0]]["slot"] == equipment_slot_type(slot)]
 
+    def equipment_lock_hint():
+        if squad_battle is not None:
+            return _("Дождитесь окончания боя, чтобы внести изменения.")
+        cave_boss = (starter_cave_run is not None and
+                     starter_cave_current_rooms().get(starter_cave_state.get("room"), {}).get("boss"))
+        if cave_boss or (renpy.get_screen("web_route") and web_wave >= len(web_waves)-1):
+            return _("В комнате босса нельзя менять снаряжение.")
+        return None
+
     def equipment_set(slot, serial, owner="nyra"):
-        if slot not in dict(nyra_equipment_slots) or (owner != "nyra" and (owner not in squad_roles or not squad_editable())):
+        if equipment_lock_hint() or slot not in dict(nyra_equipment_slots) or (owner != "nyra" and owner not in squad_roles):
             return
         loadout = nyra_equipped if owner == "nyra" else squad_equipped.setdefault(owner, {})
         if slot == "bag" and owner == "nyra":

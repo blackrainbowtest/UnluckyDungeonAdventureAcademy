@@ -34,21 +34,21 @@ init python:
         path = "images/characters/{0}/sprites/combat/{0}_{1}.webp".format(character_id,pose)
         return clean_sprite_matte(path, character_id, pose) if renpy.loadable(path) else None
 
-    def squad_battle_sprite(battle, unit):
+    def squad_battle_sprite(battle, unit, resting=False):
+        visual = None if resting else battle.visual
         if unit["side"] == "ally":
-            pose = combat_pose(battle.visual, unit)
+            pose = combat_pose(visual, unit)
             if unit["entity"] == "aurelia" and not character_sprite_path("aurelia",pose):
                 pose = "worried" if pose in ("combat_hurt","combat_defeated") and character_sprite_path("aurelia","worried") else "neutral"
             asset = game_art(character_sprite_path(unit["entity"], pose))
             return clean_sprite_matte(asset, unit["entity"], pose)
         monster_id = unit["entity"]
-        visual = battle.visual
         defeated = not unit["hp"] and (not visual or visual["impact"])
         if defeated:
             art = enemy_combat_art(monster_id,"combat_dead") or enemy_combat_art(monster_id,"combat_defeated")
             return Transform(art,xzoom=-1) if art else missing_art
         tag = dungeon_enemy_sprite_tag(monster_id)
-        if battle.heavy_pose == unit["key"] and renpy.has_image((tag,"heavy_attack"),exact=True):
+        if not resting and battle.heavy_pose == unit["key"] and renpy.has_image((tag,"heavy_attack"),exact=True):
             return tag + " heavy_attack"
         pose = combat_pose(visual,unit) if unit["hp"] else "combat"
         if pose == "combat" and unit.get("charging"):
@@ -409,11 +409,14 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
     $ art = Transform(sprite, xysize=sprite_size, fit="contain", alpha=shade) if sprite else Text(unit["name"][:2].upper(), size=52, color=combat_gold, outlines=[(4, "#21152B", 0, 0)], substitute=False)
 
     if moving:
+        $ rest_sprite = squad_battle_sprite(battle, unit, resting=True)
+        $ rest_art = Transform(rest_sprite, xysize=sprite_size, fit="contain", alpha=shade) if rest_sprite else art
         $ perspective = squad_motion_scale(y,visual["dy"])
         $ facing = 1 if visual["dx"] >= 0 else -1
         if visual["dx"] or visual["dy"]:
             use battle_tracks(visual, x, y, facing)
         if impact:
+            $ art = squad_pose_change(art, rest_art, squad_contact_time)
             fixed at battle_lunge_return(visual["hold"], visual["dx"], visual["dy"], perspective):
                 xcenter x
                 ypos sprite_y
@@ -424,7 +427,9 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
                     xysize sprite_size
                     use squad_battle_sprite_layer(art, visual, key, living, before_hp, sprite_size)
         else:
-            use dash_trail(visual,art,x,sprite_y,sprite_size[0],sprite_size[1])
+            use dash_trail(visual,rest_art,x,sprite_y,sprite_size[0],sprite_size[1])
+            $ strike_at = visual["approach"] - .16 * (visual["approach"] - visual["windup"])
+            $ art = squad_pose_change(rest_art, art, strike_at)
             fixed at battle_lunge(visual["approach"], visual["windup"], visual["back_x"], visual["back_y"], visual["dx"], visual["dy"], perspective):
                 xcenter x
                 ypos sprite_y
@@ -622,6 +627,8 @@ screen squad_action_budget(battle):
 
 
 screen squad_battle_controls(battle):
+    default chatter = SquadBanter(battle)
+    default bag_tab = None
     zorder 146
 
     if not dialogue_ui_active():
@@ -694,13 +701,26 @@ screen squad_battle_controls(battle):
                     elif menu_group == "log":
                         use combat_log_lines(battle.journal)
                     elif menu_group == "items":
-                        $ carried = list(battle_bag_rows(battle))
+                        $ bag_groups = battle_bag_groups(battle)
+                        $ active_tab = bag_tab or next((k for k in ("supplies", "potions", "food") if bag_groups[k]), "supplies")
+                        $ carried = bag_groups[active_tab]
                         text _("Боевой инвентарь") size 36 color combat_gold
+                        hbox:
+                            spacing 10
+                            for tab_key, caption in (("supplies", _("Расходники")), ("food", _("Еда")), ("potions", _("Зелья"))):
+                                textbutton "{} ({})".format(renpy.translate_string(caption), len(bag_groups[tab_key])):
+                                    id ("battle_bag_" + tab_key)
+                                    style "inventory_tab_button"
+                                    xysize (280, 80)
+                                    text_size 28
+                                    selected active_tab == tab_key
+                                    action SetScreenVariable("bag_tab", tab_key)
                         if not carried:
-                            text _("Нет боевых предметов") size 30 color combat_muted
+                            text _("В этой категории пока нет предметов") size 30 color combat_muted
                         else:
                             viewport:
-                                ymaximum 520
+                                id ("battle_bag_list_" + active_tab)
+                                ymaximum 450
                                 draggable True
                                 mousewheel True
                                 vbox:
@@ -749,12 +769,17 @@ screen squad_battle_controls(battle):
                                                 if menu_group=="attack":
                                                     use school_badge(action,48)
                                                 text title size 27 color combat_ink yalign .5 textalign 0.5 substitute False
+                                            if menu_group == "attack" and not getattr(battle,"bonus_active",False):
+                                                $ cost = battle.interval_percent(actor, action)
+                                                text renpy.translate_string(_("Интервал {}%")).format(cost) size 23 color ("#ff928b" if cost > 125 else combat_ink) xalign .5
                                             if preview and action!="spell":
                                                 text str(preview[0]) size 26 color combat_gold xalign 0.5
                                             elif not enabled:
                                                 text squad_battle_action_note(battle, actor, action) size 23 color combat_muted xalign 0.5
                                             elif action in squad_attack_actions and action!="spell" and target is not None:
                                                 text _("Другая цель") size 23 color combat_muted xalign 0.5
+                        if menu_group == "attack":
+                            text _("Тяжёлая подряд задержит следующий ход на 75%. Смените основной приём, чтобы снять усталость.") size 24 color combat_gold
                         if selected_action == "guard":
                             text (charge_forecast(battle,actor) or _("Блок снижает урон следующего удара. Эффект зависит от защиты и выносливости.")) size 28 color combat_ink
                         elif selected_action == "evade":
@@ -839,6 +864,9 @@ screen squad_battle_controls(battle):
                                 yminimum 80
                                 sensitive valid
                                 action Return((selected_action, target["key"] if needs_target and target in legal else None, aim_part))
+
+        if dungeon_combat_taught and not menu_group and not selected_action and battle.visual is None and not renpy.get_screen("stream_training"):
+            add chatter
 
 init python:
     def combat_symbol(group, key):
