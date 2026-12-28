@@ -75,7 +75,7 @@
 | `mana_wisp_combat_attack.webp` | Выпад в сторону цели. | ✅ |
 | `mana_wisp_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | ✅ |
 | `mana_wisp_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | ✅ |
-| `mana_wisp_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
+| `mana_wisp_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | ✅ |
 | `mana_wisp_combat_defeated.webp` | Поражение, тело осело на землю. | — |
 
 ### `game/images/characters/frost_crawler/sprites/combat/`
