@@ -171,7 +171,7 @@
 | `tonic_holy_resistance.webp` | Сумеречная настойка · малое | ✅ |
 | `tonic_holy_resistance_medium.webp` | Сумеречная настойка · среднее | ✅ |
 | `tonic_holy_resistance_large.webp` | Сумеречная настойка · большое | ✅ |
-| `tonic_stun_resistance.webp` | Ясная голова · малое | — |
+| `tonic_stun_resistance.webp` | Ясная голова · малое | ✅ |
 | `tonic_stun_resistance_medium.webp` | Ясная голова · среднее | — |
 | `tonic_stun_resistance_large.webp` | Ясная голова · большое | — |
 | `tonic_status_resistance.webp` | Невозмутимость · малое | — |
