@@ -108,7 +108,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `crystal_crab_part_broken.png` | Крупная клешня повреждена, на месте облома кварцевые осколки. Малая клешня и корпус сохраняют вид нейтрального спрайта. | [MISSING_ASSETS](../MISSING_ASSETS.md#L44) |
+| `crystal_crab_part_broken.png` | Крупная клешня повреждена, на месте облома кварцевые осколки. Малая клешня и корпус сохраняют вид нейтрального спрайта. | [MISSING_ASSETS](../MISSING_ASSETS.md#L44) ✅ |
 
 ### `game/images/characters/crystal_crab/sprites/combat/`
 
