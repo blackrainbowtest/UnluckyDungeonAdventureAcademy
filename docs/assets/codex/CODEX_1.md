@@ -154,7 +154,7 @@
 | `aurelia_combat_hurt.webp` | Отдача от попадания | — ✅ |
 | `aurelia_combat_defeated.webp` | Поражение, опустилась на землю | — ✅ |
 | `aurelia_combat_fast_attack.webp` | Быстрый выпад | — ✅ |
-| `aurelia_combat_heavy_attack.webp` | Тяжёлый удар с замахом | — |
+| `aurelia_combat_heavy_attack.webp` | Тяжёлый удар с замахом | — ✅ |
 | `aurelia_combat_critical.webp` | Критическое попадание по врагу | — |
 | `aurelia_combat_defend.webp` | Защитная стойка | — |
 | `aurelia_combat_dodge.webp` | Уход с линии удара | — |
