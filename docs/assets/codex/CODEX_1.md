@@ -350,7 +350,7 @@
 | `moss_slug_combat_defend.webp` | Прикрывает уязвимую часть тела. | ✅ резерв |
 | `moss_slug_combat_dodge.webp` | Уходит с линии удара. | ✅ резерв |
 | `moss_slug_combat_frozen.webp` | Лёд сковал тело. | ✅ резерв |
-| `moss_slug_combat_webbed.webp` | Паутина стягивает конечности. | — |
+| `moss_slug_combat_webbed.webp` | Паутина стягивает конечности. | ✅ резерв |
 | `moss_slug_combat_entangled.webp` | Щупальца удерживают корпус. | — |
 | `moss_slug_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
 | `moss_slug_combat_burning.webp` | Пламя по краям силуэта. | — |
