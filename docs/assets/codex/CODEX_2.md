@@ -307,7 +307,7 @@
 | `sporecap_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
 | `sporecap_combat_critical.webp` | Пиковый момент точного удара. | — |
 | `sporecap_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
-| `sporecap_combat_dodge.webp` | Уходит с линии удара. | — |
+| `sporecap_combat_dodge.webp` | Уходит с линии удара. | ✅ |
 | `sporecap_combat_frozen.webp` | Лёд сковал тело. | — |
 | `sporecap_combat_webbed.webp` | Паутина стягивает конечности. | — |
 | `sporecap_combat_entangled.webp` | Щупальца удерживают корпус. | — |
