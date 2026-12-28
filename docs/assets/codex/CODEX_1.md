@@ -312,7 +312,7 @@
 | `ash_salamander_combat_burning.webp` | Пламя по краям силуэта. | ✅ резерв |
 | `ash_salamander_combat_poisoned.webp` | Судорога, зеленоватая дымка. | ✅ резерв |
 | `ash_salamander_combat_fear.webp` | Пятится, сжимается от страха. | ✅ резерв |
-| `ash_salamander_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
+| `ash_salamander_combat_confused.webp` | Дезориентация, неуверенный разворот. | ✅ резерв |
 | `ash_salamander_combat_buff.webp` | Собранная поза, сияние усиления. | — |
 | `ash_salamander_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
 | `ash_salamander_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
