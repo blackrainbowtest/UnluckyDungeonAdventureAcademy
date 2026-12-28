@@ -216,7 +216,7 @@
 | `cave_beetle_combat_fast_attack.webp` | Короткий резкий бросок. | ✅ резерв |
 | `cave_beetle_combat_heavy_attack.webp` | Мощный удар всей массой. | ✅ резерв |
 | `cave_beetle_combat_critical.webp` | Пиковый момент точного удара. | ✅ резерв |
-| `cave_beetle_combat_dodge.webp` | Уходит с линии удара. | — |
+| `cave_beetle_combat_dodge.webp` | Уходит с линии удара. | ✅ резерв |
 | `cave_beetle_combat_frozen.webp` | Лёд сковал тело. | — |
 | `cave_beetle_combat_webbed.webp` | Паутина стягивает конечности. | — |
 | `cave_beetle_combat_entangled.webp` | Щупальца удерживают корпус. | — |
