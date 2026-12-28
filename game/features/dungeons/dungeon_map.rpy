@@ -1,8 +1,49 @@
+# Visible bounds of the full-body WebPs, then desired width in room coordinates.
+# Keep the feet on the same floor plane despite different transparent margins.
+define dungeon_room_profiles = {
+    "acid_centipede": ((0,195,1024,633), 890),
+    "ash_salamander": ((62,344,900,460), 880),
+    "basalt_construct": ((37,231,950,751), 940),
+    "blade_stalker": ((11,195,1000,641), 860),
+    "beetle": ((78,225,873,599), 745),
+    "cave_mimic": ((108,72,1076,1134), 620),
+    "cave_moth": ((8,132,1239,925), 820),
+    "cave_rat": ((30,23,1475,935), 735),
+    "crystal_crab": ((0,170,1024,668), 910),
+    "ember_lizard": ((34,389,1184,596), 900),
+    "forest_queen": ((37,282,950,700), 940),
+    "frost_crawler": ((0,170,1024,684), 865),
+    "mana_wisp": ((194,268,676,506), 680),
+    "moss_slug": ((14,52,1234,929), 745),
+    "rootling": ((0,170,1017,684), 740),
+    "sewer_weaver": ((37,181,950,800), 930),
+    "shade_hound": ((17,320,990,644), 855),
+    "silk_spider": ((37,307,950,675), 790),
+    "slime": ((143,345,736,367), 705),
+    "sporecap": ((198,182,616,599), 640),
+    "stone_guardian": ((27,48,1198,1173), 860),
+    "venom_spider": ((20,262,1217,796), 800),
+    "vishap": ((12,389,1000,580), 950),
+}
+
+define dungeon_room_clearance = {"cave_bat": 115, "cave_moth": 155, "mana_wisp": 185}
+
+init python:
+    def dungeon_room_figure(enemy_id):
+        profile = dungeon_room_profiles.get(enemy_id)
+        art = enemy_combat_art(enemy_id) if profile else None
+        if not art:
+            # Preserve the bat's animated wing cycle and any future idle art.
+            return Transform(dungeon_enemy_image(enemy_id), zoom=.83)
+        bounds, width = profile
+        height = round(width * bounds[3] / bounds[2])
+        body = Transform(art, crop=bounds)
+        return Transform(body, xysize=(width,height), xzoom=1.0 if enemy_id=="beetle" else -1.0)
+
 transform dungeon_room_enemy_position:
-    xcenter 1650
-    yalign 1.0
-    yoffset -76
-    zoom 0.72
+    xcenter 1410
+    ypos 1060
+    yanchor 1.0
 
 define web_floor = {
     "entrance":dict(map_pos=(0,0),links={"forward":"silk"}),
@@ -13,7 +54,15 @@ define web_floor = {
 
 screen dungeon_room_map(rooms, current_room, id_prefix, markers=None, enemy_id=None):
     if enemy_id:
-        add dungeon_enemy_image(enemy_id) at dungeon_room_enemy_position:
+        $ room_x = 1140 if id_prefix == "web" else 1410
+        $ lift = dungeon_room_clearance.get(enemy_id, 0)
+        $ body_width = dungeon_room_profiles.get(enemy_id, (None, 800))[1]
+        $ shadow_span = round(body_width * (.46 if lift else .79))
+        add SquadGroundShadow(shadow_span) xcenter room_x ycenter 1042
+        add dungeon_room_figure(enemy_id):
+            xcenter room_x
+            ypos (1060 - lift)
+            yanchor 1.0
             id "dungeon_room_enemy"
     button:
         id (id_prefix+"_map_open")

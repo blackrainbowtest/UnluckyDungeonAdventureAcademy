@@ -67,7 +67,7 @@ label training_dungeon_explore:
 
 label training_dungeon_slime:
     hide screen training_dungeon_map
-    show training_slime_sprite at partner_position
+    show expression dungeon_room_figure("slime") as training_slime_sprite at dungeon_room_enemy_position
     window auto
     "У прохода в следующую комнату растёкся слизень."
     call training_dungeon_encounter("slime") from training_after_slime
@@ -80,7 +80,7 @@ label training_dungeon_slime:
 
 label training_dungeon_beetle:
     hide screen training_dungeon_map
-    show training_beetle_sprite at partner_position
+    show expression dungeon_room_figure("beetle") as training_beetle_sprite at dungeon_room_enemy_position
     window auto
     "В дальней комнате пещерный жук сторожит развилку. За ним видны лестница и низкая боковая дверь."
     call training_dungeon_encounter("beetle") from training_after_beetle
