@@ -325,7 +325,7 @@
 | `crystal_crab_combat_fast_attack.webp` | Короткий резкий бросок. | ✅ резерв |
 | `crystal_crab_combat_heavy_attack.webp` | Мощный удар всей массой. | — ✅ |
 | `crystal_crab_combat_critical.webp` | Пиковый момент точного удара. | ✅ резерв |
-| `crystal_crab_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
+| `crystal_crab_combat_defend.webp` | Прикрывает уязвимую часть тела. | ✅ резерв |
 | `crystal_crab_combat_dodge.webp` | Уходит с линии удара. | — ✅ |
 | `crystal_crab_combat_frozen.webp` | Лёд сковал тело. | — |
 | `crystal_crab_combat_webbed.webp` | Паутина стягивает конечности. | — |
