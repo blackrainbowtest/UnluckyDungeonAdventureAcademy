@@ -56,7 +56,7 @@
 | `gear_blue_legs.webp` | Поножи со вставками из синей стали. | [MISSING_ASSETS](../MISSING_ASSETS.md#L185) ✅ Готово |
 | `gear_blue_shoulders.webp` | Стальные наплечники с кристаллическими накладками. | [MISSING_ASSETS](../MISSING_ASSETS.md#L186) ✅ Готово |
 | `gear_blue_vest.webp` | Жилет с синими стальными пластинами. | [MISSING_ASSETS](../MISSING_ASSETS.md#L184) ✅ Готово |
-| `gear_bronze_charm.webp` | Янтарный оберег в бронзовой оправе. | [MISSING_ASSETS](../MISSING_ASSETS.md#L176) |
+| `gear_bronze_charm.webp` | Янтарный оберег в бронзовой оправе. | [MISSING_ASSETS](../MISSING_ASSETS.md#L176) ✅ Готово |
 | `gear_bronze_helm.webp` | Бронзовый шлем с узкой прорезью. Зелёная редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L154) |
 | `gear_bronze_ring.webp` | Широкое бронзовое кольцо с янтарём. | [MISSING_ASSETS](../MISSING_ASSETS.md#L177) |
 | `gear_bronze_shoulders.webp` | Пара широких наплечников на кожаных ремнях. | [MISSING_ASSETS](../MISSING_ASSETS.md#L182) |
