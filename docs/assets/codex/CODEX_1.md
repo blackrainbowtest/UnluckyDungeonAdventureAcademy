@@ -375,7 +375,7 @@
 | `cave_rat_combat_webbed.webp` | Паутина стягивает конечности. | ✅ резерв |
 | `cave_rat_combat_entangled.webp` | Щупальца удерживают корпус. | ✅ резерв |
 | `cave_rat_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | ✅ резерв |
-| `cave_rat_combat_burning.webp` | Пламя по краям силуэта. | — |
+| `cave_rat_combat_burning.webp` | Пламя по краям силуэта. | ✅ резерв |
 | `cave_rat_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
 | `cave_rat_combat_fear.webp` | Пятится, сжимается от страха. | — |
 | `cave_rat_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
