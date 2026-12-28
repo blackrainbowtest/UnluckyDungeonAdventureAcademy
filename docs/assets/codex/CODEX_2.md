@@ -147,7 +147,7 @@
 | `ironclad_combat_entangled.webp` | Захват щупальцами | ✅ |
 | `ironclad_combat_paralyzed.webp` | Паралич от разряда | ✅ |
 | `ironclad_combat_burning.webp` | Горение | ✅ |
-| `ironclad_combat_poisoned.webp` | Отравление | — |
+| `ironclad_combat_poisoned.webp` | Отравление | ✅ |
 | `ironclad_combat_fear.webp` | Отступает в страхе | — |
 | `ironclad_combat_debuff.webp` | Ослабление, пошатнувшаяся стойка | — |
 
