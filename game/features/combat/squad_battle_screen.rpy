@@ -628,6 +628,7 @@ screen squad_action_budget(battle):
 
 screen squad_battle_controls(battle):
     default chatter = SquadBanter(battle)
+    default bag_tab = None
     zorder 146
 
     if not dialogue_ui_active():
@@ -700,13 +701,26 @@ screen squad_battle_controls(battle):
                     elif menu_group == "log":
                         use combat_log_lines(battle.journal)
                     elif menu_group == "items":
-                        $ carried = list(battle_bag_rows(battle))
+                        $ bag_groups = battle_bag_groups(battle)
+                        $ active_tab = bag_tab or next((k for k in ("supplies", "potions", "food") if bag_groups[k]), "supplies")
+                        $ carried = bag_groups[active_tab]
                         text _("Боевой инвентарь") size 36 color combat_gold
+                        hbox:
+                            spacing 10
+                            for tab_key, caption in (("supplies", _("Расходники")), ("food", _("Еда")), ("potions", _("Зелья"))):
+                                textbutton "{} ({})".format(renpy.translate_string(caption), len(bag_groups[tab_key])):
+                                    id ("battle_bag_" + tab_key)
+                                    style "inventory_tab_button"
+                                    xysize (280, 80)
+                                    text_size 28
+                                    selected active_tab == tab_key
+                                    action SetScreenVariable("bag_tab", tab_key)
                         if not carried:
-                            text _("Нет боевых предметов") size 30 color combat_muted
+                            text _("В этой категории пока нет предметов") size 30 color combat_muted
                         else:
                             viewport:
-                                ymaximum 520
+                                id ("battle_bag_list_" + active_tab)
+                                ymaximum 450
                                 draggable True
                                 mousewheel True
                                 vbox:

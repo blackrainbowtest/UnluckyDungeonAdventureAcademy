@@ -73,3 +73,10 @@ translate english strings:
 
     old "Потяните список для прокрутки, а предмет — за значок в углу."
     new "Drag the list to scroll. Use the corner handle to move an item."
+
+translate english strings:
+    old "Зелья"
+    new "Potions"
+
+    old "В этой категории пока нет предметов"
+    new "No items in this category yet"
