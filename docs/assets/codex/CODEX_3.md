@@ -366,7 +366,7 @@
 | `venom_spider_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
 | `venom_spider_combat_critical.webp` | Пиковый момент точного удара. | — |
 | `venom_spider_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
-| `venom_spider_combat_dodge.webp` | Уходит с линии удара. | — |
+| `venom_spider_combat_dodge.webp` | Уходит с линии удара. | — ✅ |
 | `venom_spider_combat_frozen.webp` | Лёд сковал тело. | — |
 | `venom_spider_combat_webbed.webp` | Паутина стягивает конечности. | — |
 | `venom_spider_combat_entangled.webp` | Щупальца удерживают корпус. | — |
