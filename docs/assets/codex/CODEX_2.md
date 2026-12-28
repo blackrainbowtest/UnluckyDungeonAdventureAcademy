@@ -268,7 +268,7 @@
 | `mana_wisp_combat_webbed.webp` | Паутина стягивает конечности. | ✅ |
 | `mana_wisp_combat_entangled.webp` | Щупальца удерживают корпус. | — |
 | `mana_wisp_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | ✅ |
-| `mana_wisp_combat_burning.webp` | Пламя по краям силуэта. | — |
+| `mana_wisp_combat_burning.webp` | Пламя по краям силуэта. | ✅ |
 | `mana_wisp_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
 | `mana_wisp_combat_fear.webp` | Пятится, сжимается от страха. | — |
 | `mana_wisp_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
