@@ -141,7 +141,7 @@
 | `ironclad_combat_buff.webp` | Усиление | ✅ |
 | `ironclad_combat_skill.webp` | Сокрушитель наковален | ✅ |
 | `ironclad_combat_stunned.webp` | Оглушение | — |
-| `ironclad_combat_confused.webp` | Дезориентация | — |
+| `ironclad_combat_confused.webp` | Дезориентация | ✅ |
 | `ironclad_combat_frozen.webp` | Скована льдом | — |
 | `ironclad_combat_webbed.webp` | Опутана паутиной | — |
 | `ironclad_combat_entangled.webp` | Захват щупальцами | — |
