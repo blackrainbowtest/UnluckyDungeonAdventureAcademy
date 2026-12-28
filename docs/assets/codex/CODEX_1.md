@@ -262,7 +262,7 @@
 | `cave_mimic_combat_defend.webp` | Прикрывает уязвимую часть тела. | ✅ резерв |
 | `cave_mimic_combat_dodge.webp` | Уходит с линии удара. | ✅ резерв |
 | `cave_mimic_combat_frozen.webp` | Лёд сковал тело. | ✅ резерв |
-| `cave_mimic_combat_webbed.webp` | Паутина стягивает конечности. | — |
+| `cave_mimic_combat_webbed.webp` | Паутина стягивает конечности. | ✅ резерв |
 | `cave_mimic_combat_entangled.webp` | Щупальца удерживают корпус. | — |
 | `cave_mimic_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
 | `cave_mimic_combat_burning.webp` | Пламя по краям силуэта. | ✅ резерв |
