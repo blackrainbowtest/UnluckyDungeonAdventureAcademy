@@ -80,7 +80,7 @@
 | `gear_quartz_charm.webp` | Оберег с ледяным кварцем в серебряной проволоке. | [MISSING_ASSETS](../MISSING_ASSETS.md#L183) ✅ Готово |
 | `gear_quiet_prayer.png` | Иконка Венца тихой молитвы. | [MISSING_ASSETS](../MISSING_ASSETS.md#L424) ✅ Готово |
 | `gear_ranger_boots.webp` | Кожаные сапоги следопыта с цепкой подошвой. Зелёная редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L155) ✅ Готово |
-| `gear_ranger_cloak.webp` | Сложенный плащ следопыта с плотной тихой подкладкой. | [MISSING_ASSETS](../MISSING_ASSETS.md#L178) |
+| `gear_ranger_cloak.webp` | Сложенный плащ следопыта с плотной тихой подкладкой. | [MISSING_ASSETS](../MISSING_ASSETS.md#L178) ✅ Готово |
 | `gear_sapphire_ring.webp` | Серебряное кольцо с крупным синим сапфиром. Синяя редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L159) |
 | `gear_silver_buckler.webp` | Круглый щит с серебряной накладкой. Зелёная редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L156) |
 | `gear_starblade.webp` | Светлый клинок со светящейся линией вдоль лезвия. Золотая редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L166) |
