@@ -16,8 +16,8 @@
 Сидячая поза подключается из `game/images/characters/aurelia/sprites/aurelia_cafeteria_seated.png`. Удобнее рисовать её на прозрачном холсте 1024 × 1536:
 
 
-## Фоны и прохожие
+## Фоны
 
 - Фоны боя лежат в `game/images/locations/battle/<локация>/`. Для одного фона достаточно одного PNG, WebP или JPG. Для вариантов используй суффикс с числом, например `clearing_1.png` и `clearing_2.png`. Один из таких файлов выбирается при входе в бой.
-- Фон гильдии подхватывается из `game/images/locations/academy_guild.png`. Прозрачные PNG или WebP прохожих помещаются в `game/images/locations/guild_passers/`. Игра выбирает прохожего при входе и ведёт его по фону слева направо с шагами.
+- Фон гильдии подхватывается из `game/images/locations/academy_guild.png`.
 - Фон автобуса подключается из `game/images/locations/forest_bus_interior.png`.
