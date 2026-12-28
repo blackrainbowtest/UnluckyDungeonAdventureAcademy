@@ -627,6 +627,7 @@ screen squad_action_budget(battle):
 
 
 screen squad_battle_controls(battle):
+    default chatter = SquadBanter(battle)
     zorder 146
 
     if not dialogue_ui_active():
@@ -849,6 +850,9 @@ screen squad_battle_controls(battle):
                                 yminimum 80
                                 sensitive valid
                                 action Return((selected_action, target["key"] if needs_target and target in legal else None, aim_part))
+
+        if dungeon_combat_taught and not menu_group and not selected_action and battle.visual is None and not renpy.get_screen("stream_training"):
+            add chatter
 
 init python:
     def combat_symbol(group, key):
