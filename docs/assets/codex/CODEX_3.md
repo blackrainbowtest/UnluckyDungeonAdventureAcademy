@@ -188,7 +188,7 @@
 | `tonic_healing_bonus_medium.webp` | Живая вода · среднее | — ✅ |
 | `tonic_healing_bonus_large.webp` | Живая вода · большое | — ✅ |
 | `tonic_damage_reduction.webp` | Драконья чешуя · малое | — ✅ |
-| `tonic_damage_reduction_medium.webp` | Драконья чешуя · среднее | — |
+| `tonic_damage_reduction_medium.webp` | Драконья чешуя · среднее | — ✅ |
 | `tonic_damage_reduction_large.webp` | Драконья чешуя · большое | — |
 | `tonic_combat_hp_regen.webp` | Зелье регенерации · малое | — |
 | `tonic_combat_hp_regen_medium.webp` | Зелье регенерации · среднее | — |
