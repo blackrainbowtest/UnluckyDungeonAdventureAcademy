@@ -349,7 +349,7 @@
 | --- | --- | --- |
 | `rootling_combat_fast_attack.webp` | Короткий резкий бросок. | ✅ резерв |
 | `rootling_combat_heavy_attack.webp` | Мощный удар всей массой. | ✅ резерв |
-| `rootling_combat_critical.webp` | Пиковый момент точного удара. | — |
+| `rootling_combat_critical.webp` | Пиковый момент точного удара. | ✅ резерв |
 | `rootling_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
 | `rootling_combat_dodge.webp` | Уходит с линии удара. | ✅ |
 | `rootling_combat_frozen.webp` | Лёд сковал тело. | ✅ |
