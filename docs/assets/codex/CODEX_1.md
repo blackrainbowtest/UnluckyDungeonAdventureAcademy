@@ -124,7 +124,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `beginner_spider_hollow.webp` | Боевая площадка — Паучья ложбина, свободный центр под бойцов | — |
+| `beginner_spider_hollow.webp` | Боевая площадка — Паучья ложбина, свободный центр под бойцов | — ✅ Готово |
 
 ### `game/images/locations/battle/beginner_watchpost/`
 
