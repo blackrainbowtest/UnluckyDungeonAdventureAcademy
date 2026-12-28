@@ -69,7 +69,7 @@
 | `gear_guild_fists.webp` | gear guild fists | [MISSING_ASSETS](../MISSING_ASSETS.md#L449) ✅ Готово |
 | `gear_guild_guard.webp` | gear guild guard | [MISSING_ASSETS](../MISSING_ASSETS.md#L449) ✅ Готово |
 | `gear_guild_torch.webp` | gear guild torch | [MISSING_ASSETS](../MISSING_ASSETS.md#L449) ✅ Готово |
-| `gear_hunters_gloves.webp` | Перчатки из мягкой кожи с широкими манжетами. Зелёная редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L157) |
+| `gear_hunters_gloves.webp` | Перчатки из мягкой кожи с широкими манжетами. Зелёная редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L157) ✅ Готово |
 | `gear_leather_legs.webp` | Кожаные поножи с усиленными коленями. | [MISSING_ASSETS](../MISSING_ASSETS.md#L181) |
 | `gear_leather_pack.webp` | Кожаный рюкзак на прочных ремнях. | [MISSING_ASSETS](../MISSING_ASSETS.md#L179) |
 | `gear_moonweave_cloak.webp` | Сложенный плащ с серебряной тесьмой и лунным отливом. | [MISSING_ASSETS](../MISSING_ASSETS.md#L188) |
