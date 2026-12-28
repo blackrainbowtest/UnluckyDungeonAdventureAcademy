@@ -68,7 +68,7 @@ screen dungeon_room_subject(enemy_id, center=1410):
     add SquadGroundShadow(round(body_width * span)) xcenter room_x ycenter shadow_y
     for fx, fy in contacts:
         add SquadGroundShadow(round(body_width * .125)) xcenter (room_x + round(body_width * (fx - .5))) ycenter (bottom - round(body_width * fy))
-    add dungeon_room_figure(enemy_id):
+    add dungeon_room_figure(enemy_id) at monster_idle_motion(enemy_id):
         xcenter room_x
         ypos bottom
         yanchor 1.0

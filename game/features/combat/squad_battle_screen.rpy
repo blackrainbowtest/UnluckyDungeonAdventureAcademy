@@ -370,6 +370,12 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
                     add art at battle_selection_pulse(battle_visual_timing["selection"], battle_visual_style["selection_zoom"]):
                         id ("squad_pulse_{}_{}".format(key, serial))
                         align (0.5, 1.0)
+            elif (living and unit["side"] == "enemy" and visual is None
+                  and unit["entity"] != "cave_bat" and not unit.get("charging")
+                  and battle.heavy_pose != key and not Enrage.bonus(unit)
+                  and not (unit["data"].get("arm_hp") and not unit["arm"])
+                  and combat_pose(None, unit) == "combat"):
+                add art align (.5, 1.) at monster_idle_motion(unit["entity"], sprite_y - y, min(sprite_size) / 850.0)
             else:
                 add art align (0.5, 1.0)
 
