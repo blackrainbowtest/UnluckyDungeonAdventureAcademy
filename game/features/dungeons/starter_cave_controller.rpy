@@ -1,9 +1,9 @@
 image starter_cave_bat = scene_sprite("cave_bat", "neutral", "Пещерная летучая мышь", renpy.list_files(), fallback=dungeon_enemy_placeholder())
-image starter_cave_guardian = scene_sprite("stone_guardian", "neutral", "Каменный страж", renpy.list_files(), fallback=dungeon_enemy_placeholder())
+image starter_cave_guardian = scene_sprite("stone_guardian", "neutral", "Каменный страж", renpy.list_files(), fallback_pose="combat")
 image starter_cave_guardian neutral = "starter_cave_guardian"
 image starter_cave_guardian arm_broken = scene_sprite("stone_guardian", "arm_broken", "Каменный страж", renpy.list_files(), fallback=dungeon_enemy_placeholder())
 image starter_cave_guardian heavy_attack = scene_sprite("stone_guardian", "heavy_attack", "Каменный страж", renpy.list_files())
-image starter_cave_mimic = scene_sprite("cave_mimic", "neutral", "Мимик", renpy.list_files(), fallback=dungeon_enemy_placeholder())
+image starter_cave_mimic = scene_sprite("cave_mimic", "neutral", "Мимик", renpy.list_files(), fallback_pose="combat")
 
 
 define cave_bat_sprite_dir = "images/characters/cave_bat/sprites/"
