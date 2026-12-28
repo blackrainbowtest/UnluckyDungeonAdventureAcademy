@@ -334,7 +334,7 @@
 | `crystal_crab_combat_burning.webp` | Пламя по краям силуэта. | — ✅ |
 | `crystal_crab_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
 | `crystal_crab_combat_fear.webp` | Пятится, сжимается от страха. | — ✅ |
-| `crystal_crab_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
+| `crystal_crab_combat_confused.webp` | Дезориентация, неуверенный разворот. | — ✅ |
 | `crystal_crab_combat_buff.webp` | Собранная поза, сияние усиления. | — |
 | `crystal_crab_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
 | `crystal_crab_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
