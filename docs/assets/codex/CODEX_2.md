@@ -327,7 +327,7 @@
 | --- | --- | --- |
 | `blade_stalker_combat_fast_attack.webp` | Короткий резкий бросок. | ✅ резерв |
 | `blade_stalker_combat_heavy_attack.webp` | Мощный удар всей массой. | ✅ резерв |
-| `blade_stalker_combat_critical.webp` | Пиковый момент точного удара. | — |
+| `blade_stalker_combat_critical.webp` | Пиковый момент точного удара. | ✅ резерв |
 | `blade_stalker_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
 | `blade_stalker_combat_dodge.webp` | Уходит с линии удара. | ✅ |
 | `blade_stalker_combat_frozen.webp` | Лёд сковал тело. | ✅ |
