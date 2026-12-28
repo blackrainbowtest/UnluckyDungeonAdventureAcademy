@@ -209,7 +209,7 @@
 | Файл | Что создать | Источник |
 | --- | --- | --- |
 | `acid_centipede_combat_fast_attack.webp` | Короткий резкий бросок. | — |
-| `acid_centipede_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
+| `acid_centipede_combat_heavy_attack.webp` | Мощный удар всей массой. | — ✅ |
 | `acid_centipede_combat_critical.webp` | Пиковый момент точного удара. | — |
 | `acid_centipede_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
 | `acid_centipede_combat_dodge.webp` | Уходит с линии удара. | — ✅ |
