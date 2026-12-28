@@ -282,7 +282,7 @@
 | `ember_lizard_combat_frozen.webp` | Лёд сковал тело. | — |
 | `ember_lizard_combat_webbed.webp` | Паутина стягивает конечности. | — ✅ |
 | `ember_lizard_combat_entangled.webp` | Щупальца удерживают корпус. | — |
-| `ember_lizard_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — |
+| `ember_lizard_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — ✅ |
 | `ember_lizard_combat_burning.webp` | Пламя по краям силуэта. | — |
 | `ember_lizard_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
 | `ember_lizard_combat_fear.webp` | Пятится, сжимается от страха. | — |
