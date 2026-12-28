@@ -263,7 +263,7 @@
 | `cave_moth_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — ✅ |
 | `cave_moth_combat_burning.webp` | Пламя по краям силуэта. | — ✅ |
 | `cave_moth_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — ✅ |
-| `cave_moth_combat_fear.webp` | Пятится, сжимается от страха. | — |
+| `cave_moth_combat_fear.webp` | Пятится, сжимается от страха. | — ✅ |
 | `cave_moth_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
 | `cave_moth_combat_buff.webp` | Собранная поза, сияние усиления. | — |
 | `cave_moth_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
