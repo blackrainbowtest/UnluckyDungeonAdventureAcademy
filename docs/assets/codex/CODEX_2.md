@@ -55,7 +55,7 @@
 | `vishap_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | ✅ |
 | `vishap_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | ✅ |
 | `vishap_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | ✅ |
-| `vishap_combat_defeated.webp` | Поражение, тело осело на землю. | — |
+| `vishap_combat_defeated.webp` | Поражение, тело осело на землю. | ✅ |
 
 ### `game/images/characters/shade_hound/sprites/combat/`
 
