@@ -20,7 +20,16 @@
 # game/data/items.rpy
 
 # Общий каталог предметов.
+define -1 combat_throws = {
+    "venom_flask": (_("Ядовитый флакон"), _("6 урона и отравление одной цели."), 6, 18),
+    "iron_bomb": (_("Железная бомба"), _("18 урона цели и 9 соседним врагам."), 18, 30),
+    "throwing_dagger": (_("Метательный кинжал"), _("14 урона одному врагу."), 14, 12),
+}
+
 define item_database = {
+    **{k: dict(name=name, effect=effect, type="consumable", max_stack=10, value=price,
+              rarity="common", icons={"small":"images/items/small/"+k+".webp"})
+       for k,(name,effect,damage,price) in combat_throws.items()},
     **awakening_materials,
     "queen_eye": {"name":_("Глаз королевы пауков"),"description":_("Доказательство зачистки логова для Лириэль."),
         "type":"quest","max_stack":1,"sellable":False,"icons":{"small":"images/items/small/queen_eye.webp"}},

@@ -885,6 +885,8 @@ init python:
                     forgebreaker="skill",potion_hp="heal",potion_mp="buff",inventory_use="buff")
                 if action in ("normal","quick","heavy") and "critical" in visual["reactions"].values():
                     return "combat_critical"
+                if action in combat_throws:
+                    return "combat_attack"
                 if action in poses or action in tonic_items:
                     return "combat_"+poses.get(action,"buff")
             reaction = visual["reactions"].get(key)

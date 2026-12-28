@@ -29,7 +29,7 @@ init python:
     def battle_consumable(item_id):
         if item_id == "energy_drink":
             return None
-        if item_id in tonic_items:
+        if item_id in tonic_items or item_id in combat_throws:
             return item_id
         if item_id in ("health_potion", "mana_potion"):
             return "potion_hp" if item_id=="health_potion" else "potion_mp"
@@ -57,7 +57,7 @@ init python:
             item_id, count = stack[:2]
             cmd = battle_consumable(item_id)
             if cmd:
-                enabled = battle.available(cmd) and any(inventory_recipient(item_id,k,battle)[1] for k in inventory_party(battle))
+                enabled = battle.available(cmd) and (cmd in combat_throws or any(inventory_recipient(item_id,k,battle)[1] for k in inventory_party(battle)))
                 tag = cmd if cmd!="inventory_use" else item_id
                 widget = "squad_action_" + tag + ("_"+str(slot) if tag in seen else "")
                 seen.add(tag)
@@ -80,6 +80,8 @@ init python:
 
     def inventory_recipient(item_id, key, battle):
         unit = inventory_vitals(key, battle)
+        if item_id in combat_throws:
+            return ("HP", unit["hp"], unit["max_hp"], "#ED747C"), bool(unit["hp"] and unit["side"] == "enemy")
         if item_id in tonic_items:
             attr = tonic_catalog[item_id][0]
             ready = battle is not None or attr not in prepared_tonics.get(key, {})

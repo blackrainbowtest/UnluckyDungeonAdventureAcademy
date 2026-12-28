@@ -14,7 +14,7 @@ init python:
             game_fx(action)
         elif action in ("talent","charge"):
             game_fx("spell")
-        elif action in squad_attack_actions:
+        elif action in squad_attack_actions or action in combat_throws:
             game_fx("attack")
         elif action in squad_potion_actions or action in tonic_items:
             game_fx("heal")

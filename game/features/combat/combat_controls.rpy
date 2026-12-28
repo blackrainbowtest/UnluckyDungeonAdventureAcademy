@@ -189,7 +189,7 @@ screen combat_item_row(item_id, amount, button_action, widget_id, available):
         yminimum 88
         hbox:
             spacing 16
-            add Transform(equipment_icon(item_id), xysize=(60, 60), fit="contain") yalign 0.5
+            add Transform(equipment_icon(item_id), xysize=(92, 92), fit="contain") yalign 0.5
             vbox:
                 spacing 2
                 text "{}  ×{}".format(renpy.translate_string(item["name"]), amount) size 30 color combat_ink substitute False

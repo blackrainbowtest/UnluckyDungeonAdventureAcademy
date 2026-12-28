@@ -16,6 +16,7 @@ define academy_shop_buy_stock = (
     *((item_id, kitchen_dish_values[item_id]) for item_id in (
         "honey_apple", "cheese_toast", "garden_salad", "chicken_broth", "plum_compote",
     )),
+    *((key, spec[3]) for key, spec in combat_throws.items()),
     ("health_potion", academy_potion_price),
     ("mana_potion", academy_mana_potion_price),
     ("energy_drink", academy_energy_drink_price),
