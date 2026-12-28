@@ -33,7 +33,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `stone_guardian_combat_attack.webp` | Выпад в сторону цели. | — |
+| `stone_guardian_combat_attack.webp` | Выпад в сторону цели. | ✅ |
 | `stone_guardian_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — |
 | `stone_guardian_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — |
 | `stone_guardian_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
