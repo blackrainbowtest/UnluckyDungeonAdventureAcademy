@@ -322,7 +322,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `crystal_crab_combat_fast_attack.webp` | Короткий резкий бросок. | — |
+| `crystal_crab_combat_fast_attack.webp` | Короткий резкий бросок. | ✅ резерв |
 | `crystal_crab_combat_heavy_attack.webp` | Мощный удар всей массой. | — ✅ |
 | `crystal_crab_combat_critical.webp` | Пиковый момент точного удара. | — |
 | `crystal_crab_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
