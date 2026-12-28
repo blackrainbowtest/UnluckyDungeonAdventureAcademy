@@ -278,7 +278,7 @@
 | `ember_lizard_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
 | `ember_lizard_combat_critical.webp` | Пиковый момент точного удара. | — |
 | `ember_lizard_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
-| `ember_lizard_combat_dodge.webp` | Уходит с линии удара. | — |
+| `ember_lizard_combat_dodge.webp` | Уходит с линии удара. | — ✅ |
 | `ember_lizard_combat_frozen.webp` | Лёд сковал тело. | — |
 | `ember_lizard_combat_webbed.webp` | Паутина стягивает конечности. | — |
 | `ember_lizard_combat_entangled.webp` | Щупальца удерживают корпус. | — |
