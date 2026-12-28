@@ -163,7 +163,7 @@
 | `aurelia_combat_buff.webp` | Усиление | — ✅ |
 | `aurelia_combat_stunned.webp` | Оглушение | — ✅ |
 | `aurelia_combat_confused.webp` | Дезориентация | — ✅ |
-| `aurelia_combat_frozen.webp` | Скована льдом | — |
+| `aurelia_combat_frozen.webp` | Скована льдом | — ✅ |
 | `aurelia_combat_paralyzed.webp` | Паралич от разряда | — |
 | `aurelia_combat_burning.webp` | Горение | — |
 | `aurelia_combat_poisoned.webp` | Отравление | — |
