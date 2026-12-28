@@ -306,7 +306,7 @@
 | `forest_queen_combat_entangled.webp` | Щупальца удерживают корпус. | — |
 | `forest_queen_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — ✅ |
 | `forest_queen_combat_burning.webp` | Пламя по краям силуэта. | — ✅ |
-| `forest_queen_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
+| `forest_queen_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — ✅ |
 | `forest_queen_combat_fear.webp` | Пятится, сжимается от страха. | — |
 | `forest_queen_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
 | `forest_queen_combat_buff.webp` | Собранная поза, сияние усиления. | — |
