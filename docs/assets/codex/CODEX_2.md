@@ -209,7 +209,7 @@
 | `stone_guardian_combat_buff.webp` | Собранная поза, сияние усиления. | ✅ резерв |
 | `stone_guardian_combat_skill.webp` | Характерный приём вида по бестиарию. | ✅ |
 | `stone_guardian_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | ✅ резерв |
-| `stone_guardian_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
+| `stone_guardian_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | ✅ резерв |
 
 ### `game/images/characters/vishap/sprites/combat/`
 
