@@ -273,7 +273,7 @@
 | `mana_wisp_combat_fear.webp` | Пятится, сжимается от страха. | — |
 | `mana_wisp_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
 | `mana_wisp_combat_buff.webp` | Собранная поза, сияние усиления. | — |
-| `mana_wisp_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
+| `mana_wisp_combat_skill.webp` | Характерный приём вида по бестиарию. | ✅ |
 | `mana_wisp_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
 | `mana_wisp_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
 
