@@ -200,7 +200,7 @@
 | `stone_guardian_combat_dodge.webp` | Уходит с линии удара. | ✅ |
 | `stone_guardian_combat_frozen.webp` | Лёд сковал тело. | — |
 | `stone_guardian_combat_webbed.webp` | Паутина стягивает конечности. | ✅ |
-| `stone_guardian_combat_entangled.webp` | Щупальца удерживают корпус. | — |
+| `stone_guardian_combat_entangled.webp` | Щупальца удерживают корпус. | ✅ резерв |
 | `stone_guardian_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | ✅ |
 | `stone_guardian_combat_burning.webp` | Пламя по краям силуэта. | ✅ |
 | `stone_guardian_combat_poisoned.webp` | Судорога, зеленоватая дымка. | ✅ |
