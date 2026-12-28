@@ -97,7 +97,7 @@ testcase combat_controls_touch:
         click id "squad_full_inventory"
         assert screen "nyra_character_sheet"
         click id ("inventory_select_resources_{}".format(next(index for index, stack in enumerate(inventory["slots"]["resources"]) if stack and stack[0] == "bread")))
-        click id "inventory_consume"
+        click id "give_to_nyra"
         pause until id "squad_end_turn"
         assert not screen "nyra_character_sheet"
         assert eval squad_battle.actions_left("bonus") == 0 and squad_battle.actions_left("main") == 1
