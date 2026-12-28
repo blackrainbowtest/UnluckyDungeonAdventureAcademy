@@ -694,31 +694,26 @@ screen squad_battle_controls(battle):
                     elif menu_group == "log":
                         use combat_log_lines(battle.journal)
                     elif menu_group == "items":
-                        if selected_action:
-                            $ item_id = squad_potion_actions[selected_action][0]
-                            text item_database[item_id]["name"] size 36 color combat_gold
-                            text item_database[item_id]["effect"] size 28 color combat_ink
+                        $ carried = list(battle_bag_rows(battle))
+                        text _("Боевой инвентарь") size 36 color combat_gold
+                        if not carried:
+                            text _("Нет боевых предметов") size 30 color combat_muted
                         else:
-                            $ carried = [(key, spec[0], inventory_count(spec[0])) for key, spec in squad_potion_actions.items() if inventory_has(spec[0])]
-                            text _("Боевой инвентарь") size 36 color combat_gold
-                            if not carried:
-                                text _("Нет боевых предметов") size 30 color combat_muted
-                            if carried:
-                                viewport:
-                                    ymaximum 520
-                                    draggable True
-                                    mousewheel True
-                                    vbox:
-                                        for action, item_id, count in carried:
-                                            use combat_item_row(item_id, count, SetField(battle, "target_mode", action),
-                                                                "squad_action_" + action, battle.available(action))
-                            if battle.actor == "nyra":
-                                textbutton _("Инвентарь"):
-                                    id "squad_full_inventory"
-                                    style "combat_command"
-                                    at combat_lift
-                                    action Show("nyra_character_sheet", initial_tab="inventory", battle=battle)
-                                    sensitive battle.available("inventory_use")
+                            viewport:
+                                ymaximum 520
+                                draggable True
+                                mousewheel True
+                                vbox:
+                                    for slot, item_id, count, cmd, enabled, widget in carried:
+                                        $ choose = Show("inventory_give",item_id=item_id,slot=slot,sheet=None,owner=None,battle=battle,potion=None if cmd=="inventory_use" else cmd)
+                                        use combat_item_row(item_id, count, choose, widget, enabled)
+                        if battle.actor == "nyra":
+                            textbutton _("Инвентарь"):
+                                id "squad_full_inventory"
+                                style "combat_command"
+                                at combat_lift
+                                action Show("nyra_character_sheet", initial_tab="inventory", battle=battle)
+                                sensitive battle.available("inventory_use")
                     else:
                         $ actions = squad_control_groups[menu_group]
                         if menu_group == "attack" and (not battle.formation_rules or not target or not target["arm"]):

@@ -194,7 +194,7 @@ screen combat_item_row(item_id, amount, button_action, widget_id, available):
                 spacing 2
                 text "{}  ×{}".format(renpy.translate_string(item["name"]), amount) size 30 color combat_ink substitute False
                 if available:
-                    text item["effect"] size 24 color combat_muted
+                    text item.get("effect",item.get("description","")) size 24 color combat_muted xmaximum 900
                 else:
                     text _("Нет подходящей цели") size 24 color combat_muted
 

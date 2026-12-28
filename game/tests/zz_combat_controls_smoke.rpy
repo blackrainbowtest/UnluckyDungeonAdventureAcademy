@@ -85,7 +85,7 @@ testcase combat_controls_touch:
         keysym "K_ESCAPE"
         assert eval inventory_count("health_potion") == 1 and squad_battle.units["nyra"]["hp"] == 40
         click id "squad_action_potion_hp"
-        click id "squad_confirm"
+        click id "give_to_nyra"
         pause until id "squad_menu_attack"
         assert eval inventory_count("health_potion") == 0 and squad_battle.units["nyra"]["hp"] == 90
         assert eval squad_battle.units["nyra"]["time"] == renpy.session["ui13_potion_turn"]

@@ -235,7 +235,7 @@ init python:
             if action in ("spell", "heal") and "shock" in actor["effects"]:
                 return False
             if action == "inventory_use":
-                return actor["key"] == "nyra"
+                return True
             if action == "spell":
                 return actor["mp"] >= self.spell_data(actor)[0]
             if action == "heal":
@@ -460,6 +460,8 @@ init python:
             if not selection:
                 return False
             item_id, slot = selection[:2]
+            if self.actor != "nyra" and (len(selection)<3 or item_id=="energy_drink"):
+                return False
             eater = selection[2] if len(selection) > 2 else "nyra"
             if len(selection) > 2 and (eater not in inventory_party(self)
                     or not item_database.get(item_id, {}).get("edible")

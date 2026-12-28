@@ -67,8 +67,7 @@ testcase squad_management_battle_smoke:
     assert not id "squad_inspect_next"
     click id "squad_menu_items"
     click id "squad_action_potion_hp"
-    click id "squad_unit_momo"
-    click id "squad_confirm"
+    click id "give_to_momo"
     pause until id "squad_menu_attack"
     assert eval squad_battle.units["momo"]["hp"] == 72 and not inventory_has("health_potion")
     click id "squad_menu_attack"
@@ -208,8 +207,7 @@ testcase ui13_downed_ally_smoke:
     assert eval squad_battle.units["momo"]["hp"] == 0 and len(squad_battle.living("ally")) == 1
     click id "squad_menu_items"
     click id "squad_action_potion_hp"
-    assert eval squad_battle_target(squad_battle)["key"] == "momo"
-    click id "squad_confirm"
+    click id "give_to_momo"
     pause until id "squad_menu_items"
     assert eval squad_battle.units["momo"]["hp"] > 0 and inventory_count("health_potion") == 0
 
