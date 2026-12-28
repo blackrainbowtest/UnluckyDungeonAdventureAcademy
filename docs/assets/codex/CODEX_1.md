@@ -344,7 +344,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `moss_slug_combat_fast_attack.webp` | Короткий резкий бросок. | — |
+| `moss_slug_combat_fast_attack.webp` | Короткий резкий бросок. | ✅ резерв |
 | `moss_slug_combat_heavy_attack.webp` | Мощный удар всей массой. | — |
 | `moss_slug_combat_critical.webp` | Пиковый момент точного удара. | — |
 | `moss_slug_combat_defend.webp` | Прикрывает уязвимую часть тела. | — |
