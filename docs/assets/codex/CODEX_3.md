@@ -267,7 +267,7 @@
 | `cave_moth_combat_confused.webp` | Дезориентация, неуверенный разворот. | — ✅ |
 | `cave_moth_combat_buff.webp` | Собранная поза, сияние усиления. | — |
 | `cave_moth_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
-| `cave_moth_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
+| `cave_moth_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — ✅ |
 | `cave_moth_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
 
 ### `game/images/characters/ember_lizard/sprites/combat/`
