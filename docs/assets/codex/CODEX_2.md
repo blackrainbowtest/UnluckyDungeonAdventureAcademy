@@ -64,7 +64,7 @@
 | `shade_hound_combat.webp` | Боевая стойка в полный рост | ✅ |
 | `shade_hound_combat_attack.webp` | Выпад в сторону цели. | ✅ |
 | `shade_hound_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | ✅ |
-| `shade_hound_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — |
+| `shade_hound_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | ✅ |
 | `shade_hound_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
 | `shade_hound_combat_defeated.webp` | Поражение, тело осело на землю. | — |
 
