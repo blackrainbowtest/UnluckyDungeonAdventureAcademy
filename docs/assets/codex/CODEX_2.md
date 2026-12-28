@@ -138,7 +138,7 @@
 | `ironclad_combat_dodge.webp` | Уход с линии удара | ✅ |
 | `ironclad_combat_cast_magic.webp` | Применение магии | ✅ |
 | `ironclad_combat_heal.webp` | Восстановление здоровья | ✅ |
-| `ironclad_combat_buff.webp` | Усиление | — |
+| `ironclad_combat_buff.webp` | Усиление | ✅ |
 | `ironclad_combat_skill.webp` | Сокрушитель наковален | — |
 | `ironclad_combat_stunned.webp` | Оглушение | — |
 | `ironclad_combat_confused.webp` | Дезориентация | — |
