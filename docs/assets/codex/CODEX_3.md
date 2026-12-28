@@ -41,7 +41,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `basalt_construct_part_broken.png` | Одна нога с расколотой пластиной у колена, голем переносит вес на целую ногу. | [MISSING_ASSETS](../MISSING_ASSETS.md#L45) |
+| `basalt_construct_part_broken.png` | Одна нога с расколотой пластиной у колена, голем переносит вес на целую ногу. | [MISSING_ASSETS](../MISSING_ASSETS.md#L45) ✅ |
 
 ### `game/images/characters/basalt_construct/sprites/combat/`
 
