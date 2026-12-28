@@ -113,7 +113,7 @@
 | Файл | Что создать | Источник |
 | --- | --- | --- |
 | `rootling_combat_attack.webp` | Выпад в сторону цели. | ✅ |
-| `rootling_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — |
+| `rootling_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | ✅ |
 | `rootling_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — |
 | `rootling_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
 | `rootling_combat_defeated.webp` | Поражение, тело осело на землю. | — |
