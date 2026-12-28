@@ -77,7 +77,7 @@
 | `gear_nightmantle.webp` | Сложенная полупрозрачная мантия с дымчатым краем. Золотая редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L168) ✅ Готово |
 | `gear_obsidian_shoulders.webp` | Пара чёрных обсидиановых наплечников с гранёной кромкой. Фиолетовая редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L165) ✅ Готово |
 | `gear_prospectors_pack.webp` | Рюкзак старателя с мягкими ремнями и наружными карманами. Синяя редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L161) ✅ Готово |
-| `gear_quartz_charm.webp` | Оберег с ледяным кварцем в серебряной проволоке. | [MISSING_ASSETS](../MISSING_ASSETS.md#L183) |
+| `gear_quartz_charm.webp` | Оберег с ледяным кварцем в серебряной проволоке. | [MISSING_ASSETS](../MISSING_ASSETS.md#L183) ✅ Готово |
 | `gear_quiet_prayer.png` | Иконка Венца тихой молитвы. | [MISSING_ASSETS](../MISSING_ASSETS.md#L424) |
 | `gear_ranger_boots.webp` | Кожаные сапоги следопыта с цепкой подошвой. Зелёная редкость. | [MISSING_ASSETS](../MISSING_ASSETS.md#L155) |
 | `gear_ranger_cloak.webp` | Сложенный плащ следопыта с плотной тихой подкладкой. | [MISSING_ASSETS](../MISSING_ASSETS.md#L178) |
