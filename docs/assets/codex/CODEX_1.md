@@ -167,7 +167,7 @@
 | `aurelia_combat_paralyzed.webp` | Паралич от разряда | — ✅ |
 | `aurelia_combat_burning.webp` | Горение | — ✅ |
 | `aurelia_combat_poisoned.webp` | Отравление | — ✅ |
-| `aurelia_combat_fear.webp` | Отступает в страхе | — |
+| `aurelia_combat_fear.webp` | Отступает в страхе | — ✅ |
 | `aurelia_combat_debuff.webp` | Ослабление, пошатнувшаяся стойка | — |
 
 ## Предметы
