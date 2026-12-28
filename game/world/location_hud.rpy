@@ -51,7 +51,7 @@ init python:
             if lirissa_available():
                 activities.append(("lirissa_visit", _("Поговорить с Лириссой"), Jump("lirissa_visit")))
             if quest_status("academy_library_dust") == "ready":
-                activities.append(("academy_ivar_quests", _("Сдать поручение Ивару"), Jump("academy_ivar_quests")))
+                activities.append(("academy_library_report", _("Сдать поручение инструктору"), Jump("academy_library_report")))
             lesson = academy_attendable_slot()
             activities.append(("academy_visit_lesson", _("Посетить урок"), Jump("academy_attend_lesson") if lesson else None))
             if day_02_short_break_pending():

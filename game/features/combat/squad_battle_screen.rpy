@@ -4,6 +4,15 @@ define squad_control_groups = {
     "defense": (("guard", _("Защита")), ("evade", _("Уклонение")), ("retreat", _("Отступить"))),
 }
 
+# Transparent space below the feet, as a fraction of the rendered idle image width.
+# Flying enemies deliberately retain their clearance above the floor.
+define squad_bottom_padding = {
+    "acid_centipede": .20, "blade_stalker": .18, "beetle": .19,
+    "cave_mimic": .04, "cave_rat": .125, "crystal_crab": .18,
+    "ember_lizard": .21, "frost_crawler": .16, "moss_slug": .22,
+    "rootling": .18, "slime": .30, "sporecap": .23, "venom_spider": .15,
+}
+
 define squad_battle_backgrounds = {
     "stone_dungeon": "images/locations/battle/stone_dungeon.png",
     "cave": "images/locations/battle/cave.png",
@@ -19,17 +28,11 @@ define squad_battle_backgrounds = {
 }
 
 init python:
-    def enemy_combat_art(character_id):
-        path = "images/characters/{0}/sprites/combat/{0}_combat.webp".format(character_id)
+    def enemy_combat_art(character_id, pose="combat"):
+        if character_id == "beetle":
+            character_id = "cave_beetle"
+        path = "images/characters/{0}/sprites/combat/{0}_{1}.webp".format(character_id,pose)
         return path if renpy.loadable(path) else None
-
-    def squad_battle_position(unit):
-        depth, lane = unit["cell"]
-        x = 1055 - 351 * depth if unit["side"] == "ally" else 1505 + 351 * depth
-        return x + (96, 0, -82)[lane], 790 + 147 * lane - 40 * depth
-
-    def squad_battle_sprite_size(unit):
-        return (1110,850) if unit["entity"]=="vishap" else (515,590)
 
     def squad_battle_sprite(battle, unit):
         if unit["side"] == "ally":
@@ -38,25 +41,37 @@ init python:
                 pose = "worried" if pose in ("combat_hurt","combat_defeated") and character_sprite_path("aurelia","worried") else "neutral"
             return game_art(character_sprite_path(unit["entity"], pose))
         monster_id = unit["entity"]
-        if not unit["hp"] and (not battle.visual or battle.visual["impact"]):
-            for suffix in ("dead","defeated"):
-                path = "images/characters/{0}/sprites/combat/{0}_combat_{1}.webp".format(monster_id,suffix)
+        visual = battle.visual
+        defeated = not unit["hp"] and (not visual or visual["impact"])
+        if defeated:
+            art = enemy_combat_art(monster_id,"combat_dead") or enemy_combat_art(monster_id,"combat_defeated")
+            return Transform(art,xzoom=-1) if art else missing_art
+        tag = dungeon_enemy_sprite_tag(monster_id)
+        if battle.heavy_pose == unit["key"] and renpy.has_image((tag,"heavy_attack"),exact=True):
+            return tag + " heavy_attack"
+        pose = combat_pose(visual,unit) if unit["hp"] else "combat"
+        if pose == "combat" and unit.get("charging"):
+            pose = "combat_skill"
+        if pose == "combat" and Enrage.bonus(unit):
+            pose = "combat_buff"
+        if pose != "combat":
+            art = enemy_combat_art(monster_id,pose)
+            if art:
+                return Transform(art,xzoom=-1)
+        if unit["data"].get("arm_hp") and not unit["arm"]:
+            broken = "arm_broken" if monster_id == "stone_guardian" else "part_broken"
+            if renpy.has_image((tag, broken), exact=True):
+                return tag + " " + broken
+            for extension in ("webp","png"):
+                path = "images/characters/{0}/sprites/{0}_{1}.{2}".format(monster_id,broken,extension)
                 if renpy.loadable(path):
                     return Transform(path,xzoom=-1)
-        tag = dungeon_enemy_sprite_tag(monster_id)
-        if battle.heavy_pose == unit["key"]:
-            return tag + " heavy_attack"
-        if unit["data"].get("arm_hp") and not unit["arm"]:
-            pose = "arm_broken" if monster_id == "stone_guardian" else "part_broken"
-            if renpy.has_image((tag, pose), exact=True):
-                return tag + " " + pose
-            return missing_art
         art = enemy_combat_art(monster_id)
-        if not art and monster_id in ("forest_queen","silk_spider"):
-            art = enemy_combat_art("venom_spider")
         if monster_id == "cave_bat":
             return dungeon_enemy_image(monster_id)
-        return Transform(art, xzoom=-1) if art else missing_art
+        if not art:
+            return missing_art
+        return Transform(art, xzoom=-1)
 
     def squad_battle_target(battle):
         action = battle.target_mode or "normal"
@@ -152,15 +167,13 @@ screen squad_battle_scene(battle):
         $ contact = visual and visual["impact"] and visual.get("contact")
         $ kick = int(visual["shake"]*.55)*(1 if visual["dx"]>=0 else -1) if contact else 0
         fixed at (strike_kick(kick) if contact else Transform()):
+            for tile in squad_grid_tiles(battle, selected if action else None, affected):
+                add tile pos tile.origin
             for unit in ordered_units:
-                if unit["hp"]:
-                    $ key = unit["key"]
-                    $ x,y = squad_battle_position(unit)
-                    $ focused = unit is selected if battle.target_mode else key == battle.inspected_units[battle.inspection_side] if battle.menu_group == "inspect" or (battle.selection and battle.selection[0]) else key == battle.actor
-                    $ footprint = ("active" if key==battle.actor else "selected") if focused else "shadow"
-                    add ("images/ui/combat/foot_"+footprint+".svg") xcenter x ycenter (y-26)
-                    if controlling and getattr(battle,"hover_unit",None)==key:
-                        add "images/ui/combat/foot_hover.svg" xcenter x ycenter (y-26) alpha (.45 if focused else 1.)
+                if unit["hp"] and unit["key"] != moving:
+                    $ foot_x, foot_y = squad_battle_position(unit)
+                    $ foot_width = int(squad_battle_sprite_size(unit)[0] * .65)
+                    add SquadGroundShadow(foot_width) xcenter foot_x ycenter (foot_y - 5)
             for unit in sprite_order:
                 use squad_battle_unit(battle, unit, unit is selected, unit in legal, unit in affected, controlling)
             if contact:
@@ -176,27 +189,30 @@ screen squad_battle_scene(battle):
             for unit in ordered_units:
                 if unit["hp"]:
                     $ key = unit["key"]
-                    $ x,y = squad_battle_position(unit)
-                    button:
-                        id ("squad_unit_" + key)
-                        xcenter x
-                        ypos (y - 79)
-                        xysize (300, 106)
-                        padding (0, 0)
-                        background None
-                        hover_background None
-                        focus_mask "images/ui/combat/foot_shadow.svg"
-                        hovered SetField(battle,"hover_unit",key)
-                        unhovered SetField(battle,"hover_unit",None)
-                        alt unit["name"]
-                        action Function(squad_select_on_field,battle,key,unit in legal)
+                    for index, cell in enumerate(squad_cells(unit)):
+                        $ mask = SquadTile(unit["side"],cell)
+                        button:
+                            id ("squad_unit_" + key if index == 0 else "squad_cell_{}_{}".format(key,index))
+                            pos mask.origin
+                            xysize mask.bounds
+                            padding (0,0)
+                            background None
+                            hover_background None
+                            focus_mask mask
+                            hovered SetField(battle,"hover_unit",key)
+                            unhovered SetField(battle,"hover_unit",None)
+                            alt unit["name"]
+                            action Function(squad_select_on_field,battle,key,unit in legal)
         if visual and visual["impact"]:
             for unit in ordered_units:
                 use squad_battle_numbers(unit, visual)
 
-        $ order = [(combat_portrait(unit["side"], unit["entity"]), unit["name"]) for unit in (battle.units[key] for key in battle.preview(5))]
+        $ proposed = (battle.hover_attack if controlling and battle.menu_group=="attack" else None) or action
+        $ queue = [battle.units[key] for key in battle.preview(5,proposed)]
+        $ warnings = [i for i,u in enumerate(queue) if u.get("charging") and u not in queue[:i]]
+        $ order = [(combat_portrait(unit["side"], unit["entity"]), unit["name"]) for unit in queue]
         use combat_header(order, battle.turn_number,
-                          [SetField(battle, "target_mode", None), SetField(battle, "menu_group", "log")] if controlling else None, ShowMenu())
+                          [SetField(battle, "target_mode", None), SetField(battle, "menu_group", "log")] if controlling else None, ShowMenu(), warnings=warnings)
         $ hero_before = visual["before"][hero["key"]] if visual else (hero["hp"], hero["mp"])
         $ hero_hp, hero_mp = hero_before if visual and not visual["impact"] else (hero["hp"], hero["mp"])
         use combat_actor_card(hero["name"], hero["level"], combat_portrait("ally", hero["entity"]),
@@ -220,6 +236,8 @@ screen squad_battle_details(battle, display):
     vbox:
         spacing 9
         $ role_title = enemy_growth[display["data"]["role"]][0] if display["side"]=="enemy" else growth_roles[member_role(display["key"])][0]
+        if display["side"] == "enemy":
+            $ role_title = "{} · {}".format(renpy.translate_string(role_title), _("Клеток: {}").format(len(squad_cells(display))))
         hbox:
             spacing 18
             use combat_portrait_tile(combat_portrait(display["side"],display["entity"]),display["name"],104)
@@ -276,6 +294,8 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
     $ x, y = squad_battle_position(unit)
     $ sprite = squad_battle_sprite(battle, unit)
     $ sprite_size = squad_battle_sprite_size(unit)
+    $ padding = squad_bottom_padding.get(unit["entity"], 0)
+    $ sprite_y = y + round(min(sprite_size)*padding)
     $ visual = battle.visual
     $ impact = visual and visual["impact"]
     $ before_hp = visual["before"][key][0] if visual else unit["hp"]
@@ -287,35 +307,36 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
     $ art = Transform(sprite, xysize=sprite_size, fit="contain", alpha=shade) if sprite else Text(unit["name"][:2].upper(), size=52, color=combat_gold, outlines=[(4, "#21152B", 0, 0)], substitute=False)
 
     if moving:
+        $ perspective = squad_motion_scale(y,visual["dy"])
         $ facing = 1 if visual["dx"] >= 0 else -1
         if visual["dx"] or visual["dy"]:
             use battle_tracks(visual, x, y, facing)
         if impact:
-            fixed at battle_lunge_return(visual["hold"], visual["dx"], visual["dy"]):
+            fixed at battle_lunge_return(visual["hold"], visual["dx"], visual["dy"], perspective):
                 xcenter x
-                ypos y
+                ypos sprite_y
                 yanchor 1.0
                 xysize sprite_size
                 fixed at run_brake(facing):
                     align (.5,1.)
                     xysize sprite_size
-                    use squad_battle_sprite_layer(art, visual, key, living, before_hp)
+                    use squad_battle_sprite_layer(art, visual, key, living, before_hp, sprite_size)
         else:
-            use dash_trail(visual,art,x,y,sprite_size[0],sprite_size[1])
-            fixed at battle_lunge(visual["approach"], visual["windup"], visual["back_x"], visual["back_y"], visual["dx"], visual["dy"]):
+            use dash_trail(visual,art,x,sprite_y,sprite_size[0],sprite_size[1])
+            fixed at battle_lunge(visual["approach"], visual["windup"], visual["back_x"], visual["back_y"], visual["dx"], visual["dy"], perspective):
                 xcenter x
-                ypos y
+                ypos sprite_y
                 yanchor 1.0
                 xysize sprite_size
                 add art align (.5,1.) at run_stride(visual["windup"], (visual["approach"]-visual["windup"])/2., facing)
     else:
         fixed:
             xcenter x
-            ypos y
+            ypos sprite_y
             yanchor 1.0
             xysize sprite_size
             if impact and (living or before_hp):
-                use squad_battle_sprite_layer(art, visual, key, living, before_hp)
+                use squad_battle_sprite_layer(art, visual, key, living, before_hp, sprite_size)
             elif select_pulse:
                 # Key the transform cache by click so the pulse replays on the same unit.
                 for serial index serial in (battle.selection[1],):
@@ -334,7 +355,7 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
         if sprite:
             button:
                 xcenter x
-                ypos y
+                ypos sprite_y
                 yanchor 1.0
                 xysize sprite_size
                 padding (0, 0)
@@ -345,11 +366,12 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
                 unhovered SetField(battle,"hover_unit",None)
                 action select_unit
 
-screen squad_battle_sprite_layer(art, visual, key, living, before_hp):
+screen squad_battle_sprite_layer(art, visual, key, living, before_hp, sprite_size):
     $ reaction = squad_sprite_reaction(visual, key, living or not before_hp)
     add art at reaction align (0.5, 1.0)
     if visual["reactions"].get(key) in ("block", "ready"):
-        $ shield = Transform("images/ui/combat/guard.webp", xysize=(82, 82), fit="contain")
+        $ diameter = round(82 * sprite_size[1] / 590)
+        $ shield = Transform("images/ui/combat/guard.webp", xysize=(diameter, diameter), fit="contain")
         add shield at squad_battle_number_motion(visual["hold"]) xalign 0.5 yalign 0.74
 
 screen squad_battle_unit_status(battle, unit, selected, targetable, affected, damage):
@@ -381,7 +403,9 @@ screen squad_battle_unit_status(battle, unit, selected, targetable, affected, da
                             text str(duration) align (1.,1.) size 21 outlines [(2,"#150921",0,0)]
                 if len(badges)>6:
                     text "+{}".format(len(badges)-6) size 23
-    if unit.get("charging"):
+    if unit["hp"] and any(e.get("charging")==unit["key"] for e in battle.living("enemy")):
+        text "!" pos (x - 104, y - 102) size 47 color "#FF6666" outlines [(3, "#21152B", 0, 0)]
+    if unit.get("charging") and unit["hp"]:
         text "!" pos (x + 104, y - 102) size 47 color "#FFD36C" outlines [(3, "#21152B", 0, 0)]
 
 screen squad_vitals_card(unit, hp, mp, before, damage, active, selected, targetable, affected):
@@ -399,7 +423,15 @@ screen squad_vitals_card(unit, hp, mp, before, damage, active, selected, targeta
             spacing 4
             fixed:
                 xysize (236, 25)
-                add Transform(Text(name, size=22, color=combat_ink, layout="nobreak", substitute=False), crop=(0, 0, 165, 26))
+                $ area = len(squad_cells(unit))
+                if area > 1:
+                    grid 3 3:
+                        spacing 1
+                        yalign 0.5
+                        for lane in range(3):
+                            for depth in range(3):
+                                add Solid(combat_gold if (depth,lane) in squad_cells(unit) else "#ffffff35") xysize (7,7)
+                add Transform(Text(name, size=22, color=combat_ink, layout="nobreak", substitute=False), crop=(0, 0, 136 if area > 1 else 165, 26)) xpos (29 if area > 1 else 0)
                 text "Lv. {}".format(unit["level"]):
                     size 18
                     color (border if active or selected or affected else combat_muted)
@@ -452,7 +484,7 @@ screen squad_battle_numbers(unit, visual):
         $ color = battle_visual_style.get(kind + "_color", battle_visual_style.get(kind, combat_muted))
         text label at squad_battle_number_motion(visual["hold"]):
             xcenter (x + 46 + 30 * index)
-            ypos (y - 100 - 41 * index)
+            ypos (y - int(squad_battle_sprite_size(unit)[1]*.24) - 41 * index)
             size (40 if kind == "critical" else 34)
             color color
             outlines [(3, "#21152B", 0, 0)]
@@ -602,6 +634,8 @@ screen squad_battle_controls(battle):
                                         yminimum (108 if touch else 94)
                                         action ([SetField(battle,"school",None),SetField(battle,"target_mode",None),SetField(battle,"menu_group","spells")] if action=="spell" else [SetField(battle, "target_mode", action), SetField(battle, "aim_part", False)])
                                         sensitive enabled
+                                        hovered SetField(battle,"hover_attack",action)
+                                        unhovered SetField(battle,"hover_attack",None)
                                         selected action == selected_action
                                         vbox:
                                             spacing 4
@@ -618,7 +652,7 @@ screen squad_battle_controls(battle):
                                             elif action in squad_attack_actions and action!="spell" and target is not None:
                                                 text _("Другая цель") size 23 color combat_muted xalign 0.5
                         if selected_action == "guard":
-                            text _("Блок снижает урон следующего удара. Эффект зависит от защиты и выносливости.") size 28 color combat_ink
+                            text (charge_forecast(battle,actor) or _("Блок снижает урон следующего удара. Эффект зависит от защиты и выносливости.")) size 28 color combat_ink
                         elif selected_action == "evade":
                             text _("Повысить шанс уклониться от следующего удара.") size 28 color combat_ink
                         elif selected_action == "talent":
@@ -640,7 +674,8 @@ screen squad_battle_controls(battle):
                                 textbutton "▶" style "inventory_tab_button" xysize (90,68) action Function(squad_select_on_field,battle,legal[(legal.index(target)+1)%len(legal)]["key"],True)
                         $ forecast = squad_battle_forecast(battle, selected_action, target)
                         if forecast:
-                            text combat_forecast_text(forecast) size 30 color combat_ink substitute False
+                            $ interval = renpy.translate_string(_(" · Интервал {}")).format(battle.gap(actor,selected_action)) if selected_action in squad_main_actions and not getattr(battle,"bonus_active",False) else ""
+                            text (combat_forecast_text(forecast)+interval) size 27 color combat_ink substitute False
                         if battle.can_aim_part(selected_action, target):
                             $ aim_part = battle.aim_part
                             hbox:
@@ -658,7 +693,11 @@ screen squad_battle_controls(battle):
                                     selected aim_part
                                     action SetField(battle, "aim_part", True)
                         if (aim_part or selected_action == "part") and forecast:
-                            use combat_vitals(target["arm"], target["data"]["arm_hp"], damage=forecast[0], width=212)
+                            hbox:
+                                spacing 24
+                                use combat_vitals(target["arm"], target["data"]["arm_hp"], damage=forecast[0], width=212)
+                                if target.get("charging") and forecast[0]>=target["arm"]:
+                                    text _("Попадание сорвёт замах") size 25 color combat_gold
                     hbox:
                         spacing 12
                         textbutton _("Назад") style "combat_command" xminimum 180 yminimum 80 action back

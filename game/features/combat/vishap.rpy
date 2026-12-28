@@ -2,7 +2,7 @@ define dragon_parts = (_("Левое крыло"),_("Голова"),_("Прав�
 
 init python:
     def dragon_init(unit):
-        unit.update(cells=tuple((i%3,i//3) for i in range(9)), aim=1, broken=set(),
+        unit.update(aim=1, broken=set(),
                     warning=None, helps={k for k,v in bus_flags.items() if v})
         if "loop" in unit["helps"]:
             unit["time"] += 30

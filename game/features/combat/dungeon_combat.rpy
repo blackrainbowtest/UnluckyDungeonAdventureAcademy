@@ -97,7 +97,7 @@ init 1 python hide:
                                  fallback=dungeon_enemy_placeholder()))
 
 init python:
-    def dungeon_enemy_stats(enemy_id, difficulty=1, route_risk=None, roster=None):
+    def dungeon_enemy_stats(enemy_id, difficulty=1, route_risk=None, roster=None, hp_rate=None):
         enemy = dungeon_enemies[enemy_id].copy()
         base_level = enemy["level"]
         level = player.get("level", 1)
@@ -113,7 +113,11 @@ init python:
         for field,bonus in (("xp","experience_bonus"),("gold","gold_bonus")):
             enemy[field] = round(enemy[field]*(1+equipment_bonus(bonus)/100.))
         enemy_apply_growth(enemy_id,enemy,base_level,difficulty,route_risk or 0)
-        return adapt_enemy(enemy, squad_members if roster is None else roster)
+        if roster is None:
+            roster = squad_members
+            if training_run is None and enemy_id != "vishap":
+                hp_rate = encounter_hp_rate(roster,difficulty)
+        return adapt_enemy(enemy, roster, hp_rate)
 
     def dungeon_enemy_damage(enemy, bypass=False, charged=False):
         if bypass:

@@ -57,12 +57,16 @@ init python:
                          if n > 0 and k not in field_affixes and k not in ("slots", "luck_percent", "web_ward"))
         return min(15, total // (40 * len(members)))
 
-    def adapt_enemy(enemy, roster):
+    def adapt_enemy(enemy, roster, hp_rate=None):
         run = starter_cave_run or training_run
-        pressure = run["pressure"] if run else squad_gear_pressure(roster)
+        pressure = 0 if hp_rate is not None else (run["pressure"] if run and "pressure" in run else squad_gear_pressure(roster))
         if training_run is None:
-            party = len({member for member in roster if member and member != "nyra"})
-            enemy["hp"] = (enemy["hp"]*(150+20*party)+99)//100
+            if hp_rate is None:
+                party = len({member for member in roster if member and member != "nyra"})
+                enemy["hp"] = (enemy["hp"]*(150+20*party)+99)//100
+            else:
+                solo = (enemy["hp"]*3+1)//2
+                enemy["hp"] = (solo*hp_rate+9999)//10000
             for stat in ("attack","magic_attack","charged_attack"):
                 if stat in enemy:
                     enemy[stat] += max(1,enemy[stat]//8)

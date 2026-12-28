@@ -212,3 +212,32 @@ testcase ui13_downed_ally_smoke:
     click id "squad_confirm"
     pause until id "squad_menu_items"
     assert eval squad_battle.units["momo"]["hp"] > 0 and inventory_count("health_potion") == 0
+
+init python:
+    def squad_grid_matches(squad_battle):
+        return (
+            set(enemy_footprints) == set(enemy_role_ids) and
+            len(squad_battle.units["enemy_0"]["cells"]) == 4 and
+            len({c for u in squad_battle.living("enemy") for c in squad_cells(u)}) == 6 and
+            squad_battle.adjacent_enemies(squad_battle.units["enemy_0"]) == [squad_battle.units["enemy_1"]] and
+            len(squad_enemy_layout([("vishap", 0)])[0]) == 9 and
+            [len(c) for c in squad_enemy_layout([("basalt_construct", 0), ("beetle", 1)])] == [6, 1] and
+            [len(c) for c in squad_enemy_layout([("shade_hound", 1)] * 2)] == [2, 2]
+        )
+
+label squad_grid_smoke_start:
+    $ player["stats"]["spd"] = 100
+    $ dungeon_combat_taught = True
+    scene training_dungeon_bg
+    call dungeon_combat("crystal_crab", support=("beetle", "beetle"), background_kind="cave") from squad_grid_smoke_return
+    return
+
+testcase squad_grid_smoke:
+    run Language(None)
+    run Start("squad_grid_smoke_start")
+    pause until id "squad_menu_attack"
+    assert eval squad_grid_matches(squad_battle)
+    click id "squad_unit_enemy_1"
+    assert eval squad_battle_target(squad_battle)["key"] == "enemy_1"
+    click id "squad_cell_enemy_0_3"
+    assert eval squad_battle_target(squad_battle)["key"] == "enemy_0"

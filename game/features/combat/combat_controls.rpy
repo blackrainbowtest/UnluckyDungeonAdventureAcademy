@@ -74,7 +74,7 @@ screen combat_portrait_tile(portrait, name, size, active=False):
         else:
             text name[:2].upper() size (size // 3) color combat_gold align (0.5, 0.5) substitute False
 
-screen combat_header(order, turn, combat_log, menu_action):
+screen combat_header(order, turn, combat_log, menu_action, warnings=()):
     hbox:
         pos (combat_edge, combat_edge)
         spacing 10
@@ -93,7 +93,11 @@ screen combat_header(order, turn, combat_log, menu_action):
         ypos 28
         spacing 10
         for index, (portrait, name) in enumerate(order):
-            use combat_portrait_tile(portrait, name, 92, active=index == 0)
+            fixed:
+                xysize (92,92)
+                use combat_portrait_tile(portrait, name, 92, active=index == 0)
+                if index in warnings:
+                    text "!" align (1.0,0.0) size 40 color "#FFBD59" outlines [(3,"#5B161B",0,0)]
         text "…" size 40 yalign 0.5 color combat_muted
     textbutton _("Меню"):
         style "combat_command"

@@ -85,7 +85,7 @@ init python:
         if approach:
             x, y = squad_battle_position(battle.units[actor])
             tx, ty = squad_battle_position(battle.units[target])
-            distance += (squad_battle_sprite_size(battle.units[target])[0]-515)*.35
+            distance += sum((squad_battle_sprite_size(battle.units[k])[0]-515)*.35 for k in (actor,target))
             length = ((tx - x) ** 2 + (ty - y) ** 2) ** 0.5
             if length:
                 nx, ny = (tx - x) / length, (ty - y) / length
@@ -150,24 +150,24 @@ init python:
             return battle_glow(battle_visual_timing["effect"], battle_visual_style[kind], battle_visual_style["effect_zoom"])
         return Transform()
 
-transform battle_lunge(approach, windup, back_x, back_y, dx, dy):
+transform battle_lunge(approach, windup, back_x, back_y, dx, dy, perspective):
     subpixel True
     xoffset 0 yoffset 0 xzoom 1. yzoom 1.
     easeout windup xoffset back_x yoffset back_y xzoom 1.08 yzoom .84
     parallel:
         easein (approach - windup) xoffset dx yoffset dy
     parallel:
-        easeout ((approach-windup)*.7) xzoom 1.22 yzoom .91
-        easein ((approach-windup)*.3) xzoom 1.12 yzoom .95
+        easeout ((approach-windup)*.7) xzoom (1.22*(.4+.6*perspective)) yzoom (.91*(.4+.6*perspective))
+        easein ((approach-windup)*.3) xzoom (1.12*perspective) yzoom (.95*perspective)
 
-transform battle_lunge_return(duration, dx, dy):
+transform battle_lunge_return(duration, dx, dy, perspective):
     subpixel True
-    xoffset dx yoffset dy xzoom 1.12 yzoom .95
-    easeout .055 xzoom .92 yzoom 1.07
+    xoffset dx yoffset dy xzoom (1.12*perspective) yzoom (.95*perspective)
+    easeout .055 xzoom (.92*perspective) yzoom (1.07*perspective)
     parallel:
         easeout (duration-.055) xoffset 0 yoffset 0
     parallel:
-        ease .1 xzoom 1. yzoom 1.
+        easeout (duration-.055) xzoom 1. yzoom 1.
 
 transform battle_damage(dx, dy, faded):
     subpixel True
@@ -277,12 +277,13 @@ screen dash_trail(v,art,x,y,w,h):
         $ part = 1.-math.cos(f*math.pi/2.)
         $ px = x+int(v["back_x"]*(1-part)+dx*part)
         $ py = y+int(v["back_y"]*(1-part)+dy*part)
+        $ scale = squad_motion_scale(y,py-y)
         fixed at dash_echo(v,f):
             xcenter px
             ypos py
             yanchor 1.
             xysize (w,h)
-            add art align (.5,1.)
+            add art align (.5,1.) zoom scale
     add "images/ui/combat/dash_wave.svg" pos (x,y-h//2) at dash_wave(angle,v["windup"])
     for j in (-2,-1,1,2):
         $ length = max(84,min(470,int(math.hypot(dx,dy)*.45)))

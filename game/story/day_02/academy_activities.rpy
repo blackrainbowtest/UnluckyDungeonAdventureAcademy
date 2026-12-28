@@ -73,7 +73,7 @@ label academy_library_clean:
     $ quest_event("tidy")
     jump academy_location
 
-label academy_ivar_quests:
+label academy_library_report:
     window auto
     show nyra neutral at nyra_courtyard_position
     show expression academy_instructor_art["orientation"] as lesson_instructor at partner_position

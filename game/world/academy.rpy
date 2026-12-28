@@ -117,8 +117,6 @@ label academy_location:
             call morvel_apology from morvel_apology_on_return
     elif location_id == "academy_forge":
         show ironclad neutral at partner_position
-    if guild_passers_enabled and location_id == "academy_guild":
-        show expression guild_passer() as guild_hall_passer
 
     if location_id == "dining_hall" and academy_aurelia_at_table():
         show expression Transform(game_art(character_sprite_path("aurelia", "cafeteria_seated")), xysize=(config.screen_width, config.screen_height)) as aurelia_seated

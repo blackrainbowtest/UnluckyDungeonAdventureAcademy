@@ -427,7 +427,12 @@ screen growth_body(owner,open_skills=False):
     vbox:
         xsize 1810
         spacing 16
-        text role_summary(role) size 32 color "#FFD992"
+        $ example = dungeon_enemy_stats(last_studied_stats) if last_studied_stats and not skills_tab and can_edit and (stats_left or any(draft.values())) else None
+        hbox:
+            spacing 32
+            text role_summary(role) size 32 color "#FFD992"
+            if example:
+                text renpy.translate_string(_("Физ. удар · {}")).format(encyclopedia_name(last_studied_stats)) size 28 color "#A9EDC2" substitute False
         hbox:
             spacing 30
             use xp_meter(xp,needed)
@@ -502,7 +507,13 @@ screen growth_body(owner,open_skills=False):
                                 fixed:
                                     xysize (845,106)
                                     add Transform(nyra_creation_art+"stats/stat_row_bg.webp",xysize=(845,106))
-                                    text renpy.translate_string(label) size 36 color "#FFF1DA" xpos 26 yalign .5
+                                    vbox:
+                                        xpos 26
+                                        yalign .5
+                                        xsize 458
+                                        text renpy.translate_string(label) size 32 color "#FFF1DA"
+                                        if can_edit and (amount or stats_left>0):
+                                            text growth_projection(owner,stats,draft,key,example) size 21 color "#A9EDC2" substitute False
                                     use growth_controls(owner,draft,key,can_edit,stats_left>0,value,490)
             vbar value YScrollValue("growth_scroll") style "nyra_inventory_scrollbar" xysize (34,615) unscrollable "hide"
 
