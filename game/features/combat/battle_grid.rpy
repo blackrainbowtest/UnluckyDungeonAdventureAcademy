@@ -1,0 +1,153 @@
+# Размер в клетках (глубина, число полос). Боевые роли задаются в enemy_growth.
+define enemy_footprints = {
+    "slime": (1,1), "beetle": (1,1), "cave_rat": (1,1), "cave_bat": (1,1),
+    "cave_moth": (1,1), "mana_wisp": (1,1), "rootling": (1,1), "sporecap": (1,1),
+    "venom_spider": (1,1), "silk_spider": (1,1), "moss_slug": (1,1),
+    "ember_lizard": (2,1), "frost_crawler": (2,1), "blade_stalker": (2,1),
+    "shade_hound": (2,1), "acid_centipede": (2,1), "ash_salamander": (2,1),
+    "crystal_crab": (2,2), "cave_mimic": (2,2), "stone_guardian": (2,2),
+    "basalt_construct": (3,2), "forest_queen": (3,2), "sewer_weaver": (3,2),
+    "vishap": (3,3),
+}
+
+define squad_horizon = 60
+
+init python:
+    def squad_cells(unit):
+        # Allies and battles saved before multi-cell formations have only an anchor.
+        return unit.get("cells") or (unit["cell"],)
+
+    def squad_touching(a, b):
+        return any(abs(x-u) + abs(y-v) == 1
+                   for x,y in squad_cells(a) for u,v in squad_cells(b))
+
+    def squad_enemy_layout(enemies):
+        # Pack large rectangles first, retaining the original turn and reward keys.
+        if not 1 <= len(enemies) <= 9:
+            raise ValueError("A formation must contain 1 to 9 enemies")
+        sizes = [enemy_footprints.get(key, (1,1)) for key, depth in enemies]
+        placed = [None] * len(enemies)
+
+        def pack(order, used, large):
+            if not order:
+                return True
+            i = order[0]
+            w,h = sizes[i]
+            depth = enemies[i][1] if len(enemies) > 1 else 1
+            lane = (1,0,2)[i % 3]
+            starts = [(d,l) for d in range(4-w) for l in range(4-h)]
+            # Avoid placing a small support directly in front of a large silhouette.
+            def priority(p):
+                d,l = p
+                covered = any(d <= x < d+w and y < l for x,y in large)
+                return covered, abs(2*(d-depth)+w-1), abs(2*(l-lane)+h-1)
+            starts.sort(key=priority)
+            for d,l in starts:
+                cells = tuple((x,y) for y in range(l,l+h) for x in range(d,d+w))
+                if not used.isdisjoint(cells):
+                    continue
+                occupied = used.union(cells)
+                if pack(order[1:], occupied, occupied if len(cells)>1 else large):
+                    placed[i] = cells
+                    return True
+            return False
+
+        # Oversized custom packs keep every participant. Compact support before the leader.
+        smaller = {(3,3):(3,2), (3,2):(2,2), (2,2):(2,1), (2,1):(1,1)}
+        while True:
+            order = sorted(range(len(sizes)), key=lambda i: sizes[i], reverse=True)
+            if sum(w*h for w,h in sizes) <= 9 and pack(order, set(), set()):
+                return placed
+            i = max(i for i,size in enumerate(sizes) if size in smaller)
+            sizes[i] = smaller[sizes[i]]
+
+    # Lane 0 is farthest from the camera. Both sides share the same horizon.
+    def squad_floor_scale(lane):
+        return 1.0 / (1.0 + .22 * (3 - lane))
+
+    def squad_floor_point(side, depth, lane):
+        scale = squad_floor_scale(lane)
+        offset = (52 + 388 * depth) * scale
+        return round(1280 + (-offset if side == "ally" else offset)), round(squad_horizon + (1145 - squad_horizon) * scale)
+
+    def squad_motion_scale(y, offset):
+        return 1.0 + offset / float(y - squad_horizon)
+
+    def squad_unit_lane(unit):
+        return max(l for d,l in squad_cells(unit)) + .5
+
+    def squad_battle_position(unit):
+        cells = squad_cells(unit)
+        depth = sum(d for d,l in cells) / float(len(cells)) + .5
+        return squad_floor_point(unit["side"], depth, squad_unit_lane(unit))
+
+    def squad_battle_sprite_size(unit):
+        width,height = {1:(515,590), 2:(670,635), 4:(760,725), 6:(970,790),
+                        9:(1110,850)}[len(squad_cells(unit))]
+        scale = squad_floor_scale(squad_unit_lane(unit)) / squad_floor_scale(2.5)
+        return round(width * scale), round(height * scale)
+
+    class SquadGroundShadow(renpy.Displayable):
+        def __init__(self, span, **kwargs):
+            super(SquadGroundShadow, self).__init__(**kwargs)
+            self.span = span
+
+        def render(self, width, height, st, at):
+            w = self.span
+            h = w // 7
+            rv = renpy.Render(w,h)
+            canvas = rv.canvas()
+            for i in range(5):
+                x,y = i*w//16, i*h//16
+                canvas.ellipse("#160e26" + format(35+i*20,"02x"), (x,y,w-2*x,h-2*y))
+            return rv
+
+    class SquadTile(renpy.Displayable):
+        # Render and hit-test the same four projected corners.
+        def __init__(self, side, cell, color=None, edges=(), **kwargs):
+            super(SquadTile, self).__init__(**kwargs)
+            d,l = cell
+            vertices = [squad_floor_point(side, d+u, l+v) for u,v in ((0,0),(1,0),(1,1),(0,1))]
+            left = min(x for x,y in vertices)-4
+            top = vertices[0][1]-4
+            self.origin = (left, top)
+            self.points = [(x-left, y-top) for x,y in vertices]
+            self.bounds = (max(x for x,y in self.points)+5, self.points[2][1]+5)
+            self.color, self.edges = color, edges
+
+        def render(self, width, height, st, at):
+            rv = renpy.Render(*self.bounds)
+            canvas = rv.canvas()
+            points = self.points
+            canvas.polygon(self.color or "#ffffff", points)
+            if not self.color:
+                return rv
+            for i in range(4):
+                if i not in self.edges:
+                    canvas.line("#e8eaff58", points[i], points[(i+1)%4], 3)
+                canvas.circle("#fff4d994", points[i], 4)
+            for i in self.edges:
+                canvas.line(self.color[:7]+"9c", points[i], points[(i+1)%4], 4)
+            return rv
+
+    def squad_grid_tiles(battle, selected, affected):
+        owners = {(u["side"], cell): u for u in battle.living() for cell in squad_cells(u)}
+        for side in ("ally","enemy"):
+            for d in range(3):
+                for l in range(3):
+                    unit = owners.get((side,(d,l)))
+                    color = "#ffffff0b"
+                    edges = ()
+                    if unit:
+                        key = unit["key"]
+                        color = "#75dbc62b" if side == "ally" else "#ff92742d"
+                        if key == battle.actor:
+                            color = "#84e3ff48"
+                        if unit in affected:
+                            color = "#ff924948"
+                        if (unit is selected or key == getattr(battle,"hover_unit",None)
+                                or (not selected and battle.selection and battle.selection[0] == key)):
+                            color = "#ffda7555"
+                        neighbors = ((d,l-1),(d+1,l),(d,l+1),(d-1,l))
+                        edges = tuple(i for i,c in enumerate(neighbors) if c not in squad_cells(unit))
+                    yield SquadTile(side,(d,l),color,edges)

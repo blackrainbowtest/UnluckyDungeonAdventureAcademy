@@ -65,8 +65,16 @@ init python:
                 if npc_id:
                     cell = squad_formation[index] if self.formation_rules else (1, 1)
                     self.add_ally(npc_id, cell)
-            for index, enemy_id in enumerate((monster_id,) + support[:8]):
-                self.add_enemy(index, enemy_id, difficulty, route_risk, starting_hp if index == 0 else None, single=not support)
+            ids = (monster_id,) + support[:8]
+            stats = [dungeon_enemy_stats(k, difficulty, route_risk, self.roster) for k in ids]
+            depths = [2 if data.get("spells") else 0 if data.get("armor", 0) >= 3 else 1 for data in stats]
+            layout = squad_enemy_layout(list(zip(ids, depths)))
+            for index, enemy_id in enumerate(ids):
+                cells = layout[index]
+                line = min((d for d,l in cells), key=lambda d: abs(d-depths[index]))
+                if len(ids) == 1:
+                    line = depths[index]
+                self.add_enemy(index, enemy_id, stats[index], cells, line, starting_hp if index == 0 else None)
             if monster_id=="vishap":
                 dragon_init(self.units["enemy_0"])
             if self.units["nyra"]["first_strike"]:
@@ -89,21 +97,12 @@ init python:
                                    level=member_level(key), guard=None, buff=None, buff_turns=0, used_talent=False,
                                    first_strike=key == "nyra" and player_talent("stealth") == "silent_step")
 
-        def add_enemy(self, index, monster_id, difficulty, risk, starting_hp, single=False):
+        def add_enemy(self, index, monster_id, data, cells, line, starting_hp):
             key = "enemy_{}".format(index)
-            data = dungeon_enemy_stats(monster_id, difficulty, risk, self.roster)
             if index:
                 data["hp"] = max(1, data["hp"] * 3 // 4)
-            depth = 2 if data.get("spells") else 0 if data.get("armor", 0) >= 3 else 1
-            lane = (1, 0, 2)[index % 3]
-            used = {unit["cell"] for unit in self.units.values() if unit["side"] == "enemy"}
-            cells = [(row, column) for row in range(3) for column in range(3) if (row, column) not in used]
-            cell = min(cells, key=lambda pos: (abs(pos[0] - depth), abs(pos[1] - lane)))
-            line = cell[0]
-            if single and monster_id != "stone_guardian":
-                cell = (1, 1)
             stats = squad_enemy_stats(data, line if self.formation_rules else None)
-            self.units[key] = dict(key=key, name=renpy.translate_string(data["name"]), entity=monster_id, side="enemy", cell=cell, line=line,
+            self.units[key] = dict(key=key, name=renpy.translate_string(data["name"]), entity=monster_id, side="enemy", cell=cells[0], cells=cells, line=line,
                                    stats=stats, hp=data["hp"] if starting_hp is None else min(starting_hp, data["hp"]),
                                    max_hp=data["hp"], mp=data.get("mp", 0), max_mp=data.get("mp", 0),
                                    time=dungeon_turn_gap(stats["spd"]), effects={}, data=data, level=data["level"],
@@ -278,10 +277,8 @@ init python:
             return change
 
         def adjacent_enemies(self, target):
-            row, lane = target["cell"]
             return [enemy for enemy in self.living("enemy")
-                    if enemy is not target
-                    and abs(enemy["cell"][0] - row) + abs(enemy["cell"][1] - lane) == 1]
+                    if enemy is not target and squad_touching(enemy, target)]
 
         def add_effect(self, target, effect):
             if target["key"] == "aurelia" and effect in ("web", "tentacles"):
