@@ -319,7 +319,7 @@
 | `sporecap_combat_buff.webp` | Собранная поза, сияние усиления. | — |
 | `sporecap_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
 | `sporecap_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
-| `sporecap_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
+| `sporecap_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | ✅ |
 
 ### `game/images/characters/blade_stalker/sprites/combat/`
 
