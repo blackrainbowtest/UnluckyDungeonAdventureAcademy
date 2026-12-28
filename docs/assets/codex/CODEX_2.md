@@ -163,7 +163,7 @@
 | `tonic_lightning_resistance_medium.webp` | Громоотвод · среднее | ✅ |
 | `tonic_lightning_resistance_large.webp` | Громоотвод · большое | ✅ |
 | `tonic_poison_resistance.webp` | Змеиная сыворотка · малое | ✅ |
-| `tonic_poison_resistance_medium.webp` | Змеиная сыворотка · среднее | — |
+| `tonic_poison_resistance_medium.webp` | Змеиная сыворотка · среднее | ✅ |
 | `tonic_poison_resistance_large.webp` | Змеиная сыворотка · большое | — |
 | `tonic_dark_resistance.webp` | Солнечная настойка · малое | — |
 | `tonic_dark_resistance_medium.webp` | Солнечная настойка · среднее | — |
