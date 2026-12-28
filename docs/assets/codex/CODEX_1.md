@@ -163,7 +163,7 @@
 
 | Файл | Что создать | Источник |
 | --- | --- | --- |
-| `forest.png` | Лесные бои. Поляна с деревьями по дальнему и боковым краям. · Низкий | [MISSING_ASSETS](../MISSING_ASSETS.md#L323) |
+| `forest.png` | Лесные бои. Поляна с деревьями по дальнему и боковым краям. · Низкий | [MISSING_ASSETS](../MISSING_ASSETS.md#L323) ✅ Готово |
 
 ### `game/images/locations/battle/forest/`
 
