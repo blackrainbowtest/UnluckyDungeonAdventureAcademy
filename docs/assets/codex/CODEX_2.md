@@ -149,7 +149,7 @@
 | `ironclad_combat_burning.webp` | Горение | ✅ |
 | `ironclad_combat_poisoned.webp` | Отравление | ✅ |
 | `ironclad_combat_fear.webp` | Отступает в страхе | — |
-| `ironclad_combat_debuff.webp` | Ослабление, пошатнувшаяся стойка | — |
+| `ironclad_combat_debuff.webp` | Ослабление, пошатнувшаяся стойка | ✅ |
 
 ## Предметы
 
