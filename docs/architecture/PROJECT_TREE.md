@@ -17,7 +17,6 @@
 │   ├── assets/
 │   │   ├── codex/
 │   │   │   ├── CODEX_1.md
-│   │   │   ├── CODEX_2.md
 │   │   │   └── CODEX_3.md
 │   │   ├── ACADEMY_INSTRUCTORS.md
 │   │   ├── CHARACTER_ART_DAILY_PLAN.md
