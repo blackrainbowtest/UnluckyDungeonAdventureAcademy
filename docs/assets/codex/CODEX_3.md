@@ -374,7 +374,7 @@
 | `venom_spider_combat_burning.webp` | Пламя по краям силуэта. | — ✅ |
 | `venom_spider_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — ✅ |
 | `venom_spider_combat_fear.webp` | Пятится, сжимается от страха. | — ✅ |
-| `venom_spider_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
+| `venom_spider_combat_confused.webp` | Дезориентация, неуверенный разворот. | — ✅ |
 | `venom_spider_combat_buff.webp` | Собранная поза, сияние усиления. | — |
 | `venom_spider_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
 | `venom_spider_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
