@@ -249,7 +249,7 @@
 | `cave_bat_combat_confused.webp` | Дезориентация, неуверенный разворот. | ✅ резерв |
 | `cave_bat_combat_buff.webp` | Собранная поза, сияние усиления. | ✅ резерв |
 | `cave_bat_combat_skill.webp` | Характерный приём вида по бестиарию. | ✅ резерв |
-| `cave_bat_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
+| `cave_bat_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | ✅ резерв |
 | `cave_bat_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
 
 ### `game/images/characters/cave_mimic/sprites/combat/`
