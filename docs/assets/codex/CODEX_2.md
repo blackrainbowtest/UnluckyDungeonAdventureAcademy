@@ -292,7 +292,7 @@
 | `frost_crawler_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | ✅ |
 | `frost_crawler_combat_burning.webp` | Пламя по краям силуэта. | ✅ |
 | `frost_crawler_combat_poisoned.webp` | Судорога, зеленоватая дымка. | ✅ |
-| `frost_crawler_combat_fear.webp` | Пятится, сжимается от страха. | — |
+| `frost_crawler_combat_fear.webp` | Пятится, сжимается от страха. | ✅ |
 | `frost_crawler_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
 | `frost_crawler_combat_buff.webp` | Собранная поза, сияние усиления. | — |
 | `frost_crawler_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
