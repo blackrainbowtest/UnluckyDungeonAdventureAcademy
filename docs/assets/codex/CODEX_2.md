@@ -145,7 +145,7 @@
 | `ironclad_combat_frozen.webp` | Скована льдом | — |
 | `ironclad_combat_webbed.webp` | Опутана паутиной | ✅ |
 | `ironclad_combat_entangled.webp` | Захват щупальцами | ✅ |
-| `ironclad_combat_paralyzed.webp` | Паралич от разряда | — |
+| `ironclad_combat_paralyzed.webp` | Паралич от разряда | ✅ |
 | `ironclad_combat_burning.webp` | Горение | — |
 | `ironclad_combat_poisoned.webp` | Отравление | — |
 | `ironclad_combat_fear.webp` | Отступает в страхе | — |
