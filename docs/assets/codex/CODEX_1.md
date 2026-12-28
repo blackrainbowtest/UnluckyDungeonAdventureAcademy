@@ -248,7 +248,7 @@
 | `cave_bat_combat_fear.webp` | Пятится, сжимается от страха. | ✅ резерв |
 | `cave_bat_combat_confused.webp` | Дезориентация, неуверенный разворот. | ✅ резерв |
 | `cave_bat_combat_buff.webp` | Собранная поза, сияние усиления. | ✅ резерв |
-| `cave_bat_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
+| `cave_bat_combat_skill.webp` | Характерный приём вида по бестиарию. | ✅ резерв |
 | `cave_bat_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
 | `cave_bat_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
 
