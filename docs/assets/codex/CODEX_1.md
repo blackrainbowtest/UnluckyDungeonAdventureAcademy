@@ -90,7 +90,7 @@
 | `slime_combat_attack.webp` | Выпад в сторону цели. | — ✅ |
 | `slime_combat_hurt.webp` | Отдача от удара, корпус отшатнулся. | — ✅ |
 | `slime_combat_stunned.webp` | Оглушение, потеря равновесия и расфокусированный взгляд. | — ✅ |
-| `slime_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — |
+| `slime_combat_debuff.webp` | Ослабление, просевший корпус и тусклый силуэт. | — ✅ |
 | `slime_combat_defeated.webp` | Поражение, тело осело на землю. | — |
 
 ### `game/images/characters/ash_salamander/sprites/combat/`
