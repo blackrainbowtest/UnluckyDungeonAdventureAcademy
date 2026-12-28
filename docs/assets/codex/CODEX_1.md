@@ -292,7 +292,7 @@
 | `slime_combat_fear.webp` | Пятится, сжимается от страха. | ✅ резерв |
 | `slime_combat_confused.webp` | Дезориентация, неуверенный разворот. | ✅ резерв |
 | `slime_combat_buff.webp` | Собранная поза, сияние усиления. | ✅ резерв |
-| `slime_combat_skill.webp` | Характерный приём вида по бестиарию. | — |
+| `slime_combat_skill.webp` | Характерный приём вида по бестиарию. | ✅ резерв |
 | `slime_combat_cast_magic.webp` | Сосредоточение перед заклинанием. | — |
 | `slime_combat_heal.webp` | Восстановление, мягкий свет вокруг ран. | — |
 
