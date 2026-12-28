@@ -218,7 +218,7 @@
 | `acid_centipede_combat_entangled.webp` | Щупальца удерживают корпус. | — |
 | `acid_centipede_combat_paralyzed.webp` | Разряд, напряжённая неподвижная поза. | — ✅ |
 | `acid_centipede_combat_burning.webp` | Пламя по краям силуэта. | — ✅ |
-| `acid_centipede_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — |
+| `acid_centipede_combat_poisoned.webp` | Судорога, зеленоватая дымка. | — ✅ |
 | `acid_centipede_combat_fear.webp` | Пятится, сжимается от страха. | — |
 | `acid_centipede_combat_confused.webp` | Дезориентация, неуверенный разворот. | — |
 | `acid_centipede_combat_buff.webp` | Собранная поза, сияние усиления. | — |
