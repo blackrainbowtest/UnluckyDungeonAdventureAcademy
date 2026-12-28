@@ -74,7 +74,7 @@ screen combat_portrait_tile(portrait, name, size, active=False):
         else:
             text name[:2].upper() size (size // 3) color combat_gold align (0.5, 0.5) substitute False
 
-screen combat_header(order, turn, combat_log, menu_action, warnings=()):
+screen combat_header(order, turn, combat_log, menu_action, warnings=(), turn_actions=()):
     hbox:
         pos (combat_edge, combat_edge)
         spacing 10
@@ -96,6 +96,14 @@ screen combat_header(order, turn, combat_log, menu_action, warnings=()):
             fixed:
                 xysize (92,92)
                 use combat_portrait_tile(portrait, name, 92, active=index == 0)
+                if turn_actions:
+                    button:
+                        xysize (92,92)
+                        padding (0,0)
+                        background None
+                        hover_background Solid("#FFFFFF20")
+                        alt name
+                        action turn_actions[index]
                 if index in warnings:
                     text "!" align (1.0,0.0) size 40 color "#FFBD59" outlines [(3,"#5B161B",0,0)]
         text "…" size 40 yalign 0.5 color combat_muted

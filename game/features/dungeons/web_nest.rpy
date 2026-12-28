@@ -45,11 +45,13 @@ screen web_route():
     modal True
     zorder 149
     key "game_menu" action Show("expedition_prompt",command="exit")
-    use dungeon_room_map(web_floor,tuple(web_floor)[min(web_wave,len(web_floor)-1)],"web",{"queen":("boss.webp","","",(10,10))} if web_wave<len(web_rooms) else {})
+    $ web_enemy = web_waves[web_wave][0] if not web_cache and web_wave < len(web_waves) else None
+    use dungeon_room_map(web_floor,tuple(web_floor)[min(web_wave,len(web_floor)-1)],"web",{"queen":("boss.webp","","",(10,10))} if web_wave<len(web_rooms) else {}, enemy_id=web_enemy)
     use dungeon_exit_tile("web_exit","exit")
     if not web_cache and web_wave<len(web_waves):
         hbox:
-            align (.5,.5)
+            xcenter 1140
+            ycenter 1210
             use starter_cave_finding_tile("web_fight",_("Сразиться"),"attack",dungeon_attack_action("fight"),True,244)
     frame:
         align (.96,.59)

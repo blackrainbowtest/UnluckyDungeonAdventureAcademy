@@ -41,13 +41,21 @@ init python:
     def dungeon_enemy_sprite_tag(monster_id):
         return dungeon_enemy_sprite_tags.get(monster_id, "dungeon_enemy_" + monster_id)
 
+    def dungeon_idle_facing(monster_id):
+        # These two idle WebPs already face the party. Action frames face right.
+        return 1.0 if monster_id in ("beetle", "stone_guardian") else -1.0
+
     def dungeon_enemy_image(monster_id):
         tag = dungeon_enemy_sprite_tag(monster_id)
         if monster_id == "cave_bat":
-            return tag + " flying"
+            return tag + " flying" if cave_bat_idle_available else tag
         if renpy.has_image((tag, "idle"), exact=True):
             return tag + " idle"
-        return tag
+        # Resolve the same full-body artwork as the battle screen at display time.
+        art = enemy_combat_art(monster_id)
+        if art:
+            return Transform(art, xzoom=dungeon_idle_facing(monster_id), xysize=(960, 1020), fit="contain")
+        return tag if renpy.has_image(tag, exact=True) else dungeon_enemy_placeholder()
 
     def dungeon_enemy_placeholder():
         return Transform(missing_art, xysize=(500, 860), yalign=1.0)
@@ -94,7 +102,7 @@ init 1 python hide:
     for monster_id, enemy in deep_cave_enemies.items():
         renpy.image(dungeon_enemy_sprite_tag(monster_id),
                     scene_sprite(monster_id, "neutral", enemy["name"], png_files,
-                                 fallback=dungeon_enemy_placeholder()))
+                                 fallback_pose="combat"))
 
 init python:
     def dungeon_enemy_stats(enemy_id, difficulty=1, route_risk=None, roster=None, hp_rate=None):

@@ -32,14 +32,15 @@ init python:
         if character_id == "beetle":
             character_id = "cave_beetle"
         path = "images/characters/{0}/sprites/combat/{0}_{1}.webp".format(character_id,pose)
-        return path if renpy.loadable(path) else None
+        return clean_sprite_matte(path, character_id, pose) if renpy.loadable(path) else None
 
     def squad_battle_sprite(battle, unit):
         if unit["side"] == "ally":
             pose = combat_pose(battle.visual, unit)
             if unit["entity"] == "aurelia" and not character_sprite_path("aurelia",pose):
                 pose = "worried" if pose in ("combat_hurt","combat_defeated") and character_sprite_path("aurelia","worried") else "neutral"
-            return game_art(character_sprite_path(unit["entity"], pose))
+            asset = game_art(character_sprite_path(unit["entity"], pose))
+            return clean_sprite_matte(asset, unit["entity"], pose)
         monster_id = unit["entity"]
         visual = battle.visual
         defeated = not unit["hp"] and (not visual or visual["impact"])
@@ -71,7 +72,7 @@ init python:
             return dungeon_enemy_image(monster_id)
         if not art:
             return missing_art
-        return Transform(art, xzoom=-1)
+        return Transform(art, xzoom=dungeon_idle_facing(monster_id))
 
     def squad_battle_target(battle):
         action = battle.target_mode or "normal"
@@ -141,11 +142,36 @@ screen squad_battle_backdrop(battle):
     else:
         add Transform(game_art(backdrop), xysize=(config.screen_width, config.screen_height)) id "squad_battle_background"
 
+init python:
+    from time import monotonic as squad_tap_clock
+
+    def squad_field_tap(battle, key=None, targetable=False):
+        now = squad_tap_clock()
+        scene = "squad_battle_scene"
+        last, previous = renpy.get_screen_variable("vitals_tap", screen=scene)
+        double = previous is not None and last == key and 0 <= now - previous <= .38
+        renpy.set_screen_variable("vitals_tap", (key, None if double else now), screen=scene)
+        if key is not None:
+            squad_select_on_field(battle, key, targetable)
+        renpy.set_screen_variable("vitals_view", ("all" if double else key, now), screen=scene)
+
 screen squad_battle_scene(battle):
+    default vitals_tap = (None, None)
+    default vitals_view = (None, None)
     zorder 145
 
     if not dialogue_ui_active():
         add Solid("#170D2444")
+        if battle.visual is None and renpy.get_screen("squad_battle_controls"):
+            button:
+                xfill True
+                yfill True
+                background None
+                keyboard_focus False
+                action Function(squad_field_tap, battle)
+        if vitals_view[0] is not None:
+            for stamp index stamp in (vitals_view[1],):
+                timer 4.0 action SetScreenVariable("vitals_view", (None, None))
         if getattr(battle,"spoils",None) and not renpy.get_screen("room_fall"):
             use room_small_chest(0)
         $ acting = battle.units.get(battle.actor) or battle.inspected_unit("ally")
@@ -183,7 +209,7 @@ screen squad_battle_scene(battle):
             $ damage = (forecast[0] if forecast and not aiming_at_part else 0) if unit is selected else 0
             if unit in affected:
                 $ damage = battle.forgebreaker_damage(acting, unit, False)
-            use squad_battle_unit_status(battle, unit, unit is selected, unit in legal, unit in affected, damage)
+            use squad_battle_unit_status(battle, unit, unit is selected, unit in legal, unit in affected, damage, vitals_view[0] in ("all", unit["key"]))
         # Keep each unit's target button above overlapping foreground sprites.
         if controlling:
             for unit in ordered_units:
@@ -202,17 +228,19 @@ screen squad_battle_scene(battle):
                             hovered SetField(battle,"hover_unit",key)
                             unhovered SetField(battle,"hover_unit",None)
                             alt unit["name"]
-                            action Function(squad_select_on_field,battle,key,unit in legal)
+                            action Function(squad_field_tap,battle,key,unit in legal)
         if visual and visual["impact"]:
             for unit in ordered_units:
                 use squad_battle_numbers(unit, visual)
 
         $ proposed = (battle.hover_attack if controlling and battle.menu_group=="attack" else None) or action
-        $ queue = [battle.units[key] for key in battle.preview(5,proposed)]
+        $ schedule = battle.turn_schedule(5, proposed)
+        $ queue = [battle.units[entry[0]] for entry in schedule]
+        $ turn_actions = [Show("squad_turn_info", battle=battle, schedule=schedule, slot=i) for i in range(len(queue))] if controlling else []
         $ warnings = [i for i,u in enumerate(queue) if u.get("charging") and u not in queue[:i]]
         $ order = [(combat_portrait(unit["side"], unit["entity"]), unit["name"]) for unit in queue]
         use combat_header(order, battle.turn_number,
-                          [SetField(battle, "target_mode", None), SetField(battle, "menu_group", "log")] if controlling else None, ShowMenu(), warnings=warnings)
+                          [SetField(battle, "target_mode", None), SetField(battle, "menu_group", "log")] if controlling else None, ShowMenu(), warnings=warnings, turn_actions=turn_actions)
         $ hero_before = visual["before"][hero["key"]] if visual else (hero["hp"], hero["mp"])
         $ hero_hp, hero_mp = hero_before if visual and not visual["impact"] else (hero["hp"], hero["mp"])
         use combat_actor_card(hero["name"], hero["level"], combat_portrait("ally", hero["entity"]),
@@ -343,6 +371,12 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
                     add art at battle_selection_pulse(battle_visual_timing["selection"], battle_visual_style["selection_zoom"]):
                         id ("squad_pulse_{}_{}".format(key, serial))
                         align (0.5, 1.0)
+            elif (living and unit["side"] == "enemy" and visual is None
+                  and unit["entity"] != "cave_bat" and not unit.get("charging")
+                  and battle.heavy_pose != key and not Enrage.bonus(unit)
+                  and not (unit["data"].get("arm_hp") and not unit["arm"])
+                  and combat_pose(None, unit) == "combat"):
+                add art align (.5, 1.) at monster_idle_motion(unit["entity"], sprite_y - y, min(sprite_size) / 850.0)
             else:
                 add art align (0.5, 1.0)
 
@@ -351,7 +385,7 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
         text marker xcenter (x - 111) ycenter (y - 13) size 37 color color outlines [(2, "#21152B", 0, 0)]
 
     if controlling and living:
-        $ select_unit = Function(squad_select_on_field, battle, key, targetable)
+        $ select_unit = Function(squad_field_tap, battle, key, targetable)
         if sprite:
             button:
                 xcenter x
@@ -374,7 +408,7 @@ screen squad_battle_sprite_layer(art, visual, key, living, before_hp, sprite_siz
         $ shield = Transform("images/ui/combat/guard.webp", xysize=(diameter, diameter), fit="contain")
         add shield at squad_battle_number_motion(visual["hold"]) xalign 0.5 yalign 0.74
 
-screen squad_battle_unit_status(battle, unit, selected, targetable, affected, damage):
+screen squad_battle_unit_status(battle, unit, selected, targetable, affected, damage, show_card):
     $ key = unit["key"]
     $ x, y = squad_battle_position(unit)
     $ visual = battle.visual
@@ -382,7 +416,7 @@ screen squad_battle_unit_status(battle, unit, selected, targetable, affected, da
     $ before = visual["before"][key] if visual else vitals
     $ hp, mp = before if visual and not visual["impact"] else vitals
     $ active = key == battle.actor
-    if hp or before[0] or targetable:
+    if show_card and (hp or before[0] or targetable):
         fixed:
             xcenter x
             ypos (y + 3)
@@ -393,7 +427,7 @@ screen squad_battle_unit_status(battle, unit, selected, targetable, affected, da
         if badges:
             hbox:
                 xcenter x
-                ypos (y+93)
+                ypos (y+93 if show_card else y+3)
                 spacing 4
                 for symbol, caption, duration, positive in badges[:6]:
                     fixed:
@@ -812,3 +846,64 @@ screen combat_status_info(symbol,caption,duration):
             if duration:
                 text _("Осталось ходов носителя — [duration]") size 27 color combat_muted
             textbutton _("Понятно") style "modal_button" xalign .5 action Hide("combat_status_info")
+
+init python:
+    def squad_speed_notes(battle, fighter):
+        changes = []
+        talent = combat_talent_bonuses.get(fighter.get("buff"), {}).get("spd", 0)
+        tonic = fighter.get("tonics", {}).get("spd", (0, 0))[0]
+        training = battle.stat(fighter, "spd") - fighter["stats"]["spd"] - talent - tonic
+        for label, amount in ((_("талант"), talent), (_("тоник"), tonic), (_("тренировка"), training)):
+            if amount:
+                changes.append("{} {:+}".format(renpy.translate_string(label), amount))
+        effects = fighter["effects"]
+        penalties = [renpy.translate_string(dungeon_effect_specs[k][0]) for k in ("shock","web","slow") if k in effects]
+        if penalties:
+            penalty = battle.stat(fighter,"spd") - battle.effective_speed(fighter)
+            changes.append("{} −{}".format(" / ".join(penalties), penalty))
+        return " (" + ", ".join(changes) + ")" if changes else ""
+
+screen squad_turn_info(battle, schedule, slot):
+    modal True
+    zorder 260
+    $ key, moment, interval = schedule[slot]
+    $ fighter = battle.units[key]
+    $ fighter_name = fighter["name"]
+    $ speed = battle.effective_speed(fighter)
+    $ base_speed = fighter["stats"]["spd"]
+    $ notes = squad_speed_notes(battle, fighter)
+    $ normal_gap = battle.gap(fighter)
+    $ wait_time = moment - schedule[0][1]
+    $ place = slot + 1
+    key "game_menu" action Hide("squad_turn_info")
+    button:
+        xfill True
+        yfill True
+        background Solid("#0c071cda")
+        action Hide("squad_turn_info")
+    frame:
+        align (.5,.5)
+        background opaque_panel
+        xsize 1040
+        padding (62,54)
+        vbox:
+            xfill True
+            spacing 18
+            text _("Место [place] · [fighter_name!q]") size 38 color combat_gold
+            text _("Скорость [speed][notes]") size 34 color combat_ink
+            text _("Базовая скорость [base_speed] · Обычный интервал [normal_gap]") size 28 color combat_muted
+            if not interval:
+                text _("Дополнительный ход вне очереди. Он не сдвигает обычный ход.") size 30 color combat_ink
+            else:
+                if slot == 0:
+                    text _("Ходит сейчас") size 32 color combat_gold
+                else:
+                    text _("До этого хода — [wait_time] ед. времени") size 32 color combat_gold
+                if fighter.get("first_strike") and slot == 0 and battle.turn_number == 1:
+                    text _("«Тихий шаг» позволяет Найре опередить первого врага.") size 28 color combat_ink
+                if interval != normal_gap:
+                    $ modifier = "−20%" if interval < normal_gap else "+25%"
+                    text _("Интервал после действия — [interval] ([modifier])") size 30 color combat_ink
+            text _("Первым ходит тот, кто раньше будет готов. После хода к его времени прибавляется интервал. При равенстве действует порядок бойцов в бою.") size 27 color combat_ink
+            text _("Обычный интервал — 1000 ÷ скорость, с округлением вниз. Минимум 40. Скорость ниже 1 считается равной 1.") size 26 color combat_muted
+            textbutton _("Понятно") style "modal_button" xalign .5 action Hide("squad_turn_info")

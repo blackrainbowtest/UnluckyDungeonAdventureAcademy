@@ -1,8 +1,55 @@
+# Visible bounds of the full-body WebPs, then desired width in room coordinates.
+# Keep the feet on the same floor plane despite different transparent margins.
+define dungeon_room_profiles = {
+    "acid_centipede": ((0,195,1024,633), 1000),
+    "ash_salamander": ((62,344,900,460), 940),
+    "basalt_construct": ((37,231,950,751), 940),
+    "blade_stalker": ((11,195,1000,641), 860),
+    "beetle": ((78,225,873,599), 745),
+    "cave_mimic": ((108,72,1076,1134), 620),
+    "cave_moth": ((8,132,1239,925), 820),
+    "cave_rat": ((30,23,1475,935), 735),
+    "crystal_crab": ((0,170,1024,668), 910),
+    "ember_lizard": ((34,389,1184,596), 900),
+    "forest_queen": ((37,282,950,700), 940),
+    "frost_crawler": ((0,170,1024,684), 865),
+    "mana_wisp": ((194,268,676,506), 680),
+    "moss_slug": ((14,52,1234,929), 745),
+    "rootling": ((0,170,1017,684), 740),
+    "sewer_weaver": ((37,181,950,800), 930),
+    "shade_hound": ((17,320,990,644), 855),
+    "silk_spider": ((37,307,950,675), 790),
+    "slime": ((143,345,736,367), 615),
+    "sporecap": ((198,182,616,599), 640),
+    "stone_guardian": ((27,48,1198,1173), 860),
+    "venom_spider": ((20,262,1217,796), 800),
+    "vishap": ((12,389,1000,580), 950),
+}
+
+# Offsets are relative to the floor, not the bottom of the transparent canvas.
+# Contact points are fractions of the displayed width (x from left, y above bottom).
+define dungeon_room_ground = {
+    "beetle": (19, .98, .075, ((.005,.064),(.347,.111),(.38,.003),(.79,.035),(.995,.076))),
+    "acid_centipede": (79, .96, .135, ((.28,.072),(.465,.119),(.52,.16),(.653,.157),(.73,.139),(.815,.133),(.88,.14),(.93,.146),(.97,.165))),
+}
+define dungeon_room_clearance = {"cave_bat": 115, "cave_moth": 155, "mana_wisp": 185}
+
+init python:
+    def dungeon_room_figure(enemy_id):
+        profile = dungeon_room_profiles.get(enemy_id)
+        art = enemy_combat_art(enemy_id) if profile else None
+        if not art:
+            # Preserve the bat's animated wing cycle and any future idle art.
+            return Transform(dungeon_enemy_image(enemy_id), zoom=.83)
+        bounds, width = profile
+        height = round(width * bounds[3] / bounds[2])
+        body = Transform(art, crop=bounds)
+        return Transform(body, xysize=(width,height), xzoom=dungeon_idle_facing(enemy_id))
+
 transform dungeon_room_enemy_position:
-    xcenter 1650
-    yalign 1.0
-    yoffset -76
-    zoom 0.72
+    xcenter 1410
+    ypos 1060
+    yanchor 1.0
 
 define web_floor = {
     "entrance":dict(map_pos=(0,0),links={"forward":"silk"}),
@@ -11,10 +58,44 @@ define web_floor = {
     "queen":dict(map_pos=(150,-300),links={"back":"nest"},boss=True),
 }
 
+screen dungeon_room_subject(enemy_id, center=1410):
+    $ room_x = center + {"acid_centipede": -24, "ash_salamander": 12}.get(enemy_id, 0)
+    $ lift = dungeon_room_clearance.get(enemy_id, 0)
+    $ body_width = dungeon_room_profiles.get(enemy_id, (None, 800))[1]
+    $ drop, span, inset, contacts = dungeon_room_ground.get(enemy_id, (0, .46 if lift else .79, None, ()))
+    $ bottom = 1060 + drop - lift
+    $ shadow_y = bottom - round(body_width * inset) if inset else 1042
+    add SquadGroundShadow(round(body_width * span)) xcenter room_x ycenter shadow_y
+    for fx, fy in contacts:
+        add SquadGroundShadow(round(body_width * .125)) xcenter (room_x + round(body_width * (fx - .5))) ycenter (bottom - round(body_width * fy))
+    add dungeon_room_figure(enemy_id) at monster_idle_motion(enemy_id):
+        xcenter room_x
+        ypos bottom
+        yanchor 1.0
+        id "dungeon_room_enemy"
+
+# Direct encounters have no exploration screen. Keep story backgrounds intact.
+screen dungeon_encounter_glimpse(enemy_id, arena=None, encounter=None):
+    zorder 148
+    if encounter == "field":
+        if arena == "beginner_forest_stream":
+            add "beginner_stream_bg"
+        elif arena == "beginner_spider_hollow":
+            add "beginner_spider_hollow_bg"
+        else:
+            add "beginner_forest_bg"
+    elif encounter in ("story", "patrol"):
+        if arena == "forest":
+            add "beginner_forest_bg"
+        else:
+            add "images/locations/dungeons/plain_forward.webp" xysize (config.screen_width, config.screen_height)
+    if encounter is not None:
+        add "nyra holding_map" at nyra_courtyard_position
+    use dungeon_room_subject(enemy_id)
+
 screen dungeon_room_map(rooms, current_room, id_prefix, markers=None, enemy_id=None):
     if enemy_id:
-        add dungeon_enemy_image(enemy_id) at dungeon_room_enemy_position:
-            id "dungeon_room_enemy"
+        use dungeon_room_subject(enemy_id, 1140 if id_prefix == "web" else 1410)
     button:
         id (id_prefix+"_map_open")
         align (.025,.5)

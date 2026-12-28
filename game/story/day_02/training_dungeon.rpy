@@ -1,6 +1,6 @@
 image training_dungeon_bg = day01_background("training_dungeon", "Учебное подземелье")
-image training_slime_sprite = scene_sprite("slime", "neutral", "Слизень", renpy.list_files(), fallback=dungeon_enemy_placeholder())
-image training_beetle_sprite = scene_sprite("cave_beetle", "neutral", "Пещерный жук", renpy.list_files(), mirror=False, fallback=dungeon_enemy_placeholder())
+image training_slime_sprite = scene_sprite("slime", "neutral", "Слизень", renpy.list_files(), fallback_pose="combat")
+image training_beetle_sprite = scene_sprite("cave_beetle", "neutral", "Пещерный жук", renpy.list_files(), mirror=False, fallback_pose="combat")
 
 default training_navigation_taught = False
 label training_dungeon_entry:
@@ -67,7 +67,7 @@ label training_dungeon_explore:
 
 label training_dungeon_slime:
     hide screen training_dungeon_map
-    show training_slime_sprite at partner_position
+    show expression dungeon_room_figure("slime") as training_slime_sprite at monster_idle_motion("slime"), dungeon_room_enemy_position
     window auto
     "У прохода в следующую комнату растёкся слизень."
     call training_dungeon_encounter("slime") from training_after_slime
@@ -80,7 +80,7 @@ label training_dungeon_slime:
 
 label training_dungeon_beetle:
     hide screen training_dungeon_map
-    show training_beetle_sprite at partner_position
+    show expression dungeon_room_figure("beetle") as training_beetle_sprite at monster_idle_motion("beetle"), dungeon_room_enemy_position
     window auto
     "В дальней комнате пещерный жук сторожит развилку. За ним видны лестница и низкая боковая дверь."
     call training_dungeon_encounter("beetle") from training_after_beetle

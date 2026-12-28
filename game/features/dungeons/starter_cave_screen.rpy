@@ -37,20 +37,22 @@ screen starter_cave_actions(interactive=True):
                     text _("Противников в комнате: [group_size]") id "starter_cave_group_size" style "starter_cave_finding_status"
                 if aggressive:
                     text _("Путь закрыт до победы") id "starter_cave_aggressive" style "starter_cave_finding_status" color "#ffad95"
+    $ show_finds = interactive and not blocker and (finding_id or room.get("searchable") or room_id in ("ore_corridor","inner_passage"))
     if enemy_id:
         hbox:
-            align (.5,.5)
+            xcenter (2195 if show_finds else 1410)
+            ycenter (1295 if show_finds else 1210)
             spacing 18
             use starter_cave_finding_tile("starter_cave_fight",_("Сразиться"),"attack",dungeon_attack_action(("fight",enemy_id)),interactive,244)
             if blocker and not aggressive and player_talent("stealth")=="invisibility":
                 use starter_cave_finding_tile("starter_cave_bypass",_("Обойти · [training_invisibility_cost] MP"),"bypass",Return(("bypass",enemy_id)),interactive and player["mp"]>=training_invisibility_cost,244)
-    if interactive and not blocker and (finding_id or room.get("searchable") or room_id in ("ore_corridor","inner_passage")):
+    if show_finds:
         $ finds = room.get("vault") or ([room["finding"]] + room["extras"] if room.get("extras") else [finding_id])
         $ columns = min(2,len(finds))
         $ rows = (len(finds)+columns-1)//columns
         grid columns rows:
             xalign .5
-            ycenter (1000 if enemy_id else 720)
+            ycenter (1190 if enemy_id else 720)
             spacing 24
             for index,entry in enumerate(finds):
                 use starter_cave_finding_actions(room_id,entry,starter_cave_state["findings"].get(entry),index)

@@ -25,7 +25,8 @@ screen training_dungeon_actions():
             if enemy_id:
                 text encyclopedia_name(enemy_id) style "starter_cave_finding_status" size 32
     hbox:
-        align (.5,.5)
+        xcenter (1410 if enemy_id else 1280)
+        ycenter (1210 if enemy_id else 720)
         spacing 18
         if enemy_id:
             use starter_cave_finding_tile("training_room_encounter",_("К противнику"),"attack",dungeon_attack_action(("fight",enemy_id)),True,260)
