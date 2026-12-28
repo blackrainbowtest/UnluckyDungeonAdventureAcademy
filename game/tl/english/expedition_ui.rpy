@@ -3664,3 +3664,13 @@ translate english strings:
 
     old "Зона отдыха"
     new "Lounge"
+
+translate english strings:
+    old "Прочность [remaining]/[maximum] · Атака [strength]"
+    new "Durability [remaining]/[maximum] · Attack [strength]"
+
+    old "Нужно [required_atk] атаки. Используйте отмычку."
+    new "Requires [required_atk] attack. Use a lockpick."
+
+    old "Ударов до разрушения: [strikes]"
+    new "Hits to break: [strikes]"

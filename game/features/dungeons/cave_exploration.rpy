@@ -43,8 +43,17 @@ init 2 python:
         return ((room.get("vault") or room.get("locked_door")) and
                 lockpicking_is_locked(starter_cave_state["locks"],dest))
 
+    def cave_roll_door(room, difficulty, mandatory=False):
+        base = 6 + 4 * difficulty
+        maximum = renpy.random.randint(base, base * (2 if mandatory else 4))
+        room["door_hp"] = maximum
+        room["door_atk"] = 1 if mandatory else (maximum + 3) // 4
+
+    def cave_door_requirement(dest):
+        return starter_cave_current_rooms()[dest].get("door_atk", 1)
+
     def cave_door_hp(dest):
-        maximum = 6 + 4 * starter_cave_difficulty()
+        maximum = starter_cave_current_rooms()[dest].get("door_hp", 6 + 4 * starter_cave_difficulty())
         return max(0, maximum - starter_cave_state.get("door_damage", {}).get(dest, 0)), maximum
 
     def cave_force_door(dest):
@@ -53,8 +62,11 @@ init 2 python:
         if (dest not in starter_cave_current_rooms()[here]["links"].values()
                 or starter_cave_room_enemy(here) or not cave_door_locked(dest)):
             return False
+        strength = max(1, player_stat_value("atk"))
+        if strength < cave_door_requirement(dest):
+            return False
         damage = state.setdefault("door_damage",{})
-        damage[dest] = damage.get(dest,0)+max(1,player_stat_value("atk"))
+        damage[dest] = damage.get(dest,0) + strength
         game_fx("mine")
         if cave_door_hp(dest)[0] > 0:
             return False
@@ -90,6 +102,7 @@ init 2 python:
             finds = [key+"_"+k for k in ["common_chest"]+extras[:renpy.random.randint(1,3)]]
             rooms[key] = dict(name=_("Потайная кладовая"),vault=finds,links={starter_cave_opposite[direction]:here},
                 map_pos=(x+dx,y+dy),color="#261b32",background="images/locations/dungeons/plain_forward.webp")
+            cave_roll_door(rooms[key], starter_cave_difficulty())
             rooms[here]["links"][direction] = key
             for finding in finds:
                 state["findings"][finding] = "found"

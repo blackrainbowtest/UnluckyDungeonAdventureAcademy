@@ -174,6 +174,7 @@ screen cave_door_choice(dest):
     add Solid("#10091eb0")
     $ strength = max(1,player_stat_value("atk"))
     $ remaining, maximum = cave_door_hp(dest)
+    $ required_atk = cave_door_requirement(dest)
     $ strikes = (remaining + strength - 1) // strength
     frame:
         align (.5,.5)
@@ -183,8 +184,12 @@ screen cave_door_choice(dest):
             spacing 22
             text _("Запертая дверь") size 54 color "#FFD992"
             bar value StaticValue(remaining,maximum) xysize (820,24) left_bar Solid("#f7b856") right_bar Solid("#503347") thumb None
-            text _("Прочность [remaining]/[maximum] · Урон [strength] · Ударов [strikes]") size 34
-            textbutton _("Выбить · ударить") id "door_force" style "modal_primary_button" xfill True action Return("force")
+            text _("Прочность [remaining]/[maximum] · Атака [strength]") size 34
+            if strength < required_atk:
+                text _("Нужно [required_atk] атаки. Используйте отмычку.") size 30 color "#FF998C"
+            else:
+                text _("Ударов до разрушения: [strikes]") size 30 color "#AAEDBD"
+            textbutton _("Выбить · ударить") id "door_force" style "modal_primary_button" xfill True sensitive (strength >= required_atk) action Return("force")
             textbutton _("Вскрыть отмычкой") id "door_pick" style "modal_action_button" xfill True sensitive inventory_has("lockpick") action Return("pick")
             textbutton _("Отойти") id "door_cancel" style "modal_action_button" xfill True action Return("cancel")
 

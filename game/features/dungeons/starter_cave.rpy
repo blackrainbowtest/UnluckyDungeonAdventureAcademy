@@ -63,6 +63,12 @@ init python:
         names = {(0,0):"entrance",(0,-1):"ore_corridor",(0,-2):"inner_passage",leaves[0]:"guardian_hall"}
         if two_bosses and len(leaves)>1:
             names[leaves[1]] = "basalt_hall"
+        # Keep both mandatory routes passable even without lockpicks.
+        boss_path = set()
+        for tip in leaves[:2 if two_bosses else 1]:
+            while tip is not None:
+                boss_path.add(tip)
+                tip = parents[tip]
         available = [key for key,data in deep_cave_enemies.items() if data["depth"]<=difficulty
                      and not (two_bosses and key=="basalt_construct")]
         rooms = {}
@@ -88,6 +94,7 @@ init python:
                 starter_cave_link_rooms(rooms,source,key)
                 if i>=3 and renpy.random.randrange(100)<10+5*difficulty:
                     room["locked_door"] = True
+                    cave_roll_door(room, difficulty, cell in boss_path)
         for key,room in rooms.items():
             if room.get("enemy"):
                 room["blocks"] = tuple(d for d in room["links"] if d!=room["retreat"])
