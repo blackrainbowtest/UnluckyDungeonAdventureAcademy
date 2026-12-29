@@ -292,6 +292,7 @@ label last_bus_11:
     scene expression location_backdrop("images/locations/orphanage.webp",_("Спальня приюта"))
     menu:
         "Перехватить охотников и показать им подложный договор" if bus_flags.get("report"):
+            scene expression location_backdrop("images/locations/orphanage_yard.webp", _("Двор приюта"))
             "Лириэль успела остановить платёж. Командир рвёт договор и помогает открыть ворота."
             $ bus_flags["bells"] = True
         "Удержать гончих в круге света, пока выходят дети":
@@ -301,7 +302,9 @@ label last_bus_11:
                 return "retry"
             $ bus_flags["bells"] = True
         "Разбить колокол и увести стаю на звон":
+            scene expression location_backdrop("images/locations/orphanage_yard.webp", _("Двор приюта"))
             "Из-под кроватей вылезают щенки. Их мать уводит стаю за ворота. По потолку ползёт трещина."
+    scene expression location_backdrop("images/locations/orphanage.webp",_("Спальня приюта"))
     aurelia "Знаешь, почему вожак всё возвращается? Вот тут спала девочка из автобуса. Он до сих пор стережёт её кровать."
     return
 
