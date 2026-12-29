@@ -81,7 +81,12 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
         return "retreat"
     return squad_outcome
 
-label dungeon_combat(monster_id, starting_hp=None, difficulty=1, route_risk=None, support=(), background_kind=None, roster=None, reward_kind=None, patron=None, arena_art=None):
+label dungeon_combat(monster_id, starting_hp=None, difficulty=1, route_risk=None, support=(), background_kind=None, roster=None, reward_kind=None, patron=None):
+    # Story encounters share one combat camera angle from preview to victory.
+    $ renpy.dynamic("arena_art")
+    $ arena_art = None
+    if reward_kind == "story":
+        $ arena_art = battle_location_background(background_kind) or squad_battle_backgrounds.get(background_kind)
     # Regular cave, web and training encounters already show the leader on the map.
     if reward_kind in ("patrol", "story", "field", "sewer"):
         window hide None
