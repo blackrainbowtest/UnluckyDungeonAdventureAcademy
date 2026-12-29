@@ -78,7 +78,7 @@ init python:
             return _("Дождитесь окончания боя, чтобы внести изменения.")
         cave_boss = (starter_cave_run is not None and
                      starter_cave_current_rooms().get(starter_cave_state.get("room"), {}).get("boss"))
-        if cave_boss or (renpy.get_screen("web_route") and web_wave >= len(web_waves)-1):
+        if cave_boss or web_boss_entered:
             return _("В комнате босса нельзя менять снаряжение.")
         return None
 
@@ -86,6 +86,7 @@ init python:
         if equipment_lock_hint() or slot not in dict(nyra_equipment_slots) or (owner != "nyra" and owner not in squad_roles):
             return
         loadout = nyra_equipped if owner == "nyra" else squad_equipped.setdefault(owner, {})
+        previous_loadout = dict(loadout)
         if slot == "bag" and owner == "nyra":
             if inventory_occupied("resources") > inventory_capacity_with_bag(equipment_stack(serial)):
                 renpy.notify(_("Недостаточно места для смены сумки."))
@@ -98,6 +99,7 @@ init python:
                 return
             if not gear_level_ok(stack,owner):
                 renpy.notify(_("Недостаточный уровень персонажа."))
+                action_cue("locked")
                 return
             wearer = equipment_wearer(stack)
             if wearer is not None and wearer != owner:
@@ -112,6 +114,7 @@ init python:
                 if main and item_database[main[0]].get("two_handed"):
                     loadout.pop("main_hand",None)
             loadout[slot] = serial
+        equipment_change_fx(previous_loadout, loadout)
         player_sync_mana_capacity()
         renpy.retain_after_load()
 
@@ -129,6 +132,7 @@ init python:
                     broken.append(renpy.translate_string(item_database[stack[0]]["name"]))
         player_sync_mana_capacity()
         if broken:
+            action_cue("broken", "item_fx")
             notice = renpy.translate_string(_("Экипировка сломалась · {items}"))
             renpy.notify(notice.format(items=", ".join(broken)))
 

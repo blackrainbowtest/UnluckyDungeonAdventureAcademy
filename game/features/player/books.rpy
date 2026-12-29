@@ -16,6 +16,8 @@ init python:
 
     def shelf_place(book,row):
         if book in shelf_order and row in (1,2,3):
+            if shelf_row(book) != row:
+                place_sound("book")
             shelf_rows[book] = row
 
     def shelf_study(key):

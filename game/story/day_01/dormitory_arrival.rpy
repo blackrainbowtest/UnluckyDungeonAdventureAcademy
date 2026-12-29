@@ -70,23 +70,20 @@ label day_01_meet_momo:
     show nyra facepalm
     nyra "Давай не будем об этом."
     show momo laughing
-    momo "Ха-ха-ха!"
+    "Момо прикрывает рот ладонями. Уши всё равно трясутся от смеха." id day_01_meet_momo_1c737f1a
     show nyra curious
-    nyra "Ты давно здесь живёшь?"
+    nyra "И часто ты тут караулишь новеньких?" id day_01_meet_momo_f99bca4a
     show momo proud
-    momo "Уже достаточно, чтобы знать каждый уголок этого общежития!"
-    momo "Хочешь, я тебе всё покажу?"
-    nyra "Правда? Тебе не трудно?"
-    show momo happy
-    momo "Конечно нет!"
+    momo "С обеда. Я три раза сбегала к воротам. А ты где была?" id day_01_meet_momo_7e847f89
+    nyra "Знакомилась с местностью. Мы уже на «ты»." id day_01_meet_momo_88fcc823
     show momo presenting
-    momo "Я официально назначаю себя твоим персональным экскурсоводом!"
+    momo "Тогда веди меня в свою комнату!" id day_01_meet_momo_6f267c2b
     show nyra happy
-    nyra "Тогда я в твоём распоряжении."
+    nyra "…Слушай, а можно я просто пойду за тобой?" id day_01_meet_momo_6e8e67e3
     show momo follow_me
-    momo "Отлично! Следуй за мной!"
-    momo "И постарайся не потеряться!"
+    "Момо подхватывает Найру под руку." id day_01_meet_momo_2aaf7972
+    momo "Теперь не потеряешься." id day_01_meet_momo_d7fec4f2
     show nyra nervous at nyra_courtyard_position, sprite_nervous
-    nyra "Почему сегодня все мне это говорят?.."
+    nyra "А тебе кто сказал?!" id day_01_meet_momo_a997ec58
 
     jump day_01_dormitory_living_area

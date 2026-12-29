@@ -1,4 +1,5 @@
 define 25 squad_roles = {
+    "embertail": (_("Огненная мечница"), character_sprite("embertail"), ("atk", "spd", "vit", "matk")),
     "momo": (_("Боец ближнего боя"), character_sprite("momo"), ("atk", "spd", "eva", "vit")),
     "aurelia": (_("Паладин"), character_sprite("aurelia"), ("matk", "mana", "mdef", "spd")),
     "ironclad": (_("Воин-кузнец"), character_sprite("ironclad"), ("def", "vit", "mdef", "atk")),
@@ -41,6 +42,8 @@ init python:
         roster[index] = npc_id
         if previous and previous not in roster:
             squad_equipped.pop(previous, None)
+        if npc_id and npc_id not in squad_members:
+            action_cue("join")
         squad_members = tuple(roster)
         if npc_id and satiety_value(npc_id) < auto_meal_threshold:
             hungry_waiting.add(npc_id)

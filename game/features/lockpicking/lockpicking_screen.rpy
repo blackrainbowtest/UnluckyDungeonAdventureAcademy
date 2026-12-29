@@ -30,7 +30,7 @@ init python:
                     self.drag_start = None
                 raise renpy.IgnoreEvent()
 
-screen lockpicking_screen(session, chest_name):
+screen lockpicking_screen(session, chest_name, is_door=False):
     on "show" action SetField(config, "skipping", None)
     key "skip" action NullAction()
     key "toggle_skip" action NullAction()
@@ -60,7 +60,10 @@ screen lockpicking_screen(session, chest_name):
         key ["K_SPACE", "K_RETURN", "K_KP_ENTER"] action Function(session.confirm)
     timer lockpicking_tuning["timer_interval"] repeat True action Function(session.tick, _update_screens=False)
 
-    add (lockpicking_art + ("chest_open.webp" if session.phase == "completed" else "chest_closed.webp"))
+    if is_door:
+        add (lockpicking_art + "door.webp")
+    else:
+        add (lockpicking_art + ("chest_open.webp" if session.phase == "completed" else "chest_closed.webp"))
     add Solid("#160E18A8", xysize=(config.screen_width, 290)) yalign 0.0
     add Solid("#160E18C0", xysize=(config.screen_width, 420)) yalign 1.0
     fixed:

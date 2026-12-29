@@ -22,41 +22,41 @@ translate english academy_guild_alchemy_lesson_e07f95a8:
     # momo "У неё листья круглые и лоснятся. Как будто она уже знает ответ и не хочет делиться."
     momo "It's got round leaves and fluffy, like it already knows the answer and doesn't want to share."
 
-# game/story/day_03/guild_lessons.rpy:17
+# game/story/day_03/guild_lessons.rpy:18
 translate english academy_guild_alchemy_lesson_51e599f8:
 
-    # morvel "У одного образца листья идут попарно. Переверните их. Что нужно искать у серебролиста?"
-    morvel "One sample has leaves growing in pairs. Turn them over. What should you look for on silverleaf?"
-
-# game/story/day_03/guild_lessons.rpy:21
-translate english academy_guild_alchemy_lesson_05f9b27e:
-
-    # morvel "Верно. И на растении отметьте, где вы срежете листья, чтобы оно отросло."
-    morvel "Correct. Now mark where you would cut the leaves so the plant can grow back."
+    # morvel "Момо, перестань уговаривать левый. Переверни лист. Найра, как узнаешь серебролист?"
+    morvel "Momo, stop sweet-talking the one on the left. Turn a leaf over. Nyra, how do you spot silverleaf?"
 
 # game/story/day_03/guild_lessons.rpy:23
-translate english academy_guild_alchemy_lesson_6342e976:
+translate english academy_guild_alchemy_lesson_05f9b27e:
 
-    # morvel "Переверни оба образца. У нужного листья сидят попарно, снизу видно серебристый ворс."
-    morvel "Turn over both samples. Look for paired leaves with fine silver hairs underneath."
+    # morvel "Годится. А теперь срежь так, чтобы через месяц мне было на чём учить следующий класс."
+    morvel "Good. Now cut it so I’ll have something to teach next month’s class with."
 
 # game/story/day_03/guild_lessons.rpy:25
+translate english academy_guild_alchemy_lesson_6342e976:
+
+    # morvel "Проведи пальцем снизу. Чувствуешь серебристый пушок? А теперь посмотри, как растут листья. Парами."
+    morvel "Run a finger underneath. Feel that silvery down? Now look at the leaves. They grow in pairs."
+
+# game/story/day_03/guild_lessons.rpy:27
 translate english academy_guild_alchemy_lesson_8320e335:
 
-    # nyra "Теперь вижу. У второго и форма другая, и листья один за другим."
-    nyra "The second one has a different shape and leaves one after the other."
+    # nyra "А я чуть не нарвала в приют вот этого…"
+    nyra "And I nearly picked that one for the kids…"
 
-# game/story/day_03/guild_lessons.rpy:28
+# game/story/day_03/guild_lessons.rpy:30
 translate english academy_guild_alchemy_lesson_d3e9d724:
 
-    # momo "Значит, листья срезаем, корень оставляем. А когда я завариваю траву, почему дома говорят: не трогай чайник?"
-    momo "So we cut the leaves, we leave the root, and when I brew the grass, why do they say at home, don't touch the kettle?"
+    # momo "Корень оставляем. Запомнила. А тот, круглый, в чай можно?"
+    momo "Leave the root. Got it. Can I put the round one in tea?"
 
-# game/story/day_03/guild_lessons.rpy:29
+# game/story/day_03/guild_lessons.rpy:31
 translate english academy_guild_alchemy_lesson_54109408:
 
-    # nyra "Может, он тоже должен отрасти."
-    nyra "Maybe it needs time to grow back, too."
+    # nyra "Момо, я всё ещё собираюсь дожить до обеда."
+    nyra "Momo, I was hoping to live till lunch."
 
 # game/story/day_03/guild_lessons.rpy:34
 translate english academy_guild_alchemy_lesson_ed893f32:
@@ -106,17 +106,17 @@ translate english academy_guild_combat_lesson_1c5ef87a:
     # tideborn "Стой! Теперь с камня придётся снимать обеих. На берег, шаг в сторону. Оставь ей проход."
     tideborn "Halt! Now we have to rescue both of you. Back to the bank, one step to the side. Give her room."
 
-# game/story/day_03/guild_lessons.rpy:62
+# game/story/day_03/guild_lessons.rpy:67
 translate english academy_guild_combat_lesson_85bf6691:
 
-    # aurelia "В лесу сделаем так же. Если придётся сражаться, я прикрою тебе отход и смогу тебя подлечить. Если можно просто уйти, уйдём."
-    aurelia "We'll do the same thing in the woods, if we have to fight, I'll cover your retreat and I can heal you."
+    # aurelia "В лесу я держу берег. Если заденут, отступай ко мне, подлечу. Только не жди, пока я попрошу дважды."
+    aurelia "I’ll hold the bank in the forest. If you get hurt, fall back to me and I’ll heal you. Don’t make me ask twice."
 
-# game/story/day_03/guild_lessons.rpy:63
+# game/story/day_03/guild_lessons.rpy:68
 translate english academy_guild_combat_lesson_64f0b139:
 
-    # nyra "Мне нравится план, в котором часть плана — возможность его прекратить."
-    nyra "I like a plan where part of the plan is to stop it."
+    # nyra "Если я бегу к тебе с криком, считай, что я всё усвоила."
+    nyra "If I come running at you screaming, give me full marks."
 
 # game/story/day_03/guild_lessons.rpy:76
 translate english academy_guild_history_lesson_44579931:

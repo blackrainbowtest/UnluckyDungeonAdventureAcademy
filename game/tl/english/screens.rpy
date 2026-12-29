@@ -2,6 +2,9 @@
 
 translate english strings:
 
+    old "Новая игра"
+    new "New Game"
+
     # game/screens.rpy:249
     old "Назад"
     new "Back"

@@ -124,6 +124,7 @@ define day01_phone_responses = {
 
 # Завершение первого дня
 label day_01_sleep:
+    $ place_sound("bed")
     window auto
     $ calendar_set_period("night")
     $ exit_scene_sprites()

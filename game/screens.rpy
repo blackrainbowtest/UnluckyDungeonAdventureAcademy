@@ -673,78 +673,58 @@ screen main_menu():
 
 
 
-    # 1. Новая игра.
-    imagebutton:
-        idle "gui/main_menu/new_game_idle.webp"
-        hover "gui/main_menu/new_game_hover.webp"
+    vbox:
         xpos 1652
         ypos 50
-        xsize 940
-        ysize 240
-        action Start()
+        use title_command(_("Новая игра"), Start())
+        use title_command(_("Продолжить"), ContinueWithGameMusic())
+        use title_command(_("Загрузить"), ShowMenu("load"))
+        use title_command(_("Настройки"), ShowMenu("preferences"))
 
-    # 2. Продолжить игру.
-    imagebutton:
-        idle "gui/main_menu/continue_idle.webp"
-        hover "gui/main_menu/continue_hover.webp"
-        insensitive "gui/main_menu/continue_insensitive.webp"
-        xpos 1652
-        ypos 290
-        xsize 940
-        ysize 240
-
-        action ContinueWithGameMusic()
-
-    # 3. Загрузить сохранение.
-    imagebutton:
-        idle "gui/main_menu/load_idle.webp"
-        hover "gui/main_menu/load_hover.webp"
-        xpos 1652
-        ypos 530
-        xsize 940
-        ysize 240
-        action ShowMenu("load")
-
-    # 4. Настройки.
-    imagebutton:
-        idle "gui/main_menu/settings_idle.webp"
-        hover "gui/main_menu/settings_hover.webp"
-        xpos 1652
-        ypos 770
-        xsize 940
-        ysize 240
-        action ShowMenu("preferences")
-
-    # 5. Помощь.
-    imagebutton:
-        idle "gui/main_menu/help_idle.webp"
-        hover "gui/main_menu/help_hover.webp"
+    hbox:
         xpos 1652
         ypos 1084
-        xsize 236
-        ysize 236
-        action ShowMenu("help")
+        spacing 83
+        use title_command(_("Помощь"), ShowMenu("help"), "help")
+        use title_command(_("Об игре"), ShowMenu("about"), "about")
+        use title_command(_("Выход"), Quit(confirm=True), "exit")
 
-    # 6. Об игре.
-    imagebutton:
-        idle "gui/main_menu/about_idle.webp"
-        hover "gui/main_menu/about_hover.webp"
-        xpos 1972
-        ypos 1084
-        xsize 236
-        ysize 236
-        action ShowMenu("about")
 
-    # 7. Выход из игры.
-    imagebutton:
-        idle "gui/main_menu/exit_idle.webp"
-        hover "gui/main_menu/exit_hover.webp"
-        xpos 2291
-        ypos 1084
-        xsize 236
-        ysize 236
-        action Quit(confirm=True)
+screen title_command(caption, command, icon=None):
+    $ plate = Transform("gui/game_menu/nav_button_idle.webp", xysize=(236, 82) if icon else (876, 240))
+    button:
+        action command
+        alt caption
+        xysize ((236, 236) if icon else (876, 240))
+        padding (0, 0)
+        background None
+        hover_background None
+        fixed:
+            if icon:
+                # Берём только медальон над старой подписью.
+                add Transform("gui/main_menu/" + icon + "_idle.webp", crop=(0, 0, 236, 160))
+            fixed:
+                xysize ((236, 82) if icon else (876, 240))
+                align (0.5, 1.0)
+                add plate at title_plate_feedback
+                text caption:
+                    align (0.5, 0.5)
+                    text_align 0.5
+                    xmaximum (170 if icon else 574)
+                    size (31 if icon else 66)
+                    bold True
+                    color "#FFF1D6"
+                    hover_color "#FFDC83"
+                    insensitive_color "#B7A8B7"
+                    outlines [(2, "#290D32", 0, 2)]
 
+transform title_plate_feedback:
+    on idle:
+        matrixcolor IdentityMatrix()
+    on hover:
+        matrixcolor BrightnessMatrix(0.14)
+    on insensitive:
+        matrixcolor SaturationMatrix(0.25) * BrightnessMatrix(-0.13)
 
 
 style menu_music_seek is bar:

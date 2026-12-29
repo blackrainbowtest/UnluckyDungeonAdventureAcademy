@@ -68,6 +68,8 @@ init python:
                 activities.append(("library_dust", _("Протереть полки"), Jump("academy_library_clean")))
         elif location == "academy_guild":
             if web_stage=="done":
+                if not embertail_joined and squad_editable():
+                    activities.append(("embertail_visit", _("Эмбертейл"), Jump("embertail_visit")))
                 activities.append(("field_patrol",_("Личные дела"),Jump("field_patrol")))
             activities.extend((
                 ("guild_liriel", _("Поговорить с Лириэль"), Jump("guild_liriel_visit")),

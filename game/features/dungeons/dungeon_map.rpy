@@ -75,9 +75,11 @@ screen dungeon_room_subject(enemy_id, center=1410):
         id "dungeon_room_enemy"
 
 # Direct encounters have no exploration screen. Keep story backgrounds intact.
-screen dungeon_encounter_glimpse(enemy_id, arena=None, encounter=None):
+screen dungeon_encounter_glimpse(enemy_id, arena=None, encounter=None, artwork=None):
     zorder 148
-    if encounter == "field":
+    if artwork:
+        add artwork xysize (config.screen_width, config.screen_height)
+    elif encounter == "field":
         if arena == "beginner_forest_stream":
             add "beginner_stream_bg"
         elif arena == "beginner_spider_hollow":

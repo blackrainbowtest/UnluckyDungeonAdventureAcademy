@@ -35,9 +35,15 @@ init python:
         return clean_sprite_matte(path, character_id, pose) if renpy.loadable(path) else None
 
     def squad_battle_sprite(battle, unit, resting=False):
-        visual = None if resting else battle.visual
+        sequence = battle.visual
+        if sequence and not sequence["impact"] and (resting or unit["key"] != sequence["actor"]):
+            unit = dict(unit, **sequence.get("before_pose", {}).get(unit["key"], {}))
+            resting = True
+        visual = None if resting else sequence
         if unit["side"] == "ally":
             pose = combat_pose(visual, unit)
+            if unit["entity"] == "embertail" and not character_has_sprite("embertail", pose):
+                pose = "combat_attack" if pose in ("combat_fast_attack", "combat_heavy_attack", "combat_critical", "combat_cast_magic") else "combat"
             if unit["entity"] == "aurelia" and not character_sprite_path("aurelia",pose):
                 pose = "worried" if pose in ("combat_hurt","combat_defeated") and character_sprite_path("aurelia","worried") else "neutral"
             asset = game_art(character_sprite_path(unit["entity"], pose))
@@ -47,6 +53,10 @@ init python:
         if defeated:
             art = enemy_combat_art(monster_id,"combat_dead") or enemy_combat_art(monster_id,"combat_defeated")
             return Transform(art,xzoom=-1) if art else missing_art
+        # The intact action frames would grow the arm back. Keep the damaged
+        # silhouette throughout the lunge and reactions, including the last hit.
+        if monster_id == "stone_guardian" and unit["data"].get("arm_hp") and not unit["arm"]:
+            return enemy_combat_art(monster_id, "arm_broken") or missing_art
         tag = dungeon_enemy_sprite_tag(monster_id)
         if not resting and battle.heavy_pose == unit["key"] and renpy.has_image((tag,"heavy_attack"),exact=True):
             return tag + " heavy_attack"
@@ -60,7 +70,7 @@ init python:
             if art:
                 return Transform(art,xzoom=-1)
         if unit["data"].get("arm_hp") and not unit["arm"]:
-            broken = "arm_broken" if monster_id == "stone_guardian" else "part_broken"
+            broken = "part_broken"
             if renpy.has_image((tag, broken), exact=True):
                 return tag + " " + broken
             for extension in ("webp","png"):
@@ -443,6 +453,11 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
             yanchor 1.0
             xysize sprite_size
             if impact and (living or before_hp):
+                if living and visual["reactions"].get(key) in ("hit", "critical", "block", "evade") and key != visual["actor"]:
+                    $ recovered = squad_battle_sprite(battle, unit, resting=True)
+                    if recovered:
+                        $ recovered_art = Transform(recovered, xysize=sprite_size, fit="contain", alpha=shade)
+                        $ art = squad_pose_change(art, recovered_art, min(.28, visual["hold"] * .75))
                 use squad_battle_sprite_layer(art, visual, key, living, before_hp, sprite_size)
             elif select_pulse:
                 # Key the transform cache by click so the pulse replays on the same unit.
@@ -885,6 +900,8 @@ init python:
                     forgebreaker="skill",potion_hp="heal",potion_mp="buff",inventory_use="buff")
                 if action in ("normal","quick","heavy") and "critical" in visual["reactions"].values():
                     return "combat_critical"
+                if action in combat_throws:
+                    return "combat_attack"
                 if action in poses or action in tonic_items:
                     return "combat_"+poses.get(action,"buff")
             reaction = visual["reactions"].get(key)

@@ -43,104 +43,62 @@ translate english day_01_director_office_5c7548a6:
 # game/story/day_01/academy_director.rpy:35
 translate english day_01_director_office_8750ddc5:
 
-    # academy_director "Доброе утро. Проходи."
-    academy_director "Good morning."
+    # academy_director "Дверь прикрой. В коридоре уже слышали, что ты будущая легенда."
+    academy_director "Shut the door. Everyone in the hall already knows you’re a future legend."
 
 # game/story/day_01/academy_director.rpy:37
 translate english day_01_director_office_5907db9f:
 
-    # nyra "Доброе утро!"
-    nyra "Good morning!"
-
-# game/story/day_01/academy_director.rpy:38
-translate english day_01_director_office_30a8695e:
-
-    # academy_director "Ты наша новая студентка?"
-    academy_director "Are you our new student?"
-
-# game/story/day_01/academy_director.rpy:39
-translate english day_01_director_office_49ef0e62:
-
-    # nyra "Да, всё верно."
-    nyra "Yeah, that's right."
+    # nyra "А… вы тоже слышали?"
+    nyra "Oh. You heard that too?"
 
 # game/story/day_01/academy_director.rpy:40
 translate english day_01_director_office_c61a65e4:
 
-    # academy_director "Присаживайся. Я как раз ожидала твоего прибытия."
-    academy_director "I was just waiting for you to arrive."
-
-# game/story/day_01/academy_director.rpy:42
-translate english day_01_director_office_508d9ea3:
-
-    # academy_director "Посмотрим..."
-    academy_director "Let's see."
+    # academy_director "Садись. Проверим, как у тебя со скрытностью на бумаге."
+    academy_director "Sit down. Let’s see how your stealth looks on paper."
 
 # game/story/day_01/academy_director.rpy:43
 translate english day_01_director_office_4459cac4:
 
-    # academy_director "Имя: [player['name']!q]."
-    academy_director "Name: [player['name']!q]."
-
-# game/story/day_01/academy_director.rpy:44
-translate english day_01_director_office_ee6f69eb:
-
-    # academy_director "Возраст: [player['age']]."
-    academy_director "Age: [player['age']]."
-
-# game/story/day_01/academy_director.rpy:45
-translate english day_01_director_office_341d9ac2:
-
-    # academy_director "Специализация: ассасин."
-    academy_director "Specialization: Assassin."
+    # academy_director "[player['name']!q], [player['age']]. Всё верно?"
+    academy_director "[player['name']!q], age [player['age']]. Correct?"
 
 # game/story/day_01/academy_director.rpy:47
 translate english day_01_director_office_d7662b2c:
 
-    # nyra "Именно!"
-    nyra "Exactly!"
+    # nyra "Так точно. Ассасинка."
+    nyra "Yes, ma’am. Assassin."
 
 # game/story/day_01/academy_director.rpy:48
 translate english day_01_director_office_d831f0a3:
 
-    # academy_director "Хорошо. Твои документы в порядке."
-    academy_director "All right, your ID's all right."
+    # academy_director "Зачислена. Можешь выдохнуть."
+    academy_director "You’re in. You can breathe now."
 
 # game/story/day_01/academy_director.rpy:50
 translate english day_01_director_office_4ba22c01:
 
-    # nyra "Фух..."
-    nyra "Whew."
+    # "Найра разжимает пальцы. На краю стула остались царапины."
+    "Nyra lets go of the chair. There are scratches on the edge of the seat."
 
 # game/story/day_01/academy_director.rpy:52
 translate english day_01_director_office_4a182592:
 
-    # academy_director "Ты волновалась?"
-    academy_director "Were you worried?"
+    # academy_director "Мне стоит спросить, что случилось с прошлым стулом?"
+    academy_director "Should I ask what happened to the last chair?"
 
 # game/story/day_01/academy_director.rpy:54
 translate english day_01_director_office_b5c723f4:
 
-    # nyra "Немного. Последний раз, когда меня вызвали к директору, всё закончилось не очень хорошо."
-    nyra "The last time I was called to see the principal, it didn't end well."
-
-# game/story/day_01/academy_director.rpy:55
-translate english day_01_director_office_582f3fa3:
-
-    # academy_director "И что же произошло?"
-    academy_director "So what happened?"
-
-# game/story/day_01/academy_director.rpy:57
-translate english day_01_director_office_328af678:
-
-    # nyra "Это... долгая история."
-    nyra "It's -- it's a long story."
+    # nyra "Со стулом всё хорошо. Вот с окном в кабинете директора…"
+    nyra "The chair was fine. The window in the principal’s office, though…"
 
 # game/story/day_01/academy_director.rpy:58
 translate english day_01_director_office_2059619e:
 
-    # academy_director "Насколько долгая?"
-    academy_director "How long is it?"
+    # academy_director "Долго рассказывать?"
+    academy_director "Long story?"
 
 # game/story/day_01/academy_director.rpy:59
 translate english day_01_director_office_932b90b6:
@@ -151,74 +109,68 @@ translate english day_01_director_office_932b90b6:
 # game/story/day_01/academy_director.rpy:61
 translate english day_01_director_office_fa415ef8:
 
-    # academy_director "Понятно."
-    academy_director "Got it."
+    # "Директор убирает чернильницу подальше от края."
+    "The director slides the inkwell away from the edge."
 
 # game/story/day_01/academy_director.rpy:63
 translate english day_01_director_office_44649d1b:
 
-    # nyra "Но я обещаю, что здесь всё будет иначе!"
-    nyra "But I promise it'll be different here!"
-
-# game/story/day_01/academy_director.rpy:64
-translate english day_01_director_office_992dea83:
-
-    # academy_director "Надеюсь."
-    academy_director "I hope so."
+    # nyra "Здесь я буду ходить через дверь. Честно."
+    nyra "I’ll use the door here. Promise."
 
 # game/story/day_01/academy_director.rpy:65
 translate english day_01_director_office_e1ff8931:
 
-    # academy_director "Итак, почему ты решила поступить именно в нашу академию?"
-    academy_director "So, why did you decide to go to our academy?"
+    # academy_director "Тогда скажи, ради чего ты в неё постучала?"
+    academy_director "Then tell me what made you knock on mine."
 
 # game/story/day_01/academy_director.rpy:70
 translate english day_01_director_office_81504501:
 
-    # nyra "Хочу стать лучшей ассасинкой."
-    nyra "I want to be the best assassin."
+    # nyra "Я хочу, чтобы однажды меня послали туда, откуда никто другой не выберется."
+    nyra "Someday I want the job no one else could get out of alive."
 
 # game/story/day_01/academy_director.rpy:71
 translate english day_01_director_office_badb6169:
 
-    # academy_director "Амбициозная цель. Но одного таланта недостаточно. Надеюсь, ты готова усердно работать."
-    academy_director "But talent alone is not enough, I hope you're willing to work hard."
+    # academy_director "А я хочу, чтобы ты ещё и вывела оттуда остальных. Договорились?"
+    academy_director "And I want you to get the others out alive too. Deal?"
 
 # game/story/day_01/academy_director.rpy:74
 translate english day_01_director_office_c6d98f8d:
 
-    # nyra "Хочу найти друзей и начать новую жизнь."
-    nyra "I want to make friends and start a new life."
+    # nyra "Хочу, чтобы за обедом кто-нибудь помахал мне с другого конца зала. Хоть раз."
+    nyra "Just once, I’d like someone to wave me over at lunch."
 
 # game/story/day_01/academy_director.rpy:75
 translate english day_01_director_office_0a5a4768:
 
-    # academy_director "Прекрасная причина. Иногда хорошие друзья оказываются ценнее любых сокровищ."
-    academy_director "Sometimes good friends are more valuable than any treasure."
+    # academy_director "В пятом общежитии живёт Момо. Она тебе и со второго этажа помашет. Береги уши."
+    academy_director "Momo lives in Dorm Five. She’ll hail you from the second floor. Mind your ears."
 
 # game/story/day_01/academy_director.rpy:78
 translate english day_01_director_office_e9640d69:
 
-    # nyra "Хочу путешествовать и исследовать подземелья."
-    nyra "I want to travel and explore the caves."
+    # nyra "На моей карте за перевалом белое пятно. Хочу сама его заполнить."
+    nyra "There’s a blank spot beyond the pass on my map. I want to fill it in myself."
 
 # game/story/day_01/academy_director.rpy:79
 translate english day_01_director_office_e4a10242:
 
-    # academy_director "Тогда ты выбрала правильное место. Однако сначала придётся освоить основы."
-    academy_director "Then you chose the right place, but first you have to master the basics."
+    # academy_director "Тогда начни с дороги назад. Особенно под землёй её полезно рисовать первой."
+    academy_director "Start by marking the way back. Especially underground."
 
 # game/story/day_01/academy_director.rpy:82
 translate english day_01_director_office_d5b2c93b:
 
-    # nyra "Мне сказали, что здесь хорошие общежития."
-    nyra "I was told there were good dormitories."
+    # nyra "А правда, что там у каждого своя кровать? И дверь на засове?"
+    nyra "Is it true everyone gets a bed of their own? And a bolt on the door?"
 
 # game/story/day_01/academy_director.rpy:83
 translate english day_01_director_office_b42156cc:
 
-    # academy_director "Впервые слышу, чтобы кто-то выбирал академию по качеству общежитий."
-    academy_director "This is the first time I've heard anyone choose an academy for the quality of hostels."
+    # academy_director "Есть и засов, и будильник. По утрам я отдаю предпочтение второму."
+    academy_director "A bolt and an alarm clock. In the mornings I expect the clock to win."
 
 # game/story/day_01/academy_director.rpy:84
 translate english day_01_director_office_c3b22477:

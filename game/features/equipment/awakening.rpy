@@ -92,6 +92,7 @@ init 2 python:
         if aw_available(stack) and inventory_add("awakening_dust",power_rank(stack[0])):
             slots = inventory["slots"]["equipment"]
             inventory_remove_at(slots,slots.index(stack))
+            action_cue("scrap", "item_fx")
         else:
             renpy.notify(renpy.translate_string(_("Нет места для пыли или предмет недоступен.")))
 

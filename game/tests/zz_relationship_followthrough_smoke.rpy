@@ -31,7 +31,7 @@ testcase room_desktop_smoke:
     assert screen "nyra_computer_desktop"
     assert not screen "monster_encyclopedia"
     click id "computer_game"
-    assert id "computer_game_notice"
+    assert id "flight_start"
     click id "computer_back"
     click id "computer_encyclopedia"
     assert screen "monster_encyclopedia"

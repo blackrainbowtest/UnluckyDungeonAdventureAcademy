@@ -79,7 +79,7 @@ screen squad_requests():
                 background modal_surface("#261932","#DBAE66","#63486C")
                 hbox:
                     spacing 38
-                    add Transform(game_art(character_sprite_path(speaker,"pouting" if serial is None else ("warm_smile" if speaker == "aurelia" else "smile"))), xysize=(390,540), fit="contain") yalign 1.0
+                    add Transform(game_art(character_sprite_path(speaker,"pouting" if serial is None else ({"aurelia":"warm_smile", "embertail":"neutral"}.get(speaker, "smile")))), xysize=(390,540), fit="contain") yalign 1.0
                     vbox:
                         yalign .5
                         spacing 24

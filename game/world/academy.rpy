@@ -97,6 +97,8 @@ label academy_location:
     if world_state["current_location"] == "academy_alchemy" and morvel_lab_closed():
         $ world_state["current_location"] = "academy_workshop_hall"
     $ location_id = world_state["current_location"]
+    $ room_soundscape(location_id)
+    $ workshop_room({"academy_forge": "forge", "academy_alchemy": "alchemy"}.get(location_id))
     $ poke_enter("academy",location_id)
     if location_id == "main_gate":
         $ guild_gate_tutorial = False
@@ -112,6 +114,9 @@ label academy_location:
     $ exit_scene_sprites()
     scene expression location_backdrop(location_background, location_title, fallback=destination.get("fallback_background"))
 
+    if location_id == "main_gate":
+        show expression Transform("images/characters/academy_guards/sprites/guard_left.webp", xysize=(560, 690), fit="contain", xanchor=0.5, yanchor=1.0, xpos=0.31, ypos=0.81) as gate_guard_left
+        show expression Transform("images/characters/academy_guards/sprites/guard_right.webp", xysize=(560, 690), fit="contain", xanchor=0.5, yanchor=1.0, xpos=0.69, ypos=0.81) as gate_guard_right
     if location_id == "director_office":
         show director neutral at partner_position
         if bus_ready() and bus_day==5:

@@ -57,8 +57,14 @@ init python:
         # Resolve before durability loss can break the weapon on this hit.
         family = strike_family(battle.units[battle.actor])
         before = {key: (unit["hp"], unit["mp"]) for key, unit in battle.units.items()}
+        # Resolution mutates these fields before the approach is shown.
+        before_pose = {key: dict(hp=u["hp"], effects=dict(u["effects"]),
+                                 charging=u.get("charging"), arm=u.get("arm"),
+                                 barrier=u.get("barrier",0), blessings=dict(u.get("blessings",{})))
+                       for key, u in battle.units.items()}
         if battle.selection:
             battle.selection = (None, battle.selection[1])
+        support = battle.support_kind(command[0]) if command else None
         battle.outcome = None
         battle.resource_changes = []
         try:
@@ -79,6 +85,8 @@ init python:
         if action=="forgebreaker":
             family = "hammer"
         strike = "audio/sfx/strikes/{}_{}.ogg".format(family,physical) if physical in battle_motion else None
+        if strike:
+            strike = monster_cue(battle.units[actor], "attack") or strike
         approach, hold, windup, backswing, distance, shake = battle_motion.get(
             physical, (0, battle_visual_timing["effect"], 0, 0, 0, battle_motion["normal"][-1]))
         dx = dy = back_x = back_y = 0
@@ -122,7 +130,8 @@ init python:
             return used
         if not reactions:
             hold = battle_visual_timing["feedback"]
-        battle.visual = dict(actor=actor, action=command[0] if command else action, target=target, before=before, impact=False,
+        battle.visual = dict(actor=actor, action=command[0] if command else action, target=target, before=before, before_pose=before_pose, impact=False,
+                             support=support, resolved=action,
                              approach=approach, hold=hold, windup=windup, strike=strike, result=result,
                              contact=bool(approach and result not in ("miss","evade")),
                              dx=dx, dy=dy, back_x=back_x, back_y=back_y, shake=shake,

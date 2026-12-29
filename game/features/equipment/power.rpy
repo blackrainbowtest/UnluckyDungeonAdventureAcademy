@@ -321,6 +321,7 @@ init python:
             unit["stats"][key] = max(0,unit["stats"][key]+after.get(key,0)-before.get(key,0))
         if not gear_instances[serial]["durability_current"]:
             renpy.notify(_("Экипировка сломалась"))
+            action_cue("shield_break" if kind == "guard" else "broken")
         delta_hp = after.get("max_hp",0)-before.get("max_hp",0)
         if owner!="nyra":
             delta_hp += 5*(after.get("vit",0)-before.get("vit",0))

@@ -55,6 +55,10 @@ screen shop_purchase_dialog(items, prices, total, confirm_id, purchase):
         use shop_purchase_summary(items, prices, total, confirm_id, [purchase, back], back)
 
 screen academy_shop(expedition=False, cafeteria=False, initial_feedback=None, guided_lunch=False, forge_vendor=False, morvel=False):
+    if not (cafeteria or forge_vendor or morvel):
+        on "show" action Function(shop_audio, True, _update_screens=False)
+        on "hide" action Function(shop_audio, False, _update_screens=False)
+        on "replaced" action Function(shop_audio, False, _update_screens=False)
     modal True
     zorder 150
     key "game_menu" action (Function(tutorial_focus_miss, "academy_shop", "academy_buy_student_lunch") if guided_lunch else Return())

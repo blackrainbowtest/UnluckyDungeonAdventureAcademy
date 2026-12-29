@@ -25,6 +25,7 @@ label training_dungeon_entry:
             jump academy_location
 
     show screen hud(story_mode=True, location_title=_("Учебное подземелье"))
+    $ dungeon_ambience("cave")
     scene training_dungeon_bg
     show nyra curious at nyra_courtyard_position
     show screen training_dungeon_map
@@ -36,6 +37,7 @@ label training_dungeon_entry:
 
 label training_dungeon_explore:
     $ training_room = training_dungeon_rooms[training_run["room"]]
+    $ dungeon_ambience(dungeon_room_sound(training_room))
     $ training_background = "images/locations/dungeons/{}.webp".format(training_room["background"])
     scene expression location_backdrop(training_background, training_room["name"], fallback="images/locations/training_dungeon.webp")
     $ poke_enter("training",training_run["room"])
@@ -144,6 +146,7 @@ label training_dungeon_defeat:
     jump academy_location
 
 label training_show_grounds:
+    $ dungeon_ambience()
     $ exit_scene_sprites()
     scene expression day01_background("training_grounds", "Тренировочная площадка")
     return

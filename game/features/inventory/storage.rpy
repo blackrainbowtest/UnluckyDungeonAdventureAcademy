@@ -18,8 +18,10 @@ init python:
         key = (tab,index)
         if key in batch:
             del batch[key]
+            action_cue("cancel")
         else:
             batch[key] = slots[index]
+            action_cue("confirm")
         sheet["inventory_selected"] = None
 
     def bag_transfer(sheet,selected,discard=False):
@@ -29,6 +31,7 @@ init python:
             slots = inventory["slots"][tab]
             if not 0<=i<len(slots) or slots[i]!=stack or not bag_movable(stack):
                 renpy.notify(_("Содержимое изменилось. Выбери предметы заново."))
+                action_cue("error")
                 sheet.pop("batch",None)
                 return
         for (tab,i),stack in selected.items():

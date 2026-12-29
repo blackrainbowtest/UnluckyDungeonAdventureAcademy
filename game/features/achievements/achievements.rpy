@@ -77,6 +77,7 @@ init 1 python:
             achievement_levels[achievement_id] = rank
             if notify:
                 _queue_notification((achievement_id, rank))
+                action_cue("achievement", "result_fx")
 
     def achievement_event(event, subject=None, amount=1):
         if amount <= 0:

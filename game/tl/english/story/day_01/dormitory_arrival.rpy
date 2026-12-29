@@ -139,65 +139,53 @@ translate english day_01_meet_momo_a3164b4c:
 # game/story/day_01/dormitory_arrival.rpy:73
 translate english day_01_meet_momo_1c737f1a:
 
-    # momo "Ха-ха-ха!"
-    momo "Ha-ha-ha!"
+    # "Момо прикрывает рот ладонями. Уши всё равно трясутся от смеха."
+    "Momo covers her mouth. Her ears still shake with laughter."
 
 # game/story/day_01/dormitory_arrival.rpy:75
 translate english day_01_meet_momo_f99bca4a:
 
-    # nyra "Ты давно здесь живёшь?"
-    nyra "How long have you lived here?"
+    # nyra "И часто ты тут караулишь новеньких?"
+    nyra "Do you lie in wait for every new arrival?"
 
 # game/story/day_01/dormitory_arrival.rpy:77
 translate english day_01_meet_momo_7e847f89:
 
-    # momo "Уже достаточно, чтобы знать каждый уголок этого общежития!"
-    momo "Enough to know every corner of the house!"
-
-# game/story/day_01/dormitory_arrival.rpy:78
-translate english day_01_meet_momo_3346fe88:
-
-    # momo "Хочешь, я тебе всё покажу?"
-    momo "Do you want me to show you?"
+    # momo "С обеда. Я три раза сбегала к воротам. А ты где была?"
+    momo "Since lunch. I ran down to the gates three times. Where were you?"
 
 # game/story/day_01/dormitory_arrival.rpy:79
 translate english day_01_meet_momo_88fcc823:
 
-    # nyra "Правда? Тебе не трудно?"
-    nyra "You're okay with that?"
-
-# game/story/day_01/dormitory_arrival.rpy:81
-translate english day_01_meet_momo_5a9f2e27:
-
-    # momo "Конечно нет!"
-    momo "Of course not!"
+    # nyra "Знакомилась с местностью. Мы уже на «ты»."
+    nyra "Getting to know the grounds. We’re very close now."
 
 # game/story/day_01/dormitory_arrival.rpy:83
 translate english day_01_meet_momo_6f267c2b:
 
-    # momo "Я официально назначаю себя твоим персональным экскурсоводом!"
-    momo "I'm officially making myself your personal tour guide!"
+    # momo "Тогда веди меня в свою комнату!"
+    momo "Then lead the way to your room!"
 
 # game/story/day_01/dormitory_arrival.rpy:85
 translate english day_01_meet_momo_6e8e67e3:
 
-    # nyra "Тогда я в твоём распоряжении."
-    nyra "Then I'm at your disposal."
+    # nyra "…Слушай, а можно я просто пойду за тобой?"
+    nyra "…How about I just follow you?"
 
 # game/story/day_01/dormitory_arrival.rpy:87
 translate english day_01_meet_momo_2aaf7972:
 
-    # momo "Отлично! Следуй за мной!"
-    momo "All right, follow me!"
+    # "Момо подхватывает Найру под руку."
+    "Momo hooks her arm through Nyra’s."
 
 # game/story/day_01/dormitory_arrival.rpy:88
 translate english day_01_meet_momo_d7fec4f2:
 
-    # momo "И постарайся не потеряться!"
-    momo "And try not to get lost!"
+    # momo "Теперь не потеряешься."
+    momo "Now you can’t get lost."
 
 # game/story/day_01/dormitory_arrival.rpy:90
 translate english day_01_meet_momo_a997ec58:
 
-    # nyra "Почему сегодня все мне это говорят?.."
-    nyra "Why is everyone telling me this today?"
+    # nyra "А тебе кто сказал?!"
+    nyra "Who told you?!"

@@ -5,11 +5,11 @@ define growth_roles = {
     "tank": (_("Танк"), "def", "vit", "mdef", 3),
     "duelist": (_("Дуэлянт"), "atk", "spd", "eva", 5),
 }
-define companion_roles = {"momo":"duelist", "aurelia":"mage", "ironclad":"tank"}
+define companion_roles = {"momo":"duelist", "aurelia":"mage", "ironclad":"tank", "embertail":"fighter"}
 define growth_initial = (4, 2, 1)
 define growth_skill_cap = 20
 default companion_progress = {key:dict(level=1, exp=0, free_points=6, assigned={}) for key in companion_roles}
-default character_skill_points = {"nyra":1, "momo":1, "aurelia":1, "ironclad":1}
+default character_skill_points = {"nyra":1, "momo":1, "aurelia":1, "ironclad":1, "embertail":1}
 default character_skill_ranks = {}
 
 init python:
@@ -126,6 +126,10 @@ init python:
             for key,n in stats.items():
                 record["assigned"][key] = record["assigned"].get(key,0)+n
             record["free_points"] -= sum(stats.values())
+        if any(skills.values()):
+            action_cue("unlock" if any(n and not character_skill_ranks.get(k) for k,n in skills.items()) else "skill")
+        elif any(stats.values()):
+            action_cue("points")
         for key,n in skills.items():
             character_skill_ranks[key] = character_skill_ranks.get(key,0)+n
         character_skill_points[owner] -= sum(skills.values())

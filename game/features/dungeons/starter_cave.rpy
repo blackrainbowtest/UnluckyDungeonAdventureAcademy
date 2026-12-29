@@ -407,6 +407,9 @@ init python:
                 amount = items.get(item_id,0)
         starter_cave_state["findings"][finding_id] = "depleted"
         drops = {item_id:amount} if tool else dict(items)
+        art = finding.get("art_name", finding_id)
+        action_cue("ore" if tool else {"coin_purse":"purse", "travelers_skeleton":"bones",
+                                       "trapped_bundle":"bundle"}.get(art), "item_fx")
         starter_cave_run["room_items"] = starter_cave_run.get("room_items",0)+sum(drops.values())
         if gold:
             inventory_gain_gold(gold)

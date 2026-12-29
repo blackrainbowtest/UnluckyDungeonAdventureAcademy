@@ -3,7 +3,7 @@ default squad_battle_rewards = ()
 
 default squad_command_used = False
 
-label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, support, background_kind=None, roster=None, reward_kind=None, patron=None):
+label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, support, background_kind=None, roster=None, reward_kind=None, patron=None, arena_art=None):
     $ squad_battle = SquadCombat(monster_id, starting_hp, difficulty, route_risk, support, roster=roster, adaptive=reward_kind not in ("training","story","sewer") and background_kind != "beginner_forest_stream" and not (reward_kind=="web" and difficulty==1))
     $ squad_battle.apply_prepared_tonics()
     $ squad_battle.spoils = RoomRewards(reward_kind,difficulty,patron) if reward_kind else None
@@ -12,10 +12,12 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
         if mimic_targets:
             $ squad_battle.add_effect(renpy.random.choice(mimic_targets), "tentacles")
     $ squad_battle.background_kind = background_kind
-    $ squad_battle.background_file = battle_location_background(background_kind)
+    $ squad_battle.background_file = arena_art or battle_location_background(background_kind)
     call dungeon_hide_expedition_scene from dungeon_after_hiding_expedition_scene
     $ squad_previous_quick_menu = quick_menu
     show screen squad_battle_backdrop(squad_battle)
+    $ action_cue("boss" if background_kind == "boss_room" or monster_id in ("forest_queen", "vishap") else "start", "result_fx")
+    $ battle_pulse(squad_battle)
     show screen squad_battle_scene(squad_battle)
     window hide None
     while not squad_battle.result():
@@ -51,7 +53,11 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
                 $ battle_steps(background_kind, squad_battle.visual)
                 $ renpy.pause(squad_battle.visual["approach"], hard=True, checkpoint=False)
             $ squad_battle.visual["impact"] = True
-            $ combat_impact_fx(squad_battle.visual)
+            $ status_played = combat_status_cue(squad_battle, squad_battle.visual)
+            $ battle_pulse(squad_battle)
+            if not hit_detail(squad_battle, squad_battle.visual) and (not status_played or squad_battle.visual["action"] not in ("heal", "spell", "talent")):
+                $ combat_impact_fx(squad_battle.visual)
+            $ monster_reaction_fx(squad_battle, squad_battle.visual)
             $ renpy.pause(squad_battle.visual["hold"], hard=True, checkpoint=False)
         $ squad_battle.visual = None
         if squad_turn_used:
@@ -62,7 +68,10 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
             if falling_drops:
                 play sound "audio/sfx/treasure_fall.wav"
                 call screen room_fall(falling_drops)
+    $ battle_pulse()
     $ squad_outcome = squad_battle.result()
+    if squad_outcome in ("victory", "defeated"):
+        $ action_cue(squad_outcome, "result_fx")
     $ achievement_unfinished_battle(squad_battle, squad_outcome)
     $ squad_defeated_support = squad_battle.finish(squad_outcome)
     $ squad_battle_rewards = squad_defeated_support if squad_outcome == "victory" else ()
@@ -82,13 +91,18 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
     return squad_outcome
 
 label dungeon_combat(monster_id, starting_hp=None, difficulty=1, route_risk=None, support=(), background_kind=None, roster=None, reward_kind=None, patron=None):
+    # Story encounters share one combat camera angle from preview to victory.
+    $ renpy.dynamic("arena_art")
+    $ arena_art = None
+    if reward_kind == "story":
+        $ arena_art = battle_location_background(background_kind) or squad_battle_backgrounds.get(background_kind)
     # Regular cave, web and training encounters already show the leader on the map.
     if reward_kind in ("patrol", "story", "field", "sewer"):
         window hide None
-        show screen dungeon_encounter_glimpse(monster_id, background_kind, reward_kind)
+        show screen dungeon_encounter_glimpse(monster_id, background_kind, reward_kind, arena_art)
         pause 1.2
         hide screen dungeon_encounter_glimpse
     $ squad_battle_rewards = ()
     $ combat_pickpockets = ()
-    call dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, support, background_kind, roster, reward_kind, patron) from dungeon_after_squad_combat
+    call dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, support, background_kind, roster, reward_kind, patron, arena_art) from dungeon_after_squad_combat
     return _return

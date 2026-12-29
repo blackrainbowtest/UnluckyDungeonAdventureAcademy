@@ -193,6 +193,8 @@ init python:
                 return support_targets(self,self.units[self.actor],kind)
             if action in squad_attack_actions:
                 return [unit for unit in self.living("enemy") if action != "part" or unit["arm"]]
+            if action in combat_throws:
+                return self.living("enemy")
             if action in tonic_items:
                 return self.living("ally")
             if action == "heal" or action in squad_potion_actions:
@@ -230,7 +232,7 @@ init python:
         def action_pool(self, action):
             if action in squad_main_actions:
                 return "main"
-            if action in squad_skill_actions or action in squad_potion_actions or action == "inventory_use":
+            if action in squad_skill_actions or action in squad_potion_actions or action in combat_throws or action == "inventory_use":
                 return "bonus"
             return None
 
@@ -258,6 +260,8 @@ init python:
                 return actor["key"] == "nyra" and not actor["used_talent"]
             if action == "forgebreaker":
                 return actor["key"] == "ironclad" and not actor.get("used_forgebreaker", False) and bool(self.targets(action))
+            if action in combat_throws:
+                return inventory_has(action) and bool(self.targets(action))
             if action in squad_potion_actions:
                 return inventory_has(squad_potion_actions[action][0]) and bool(self.targets(action))
             if action == "part":
@@ -533,7 +537,7 @@ init python:
                 self.end_ally_turn(actor)
                 return True
             target = None if action == "inventory_use" else self.units.get(target_key)
-            if (action in squad_attack_actions or action == "heal" or action in squad_potion_actions) and target not in self.targets(action):
+            if (action in squad_attack_actions or action == "heal" or action in squad_potion_actions or action in combat_throws) and target not in self.targets(action):
                 return False
             if aim_part and not self.can_aim_part(action, target):
                 return False
@@ -559,6 +563,24 @@ init python:
                     spell_cleanse(target)
                 restored = self.change(target, "hp", 8 + 3 * self.stat(actor, "matk") // 2 + light_bonus)
                 self.note(_("{target}: восстановлено {amount} HP."), target=target["name"], amount=restored)
+            elif action in combat_throws:
+                if potion_index is None:
+                    if not inventory_remove(action):
+                        return False
+                else:
+                    slots = inventory["slots"]["resources"]
+                    if not 0 <= potion_index < len(slots) or not slots[potion_index] or slots[potion_index][0] != action:
+                        return False
+                    inventory_remove_at(slots, potion_index)
+                damage = combat_throws[action][2]
+                dealt = -self.change(target, "hp", -damage)
+                if action == "iron_bomb":
+                    for nearby in self.adjacent_enemies(target):
+                        dealt -= self.change(nearby, "hp", -(damage // 2))
+                elif action == "venom_flask" and target["hp"]:
+                    self.add_effect(target, "poison")
+                self.outcome = (action, target["key"], "hit")
+                self.note(_("{item} · {target} · всего урона {amount}"), item=forge_item_name(action), target=target["name"], amount=dealt)
             elif action in tonic_items:
                 traits = inventory_take_potion(action,potion_index)
                 if not traits:

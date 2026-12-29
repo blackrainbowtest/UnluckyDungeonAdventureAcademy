@@ -119,6 +119,7 @@ init python:
             "state": "accepted", "period": quest_period(definition, now), "progress": {},
             "deadline": now + duration if duration else None,
         })
+        action_cue("accepted")
         renpy.retain_after_load()
 
     def quest_begin_story(quest_id, track=True):
@@ -144,6 +145,8 @@ init python:
         for index in range(len(quest_definitions[quest_id]["objectives"])):
             run["progress"][index] = quest_progress(quest_id, index, run)
         run["state"] = state
+        if state in ("claimed", "failed"):
+            action_cue(state, "quest_fx")
 
     def quest_can_cancel(quest_id):
         definition = quest_definitions[quest_id]
@@ -281,6 +284,8 @@ init python:
                 if count >= required:
                     continue
                 run["progress"][index] = min(required, count + amount)
+                if not renpy.music.is_playing(channel="notice_fx"):
+                    action_cue("journal", volume=.35)
 
     def quest_visit(location_id):
         global quest_last_location

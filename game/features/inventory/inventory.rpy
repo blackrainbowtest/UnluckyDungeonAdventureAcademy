@@ -238,7 +238,7 @@ init python:
             return inventory_use_tool(item_id, slot_index=slot_index) is not None
         return inventory_remove(item_id)
 
-    def inventory_consume_food(item_id, slot_index=None, eater="nyra", battle=None):
+    def inventory_consume_food(item_id, slot_index=None, eater="nyra", battle=None, play_audio=True):
         item = item_database.get(item_id, {})
         if not item.get("edible"):
             return False
@@ -258,6 +258,8 @@ init python:
             inventory_remove_at(slots, slot_index)
         elif not inventory_take_portion(item_id, slot_index):
             return False
+        if play_audio:
+            meal_fx(item_id)
         satiety_change(eater, food_satiety_points(item_id))
         if eater == "nyra":
             player_apply_food(food_bonuses(item_id, quality))
@@ -280,6 +282,7 @@ init python:
         while len(slots) <= target:
             slots.append(None)
         slots[source], slots[target] = slots[target], slots[source]
+        action_cue("move")
         return True
 
 init python:
@@ -290,4 +293,5 @@ init python:
             if 0 <= i < len(slots) and slots[i] and slots[i][0] == key:
                 stack = slots[i]
                 inventory_remove_at(slots,i)
+                item_fx("drink" if key == "energy_drink" else "potion")
                 return stack[2] if len(stack)>2 else (100,0,0)

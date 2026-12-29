@@ -1,5 +1,6 @@
 define web_reinforcements = ("cave_moth","beetle","venom_spider")
 default web_wave = 0
+default web_boss_entered = False
 default web_cache = []
 define web_waves = (
     ("silk_spider",),
@@ -72,6 +73,7 @@ screen web_route():
             textbutton _("Открыть сумку") style "modal_action_button" action Show("nyra_character_sheet",initial_tab="inventory")
 
 label web_enter:
+    $ web_boss_entered = False
     if world_state["current_location"]!="beginner_forest" or web_stage not in ("hunt","done","loot"):
         jump academy_location
     if web_wave==4 and not web_cache:
@@ -92,6 +94,7 @@ label web_enter:
     jump web_route_loop
 
 label web_route_loop:
+    $ renpy.music.stop(channel="forest_air", fadeout=.45)
     if web_wave<2:
         scene beginner_forest_bg
     else:
@@ -102,6 +105,11 @@ label web_route_loop:
         $ web_collect()
         jump web_route_loop
     if _return=="fight":
+        if web_wave == len(web_waves)-1 and not web_boss_entered:
+            call screen dungeon_boss_warning()
+            if not _return:
+                jump web_route_loop
+            $ web_boss_entered = True
         $ web_pack_ids = web_waves[web_wave]
         if web_difficulty>1:
             $ web_pack_ids += (renpy.random.choice(web_reinforcements),)
@@ -113,6 +121,7 @@ label web_route_loop:
         if player["hp"]<=0:
             $ change_player_hp(1-player["hp"])
         nyra "Отходим. Теперь хотя бы знаем, где заканчивается безопасная тропа."
+    $ web_boss_entered = False
     $ calendar_advance_hour()
     $ outings_since_shower += 1
     jump academy_location

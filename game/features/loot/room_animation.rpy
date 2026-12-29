@@ -258,7 +258,9 @@ screen treasure_collect(items,received):
 label room_open(items):
     if items:
         window hide None
-        play sound "audio/sfx/treasure_burst.wav"
+        $ best_drop_rank = max((power_rank(item) for item in items if item in item_database), default=0)
+        if not action_cue(power_ranks[best_drop_rank], "item_fx"):
+            play sound "audio/sfx/treasure_burst.wav"
         call screen treasure_burst(items)
         call screen treasure_summary(items)
     return

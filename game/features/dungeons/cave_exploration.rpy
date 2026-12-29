@@ -67,9 +67,10 @@ init 2 python:
             return False
         damage = state.setdefault("door_damage",{})
         damage[dest] = damage.get(dest,0) + strength
-        game_fx("mine")
         if cave_door_hp(dest)[0] > 0:
+            event_fx("door_hit")
             return False
+        event_fx("door_break")
         lockpicking_unlock(state["locks"],dest)
         return True
 

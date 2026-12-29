@@ -152,6 +152,7 @@ init python:
         inventory_spend_gold(quote)
         gear_instances[serial]["durability_current"] = equipment_max_durability(stack)
         player_sync_mana_capacity()
+        forge_fx("snip" if stack[0] in sewing_recipes else "blow")
         return _("Прочность восстановлена.")
 
     def forge_begin(item_id, repair_serial, materials, fuel_count, automatic=False):
@@ -210,6 +211,7 @@ init python:
                 slots = inventory["slots"]["equipment"]
                 slots[slots.index(old)] = (key,1,job.base_serial)
                 gear_install(job.base_serial,data)
+                action_cue("upgrade", "item_fx")
                 player_sync_mana_capacity()
             elif not inventory_add(key,instance=data):
                 return _("В сумке нет места для готового предмета.")
@@ -224,6 +226,7 @@ init python:
         if not data:
             return _("Работа не удалась. Материалы израсходованы.")
         craft_result = data
+        forge_fx("snip" if key in sewing_recipes else "quench")
         xp = craft_record(craft_skill(key),key,q,getattr(job,"automatic",False),plan["difficulty"] if plan else None)
         nyra_adventure_stats["equipment_forged"] = achievement_forged()+1
         forge_completed[key] = True
@@ -314,6 +317,7 @@ init python:
             slots[:] = before
             renpy.notify(_("В сумке нет места для результата."))
             return
+        forge_fx("brew")
         stage = craft_stage(score,True,errors)
         xp = craft_record("alchemy",item_id,stage["score"],automatic,difficulty=1.25 if item_id in alchemy_variants else 1.)
         renpy.retain_after_load()
@@ -347,6 +351,7 @@ init python:
 
     def forge_select_work(bench, item_id, serial=None):
         global craft_level
+        workshop_room("sewing" if item_id in sewing_recipes else "forge")
         craft_level = craft_limits(item_id)[0] if item_id else 1
         bench.update(item=item_id, serial=serial, picker=None, fuel=0, materials=[(None, 0)] * 3)
 

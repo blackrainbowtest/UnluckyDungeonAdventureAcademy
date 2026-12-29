@@ -49,6 +49,8 @@ init python:
             renpy.restart_interaction()
 
 screen nyra_inventory(tutorial_food=None):
+    on "show" action Function(action_cue, "bag_open", _update_screens=False)
+    on "hide" action Function(action_cue, "bag_close", _update_screens=False)
     modal True
     zorder 150
     use nyra_character_sheet_content("inventory", "nyra_inventory", tutorial_food)
@@ -90,6 +92,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                 selected (tab == category)
                 sensitive (not tutorial_food or category == "resources")
                 action [
+                    Play("notice_fx", "audio/cues/tab.ogg") if renpy.loadable("audio/cues/tab.ogg") else NullAction(),
                     SetDict(sheet, "inventory_category", category),
                     SetDict(sheet, "inventory_selected", None),
                 ]
@@ -295,7 +298,11 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                                 text _("Подействует в следующем бою.") size 30 color "#FFD992"
                             if battle is not None:
                                 $ potion = next((key for key, spec in squad_potion_actions.items() if spec[0] == item_id), None)
-                                if potion:
+                                if item_id in combat_throws:
+                                    $ use_label = _("Выбрать врага")
+                                    $ usable = battle.available(item_id)
+                                    $ use_item = Show("inventory_give", item_id=item_id, slot=selected, sheet=sheet, owner=owner, battle=battle, potion=item_id)
+                                elif potion:
                                     $ usable = battle.available(potion) and battle.units["nyra"] in battle.targets(potion)
                                     $ use_item = [Hide(owner), Return((potion, "nyra", False, selected))]
                                 elif item.get("edible") or item_id == "energy_drink":
@@ -409,20 +416,24 @@ screen inventory_give(item_id, slot, sheet, owner, battle, potion):
     zorder 260
     key "game_menu" action Hide("inventory_give")
     add Solid("#0D0619D9")
-    $ party = inventory_party(battle)
+    default aim = None
+    $ hostile = item_id in combat_throws
+    $ party = [u["key"] for u in battle.living("enemy")] if hostile else inventory_party(battle)
+    $ width = min(350, 2340 // max(1, len(party)))
+    $ edge = min(248, width - 16)
     frame:
-        align (.5, .5)
+        align (.5, 1.0 if battle is not None else .5)
         background opaque_panel
-        padding (72, 62)
+        padding (48, 24)
         vbox:
-            spacing 30
+            spacing 14
             xalign .5
-            text _("Кому дать?") size 52 color "#FFD992" xalign .5
+            text (_("В кого бросить?") if hostile else _("Кому дать?")) size 52 color "#FFD992" xalign .5
             text renpy.translate_string(item_database[item_id]["name"]) size 38 color "#FFF1DA" xalign .5
             if item_id in tonic_items and battle is None:
                 text _("Усиление сработает в следующем бою героя.") size 31 color "#CDB8E4" xalign .5
             hbox:
-                spacing 22
+                spacing 10
                 xalign .5
                 for member in party:
                     $ meter, allowed = inventory_recipient(item_id, member, battle)
@@ -434,17 +445,22 @@ screen inventory_give(item_id, slot, sheet, owner, battle, potion):
                         $ give = [Hide("inventory_give")] + ([Hide(owner)] if owner else []) + [Return(command)]
                     button:
                         id ("give_to_"+member)
-                        xysize (350, 410)
-                        background Solid("#352644")
+                        xysize (width, 448)
+                        padding (0, 0)
+                        background Solid("#79542B" if hostile and aim == member else "#352644")
                         hover_background Solid("#634475")
                         insensitive_background Solid("#251E30")
                         sensitive allowed
-                        action give
+                        action (SetScreenVariable("aim", member) if hostile else give)
                         vbox:
                             align (.5, .5)
                             spacing 13
-                            add Transform(character_portrait(member), xysize=(208,208), fit="contain", alpha=1.0 if allowed else .5) xalign .5
-                            text squad_display_name(member) size 34 color "#FFE4AA" xalign .5
+                            $ face = combat_portrait("enemy", battle.units[member]["entity"]) if hostile else character_portrait(member)
+                            add Transform(face, xysize=(edge,edge), fit="contain", alpha=1.0 if allowed else .5) xalign .5
+                            if hostile:
+                                text ("№ " + str(int(member.split("_")[-1])+1)) size 30 color "#FFE4AA" xalign .5
+                            else:
+                                text squad_display_name(member) size 34 color "#FFE4AA" xalign .5
                             if meter:
                                 $ title, current, maximum, tint = meter
                                 $ symbol = "images/items/small/bread.webp" if item_database[item_id].get("edible") else combat_symbol("effects",title.lower())
@@ -454,14 +470,24 @@ screen inventory_give(item_id, slot, sheet, owner, battle, potion):
                                     add Transform(symbol,xysize=(46,46),fit="contain")
                                     bar:
                                         yalign .5
-                                        xysize (234, 20)
+                                        xysize (width - 76, 20)
                                         value current
                                         range max(1, maximum)
                                         left_bar Solid(tint)
                                         right_bar Solid("#140E20")
-                                text "[title]  [current] / [maximum]" size 29 color tint xalign .5
+                                text "[title]  [current] / [maximum]" size (26 if width < 300 else 29) color tint xalign .5
                             elif allowed:
                                 add Transform(combat_symbol("effects","tonic_"+tonic_catalog[item_id][0]),xysize=(56,56),fit="contain") xalign .5
                             elif not allowed:
                                 text (_("Уже подготовлено") if inventory_vitals(member, battle)["hp"] else _("Без сознания")) size 27 color "#BEACC8" xalign .5
-            textbutton _("Назад") style "modal_action_button" xalign .5 action Hide("inventory_give")
+            hbox:
+                xalign .5
+                spacing 30
+                textbutton _("Назад") style "modal_action_button" action Hide("inventory_give")
+                if hostile:
+                    if aim in party:
+                        text battle.units[aim]["name"] size 34 color "#FFD992" yalign .5 substitute False
+                    textbutton _("Бросить"):
+                        style "modal_primary_button"
+                        sensitive (aim in party and battle.available(item_id))
+                        action ([Hide("inventory_give")] + ([Hide(owner)] if owner else []) + [Return((item_id, aim, False, slot))])

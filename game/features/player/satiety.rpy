@@ -5,6 +5,7 @@ define satiety_hungry = 50
 define satiety_day_loss = 50
 define satiety_expedition_day_loss = 60
 define satiety_stats = {
+    "embertail": ("atk", "spd", "matk"),
     "nyra": ("atk", "matk", "vit"),
     "momo": ("atk", "spd", "eva"),
     "aurelia": ("matk", "mdef", "mana"),
@@ -50,6 +51,7 @@ init python:
         day = calendar_elapsed_days()
         if satiety_value() < satiety_hungry and (nyra_hunger_notice_day is None or day - nyra_hunger_notice_day >= 2):
             nyra_hunger_notice_day = day
+            hunger_fx()
             renpy.notify(hunger_notification)
 
 screen hunger_toast():
@@ -68,6 +70,8 @@ screen hunger_toast():
 define auto_meal_threshold = 20
 default companion_food_bonuses = {}
 default meal_dialogues = []
+default meal_sound_played = False
+default next_hunger_sound = 0.0
 default hungry_waiting = set()
 
 init python:
@@ -114,7 +118,7 @@ init python:
             return False
         points, quality, index = best
         food = slots[index][0]
-        if not inventory_consume_food(food, index, owner):
+        if not inventory_consume_food(food, index, owner, play_audio=False):
             return False
         hungry_waiting.discard(owner)
         meal_dialogues.append((owner, food, satiety_value(owner)))
@@ -127,7 +131,19 @@ init python:
             if owner in hungry_waiting:
                 auto_meal(owner)
 
+    def hunger_fx(eating=False):
+        global next_hunger_sound
+        now = renpy.get_game_runtime()
+        if now >= next_hunger_sound:
+            event_fx("hungry", channel="hunger_event")
+            next_hunger_sound = now + 75.0
+        if eating:
+            sound_path = "audio/sfx/ud_drink.ogg" if meal_is_liquid(meal_dialogues[0][1]) else "audio/events/crunch.ogg"
+            renpy.music.queue(sound_path, channel="hunger_event", loop=False, relative_volume=.72)
+
     def dismiss_meal():
+        global meal_sound_played
+        meal_sound_played = False
         if meal_dialogues:
             meal_dialogues.pop(0)
 
@@ -138,13 +154,17 @@ screen party_meal_notice():
     modal (bool(meal_dialogues) and not main_menu and not _menu and squad_battle is None and not momo_morning_stage)
     if not main_menu and not _menu and squad_battle is None and not momo_morning_stage:
         if meal_dialogues:
+            if not meal_sound_played:
+                timer 0.01 action [SetVariable("meal_sound_played", True), Function(hunger_fx, True)]
             use meal_dialogue
         elif hungry_waiting and renpy.get_screen("hud") and any(stack and food_satiety_points(stack[0]) and not item_database[stack[0]].get("quest_locked") for stack in inventory["slots"]["resources"]):
             timer 0.15 action Function(retry_hungry_party)
+        elif renpy.get_screen("hud") and any(satiety_value(k) < auto_meal_threshold for k in ("nyra",) + tuple(squad_members) if k):
+            timer 12.0 repeat True action Function(hunger_fx, _update_screens=False)
 
 screen meal_dialogue():
     $ eater, food, fullness = meal_dialogues[0]
-    $ lines = {"nyra": _("Эй! Я уже собственный хвост за булочку приняла. Поела сама. Всё равно дуюсь."), "momo": _("Я так громко урчала, а ты даже не заметила! Всё, я сама нашла обед."), "aurelia": _("Я, конечно, умею поститься. Но сегодня мы об этом не договаривались! Пришлось самой взять еду."), "ironclad": _("Слышала грохот? Это мой живот, а не наковальня. Обед я уже взяла сама.")}
+    $ lines = {"embertail": _("Я чуть меч не откусила! Взяла перекус из сумки."), "nyra": _("Эй! Я уже собственный хвост за булочку приняла. Поела сама. Всё равно дуюсь."), "momo": _("Я так громко урчала, а ты даже не заметила! Всё, я сама нашла обед."), "aurelia": _("Я, конечно, умею поститься. Но сегодня мы об этом не договаривались! Пришлось самой взять еду."), "ironclad": _("Слышала грохот? Это мой живот, а не наковальня. Обед я уже взяла сама.")}
     $ summary = renpy.translate_string(_("Из сумки · {} ×1   •   Сытость {}%")).format(renpy.translate_string(item_database[food]["name"]), fullness)
     key "game_menu" action Function(dismiss_meal)
     add Solid("#120B1F88")

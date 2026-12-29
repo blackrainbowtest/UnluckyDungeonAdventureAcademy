@@ -54,6 +54,8 @@ init python:
                 return None
         elif not inventory_take_portion(item_id):
             return None
+        else:
+            meal_fx(item_id)
         affinity = character_food_affinity(npc_id, item_id)
         character_note_food(npc_id, item_id, affinity)
         line = character_food_reply(npc_id, item_id, affinity)
@@ -90,10 +92,13 @@ init python:
         player_contacts.setdefault(npc_id, {})["friendship"] = current
         dates = npc_action_dates.setdefault(npc_id, {})
         dates[activity] = (game_calendar["day"], game_calendar["month"])
+        if activity == "gift":
+            action_cue("gift", "gift_fx", .42)
         if activity == "talk":
             quest_event("talk", npc_id)
         if current != previous:
             achievement_event("friendship", npc_id)
+            action_cue("friend" if current > previous else "dislike")
             renpy.show_screen("character_relationship_change", current - previous)
 
     def character_friendship_delta(npc_id, amount):

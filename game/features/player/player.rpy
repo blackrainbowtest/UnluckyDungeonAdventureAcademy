@@ -199,6 +199,7 @@ init python:
 
         player["exp"] = player.get("exp", 0) + amount
         points = _apply_player_levels()
+        action_cue("level" if points else "xp", volume=.65 if points else .35)
         if points:
             achievement_event("level")
         return amount, points

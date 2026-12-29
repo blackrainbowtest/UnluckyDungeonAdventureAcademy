@@ -233,6 +233,7 @@ init python:
             edge = (min(a,b),max(a,b))
             if a != b and edge not in self.edges and len(self.edges)<16:
                 self.edges.append(edge)
+                forge_fx("link")
 
         def finish(self):
             if self.result and not self.settled:

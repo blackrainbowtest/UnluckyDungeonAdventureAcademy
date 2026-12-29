@@ -315,8 +315,9 @@ init python:
     def forge_tap(job):
         if renpy.get_screen_variable("finishing"):
             return
-        forge_fx("blow")
-        if job.hit():
+        finished = job.hit()
+        forge_fx("ring" if job.mark == 12 else "dull" if job.mark < 0 else "blow")
+        if finished:
             job.age = 0
             renpy.set_screen_variable("finishing",True)
 
@@ -480,7 +481,7 @@ screen academy_alchemy_bench():
                                     xsize 690
                                     xalign 1.
                                     selected (key==recipe)
-                                    action [SetScreenVariable("recipe",key),SetScreenVariable("filled",())]
+                                    action [Function(forge_fx, "vial"),SetScreenVariable("recipe",key),SetScreenVariable("filled",())]
                                     hbox:
                                         spacing 20
                                         use kitchen_item_picture(alchemy_variants[key][0] if key in alchemy_variants else key,118)
@@ -511,11 +512,11 @@ screen academy_alchemy_bench():
                     hbox:
                         spacing 12
                         for k,n in alchemy_recipes[recipe]:
-                            $ toggle = SetScreenVariable("filled",tuple(i for i in filled if i!=k) if k in filled else filled+(k,))
+                            $ toggle = [Function(forge_fx, "vial" if k in filled else "pour"), SetScreenVariable("filled",tuple(i for i in filled if i!=k) if k in filled else filled+(k,))]
                             use forge_input_slot("alchemy_slot_"+k, forge_item_name(k), k, n if k in filled and k in available else 0, n, inventory_ingredient_portions(k), toggle if k in available else None)
                     hbox:
                         spacing 18
-                        textbutton _("Автозаполнение") id "alchemy_fill" style "modal_action_button" action SetScreenVariable("filled",available)
+                        textbutton _("Автозаполнение") id "alchemy_fill" style "modal_action_button" action [Function(forge_fx, "pour") if available and set(filled) != set(available) else NullAction(), SetScreenVariable("filled",available)]
                         textbutton _("Докупить · +5%") style "modal_action_button" sensitive bool(market_alchemy_quote(recipe)) action Show("alchemy_order",recipe=recipe)
                     hbox:
                         spacing 18
@@ -537,7 +538,7 @@ screen academy_alchemy_bench():
                                 xsize 565
                                 selected (k in mixture)
                                 sensitive (inventory_ingredient_portions(k)>=portions)
-                                action SetScreenVariable("mixture",tuple(i for i in mixture if i!=k) if k in mixture else mixture+(k,))
+                                action [Function(forge_fx, "vial" if k in mixture else "pour"), SetScreenVariable("mixture",tuple(i for i in mixture if i!=k) if k in mixture else mixture+(k,))]
                     if experiment:
                         $ known = alchemy_known(experiment)
                         $ fee, block = recipe_access(experiment,True)

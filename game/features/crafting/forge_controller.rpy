@@ -3,7 +3,10 @@ label ironclad_workshop:
     $ forge_last_repair = False
     $ craft_level = 1
     while True:
+        $ workshop_room("forge")
         call screen forge_workshop(forge_last_repair)
+        if not _return or _return == "manage":
+            $ workshop_room("forge")
         if _return=="manage":
             call aw_manage
             jump ironclad_workshop
