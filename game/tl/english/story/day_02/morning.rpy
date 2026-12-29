@@ -44,7 +44,7 @@ translate english day_02_breakfast_at_counter_a6327632:
 translate english day_02_breakfast_at_counter_d2bed7bd:
 
     # "В инвентаре выбери хлеб с вареньем и нажми «Употребить»."
-    "Select the bread and jam in your inventory and tap “Use”."
+    "Select the bread and jam in your inventory and tap “Consume”."
 
 # game/story/day_02/morning.rpy:70
 translate english day_02_breakfast_eating_2b2183cf:

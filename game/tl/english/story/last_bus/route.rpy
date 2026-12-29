@@ -1,8 +1,8 @@
-# game/story/last_bus/route.rpy:24
+# game/story/last_bus/route.rpy:39
 translate english last_bus_3b151871:
 
-    # nyra "Уже утро. Первый рейс — и к Айронклад в гильдию."
-    nyra "It's morning, first flight to the Ironclad Guild."
+    # nyra "Рассвело. Если успею на первый рейс, застану Айронклад в гильдии."
+    nyra "Daylight. If I catch the first bus, I can still find Ironclad at the guild."
 
 # game/story/last_bus/route.rpy:27
 translate english last_bus_75b1281b:
@@ -28,29 +28,29 @@ translate english bus_train_11f50bf6:
     # nyra "Сначала бы отдышаться."
     nyra "I should catch my breath first."
 
-# game/story/last_bus/route.rpy:61
+# game/story/last_bus/route.rpy:80
 translate english bus_fight_16b0df33:
 
-    # nyra "Отходим вместе! Теперь я знаю, откуда ждать удара."
-    nyra "Now I know where to get hit."
+    # nyra "Все за мной! Дорогу назад я хоть с закрытыми глазами найду."
+    nyra "With me! I can find the way back with my eyes shut."
 
-# game/story/last_bus/route.rpy:67
+# game/story/last_bus/route.rpy:86
 translate english last_bus_5_4cbd0993:
 
-    # academy_director "За спасение тропы тебе полагается премия. А теперь познакомься с нашей новой рекордсменкой."
-    academy_director "You're entitled to a prize for saving the trail, and now meet our new record holder."
+    # academy_director "За тропу тебе премия. А за дверь я бы с тебя вычла. Твоя сестра чуть не снесла её, когда узнала, что ты вернулась."
+    academy_director "You’ve earned a bonus for clearing the trail. I ought to deduct the cost of the door. Your sister nearly took it off its hinges when she heard you were back."
 
-# game/story/last_bus/route.rpy:70
+# game/story/last_bus/route.rpy:89
 translate english last_bus_5_7da5fe79:
 
-    # nyra "Риот?! Ты здесь откуда?"
-    nyra "Where are you from?"
+    # nyra "Риот?! Ты как меня нашла?"
+    nyra "Riot?! How did you find me?"
 
-# game/story/last_bus/route.rpy:71
+# game/story/last_bus/route.rpy:91
 translate english last_bus_5_f1ea9832:
 
-    # riot "Вообще-то, старшая сестра, я тоже рада тебя видеть."
-    riot "Actually, big sister, it's good to see you, too."
+    # riot "Ты на каждом повороте оставляешь одну и ту же царапину. Иди сюда, дурочка."
+    riot "You leave the same little scratch at every turn. Come here, idiot."
 
 # game/story/last_bus/route.rpy:72
 translate english last_bus_5_d8efb314:
@@ -58,41 +58,41 @@ translate english last_bus_5_d8efb314:
     # "Риот так крепко обнимает Найру, что медаль оставляет на щеке отпечаток единицы."
     "Riot hugs Nyra so tightly that the medal stamps a number one on Nyra’s cheek."
 
-# game/story/last_bus/route.rpy:73
+# game/story/last_bus/route.rpy:94
 translate english last_bus_5_68bfb43c:
 
-    # riot "Заходи в спортзал. Побила рекорд по бегу и сломала секундомер. Или наоборот. Душ тоже открыт!"
-    riot "Go to the gym, break a running record and break a stopwatch, or vice versa."
+    # riot "Попробуй теперь от меня сбеги. У меня рекорд академии! Буду в спортзале. Там и душ уже починили."
+    riot "Try outrunning me now. I hold the academy record! I’ll be at the gym. They finally fixed the showers, too."
 
-# game/story/last_bus/route.rpy:75
+# game/story/last_bus/route.rpy:96
 translate english last_bus_5_9b6d693c:
 
-    # academy_director "Как закончите семейный совет, загляни в гильдию. В старой шахте пропала смена. Допуск на нормальную сложность я подписала."
-    academy_director "When you're done with the family council, check in with the guild, the old mine has lost its shift, and I've signed a permit for normal complexity."
+    # academy_director "Найра, в старой шахте пропала смена. В гильдии ждут тебя. Допуск на обычную сложность я подписала."
+    academy_director "Nyra, a whole shift went missing in the old mine. The guild’s waiting for you. I’ve signed your clearance for normal difficulty."
 
-# game/story/last_bus/route.rpy:78
+# game/story/last_bus/route.rpy:99
 translate english last_bus_5_670c16e0:
 
-    # liriel "Знаешь, как выглядит дно автобусного сиденья?"
-    liriel "Do you know what the bottom of a bus seat looks like?"
+    # liriel "Найра, ты когда-нибудь ездила в автобусе под сиденьем?"
+    liriel "Nyra, have you ever ridden a bus under a seat?"
 
-# game/story/last_bus/route.rpy:79
+# game/story/last_bus/route.rpy:100
 translate english last_bus_5_c8f11ff9:
 
-    # nyra "Боюсь спросить, откуда знаете вы."
-    nyra "I'm afraid to ask how you know."
+    # nyra "А что, так дешевле?"
+    nyra "Why, is it cheaper?"
 
-# game/story/last_bus/route.rpy:80
+# game/story/last_bus/route.rpy:101
 translate english last_bus_5_480ccb28:
 
-    # liriel "Я тоже не знаю. А она знает."
-    liriel "I don't know either, but she does."
+    # liriel "Для вашей королевы пауков кто-то оплатил целый рейс."
+    liriel "Someone paid for a whole bus to take your spider queen for a ride."
 
-# game/story/last_bus/route.rpy:83
+# game/story/last_bus/route.rpy:104
 translate english last_bus_5_34869cab:
 
-    # sylviel "Сильвиэль. Некромантка. Если вы закончили допрос мебели, взгляните в глаз королевы."
-    sylviel "Sylviel, necromancer, if you're done questioning the furniture, look into the Queen's eye."
+    # sylviel "Сильвиэль. Некромантка. Загляни королеве в глаз. У мёртвых прекрасная память на лица."
+    sylviel "Sylviel. Necromancer. Look into the queen’s eye. The dead have an excellent memory for faces."
 
 # game/story/last_bus/route.rpy:85
 translate english last_bus_5_990af316:
@@ -100,11 +100,11 @@ translate english last_bus_5_990af316:
     # "Доски ящика. Руки в чёрных рукавах. В щели трижды мелькает столб с одной глубокой зарубкой."
     "Box boards, hands in black sleeves, a pole with one deep notch flashing three times into the gap."
 
-# game/story/last_bus/route.rpy:90
+# game/story/last_bus/route.rpy:112
 translate english last_bus_5_40eecf0a:
 
-    # sylviel "Точно. На третьем круге водитель оставляет дверь открытой. Запомни это."
-    sylviel "Right, on lap three, the driver leaves the door open."
+    # sylviel "Трижды мимо одной зарубки. На третьем круге водитель оставляет дверь открытой. Вот твой шанс."
+    sylviel "Three passes by the same notch. On the third lap the driver leaves the door open. That’s your chance."
 
 # game/story/last_bus/route.rpy:92
 translate english last_bus_5_31940cab:
@@ -118,17 +118,17 @@ translate english last_bus_5_442be136:
     # liriel "Завтра проследи за огнями на опушке. Вот деньги на билет."
     liriel "Watch the lights on the edge tomorrow, here's the ticket."
 
-# game/story/last_bus/route.rpy:110
+# game/story/last_bus/route.rpy:136
 translate english last_bus_6_b75d85cd:
 
-    # nyra "Ой. Я уснула? Под веткой свежие следы. Вот теперь точно не сомкну глаз."
-    nyra "I fell asleep, there are fresh footprints under the branch, and now I'm definitely not closing my eyes."
+    # "Найра вздрагивает во сне. Под веткой отпечатался свежий след сапога. Носком к дереву."
+    "Nyra jerks awake. A fresh boot print lies below her branch. The toe points at the tree."
 
-# game/story/last_bus/route.rpy:112
+# game/story/last_bus/route.rpy:138
 translate english last_bus_6_bd88a59b:
 
-    # "Из клетки вырываются светящиеся мотыльки. Один из людей в чёрном шепчет твоё имя."
-    "Glowing moths come out of the cage, and one of the men in black whispers your name."
+    # "Из клетки вырываются мотыльки. Внизу кто-то шепчет «Найтшейд». Найра едва не отзывается."
+    "Moths spill out of the cage. Someone below whispers “Nightshade.” Nyra nearly answers."
 
 # game/story/last_bus/route.rpy:119
 translate english last_bus_6_f80e36d0:
@@ -166,29 +166,29 @@ translate english last_bus_6_9f569a7b:
     # "Голос под капюшоном" "Пароль — пустое место. Премию платим только за полное истребление."
     "A voice under the hood" "Passwords are empty spaces. We only pay a premium for total extermination."
 
-# game/story/last_bus/route.rpy:133
+# game/story/last_bus/route.rpy:160
 translate english last_bus_6_c67f1c4a:
 
-    # nyra "У этой ветки два локтя. Оба упираются мне в спину."
-    nyra "This branch has two elbows. Both of them are against my back."
+    # "К рассвету Найра уже в сотый раз шепчет «Найтшейд». Где она слышала этот голос?"
+    "By dawn Nyra has whispered “Nightshade” a hundred times. Where has she heard that voice?"
 
-# game/story/last_bus/route.rpy:147
+# game/story/last_bus/route.rpy:174
 translate english last_bus_7_543e2292:
 
-    # liriel "Задержу оплату подозрительных заказов. Всё, что успею."
-    liriel "I'll hold off on suspicious orders, whatever I can get."
+    # liriel "Подпись знакомая. Я по такому же заказу чуть премию не выдала. Придержу деньги. Посмотрим, кто придёт ругаться."
+    liriel "I nearly paid out a bonus on that signature today. I’ll hold the money. Let’s see who comes to complain."
 
-# game/story/last_bus/route.rpy:149
+# game/story/last_bus/route.rpy:176
 translate english last_bus_7_a752bfc1:
 
-    # liriel "Ладно. Доверюсь твоему чутью."
-    liriel "I'll trust your gut."
+    # liriel "Здесь ты так надавила пером, что порвала лист. Ладно. Оставим строку пустой."
+    liriel "You pressed so hard here you tore the page. All right. We’ll leave that line blank."
 
-# game/story/last_bus/route.rpy:154
+# game/story/last_bus/route.rpy:182
 translate english last_bus_7_48b10a5b:
 
-    # ironclad "Выдала аванс на кирку. Слышишь? Три удара. За завалом ещё живы."
-    ironclad "I gave you an advance on the pickaxe, you hear me?"
+    # ironclad "На кирку я тебе дала. А теперь тихо… Слышишь три удара? Ещё живы. Стучи в ответ!"
+    ironclad "I gave you enough for a pickaxe. Now, quiet… Hear those three knocks? They’re alive. Knock back!"
 
 # game/story/last_bus/route.rpy:165
 translate english last_bus_7_f5ca03e8:
@@ -208,11 +208,11 @@ translate english last_bus_7_1b5c9fac:
     # "Шахтёры выходят по одному. Медная труба под ногами всё ещё звенит, хотя молоты давно смолкли."
     "The miners come out one at a time, the copper pipe under their feet still ringing, even though the hammers have long ceased to be."
 
-# game/story/last_bus/route.rpy:178
+# game/story/last_bus/route.rpy:209
 translate english last_bus_8_8b4b4c72:
 
-    # liriel "Два заказа с одинаковой подписью. Одну группу поведёшь ты. Другую — выпускники."
-    liriel "Two orders with the same signature. One group will be led by you. The other is graduates."
+    # liriel "На обоих заказах одна подпись. Выбирай, где сама проверишь, что происходит. На второй заказ уже рвутся выпускники."
+    liriel "Same signature on both. Pick one to investigate. The graduates are itching to take the other."
 
 # game/story/last_bus/route.rpy:182
 translate english last_bus_8_b0475fe3:
@@ -238,11 +238,11 @@ translate english last_bus_8_701ccb17:
     # "Скаты послушно уходят за отражением луны. Внизу лопаются стёкла оранжереи."
     "The stingrays obediently follow the reflection of the moon. The glass of the greenhouse bursts down below."
 
-# game/story/last_bus/route.rpy:195
+# game/story/last_bus/route.rpy:226
 translate english last_bus_8_77df2a8d:
 
-    # liriel "Выпускники уничтожили всех до единого. За это им положена премия. Только вот заказчик умер четырнадцать лет назад."
-    liriel "The graduates killed every single one of them, and they got a reward for that, except the customer died fourteen years ago."
+    # liriel "Выпускники перебили всех. Пришли за премией. А я нашла свидетельство о смерти заказчика. Дата смерти — четырнадцать лет назад."
+    liriel "The graduates killed every last one. They’re here for their bonus. I found the client’s death certificate. It’s fourteen years old."
 
 # game/story/last_bus/route.rpy:200
 translate english last_bus_9_311bc1c0:
@@ -268,11 +268,11 @@ translate english last_bus_9_b6c4341a:
     # nyra "Смотри, какой узел."
     nyra "Look at the knot."
 
-# game/story/last_bus/route.rpy:204
+# game/story/last_bus/route.rpy:237
 translate english last_bus_9_21f933f7:
 
-    # riot "Я про «Чёрный хвост»."
-    riot "I mean, \"Black Tail.\""
+    # riot "Про «Чёрный хвост», Найра. Посмотри на меня."
+    riot "I meant Black Tail, Nyra. Look at me."
 
 # game/story/last_bus/route.rpy:205
 translate english last_bus_9_05695e55:
@@ -280,23 +280,23 @@ translate english last_bus_9_05695e55:
     # "Найра узнаёт голос с поляны. Разведчик передаёт ей список тех, кого культ обещает вернуть. Посередине страницы — имя мамы."
     "Nyra recognizes the voice from the clearing, and the scout gives her a list of those the cult promises to bring back, and in the middle of the page is Mom's name."
 
-# game/story/last_bus/route.rpy:208
+# game/story/last_bus/route.rpy:243
 translate english last_bus_9_4dd2dabd:
 
-    # riot "Я поведу. А ты держи меня за руку, ладно?"
-    riot "I'll drive, and you hold my hand, okay?"
+    # riot "Мама… Дай руку. Нет, я сама поведу. Просто дай руку."
+    riot "Mum… Give me your hand. No, I’ll lead. Just give me your hand."
 
-# game/story/last_bus/route.rpy:217
+# game/story/last_bus/route.rpy:253
 translate english last_bus_9_adaf650a:
 
-    # nyra "Если это ловушка, пусть захлопнется на мне."
-    nyra "If it’s a trap, let it snap shut on me."
+    # "Найра складывает лист вчетверо, пряча мамино имя под большим пальцем."
+    "Nyra folds the sheet into quarters, keeping her thumb over Mum’s name."
 
-# game/story/last_bus/route.rpy:222
+# game/story/last_bus/route.rpy:259
 translate english last_bus_10_22ffb235:
 
-    # riot "Разведчик рассказал мне про маму. Ты хоть раз спросила, страшно ли мне оставаться одной?"
-    riot "The scout told me about my mom, did you ever ask me if I was scared of being alone?"
+    # riot "Про маму я узнала от чужого человека. А если бы ты с той крыши сорвалась, мне бы тоже он сказал?"
+    riot "A stranger had to tell me about Mum. If you’d fallen off that roof, would he have had to tell me that too?"
 
 # game/story/last_bus/route.rpy:223
 translate english last_bus_10_5ec77423:
@@ -322,29 +322,29 @@ translate english last_bus_10_77fda9c7:
     # "Девять медных колоколов принимают на себя горячее дыхание. Свод шахты останавливается в ладони от крыши."
     "Nine copper bells take on a hot breath. The vault of the mine stops in the palm of the roof."
 
-# game/story/last_bus/route.rpy:242
+# game/story/last_bus/route.rpy:288
 translate english last_bus_10_ae6c1d2d:
 
-    # sylviel "Да. Видишь просвет под левой лапой? Оттуда можно достать до сердца."
-    sylviel "You see the gap under your left paw, you can reach your heart."
+    # sylviel "Вот куда ушла его левая лапа. Держит балку. А под ней теперь прямо к сердцу можно подобраться."
+    sylviel "There’s his left foreleg. He’s bracing the beam. That leaves a gap underneath, straight to his heart."
 
-# game/story/last_bus/route.rpy:244
+# game/story/last_bus/route.rpy:291
 translate english last_bus_10_4d0a816e:
 
-    # sylviel "Они лишь отводят силу дыхания. Свод держит дракон. Уже четырнадцать лет."
-    sylviel "They're just respirating. The dragon has been holding the vault for fourteen years."
+    # sylviel "Колокола отводят жар. Посмотри на лапы. Он четырнадцать лет не может их опустить."
+    sylviel "The bells draw off the heat. Look at his forelegs. He hasn’t been able to put them down for fourteen years."
 
-# game/story/last_bus/route.rpy:245
+# game/story/last_bus/route.rpy:293
 translate english last_bus_10_93b6a21f:
 
-    # sylviel "Найра… можно я возьму тебя за руку? Под полом до сих пор кто-то стучит."
-    sylviel "Nyra -- can I hold your hand? There's still someone knocking under the floor."
+    # sylviel "Дай руку, Найра. Слышишь, под полом стучат? Я уже дважды ответила."
+    sylviel "Give me your hand, Nyra. Hear them knocking under the floor? I’ve answered twice already."
 
-# game/story/last_bus/route.rpy:249
+# game/story/last_bus/route.rpy:298
 translate english last_bus_11_881039c0:
 
-    # liriel "Нашла договоры. Культ расселяет тварей у колоколов. Каждая смерть обрушивает накопленную магию на медь."
-    liriel "Found treaties. The cult puts creatures at the bells. Every death brings the accumulated magic down on the copper."
+    # liriel "Вот за что я платила. Культ сгоняет тварей к колоколам. Мы убиваем их, и вся магия бьёт в медь."
+    liriel "Look what I’ve been paying for. The cult herds creatures to the bells. We kill them and all that magic hits the bronze."
 
 # game/story/last_bus/route.rpy:250
 translate english last_bus_11_8d4de4d4:
@@ -352,11 +352,11 @@ translate english last_bus_11_8d4de4d4:
     # nyra "Мы сами ударили в первые три колокола, когда убили королеву…"
     nyra "We struck the first three bells when we killed the Queen."
 
-# game/story/last_bus/route.rpy:251
+# game/story/last_bus/route.rpy:300
 translate english last_bus_11_6b41975f:
 
-    # liriel "Они хотят, чтобы Вишап выдохнул день аварии обратно. Следующий заказ — приют. Охотники уже выехали."
-    liriel "They want Vishap to breathe the day of the accident back, and the next order is a shelter. The hunters have already left."
+    # liriel "Хотят, чтобы Вишап выдохнул обратно день аварии. Найра, я подписала ещё один заказ. Приют. Догони охотников!"
+    liriel "They want Vishap to breathe the day of the crash back into being. Nyra, I signed one more order. The orphanage. Catch those hunters!"
 
 # game/story/last_bus/route.rpy:255
 translate english last_bus_11_562b503b:
@@ -364,11 +364,11 @@ translate english last_bus_11_562b503b:
     # "Лириэль успела остановить платёж. Командир рвёт договор и помогает открыть ворота."
     "Lyriel has stopped the payment, and the commander tears up the contract and helps open the gate."
 
-# game/story/last_bus/route.rpy:258
+# game/story/last_bus/route.rpy:309
 translate english last_bus_11_dc6104a9:
 
-    # aurelia "Бейте только теней на стенах. Собаки их боятся!"
-    aurelia "Only hit the shadows on the walls. Dogs are afraid of them!"
+    # aurelia "Не трогай пса! Видишь, от чего он пятится? Бей по теням на стене!"
+    aurelia "Leave the dog! See what he’s backing away from? Hit the shadows on the wall!"
 
 # game/story/last_bus/route.rpy:264
 translate english last_bus_11_22525b08:
@@ -376,11 +376,11 @@ translate english last_bus_11_22525b08:
     # "Из-под кроватей вылезают щенки. Их мать уводит стаю за ворота. По потолку ползёт трещина."
     "Puppies come out from under the beds, their mother takes the pack outside the gate, and there's a crack crawling down the ceiling."
 
-# game/story/last_bus/route.rpy:265
+# game/story/last_bus/route.rpy:318
 translate english last_bus_11_e14e0f17:
 
-    # aurelia "Знаешь, почему вожак всё возвращается? Вот тут спала девочка из автобуса. Он до сих пор стережёт её кровать."
-    aurelia "You know why the leader keeps coming back? That's where the girl on the bus was sleeping. He's still keeping her bed."
+    # aurelia "Я каждое утро расправляла это одеяло. К вечеру опять ямка у ног. Он всё ждёт девочку из автобуса."
+    aurelia "I used to smooth this blanket every morning. By evening there’d be a little hollow at the foot again. He’s still waiting for the girl from the bus."
 
 # game/story/last_bus/route.rpy:272
 translate english last_bus_12_4b92391c:
@@ -412,23 +412,23 @@ translate english last_bus_12_71a48453:
     # "На глазах Найры кондуктор ставит подпись на пустом бланке. Лист падает на пол. Перо возвращается ровно туда, где уже оставило чернильную точку."
     "The conductor signs a blank form in front of Nyra. The paper falls. The quill returns to the very spot where it left a drop of ink."
 
-# game/story/last_bus/route.rpy:285
+# game/story/last_bus/route.rpy:342
 translate english last_bus_12_e8b4a878:
 
-    # nyra "Он повторяет одни и те же три секунды. А заказы вы вписываете потом."
-    nyra "It repeats the same three seconds, and then you fill in the orders."
+    # nyra "Три секунды по кругу. Вы ему пустой лист подсовываете, а потом вписываете, кого убить."
+    nyra "The same three seconds on a loop. You slip him a blank page, then fill in who dies."
 
-# game/story/last_bus/route.rpy:289
+# game/story/last_bus/route.rpy:346
 translate english last_bus_12_1fb935d3:
 
-    # nyra "Дайте им хоть раз доехать до конца."
-    nyra "Let them get to the end for once."
+    # nyra "А когда автобус придёт, опять отправите их умирать? Дайте им доехать. Я помогу вам проститься."
+    nyra "When the bus gets here, will you send them off to die again? Let them finish the trip. I’ll help you say goodbye."
 
-# game/story/last_bus/route.rpy:292
+# game/story/last_bus/route.rpy:349
 translate english last_bus_12_455b10d0:
 
-    # liriel "Приостанавливаю все зачистки. Мои ребята укрепят проход."
-    liriel "I'm suspending all sweeps. My guys are gonna make the passage stronger."
+    # liriel "Снимайте с доски все зачистки. Кто уже взял заказ — за мной. Будем крепить свод."
+    liriel "Take every extermination job off the board. If you’ve already taken one, come with me. We’re shoring up the roof."
 
 # game/story/last_bus/route.rpy:295
 translate english last_bus_12_5ed4def0:
@@ -436,17 +436,17 @@ translate english last_bus_12_5ed4def0:
     # "Разведчики натягивают трос над провалом."
     "The scouts are pulling the cable over the failure."
 
-# game/story/last_bus/route.rpy:299
+# game/story/last_bus/route.rpy:356
 translate english last_bus_13_9e949884:
 
-    # liriel "До выезда успеем помочь двоим. Остальные пойдут со мной выводить людей."
-    liriel "Before we leave, we can help two people out."
+    # liriel "Выбери два дела. Потом выезжаем. Тех, кто останется, заберу выводить людей."
+    liriel "Pick two jobs. Then we leave. I’ll take the others to get people out."
 
-# game/story/last_bus/route.rpy:306
+# game/story/last_bus/route.rpy:366
 translate english last_bus_13_757fdef4:
 
-    # nyra "Я испугалась, что потеряю и тебя. Прости."
-    nyra "I was afraid I'd lose you, too."
+    # nyra "Я всё думала, как уберечь тебя от плохих новостей. А потом чуть сама такой новостью не стала. Прости."
+    nyra "I kept trying to spare you bad news. Nearly became the bad news myself. I’m sorry."
 
 # game/story/last_bus/route.rpy:307
 translate english last_bus_13_13d7cc43:
@@ -454,11 +454,11 @@ translate english last_bus_13_13d7cc43:
     # "Под ногами разведчика оседает виадук. Риот срывается с места до сигнала."
     "The viaduct gives way beneath the scout. Riot bolts before the signal."
 
-# game/story/last_bus/route.rpy:311
+# game/story/last_bus/route.rpy:373
 translate english last_bus_13_637088ea:
 
-    # riot "Поймали! Завтра повторим. Только давай без зрителей."
-    riot "We'll do it again tomorrow, but don't have an audience."
+    # riot "Ты побежала ко мне. Даже свистка не дождалась."
+    riot "You ran towards me. You didn’t even wait for the whistle."
 
 # game/story/last_bus/route.rpy:313
 translate english last_bus_13_2c5268e7:
@@ -490,11 +490,11 @@ translate english last_bus_13_32cef4f0:
     # "Мимик возмущённо выплёвывает половник и прячется под кроватью."
     "Mimic indignantly spits out the ladle and hides under the bed."
 
-# game/story/last_bus/route.rpy:326
+# game/story/last_bus/route.rpy:391
 translate english last_bus_13_38a245b9:
 
-    # aurelia "Вожак скребётся в дверь. За ней давно засыпанный ход."
-    aurelia "The leader is scratching at the door, and there's a long-stuck passage behind it."
+    # aurelia "Я этот ход сама заколотила. А он так же скрёбся, когда за дверью плакали дети."
+    aurelia "I boarded up that passage myself. He used to scratch like that when the children cried behind the door."
 
 # game/story/last_bus/route.rpy:330
 translate english last_bus_13_d352dbe4:
@@ -514,11 +514,11 @@ translate english last_bus_13_5f9f040d:
     # ironclad "Шахтёры прислали балку. Ещё горячая!"
     ironclad "The miners sent a beam, it's still hot!"
 
-# game/story/last_bus/route.rpy:337
+# game/story/last_bus/route.rpy:403
 translate english last_bus_13_7e07361a:
 
-    # morvel "Проклятие повторяет каждый звук. Бом… Бом…"
-    morvel "The curse repeats every sound."
+    # morvel "Молот придержи. Слышишь второе «бом»? Это проклятие за тобой повторяет."
+    morvel "Hold that hammer. Hear the second clang? That’s the curse echoing you."
 
 # game/story/last_bus/route.rpy:341
 translate english last_bus_13_ac6c4341:
@@ -532,11 +532,11 @@ translate english last_bus_13_3e5ddb09:
     # "Эхо раскалывает заготовку. Морвель успевает отвести осколки."
     "The echo breaks the workpiece. Morvel manages to remove the fragments."
 
-# game/story/last_bus/route.rpy:350
+# game/story/last_bus/route.rpy:416
 translate english last_bus_14_dc43685b:
 
-    # "Двери открываются прямо в шахту. Кондуктор снова пересчитывает пассажиров. Одного не хватает."
-    "The doors open right into the shaft. The conductor counts passengers again. One is missing."
+    # "Двери открываются в шахту. Кондуктор водит пальцем по списку. Доходит до конца. Начинает сначала."
+    "The doors open into the mine. The conductor runs a finger down his list. Reaches the end. Starts again."
 
 # game/story/last_bus/route.rpy:352
 translate english last_bus_14_f5781c94:
@@ -550,11 +550,11 @@ translate english last_bus_14_5aff3540:
     # riot "Слева! Он расправляет крылья!"
     riot "Left, he spreads his wings!"
 
-# game/story/last_bus/route.rpy:354
+# game/story/last_bus/route.rpy:423
 translate english last_bus_14_1515e9ff:
 
-    # nyra "Выберем, куда бить. Крылья прикрывают сердце. Когда замахнётся хвостом, ударим по отмеченной части. Перед выдохом цельтесь в голову!"
-    nyra "We choose where to hit. The wings cover the heart. When it swings its tail, we hit the marked part."
+    # nyra "Крылья закрывают сердце! Замахнётся хвостом — бейте по метке. Втянет воздух — в голову!"
+    nyra "His wings shield his heart! When his tail winds up, hit the mark. When he draws breath, aim for the head!"
 
 # game/story/last_bus/route.rpy:358
 translate english last_bus_14_2efe8e65:
@@ -562,11 +562,11 @@ translate english last_bus_14_2efe8e65:
     # "Вишап поднимается. С потолка сыплется щебень. В открытых дверях видна рука кондуктора. Он вышел первым, чтобы держать дверь для остальных."
     "Vishap comes up, rubble pours down from the ceiling, you can see the conductor's hand in the open doors, and he came out first to hold the door for the others."
 
-# game/story/last_bus/route.rpy:360
+# game/story/last_bus/route.rpy:429
 translate english last_bus_14_eb93c3f7:
 
-    # nyra "Место у окна свободно. Я проверила, все на месте. Теперь я подержу дверь."
-    nyra "I checked the window, everything's in place, and now I'll hold the door."
+    # nyra "У окна ещё одно место. Идите, я подержу."
+    nyra "There’s one more seat by the window. Go on. I’ve got the door."
 
 # game/story/last_bus/route.rpy:361
 translate english last_bus_14_fba987ec:
@@ -574,11 +574,11 @@ translate english last_bus_14_fba987ec:
     # "Кондуктор смотрит на пробитый полумесяц и впервые за четырнадцать лет отпускает поручень."
     "The conductor looks at the punched crescent and releases the handrail for the first time in fourteen years."
 
-# game/story/last_bus/route.rpy:362
+# game/story/last_bus/route.rpy:431
 translate english last_bus_14_d8815717:
 
-    # nyra "Я знаю, кого ты не досчитался. Себя."
-    nyra "I know who you didn't count."
+    # nyra "Вы себя не посчитали."
+    nyra "You forgot to count yourself."
 
 # game/story/last_bus/route.rpy:366
 translate english last_bus_14_5250b0ec:

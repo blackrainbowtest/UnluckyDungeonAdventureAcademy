@@ -36,7 +36,7 @@ label last_bus:
     $ bus_day += 1
     $ bus_queue()
     if bus_day==7:
-        nyra "Уже утро. Первый рейс — и к Айронклад в гильдию."
+        nyra "Рассвело. Если успею на первый рейс, застану Айронклад в гильдии." id last_bus_3b151871
     elif bus_day<=14:
         $ bus_hint = quest_definitions[bus_id()]["description"]
         "[bus_hint!t]"
@@ -77,31 +77,31 @@ label bus_fight(pack, arena="cave"):
     if _return!="victory":
         if player["hp"]<=0:
             $ change_player_hp(1-player["hp"])
-        nyra "Отходим вместе! Теперь я знаю, откуда ждать удара."
+        nyra "Все за мной! Дорогу назад я хоть с закрытыми глазами найду." id bus_fight_16b0df33
         return "retry"
     return
 
 label last_bus_5:
     show director neutral at partner_position
-    academy_director "За спасение тропы тебе полагается премия. А теперь познакомься с нашей новой рекордсменкой."
+    academy_director "За тропу тебе премия. А за дверь я бы с тебя вычла. Твоя сестра чуть не снесла её, когда узнала, что ты вернулась." id last_bus_5_4cbd0993
     hide director
     show bus_riot neutral at partner_position
-    nyra "Риот?! Ты здесь откуда?"
+    nyra "Риот?! Ты как меня нашла?" id last_bus_5_7da5fe79
     show bus_riot playful at partner_position
-    riot "Вообще-то, старшая сестра, я тоже рада тебя видеть."
+    riot "Ты на каждом повороте оставляешь одну и ту же царапину. Иди сюда, дурочка." id last_bus_5_f1ea9832
     "Риот так крепко обнимает Найру, что медаль оставляет на щеке отпечаток единицы."
     show bus_riot happy at partner_position
-    riot "Заходи в спортзал. Побила рекорд по бегу и сломала секундомер. Или наоборот. Душ тоже открыт!"
+    riot "Попробуй теперь от меня сбеги. У меня рекорд академии! Буду в спортзале. Там и душ уже починили." id last_bus_5_68bfb43c
     hide bus_riot
-    academy_director "Как закончите семейный совет, загляни в гильдию. В старой шахте пропала смена. Допуск на нормальную сложность я подписала."
+    academy_director "Найра, в старой шахте пропала смена. В гильдии ждут тебя. Допуск на обычную сложность я подписала." id last_bus_5_9b6d693c
     scene expression location_backdrop("images/locations/academy_guild.webp",_("Гильдия"))
     show liriel greeting at partner_position
-    liriel "Знаешь, как выглядит дно автобусного сиденья?"
-    nyra "Боюсь спросить, откуда знаете вы."
-    liriel "Я тоже не знаю. А она знает."
+    liriel "Найра, ты когда-нибудь ездила в автобусе под сиденьем?" id last_bus_5_670c16e0
+    nyra "А что, так дешевле?" id last_bus_5_c8f11ff9
+    liriel "Для вашей королевы пауков кто-то оплатил целый рейс." id last_bus_5_480ccb28
     hide liriel
     show bus_syl smirk at partner_position
-    sylviel "Сильвиэль. Некромантка. Если вы закончили допрос мебели, взгляните в глаз королевы."
+    sylviel "Сильвиэль. Некромантка. Загляни королеве в глаз. У мёртвых прекрасная память на лица." id last_bus_5_34869cab
     scene forest_bus_interior
     "Доски ящика. Руки в чёрных рукавах. В щели трижды мелькает столб с одной глубокой зарубкой."
     menu:
@@ -109,7 +109,7 @@ label last_bus_5:
         "Автобус ходит кругами":
             $ bus_flags["loop"] = True
             show bus_syl playful at partner_position
-            sylviel "Точно. На третьем круге водитель оставляет дверь открытой. Запомни это."
+            sylviel "Трижды мимо одной зарубки. На третьем круге водитель оставляет дверь открытой. Вот твой шанс." id last_bus_5_40eecf0a
         "Кто-то вёз её в ящике":
             show bus_syl explaining at partner_position
             sylviel "С накладной гильдии. Кто-то заплатил за доставку, а потом за зачистку."
@@ -133,9 +133,9 @@ label last_bus_6:
         $ bus_flags["watch"] = gear_roll(60)
     if not bus_flags["watch"]:
         $ bus_flags["watch"] = True
-        nyra "Ой. Я уснула? Под веткой свежие следы. Вот теперь точно не сомкну глаз."
+        "Найра вздрагивает во сне. Под веткой отпечатался свежий след сапога. Носком к дереву." id last_bus_6_b75d85cd
     scene expression location_backdrop("images/locations/ritual_tree.webp", _("Засада на дереве с видом на поляну"))
-    "Из клетки вырываются светящиеся мотыльки. Один из людей в чёрном шепчет твоё имя."
+    "Из клетки вырываются мотыльки. Внизу кто-то шепчет «Найтшейд». Найра едва не отзывается." id last_bus_6_bd88a59b
     scene expression location_backdrop("images/locations/forest_ritual.webp",_("Поляна обряда"))
     menu:
         "Выбить фонари и напасть":
@@ -157,7 +157,7 @@ label last_bus_6:
             "На каждом повороте скрипят тормоза. Найра перебирается по веткам под их прикрытием."
             $ bus_flags["password"] = True
             "Голос под капюшоном" "Пароль — пустое место. Премию платим только за полное истребление."
-    nyra "У этой ветки два локтя. Оба упираются мне в спину."
+    "К рассвету Найра уже в сотый раз шепчет «Найтшейд». Где она слышала этот голос?" id last_bus_6_c67f1c4a
     if game_calendar["hour"]>=20:
         $ calendar_sleep_next_day()
     else:
@@ -171,15 +171,15 @@ label last_bus_7:
     menu:
         "Передать Лириэль полный отчёт":
             $ bus_flags["report"] = True
-            liriel "Задержу оплату подозрительных заказов. Всё, что успею."
+            liriel "Подпись знакомая. Я по такому же заказу чуть премию не выдала. Придержу деньги. Посмотрим, кто придёт ругаться." id last_bus_7_543e2292
         "Умолчать о знакомом голосе":
-            liriel "Ладно. Доверюсь твоему чутью."
+            liriel "Здесь ты так надавила пером, что порвала лист. Ладно. Оставим строку пустой." id last_bus_7_a752bfc1
     hide liriel
     if not bus_flags.get("advance"):
         $ inventory_gain_gold(academy_pickaxe_price)
         $ bus_flags["advance"] = True
     scene expression location_backdrop("images/locations/guild_mine_entrance.webp", _("Вход в шахту гильдии"))
-    ironclad "Выдала аванс на кирку. Слышишь? Три удара. За завалом ещё живы."
+    ironclad "На кирку я тебе дала. А теперь тихо… Слышишь три удара? Ещё живы. Стучи в ответ!" id last_bus_7_48b10a5b
     menu:
         "Купить кирку в магазине и вернуться" if not inventory_has("pickaxe"):
             return "retry"
@@ -206,7 +206,7 @@ label last_bus_7:
     return
 
 label last_bus_8:
-    liriel "Два заказа с одинаковой подписью. Одну группу поведёшь ты. Другую — выпускники."
+    liriel "На обоих заказах одна подпись. Выбирай, где сама проверишь, что происходит. На второй заказ уже рвутся выпускники." id last_bus_8_8b4b4c72
     menu:
         "Оранжерея · переплести корни в изгородь":
             scene expression location_backdrop("images/locations/greenhouse.webp",_("Оранжерея"))
@@ -223,7 +223,7 @@ label last_bus_8:
             if _return=="retry":
                 return "retry"
             "Скаты послушно уходят за отражением луны. Внизу лопаются стёкла оранжереи."
-    liriel "Выпускники уничтожили всех до единого. За это им положена премия. Только вот заказчик умер четырнадцать лет назад."
+    liriel "Выпускники перебили всех. Пришли за премией. А я нашла свидетельство о смерти заказчика. Дата смерти — четырнадцать лет назад." id last_bus_8_77df2a8d
     return
 
 label last_bus_9:
@@ -234,13 +234,13 @@ label last_bus_9:
     riot "Найра, ты же сказала, что завязала."
     nyra "Смотри, какой узел."
     show bus_riot stern at partner_position
-    riot "Я про «Чёрный хвост»."
+    riot "Про «Чёрный хвост», Найра. Посмотри на меня." id last_bus_9_21f933f7
     hide bus_riot
     "Найра узнаёт голос с поляны. Разведчик передаёт ей список тех, кого культ обещает вернуть. Посередине страницы — имя мамы."
     menu:
         "Показать список Риот и доверить ей погоню":
             show bus_riot worried at partner_position
-            riot "Я поведу. А ты держи меня за руку, ладно?"
+            riot "Мама… Дай руку. Нет, я сама поведу. Просто дай руку." id last_bus_9_4dd2dabd
             hide bus_riot
             call bus_fight(bus_packs["cave_bat"],"forest")
             if _return=="retry":
@@ -250,13 +250,13 @@ label last_bus_9:
             call bus_fight(bus_packs["blade_stalker"],"forest")
             if _return=="retry":
                 return "retry"
-            nyra "Если это ловушка, пусть захлопнется на мне."
+            "Найра складывает лист вчетверо, пряча мамино имя под большим пальцем." id last_bus_9_adaf650a
     return
 
 label last_bus_10:
     if not bus_flags.get("trust"):
         show bus_riot worried at partner_position
-        riot "Разведчик рассказал мне про маму. Ты хоть раз спросила, страшно ли мне оставаться одной?"
+        riot "Про маму я узнала от чужого человека. А если бы ты с той крыши сорвалась, мне бы тоже он сказал?" id last_bus_10_22ffb235
         hide bus_riot
     morvel "Три глотка. Три чужие памяти. Если увидишь себя в окне — не открывай."
     scene forest_bus_interior
@@ -285,19 +285,19 @@ label last_bus_10:
         "Вишап подставил спину":
             $ bus_flags["heart"] = True
             show bus_syl explaining at partner_position
-            sylviel "Да. Видишь просвет под левой лапой? Оттуда можно достать до сердца."
+            sylviel "Вот куда ушла его левая лапа. Держит балку. А под ней теперь прямо к сердцу можно подобраться." id last_bus_10_ae6c1d2d
         "Колокола приняли удар":
             show bus_syl neutral at partner_position
-            sylviel "Они лишь отводят силу дыхания. Свод держит дракон. Уже четырнадцать лет."
+            sylviel "Колокола отводят жар. Посмотри на лапы. Он четырнадцать лет не может их опустить." id last_bus_10_4d0a816e
     show bus_syl worried at partner_position
-    sylviel "Найра… можно я возьму тебя за руку? Под полом до сих пор кто-то стучит."
+    sylviel "Дай руку, Найра. Слышишь, под полом стучат? Я уже дважды ответила." id last_bus_10_93b6a21f
     hide bus_syl
     return
 
 label last_bus_11:
-    liriel "Нашла договоры. Культ расселяет тварей у колоколов. Каждая смерть обрушивает накопленную магию на медь."
+    liriel "Вот за что я платила. Культ сгоняет тварей к колоколам. Мы убиваем их, и вся магия бьёт в медь." id last_bus_11_881039c0
     nyra "Мы сами ударили в первые три колокола, когда убили королеву…"
-    liriel "Они хотят, чтобы Вишап выдохнул день аварии обратно. Следующий заказ — приют. Охотники уже выехали."
+    liriel "Хотят, чтобы Вишап выдохнул обратно день аварии. Найра, я подписала ещё один заказ. Приют. Догони охотников!" id last_bus_11_6b41975f
     scene expression location_backdrop("images/locations/orphanage.webp",_("Спальня приюта"))
     menu:
         "Перехватить охотников и показать им подложный договор" if bus_flags.get("report"):
@@ -306,7 +306,7 @@ label last_bus_11:
             $ bus_flags["bells"] = True
         "Удержать гончих в круге света, пока выходят дети":
             scene expression location_backdrop("images/locations/orphanage_corridor.webp", _("Коридор приюта"))
-            aurelia "Бейте только теней на стенах. Собаки их боятся!"
+            aurelia "Не трогай пса! Видишь, от чего он пятится? Бей по теням на стене!" id last_bus_11_dc6104a9
             call bus_fight(bus_packs["shade_hound"],"forest")
             if _return=="retry":
                 return "retry"
@@ -315,7 +315,7 @@ label last_bus_11:
             scene expression location_backdrop("images/locations/orphanage_yard.webp", _("Двор приюта"))
             "Из-под кроватей вылезают щенки. Их мать уводит стаю за ворота. По потолку ползёт трещина."
     scene expression location_backdrop("images/locations/orphanage.webp",_("Спальня приюта"))
-    aurelia "Знаешь, почему вожак всё возвращается? Вот тут спала девочка из автобуса. Он до сих пор стережёт её кровать."
+    aurelia "Я каждое утро расправляла это одеяло. К вечеру опять ямка у ног. Он всё ждёт девочку из автобуса." id last_bus_11_e14e0f17
     return
 
 label last_bus_12:
@@ -339,21 +339,21 @@ label last_bus_12:
             "Пока падает последний голем, лопается ещё одна опора."
     scene expression location_backdrop("images/locations/cult_hideout.webp", _("Тайное убежище культистов"))
     "На глазах Найры кондуктор ставит подпись на пустом бланке. Лист падает на пол. Перо возвращается ровно туда, где уже оставило чернильную точку."
-    nyra "Он повторяет одни и те же три секунды. А заказы вы вписываете потом."
+    nyra "Три секунды по кругу. Вы ему пустой лист подсовываете, а потом вписываете, кого убить." id last_bus_12_e8b4a878
     menu:
         "Убедить семьи изменить обряд" if bus_flags.get("families"):
             $ bus_flags["farewell"] = True
-            nyra "Дайте им хоть раз доехать до конца."
+            nyra "А когда автобус придёт, опять отправите их умирать? Дайте им доехать. Я помогу вам проститься." id last_bus_12_1fb935d3
         "Показать подлог гильдии":
             $ bus_flags["proof"] = True
-            liriel "Приостанавливаю все зачистки. Мои ребята укрепят проход."
+            liriel "Снимайте с доски все зачистки. Кто уже взял заказ — за мной. Будем крепить свод." id last_bus_12_455b10d0
         "Отдать штурвал «Чёрному хвосту»":
             $ bus_flags["scouts"] = True
             "Разведчики натягивают трос над провалом."
     return
 
 label last_bus_13:
-    liriel "До выезда успеем помочь двоим. Остальные пойдут со мной выводить людей."
+    liriel "Выбери два дела. Потом выезжаем. Тех, кто останется, заберу выводить людей." id last_bus_13_9e949884
     $ bus_help = []
     while len(bus_help)<2:
         menu:
@@ -363,14 +363,14 @@ label last_bus_13:
                 with dissolve
                 pause .7
                 if not bus_flags.get("trust"):
-                    nyra "Я испугалась, что потеряю и тебя. Прости."
+                    nyra "Я всё думала, как уберечь тебя от плохих новостей. А потом чуть сама такой новостью не стала. Прости." id last_bus_13_757fdef4
                 scene expression location_backdrop("images/locations/old_viaduct.webp", _("Старый виадук"))
                 "Под ногами разведчика оседает виадук. Риот срывается с места до сигнала."
                 menu:
                     "Бежать навстречу, натягивая верёвку":
                         $ bus_flags["riot"] = True
                         show bus_riot happy at partner_position
-                        riot "Поймали! Завтра повторим. Только давай без зрителей."
+                        riot "Ты побежала ко мне. Даже свистка не дождалась." id last_bus_13_637088ea
                         hide bus_riot
                     "Дождаться свистка и бросить конец вниз":
                         "Разведчик цепляется за верёвку. Риот молча показывает на оборванный второй конец."
@@ -388,7 +388,7 @@ label last_bus_13:
             "Аурелия · Пустая кровать · защита от огня" if "hound" not in bus_help:
                 $ bus_help.append("hound")
                 scene expression location_backdrop("images/locations/orphanage_corridor.webp", _("Коридор приюта"))
-                aurelia "Вожак скребётся в дверь. За ней давно засыпанный ход."
+                aurelia "Я этот ход сама заколотила. А он так же скрёбся, когда за дверью плакали дети." id last_bus_13_38a245b9
                 menu:
                     "Довериться вожаку":
                         $ bus_flags["hound"] = True
@@ -400,7 +400,7 @@ label last_bus_13:
                 $ bus_help.append("clamp")
                 if bus_flags.get("supports"):
                     ironclad "Шахтёры прислали балку. Ещё горячая!"
-                morvel "Проклятие повторяет каждый звук. Бом… Бом…"
+                morvel "Молот придержи. Слышишь второе «бом»? Это проклятие за тобой повторяет." id last_bus_13_7e07361a
                 menu:
                     "Ударить в паузе":
                         $ bus_flags["clamp"] = True
@@ -413,22 +413,22 @@ label last_bus_13:
 
 label last_bus_14:
     scene expression location_backdrop("images/locations/nine_bells.webp", _("Зал девяти колоколов"))
-    "Двери открываются прямо в шахту. Кондуктор снова пересчитывает пассажиров. Одного не хватает."
+    "Двери открываются в шахту. Кондуктор водит пальцем по списку. Доходит до конца. Начинает сначала." id last_bus_14_dc43685b
     if bus_flags.get("loop"):
         nyra "Ждём третьего круга… Сейчас!"
     scene expression location_backdrop("images/locations/vishap_lair.webp", _("Логово Вишапа с местом под босса 3×3"))
     show bus_riot warning at partner_position
     riot "Слева! Он расправляет крылья!"
     hide bus_riot
-    nyra "Выберем, куда бить. Крылья прикрывают сердце. Когда замахнётся хвостом, ударим по отмеченной части. Перед выдохом цельтесь в голову!"
+    nyra "Крылья закрывают сердце! Замахнётся хвостом — бейте по метке. Втянет воздух — в голову!" id last_bus_14_1515e9ff
     call bus_fight(bus_packs["vishap"],"boss_room")
     if _return=="retry":
         return "retry"
     "Вишап поднимается. С потолка сыплется щебень. В открытых дверях видна рука кондуктора. Он вышел первым, чтобы держать дверь для остальных."
     if patrol_reunion:
-        nyra "Место у окна свободно. Я проверила, все на месте. Теперь я подержу дверь."
+        nyra "У окна ещё одно место. Идите, я подержу." id last_bus_14_eb93c3f7
         "Кондуктор смотрит на пробитый полумесяц и впервые за четырнадцать лет отпускает поручень."
-    nyra "Я знаю, кого ты не досчитался. Себя."
+    nyra "Вы себя не посчитали." id last_bus_14_d8815717
     menu:
         "Перенести вес свода на колокола и отпустить Вишапа" if bus_flags.get("bells"):
             $ bus_flags["ending"] = "flight"
