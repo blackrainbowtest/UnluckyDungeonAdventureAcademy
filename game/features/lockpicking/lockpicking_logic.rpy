@@ -179,6 +179,9 @@ label start_lockpicking(chest_id, rarity, chest_name, locks, is_door=False):
     call screen lockpicking_screen(lockpicking_session, chest_name, is_door=is_door)
     $ lockpicking_stop_audio()
     if _return and not lockpicking_is_locked(locks, chest_id):
-        $ event_fx("door_open" if is_door else "chest_open")
+        if is_door and chest_id.startswith("vault") and renpy.loadable("audio/cues/stone_door.ogg"):
+            $ action_cue("stone_door", "lock_event")
+        else:
+            $ event_fx("door_open" if is_door else "chest_open")
         $ quest_event("lockpick", chest_id)
     return _return

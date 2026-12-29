@@ -97,6 +97,8 @@ init python:
         twigs = sum(n for k,n in slots if k=="forest_twig")
         harvest = [(k,n) for k,n in slots if k not in ("forest_pebble","forest_dry_leaf","forest_twig")]
         harvest.sort(key=lambda pair:pair[0]!="forest_amber")
+        if harvest:
+            action_cue("herbs", "item_fx")
         # Содержимое корзины уже заработано в мини-игре. Бюджет ограничивает только добавочную добычу.
         gold,items = exploration_loot("explore",harvest,twigs,bonus=bool(harvest),guaranteed=True)
         for key,count in items.items():

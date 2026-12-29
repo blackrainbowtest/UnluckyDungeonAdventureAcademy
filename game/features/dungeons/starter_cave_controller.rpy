@@ -51,6 +51,7 @@ label starter_cave_entry:
             "Для входа не хватает энергии."
         jump academy_location
 
+    $ action_cue("stairs")
     show screen hud(story_mode=True, location_title=_("Начальная пещера"))
 
 label starter_cave_explore:
@@ -97,6 +98,7 @@ label starter_cave_explore:
         $ cave_action = "move"
     if cave_action in ("move", "route"):
         if starter_cave_current_rooms()[cave_target].get("boss") and starter_cave_room_enemy(cave_target):
+            $ action_cue("boss_near")
             call screen dungeon_boss_warning()
             if not _return:
                 jump starter_cave_explore
@@ -108,6 +110,7 @@ label starter_cave_explore:
         $ cave_description = starter_cave_discover(cave_target)
         $ cave_reveal_bonus(cave_here)
         if cave_search_door():
+            $ action_cue("secret")
             $ cave_description = _("За осыпью обнаружилась запертая дверь. На карте отмечена кладовая.")
         show screen starter_cave_actions(interactive=False)
         window auto
@@ -115,6 +118,7 @@ label starter_cave_explore:
         hide screen starter_cave_actions
     elif cave_action in ("harvest", "unlock_key", "lockpick"):
         if starter_cave_noticed_trap(cave_target):
+            $ action_cue("trap_notice")
             window auto
             $ cave_trap_hint = starter_cave_findings[cave_target].get("trap_kind")
             if cave_trap_hint == "rope":
@@ -154,6 +158,7 @@ label starter_cave_explore:
             call room_absorb(room_found,room_received,"chest")
             $ room_received = room_found = None
         elif cave_hazard == "trap":
+            $ action_cue("trap_fire")
             window auto
             $ cave_trap_kind = starter_cave_findings[cave_target].get("trap_kind")
             if cave_trap_kind == "rope":
@@ -185,6 +190,7 @@ label starter_cave_explore:
     jump starter_cave_explore
 
 label starter_cave_ambush:
+    $ action_cue("ambush")
     window hide None
     show screen dungeon_encounter_glimpse(cave_target)
     pause 1.2
@@ -227,6 +233,7 @@ label starter_cave_fight:
     jump starter_cave_explore
 
 label starter_cave_exit:
+    $ action_cue("return_home")
     $ cave_gold, cave_items = starter_cave_finish()
     hide screen starter_cave_map
     hide screen hud
