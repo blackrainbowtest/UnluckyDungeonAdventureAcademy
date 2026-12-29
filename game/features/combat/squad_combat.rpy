@@ -385,13 +385,14 @@ init python:
                 max(0,self.stat(target,"def")-battle_bonus(actor,"armor_penetration")),
                 self.stat(target,"vit"), self.stat(target,"eva"),
                 max(0,self.stat(target,"mdef")-battle_bonus(actor,"magic_penetration")),
-                spell_bonus=5 if action == "spell" and self.dark_aspect(actor) else 0,
                 accuracy=equipment_bonus("accuracy", actor["key"]),
             )
 
             if action=="spell":
                 school = self.school or magic_type(actor["key"])
                 damage = max(1,round(damage*self.spell_data(actor)[1]/100.*(1.2 if resonance(self.roster,school) else 1.)))
+                if self.dark_aspect(actor):
+                    damage += 5
                 if target["entity"]=="slime":
                     damage *= {"ice":2,"lightning":3}.get(school,1)
             if target["entity"]=="vishap":
