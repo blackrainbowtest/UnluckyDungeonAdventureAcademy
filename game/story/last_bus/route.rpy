@@ -296,6 +296,7 @@ label last_bus_11:
             "Лириэль успела остановить платёж. Командир рвёт договор и помогает открыть ворота."
             $ bus_flags["bells"] = True
         "Удержать гончих в круге света, пока выходят дети":
+            scene expression location_backdrop("images/locations/orphanage_corridor.webp", _("Коридор приюта"))
             aurelia "Бейте только теней на стенах. Собаки их боятся!"
             call bus_fight(bus_packs["shade_hound"],"forest")
             if _return=="retry":
@@ -368,6 +369,7 @@ label last_bus_13:
                         "Мимик возмущённо выплёвывает половник и прячется под кроватью."
             "Аурелия · Пустая кровать · защита от огня" if "hound" not in bus_help:
                 $ bus_help.append("hound")
+                scene expression location_backdrop("images/locations/orphanage_corridor.webp", _("Коридор приюта"))
                 aurelia "Вожак скребётся в дверь. За ней давно засыпанный ход."
                 menu:
                     "Довериться вожаку":
@@ -375,6 +377,7 @@ label last_bus_13:
                         "Под грудой досок открывается лаз. Последнего ребёнка пёс выносит за воротник."
                     "Запечатать ход и вывести детей через двор":
                         "Все на месте. За перегородкой ещё долго слышны шаги."
+                scene expression location_backdrop("images/locations/academy_guild.webp",_("Гильдия"))
             "Айронклад и Морвель · Тихая ковка · задержать вдох" if "clamp" not in bus_help:
                 $ bus_help.append("clamp")
                 if bus_flags.get("supports"):
