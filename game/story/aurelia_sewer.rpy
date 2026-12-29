@@ -4,6 +4,7 @@ label aurelia_sewer_entry:
     if not pay_expedition():
         jump academy_location
     $ squad_begin_expedition()
+    $ dungeon_ambience("sewer", {0: "rat_squeaks", 1: "sewer_grate", 2: "cave_crawl"}.get(aurelia_sewer_section))
     scene expression day01_background("sewer_corridor", _("Канализация академии"), fallback="training_dungeon")
     window auto
     if aurelia_sewer_section == 0:
@@ -36,9 +37,11 @@ label aurelia_sewer_entry:
         "Найра забирает зайца и зовёт караул академии. Она ждёт у люка, пока караульные поднимают девочку наверх."
     else:
         "Найра снимает зайца с паутины. В приют он вернётся вместе с ней."
+    $ dungeon_ambience()
     jump academy_location
 
 label aurelia_sewer_retreat:
+    $ dungeon_ambience()
     if not player["hp"]:
         $ change_player_hp(1)
         "Караульная вытаскивает Найру к люку и помогает ей перевязать раны."
