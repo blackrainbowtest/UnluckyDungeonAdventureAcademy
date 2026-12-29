@@ -65,6 +65,7 @@ init python:
         if problem:
             return
         inventory_spend_gold(price)
+        action_cue("recipe")
         master_study[magic] = (calendar_elapsed_days(), master_lessons_today(magic)+1)
         if magic:
             alchemy_learn(key)

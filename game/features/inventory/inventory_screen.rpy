@@ -49,6 +49,8 @@ init python:
             renpy.restart_interaction()
 
 screen nyra_inventory(tutorial_food=None):
+    on "show" action Function(action_cue, "bag_open", _update_screens=False)
+    on "hide" action Function(action_cue, "bag_close", _update_screens=False)
     modal True
     zorder 150
     use nyra_character_sheet_content("inventory", "nyra_inventory", tutorial_food)
@@ -90,6 +92,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                 selected (tab == category)
                 sensitive (not tutorial_food or category == "resources")
                 action [
+                    Play("notice_fx", "audio/cues/tab.ogg") if renpy.loadable("audio/cues/tab.ogg") else NullAction(),
                     SetDict(sheet, "inventory_category", category),
                     SetDict(sheet, "inventory_selected", None),
                 ]

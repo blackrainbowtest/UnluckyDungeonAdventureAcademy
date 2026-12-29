@@ -282,6 +282,7 @@ init python:
         while len(slots) <= target:
             slots.append(None)
         slots[source], slots[target] = slots[target], slots[source]
+        action_cue("move")
         return True
 
 init python:

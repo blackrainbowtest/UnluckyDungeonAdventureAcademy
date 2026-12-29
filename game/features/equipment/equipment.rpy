@@ -99,6 +99,7 @@ init python:
                 return
             if not gear_level_ok(stack,owner):
                 renpy.notify(_("Недостаточный уровень персонажа."))
+                action_cue("locked")
                 return
             wearer = equipment_wearer(stack)
             if wearer is not None and wearer != owner:

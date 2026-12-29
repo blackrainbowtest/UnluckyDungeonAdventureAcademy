@@ -41,6 +41,8 @@ init python:
         roster[index] = npc_id
         if previous and previous not in roster:
             squad_equipped.pop(previous, None)
+        if npc_id and npc_id not in squad_members:
+            action_cue("join")
         squad_members = tuple(roster)
         if npc_id and satiety_value(npc_id) < auto_meal_threshold:
             hungry_waiting.add(npc_id)

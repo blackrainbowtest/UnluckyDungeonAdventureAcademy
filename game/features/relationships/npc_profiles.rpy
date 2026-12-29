@@ -92,10 +92,13 @@ init python:
         player_contacts.setdefault(npc_id, {})["friendship"] = current
         dates = npc_action_dates.setdefault(npc_id, {})
         dates[activity] = (game_calendar["day"], game_calendar["month"])
+        if activity == "gift":
+            action_cue("gift", "item_fx")
         if activity == "talk":
             quest_event("talk", npc_id)
         if current != previous:
             achievement_event("friendship", npc_id)
+            action_cue("friend" if current > previous else "dislike")
             renpy.show_screen("character_relationship_change", current - previous)
 
     def character_friendship_delta(npc_id, amount):

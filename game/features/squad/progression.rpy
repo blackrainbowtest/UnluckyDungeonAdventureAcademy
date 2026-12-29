@@ -126,6 +126,10 @@ init python:
             for key,n in stats.items():
                 record["assigned"][key] = record["assigned"].get(key,0)+n
             record["free_points"] -= sum(stats.values())
+        if any(skills.values()):
+            action_cue("unlock" if any(n and not character_skill_ranks.get(k) for k,n in skills.items()) else "skill")
+        elif any(stats.values()):
+            action_cue("points")
         for key,n in skills.items():
             character_skill_ranks[key] = character_skill_ranks.get(key,0)+n
         character_skill_points[owner] -= sum(skills.values())
