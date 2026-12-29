@@ -180,6 +180,13 @@ label last_bus_7:
         $ inventory_gain_gold(academy_pickaxe_price)
         $ bus_flags["advance"] = True
     scene expression location_backdrop("images/locations/guild_mine_entrance.webp", _("Вход в шахту гильдии"))
+    if not nyra_character_has_met("orren"):
+        $ nyra_meet_character("orren")
+        show orren neutral at partner_position
+        orren "Я Оррен, веду спасательные работы. Кто у вас легче всех?" id c1_rescue
+        nyra "А верёвку вы уже на меня накинули." id c1_rope
+        orren "Вот и первый урок. Не снимай. Если дёрнешь дважды, я тебя вытащу." id c1_knot
+        hide orren
     ironclad "На кирку я тебе дала. А теперь тихо… Слышишь три удара? Ещё живы. Стучи в ответ!" id last_bus_7_48b10a5b
     menu:
         "Купить кирку в магазине и вернуться" if not inventory_has("pickaxe"):
@@ -204,9 +211,37 @@ label last_bus_7:
                 ironclad "Три куска меди. На зажим хватит."
     scene expression location_backdrop("images/locations/guild_ore_hall.webp", _("Рудный зал"))
     "Шахтёры выходят по одному. Медная труба под ногами всё ещё звенит, хотя молоты давно смолкли."
+    $ nyra_meet_character("brann")
+    show brann neutral at partner_position
+    brann "Молотки на землю! Кто ещё внизу?" id c1_pipe
+    nyra "Бранн, вы же сами всех пересчитали." id c1_headcount
+    brann "Я тут старшим двадцать лет. Труба впервые стучит в ответ." id c1_listen
+    hide brann
     return
 
 label last_bus_8:
+    if not nyra_character_has_met("zeyra"):
+        $ nyra_meet_character("zeyra")
+        $ nyra_meet_character("selma")
+        $ nyra_meet_character("aelyn")
+        show zeyra neutral at rival_position
+        zeyra "Найра? Я Зейра. Спорим на ужин, что моя тройка закончит раньше твоей?" id c1_race
+        nyra "А двое других знают, что ты уже поставила их ужин?" id c1_terms
+        hide zeyra
+        show selma neutral at rival_position
+        selma "Я Сэльма. На всякий случай уточню, я ем за четверых." id c1_meal
+        hide selma
+        show aelyn neutral at rival_position
+        aelyn "Зейра, подними оба листа к свету." id c1_paper
+        show aelyn focused
+        aelyn "Видишь кляксу под подписью? Даже хвостик совпал." id c1_ink
+        hide aelyn
+        show zeyra focused at rival_position
+        zeyra "Отбой. Аэлин, снимай копии. Сэльма, у дверей дежуришь ты." id c1_stake
+        hide zeyra
+        show selma focused at rival_position
+        selma "Поздно. Выпускники уже у ворот. Найра, какой заказ им оставить?" id c1_gate
+        hide selma
     liriel "На обоих заказах одна подпись. Выбирай, где сама проверишь, что происходит. На второй заказ уже рвутся выпускники." id last_bus_8_8b4b4c72
     menu:
         "Оранжерея · переплести корни в изгородь":
@@ -306,6 +341,24 @@ label last_bus_11:
     nyra "Мы сами ударили в первые три колокола, когда убили королеву…"
     liriel "Хотят, чтобы Вишап выдохнул обратно день аварии. Найра, я подписала ещё один заказ. Приют. Догони охотников!" id last_bus_11_6b41975f
     scene expression location_backdrop("images/locations/orphanage.webp",_("Спальня приюта"))
+    if not nyra_character_has_met("marta"):
+        $ nyra_meet_character("marta")
+        $ nyra_meet_character("til")
+        $ nyra_meet_character("nella")
+        show marta neutral at partner_position
+        marta "Нелла, отдай ключ. Я обещала вывести всех детей." id c1_keys
+        show nella neutral at child_left
+        nella "А вы обещали, что к нам можно с собаками!" id c1_lock
+        hide marta
+        show til neutral at child_right
+        til "Марта, он у меня автобус отнял. Я полез под кровать, а он меня за воротник — и вон." id c1_bus
+        nyra "А потом что было?" id c1_danger
+        til "А потом на кровать потолок упал." id c1_beam
+        hide til
+        show marta neutral at partner_position
+        marta "Нелла, открывай. За пса отвечаю я." id c1_deal
+        hide marta
+        hide nella
     menu:
         "Перехватить охотников и показать им подложный договор" if bus_flags.get("report"):
             scene expression location_backdrop("images/locations/orphanage_yard.webp", _("Двор приюта"))
@@ -360,6 +413,16 @@ label last_bus_12:
     return
 
 label last_bus_13:
+    $ nyra_meet_character("veyla")
+    $ nyra_meet_character("sorenna")
+    show veyla neutral at partner_position
+    veyla "Мой купол выдержит один выдох. Соренна, сколько у тебя людей на выходе?" id c1_ward
+    show sorenna neutral at nyra_courtyard_position
+    sorenna "По следам — шестеро. Обратно прошли пятеро." id c1_track
+    veyla "Отменяю зачёт по защитным чарам. Иду с тобой." id c1_lesson
+    sorenna "Зачёт по следопытству сдали пятеро. Шестого пойдём вытаскивать." id c1_six
+    hide sorenna
+    hide veyla
     liriel "Выбери два дела. Потом выезжаем. Тех, кто останется, заберу выводить людей." id last_bus_13_9e949884
     $ bus_help = []
     while len(bus_help)<2:

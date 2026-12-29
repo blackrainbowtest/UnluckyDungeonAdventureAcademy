@@ -3,6 +3,8 @@ define 10 character_registry = {
     data["id"]: data for data in (
         nyra_data, momo_data, aurelia_data, ironclad_data, embertail_data, liriel_data,
         director_data, instructor_data, tideborn_data, lirissa_data, cael_data, vyrazitha_data, merchant_data, unknown_student_data,
+        marta_data, til_data, nella_data, brann_data, orren_data, veyla_data, sorenna_data,
+        selma_data, zeyra_data, aelyn_data,
         tv_presenter_data, commercial_data, eileen_data, morvel_data,
     )
 }
