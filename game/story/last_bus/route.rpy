@@ -269,7 +269,9 @@ label last_bus_10:
                 "Девочка суёт билет между страницами «Чуткой нити». За окном золотой глаз размером с дом."
             "Пассажир в робе" if "bell" not in bus_views:
                 $ bus_views.append("bell")
+                scene expression location_backdrop("images/locations/nine_bells.webp", _("Зал девяти колоколов"))
                 "Девять медных колоколов принимают на себя горячее дыхание. Свод шахты останавливается в ладони от крыши."
+    scene forest_bus_interior
     show bus_syl surprised at partner_position
     menu:
         "Кто удержал свод?"
@@ -402,6 +404,7 @@ label last_bus_13:
 
 label last_bus_14:
     scene forest_bus_interior
+    scene expression location_backdrop("images/locations/nine_bells.webp", _("Зал девяти колоколов"))
     "Двери открываются прямо в шахту. Кондуктор снова пересчитывает пассажиров. Одного не хватает."
     if bus_flags.get("loop"):
         nyra "Ждём третьего круга… Сейчас!"
