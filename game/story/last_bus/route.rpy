@@ -230,10 +230,12 @@ label last_bus_9:
     scene expression location_backdrop("images/locations/forest_bus_roof.webp", _("Крыша движущегося автобуса"))
     show expression Transform("images/characters/blacktail_heavy/sprites/combat/blacktail_heavy_combat.webp", xysize=(850,990), fit="contain", xanchor=0.5, yanchor=1.0, xpos=1920, ypos=1200) as blacktail_heavy
     show expression Transform("images/characters/blacktail_scout/sprites/combat/blacktail_scout_combat.webp", xysize=(850,925), fit="contain", xanchor=0.5, yanchor=1.0, xpos=1150, ypos=1200) as blacktail_scout
+    show expression Transform("images/characters/blacktail_assassin/sprites/combat/blacktail_assassin_combat.webp", xysize=(850,740), fit="contain", xanchor=0.5, yanchor=1.0, xpos=465, ypos=1200) as blacktail_assassin
     "Чёрные плащи мелькают на крыше автобуса. Один из разведчиков бросает Найре моток верёвки."
     "Разведчик" "Найтшейд! Держи!"
     hide blacktail_heavy
     hide blacktail_scout
+    hide blacktail_assassin
     show bus_riot worried at partner_position
     riot "Найра, ты же сказала, что завязала."
     nyra "Смотри, какой узел."
