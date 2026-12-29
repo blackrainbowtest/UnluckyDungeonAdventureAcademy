@@ -1,3 +1,4 @@
+image bus_driver neutral = Transform("images/characters/bus_driver/sprites/bus_driver_neutral.webp", xysize=(960,1020), fit="contain", yalign=1.)
 define riot = Character(_("Риот"), color="#ff86bd")
 define sylviel = Character(_("Сильвиэль"), color="#c8abff")
 image bus_riot stern = Transform("images/characters/riot/sprites/riot_stern.webp", xysize=(960,1020), fit="contain", yalign=1.)
@@ -264,7 +265,9 @@ label last_bus_10:
             "За тринадцать минут до обвала"
             "Водитель" if "wheel" not in bus_views:
                 $ bus_views.append("wheel")
+                show bus_driver neutral at partner_position
                 "Тормоз проваливается до пола. Кондуктор выбивает дверь ногой и выпрыгивает первым."
+                hide bus_driver
             "Ученица" if "girl" not in bus_views:
                 $ bus_views.append("girl")
                 "Девочка суёт билет между страницами «Чуткой нити». За окном золотой глаз размером с дом."
