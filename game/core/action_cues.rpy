@@ -1,6 +1,7 @@
 # Cosmetic variation must never advance the random stream used for drops or hits.
 init python:
     import random as cue_random
+    import time as cue_clock
     renpy.music.register_channel("status_fx", mixer="sfx", loop=False)
     renpy.music.register_channel("notice_fx", mixer="sfx", loop=False)
     renpy.music.register_channel("gift_fx", mixer="sfx", loop=False)
@@ -19,11 +20,21 @@ init python:
             return False
         # Session-only history, shared by the variants of this one sound.
         key = "udaa.cue." + name
+        if name in ("xp", "journal", "embers", "acid", "shock_tick", "ice_hit"):
+            now = cue_clock.monotonic()
+            last = renpy.session.get(key + ".time")
+            if last is not None and now - last < .45:
+                return True  # Handled, suppress generic fallback too.
+            renpy.session[key + ".time"] = now
         previous = renpy.session.get(key)
         chosen = cue_random.choice([p for p in pool if p != previous] or pool)
         renpy.session[key] = chosen
         renpy.music.play(chosen, channel=channel, relative_volume=volume, fadeout=.025)
         return True
+
+    def bag_cue(name):
+        # Screen actions must not return the playback success flag.
+        action_cue(name)
 
     def combat_status_cue(battle, visual):
         # Compare the actual outcome, including resistance, cleansing and expiry.
@@ -31,13 +42,15 @@ init python:
                  "armor_break":"pierce"}
         removed = {"burn":"extinguish", "freeze":"thaw", "web":"web_end",
                    "tentacles":"tentacles_end"}
-        ticks = {"burn":"embers", "poison":"acid", "shock":"shock_tick", "freeze":"ice_hit"}
+        ticks = {"burn":"embers", "poison":"acid", "shock":"shock_tick"}
         candidates = []
         for key, old in visual.get("before_pose", {}).items():
             unit = battle.units.get(key)
             if not unit or not unit["hp"]:
                 continue
             prior, current = old["effects"], unit["effects"]
+            if "freeze" in prior and "freeze" in current and unit["hp"] < old["hp"]:
+                candidates.append((3, "ice_hit"))
             if old.get("arm") and not unit.get("arm"):
                 candidates.append((0,"arm_break"))
             if old.get("barrier",0) != unit.get("barrier",0):
