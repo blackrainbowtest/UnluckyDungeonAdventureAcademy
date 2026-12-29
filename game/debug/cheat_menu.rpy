@@ -147,7 +147,7 @@ label cheat_next_day:
 
 screen academy_cheat_hotkey():
     zorder 300
-    if not main_menu and not _menu:
+    if tester_enabled and not main_menu and not _menu:
         key "K_HOME" action ToggleScreen("academy_cheat_menu")
         if renpy.variant("touch") and exploration_ui_active() and not renpy.get_screen("academy_cheat_menu"):
             textbutton _("Чит-меню"):

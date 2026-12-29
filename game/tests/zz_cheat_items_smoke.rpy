@@ -1,6 +1,7 @@
 testcase cheat_items_smoke:
     run Language(None)
     run Start("equipment_smoke_start")
+    run SetVariable("tester_enabled", True)
     keysym "K_HOME"
     click id "cheat_items_page"
     assert id "cheat_item_search_input"
