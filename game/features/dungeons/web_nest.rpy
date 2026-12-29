@@ -94,6 +94,7 @@ label web_enter:
     jump web_route_loop
 
 label web_route_loop:
+    $ renpy.music.stop(channel="forest_air", fadeout=.45)
     if web_wave<2:
         scene beginner_forest_bg
     else:

@@ -6,6 +6,7 @@ label academy_wait_until_noon:
 label academy_room_rest:
     call screen nyra_bed_menu
     if _return == "nap":
+        $ place_sound("bed")
         call academy_time_skip(calendar_advance_hour) from academy_after_room_nap
     elif _return == "sleep":
         jump academy_room_sleep
@@ -17,6 +18,7 @@ label academy_room_sleep:
         "Лечь спать до следующего утра?"
 
         "Спать" if calendar_can_sleep():
+            $ place_sound("bed")
             call academy_time_skip(calendar_sleep_next_day) from academy_after_room_sleep
         "Остаться в комнате":
             pass
@@ -38,44 +40,32 @@ screen academy_time_cover():
 screen nyra_bed_menu(first_night=False):
     modal True
     zorder 150
-    $ height = 550 if first_night else 930
-    use nyra_player_panel(_("Отдых"), _("Назад"), Return("back"), (920, height), "bed_close"):
+    $ can_sleep = first_night or calendar_can_sleep()
+    $ options = (("sleep", _("Спать"), _("До утра") if can_sleep else _("Доступно с 18:00"), can_sleep),)
+    if not first_night:
+        $ options = (("nap", _("Вздремнуть"), _("Один час"), True),) + options
+    use nyra_player_panel(_("Отдых"), _("Назад"), Return("back"), (1190, 610 if first_night else 810), "bed_close"):
         vbox:
-            xalign 0.5
-            ypos 155
-            xsize 700
+            xalign .5
+            ypos 176
             spacing 20
-
-            if not first_night:
-                textbutton _("Вздремнуть"):
-                    id "bed_nap"
-                    style "nyra_bed_button"
-                    action Return("nap")
-
-            textbutton _("Спать"):
-                id "bed_sleep"
-                style "nyra_bed_button"
-                action Return("sleep")
-                sensitive (first_night or calendar_can_sleep())
-
-            if not first_night:
-                textbutton _("Действие"):
-                    id "bed_action"
-                    style "nyra_bed_button"
-                    action NullAction()
-                    sensitive False
-
-            textbutton _("Назад"):
-                id "bed_back"
-                style "nyra_bed_button"
-                action Return("back")
-
-style nyra_bed_button is modal_action_button:
-    xfill True
-    ysize (156 if renpy.variant("touch") else 120)
-
-style nyra_bed_button_text is modal_action_button_text:
-    insensitive_color "#B6A5BF"
+            for cmd, title, hint, enabled in options:
+                button:
+                    id ("bed_"+cmd)
+                    style "modal_action_button"
+                    xysize (990, 176)
+                    padding (34,18)
+                    sensitive enabled
+                    action Return(cmd)
+                    hbox:
+                        spacing 32
+                        add ("images/ui/computer/"+cmd+".svg") xysize (118,118) yalign .5 alpha (1. if enabled else .45)
+                        vbox:
+                            yalign .5
+                            spacing 8
+                            text title size 46 bold True color ("#FFE3AA" if enabled else "#ADA2B8")
+                            text hint size 31 color "#D3C5E7"
+            textbutton _("Назад") id "bed_back" style "modal_button" xysize (990,104) action Return("back")
 
 label academy_shower:
     if bus_day>5 and bus_shower_day==calendar_elapsed_days():

@@ -134,3 +134,30 @@ init python:
                     material = "armor"
                 cues.append(material + suffix)
         event_fx(*cues, channel="gear_event")
+
+default last_sound_location = None
+
+init python:
+    renpy.music.register_channel("place_event", mixer="sfx", loop=False)
+    renpy.music.register_channel("forest_air", mixer="sfx", loop=True)
+    renpy.music.register_channel("pc_fan", mixer="sfx", loop=True)
+
+    def place_sound(cue):
+        renpy.music.play("audio/places/"+cue+".ogg", channel="place_event", relative_volume=.75)
+
+    def room_soundscape(location):
+        global last_sound_location
+        if last_sound_location == "beginner_forest" and location == "bus_stop":
+            place_sound("bus")
+        elif last_sound_location == "bus_stop" and location == "main_gate":
+            place_sound("gate")
+        last_sound_location = location
+        if location == "beginner_forest":
+            if not renpy.music.is_playing(channel="forest_air"):
+                renpy.music.play("audio/places/forest.ogg", channel="forest_air", fadein=.8, relative_volume=.55)
+        else:
+            renpy.music.stop(channel="forest_air", fadeout=.45)
+
+    def computer_start():
+        place_sound("boot")
+        renpy.music.play("audio/places/fan.ogg", channel="pc_fan", fadein=1., relative_volume=.42)

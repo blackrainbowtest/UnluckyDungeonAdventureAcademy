@@ -97,6 +97,7 @@ label academy_location:
     if world_state["current_location"] == "academy_alchemy" and morvel_lab_closed():
         $ world_state["current_location"] = "academy_workshop_hall"
     $ location_id = world_state["current_location"]
+    $ room_soundscape(location_id)
     $ workshop_room({"academy_forge": "forge", "academy_alchemy": "alchemy"}.get(location_id))
     $ poke_enter("academy",location_id)
     if location_id == "main_gate":

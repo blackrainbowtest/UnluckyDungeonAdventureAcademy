@@ -38,6 +38,7 @@ label guild_gate_departure:
         "Найра показывает пропуск гильдии. Дежурный сверяет подписи и открывает калитку."
     else:
         "Дежурный проверяет печать гильдии на пропуске и открывает калитку."
+    $ place_sound("gate")
     "За воротами дорога ведёт к автобусной остановке. На табличке указана цена поездки до Леса новичков."
     $ world_state["current_location"] = "bus_stop"
     jump academy_location
@@ -57,6 +58,7 @@ label beginner_forest_bus:
                 show aurelia warm_smile at partner_position
                 aurelia "Я позвала тебя за травами, так что первый билет с меня. Вот двадцать золотых. Билет действует и обратно, придержи его."
             if beginner_forest_buy_ride():
+                $ place_sound("bus")
                 scene forest_bus_exterior
                 show nyra curious at bus_left
                 with dissolve
