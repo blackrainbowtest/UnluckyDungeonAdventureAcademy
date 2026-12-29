@@ -195,6 +195,7 @@ label last_bus_7:
                 $ bus_loot.extend(["copper_ore"]*3)
                 $ bus_collect()
                 ironclad "Три куска меди. На зажим хватит."
+    scene expression location_backdrop("images/locations/guild_ore_hall.webp", _("Рудный зал"))
     "Шахтёры выходят по одному. Медная труба под ногами всё ещё звенит, хотя молоты давно смолкли."
     return
 
