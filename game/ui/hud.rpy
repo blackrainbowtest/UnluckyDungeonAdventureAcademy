@@ -30,6 +30,11 @@ init python:
 
 
 screen hud(story_mode=False, location_title=None):
+    if not story_mode:
+        on "show" action Function(campus_audio, world_state["current_location"], _update_screens=False)
+        on "replace" action Function(campus_audio, world_state["current_location"], _update_screens=False)
+        on "hide" action Function(campus_audio, _update_screens=False)
+        on "replaced" action Function(campus_audio, _update_screens=False)
     if exploration_ui_active():
         $ eye_path = "images/ui/hud/eye_closed.webp" if hud_collapsed else "images/ui/hud/eye_open.webp"
         $ eye_size = (128, 128) if renpy.variant("touch") else (96, 96)
