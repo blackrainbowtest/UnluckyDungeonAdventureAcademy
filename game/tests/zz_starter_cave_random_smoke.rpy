@@ -18,8 +18,12 @@ testcase starter_cave_random_smoke:
     click id "starter_cave_forward"
     click id "starter_cave_inspect"
     advance until id "starter_cave_harvest"
+    run SetDict(renpy.session, "cave_start_gold", inventory["gold"])
     click id "starter_cave_harvest"
-    assert eval starter_cave_run["gold"] == 1
+    pause until id "starter_cave_map_open" timeout 15
+    assert eval 3 <= starter_cave_run["room_gold"] <= 8
+    assert eval inventory["gold"] == renpy.session["cave_start_gold"] + starter_cave_run["room_gold"]
+    run SetDict(renpy.session, "cave_purse_gold", starter_cave_run["room_gold"])
     assert not id "starter_cave_harvest"
     click id "starter_cave_forward"
     assert eval starter_cave_state["room"]=="inner_passage"
@@ -35,7 +39,8 @@ testcase starter_cave_random_smoke:
     click id "room_claim"
     pause until id "starter_cave_map_open"
     pause until eval starter_cave_state["findings"]["common_chest"] == "depleted"
-    assert eval 2 <= starter_cave_run["gold"]+starter_cave_run["room_gold"] <= 4
+    assert eval 1 <= starter_cave_run["room_gold"] - renpy.session["cave_purse_gold"] <= 3
+    assert eval inventory["gold"] == renpy.session["cave_start_gold"] + starter_cave_run["room_gold"]
     assert eval nyra_adventure_stats.get("chests_opened") == 1
     click id ("starter_cave_"+starter_cave_opposite[starter_cave_current_rooms()["guardian_hall"]["retreat"]])
     click id "boss_enter"
