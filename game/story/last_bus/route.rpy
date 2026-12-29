@@ -124,7 +124,7 @@ label last_bus_6:
                 $ calendar_set_hour(20)
             "Вернуться позже":
                 return "retry"
-    scene expression location_backdrop("game/images/locations/beginner_forest_night.webp", _("Лес новичков ночью"))
+    scene expression location_backdrop("images/locations/beginner_forest_night.webp", _("Лес новичков ночью"))
     with dissolve
     if "watch" not in bus_flags:
         $ bus_flags["watch"] = gear_roll(60)
