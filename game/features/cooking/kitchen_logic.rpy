@@ -161,6 +161,8 @@ init python:
         global day_02_breakfast_slots
         if item_id is not None and not day_02_breakfast_available_amount(index, item_id):
             return
+        if item_id and item_id != day_02_breakfast_slots[index]:
+            game_fx("chop")
         day_02_breakfast_slots = day_02_breakfast_slots[:index] + (item_id,) + day_02_breakfast_slots[index + 1:]
         renpy.retain_after_load()
 
@@ -193,6 +195,8 @@ init python:
                 slots.append(None)
         day_02_breakfast_slots = tuple(slots) + (None,) * (4 - len(slots))
         if retain:
+            if any(slots):
+                game_fx("chop")
             renpy.retain_after_load()
 
     def day_02_cook_breakfast(tutorial=False, quality=100, automatic=False, story_meal=False):
@@ -216,6 +220,7 @@ init python:
             resource_slots[:] = previous_slots
             return False
         day_02_breakfast_slots = (None,) * len(day_02_breakfast_slots)
+        game_fx("cook")
         if dish != "spoiled_food":
             if not kitchen_knows_recipe(dish):
                 kitchen_learned_recipes[dish] = True

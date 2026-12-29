@@ -7,6 +7,16 @@ init python:
     def game_fx(cue):
         renpy.music.play("audio/sfx/ud_"+cue+".ogg",channel="game_fx",relative_volume=.58 if cue=="mine" else .85)
 
+    # Keep short inventory cues separate from hits and the UI click.
+    renpy.music.register_channel("item_fx", mixer="sfx", loop=False)
+
+    def item_fx(cue):
+        renpy.music.play("audio/sfx/ud_" + cue + ".ogg", channel="item_fx", relative_volume=.78)
+
+    def meal_fx(item_id):
+        liquid = item_id in ("milk", "mint_lemonade", "student_lunch") or item_id.endswith(("_tea", "_compote", "_soup", "_broth"))
+        item_fx("drink" if liquid else "eat")
+
     def combat_fx(action,result):
         if result in ("evade","miss","block"):
             game_fx("guard" if result=="block" else "evade")
@@ -14,10 +24,15 @@ init python:
             game_fx(action)
         elif action in ("talent","charge"):
             game_fx("spell")
-        elif action in squad_attack_actions or action in combat_throws:
+        elif action == "iron_bomb":
+            game_fx("bomb")
+        elif action == "venom_flask":
+            game_fx("glass")
+        elif action == "throwing_dagger":
+            renpy.music.play("audio/sfx/strikes/dagger_quick.ogg", channel="game_fx", relative_volume=.85)
+        elif action in squad_attack_actions:
             game_fx("attack")
-        elif action in squad_potion_actions or action in tonic_items:
-            game_fx("heal")
+        # Potions and meals already play on successful consumption.
 
     def strike_family(unit):
         if unit["side"]=="enemy":

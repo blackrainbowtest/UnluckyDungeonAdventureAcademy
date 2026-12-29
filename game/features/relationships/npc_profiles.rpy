@@ -54,6 +54,8 @@ init python:
                 return None
         elif not inventory_take_portion(item_id):
             return None
+        else:
+            meal_fx(item_id)
         affinity = character_food_affinity(npc_id, item_id)
         character_note_food(npc_id, item_id, affinity)
         line = character_food_reply(npc_id, item_id, affinity)
