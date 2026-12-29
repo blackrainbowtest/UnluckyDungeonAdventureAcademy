@@ -54,7 +54,10 @@ screen nyra_character_sheet_content(initial_tab, owner, tutorial_food=None, batt
         textbutton "×":
             id ("inventory_close" if tab == "inventory" else "player_panel_close")
             style "modal_close_button"
-            pos (panel_width - (166 if renpy.variant("touch") else 124), 28)
+            # Keep the hit area above the tabs, including the touch variant.
+            xysize ((96, 96) if renpy.variant("touch") else (88, 88))
+            anchor (1.0, 1.0)
+            pos (panel_width - 36, 108)
             alt _("Закрыть")
             action close
 
