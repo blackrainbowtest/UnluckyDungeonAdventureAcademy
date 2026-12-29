@@ -56,7 +56,7 @@
 - [x] Двор приюта. `orphanage_yard.webp`
 - [x] Коридор приюта. `orphanage_corridor.webp`
 - [x] Внутренний зал старого депо. `old_depot_hall.webp`
-- [ ] Тайное убежище культистов.
+- [x] Тайное убежище культистов. `cult_hideout.webp`
 - [x] Штаб «Чёрного хвоста». `blacktail_headquarters.webp`
 - [x] Зал девяти колоколов. `nine_bells.webp`
 - [x] Логово Вишапа с местом под босса 3×3. `vishap_lair.webp`
