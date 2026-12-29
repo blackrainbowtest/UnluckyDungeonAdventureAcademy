@@ -351,6 +351,7 @@ label last_bus_13:
                 $ bus_help.append("riot")
                 if not bus_flags.get("trust"):
                     nyra "Я испугалась, что потеряю и тебя. Прости."
+                scene expression location_backdrop("images/locations/old_viaduct.webp", _("Старый виадук"))
                 "Под ногами разведчика оседает виадук. Риот срывается с места до сигнала."
                 menu:
                     "Бежать навстречу, натягивая верёвку":
@@ -360,6 +361,7 @@ label last_bus_13:
                         hide bus_riot
                     "Дождаться свистка и бросить конец вниз":
                         "Разведчик цепляется за верёвку. Риот молча показывает на оборванный второй конец."
+                scene expression location_backdrop("images/locations/academy_guild.webp",_("Гильдия"))
             "Момо · Чужой голос · сорвать выдох" if "mimic" not in bus_help:
                 $ bus_help.append("mimic")
                 "Две Момо хором спрашивают, чего не хватает в гнезде на троих."
