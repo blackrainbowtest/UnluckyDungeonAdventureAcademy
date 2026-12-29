@@ -5,6 +5,7 @@ define satiety_hungry = 50
 define satiety_day_loss = 50
 define satiety_expedition_day_loss = 60
 define satiety_stats = {
+    "embertail": ("atk", "spd", "matk"),
     "nyra": ("atk", "matk", "vit"),
     "momo": ("atk", "spd", "eva"),
     "aurelia": ("matk", "mdef", "mana"),
@@ -163,7 +164,7 @@ screen party_meal_notice():
 
 screen meal_dialogue():
     $ eater, food, fullness = meal_dialogues[0]
-    $ lines = {"nyra": _("Эй! Я уже собственный хвост за булочку приняла. Поела сама. Всё равно дуюсь."), "momo": _("Я так громко урчала, а ты даже не заметила! Всё, я сама нашла обед."), "aurelia": _("Я, конечно, умею поститься. Но сегодня мы об этом не договаривались! Пришлось самой взять еду."), "ironclad": _("Слышала грохот? Это мой живот, а не наковальня. Обед я уже взяла сама.")}
+    $ lines = {"embertail": _("Я чуть меч не откусила! Взяла перекус из сумки."), "nyra": _("Эй! Я уже собственный хвост за булочку приняла. Поела сама. Всё равно дуюсь."), "momo": _("Я так громко урчала, а ты даже не заметила! Всё, я сама нашла обед."), "aurelia": _("Я, конечно, умею поститься. Но сегодня мы об этом не договаривались! Пришлось самой взять еду."), "ironclad": _("Слышала грохот? Это мой живот, а не наковальня. Обед я уже взяла сама.")}
     $ summary = renpy.translate_string(_("Из сумки · {} ×1   •   Сытость {}%")).format(renpy.translate_string(item_database[food]["name"]), fullness)
     key "game_menu" action Function(dismiss_meal)
     add Solid("#120B1F88")

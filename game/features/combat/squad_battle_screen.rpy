@@ -42,6 +42,8 @@ init python:
         visual = None if resting else sequence
         if unit["side"] == "ally":
             pose = combat_pose(visual, unit)
+            if unit["entity"] == "embertail" and not character_has_sprite("embertail", pose):
+                pose = "combat_attack" if pose in ("combat_fast_attack", "combat_heavy_attack", "combat_critical", "combat_cast_magic") else "combat"
             if unit["entity"] == "aurelia" and not character_sprite_path("aurelia",pose):
                 pose = "worried" if pose in ("combat_hurt","combat_defeated") and character_sprite_path("aurelia","worried") else "neutral"
             asset = game_art(character_sprite_path(unit["entity"], pose))

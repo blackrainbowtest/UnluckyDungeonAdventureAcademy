@@ -55,7 +55,7 @@ init python:
             if kind in ("dagger","hammer","sword","fist"):
                 return kind
             return "sword"
-        return {"ironclad":"hammer","aurelia":"sword","momo":"fist"}.get(unit["key"],"fist")
+        return {"embertail":"sword","ironclad":"hammer","aurelia":"sword","momo":"fist"}.get(unit["key"],"fist")
 
     renpy.music.register_channel("monster_reaction", mixer="sfx", loop=False)
 
