@@ -1,3 +1,4 @@
+image bus_riven neutral = Transform("images/characters/riven/sprites/riven_neutral.webp", xysize=(960,1020), fit="contain", yalign=1.)
 image bus_conductor neutral = Transform("images/characters/bus_conductor/sprites/bus_conductor_neutral.webp", xysize=(960,1020), fit="contain", yalign=1.)
 image bus_driver neutral = Transform("images/characters/bus_driver/sprites/bus_driver_neutral.webp", xysize=(960,1020), fit="contain", yalign=1.)
 define riot = Character(_("Риот"), color="#ff86bd")
@@ -370,6 +371,11 @@ label last_bus_13:
                 pause .7
                 if not bus_flags.get("trust"):
                     nyra "Я всё думала, как уберечь тебя от плохих новостей. А потом чуть сама такой новостью не стала. Прости." id last_bus_13_757fdef4
+                show bus_riven neutral at partner_position
+                "Ривен" "На виадуке мой разведчик. Заберёте его по свистку." id blacktail_viaduct_order
+                riot "А если мост рухнет раньше, командир?" id blacktail_viaduct_question
+                "Ривен" "Тогда, Риот, свистеть я буду тебе вслед." id blacktail_viaduct_reply
+                hide bus_riven
                 scene expression location_backdrop("images/locations/old_viaduct.webp", _("Старый виадук"))
                 "Под ногами разведчика оседает виадук. Риот срывается с места до сигнала."
                 menu:

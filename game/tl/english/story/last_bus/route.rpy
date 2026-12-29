@@ -633,3 +633,12 @@ translate english last_bus_14_6b79f1dd:
 
     # centered "Глава I\nПоследний рейс завершён"
     centered "Chapter I\nLast flight completed"
+
+translate english blacktail_viaduct_order:
+    "Riven" "My scout’s on the viaduct. Bring him in when I whistle."
+
+translate english blacktail_viaduct_question:
+    riot "What if the bridge goes first, Commander?"
+
+translate english blacktail_viaduct_reply:
+    "Riven" "Then I’ll be whistling at your back, Riot."
