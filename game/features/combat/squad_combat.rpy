@@ -442,6 +442,12 @@ init python:
                     self.note(_("{actor} → {target}: критический удар, {damage} урона."), actor=actor["name"], target=target["name"], damage=damage)
                 else:
                     self.note(_("{actor} → {target}: {damage} урона."), actor=actor["name"], target=target["name"], damage=damage)
+                if action == "heavy" and dealt:
+                    nearby = heavy_neighbors(self, actor, target)
+                    for enemy in nearby:
+                        self.change(enemy, "hp", -heavy_secondary_damage(self, actor, enemy))
+                    if nearby:
+                        self.feedback += renpy.translate_string(_(" · Доп. целей: {}")).format(len(nearby))
                 self.attack_passive(actor, target, dealt, passive)
 
             if (actor["key"] == "ironclad" and action != "spell" and target["hp"]
@@ -559,10 +565,16 @@ init python:
             elif action == "heal":
                 self.change(actor, "mp", -aw_mana(actor,combat_heal_cost))
                 light_bonus = 5 if actor["key"] == "aurelia" else 0
-                if light_bonus:
-                    spell_cleanse(target)
-                restored = self.change(target, "hp", 8 + 3 * self.stat(actor, "matk") // 2 + light_bonus)
-                self.note(_("{target}: восстановлено {amount} HP."), target=target["name"], amount=restored)
+                recipients = self.targets("heal") if light_bonus else [target]
+                amount = 8 + 3 * self.stat(actor, "matk") // 2 + light_bonus
+                restored = 0
+                for ally in recipients:
+                    if light_bonus:
+                        spell_cleanse(ally)
+                    restored += self.change(ally, "hp", amount)
+                self.outcome = ("heal", target["key"], None)
+                self.note(_("{target}: восстановлено {amount} HP."),
+                          target=", ".join(u["name"] for u in recipients), amount=restored)
             elif action in combat_throws:
                 if potion_index is None:
                     if not inventory_remove(action):

@@ -478,7 +478,7 @@ screen growth_body(owner,open_skills=False):
                                 use school_badge(school)
                                 text name size 32 xsize 410 yalign .5
                                 $ mana_cost, strength = spell_details(dict(side="ally",key=owner),school,i)
-                                text "{} MP · {}".format(mana_cost,spell_summary(school,i,strength+8*draft.get(key,0))) size 25 xsize 798 yalign .5
+                                text "{} MP · {}".format(mana_cost,spell_summary(school,i,strength+8*draft.get(key,0),owner)) size 25 xsize 798 yalign .5
                                 use growth_controls(owner,draft,key,can_edit,skill_left>0 and rank<=growth_skill_cap,rank)
                     elif skills_tab:
                         text _("Очко даёт +2 п.п. к шансу. Практика тоже повышает шанс. Действует выбранный талант.") size 29 color "#DDBBFA" xmaximum 1680

@@ -150,10 +150,45 @@ init python:
                         if key == battle.actor:
                             color = "#84e3ff48"
                         if unit in affected:
-                            color = "#ff924948"
+                            color = "#65ebad66" if side == "ally" else "#ff924948"
                         if (unit is selected or key == getattr(battle,"hover_unit",None)
                                 or (not selected and battle.selection and battle.selection[0] == key)):
                             color = "#ffda7555"
                         neighbors = ((d,l-1),(d+1,l),(d,l+1),(d-1,l))
                         edges = tuple(i for i,c in enumerate(neighbors) if c not in squad_cells(unit))
                     yield SquadTile(side,(d,l),color,edges)
+
+# Secondary damage uses the victim's defence and never rolls another weapon proc.
+define heavy_patterns = {
+    "cross": (_("Крест"), 50),
+    "square": (_("Квадрат"), 35),
+    "pierce": (_("На клетку за целью"), 60),
+}
+
+init python:
+    def heavy_pattern(actor):
+        serial = equipment_loadout(actor["key"]).get("main_hand")
+        gear = gear_instances.get(serial)
+        if gear and (not gear.get("durability_enabled", True) or gear.get("durability_current")):
+            key = gear["template_id"]
+            kind = item_database.get(key, {}).get("weapon_type") or forge_blank_kind(key)
+            if "rapier" in key or kind in ("dagger", "bow", "spear", "rapier"):
+                return "pierce"
+            if kind == "hammer" or key == "gear_guild_fists":
+                return "square"
+            return "cross"
+        return "square" if actor["key"] == "ironclad" else "cross"
+
+    def heavy_neighbors(battle, actor, target):
+        shape = heavy_pattern(actor)
+        if shape == "cross":
+            return battle.adjacent_enemies(target)
+        offsets = ((1, 0),) if shape == "pierce" else tuple(
+            (dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1))
+        zone = {(x+dx, y+dy) for x,y in squad_cells(target) for dx,dy in offsets}
+        return [u for u in battle.living("enemy")
+                if u is not target and not zone.isdisjoint(squad_cells(u))]
+
+    def heavy_secondary_damage(battle, actor, enemy):
+        base, miss = battle.ally_attack_values(actor, enemy, "heavy")
+        return max(1, base * heavy_patterns[heavy_pattern(actor)][1] // 100)

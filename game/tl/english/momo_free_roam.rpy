@@ -125,11 +125,32 @@ translate english strings:
     old "Если перед боем страшно, сожми рукоять и медленно выдохни. Меня это спасает, когда руки дрожат. А если забудешь, представь, что я рядом и напоминаю."
     new "If you're scared before a fight, grip the handle and breathe out slowly. It helps when my hands shake. If you forget, imagine I'm there to remind you."
 
-    old "Одна из трёх мисок прячет печенье. Я уже всё перемешала. На какую ставишь?"
-    new "There's a cookie under one of the three bowls. I've already shuffled them. Which one is your bet?"
+    old "Смотри, куда я кладу печенье. Сначала буду мешать медленно… А потом только успевай за лапками!"
+    new "Watch where I put the cookie. I'll start slow… Then try to keep up with my paws!"
 
     old "Угадала! Забирай печенье. Я для тебя выбрала самое хрустящее."
     new "You got it! Take the cookie. I picked the crunchiest one for you."
 
     old "Пусто! Но у меня припасено ещё одно. Иначе какой смысл звать тебя играть?"
     new "Empty! But I tucked away a spare. What would be the point of inviting you to play otherwise?"
+
+    old "Три миски"
+    new "Three Bowls"
+
+    old "Запомни, где печенье"
+    new "Remember where the cookie is"
+
+    old "Следи за миской!"
+    new "Keep your eyes on the bowl!"
+
+    old "Под какой миской печенье?"
+    new "Which bowl hides the cookie?"
+
+    old "Угадала!"
+    new "You got it!"
+
+    old "Вот где было печенье!"
+    new "There’s the cookie!"
+
+    old "Твой выбор"
+    new "Your pick"
