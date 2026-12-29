@@ -79,7 +79,15 @@ init python:
 
         def set_angle(self, angle):
             if self.phase == "searching":
+                previous = self.angle
                 self.angle = max(lockpicking_tuning["min_angle"], min(lockpicking_tuning["max_angle"], angle))
+
+                # A quiet mechanical tick while moving, distinct from the proximity cue.
+                now = lockpicking_time.monotonic()
+                elapsed = now - getattr(self, "last_scrape", -1.0)
+                if int(previous // 9) != int(self.angle // 9) and not 0 <= elapsed < .14:
+                    self.last_scrape = now
+                    lockpicking_play("replace", volume=.21)
 
         def step(self, direction):
             self.set_angle(self.angle + direction * lockpicking_tuning["keyboard_degrees"])
@@ -164,11 +172,11 @@ init python:
                 self.set_phase("searching")
             renpy.restart_interaction()
 
-label start_lockpicking(chest_id, rarity, chest_name, locks):
+label start_lockpicking(chest_id, rarity, chest_name, locks, is_door=False):
     if not lockpicking_is_locked(locks, chest_id):
         return True
     $ lockpicking_session = LockpickingSession(locks, chest_id, rarity)
-    call screen lockpicking_screen(lockpicking_session, chest_name)
+    call screen lockpicking_screen(lockpicking_session, chest_name, is_door=is_door)
     $ lockpicking_stop_audio()
     if _return and not lockpicking_is_locked(locks, chest_id):
         $ quest_event("lockpick", chest_id)

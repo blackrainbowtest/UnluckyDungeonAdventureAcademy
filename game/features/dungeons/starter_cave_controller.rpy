@@ -89,7 +89,7 @@ label starter_cave_explore:
         while door_active and cave_door_locked(cave_target) and not starter_cave_room_enemy(cave_here):
             call screen cave_door_choice(cave_target)
             if _return == "pick":
-                call start_lockpicking(cave_target,"common",_("Запертая дверь"),starter_cave_state["locks"])
+                call start_lockpicking(cave_target,"common",_("Запертая дверь"),starter_cave_state["locks"], is_door=True)
                 $ door_active = False
             elif _return == "force":
                 $ cave_force_door(cave_target)
