@@ -198,7 +198,13 @@ screen squad_battle_scene(battle):
         $ action = battle.target_mode if controlling else None
         $ legal = battle.targets(action or "normal") if controlling else []
         $ forecast = squad_battle_forecast(battle, action, selected)
-        $ affected = battle.adjacent_enemies(selected) if selected and action == "forgebreaker" else []
+        $ affected = []
+        if selected and action == "forgebreaker":
+            $ affected = battle.adjacent_enemies(selected)
+        elif selected and action == "heavy" and not (battle.aim_part and battle.can_aim_part(action, selected)):
+            $ affected = heavy_neighbors(battle, acting, selected)
+        elif selected and ((action == "heal" and acting["key"] == "aurelia") or party_support(acting["key"], battle.support_kind(action))):
+            $ affected = [ally for ally in legal if ally is not selected]
 
         $ contact = visual and visual["impact"] and visual.get("contact")
         $ kick = int(visual["shake"]*.55)*(1 if visual["dx"]>=0 else -1) if contact else 0
@@ -217,8 +223,10 @@ screen squad_battle_scene(battle):
         for unit in ordered_units:
             $ aiming_at_part = action == "part" or (battle.aim_part and battle.can_aim_part(action, unit))
             $ damage = (forecast[0] if forecast and not aiming_at_part else 0) if unit is selected else 0
-            if unit in affected:
+            if unit in affected and action == "forgebreaker":
                 $ damage = battle.forgebreaker_damage(acting, unit, False)
+            elif unit in affected and action == "heavy":
+                $ damage = heavy_secondary_damage(battle, acting, unit)
             use squad_battle_unit_status(battle, unit, unit is selected, unit in legal, unit in affected, damage, vitals_view[0] in ("all", unit["key"]))
         # Keep each unit's target button above overlapping foreground sprites.
         if controlling:
@@ -795,7 +803,10 @@ screen squad_battle_controls(battle):
                                                 text _("Другая цель") size 23 color combat_muted xalign 0.5
                         if menu_group == "attack":
                             text _("Тяжёлая подряд задержит следующий ход на 75%. Смените основной приём, чтобы снять усталость.") size 24 color combat_gold
-                        if selected_action == "guard":
+                        if selected_action == "heavy" and target and not (battle.aim_part and battle.can_aim_part("heavy", target)):
+                            $ shape, percent = heavy_patterns[heavy_pattern(actor)]
+                            text renpy.translate_string(_("{} · Урон соседям: {}%")).format(renpy.translate_string(shape), percent) size 26 color combat_gold
+                        elif selected_action == "guard":
                             text (charge_forecast(battle,actor) or _("Блок снижает урон следующего удара. Эффект зависит от защиты и выносливости.")) size 28 color combat_ink
                         elif selected_action == "evade":
                             text _("Повысить шанс уклониться от следующего удара.") size 28 color combat_ink
@@ -814,7 +825,7 @@ screen squad_battle_controls(battle):
                             text _("Нет подходящей цели") size 26 color combat_muted
                         else:
                             $ magnitude = support_amount(battle,actor,support)
-                            text "{} · +{}".format(renpy.translate_string(support_labels[support]),magnitude) size 28 color combat_gold
+                            text "{} · +{}".format(support_title(actor["key"], support),magnitude) size 28 color combat_gold
                             hbox:
                                 spacing 12
                                 for ally in battle.living("ally"):
@@ -822,7 +833,7 @@ screen squad_battle_controls(battle):
                                         id ("spell_target_"+ally["key"])
                                         style "inventory_tab_button"
                                         xysize (258,158)
-                                        selected (ally in legal if support in ("party_heal","renew") else ally is target)
+                                        selected (ally in legal if party_support(actor["key"], support) else ally is target)
                                         sensitive (ally in legal)
                                         action Function(squad_select_on_field,battle,ally["key"],True)
                                         vbox:
@@ -831,6 +842,9 @@ screen squad_battle_controls(battle):
                                             add Transform(character_portrait(ally["key"]),xysize=(74,74),fit="contain") xalign .5
                                             text "{} · {}/{}".format(ally["name"],ally["hp"],ally["max_hp"]) size 21 xalign .5 substitute False
                                             bar value ally["hp"] range ally["max_hp"] xysize (198,12) left_bar Solid("#db676c") right_bar Solid("#22142d") xalign .5
+                    elif selected_action == "heal" and actor["key"] == "aurelia" and legal:
+                        text renpy.translate_string(_("Лечение и очищение отряда")) size 28 color combat_gold
+                        text ", ".join(u["name"] for u in legal) size 26 color combat_ink substitute False
                     elif legal and target in legal:
                         hbox:
                             spacing 22

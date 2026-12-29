@@ -62,10 +62,16 @@ init python:
         if index==3:
             return spell_blessings.get(school)
 
-    def spell_summary(school,index,power):
+    def party_support(owner, kind):
+        return kind in ("party_heal", "renew") or (owner == "aurelia" and kind == "purify")
+
+    def support_title(owner, kind):
+        return renpy.translate_string(support_labels["renew" if owner == "aurelia" and kind == "purify" else kind])
+
+    def spell_summary(school,index,power,owner=None):
         kind = spell_support(school,index)
         if kind:
-            label = renpy.translate_string(support_labels[kind])
+            label = support_title(owner, kind)
             if kind in spell_buff_stats:
                 label += renpy.translate_string(_(" · 3 хода"))
             return "{} · {}%".format(label,power)
@@ -105,7 +111,7 @@ init python:
         return candidates
 
     def cast_support(battle, actor, target, kind):
-        targets = support_targets(battle,actor,kind) if kind in ("party_heal","renew") else [target]
+        targets = support_targets(battle,actor,kind) if party_support(actor["key"], kind) else [target]
         amount = support_amount(battle,actor,kind)
         battle.change(actor,"mp",-battle.spell_data(actor)[0])
         for unit in targets:
@@ -118,7 +124,7 @@ init python:
                     spell_cleanse(unit)
                 battle.change(unit,"hp",amount)
         battle.outcome = ("heal" if kind not in spell_buff_stats and kind!="barrier" else "spell",target["key"],None)
-        battle.feedback = renpy.translate_string(support_labels[kind])+" · "+", ".join(u["name"] for u in targets)
+        battle.feedback = support_title(actor["key"], kind)+" · "+", ".join(u["name"] for u in targets)
 
 define spell_buff_stats = ("atk","matk","def","mdef","spd","eva")
 
@@ -158,6 +164,6 @@ screen spell_menu(battle,actor):
                     vbox:
                         align (.5,.5)
                         text renpy.translate_string(_("{} · Ур. {}")).format(renpy.translate_string(name),spell_rank(actor["key"],school,i)) size 27 xalign .5
-                        text "{} MP · {}".format(cost,spell_summary(school,i,power)) size 21 xalign .5 textalign .5 color ("#ffd385" if cost<=actor["mp"] else "#ed9393")
+                        text "{} MP · {}".format(cost,spell_summary(school,i,power,actor["key"])) size 21 xalign .5 textalign .5 color ("#ffd385" if cost<=actor["mp"] else "#ed9393")
     else:
         text _("Выбери школу магии") size 32 color combat_gold

@@ -65,6 +65,8 @@ init python:
         if battle.selection:
             battle.selection = (None, battle.selection[1])
         support = battle.support_kind(command[0]) if command else None
+        if command and command[0] == "heal" and battle.actor == "aurelia":
+            support = "purify"
         battle.outcome = None
         battle.resource_changes = []
         try:
