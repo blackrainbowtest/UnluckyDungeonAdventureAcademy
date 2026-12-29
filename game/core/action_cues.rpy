@@ -61,6 +61,37 @@ init python:
             if unit["mp"] > visual["before"][key][1] and visual["action"] in tuple(squad_potion_actions) + ("inventory_use",):
                 candidates.append((3,"mana"))
         for priority, cue in sorted(candidates):
-            if action_cue(cue, "status_fx", .54):
+            if action_cue(cue, "status_fx", .54, 3):
                 return True
+        return False
+
+    renpy.music.register_channel("pulse_fx", mixer="sfx", loop=True)
+    renpy.music.register_channel("hit_detail", mixer="sfx", loop=False)
+
+    def battle_pulse(battle=None):
+        hero = battle.units.get("nyra") if battle else None
+        path = None
+        if hero and 0 < hero["hp"] * 5 <= hero["max_hp"]:
+            fast = hero["hp"] * 10 <= hero["max_hp"]
+            path = "audio/cues/heartbeat" + ("_fast" if fast else "") + ".ogg"
+        if not path or not renpy.loadable(path):
+            renpy.music.stop(channel="pulse_fx", fadeout=.55)
+        elif tuple(renpy.music.get_loop(channel="pulse_fx") or ()) != (path,):
+            renpy.music.play(path, channel="pulse_fx", loop=True, relative_volume=.28, fadein=.35, fadeout=.2)
+
+    def hit_detail(battle, visual):
+        result = visual.get("result")
+        if result in ("evade","miss"):
+            return action_cue("miss", "game_fx", .74, 3)
+        if result == "block":
+            return action_cue("parry", "game_fx", .75, 3)
+        if not visual.get("strike"):
+            return False
+        if result == "critical":
+            action_cue("crit", "hit_detail", .52, 3)
+        elif battle.units[visual["actor"]]["side"] == "ally":
+            victim = battle.units[visual["target"]]
+            hard = victim["entity"] in ("stone_guardian","basalt_construct","crystal_crab",
+                                        "blade_stalker","cave_beetle","beetle")
+            action_cue("metal" if hard else "body", "hit_detail", .38, 3)
         return False

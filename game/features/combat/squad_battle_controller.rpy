@@ -16,6 +16,8 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
     call dungeon_hide_expedition_scene from dungeon_after_hiding_expedition_scene
     $ squad_previous_quick_menu = quick_menu
     show screen squad_battle_backdrop(squad_battle)
+    $ action_cue("boss" if background_kind == "boss_room" or monster_id in ("forest_queen", "vishap") else "start", "result_fx")
+    $ battle_pulse(squad_battle)
     show screen squad_battle_scene(squad_battle)
     window hide None
     while not squad_battle.result():
@@ -52,7 +54,8 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
                 $ renpy.pause(squad_battle.visual["approach"], hard=True, checkpoint=False)
             $ squad_battle.visual["impact"] = True
             $ status_played = combat_status_cue(squad_battle, squad_battle.visual)
-            if not status_played or squad_battle.visual["action"] not in ("heal", "spell", "talent"):
+            $ battle_pulse(squad_battle)
+            if not hit_detail(squad_battle, squad_battle.visual) and (not status_played or squad_battle.visual["action"] not in ("heal", "spell", "talent")):
                 $ combat_impact_fx(squad_battle.visual)
             $ monster_reaction_fx(squad_battle, squad_battle.visual)
             $ renpy.pause(squad_battle.visual["hold"], hard=True, checkpoint=False)
@@ -65,7 +68,10 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
             if falling_drops:
                 play sound "audio/sfx/treasure_fall.wav"
                 call screen room_fall(falling_drops)
+    $ battle_pulse()
     $ squad_outcome = squad_battle.result()
+    if squad_outcome in ("victory", "defeated"):
+        $ action_cue(squad_outcome, "result_fx")
     $ achievement_unfinished_battle(squad_battle, squad_outcome)
     $ squad_defeated_support = squad_battle.finish(squad_outcome)
     $ squad_battle_rewards = squad_defeated_support if squad_outcome == "victory" else ()
