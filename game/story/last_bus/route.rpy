@@ -131,8 +131,9 @@ label last_bus_6:
     if not bus_flags["watch"]:
         $ bus_flags["watch"] = True
         nyra "Ой. Я уснула? Под веткой свежие следы. Вот теперь точно не сомкну глаз."
-    scene expression location_backdrop("images/locations/forest_ritual.webp",_("Поляна обряда"))
+    scene expression location_backdrop("images/locations/ritual_tree.webp", _("Засада на дереве с видом на поляну"))
     "Из клетки вырываются светящиеся мотыльки. Один из людей в чёрном шепчет твоё имя."
+    scene expression location_backdrop("images/locations/forest_ritual.webp",_("Поляна обряда"))
     menu:
         "Выбить фонари и напасть":
             call bus_fight(bus_packs["cave_moth"],"forest")

@@ -47,7 +47,7 @@
 ## Фоны — 16
 
 - [x] Лес новичков ночью. `beginner_forest_night.webp`
-- [ ] Засада на дереве с видом на поляну.
+- [x] Засада на дереве с видом на поляну. `ritual_tree.webp`
 - [x] Вход в шахту гильдии. `guild_mine_entrance.webp`
 - [ ] Шахтный тоннель.
 - [x] Рудный зал. `guild_ore_hall.webp`
