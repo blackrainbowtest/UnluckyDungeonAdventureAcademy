@@ -424,6 +424,7 @@ label last_bus_14:
             "Мама дышит на стекло. С той стороны появляются два кошачьих ушка и кривые усы. Риот дорисовывает хвост. Медная нить распускается."
         "Обрушить шахту за последним автобусом":
             $ bus_flags["ending"] = "collapse"
+            scene expression location_backdrop("images/locations/mine_collapse.webp", _("Разрушенная шахта для ветки обрушения"))
             "Найра перерезает трос. Пыль догоняет автобус у ворот. Дороги под гору больше нет."
     $ world_state["current_location"] = "dormitory_5"
     scene expression location_backdrop("images/locations/nyra_room.webp",_("Комната Найры"))
