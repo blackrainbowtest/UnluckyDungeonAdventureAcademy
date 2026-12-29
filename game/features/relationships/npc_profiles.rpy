@@ -93,7 +93,7 @@ init python:
         dates = npc_action_dates.setdefault(npc_id, {})
         dates[activity] = (game_calendar["day"], game_calendar["month"])
         if activity == "gift":
-            action_cue("gift", "item_fx")
+            action_cue("gift", "gift_fx", .42)
         if activity == "talk":
             quest_event("talk", npc_id)
         if current != previous:

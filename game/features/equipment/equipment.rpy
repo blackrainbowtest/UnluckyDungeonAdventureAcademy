@@ -132,6 +132,7 @@ init python:
                     broken.append(renpy.translate_string(item_database[stack[0]]["name"]))
         player_sync_mana_capacity()
         if broken:
+            action_cue("broken", "item_fx")
             notice = renpy.translate_string(_("Экипировка сломалась · {items}"))
             renpy.notify(notice.format(items=", ".join(broken)))
 

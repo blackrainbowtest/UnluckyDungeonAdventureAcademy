@@ -211,6 +211,7 @@ init python:
                 slots = inventory["slots"]["equipment"]
                 slots[slots.index(old)] = (key,1,job.base_serial)
                 gear_install(job.base_serial,data)
+                action_cue("upgrade", "item_fx")
                 player_sync_mana_capacity()
             elif not inventory_add(key,instance=data):
                 return _("В сумке нет места для готового предмета.")

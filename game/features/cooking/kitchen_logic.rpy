@@ -15,6 +15,7 @@ init python:
         if kitchen_knows_recipe(dish) or not inventory_remove(scroll_id):
             return
         kitchen_learned_recipes[dish] = True
+        action_cue("scroll", "item_fx")
         renpy.retain_after_load()
         name = renpy.translate_string(item_database[dish]["name"])
         renpy.notify(renpy.translate_string(_("Изучен рецепт · {dish}")).format(dish=name))

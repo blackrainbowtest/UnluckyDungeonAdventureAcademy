@@ -127,4 +127,5 @@ init python:
         inventory_remove_at(inventory["slots"][inventory_category(item_id)], index)
         inventory_gain_gold(price)
         quest_event("sell", item_id)
+        action_cue("sale", "item_fx")
         return renpy.translate_string(_("Получено золота: {price}.")).format(price=price)

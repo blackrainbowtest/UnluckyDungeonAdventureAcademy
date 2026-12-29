@@ -146,7 +146,7 @@ init python:
             run["progress"][index] = quest_progress(quest_id, index, run)
         run["state"] = state
         if state in ("claimed", "failed"):
-            action_cue(state)
+            action_cue(state, "quest_fx")
 
     def quest_can_cancel(quest_id):
         definition = quest_definitions[quest_id]

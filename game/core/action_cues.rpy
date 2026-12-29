@@ -3,6 +3,8 @@ init python:
     import random as cue_random
     renpy.music.register_channel("status_fx", mixer="sfx", loop=False)
     renpy.music.register_channel("notice_fx", mixer="sfx", loop=False)
+    renpy.music.register_channel("gift_fx", mixer="sfx", loop=False)
+    renpy.music.register_channel("quest_fx", mixer="sfx", loop=False)
     renpy.music.register_channel("result_fx", mixer="sfx", loop=False)
 
     def action_cue(name, channel="notice_fx", volume=.63, variants=2):
