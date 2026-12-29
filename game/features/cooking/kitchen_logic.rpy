@@ -23,7 +23,7 @@ init python:
     def kitchen_roll_scroll(chance, reserved=None, rng=None):
         rng = renpy.random if rng is None else rng
         reserved = reserved or {}
-        if rng.randrange(100) >= chance:
+        if rng.randrange(10000) >= round(chance * 100):
             return {}
         eligible = [scroll_id for scroll_id, item in kitchen_scroll_items.items()
                     if not kitchen_knows_recipe(item["unlocks_recipe"])

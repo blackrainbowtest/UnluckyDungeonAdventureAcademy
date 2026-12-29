@@ -132,12 +132,14 @@ init python:
             return used
         if not reactions:
             hold = battle_visual_timing["feedback"]
+        ally_hit = any(stat == "hp" and delta < 0 and battle.units[key]["side"] == "ally"
+                       for key, stat, delta in changes)
         battle.visual = dict(actor=actor, action=command[0] if command else action, target=target, before=before, before_pose=before_pose, impact=False,
                              support=support, resolved=action,
                              approach=approach, hold=hold, windup=windup, strike=strike, result=result,
                              contact=bool(approach and result not in ("miss","evade")),
                              dx=dx, dy=dy, back_x=back_x, back_y=back_y, shake=shake,
-                             recoil=recoil, ally_hit=any(battle.units[k]["side"] == "ally" for k in recoil),
+                             recoil=recoil, ally_hit=ally_hit,
                              numbers=numbers, reactions=reactions)
         return used
 
@@ -373,3 +375,49 @@ screen battle_tracks(v, x, y, facing):
             $ delay = v["windup"]+travel*n*.5
             add "images/ui/combat/heel.svg" pos (px,py) at heel_mark(delay,0.,facing)
             add "images/ui/combat/puff.svg" pos (px-22*facing,py) at heel_cloud(delay,0.,facing)
+
+# Short-lived overlays only. Fixed trajectories keep redraws independent of combat RNG.
+transform impact_dust(dx, dy, span, puff_scale):
+    anchor (.5,.5)
+    subpixel True
+    zoom .25 alpha 0.
+    parallel:
+        easeout span xoffset dx yoffset dy zoom puff_scale
+    parallel:
+        linear .045 alpha .68
+        linear (span-.045) alpha 0.
+
+transform impact_cinder(dx, dy, span):
+    anchor (.5,.5)
+    subpixel True
+    parallel:
+        easeout span xoffset dx
+    parallel:
+        easeout (span*.42) yoffset dy
+        easein (span*.58) yoffset 32
+    parallel:
+        alpha 1. zoom 1.
+        linear span alpha 0. zoom .32
+
+screen combat_impact_debris(battle, v):
+    $ strong = v["result"] == "critical" or v["resolved"] in ("heavy", "forgebreaker")
+    for victim, direction in v["recoil"].items():
+        $ body = battle.units[victim]
+        $ px, py = squad_battle_position(body)
+        $ w, h = squad_battle_sprite_size(body)
+        $ facing = 1 if direction[0] >= 0 else -1
+        $ primary = victim == v["target"]
+        $ radius = min(165, max(64, int(w*.31))) if primary else 65
+        $ span = min(.38 if strong else .29, v["hold"])
+        $ center = (px-facing*int(w*.21), py-int(h*.46))
+        for n in range(4 if strong and primary else 2):
+            $ drift = int(facing*radius*(.55+.34*n))
+            add "images/ui/combat/puff.svg" pos center at impact_dust(drift, -28-23*n, span, (1.55 if primary else .85)+.18*n)
+        if strong and primary:
+            for n in (-1,1):
+                add "images/ui/combat/puff.svg" pos (px,py-10) at impact_dust(n*radius,-26,span,1.95)
+        for n in range(9 if strong and primary else 5 if primary else 3):
+            $ dx = int(facing*radius*(.48+(n*37%13)*.16)) * (-1 if n%4==0 else 1)
+            $ dy = -int(radius*(.25+(n*17%9)*.15))
+            $ edge = 9+(n%3)*5
+            add "images/ui/treasure/star.svg" xysize (edge,edge) pos center at impact_cinder(dx,dy,span)

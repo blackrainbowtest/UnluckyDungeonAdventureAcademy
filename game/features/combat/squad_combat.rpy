@@ -21,7 +21,16 @@ init python:
         return player["max_hp"] if key == "nyra" else 75 + meal_effects(key).get("max_hp", 0) + equipment_bonus("max_hp",key) + stats["vit"] * 5 + 5 * (member_level(key) - 1)
 
     def squad_mana_limit(key, stats):
-        return player["max_mp"] if key == "nyra" else 20 + stats["mana"] * 5 + meal_effects(key).get("max_mp", 0)
+        return player["max_mp"] if key == "nyra" else 20 + stats["mana"] * 5 + equipment_bonus("max_mp", key) + meal_effects(key).get("max_mp", 0)
+
+    def combat_regen_tick(unit, resource, points, divisor):
+        # Keep fractions for this battle only. Never bank healing at full health.
+        key = resource + "_regen_remainder"
+        if not unit["hp"] or unit[resource] >= unit["max_" + resource]:
+            unit[key] = 0
+            return 0
+        gain, unit[key] = divmod(unit.get(key, 0) + max(0, int(points)), divisor)
+        return gain
 
     class SquadCombat:
         school = None
@@ -376,13 +385,14 @@ init python:
                 max(0,self.stat(target,"def")-battle_bonus(actor,"armor_penetration")),
                 self.stat(target,"vit"), self.stat(target,"eva"),
                 max(0,self.stat(target,"mdef")-battle_bonus(actor,"magic_penetration")),
-                spell_bonus=5 if action == "spell" and self.dark_aspect(actor) else 0,
                 accuracy=equipment_bonus("accuracy", actor["key"]),
             )
 
             if action=="spell":
                 school = self.school or magic_type(actor["key"])
                 damage = max(1,round(damage*self.spell_data(actor)[1]/100.*(1.2 if resonance(self.roster,school) else 1.)))
+                if self.dark_aspect(actor):
+                    damage += 5
                 if target["entity"]=="slime":
                     damage *= {"ice":2,"lightning":3}.get(school,1)
             if target["entity"]=="vishap":
@@ -778,8 +788,8 @@ init python:
                 back = int(bool(back) and actor["recovery_turn"]%3==0)
                 regen = meal_effects(actor["key"]).get("combat_hp_regen", 0)
                 regen += battle_bonus(actor,"combat_hp_regen")
-                self.change(actor, "hp", back + self.stat(actor, "vit") // 20 + regen)
-                self.change(actor, "mp", back + self.stat(actor, "mana") // 20 + battle_bonus(actor,"mp_regen"))
+                self.change(actor, "hp", back + combat_regen_tick(actor, "hp", self.stat(actor, "vit"), 10) + regen)
+                self.change(actor, "mp", back + combat_regen_tick(actor, "mp", actor["max_mp"], 100) + battle_bonus(actor,"mp_regen"))
 
                 if not skip_talent_tick and actor["buff_turns"]:
                     actor["buff_turns"] -= 1

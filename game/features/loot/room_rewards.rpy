@@ -24,7 +24,7 @@ init python:
                 items.update(data.get("loot",{}))
                 if boss:
                     key = starter_cave_findings.get(finding,{}).get("lock",{}).get("key")
-                    if key and gear_roll(starter_cave_boss_key_drop_chance):
+                    if key and loot_roll(starter_cave_boss_key_drop_chance):
                         items[key] = 1
                 profile = "boss" if boss else data.get("loot_rank","normal")
                 budget = max(power_resource_base[2],loot_budget(profile,data["level"],d))
@@ -35,7 +35,7 @@ init python:
                 reserved.update(self.items)
                 items.update(dungeon_roll_equipment(d,data["level"],boss=boss,reserved=reserved,
                     pending=self.gear,profile=profile,remaining=budget))
-                items.update(kitchen_roll_scroll(25+5*d if boss else 10+4*d,reserved))
+                items.update(kitchen_roll_scroll(loot_percent(25+5*d if boss else 10+4*d),reserved))
             else:
                 items.update(dungeon_roll_material(enemy,d))
                 if kind=="training":
@@ -43,7 +43,7 @@ init python:
                     gold = encounter_reward(round(raw*(1+equipment_bonus("gold_bonus")/100.)),data["level"],training_enemies[enemy]["level"])
                     if training_enemies[enemy]["slime"]:
                         items["slime"] = training_enemies[enemy]["slime"]
-                    items.update(kitchen_roll_scroll(8,{**starter_cave_waiting_loot,**training_run.get("materials",{})}))
+                    items.update(kitchen_roll_scroll(loot_percent(8),{**starter_cave_waiting_loot,**training_run.get("materials",{})}))
                 elif kind=="field":
                     xp = 10 if enemy=="venom_spider" else 5
                 elif kind=="sewer":
@@ -63,7 +63,7 @@ init python:
                     gold = data["gold"]
                     if first and kind=="patrol":
                         key = field_routes[self.patron][3]
-                        n = int(gear_roll(patrol_chance))+int(patrol_wins.get(self.patron,0)==2 and self.patron not in patrol_letters)
+                        n = int(loot_roll(patrol_chance))+int(patrol_wins.get(self.patron,0)==2 and self.patron not in patrol_letters)
                         if n:
                             items[key] = items.get(key,0)+n
                     if first and kind=="web":
@@ -72,9 +72,9 @@ init python:
                                 items.update({web_set[0]:1,"queen_eye":1})
                             else:
                                 items[renpy.random.choice(web_set)] = 1
-                        elif gear_roll(25):
+                        elif loot_roll(25):
                             items[renpy.random.choice(web_set[1:])] = 1
-            if enemy in essence_sources and gear_roll(essence_sources[enemy][1]):
+            if enemy in essence_sources and loot_roll(essence_sources[enemy][1]):
                 items["essence_"+enemy] = 1
             if gold:
                 items["gold"] = gold

@@ -146,7 +146,7 @@ transform squad_battle_number_motion(duration=0.65):
 screen squad_battle_backdrop(battle):
     zorder -10
     $ backdrop = battle.background_file or squad_battle_backgrounds.get(battle.background_kind)
-    $ kick = battle.visual and battle.visual["impact"] and battle.visual.get("contact")
+    $ kick = battle.visual and battle.visual["impact"] and (battle.visual.get("contact") or battle.visual.get("recoil"))
     if kick:
         add Transform(game_art(backdrop),xysize=(config.screen_width+32,config.screen_height+16)) align (.5,.5) at strike_kick(6 if battle.visual["dx"]>=0 else -6)
     else:
@@ -207,8 +207,9 @@ screen squad_battle_scene(battle):
             $ affected = [ally for ally in legal if ally is not selected]
 
         $ contact = visual and visual["impact"] and visual.get("contact")
-        $ kick = int(visual["shake"]*.55)*(1 if visual["dx"]>=0 else -1) if contact else 0
-        fixed at (strike_kick(kick) if contact else Transform()):
+        $ shake_field = contact or (visual and visual["impact"] and visual.get("recoil"))
+        $ kick = int(visual["shake"]*.55)*(1 if visual["dx"]>=0 else -1) if shake_field else 0
+        fixed at (strike_kick(kick) if shake_field else Transform()):
             for tile in squad_grid_tiles(battle, selected if action else None, affected):
                 add tile pos tile.origin
             for unit in ordered_units:
@@ -220,6 +221,8 @@ screen squad_battle_scene(battle):
                 use squad_battle_unit(battle, unit, unit is selected, unit in legal, unit in affected, controlling)
             if contact:
                 use strike_contact(battle,visual)
+            if contact and visual["recoil"]:
+                use combat_impact_debris(battle, visual)
         for unit in ordered_units:
             $ aiming_at_part = action == "part" or (battle.aim_part and battle.can_aim_part(action, unit))
             $ damage = (forecast[0] if forecast and not aiming_at_part else 0) if unit is selected else 0
@@ -264,7 +267,18 @@ screen squad_battle_scene(battle):
         use combat_actor_card(hero["name"], hero["level"], combat_portrait("ally", hero["entity"]),
                               hero_hp, hero["max_hp"], hero_mp, hero["max_mp"], hero_before)
 
-        if battle.feedback and (not visual or visual["impact"]) and not (controlling and battle.menu_group):
+        $ tapped = battle.units.get(vitals_view[0])
+        if controlling and not battle.menu_group and tapped and tapped["hp"] and tapped["effects"]:
+            frame:
+                xalign .5
+                ypos 138
+                padding (20,10)
+                background Solid("#160f24ee")
+                hbox:
+                    spacing 18
+                    text tapped["name"] size 30 color combat_gold yalign .5 substitute False
+                    use combat_condition_labels(tapped)
+        elif battle.feedback and (not visual or visual["impact"]) and not (controlling and battle.menu_group):
             text battle.feedback:
                 xalign 0.5
                 ypos 135
@@ -525,7 +539,7 @@ screen squad_battle_unit_status(battle, unit, selected, targetable, affected, da
             ypos (y + 3)
             xysize (252, 100)
             use squad_vitals_card(unit, hp, mp, before, damage, active, selected, targetable, affected)
-    if active and hp:
+    if (active or show_card or (selected and battle.target_mode)) and hp and not (visual and not visual["impact"]):
         $ badges = combat_statuses(unit)
         if badges:
             hbox:
@@ -701,6 +715,8 @@ screen squad_battle_controls(battle):
 
         if menu_group:
             $ panel_width = 1000 if menu_group in ("inspect", "log") else 1480 if menu_group=="spells" else (1450 if battle.formation_rules and target and target["arm"] else 1120) if menu_group=="attack" else 960 if menu_group=="magic" and actor["key"]!="nyra" else 1160
+            if selected_action and menu_group in ("attack", "magic", "spells"):
+                $ panel_width = max(panel_width, min(2000, 100 + 236 * len(battle.targets(selected_action))))
             frame:
                 align (.5,.47)
                 xsize panel_width
@@ -820,39 +836,18 @@ screen squad_battle_controls(battle):
                     $ legal = battle.targets(selected_action) if selected_action else []
                     $ aim_part = False
                     $ support = battle.support_kind(selected_action)
-                    if support:
-                        if not legal:
-                            text _("Нет подходящей цели") size 26 color combat_muted
-                        else:
-                            $ magnitude = support_amount(battle,actor,support)
-                            text "{} · +{}".format(support_title(actor["key"], support),magnitude) size 28 color combat_gold
-                            hbox:
-                                spacing 12
-                                for ally in battle.living("ally"):
-                                    button:
-                                        id ("spell_target_"+ally["key"])
-                                        style "inventory_tab_button"
-                                        xysize (258,158)
-                                        selected (ally in legal if party_support(actor["key"], support) else ally is target)
-                                        sensitive (ally in legal)
-                                        action Function(squad_select_on_field,battle,ally["key"],True)
-                                        vbox:
-                                            align (.5,.5)
-                                            spacing 5
-                                            add Transform(character_portrait(ally["key"]),xysize=(74,74),fit="contain") xalign .5
-                                            text "{} · {}/{}".format(ally["name"],ally["hp"],ally["max_hp"]) size 21 xalign .5 substitute False
-                                            bar value ally["hp"] range ally["max_hp"] xysize (198,12) left_bar Solid("#db676c") right_bar Solid("#22142d") xalign .5
-                    elif selected_action == "heal" and actor["key"] == "aurelia" and legal:
-                        text renpy.translate_string(_("Лечение и очищение отряда")) size 28 color combat_gold
-                        text ", ".join(u["name"] for u in legal) size 26 color combat_ink substitute False
-                    elif legal and target in legal:
-                        hbox:
-                            spacing 22
-                            if len(legal)>1:
-                                textbutton "◀" style "inventory_tab_button" xysize (90,68) action Function(squad_select_on_field,battle,legal[legal.index(target)-1]["key"],True)
-                            text target["name"] size 30 color combat_gold substitute False yalign .5
-                            if len(legal)>1:
-                                textbutton "▶" style "inventory_tab_button" xysize (90,68) action Function(squad_select_on_field,battle,legal[(legal.index(target)+1)%len(legal)]["key"],True)
+                    $ innate = selected_action == "heal" and actor["key"] == "aurelia"
+                    $ group_cast = innate or party_support(actor["key"], support)
+                    if legal and target in legal:
+                        if support:
+                            text "{} · +{}".format(support_title(actor["key"], support),support_amount(battle,actor,support)) size 28 color combat_gold
+                        elif innate:
+                            text _("Лечение и очищение отряда") size 28 color combat_gold
+                        elif target["side"] == "enemy":
+                            text ("№ {} · {}".format(int(target["key"].split("_")[-1])+1,target["name"])) size 28 color combat_gold substitute False
+                        use squad_target_cards(battle, legal, target, group_cast, "mp" if selected_action=="potion_mp" else "hp", panel_width-100)
+                        if not group_cast:
+                            use combat_condition_labels(target)
                         $ forecast = squad_battle_forecast(battle, selected_action, target)
                         if forecast:
                             $ interval = renpy.translate_string(_(" · Интервал {}")).format(battle.gap(actor,selected_action)) if selected_action in squad_main_actions and not getattr(battle,"bonus_active",False) else ""
@@ -879,6 +874,8 @@ screen squad_battle_controls(battle):
                                 use combat_vitals(target["arm"], target["data"]["arm_hp"], damage=forecast[0], width=212)
                                 if target.get("charging") and forecast[0]>=target["arm"]:
                                     text _("Попадание сорвёт замах") size 25 color combat_gold
+                    elif support or innate:
+                        text _("Нет подходящей цели") size 26 color combat_muted
                     hbox:
                         spacing 12
                         textbutton _("Назад") style "combat_command" xminimum 180 yminimum 80 action back
@@ -1044,6 +1041,7 @@ screen squad_turn_info(battle, schedule, slot):
             xfill True
             spacing 18
             text _("Место [place] · [fighter_name!q]") size 38 color combat_gold
+            use combat_condition_labels(fighter)
             text _("Скорость [speed][notes]") size 34 color combat_ink
             text _("Базовая скорость [base_speed] · Обычный интервал [normal_gap]") size 28 color combat_muted
             if not interval:
@@ -1061,3 +1059,63 @@ screen squad_turn_info(battle, schedule, slot):
             text _("Первым ходит тот, кто раньше будет готов. После хода к его времени прибавляется интервал. При равенстве действует порядок бойцов в бою.") size 27 color combat_ink
             text _("Обычный интервал — 1000 ÷ скорость, с округлением вниз. Минимум 40. Скорость ниже 1 считается равной 1.") size 26 color combat_muted
             textbutton _("Понятно") style "modal_button" xalign .5 action Hide("squad_turn_info")
+
+screen squad_target_cards(battle, legal, target, group_cast, meter, panel_space):
+    $ friendly = target["side"] == "ally"
+    $ candidates = [u for u in battle.units.values() if u["side"] == "ally"] if friendly else sorted(battle.living("enemy"), key=lambda u: u["cell"])
+    $ card_width = min(254, (panel_space - 10 * (len(candidates)-1)) // len(candidates))
+    $ edge = min(132, card_width - 18)
+    hbox:
+        xalign .5
+        spacing 10
+        for unit in candidates:
+            $ key = unit["key"]
+            $ eligible = unit in legal
+            $ marked = eligible and (group_cast or unit is target)
+            $ tint = "#80ebc1" if friendly else "#ffd480"
+            $ current, cap = unit[meter], unit["max_" + meter]
+            button:
+                id ("spell_target_" + key)
+                xysize (card_width, edge+96)
+                padding (4,4)
+                background Solid(tint if marked else "#574665" if eligible else "#392e44")
+                hover_background Solid(tint if marked else "#ac85bf")
+                action (None if group_cast or not eligible else Function(squad_select_on_field,battle,key,True))
+                insensitive_background Solid(tint if marked else "#392e44")
+                fixed:
+                    xysize (card_width-8, edge+88)
+                    add Solid("#24423f" if marked and friendly else "#55371f" if marked else "#30233e" if eligible else "#211c2d")
+                    vbox:
+                        align (.5,.5)
+                        spacing 4
+                        add Transform(combat_portrait(unit["side"],unit["entity"]),xysize=(edge,edge),fit="contain",alpha=1. if eligible else .4) xalign .5
+                        $ caption = unit["name"] if friendly else "№ " + str(int(key.split("_")[-1])+1)
+                        text caption size 25 color (tint if marked else combat_ink if eligible else combat_muted) xalign .5 substitute False
+                        text "{}/{}".format(current, cap) size 22 color combat_ink xalign .5
+                        bar value current range max(1,cap) xysize (card_width-26,13) xalign .5 left_bar Solid("#71b6fa" if meter=="mp" else "#ed6a77") right_bar Solid("#160f21")
+                    hbox:
+                        pos (4,4)
+                        spacing 2
+                        for condition in combat_conditions(unit)[:3]:
+                            add combat_symbol("effects",condition) xysize (42,42)
+
+init python:
+    def combat_conditions(unit):
+        priority = ("poison", "web", "tentacles", "burn", "freeze", "stun")
+        return sorted(unit["effects"], key=lambda k: priority.index(k) if k in priority else len(priority))
+
+screen combat_condition_labels(fighter):
+    $ conditions = combat_conditions(fighter)
+    if conditions:
+        vbox:
+            spacing 4
+            for condition in conditions[:3]:
+                $ label, duration, tick = dungeon_effect_specs[condition]
+                $ tint = {"poison":"#adf588", "web":"#bcdeff", "tentacles":"#efafff", "burn":"#ffac76"}.get(condition,combat_ink)
+                hbox:
+                    spacing 10
+                    add combat_symbol("effects",condition) xysize (46,46)
+                    text renpy.translate_string(label) size 25 color tint yalign .5 substitute False
+                    if tick:
+                        text renpy.translate_string(_(" · −{} HP/ход")).format(tick) size 24 color tint yalign .5
+                    text renpy.translate_string(_("Осталось ходов: {}")).format(fighter["effects"][condition]) size 24 color combat_ink yalign .5

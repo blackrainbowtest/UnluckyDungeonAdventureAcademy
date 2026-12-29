@@ -54,7 +54,7 @@ init python:
     def guide_odds(key,d,mode):
         notes = []
         if key in essence_sources:
-            notes.append("{} · {}%".format(forge_item_name("essence_"+key),essence_sources[key][1]))
+            notes.append("{} · {}%".format(forge_item_name("essence_"+key),loot_percent(essence_sources[key][1])))
         budget = None
         if mode in ("cave","boss"):
             data = dungeon_enemy_stats(key,d)
@@ -63,11 +63,11 @@ init python:
             budget = max(power_resource_base[2],loot_budget(profile,data["level"],d))
             for item,n in data.get("loot",{}).items():
                 notes.append("{} ×{} · 100%".format(forge_item_name(item),n))
-            notes.append(renpy.translate_string(_("Бросок экипировки {:.1%} · рецепт {}%")).format(loot_equipment_chance(profile,d),25+5*d if boss else 10+4*d))
+            notes.append(renpy.translate_string(_("Бросок экипировки {:.1%} · рецепт {}%")).format(loot_equipment_chance(profile,d),loot_percent(25+5*d if boss else 10+4*d)))
             if boss:
-                notes.append(renpy.translate_string(_("Ключ от сундука · {}%")).format(starter_cave_boss_key_drop_chance))
+                notes.append(renpy.translate_string(_("Ключ от сундука · {}%")).format(loot_percent(starter_cave_boss_key_drop_chance)))
         elif mode=="training":
-            notes.append(_("Рецепт · 8%"))
+            notes.append(renpy.translate_string(_("Рецепт · {}%")).format(loot_percent(8)))
             if training_enemies[key]["slime"]:
                 notes.append(_("Слизь ×1 · 100%"))
         elif mode=="story":
@@ -78,13 +78,13 @@ init python:
             if key=="forest_queen":
                 notes.append(_("Задание · паучий щит и глаз · 100%") if d==1 else _("За зал · одна из трёх частей комплекта · по 33,33%"))
             else:
-                notes.append(_("Залы 1–3 · панцирь или сапоги · по 12,5% за зал"))
+                notes.append(renpy.translate_string(_("Залы 1–3 · панцирь или сапоги · по {}% за зал")).format(loot_percent(25)/2))
             if d==2 and key in web_reinforcements:
                 notes.append(_("Подкрепление · шанс появления 1 из 3 за зал"))
         elif mode in field_routes:
             route = field_routes[mode]
             if route[1]==key:
-                notes.append(renpy.translate_string(_("Каждый выход · {} {}% отдельно · ещё 1 за третью победу")).format(forge_item_name(route[3]),patrol_chance))
+                notes.append(renpy.translate_string(_("Каждый выход · {} {}% отдельно · ещё 1 за третью победу")).format(forge_item_name(route[3]),loot_percent(patrol_chance)))
             else:
                 notes.append(renpy.translate_string(_("Спутник · каждый третий выход, начиная с №{}")).format(1+route[2].index(key)))
         pool,chance,limit = material_table(key,d,budget)
