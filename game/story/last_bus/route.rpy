@@ -349,6 +349,8 @@ label last_bus_13:
         menu:
             "Риот · Фальстарт · спасение от хвоста" if "riot" not in bus_help:
                 $ bus_help.append("riot")
+                scene expression location_backdrop("images/locations/blacktail_headquarters.webp", _("Штаб «Чёрного хвоста»"))
+                with dissolve
                 if not bus_flags.get("trust"):
                     nyra "Я испугалась, что потеряю и тебя. Прости."
                 scene expression location_backdrop("images/locations/old_viaduct.webp", _("Старый виадук"))
