@@ -425,6 +425,7 @@ label last_bus_14:
     menu:
         "Перенести вес свода на колокола и отпустить Вишапа" if bus_flags.get("bells"):
             $ bus_flags["ending"] = "flight"
+            scene expression location_backdrop("images/locations/academy_epilogue_dawn.webp", _("Академия на рассвете после финала"))
             "Девять нот сливаются в одну. Дракон впервые расправляет спину. На рассвете его тень скользит по окнам академии."
         "Дать семьям проститься с пассажирами" if bus_flags.get("farewell"):
             $ bus_flags["ending"] = "farewell"
