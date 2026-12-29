@@ -146,7 +146,7 @@ transform squad_battle_number_motion(duration=0.65):
 screen squad_battle_backdrop(battle):
     zorder -10
     $ backdrop = battle.background_file or squad_battle_backgrounds.get(battle.background_kind)
-    $ kick = battle.visual and battle.visual["impact"] and battle.visual.get("contact")
+    $ kick = battle.visual and battle.visual["impact"] and (battle.visual.get("contact") or battle.visual.get("recoil"))
     if kick:
         add Transform(game_art(backdrop),xysize=(config.screen_width+32,config.screen_height+16)) align (.5,.5) at strike_kick(6 if battle.visual["dx"]>=0 else -6)
     else:
@@ -207,8 +207,9 @@ screen squad_battle_scene(battle):
             $ affected = [ally for ally in legal if ally is not selected]
 
         $ contact = visual and visual["impact"] and visual.get("contact")
-        $ kick = int(visual["shake"]*.55)*(1 if visual["dx"]>=0 else -1) if contact else 0
-        fixed at (strike_kick(kick) if contact else Transform()):
+        $ shake_field = contact or (visual and visual["impact"] and visual.get("recoil"))
+        $ kick = int(visual["shake"]*.55)*(1 if visual["dx"]>=0 else -1) if shake_field else 0
+        fixed at (strike_kick(kick) if shake_field else Transform()):
             for tile in squad_grid_tiles(battle, selected if action else None, affected):
                 add tile pos tile.origin
             for unit in ordered_units:
@@ -220,6 +221,8 @@ screen squad_battle_scene(battle):
                 use squad_battle_unit(battle, unit, unit is selected, unit in legal, unit in affected, controlling)
             if contact:
                 use strike_contact(battle,visual)
+            if contact and visual["recoil"]:
+                use combat_impact_debris(battle, visual)
         for unit in ordered_units:
             $ aiming_at_part = action == "part" or (battle.aim_part and battle.can_aim_part(action, unit))
             $ damage = (forecast[0] if forecast and not aiming_at_part else 0) if unit is selected else 0
@@ -264,7 +267,18 @@ screen squad_battle_scene(battle):
         use combat_actor_card(hero["name"], hero["level"], combat_portrait("ally", hero["entity"]),
                               hero_hp, hero["max_hp"], hero_mp, hero["max_mp"], hero_before)
 
-        if battle.feedback and (not visual or visual["impact"]) and not (controlling and battle.menu_group):
+        $ tapped = battle.units.get(vitals_view[0])
+        if controlling and not battle.menu_group and tapped and tapped["hp"] and tapped["effects"]:
+            frame:
+                xalign .5
+                ypos 138
+                padding (20,10)
+                background Solid("#160f24ee")
+                hbox:
+                    spacing 18
+                    text tapped["name"] size 30 color combat_gold yalign .5 substitute False
+                    use combat_condition_labels(tapped)
+        elif battle.feedback and (not visual or visual["impact"]) and not (controlling and battle.menu_group):
             text battle.feedback:
                 xalign 0.5
                 ypos 135
@@ -525,7 +539,7 @@ screen squad_battle_unit_status(battle, unit, selected, targetable, affected, da
             ypos (y + 3)
             xysize (252, 100)
             use squad_vitals_card(unit, hp, mp, before, damage, active, selected, targetable, affected)
-    if active and hp:
+    if (active or show_card or (selected and battle.target_mode)) and hp and not (visual and not visual["impact"]):
         $ badges = combat_statuses(unit)
         if badges:
             hbox:
@@ -832,6 +846,8 @@ screen squad_battle_controls(battle):
                         elif target["side"] == "enemy":
                             text ("№ {} · {}".format(int(target["key"].split("_")[-1])+1,target["name"])) size 28 color combat_gold substitute False
                         use squad_target_cards(battle, legal, target, group_cast, "mp" if selected_action=="potion_mp" else "hp", panel_width-100)
+                        if not group_cast:
+                            use combat_condition_labels(target)
                         $ forecast = squad_battle_forecast(battle, selected_action, target)
                         if forecast:
                             $ interval = renpy.translate_string(_(" · Интервал {}")).format(battle.gap(actor,selected_action)) if selected_action in squad_main_actions and not getattr(battle,"bonus_active",False) else ""
@@ -1025,6 +1041,7 @@ screen squad_turn_info(battle, schedule, slot):
             xfill True
             spacing 18
             text _("Место [place] · [fighter_name!q]") size 38 color combat_gold
+            use combat_condition_labels(fighter)
             text _("Скорость [speed][notes]") size 34 color combat_ink
             text _("Базовая скорость [base_speed] · Обычный интервал [normal_gap]") size 28 color combat_muted
             if not interval:
@@ -1076,3 +1093,29 @@ screen squad_target_cards(battle, legal, target, group_cast, meter, panel_space)
                         text caption size 25 color (tint if marked else combat_ink if eligible else combat_muted) xalign .5 substitute False
                         text "{}/{}".format(current, cap) size 22 color combat_ink xalign .5
                         bar value current range max(1,cap) xysize (card_width-26,13) xalign .5 left_bar Solid("#71b6fa" if meter=="mp" else "#ed6a77") right_bar Solid("#160f21")
+                    hbox:
+                        pos (4,4)
+                        spacing 2
+                        for condition in combat_conditions(unit)[:3]:
+                            add combat_symbol("effects",condition) xysize (42,42)
+
+init python:
+    def combat_conditions(unit):
+        priority = ("poison", "web", "tentacles", "burn", "freeze", "stun")
+        return sorted(unit["effects"], key=lambda k: priority.index(k) if k in priority else len(priority))
+
+screen combat_condition_labels(fighter):
+    $ conditions = combat_conditions(fighter)
+    if conditions:
+        vbox:
+            spacing 4
+            for condition in conditions[:3]:
+                $ label, duration, tick = dungeon_effect_specs[condition]
+                $ tint = {"poison":"#adf588", "web":"#bcdeff", "tentacles":"#efafff", "burn":"#ffac76"}.get(condition,combat_ink)
+                hbox:
+                    spacing 10
+                    add combat_symbol("effects",condition) xysize (46,46)
+                    text renpy.translate_string(label) size 25 color tint yalign .5 substitute False
+                    if tick:
+                        text renpy.translate_string(_(" · −{} HP/ход")).format(tick) size 24 color tint yalign .5
+                    text renpy.translate_string(_("Осталось ходов: {}")).format(fighter["effects"][condition]) size 24 color combat_ink yalign .5

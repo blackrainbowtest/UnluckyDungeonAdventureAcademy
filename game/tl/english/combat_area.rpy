@@ -25,3 +25,6 @@ translate english strings:
 
     old "Шанс добычи отряда ×{:.3f}"
     new "Party drop chance ×{:.3f}"
+
+    old "Осталось ходов: {}"
+    new "Turns left: {}"
