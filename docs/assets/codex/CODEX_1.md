@@ -49,7 +49,7 @@
 - [x] Лес новичков ночью. `beginner_forest_night.webp`
 - [x] Засада на дереве с видом на поляну. `ritual_tree.webp`
 - [x] Вход в шахту гильдии. `guild_mine_entrance.webp`
-- [ ] Шахтный тоннель.
+- [x] Шахтный тоннель. `guild_mine_tunnel.webp`
 - [x] Рудный зал. `guild_ore_hall.webp`
 - [ ] Крыша движущегося автобуса.
 - [ ] Старый виадук.

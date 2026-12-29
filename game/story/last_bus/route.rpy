@@ -181,12 +181,14 @@ label last_bus_7:
         "Купить кирку в магазине и вернуться" if not inventory_has("pickaxe"):
             return "retry"
         "Подпереть свод рудой · один удар киркой" if inventory_has("pickaxe"):
+            scene expression location_backdrop("images/locations/guild_mine_tunnel.webp", _("Шахтный тоннель"))
             call bus_fight(bus_packs["beetle"])
             if _return=="retry":
                 return "retry"
             $ inventory_use_tool("pickaxe")
             $ bus_flags["supports"] = True
         "Ответить тремя ударами и направить жуков к завалу":
+            scene expression location_backdrop("images/locations/guild_mine_tunnel.webp", _("Шахтный тоннель"))
             "Жуки прогрызают проход. За последним шахтёром из темноты выбирается матка."
             call bus_fight(bus_packs["crystal_crab"])
             if _return=="retry":
