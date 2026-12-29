@@ -130,6 +130,8 @@ label starter_cave_explore:
                     pass
         if cave_action == "unlock_key" and not starter_cave_use_chest_key(cave_target):
             jump starter_cave_explore
+        if cave_action == "unlock_key":
+            $ event_fx("chest_open")
         if cave_action == "lockpick":
             $ cave_finding = starter_cave_findings[cave_target]
             call start_lockpicking(cave_target, cave_finding["lock"]["rarity"], cave_finding["name"], starter_cave_state["locks"]) from starter_cave_after_lockpicking

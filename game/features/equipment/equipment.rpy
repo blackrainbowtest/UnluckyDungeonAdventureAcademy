@@ -86,6 +86,7 @@ init python:
         if equipment_lock_hint() or slot not in dict(nyra_equipment_slots) or (owner != "nyra" and owner not in squad_roles):
             return
         loadout = nyra_equipped if owner == "nyra" else squad_equipped.setdefault(owner, {})
+        previous_loadout = dict(loadout)
         if slot == "bag" and owner == "nyra":
             if inventory_occupied("resources") > inventory_capacity_with_bag(equipment_stack(serial)):
                 renpy.notify(_("Недостаточно места для смены сумки."))
@@ -112,6 +113,7 @@ init python:
                 if main and item_database[main[0]].get("two_handed"):
                     loadout.pop("main_hand",None)
             loadout[slot] = serial
+        equipment_change_fx(previous_loadout, loadout)
         player_sync_mana_capacity()
         renpy.retain_after_load()
 

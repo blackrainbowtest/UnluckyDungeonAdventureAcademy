@@ -13,9 +13,11 @@ init python:
     def item_fx(cue):
         renpy.music.play("audio/sfx/ud_" + cue + ".ogg", channel="item_fx", relative_volume=.78)
 
+    def meal_is_liquid(item_id):
+        return item_id in ("milk", "mint_lemonade", "student_lunch") or item_id.endswith(("_tea", "_compote", "_soup", "_broth"))
+
     def meal_fx(item_id):
-        liquid = item_id in ("milk", "mint_lemonade", "student_lunch") or item_id.endswith(("_tea", "_compote", "_soup", "_broth"))
-        item_fx("drink" if liquid else "eat")
+        item_fx("drink" if meal_is_liquid(item_id) else "eat")
 
     def combat_fx(action,result):
         if result in ("evade","miss","block"):
@@ -104,3 +106,31 @@ init python:
         path = ("audio/sfx/forge_" if cue in ("air", "thread", "blow") else "audio/shops/") + cue + ".ogg"
         channel = "workshop_finish" if cue in ("snip", "quench", "brew") else "forge_fx"
         renpy.music.play(path, channel=channel, relative_volume=.72, fadeout=.025)
+
+    renpy.music.register_channel("lock_event", mixer="sfx", loop=False)
+    renpy.music.register_channel("gear_event", mixer="sfx", loop=False)
+    renpy.music.register_channel("hunger_event", mixer="sfx", loop=False)
+
+    def event_fx(*cues, channel="lock_event"):
+        if cues:
+            renpy.music.play(["audio/events/" + cue + ".ogg" for cue in cues],
+                             channel=channel, loop=False, relative_volume=.72, fadeout=.02)
+
+    def equipment_change_fx(before, after):
+        cues = []
+        for old, new, suffix in ((before, after, "_off"), (after, before, "_on")):
+            for slot, serial in old.items():
+                if serial == new.get(slot):
+                    continue
+                stack = equipment_stack(serial)
+                if not stack:
+                    continue
+                key = stack[0]
+                if forge_blank_kind(key) in ("sword", "dagger") or key == "gear_dragonstar":
+                    material = "blade"
+                elif key in sewing_recipes or key in ("gear_guild_fists", "gear_guild_torch") or forge_blank_kind(key) == "bow":
+                    material = "cloth"
+                else:
+                    material = "armor"
+                cues.append(material + suffix)
+        event_fx(*cues, channel="gear_event")
