@@ -403,6 +403,7 @@ label last_bus_14:
     "Двери открываются прямо в шахту. Кондуктор снова пересчитывает пассажиров. Одного не хватает."
     if bus_flags.get("loop"):
         nyra "Ждём третьего круга… Сейчас!"
+    scene expression location_backdrop("images/locations/vishap_lair.webp", _("Логово Вишапа с местом под босса 3×3"))
     show bus_riot warning at partner_position
     riot "Слева! Он расправляет крылья!"
     hide bus_riot
