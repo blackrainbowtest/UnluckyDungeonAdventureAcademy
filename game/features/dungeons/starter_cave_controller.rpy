@@ -54,6 +54,7 @@ label starter_cave_entry:
     show screen hud(story_mode=True, location_title=_("Начальная пещера"))
 
 label starter_cave_explore:
+    $ dungeon_ambience(dungeon_room_sound(starter_cave_current_rooms()[starter_cave_state["room"]]))
     scene expression starter_cave_backdrop(starter_cave_state["room"])
     $ poke_enter("cave",starter_cave_state["room"])
     if poke_visible("nyra"):
