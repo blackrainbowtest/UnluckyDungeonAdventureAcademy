@@ -224,7 +224,7 @@ label last_bus_8:
     return
 
 label last_bus_9:
-    scene beginner_forest_bg
+    scene expression location_backdrop("images/locations/forest_bus_roof.webp", _("Крыша движущегося автобуса"))
     "Чёрные плащи мелькают на крыше автобуса. Один из разведчиков бросает Найре моток верёвки."
     "Разведчик" "Найтшейд! Держи!"
     show bus_riot worried at partner_position

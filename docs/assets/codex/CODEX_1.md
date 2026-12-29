@@ -51,7 +51,7 @@
 - [x] Вход в шахту гильдии. `guild_mine_entrance.webp`
 - [x] Шахтный тоннель. `guild_mine_tunnel.webp`
 - [x] Рудный зал. `guild_ore_hall.webp`
-- [ ] Крыша движущегося автобуса.
+- [x] Крыша движущегося автобуса. `forest_bus_roof.webp`
 - [ ] Старый виадук.
 - [x] Двор приюта. `orphanage_yard.webp`
 - [x] Коридор приюта. `orphanage_corridor.webp`
