@@ -87,6 +87,20 @@ init python:
 
     renpy.music.register_channel("forge_fx", mixer="sfx", loop=False)
 
+    renpy.music.register_channel("workshop_room", mixer="sfx", loop=True)
+    renpy.music.register_channel("workshop_finish", mixer="sfx", loop=False)
+
+    def workshop_room(room=None):
+        path = "audio/shops/" + room + ".ogg" if room else None
+        if tuple(renpy.music.get_loop(channel="workshop_room") or ()) == ((path,) if path else ()):
+            return
+        if path:
+            renpy.music.play(path, channel="workshop_room", loop=True, fadeout=.25,
+                             fadein=.65, relative_volume=.30 if room == "sewing" else .23)
+        else:
+            renpy.music.stop(channel="workshop_room", fadeout=.45)
+
     def forge_fx(cue):
-        gain = {"air":.87, "thread":.55, "blow":.68}[cue]
-        renpy.music.play("audio/sfx/forge_"+cue+".ogg",channel="forge_fx",relative_volume=gain)
+        path = ("audio/sfx/forge_" if cue in ("air", "thread", "blow") else "audio/shops/") + cue + ".ogg"
+        channel = "workshop_finish" if cue in ("snip", "quench", "brew") else "forge_fx"
+        renpy.music.play(path, channel=channel, relative_volume=.72, fadeout=.025)
