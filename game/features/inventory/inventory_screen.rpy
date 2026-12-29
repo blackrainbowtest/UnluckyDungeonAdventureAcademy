@@ -49,8 +49,8 @@ init python:
             renpy.restart_interaction()
 
 screen nyra_inventory(tutorial_food=None):
-    on "show" action Function(action_cue, "bag_open", _update_screens=False)
-    on "hide" action Function(action_cue, "bag_close", _update_screens=False)
+    on "show" action Function(bag_cue, "bag_open", _update_screens=False)
+    on "hide" action Function(bag_cue, "bag_close", _update_screens=False)
     modal True
     zorder 150
     use nyra_character_sheet_content("inventory", "nyra_inventory", tutorial_food)
