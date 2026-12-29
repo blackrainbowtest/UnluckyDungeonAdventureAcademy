@@ -1,4 +1,8 @@
 translate english strings:
+    old "Нами"
+    new "Nami"
+    old "Люнетта"
+    new "Lunetta"
     old "Марта"
     new "Marta"
     old "Тиль"
@@ -88,3 +92,21 @@ translate english c1_lesson:
 
 translate english c1_six:
     sorenna "Five passed their tracking exam. Let’s go get the sixth."
+
+translate english c1_nut:
+    nami "Lunetta, give me some light. I found the wheel, but I can’t see the nut."
+
+translate english c1_mice:
+    lunetta "Just a drop. Last time the mice glowed till morning."
+
+translate english c1_lamps:
+    "Nami tightens the nut. The headlights on Til’s toy bus glow lilac."
+
+translate english c1_fare:
+    marta "Til wants to know what he owes you for the repairs. He’s got half a gingerbread cookie."
+
+translate english c1_seats:
+    nami "Two window seats. And this time he’s taking us all the way to the sea."
+
+translate english c1_dip:
+    "The bus rolls across the blanket and dips into a hollow at the foot of the bed."

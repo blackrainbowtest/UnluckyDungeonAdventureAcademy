@@ -1,6 +1,6 @@
 define -10 marta_name = _("Марта")
 define marta = Character(marta_name, image="marta")
-define 5 marta_data = character_data("marta", marta_name, marta, "npc", None, {}, None, False, "neutral")
+define 5 marta_data = character_data("marta", marta_name, marta, "npc", None, {}, None, False, "neutral warm")
 
 define -10 til_name = _("Тиль")
 define til = Character(til_name, image="til")
@@ -50,3 +50,11 @@ transform child_left:
 transform child_right:
     partner_position
     zoom 0.71
+
+define -10 nami_name = _("Нами")
+define nami = Character(nami_name, image="nami")
+define 5 nami_data = character_data("nami", nami_name, nami, "npc", None, {}, None, False, "neutral")
+
+define -10 lunetta_name = _("Люнетта")
+define lunetta = Character(lunetta_name, image="lunetta")
+define 5 lunetta_data = character_data("lunetta", lunetta_name, lunetta, "npc", None, {}, None, False, "neutral")

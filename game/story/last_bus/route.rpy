@@ -375,6 +375,20 @@ label last_bus_11:
             scene expression location_backdrop("images/locations/orphanage_yard.webp", _("Двор приюта"))
             "Из-под кроватей вылезают щенки. Их мать уводит стаю за ворота. По потолку ползёт трещина."
     scene expression location_backdrop("images/locations/orphanage.webp",_("Спальня приюта"))
+    $ nyra_meet_character("nami")
+    $ nyra_meet_character("lunetta")
+    show nami neutral at child_left
+    nami "Люнетта, посвети. Я колесо нашла, а гайку не вижу." id c1_nut
+    show lunetta neutral at child_right
+    lunetta "Только капельку. А то в прошлый раз мыши до утра светились." id c1_mice
+    "Нами затягивает гайку. У игрушечного автобуса Тиля загораются лиловые фары." id c1_lamps
+    hide lunetta
+    show marta warm at partner_position
+    marta "Тиль велел узнать, сколько с него за ремонт. У него полпряника." id c1_fare
+    nami "Два места у окна. И пусть в этот раз довезёт нас до моря." id c1_seats
+    hide nami
+    hide marta
+    "Автобус катится по одеялу и съезжает в ямку у края кровати." id c1_dip
     aurelia "Я каждое утро расправляла это одеяло. К вечеру опять ямка у ног. Он всё ждёт девочку из автобуса." id last_bus_11_e14e0f17
     return
 
