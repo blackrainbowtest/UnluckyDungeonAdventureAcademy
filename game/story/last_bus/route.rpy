@@ -1,3 +1,4 @@
+image bus_conductor neutral = Transform("images/characters/bus_conductor/sprites/bus_conductor_neutral.webp", xysize=(960,1020), fit="contain", yalign=1.)
 image bus_driver neutral = Transform("images/characters/bus_driver/sprites/bus_driver_neutral.webp", xysize=(960,1020), fit="contain", yalign=1.)
 define riot = Character(_("Риот"), color="#ff86bd")
 define sylviel = Character(_("Сильвиэль"), color="#c8abff")
@@ -270,7 +271,9 @@ label last_bus_10:
                 hide bus_driver
             "Ученица" if "girl" not in bus_views:
                 $ bus_views.append("girl")
+                show bus_conductor neutral at partner_position
                 "Девочка суёт билет между страницами «Чуткой нити». За окном золотой глаз размером с дом."
+                hide bus_conductor
             "Пассажир в робе" if "bell" not in bus_views:
                 $ bus_views.append("bell")
                 scene expression location_backdrop("images/locations/nine_bells.webp", _("Зал девяти колоколов"))
