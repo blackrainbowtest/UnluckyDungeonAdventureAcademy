@@ -116,6 +116,7 @@ label academy_location:
 
     if location_id == "main_gate":
         show expression Transform("images/characters/academy_guards/sprites/guard_left.webp", xysize=(560, 690), fit="contain", xanchor=0.5, yanchor=1.0, xpos=0.31, ypos=0.81) as gate_guard_left
+        show expression Transform("images/characters/academy_guards/sprites/guard_right.webp", xysize=(560, 690), fit="contain", xanchor=0.5, yanchor=1.0, xpos=0.69, ypos=0.81) as gate_guard_right
     if location_id == "director_office":
         show director neutral at partner_position
         if bus_ready() and bus_day==5:
