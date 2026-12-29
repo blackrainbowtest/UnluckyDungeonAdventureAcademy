@@ -48,18 +48,60 @@ screen starter_cave_actions(interactive=True):
             use starter_cave_finding_tile("starter_cave_fight",_("Сразиться"),"attack",dungeon_attack_action(("fight",enemy_id)),interactive,244)
             if blocker and not aggressive and player_talent("stealth")=="invisibility":
                 use starter_cave_finding_tile("starter_cave_bypass",_("Обойти · [training_invisibility_cost] MP"),"bypass",Return(("bypass",enemy_id)),interactive and player["mp"]>=training_invisibility_cost,244)
-    if show_finds:
+    if not blocker and (finding_id or show_finds):
         $ finds = room.get("vault") or ([room["finding"]] + room["extras"] if room.get("extras") else [finding_id])
-        $ columns = min(2,len(finds))
-        $ rows = (len(finds)+columns-1)//columns
-        grid columns rows:
-            xalign .5
-            ycenter (1190 if enemy_id else 720)
-            spacing 24
-            for index,entry in enumerate(finds):
-                use starter_cave_finding_actions(room_id,entry,starter_cave_state["findings"].get(entry),index)
-            if len(finds)%columns:
-                null width 1 height 1
+        $ chests = [entry for entry in finds if starter_cave_state["findings"].get(entry) in ("found","depleted") and starter_cave_findings[entry].get("loot_profile")]
+        for i, chest in enumerate(chests):
+            $ center = 1380 + int((i - (len(chests)-1)/2.) * 450)
+            use cave_world_chest(chest, center, finds.index(chest), interactive)
+        $ other_finds = [(idx, entry) for idx, entry in enumerate(finds) if entry not in chests]
+        if show_finds and other_finds:
+            $ columns = min(2,len(other_finds))
+            $ rows = (len(other_finds)+columns-1)//columns
+            grid columns rows:
+                xcenter 1380
+                ycenter (360 if chests else 1190 if enemy_id else 720)
+                spacing 24
+                for index,entry in other_finds:
+                    use starter_cave_finding_actions(room_id,entry,starter_cave_state["findings"].get(entry),index)
+                if len(other_finds)%columns:
+                    null width 1 height 1
+
+screen cave_world_chest(entry, center, index, interactive):
+    $ finding = starter_cave_findings[entry]
+    $ art = finding.get("art_name", entry)
+    $ ornate = art == "guardian_chest"
+    $ empty = starter_cave_state["findings"][entry] == "depleted"
+    $ opened = empty or entry in starter_cave_state.get("chests", {})
+    $ locked = not opened and starter_cave_finding_locked(entry)
+    $ path = "images/ui/dungeon_findings/" + art + ("_empty" if empty else "_open" if opened else "") + ".webp"
+    # Fit visible bounds, including the raised lid, to the same floor contact.
+    $ span = 395 if ornate else 320
+    $ art_width, baseline = (((210,252) if opened else (243,230)) if ornate else ((214,250) if opened else (230,232)))
+    $ side = round(span * 256 / art_width)
+    $ top = 1060 - round(side * baseline / 256)
+    $ suffix = ("_"+entry) if index else ""
+    add SquadGroundShadow(span+36) xcenter center ycenter 1044
+    if interactive and not empty and not locked:
+        imagebutton:
+            id ("starter_cave_harvest"+suffix)
+            idle Transform(game_art(path), xysize=(side,side))
+            hover Transform(game_art(path), xysize=(side,side), matrixcolor=BrightnessMatrix(.10))
+            focus_mask True
+            xcenter center
+            ypos top
+            alt renpy.translate_string(finding["action"])
+            action Return(("harvest",entry))
+    else:
+        add game_art(path) xysize (side,side) xcenter center ypos top
+    if empty:
+        add "images/ui/dungeon_findings/searched.svg" xysize (62,62) xcenter (center+span//2-16) ycenter 1030
+    elif interactive and locked:
+        vbox:
+            xcenter center
+            ypos 1090
+            spacing 6
+            use starter_cave_finding_actions(starter_cave_state["room"],entry,"found",index)
 
 screen starter_cave_finding_actions(room_id, finding_id, status, index=0):
     $ finding = starter_cave_findings.get(finding_id)
