@@ -4,18 +4,16 @@ label day_01_arrival:
     with None
     show nyra neutral at nyra_enter_courtyard
     $ renpy.pause(1.25, hard=True)
-    nyra "Ну вот... наконец-то добралась."
-    show nyra curious
-    nyra "Значит, это и есть знаменитая Академия приключений?"
+    nyra "Так. До встречи с директором ещё десять минут. Успела!" id day_01_arrival_6ff187d2
     show nyra looking_up
-    nyra "Ого... А она гораздо больше, чем я представляла!"
+    nyra "Это всё Академия приключений? Я думала, за той башней уже город." id day_01_arrival_5fafba94
     show nyra proud
-    nyra "Возможно, именно здесь начнётся история величайшей ассасинки в мире!"
-    "Найра осматривается."
+    nyra "Я нашла потайной вход в оружейную по сквозняку. Уж парадный-то найду." id day_01_arrival_07f09ebf
+    "Найра проводит пальцем по стрелке на указателе." id day_01_arrival_86441116
     show nyra looking_right
-    nyra "Учебный корпус должен быть где-то здесь."
+    nyra "Направо. Ну да. Я так и шла." id day_01_arrival_457eea50
     show nyra awkward
-    nyra "Две минуты в академии, а я уже заблудилась. Великолепное начало."
+    "На обратной стороне столба — царапина, которую она оставила две минуты назад." id day_01_arrival_73872662
 
     jump day_01_unknown_student
 
@@ -31,37 +29,36 @@ label day_01_unknown_student:
     show nyra deadpan
     nyra "Стоит крепко. Но объясняет плохо."
     show unknown_student laughing
-    "Студентка смеётся."
-    unknown_student "Полагаю, ты ищешь главное здание?"
+    unknown_student "Тебе в главный корпус?" id day_01_unknown_student_1503df25
     nyra "Да. Мне нужно встретиться с директором."
-    unknown_student "Тогда тебе повезло. Главное здание прямо перед тобой."
+    unknown_student "Отступи на два шага." id day_01_unknown_student_e8921ed7
     show nyra looking_up
     "Над дверями висит вывеска «Главный корпус»."
     show nyra facepalm
     nyra "Прошу тебя, никому не рассказывай об этом разговоре."
-    unknown_student "Ха-ха! Договорились."
+    unknown_student "За молчание беру булочками." id day_01_unknown_student_601d6043
 
     menu:
         "Большое спасибо! Ты меня очень выручила.":
             $ register_story_choice("day01_student_response", "A", kindness=2, sociability=1)
-            nyra "Большое спасибо! Ты меня очень выручила."
-            unknown_student "Не за что! Мы все когда-то были новенькими."
+            nyra "С меня булочка. С корицей или с маком?" id day_01_unknown_student_bd8fb9a8
+            unknown_student "С маком. В столовой увидишь меня — подсаживайся." id day_01_unknown_student_5f8382c9
         "Я просто проверяла свою внимательность.":
             $ register_story_choice("day01_student_response", "B", confidence=1, cunning=1)
-            nyra "Я просто проверяла свою внимательность."
-            unknown_student "Тогда советую тебе ещё немного потренироваться."
+            nyra "А царапину с той стороны ты заметила?" id day_01_unknown_student_d52f7df1
+            unknown_student "Теперь знаю, кто портит имущество академии." id day_01_unknown_student_2f31af24
         "Это всё часть моего секретного плана.":
             $ register_story_choice("day01_student_response", "C", humor=2, cunning=1)
-            nyra "Это всё часть моего секретного плана."
-            unknown_student "Очень секретного, судя по всему. Даже ты не знаешь, в чём он заключается."
+            nyra "Тише. Я за ним слежу." id day_01_unknown_student_cc4407f2
+            unknown_student "Если сдвинется, зови. Прикрою." id day_01_unknown_student_e92d91d8
     unknown_student "Ладно, мне пора на занятия. Удачи у директора!"
     show nyra curious
     nyra "А зачем мне удача?"
-    unknown_student "Потом поймёшь!"
+    unknown_student "У неё из кабинета весь двор как на ладони." id day_01_unknown_student_ae98024f
     hide unknown_student
     with dissolve
     show nyra nervous
-    nyra "Почему это прозвучало как предупреждение?"
+    "Найра смотрит на окна. На всякий случай машет рукой." id day_01_unknown_student_e7e70a1a
 
     jump day_01_academy_hall
 

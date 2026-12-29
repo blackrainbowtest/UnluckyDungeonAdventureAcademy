@@ -32,55 +32,47 @@ label day_01_director_office:
     "Директор изучает документы."
     show director neutral
     $ nyra_meet_character("director")
-    academy_director "Доброе утро. Проходи."
+    academy_director "Дверь прикрой. В коридоре уже слышали, что ты будущая легенда." id day_01_director_office_8750ddc5
     show nyra smile
-    nyra "Доброе утро!"
-    academy_director "Ты наша новая студентка?"
-    nyra "Да, всё верно."
-    academy_director "Присаживайся. Я как раз ожидала твоего прибытия."
+    nyra "А… вы тоже слышали?" id day_01_director_office_5907db9f
+    academy_director "Садись. Проверим, как у тебя со скрытностью на бумаге." id day_01_director_office_c61a65e4
     show director reading
-    academy_director "Посмотрим..."
-    academy_director "Имя: [player['name']!q]."
-    academy_director "Возраст: [player['age']]."
-    academy_director "Специализация: ассасин."
+    academy_director "[player['name']!q], [player['age']]. Всё верно?" id day_01_director_office_4459cac4
     show nyra proud
-    nyra "Именно!"
-    academy_director "Хорошо. Твои документы в порядке."
+    nyra "Так точно. Ассасинка." id day_01_director_office_d7662b2c
+    academy_director "Зачислена. Можешь выдохнуть." id day_01_director_office_d831f0a3
     show nyra relieved
-    nyra "Фух..."
+    "Найра разжимает пальцы. На краю стула остались царапины." id day_01_director_office_4ba22c01
     show director curious
-    academy_director "Ты волновалась?"
+    academy_director "Мне стоит спросить, что случилось с прошлым стулом?" id day_01_director_office_4a182592
     show nyra awkward
-    nyra "Немного. Последний раз, когда меня вызвали к директору, всё закончилось не очень хорошо."
-    academy_director "И что же произошло?"
+    nyra "Со стулом всё хорошо. Вот с окном в кабинете директора…" id day_01_director_office_b5c723f4
     show nyra nervous
-    nyra "Это... долгая история."
-    academy_director "Насколько долгая?"
+    academy_director "Долго рассказывать?" id day_01_director_office_2059619e
     nyra "Примерно на три объяснительные."
     show director deadpan
-    academy_director "Понятно."
+    "Директор убирает чернильницу подальше от края." id day_01_director_office_fa415ef8
     show nyra embarrassed
-    nyra "Но я обещаю, что здесь всё будет иначе!"
-    academy_director "Надеюсь."
-    academy_director "Итак, почему ты решила поступить именно в нашу академию?"
+    nyra "Здесь я буду ходить через дверь. Честно." id day_01_director_office_44649d1b
+    academy_director "Тогда скажи, ради чего ты в неё постучала?" id day_01_director_office_e1ff8931
 
     menu (keep_question=True):
         "Хочу стать лучшей ассасинкой.":
             $ register_story_choice("day01_academy_motivation", "A", ambition=2, confidence=1)
-            nyra "Хочу стать лучшей ассасинкой."
-            academy_director "Амбициозная цель. Но одного таланта недостаточно. Надеюсь, ты готова усердно работать."
+            nyra "Я хочу, чтобы однажды меня послали туда, откуда никто другой не выберется." id day_01_director_office_81504501
+            academy_director "А я хочу, чтобы ты ещё и вывела оттуда остальных. Договорились?" id day_01_director_office_badb6169
         "Хочу найти друзей и начать новую жизнь.":
             $ register_story_choice("day01_academy_motivation", "B", sociability=2, sincerity=1)
-            nyra "Хочу найти друзей и начать новую жизнь."
-            academy_director "Прекрасная причина. Иногда хорошие друзья оказываются ценнее любых сокровищ."
+            nyra "Хочу, чтобы за обедом кто-нибудь помахал мне с другого конца зала. Хоть раз." id day_01_director_office_c6d98f8d
+            academy_director "В пятом общежитии живёт Момо. Она тебе и со второго этажа помашет. Береги уши." id day_01_director_office_0a5a4768
         "Хочу путешествовать и исследовать подземелья.":
             $ register_story_choice("day01_academy_motivation", "C", curiosity=2, ambition=1)
-            nyra "Хочу путешествовать и исследовать подземелья."
-            academy_director "Тогда ты выбрала правильное место. Однако сначала придётся освоить основы."
+            nyra "На моей карте за перевалом белое пятно. Хочу сама его заполнить." id day_01_director_office_e9640d69
+            academy_director "Тогда начни с дороги назад. Особенно под землёй её полезно рисовать первой." id day_01_director_office_e4a10242
         "Мне сказали, что здесь хорошие общежития.":
             $ register_story_choice("day01_academy_motivation", "D", laziness=2, humor=1)
-            nyra "Мне сказали, что здесь хорошие общежития."
-            academy_director "Впервые слышу, чтобы кто-то выбирал академию по качеству общежитий."
+            nyra "А правда, что там у каждого своя кровать? И дверь на засове?" id day_01_director_office_d5b2c93b
+            academy_director "Есть и засов, и будильник. По утрам я отдаю предпочтение второму." id day_01_director_office_b42156cc
             nyra "Сон — важная часть профессиональной подготовки!"
     show director explaining
     academy_director "Ты будешь посещать занятия, сдавать экзамены и выполнять практические задания."

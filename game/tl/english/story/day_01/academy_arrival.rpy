@@ -1,44 +1,38 @@
 # game/story/day_01/academy_arrival.rpy:7
 translate english day_01_arrival_6ff187d2:
 
-    # nyra "Ну вот... наконец-то добралась."
-    nyra "Well... finally got there."
-
-# game/story/day_01/academy_arrival.rpy:9
-translate english day_01_arrival_6262d453:
-
-    # nyra "Значит, это и есть знаменитая Академия приключений?"
-    nyra "So this is the famous Adventurers’ Academy?"
+    # nyra "Так. До встречи с директором ещё десять минут. Успела!"
+    nyra "Right. Ten minutes till I see the director. Made it!"
 
 # game/story/day_01/academy_arrival.rpy:11
 translate english day_01_arrival_5fafba94:
 
-    # nyra "Ого... А она гораздо больше, чем я представляла!"
-    nyra "Wow... and she’s much bigger than I imagined!"
+    # nyra "Это всё Академия приключений? Я думала, за той башней уже город."
+    nyra "All this is the Adventurers’ Academy? I thought the town started at that tower."
 
 # game/story/day_01/academy_arrival.rpy:13
 translate english day_01_arrival_07f09ebf:
 
-    # nyra "Возможно, именно здесь начнётся история величайшей ассасинки в мире!"
-    nyra "Perhaps this is where the story of the greatest assassin in the world begins!"
+    # nyra "Я нашла потайной вход в оружейную по сквозняку. Уж парадный-то найду."
+    nyra "I found a secret way into an armory by following a draft. I can find a front door."
 
 # game/story/day_01/academy_arrival.rpy:14
 translate english day_01_arrival_86441116:
 
-    # "Найра осматривается."
-    "Nyra's looking around."
+    # "Найра проводит пальцем по стрелке на указателе."
+    "Nyra traces the arrow on the sign with one finger."
 
 # game/story/day_01/academy_arrival.rpy:16
 translate english day_01_arrival_457eea50:
 
-    # nyra "Учебный корпус должен быть где-то здесь."
-    nyra "The school building should be here somewhere."
+    # nyra "Направо. Ну да. Я так и шла."
+    nyra "Right. Yes. That’s where I went."
 
 # game/story/day_01/academy_arrival.rpy:18
 translate english day_01_arrival_73872662:
 
-    # nyra "Две минуты в академии, а я уже заблудилась. Великолепное начало."
-    nyra "Two minutes at the academy, and I'm already lost."
+    # "На обратной стороне столба — царапина, которую она оставила две минуты назад."
+    "On the back of the post is the scratch she made two minutes ago."
 
 # game/story/day_01/academy_arrival.rpy:27
 translate english day_01_unknown_student_0b6d483e:
@@ -64,17 +58,11 @@ translate english day_01_unknown_student_08e6fd32:
     # nyra "Стоит крепко. Но объясняет плохо."
     nyra "It's tough, but it doesn't explain well."
 
-# game/story/day_01/academy_arrival.rpy:34
-translate english day_01_unknown_student_cb1fa235:
-
-    # "Студентка смеётся."
-    "The student laughs."
-
 # game/story/day_01/academy_arrival.rpy:35
 translate english day_01_unknown_student_1503df25:
 
-    # unknown_student "Полагаю, ты ищешь главное здание?"
-    unknown_student "I assume you're looking for the main building?"
+    # unknown_student "Тебе в главный корпус?"
+    unknown_student "Looking for the main building?"
 
 # game/story/day_01/academy_arrival.rpy:36
 translate english day_01_unknown_student_428c06ec:
@@ -85,8 +73,8 @@ translate english day_01_unknown_student_428c06ec:
 # game/story/day_01/academy_arrival.rpy:37
 translate english day_01_unknown_student_e8921ed7:
 
-    # unknown_student "Тогда тебе повезло. Главное здание прямо перед тобой."
-    unknown_student "Then you're lucky, the main building is right in front of you."
+    # unknown_student "Отступи на два шага."
+    unknown_student "Take two steps back."
 
 # game/story/day_01/academy_arrival.rpy:39
 translate english day_01_unknown_student_e0582b4e:
@@ -103,44 +91,44 @@ translate english day_01_unknown_student_bff9c8f4:
 # game/story/day_01/academy_arrival.rpy:42
 translate english day_01_unknown_student_601d6043:
 
-    # unknown_student "Ха-ха! Договорились."
-    unknown_student "It's a deal."
+    # unknown_student "За молчание беру булочками."
+    unknown_student "My silence costs one bun."
 
 # game/story/day_01/academy_arrival.rpy:47
 translate english day_01_unknown_student_bd8fb9a8:
 
-    # nyra "Большое спасибо! Ты меня очень выручила."
-    nyra "Thank you very much. You've helped me out a lot."
+    # nyra "С меня булочка. С корицей или с маком?"
+    nyra "I owe you a bun. Cinnamon or poppy seed?"
 
 # game/story/day_01/academy_arrival.rpy:48
 translate english day_01_unknown_student_5f8382c9:
 
-    # unknown_student "Не за что! Мы все когда-то были новенькими."
-    unknown_student "You're welcome! We were all new once."
+    # unknown_student "С маком. В столовой увидишь меня — подсаживайся."
+    unknown_student "Poppy seed. Come sit with me if you see me at lunch."
 
 # game/story/day_01/academy_arrival.rpy:51
 translate english day_01_unknown_student_d52f7df1:
 
-    # nyra "Я просто проверяла свою внимательность."
-    nyra "I was just checking my attention."
+    # nyra "А царапину с той стороны ты заметила?"
+    nyra "Did you spot the scratch on the other side?"
 
 # game/story/day_01/academy_arrival.rpy:52
 translate english day_01_unknown_student_2f31af24:
 
-    # unknown_student "Тогда советую тебе ещё немного потренироваться."
-    unknown_student "Then I suggest you practice a little more."
+    # unknown_student "Теперь знаю, кто портит имущество академии."
+    unknown_student "Now I know who’s vandalizing academy property."
 
 # game/story/day_01/academy_arrival.rpy:55
 translate english day_01_unknown_student_cc4407f2:
 
-    # nyra "Это всё часть моего секретного плана."
-    nyra "It's all part of my secret plan."
+    # nyra "Тише. Я за ним слежу."
+    nyra "Quiet. I’ve got the sign under surveillance."
 
 # game/story/day_01/academy_arrival.rpy:56
 translate english day_01_unknown_student_e92d91d8:
 
-    # unknown_student "Очень секретного, судя по всему. Даже ты не знаешь, в чём он заключается."
-    unknown_student "Very secret, apparently, even you don't know what it is."
+    # unknown_student "Если сдвинется, зови. Прикрою."
+    unknown_student "If it moves, yell. I’ll cover you."
 
 # game/story/day_01/academy_arrival.rpy:57
 translate english day_01_unknown_student_7993dcc6:
@@ -157,14 +145,14 @@ translate english day_01_unknown_student_374d6c22:
 # game/story/day_01/academy_arrival.rpy:60
 translate english day_01_unknown_student_ae98024f:
 
-    # unknown_student "Потом поймёшь!"
-    unknown_student "You'll understand later!"
+    # unknown_student "У неё из кабинета весь двор как на ладони."
+    unknown_student "She can see this whole courtyard from her office."
 
 # game/story/day_01/academy_arrival.rpy:64
 translate english day_01_unknown_student_e7e70a1a:
 
-    # nyra "Почему это прозвучало как предупреждение?"
-    nyra "Why did this sound like a warning?"
+    # "Найра смотрит на окна. На всякий случай машет рукой."
+    "Nyra looks up at the windows. Just in case, she waves."
 
 # game/story/day_01/academy_arrival.rpy:77
 translate english day_01_academy_hall_884c05ec:
