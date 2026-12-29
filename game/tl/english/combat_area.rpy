@@ -13,3 +13,15 @@ translate english strings:
 
     old "{} · Урон соседям: {}%"
     new "{} · Secondary damage: {}%"
+
+    old "Рецепт · {}%"
+    new "Recipe · {}%"
+
+    old "Залы 1–3 · панцирь или сапоги · по {}% за зал"
+    new "Rooms 1–3 · shell or boots · {}% each per room"
+
+    old "За ход от характеристик · +{:.1f} HP · +{:.2f} MP"
+    new "Per turn from stats · +{:.1f} HP · +{:.2f} MP"
+
+    old "Шанс добычи отряда ×{:.3f}"
+    new "Party drop chance ×{:.3f}"

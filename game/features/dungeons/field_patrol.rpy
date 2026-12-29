@@ -46,7 +46,7 @@ screen patrol_board():
                         vbox:
                             xsize 815
                             text names size 30 color "#f7edff"
-                            text _("{} · {}%").format(forge_item_name(route[3]),patrol_chance) size 29 color "#8adac0"
+                            text _("{} · {}%").format(forge_item_name(route[3]),loot_percent(patrol_chance)) size 29 color "#8adac0"
                         text status size 29 color "#e4c1ff" xsize 365 yalign .5
             if len(patrol_letters)>=3 and not patrol_reunion:
                 textbutton _("Вскрыть конверт · Место у окна") id "patrol_open" style "modal_action_button" action Return("letter")

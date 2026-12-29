@@ -516,6 +516,16 @@ screen growth_body(owner,open_skills=False):
                                         if can_edit and (amount or stats_left>0):
                                             text growth_projection(owner,stats,draft,key,example) size 21 color "#A9EDC2" substitute False
                                     use growth_controls(owner,draft,key,can_edit,stats_left>0,value,490)
+                            fixed:
+                                xysize (845,106)
+                                $ hp_rate = (stats["vit"] + draft.get("vit", 0)) / 10.
+                                $ mp_rate = (squad_mana_limit(owner,stats) + draft.get("mana",0)*(4 if owner=="nyra" else 5)) / 100.
+                                $ luck_delta = player_stat_value("luck",draft.get("luck",0))-stats["luck"] if owner=="nyra" else draft.get("luck",0) if owner in squad_members else 0
+                                $ factor = loot_multiplier(luck_delta)
+                                vbox:
+                                    align (.5,.5)
+                                    text renpy.translate_string(_("За ход от характеристик · +{:.1f} HP · +{:.2f} MP")).format(hp_rate,mp_rate) size 26 color "#A9EDC2"
+                                    text renpy.translate_string(_("Шанс добычи отряда ×{:.3f}")).format(factor) size 26 color "#FFD992"
             vbar value YScrollValue("growth_scroll") style "nyra_inventory_scrollbar" xysize (34,615) unscrollable "hide"
 
 

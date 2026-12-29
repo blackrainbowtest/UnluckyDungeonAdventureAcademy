@@ -130,7 +130,25 @@ init python:
         renpy.retain_after_load()
 
     def player_loot_luck():
-        return max(0, player_stat_value("luck") - 5 + party_food_bonus("luck") - daily_food_bonuses.get("luck", 0))
+        # Count the strongest food bonus once, even with a temporary guest.
+        roster = squad_battle.roster if squad_battle is not None else squad_members
+        food = daily_food_bonuses.get("luck", 0)
+        points = max(0, player_stat_value("luck") - food - 5)
+        for owner in roster:
+            if owner:
+                bonus = meal_effects(owner).get("luck", 0)
+                points += max(0, squad_allied_stats(owner)["luck"] - bonus - 5)
+                food = max(food, bonus)
+        return points + food
+
+    def loot_multiplier(pending=0):
+        return 1.0 + (player_loot_luck() + pending) / 32.0
+
+    def loot_percent(base):
+        return min(100, max(0, round(base * loot_multiplier(), 2)))
+
+    def loot_roll(base):
+        return renpy.random.random() * 100 < loot_percent(base)
 
     def player_talent(category):
         return player["talents"].get(category)
