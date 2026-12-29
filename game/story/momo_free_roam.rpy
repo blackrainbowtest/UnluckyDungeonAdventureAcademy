@@ -194,20 +194,20 @@ label momo_lounge_followup(outcome):
     return
 
 define momo_bond_reply = _("Если перед боем страшно, сожми рукоять и медленно выдохни. Меня это спасает, когда руки дрожат. А если забудешь, представь, что я рядом и напоминаю.")
-define momo_bowls_prompt = _("Одна из трёх мисок прячет печенье. Я уже всё перемешала. На какую ставишь?")
+define momo_bowls_prompt = _("Смотри, куда я кладу печенье. Сначала буду мешать медленно… А потом только успевай за лапками!")
 define momo_bowls_win = _("Угадала! Забирай печенье. Я для тебя выбрала самое хрустящее.")
 define momo_bowls_miss = _("Пусто! Но у меня припасено ещё одно. Иначе какой смысл звать тебя играть?")
 
 label momo_bowls:
-    $ momo_hidden_bowl = renpy.random.randint(1, 3)
     momo "[momo_bowls_prompt!t]"
-    menu (question=renpy.translate_string(momo_bowls_prompt), question_speaker=character_name("momo"), question_portrait=character_portrait("momo")):
-        "Левая миска":
-            $ momo_bowl_choice = 1
-        "Средняя миска":
-            $ momo_bowl_choice = 2
-        "Правая миска":
-            $ momo_bowl_choice = 3
+    window hide None
+    $ momo_start_bowl, momo_swaps, momo_hidden_bowl = momo_bowl_round()
+    call screen momo_bowl_table("look", cookie=momo_start_bowl)
+    call screen momo_bowl_table("shuffle", moves=momo_swaps)
+    call screen momo_bowl_table("choose")
+    $ momo_bowl_choice = _return
+    call screen momo_bowl_table("result", cookie=momo_hidden_bowl, picked=momo_bowl_choice)
+    window auto
 
     if momo_bowl_choice == momo_hidden_bowl:
         $ momo_new_bond = momo_change_friendship("bowls", 7)
