@@ -313,13 +313,16 @@ label last_bus_12:
     scene expression location_backdrop("images/locations/old_depot.webp",_("Депо"))
     menu:
         "Сменить караул в робе культиста" if bus_flags.get("robe"):
+            scene expression location_backdrop("images/locations/old_depot_hall.webp", _("Внутренний зал старого депо"))
             "Поддельный жетон подходит. Караульный просит передать сменщику, что его сын ждёт уже четырнадцать лет."
         "Назвать пароль «Пустое место»" if bus_flags.get("password"):
+            scene expression location_backdrop("images/locations/old_depot_hall.webp", _("Внутренний зал старого депо"))
             "Диспетчер молча протягивает журнал заказов."
         "Показать медную нить и войти вместе с семьями" if bus_flags.get("cult"):
             $ bus_flags["families"] = True
             "Женщина с детской варежкой в руках освобождает место у колокола."
         "Пройти через ремонтный цех":
+            scene expression location_backdrop("images/locations/old_depot_hall.webp", _("Внутренний зал старого депо"))
             call bus_fight(bus_packs["basalt_construct"])
             if _return=="retry":
                 return "retry"
