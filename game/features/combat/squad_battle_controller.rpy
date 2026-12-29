@@ -51,7 +51,9 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
                 $ battle_steps(background_kind, squad_battle.visual)
                 $ renpy.pause(squad_battle.visual["approach"], hard=True, checkpoint=False)
             $ squad_battle.visual["impact"] = True
-            $ combat_impact_fx(squad_battle.visual)
+            $ status_played = combat_status_cue(squad_battle, squad_battle.visual)
+            if not status_played or squad_battle.visual["action"] not in ("heal", "spell", "talent"):
+                $ combat_impact_fx(squad_battle.visual)
             $ monster_reaction_fx(squad_battle, squad_battle.visual)
             $ renpy.pause(squad_battle.visual["hold"], hard=True, checkpoint=False)
         $ squad_battle.visual = None
