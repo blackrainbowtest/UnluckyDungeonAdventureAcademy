@@ -174,6 +174,7 @@ label last_bus_7:
     if not bus_flags.get("advance"):
         $ inventory_gain_gold(academy_pickaxe_price)
         $ bus_flags["advance"] = True
+    scene expression location_backdrop("images/locations/guild_mine_entrance.webp", _("Вход в шахту гильдии"))
     ironclad "Выдала аванс на кирку. Слышишь? Три удара. За завалом ещё живы."
     menu:
         "Купить кирку в магазине и вернуться" if not inventory_has("pickaxe"):
