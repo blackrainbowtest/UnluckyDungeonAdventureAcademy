@@ -111,17 +111,18 @@ transform shower_room_pan:
 
 transform shower_closeup:
     subpixel True
-    anchor (310, 434) pos (1300, 952) zoom 2.04
-    ease 3.2 xpos 1280 ypos 963 zoom 2.12
+    # Relative to the scaled 600 × 610 layer, with the nose at (310, 434).
+    anchor (0.516667, 0.711475) pos (1300, 922) zoom 2.04
+    ease 3.2 xpos 1280 ypos 933 zoom 2.12
     pause 1.0
-    easeout .12 ypos 941 zoom 2.06
-    ease .55 ypos 965 zoom 2.10
-    ease 1.33 ypos 955 zoom 2.12
+    easeout .12 ypos 911 zoom 2.06
+    ease .55 ypos 935 zoom 2.10
+    ease 1.33 ypos 925 zoom 2.12
 
 transform shower_foam_pan:
     subpixel True
-    xanchor .5 pos (1380, 810) zoom 1.72
-    ease 6.2 xpos 1190 ypos 825
+    xanchor .5 pos (1380, 831) zoom 1.72
+    ease 6.2 xpos 1190 ypos 846
 
 transform shower_soap_bubble:
     subpixel True
