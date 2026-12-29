@@ -52,6 +52,7 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
                 $ renpy.pause(squad_battle.visual["approach"], hard=True, checkpoint=False)
             $ squad_battle.visual["impact"] = True
             $ combat_impact_fx(squad_battle.visual)
+            $ monster_reaction_fx(squad_battle, squad_battle.visual)
             $ renpy.pause(squad_battle.visual["hold"], hard=True, checkpoint=False)
         $ squad_battle.visual = None
         if squad_turn_used:

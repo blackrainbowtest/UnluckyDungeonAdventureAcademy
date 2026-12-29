@@ -83,6 +83,8 @@ init python:
         if action=="forgebreaker":
             family = "hammer"
         strike = "audio/sfx/strikes/{}_{}.ogg".format(family,physical) if physical in battle_motion else None
+        if strike:
+            strike = monster_cue(battle.units[actor], "attack") or strike
         approach, hold, windup, backswing, distance, shake = battle_motion.get(
             physical, (0, battle_visual_timing["effect"], 0, 0, 0, battle_motion["normal"][-1]))
         dx = dy = back_x = back_y = 0

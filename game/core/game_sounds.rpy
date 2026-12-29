@@ -57,6 +57,29 @@ init python:
             return "sword"
         return {"ironclad":"hammer","aurelia":"sword","momo":"fist"}.get(unit["key"],"fist")
 
+    renpy.music.register_channel("monster_reaction", mixer="sfx", loop=False)
+
+    def monster_cue(unit, event):
+        if unit["side"] != "enemy":
+            return None
+        key = unit["entity"]
+        if key == "beetle":
+            key = "cave_beetle"
+        path = "audio/monsters/{}_{}.ogg".format(key, event)
+        return path if renpy.loadable(path) else None
+
+    def monster_reaction_fx(battle, visual):
+        # One response per impact. A defeated enemy takes priority in area attacks.
+        for event in ("death", "hurt"):
+            for key, (hp, mp) in visual["before"].items():
+                unit = battle.units.get(key)
+                if not unit or hp <= unit["hp"] or (unit["hp"] <= 0) != (event == "death"):
+                    continue
+                cue = monster_cue(unit, event)
+                if cue:
+                    renpy.music.play(cue, channel="monster_reaction", relative_volume=.68)
+                    return
+
     def combat_impact_fx(visual):
         result = visual.get("result")
         if result in ("evade","miss"):
