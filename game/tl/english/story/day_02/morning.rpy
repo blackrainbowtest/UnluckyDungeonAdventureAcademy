@@ -7,8 +7,8 @@ translate english day_02_morning_efc751c2:
 # game/story/day_02/morning.rpy:25
 translate english day_02_morning_316fac7e:
 
-    # momo "Найра, подъём! Если поторопимся, ещё успеем позавтракать до занятий."
-    momo "If we hurry, we'll have breakfast before class."
+    # momo "Найра, вставай! Я заняла нам плиту. Если не придёшь, придётся готовить самой."
+    momo "Nyra, up! I saved us a stove. If you don’t come, I’ll have to cook."
 
 # game/story/day_02/morning.rpy:26
 translate english day_02_morning_20cbec81:
@@ -25,38 +25,38 @@ translate english day_02_morning_293b3dec:
 # game/story/day_02/morning.rpy:29
 translate english day_02_morning_ed23333d:
 
-    # nyra "Я знала, что кровать слишком удобная. Так, где тут умыться?"
-    nyra "I knew the bed was too comfortable."
+    # nyra "Уже встаю! Где тут умыться?"
+    nyra "I’m up! Where do I wash up?"
 
 # game/story/day_02/morning.rpy:30
 translate english day_02_morning_03d2f1da:
 
-    # momo "Сначала выйди в коридор. Я отмечу дверь, а дальше покажу, куда свернуть."
-    momo "I'll mark the door and then I'll show you where to turn."
+    # momo "Выходи в коридор. Я у двери, машу тебе полотенцем!"
+    momo "Out in the hall. I’m the one waving a towel!"
 
 # game/story/day_02/morning.rpy:57
 translate english day_02_breakfast_at_counter_a6327632:
 
-    # nyra "Готово! Варенье даже осталось на хлебе."
-    nyra "It's done! The jam is even left on the bread."
+    # nyra "Вот. Половина варенья на хлебе. Остальное… дай полотенце."
+    nyra "There. Half the jam’s on the bread. The rest… pass me that towel."
 
 # game/story/day_02/morning.rpy:58
 translate english day_02_breakfast_at_counter_d2bed7bd:
 
-    # momo "Теперь открой инвентарь, нажми на хлеб с вареньем и выбери «Употребить»."
-    momo "Now open the inventory, click on the bread with jam and select \"Use\"."
+    # "В инвентаре выбери хлеб с вареньем и нажми «Употребить»."
+    "Select the bread and jam in your inventory and tap “Use”."
 
 # game/story/day_02/morning.rpy:70
 translate english day_02_breakfast_eating_2b2183cf:
 
-    # nyra "М-м, вкусно. Теперь можно и на занятия."
-    nyra "Um, it's good, now we can go to class."
+    # nyra "Оставь мне кусочек на завтра."
+    nyra "Save me a bit for tomorrow."
 
 # game/story/day_02/morning.rpy:71
 translate english day_02_breakfast_eating_9e14a32e:
 
-    # momo "Пойдём. Если поторопимся, ещё успеем занять места."
-    momo "If we hurry, we'll still have time to take our seats."
+    # momo "Уже спрятала. Если спрошу где, не говори. Бежим!"
+    momo "Already hid it. If I ask where, don’t tell me. Come on!"
 
 # game/story/day_02/morning.rpy:78
 translate english day_02_breakfast_eating_1583248f:

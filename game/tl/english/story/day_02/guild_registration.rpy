@@ -46,23 +46,23 @@ translate english guild_first_registration_b4e80dc8:
     # aurelia "В гильдию. Я помогу оформить пропуск. В прошлый раз Лириэль вернула мой бланк за то, что я вместо своей фамилии написала благословение."
     aurelia "The last time Lyriel returned my form for writing a blessing instead of my last name."
 
-# game/story/day_02/guild_registration.rpy:41
+# game/story/day_02/guild_registration.rpy:40
 translate english guild_first_registration_afb7ef16:
 
-    # liriel "Аурелия! Если это опять просьба добавить в бланк строку для молитвы, строка «Примечания» всё ещё в твоём распоряжении."
-    liriel "Aurelia! If it's again a request to add a line for prayer to the form, the line \"Notes\" is still at your disposal."
+    # liriel "Аурелия, для молитв всё ещё есть графа «Примечания»."
+    liriel "Aurelia, prayers still go under “Notes”."
 
-# game/story/day_02/guild_registration.rpy:42
+# game/story/day_02/guild_registration.rpy:41
 translate english guild_first_registration_fe1e20a7:
 
-    # aurelia "Сегодня я привела Найру. Хочу записаться с ней на сбор серебролиста."
-    aurelia "Today I brought Nyra, and I want to make an appointment with her to collect silver."
+    # aurelia "Я за серебролистом. И в этот раз у меня есть напарница."
+    aurelia "I’m here for the silverleaf job. And this time I have a partner."
 
-# game/story/day_02/guild_registration.rpy:44
+# game/story/day_02/guild_registration.rpy:43
 translate english guild_first_registration_965db6ca:
 
-    # liriel "Тогда начнём с фамилии. У кого только имя, можно написать имя. У кого восемь фамилий, прошу выбрать любимую."
-    liriel "So let's start with a last name. If you have only a first, you can write a first name. If you have eight last names, please pick your favorite one."
+    # liriel "Тогда распишись за неё. Найра, мне хватит одного имени."
+    liriel "Then sign for her. Nyra, one name will do."
 
 # game/story/day_02/guild_registration.rpy:45
 translate english guild_first_registration_889a4b5d:
@@ -70,29 +70,29 @@ translate english guild_first_registration_889a4b5d:
     # "Лириэль подвинула бланк. Аурелия показала, куда вписать имя, и расписалась в графе сопровождающей."
     "Lyriel moved the form. Aurelia showed me where to put the name, and she signed the accompanying column."
 
-# game/story/day_02/guild_registration.rpy:47
+# game/story/day_02/guild_registration.rpy:46
 translate english guild_first_registration_45bd7b16:
 
-    # liriel "Держи жетон F. С ним можно брать поручения для новичков. Буква на жетоне — твой допуск. Буква в энциклопедии — опасность зверя. У встретившегося тебе зверя может быть буква повыше."
-    liriel "Hold an F. It's a rookie errand, a badge letter is your security clearance, an encyclopedia letter is the danger of the beast, and a beast you meet may have a higher letter."
+    # liriel "Вот твой жетон. F — допуск к простым заказам. А теперь найди в энциклопедии зверя ранга E. Видишь разницу?"
+    liriel "Here’s your token. F clears you for beginner jobs. Look up a rank E beast in the encyclopedia. See the difference?"
 
-# game/story/day_02/guild_registration.rpy:49
+# game/story/day_02/guild_registration.rpy:48
 translate english guild_first_registration_b36a1559:
 
-    # nyra "И что делать, когда у зверя буква повыше?"
-    nyra "What do you do when the beast has a higher letter?"
+    # nyra "А если он сам меня найдёт? Показать жетон?"
+    nyra "And if it finds me first? Do I flash my badge?"
 
-# game/story/day_02/guild_registration.rpy:50
+# game/story/day_02/guild_registration.rpy:49
 translate english guild_first_registration_480eae06:
 
-    # liriel "Прийти сюда и рассказать, откуда вы на него наткнулись. Я изменю карту. Вторая группа хотя бы не повторит ваш маршрут вслепую."
-    liriel "Come here and tell me where you came across it, I'll change the map. At least the second group won't repeat your route blindly."
+    # liriel "Беги. Потом покажешь мне на карте, где он тебя нашёл. Я туда завтра ещё двоих посылаю."
+    liriel "Run. Then show me on the map where it found you. I’ve got two more going that way tomorrow."
 
-# game/story/day_02/guild_registration.rpy:53
+# game/story/day_02/guild_registration.rpy:52
 translate english guild_first_registration_c269bcdd:
 
-    # liriel "Вот первое поручение. Три пучка серебролиста. Листья растут парами, а снизу они светлее. Отчёт и травы принесёшь мне."
-    liriel "Here's the first errand. Three bundles of silver leaf, the leaves grow in pairs, and from below they are lighter."
+    # liriel "Мне три пучка серебролиста и отчёт. Листья парные, снизу светлые. Аурелия, на этот раз оставь корни в земле."
+    liriel "Bring me three bundles of silverleaf and a report. Paired leaves, pale underneath. Aurelia, leave the roots in the ground this time."
 
 # game/story/day_02/guild_registration.rpy:58
 translate english guild_first_registration_b8e90cc3:
@@ -124,11 +124,11 @@ translate english guild_liriel_visit_ac0d6fba:
     # liriel "Теперь отчёт. Одно предложение о встрече у ручья."
     liriel "Now report, one suggestion for a meeting by the creek."
 
-# game/story/day_02/guild_registration.rpy:91
+# game/story/day_02/guild_registration.rpy:90
 translate english guild_liriel_visit_fd0ac555:
 
-    # nyra "Одолели слизня на сухом берегу."
-    nyra "Slimes overcame on the dry shore."
+    # nyra "Выманили на сухое. Там и добили."
+    nyra "We drew it onto dry ground and finished it there."
 
 # game/story/day_02/guild_registration.rpy:93
 translate english guild_liriel_visit_d5137e76:
@@ -136,11 +136,11 @@ translate english guild_liriel_visit_d5137e76:
     # liriel "Запишу, что тропу пока можно открыть."
     liriel "I'll note that the trail can be opened for now."
 
-# game/story/day_02/guild_registration.rpy:95
+# game/story/day_02/guild_registration.rpy:94
 translate english guild_liriel_visit_4ac4e398:
 
-    # nyra "Слизень отказался освободить берег добровольно."
-    nyra "The slime refused to free the shore voluntarily."
+    # nyra "Пришлось объяснить на его языке."
+    nyra "We had to speak its language."
 
 # game/story/day_02/guild_registration.rpy:97
 translate english guild_liriel_visit_69aab003:
@@ -148,11 +148,11 @@ translate english guild_liriel_visit_69aab003:
     # liriel "Запишу. Жалобу от слизня рассмотрю в порядке очереди."
     liriel "I'll take a slime complaint first."
 
-# game/story/day_02/guild_registration.rpy:101
+# game/story/day_02/guild_registration.rpy:100
 translate english guild_liriel_visit_82c5a556:
 
-    # nyra "Обошли слизня по верхней тропе."
-    nyra "We took the upper trail around the slime."
+    # nyra "Сверху сухо. С повязкой на ноге там тоже пройдёшь."
+    nyra "The high path’s dry. Even someone with a bandaged leg could manage it."
 
 # game/story/day_02/guild_registration.rpy:103
 translate english guild_liriel_visit_cd5524ac:
@@ -160,11 +160,11 @@ translate english guild_liriel_visit_cd5524ac:
     # liriel "Отмечу верхнюю тропу основной."
     liriel "I'll mark the top of the main path."
 
-# game/story/day_02/guild_registration.rpy:105
+# game/story/day_02/guild_registration.rpy:104
 translate english guild_liriel_visit_d0526433:
 
-    # nyra "Разошлись по взаимному согласию."
-    nyra "They separated by mutual consent."
+    # nyra "Он остался у ручья. Мы остались при своих сапогах."
+    nyra "It kept the stream. We kept our boots."
 
 # game/story/day_02/guild_registration.rpy:107
 translate english guild_liriel_visit_6a04f0a3:
@@ -178,11 +178,11 @@ translate english guild_liriel_visit_1bda7242:
     # nyra "И ещё. За поляной паутина. Я отметила место."
     nyra "And then there's the field web, and I marked the place."
 
-# game/story/day_02/guild_registration.rpy:109
+# game/story/day_02/guild_registration.rpy:108
 translate english guild_liriel_visit_8ee7716e:
 
-    # aurelia "Я обещала прикрывать её. В итоге она первой заметила, где мы обе могли вляпаться."
-    aurelia "I promised to cover for her, and she ended up being the first one to notice where we could both get in."
+    # aurelia "Я уже занесла ногу. Найра меня за пояс — хвать! До сих пор пряжка набок."
+    aurelia "I had one foot in the air when Nyra grabbed my belt. My buckle’s still crooked."
 
 # game/story/day_02/guild_registration.rpy:111
 translate english guild_liriel_visit_39b4b4e4:
@@ -190,11 +190,11 @@ translate english guild_liriel_visit_39b4b4e4:
     # liriel "Первое поручение закрыто. За травы держи плату. После четырёх поручений сможешь подать на ранг E."
     liriel "The first errand is closed, keep the charge for herbs, and after four errands you can apply for E."
 
-# game/story/day_02/guild_registration.rpy:114
+# game/story/day_02/guild_registration.rpy:113
 translate english guild_liriel_visit_6103df6a:
 
-    # aurelia "Отнесу их в приют. Дети, конечно, будут жаловаться, что промывать ссадины холодно. Постараюсь пережить этот суд."
-    aurelia "I'll take them to a shelter, and the kids will complain that it's cold to wash abrasions, and I'll try to survive this trial."
+    # aurelia "Отнесу в приют. Там одна девочка храбрится, пока я промываю ранку. А потом просит подуть. Якобы мне на пальцы."
+    aurelia "I’ll take these to the orphanage. One girl puts on a brave face while I clean her cuts. Then she asks me to blow on them. For my fingers, she says."
 
 # game/story/day_02/guild_registration.rpy:115
 translate english guild_liriel_visit_225c156b:

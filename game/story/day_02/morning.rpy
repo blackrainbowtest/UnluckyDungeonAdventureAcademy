@@ -22,12 +22,12 @@ label day_02_morning:
     $ day01_play_sound("audio/sfx/door_knock.ogg")
     "Момо дважды постучала в дверь."
     show momo curious at partner_position
-    momo "Найра, подъём! Если поторопимся, ещё успеем позавтракать до занятий."
+    momo "Найра, вставай! Я заняла нам плиту. Если не придёшь, придётся готовить самой." id day_02_morning_316fac7e
     nyra "Уже утро? Я только на минутку закрыла глаза."
     momo "Это было вчера вечером."
     show nyra surprised
-    nyra "Я знала, что кровать слишком удобная. Так, где тут умыться?"
-    momo "Сначала выйди в коридор. Я отмечу дверь, а дальше покажу, куда свернуть."
+    nyra "Уже встаю! Где тут умыться?" id day_02_morning_ed23333d
+    momo "Выходи в коридор. Я у двери, машу тебе полотенцем!" id day_02_morning_03d2f1da
     $ momo_morning_stage = "wash"
     $ momo_morning_mistakes = 0
     $ energy_spend(3)
@@ -54,8 +54,8 @@ label day_02_breakfast_at_counter:
     $ day_02_breakfast_cooked = True
 
     show nyra happy
-    nyra "Готово! Варенье даже осталось на хлебе."
-    momo "Теперь открой инвентарь, нажми на хлеб с вареньем и выбери «Употребить»."
+    nyra "Вот. Половина варенья на хлебе. Остальное… дай полотенце." id day_02_breakfast_at_counter_a6327632
+    "В инвентаре выбери хлеб с вареньем и нажми «Употребить»." id day_02_breakfast_at_counter_d2bed7bd
 
 label day_02_breakfast_eating:
     menu:
@@ -67,8 +67,8 @@ label day_02_breakfast_eating:
     if not _return:
         jump day_02_breakfast_eating
 
-    nyra "М-м, вкусно. Теперь можно и на занятия."
-    momo "Пойдём. Если поторопимся, ещё успеем занять места."
+    nyra "Оставь мне кусочек на завтра." id day_02_breakfast_eating_2b2183cf
+    momo "Уже спрятала. Если спрошу где, не говори. Бежим!" id day_02_breakfast_eating_9e14a32e
 
     $ world_state["current_location"] = "academy_courtyard"
     scene day01_bg_academy_main_square

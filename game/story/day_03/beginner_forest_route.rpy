@@ -34,7 +34,7 @@ label guild_gate_departure:
     show nyra neutral at nyra_courtyard_position
     if beginner_forest_can_leave():
         show aurelia greeting at partner_position
-        aurelia "Достань пропуск, Найра. Лириэль вписала меня сопровождающей. Дежурный сверит имена."
+        aurelia "Пропуск под рукой? Лириэль вписала меня сопровождающей. Если спросят, мы обе умеем читать карту." id guild_gate_departure_f0feac45
         "Найра показывает пропуск гильдии. Дежурный сверяет подписи и открывает калитку."
     else:
         "Дежурный проверяет печать гильдии на пропуске и открывает калитку."
@@ -56,7 +56,7 @@ label beginner_forest_bus:
         "Купить билет в Лес новичков за [beginner_forest_fare] золота":
             if forest_aurelia_pays and aurelia_give_forest_fare(beginner_forest_fare):
                 show aurelia warm_smile at partner_position
-                aurelia "Я позвала тебя за травами, так что первый билет с меня. Вот двадцать золотых. Билет действует и обратно, придержи его."
+                aurelia "Убери кошелёк. Я тебя позвала, я и плачу. Держи двадцать золотых. Билет не выбрасывай, по нему же вернёмся." id beginner_forest_bus_e59d4be6
             if beginner_forest_buy_ride():
                 $ place_sound("bus")
                 scene forest_bus_exterior
@@ -128,10 +128,10 @@ label beginner_forest_departure:
     show aurelia greeting at partner_position
     show nyra curious at nyra_courtyard_position
     window auto
-    aurelia "Вот карта и пустая сумка. Момо принесла верёвку, но взяла с меня слово, что мы не будем использовать её для сушки носков до возвращения."
-    nyra "Почему?"
+    aurelia "Карту возьмёшь ты. Мне нужна свободная рука." id beginner_forest_departure_7307c516
+    nyra "Для заклинания?" id beginner_forest_departure_3358def7
     show aurelia warm_smile
-    aurelia "Она хочет сама увидеть, кто из нас первая полезет в воду. Пусть ждёт объяснений после уроков."
+    "Аурелия обматывает конец верёвки вокруг запястья и протягивает Найре второй." id beginner_forest_departure_d4109f9d
     if "alchemy" not in academy_completed_subjects:
         aurelia "Если перепутаешь растения, переверни лист. У серебролиста листья парные и светлые снизу."
     $ squad_begin_expedition()

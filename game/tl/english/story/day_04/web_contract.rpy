@@ -1,20 +1,20 @@
 # game/story/day_04/web_contract.rpy:11
 translate english web_invitation_8860b2fd:
 
-    # liriel "Когда ты вернулась с серебролистом, я заметила на карте три маленьких крестика. Это где паутина?"
-    liriel "When you came back with the silver plate, I noticed three little crosses on the map."
+    # liriel "Найра, ты на карте три креста поставила. Мне троих искать?"
+    liriel "Nyra, you put three crosses on the map. Am I looking for three bodies?"
 
 # game/story/day_04/web_contract.rpy:12
 translate english web_invitation_373034cb:
 
-    # nyra "Где её крепления. Если срезать нижнюю нить, вся сеть свалится прямо на тропу."
-    nyra "If you cut the bottom strand, the whole net will fall right down the path."
+    # nyra "Три узла. Дёрнешь за нижний — и вся паутина у тебя на голове."
+    nyra "Three knots. Tug the bottom one and you’re wearing the whole web."
 
 # game/story/day_04/web_contract.rpy:13
 translate english web_invitation_18ce9c06:
 
-    # liriel "Вот за эту смекалку я и хочу поручить тебе зачистку. На доске ищи «Нить за серебролистом»."
-    liriel "That's why I want you to clean up, and on the blackboard, look for \"Street behind silverlist.\""
+    # liriel "Вот. А первый отряд уже точит топоры. Опережай их. На доске — «Нить за серебролистом»."
+    liriel "Right. The first crew’s already sharpening their axes. Beat them to it. Look for “A Thread Behind the Silverleaf” on the board."
 
 # game/story/day_04/web_contract.rpy:14
 translate english web_invitation_94ec9b84:
@@ -37,20 +37,20 @@ translate english web_accept_49e91f3a:
 # game/story/day_04/web_contract.rpy:69
 translate english web_accept_2c3e18d8:
 
-    # liriel "Держи смоляной факел. Обычный, зато при удачном ударе поджигает цель. Два хода она теряет здоровье и бьёт на десятую часть слабее."
-    liriel "Hold the tar torch. It's normal, but it burns the target when it hits, loses its health two moves and hits a tenth weaker."
+    # liriel "Смоляной факел. Если враг загорится, два хода будет терять здоровье и бить на десятую часть слабее."
+    liriel "A pitch torch. If the enemy catches fire, it’ll lose health and hit ten percent softer for two turns."
 
 # game/story/day_04/web_contract.rpy:70
 translate english web_accept_1cdaf501:
 
-    # liriel "В экипировке открой основное оружие. Выбери факел справа и надень. Зелёная стрелка покажет, что выиграешь, красная — что потеряешь."
-    liriel "In gear, open the main weapon. Choose the torch on the right and put it on. The green arrow will show you what you win, the red one will show you what you lose."
+    # "Выбери факел в основном оружии и нажми «Экипировать». Зелёная стрелка показывает прибавку, красная — потерю."
+    "Select the torch under main weapons and tap “Equip”. Green arrows show gains, red ones show losses."
 
 # game/story/day_04/web_contract.rpy:72
 translate english web_accept_072a5065:
 
-    # liriel "Момо и Аурелия уже согласились помочь. После занятий встретьтесь в коридоре и все вместе зайдите ко мне."
-    liriel "Momo and Aurelia have already agreed to help, so after class, meet in the hallway and come over to my place."
+    # liriel "Одна не пойдёшь. Момо и Аурелия уже у меня были. Встреть их после уроков в коридоре и приходите втроём."
+    liriel "You’re not going alone. Momo and Aurelia got here before you. Meet them in the hall after class and come see me together."
 
 # game/story/day_04/web_contract.rpy:73
 translate english web_accept_90e74fd5:
@@ -61,8 +61,8 @@ translate english web_accept_90e74fd5:
 # game/story/day_04/web_contract.rpy:80
 translate english web_book_gift_b398d783:
 
-    # aurelia "Лови! Я оставила тебе на полке несколько книг. А эту чуть не унесла обратно."
-    aurelia "I left you some books on the shelf, and this one almost came back."
+    # aurelia "Подержи! Я уже расставила тебе книги в комнате. А эту… можно я иногда буду за ней заходить?"
+    aurelia "Hold this! I put the others on your shelf. This one… would you mind if I came by to borrow it sometimes?"
 
 # game/story/day_04/web_contract.rpy:81
 translate english web_book_gift_31f2c473:
@@ -73,8 +73,8 @@ translate english web_book_gift_31f2c473:
 # game/story/day_04/web_contract.rpy:82
 translate english web_book_gift_c2a74b42:
 
-    # aurelia "Чтобы не забыть, сколько пар им понадобится. Поставь книгу на полку в комнате, когда будет минутка."
-    aurelia "To remember how many pairs they'll need, put the book on the shelf in the room when you have a minute."
+    # aurelia "Я их в детстве рисовала. Поставь на полку у себя, ладно? А то я опять заберу её домой и так и не зайду."
+    aurelia "I drew those as a kid. Keep it on your shelf, will you? Otherwise I’ll take it home again and never work up the nerve to visit."
 
 # game/story/day_04/web_contract.rpy:88
 translate english web_brief_9f9facd8:
@@ -85,38 +85,38 @@ translate english web_brief_9f9facd8:
 # game/story/day_04/web_contract.rpy:92
 translate english web_brief_e2e62f45:
 
-    # liriel "Разрешение подписано. Вот двадцать монет на автобус. Аурелии — щит, Момо — боевые перчатки."
-    liriel "The permit is signed. Here are twenty coins for the bus. Aurelia for the shield, Momo for combat gloves."
+    # liriel "Разрешение подписала. Двадцать монет на автобус. Аурелия, держи щит. Момо… ты хоть на минуту можешь разжать кулаки? Перчатки примерим."
+    liriel "Pass signed. Twenty coins for the bus. Aurelia, your shield. Momo… unclench those fists for a second, will you? Let’s try these gloves on."
 
 # game/story/day_04/web_contract.rpy:93
 translate english web_brief_9a4d6735:
 
-    # liriel "Открой «Отряд», выбери портрет и «Экипировка». Щит идёт в дополнительную руку. Боевые перчатки занимают слот основного оружия."
-    liriel "Open \"Squad,\" pick a portrait and \"Equipment.\" The shield goes into an extra hand. The combat gloves occupy the slot of the main weapon."
+    # "Отряд → портрет → Экипировка. Аурелии дай щит в свободную руку, Момо — перчатки вместо основного оружия."
+    "Squad → portrait → Equipment. Put the shield in Aurelia’s off hand and the gloves in Momo’s main hand."
 
 # game/story/day_04/web_contract.rpy:96
 translate english web_brief_1a2b4438:
 
-    # liriel "В «Развитии» плюс добавляет очко, минус отменяет выбор до сохранения. Для Момо полезны атака и скорость. На вкладке навыков каждое очко даёт два процентных пункта к шансу."
-    liriel "In Development, plus adds a point, minus cancels the choice before saving. Momo benefits from attack and speed. On the skill tab, each point gives two percentage points to the chance."
+    # "В «Развитии» попробуй усилить атаку и скорость Момо. До сохранения «−» отменяет «+». Очко навыка добавляет 2 п. п. к шансу."
+    "In Development, try raising Momo’s attack and speed. Before saving, use “−” to undo “+”. Each skill point adds two percentage points to the chance."
 
 # game/story/day_04/web_contract.rpy:98
 translate english web_brief_f6b3c784:
 
-    # liriel "Поставь бойца со щитом впереди. Там +3 к защите и +1 к магической защите. В середине обе атаки сильнее на 2."
-    liriel "Put a fighter with a shield in front. There's +3 to defense and +1 to magical defense. In the middle, both attacks are stronger by 2."
+    # liriel "За чьим щитом вы обе спрячетесь? Вот её и ставь впереди. Там защита выше на 3, магическая — на 1. В центре обе атаки сильнее на 2."
+    liriel "Whose shield will you both duck behind? Put her up front. That’s +3 defense and +1 magic defense. Both attacks get +2 in the middle."
 
 # game/story/day_04/web_contract.rpy:99
 translate english web_brief_16204631:
 
-    # liriel "На задней линии лекарь восстанавливает по 3 HP и MP за ход. Там же +2 к скорости и уклонению. Выбери портрет, потом клетку."
-    liriel "On the back line, the healer recovers 3 HP and MP per turn. There's +2 for speed and evasion. Choose a portrait, then a cage."
+    # "Выбери портрет, затем клетку. В тылу за ход возвращается по 3 HP и MP. Скорость и уклонение выше на 2."
+    "Pick a portrait, then a tile. The back row restores 3 HP and 3 MP per turn and grants +2 speed and evasion."
 
 # game/story/day_04/web_contract.rpy:101
 translate english web_brief_e5ed8896:
 
-    # liriel "Через главные ворота на остановку. Автобус ходит с шести утра до десяти вечера. В Лесу новичков ищите логово за ручьём."
-    liriel "The bus runs from six in the morning to ten in the evening, in Beginner Forest, look for a lair behind a stream."
+    # liriel "За ручьём в Лесу новичков — логово. На остановку через главные ворота, рейсы с шести утра до десяти вечера. И верните мне всех троих."
+    liriel "The nest is past the stream in Beginner Forest. The stop’s outside the main gate. Buses run from six in the morning to ten at night. I want all three of you back."
 
 # game/story/day_04/web_contract.rpy:114
 translate english web_report_5efddbc1:
@@ -127,8 +127,8 @@ translate english web_report_5efddbc1:
 # game/story/day_04/web_contract.rpy:123
 translate english web_report_89b65433:
 
-    # liriel "Глаз королевы… Смотри, в нём отражается весь зал. А для меня главное, что на тропе больше нет ловушек. Спасибо, Найра."
-    liriel "The Queen's Eye -- Look, it reflects the whole hall. And for me, the main thing is that there are no more traps on the trail. Thank you, Nyra."
+    # liriel "Тропа открыта. Трое ушли, трое вернулись… Найра, поднеси глаз королевы к свету. Видишь? Там весь зал."
+    liriel "Trail’s open. Three out, three back… Nyra, hold the queen’s eye up to the light. See that? The whole hall’s in there."
 
 # game/story/day_04/web_contract.rpy:124
 translate english web_report_42fca6f1:

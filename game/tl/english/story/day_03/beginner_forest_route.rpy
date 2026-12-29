@@ -10,11 +10,11 @@ translate english guild_gate_departure_518b90ae:
     # "Выход к остановке открыт с 06:00 до 22:00."
     "The exit to the stop is open from 06:00 to 22:00."
 
-# game/story/day_03/beginner_forest_route.rpy:36
+# game/story/day_03/beginner_forest_route.rpy:37
 translate english guild_gate_departure_f0feac45:
 
-    # aurelia "Достань пропуск, Найра. Лириэль вписала меня сопровождающей. Дежурный сверит имена."
-    aurelia "Get your pass out, Nyra. Lyriel listed me as your escort. The guard will check our names."
+    # aurelia "Пропуск под рукой? Лириэль вписала меня сопровождающей. Если спросят, мы обе умеем читать карту."
+    aurelia "Got your pass? Liriel listed me as your escort. If they ask, we can both read a map."
 
 # game/story/day_03/beginner_forest_route.rpy:37
 translate english guild_gate_departure_751016b5:
@@ -40,11 +40,11 @@ translate english beginner_forest_bus_dbaec888:
     # "На билет в Лес новичков не хватает золота."
     "There is not enough gold for a ticket to Beginner Forest."
 
-# game/story/day_03/beginner_forest_route.rpy:57
+# game/story/day_03/beginner_forest_route.rpy:59
 translate english beginner_forest_bus_e59d4be6:
 
-    # aurelia "Я позвала тебя за травами, так что первый билет с меня. Вот двадцать золотых. Билет действует и обратно, придержи его."
-    aurelia "I asked you to get herbs, so the first ticket is on me. Here's twenty gold."
+    # aurelia "Убери кошелёк. Я тебя позвала, я и плачу. Держи двадцать золотых. Билет не выбрасывай, по нему же вернёмся."
+    aurelia "Put your purse away. I asked you along, so I pay. Here’s twenty gold. Keep the ticket. It gets us home too."
 
 # game/story/day_03/beginner_forest_route.rpy:64
 translate english guild_after_forest_bus_with_momo_34528a7a:
@@ -118,23 +118,23 @@ translate english forest_bus_with_momo_b64308fb:
     # momo "На опушке подожду у автобуса. Если найду что-нибудь съедобное, сделаю вид, что это часть исследования."
     momo "If I find something edible, I'll pretend it's part of the research."
 
-# game/story/day_03/beginner_forest_route.rpy:123
+# game/story/day_03/beginner_forest_route.rpy:131
 translate english beginner_forest_departure_7307c516:
 
-    # aurelia "Вот карта и пустая сумка. Момо принесла верёвку, но взяла с меня слово, что мы не будем использовать её для сушки носков до возвращения."
-    aurelia "Here's a map and an empty bag. Momo brought the rope, but she made me promise that we wouldn't use it to dry our socks until we got back."
+    # aurelia "Карту возьмёшь ты. Мне нужна свободная рука."
+    aurelia "You take the map. I need a hand free."
 
-# game/story/day_03/beginner_forest_route.rpy:124
+# game/story/day_03/beginner_forest_route.rpy:132
 translate english beginner_forest_departure_3358def7:
 
-    # nyra "Почему?"
-    nyra "Why?"
+    # nyra "Для заклинания?"
+    nyra "For a spell?"
 
-# game/story/day_03/beginner_forest_route.rpy:126
+# game/story/day_03/beginner_forest_route.rpy:134
 translate english beginner_forest_departure_d4109f9d:
 
-    # aurelia "Она хочет сама увидеть, кто из нас первая полезет в воду. Пусть ждёт объяснений после уроков."
-    aurelia "She wants to see for herself which one of us will be the first to climb into the water, and she needs an explanation after class."
+    # "Аурелия обматывает конец верёвки вокруг запястья и протягивает Найре второй."
+    "Aurelia loops the rope around her wrist and holds the other end out to Nyra."
 
 # game/story/day_03/beginner_forest_route.rpy:128
 translate english beginner_forest_departure_b290e41d:

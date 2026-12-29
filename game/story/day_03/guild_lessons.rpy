@@ -15,20 +15,20 @@ label academy_guild_alchemy_lesson:
     momo "У неё листья круглые и лоснятся. Как будто она уже знает ответ и не хочет делиться."
     hide momo
     show morvel silverleaf at partner_position
-    morvel "У одного образца листья идут попарно. Переверните их. Что нужно искать у серебролиста?" id academy_guild_alchemy_lesson_51e599f8
+    morvel "Момо, перестань уговаривать левый. Переверни лист. Найра, как узнаешь серебролист?" id academy_guild_alchemy_lesson_51e599f8
     $ lesson_flip = renpy.random.choice((False, True))
     menu (keep_question=True, lesson=True, reverse_answers=lesson_flip):
         "Парные листья с серебристой нижней стороной":
             show morvel smile
-            morvel "Верно. И на растении отметьте, где вы срежете листья, чтобы оно отросло." id academy_guild_alchemy_lesson_05f9b27e
+            morvel "Годится. А теперь срежь так, чтобы через месяц мне было на чём учить следующий класс." id academy_guild_alchemy_lesson_05f9b27e
         "Круглые листья по одному вдоль стебля":
-            morvel "Переверни оба образца. У нужного листья сидят попарно, снизу видно серебристый ворс." id academy_guild_alchemy_lesson_6342e976
+            morvel "Проведи пальцем снизу. Чувствуешь серебристый пушок? А теперь посмотри, как растут листья. Парами." id academy_guild_alchemy_lesson_6342e976
             show nyra curious
-            nyra "Теперь вижу. У второго и форма другая, и листья один за другим."
+            nyra "А я чуть не нарвала в приют вот этого…" id academy_guild_alchemy_lesson_8320e335
     hide morvel
     show momo thinking at partner_enter, sprite_happy
-    momo "Значит, листья срезаем, корень оставляем. А когда я завариваю траву, почему дома говорят: не трогай чайник?"
-    nyra "Может, он тоже должен отрасти."
+    momo "Корень оставляем. Запомнила. А тот, круглый, в чай можно?" id academy_guild_alchemy_lesson_d3e9d724
+    nyra "Момо, я всё ещё собираюсь дожить до обеда." id academy_guild_alchemy_lesson_54109408
     $ academy_finish_lesson(guest_lesson)
     if guild_school_morning_seen and not guild_break_invite_seen and not beginner_forest_first_ride and quest_status(guild_herb_order) in ("accepted", "progress"):
         $ guild_break_invite_seen = True
@@ -64,8 +64,8 @@ label academy_guild_combat_lesson:
             tideborn "Стой! Теперь с камня придётся снимать обеих. На берег, шаг в сторону. Оставь ей проход." id academy_guild_combat_lesson_1c5ef87a
     hide tideborn
     show aurelia warm_smile at partner_enter
-    aurelia "В лесу сделаем так же. Если придётся сражаться, я прикрою тебе отход и смогу тебя подлечить. Если можно просто уйти, уйдём."
-    nyra "Мне нравится план, в котором часть плана — возможность его прекратить."
+    aurelia "В лесу я держу берег. Если заденут, отступай ко мне, подлечу. Только не жди, пока я попрошу дважды." id academy_guild_combat_lesson_85bf6691
+    nyra "Если я бегу к тебе с криком, считай, что я всё усвоила." id academy_guild_combat_lesson_64f0b139
     $ academy_finish_lesson(guest_lesson)
     jump academy_location
 

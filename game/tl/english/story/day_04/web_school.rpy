@@ -40,17 +40,17 @@ translate english momo_shower_return_c32d7892:
     # nyra "Вот теперь я проснулась. И почему от тебя пахнет орехами?"
     nyra "Now I’m awake. Wait, why do you smell like nuts?"
 
-# game/story/day_04/web_school.rpy:49
+# game/story/day_04/web_school.rpy:56
 translate english momo_shower_return_e8053841:
 
-    # momo "Потому что в кармане завтрак! Привезла с ярмарки редкие горные орехи, сливочное масло и овёс. А вот бабушкин рецепт."
-    momo "I brought some rare mountain nuts, butter and oats from the fair, and here's my grandmother's recipe."
+    # momo "Я их с ярмарки берегла. Горные орехи, масло, овёс… Бабушка такую кашу варила перед дальней дорогой."
+    momo "I’ve been saving these since the fair. Mountain walnuts, butter, oats… Gran made this porridge before a long trip."
 
-# game/story/day_04/web_school.rpy:50
+# game/story/day_04/web_school.rpy:57
 translate english momo_shower_return_335e7a49:
 
-    # momo "Пять щепоток, точно в зелёный сектор. Он с каждым разом всё уже. Если промахнёшься, просто попробуй снова."
-    momo "Five pinches, exactly in the green sector. It's getting smaller every time you miss, just try again."
+    # momo "Сыпь по щепотке, я считаю. Нужно пять попаданий в зелёное. Видишь, полоска сужается? Промахнёшься — ещё разок."
+    momo "One pinch at a time. I’ll count. We need five hits in the green. See it getting narrower? If you miss, go again."
 
 # game/story/day_04/web_school.rpy:62
 translate english momo_shower_return_51d022df:
@@ -58,11 +58,11 @@ translate english momo_shower_return_51d022df:
     # momo "Ты оставила мне самую хрустящую корочку!"
     momo "You left me the crispest crust ever!"
 
-# game/story/day_04/web_school.rpy:63
+# game/story/day_04/web_school.rpy:73
 translate english momo_shower_return_50056faf:
 
-    # nyra "А ты мне — половину горы орехов. Теперь точно хватит сил до обеда."
-    nyra "And you're half a mountain of nuts for me, and now I'm sure I'll have enough strength before lunch."
+    # nyra "Ты же её с краешка ложкой подкапывала. На всю кухню слышно было."
+    nyra "You kept digging at the edge with your spoon. I could hear you from across the kitchen."
 
 # game/story/day_04/web_school.rpy:76
 translate english momo_shower_return_69f7149e:

@@ -53,8 +53,8 @@ label web_morning:
             nyra "Вот теперь я проснулась. И почему от тебя пахнет орехами?"
     scene expression day01_background("dormitory_05_kitchen", _("Кухня"))
     show momo presenting at partner_position
-    momo "Потому что в кармане завтрак! Привезла с ярмарки редкие горные орехи, сливочное масло и овёс. А вот бабушкин рецепт."
-    momo "Пять щепоток, точно в зелёный сектор. Он с каждым разом всё уже. Если промахнёшься, просто попробуй снова."
+    momo "Я их с ярмарки берегла. Горные орехи, масло, овёс… Бабушка такую кашу варила перед дальней дорогой." id momo_shower_return_e8053841
+    momo "Сыпь по щепотке, я считаю. Нужно пять попаданий в зелёное. Видишь, полоска сужается? Промахнёшься — ещё разок." id momo_shower_return_335e7a49
     $ kitchen_learned_recipes["walnut_porridge"] = True
     python:
         for ingredient in kitchen_recipes["walnut_porridge"]:
@@ -70,7 +70,7 @@ label web_morning:
     $ satiety_change("momo",food_satiety_points("walnut_porridge"))
     show momo eating
     momo "Ты оставила мне самую хрустящую корочку!"
-    nyra "А ты мне — половину горы орехов. Теперь точно хватит сил до обеда."
+    nyra "Ты же её с краешка ложкой подкапывала. На всю кухню слышно было." id momo_shower_return_50056faf
     $ exit_scene_sprites()
     scene expression day01_background("academy_classroom", _("Класс"))
     $ world_state["current_location"] = "academy_classroom"

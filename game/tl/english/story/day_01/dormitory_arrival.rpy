@@ -189,4 +189,3 @@ translate english day_01_meet_momo_a997ec58:
 
     # nyra "А тебе кто сказал?!"
     nyra "Who told you?!"
-
