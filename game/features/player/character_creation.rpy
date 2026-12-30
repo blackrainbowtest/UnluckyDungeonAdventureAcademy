@@ -47,14 +47,14 @@ define nyra_creation_tutorial_pages = (
 )
 
 define nyra_creation_stat_help = {
-    "atk": _("Повышает урон физических ударов."),
-    "def": _("Снижает урон от ударов врагов."),
-    "matk": _("Усиливает заклинания и лечение."),
+    "atk": _("Усиливает удары. Каждые 5 очков дают +1 HP за ход."),
+    "def": _("Снижает урон, повышает шанс контратаки и привлекает врагов. Каждые 5 очков дают +1 HP за ход."),
+    "matk": _("Усиливает магию и лечение. Каждые 5 очков дают +1 MP за ход."),
     "mdef": _("Снижает урон от вражеских заклинаний."),
     "eva": _("Повышает шанс уклониться от удара."),
     "spd": _("Сокращает ожидание следующего хода."),
-    "vit": _("Снижает урон, восстанавливает HP и расширяет сумку."),
-    "mana": _("Увеличивает запас MP и ускоряет его восстановление."),
+    "vit": _("Снижает урон и расширяет сумку. Каждое очко даёт +1 HP за ход."),
+    "mana": _("Увеличивает запас MP. Каждое очко даёт +1 MP за ход."),
     "luck": _("Повышает шанс найти редкие материалы и снаряжение в подземельях."),
 }
 
@@ -567,14 +567,14 @@ translate english strings:
     old "Нажми на карточку «Скрытность», «Физические навыки» или «Пассивные способности». В каждой категории действует один выбранный талант."
     new "Select Stealth, Physical Skills, or Passive Abilities. You can equip one talent in each category."
 
-    old "Повышает урон физических ударов."
-    new "Increases physical attack damage."
+    old "Усиливает удары. Каждые 5 очков дают +1 HP за ход."
+    new "Boosts physical damage. Every 5 points restore 1 HP per turn."
 
-    old "Снижает урон от ударов врагов."
-    new "Reduces damage from enemy strikes."
+    old "Снижает урон, повышает шанс контратаки и привлекает врагов. Каждые 5 очков дают +1 HP за ход."
+    new "Reduces damage, attracts enemies and increases counter chance. Every 5 points restore 1 HP per turn."
 
-    old "Усиливает заклинания и лечение."
-    new "Powers up spells and healing."
+    old "Усиливает магию и лечение. Каждые 5 очков дают +1 MP за ход."
+    new "Boosts spells and healing. Every 5 points restore 1 MP per turn."
 
     old "Снижает урон от вражеских заклинаний."
     new "Reduces damage from enemy spells."
@@ -585,11 +585,11 @@ translate english strings:
     old "Сокращает ожидание следующего хода."
     new "Shortens the wait until the next turn."
 
-    old "Снижает урон, восстанавливает HP и расширяет сумку."
-    new "Reduces damage, helps recover HP, and adds bag space."
+    old "Снижает урон и расширяет сумку. Каждое очко даёт +1 HP за ход."
+    new "Reduces damage and adds bag space. Each point restores 1 HP per turn."
 
-    old "Увеличивает запас MP и ускоряет его восстановление."
-    new "Increases max MP and helps restore it faster."
+    old "Увеличивает запас MP. Каждое очко даёт +1 MP за ход."
+    new "Increases max MP. Each point restores 1 MP per turn."
 
     old "Обучение"
     new "Tutorial"

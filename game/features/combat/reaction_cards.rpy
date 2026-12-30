@@ -1,7 +1,7 @@
 define reaction_strikes = ("quick", "normal", "heavy", "part")
 define reaction_options = (
     ("reaction_hit", 5, "attack", "#FF9876", "#582338", _("Следующее попадание оружием · +{} урона")),
-    ("reaction_regen", 1, "heal", "#83EABE", "#154240", _("+{} HP за свой ход до конца боя")),
+    ("reaction_regen", 1, "cast_magic", "#83EABE", "#154240", _("+{} HP за свой ход до конца боя")),
     ("barrier", 10, "defend", "#85CCFF", "#203766", _("Барьер поглотит {} урона")),
 )
 

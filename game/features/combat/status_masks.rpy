@@ -873,7 +873,7 @@ define squad_pose_halos = {
         "combat_buff": (.55,.10,.78), "combat_cast_magic": (.60,.10,.78),
         "combat_critical": (.58,.10,.78), "combat_defend": (.58,.10,.78),
         "combat_dodge": (.76,.28,.75), "combat_fast_attack": (.68,.21,.76),
-        "combat_heal": (.48,.10,.77), "combat_heavy_attack": (.67,.24,.76),
+        "combat_heavy_attack": (.67,.24,.76),
         "combat_hurt": (.61,.11,.77), "combat_skill": (.50,.10,.77),
     },
 }

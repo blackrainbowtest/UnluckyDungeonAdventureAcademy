@@ -151,7 +151,7 @@ init python:
             return _("Шок блокирует магию")
         if not battle.actions_left(battle.action_pool(action)):
             return _("Действие потрачено")
-        if action == "spell" and actor["mp"] < aw_mana(actor,training_spell_cost):
+        if action == "spell" and actor["mp"] < battle.spell_data(actor)[0]:
             return _("Мало маны")
         if action == "heal":
             if battle.dark_aspect(actor):
@@ -351,6 +351,9 @@ screen squad_battle_details(battle, display):
                     add combat_symbol("stats",stat) xysize (38,38)
                     text title size 26 xsize 188 yalign .5 color combat_ink
                     text (str(value) + (" ({:+})".format(delta) if delta else "")) size 26 xsize 194 yalign .5 color ("#96efba" if delta>0 else "#ff928b" if delta<0 else combat_ink)
+        if display["side"] == "ally":
+            $ hp_gain, mp_gain = battle.turn_recovery(display)
+            text renpy.translate_string(_("От характеристик за ход · +{} HP · +{} MP · Контратака {}%")).format(hp_gain, mp_gain, battle.counter_chance(display)) size 25 color combat_gold
         $ statuses = combat_statuses(display)
         null height 12
         text renpy.translate_string(_("Эффекты · {}")).format(len(statuses)) size 32 color combat_gold
@@ -973,8 +976,10 @@ init python:
             if key == visual["actor"]:
                 action = visual.get("action")
                 poses = dict(normal="attack",quick="fast_attack",heavy="heavy_attack",part="attack",
-                    guard="defend",evade="dodge",spell="cast_magic",heal="heal",talent="buff",
-                    forgebreaker="skill",potion_hp="heal",potion_mp="buff",inventory_use="buff")
+                    guard="defend",evade="dodge",talent="buff",
+                    forgebreaker="skill",potion_hp="buff",potion_mp="buff",inventory_use="buff")
+                if action in ("spell", "heal"):
+                    return "combat_cast_magic"
                 if action in ("normal","quick","heavy") and "critical" in visual["reactions"].values():
                     return "combat_critical"
                 if (key == "riot" and visual.get("riot_mark")) or (key == "lirissa" and visual.get("lirissa_wall")):

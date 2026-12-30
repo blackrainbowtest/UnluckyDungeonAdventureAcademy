@@ -33,7 +33,6 @@
 | `acid_centipede_combat_defend.webp` | Блок |
 | `acid_centipede_combat_buff.webp` | Усиление |
 | `acid_centipede_combat_cast_magic.webp` | Заклинание |
-| `acid_centipede_combat_heal.webp` | Лечение |
 
 #### `game/images/characters/basalt_construct/sprites/combat/`
 
@@ -44,7 +43,6 @@
 | `basalt_construct_combat_defend.webp` | Блок |
 | `basalt_construct_combat_buff.webp` | Усиление |
 | `basalt_construct_combat_cast_magic.webp` | Заклинание |
-| `basalt_construct_combat_heal.webp` | Лечение |
 
 #### `game/images/characters/cave_moth/sprites/combat/`
 
@@ -56,7 +54,6 @@
 | `cave_moth_combat_defend.webp` | Блок |
 | `cave_moth_combat_buff.webp` | Усиление |
 | `cave_moth_combat_skill.webp` | Особый приём |
-| `cave_moth_combat_heal.webp` | Лечение |
 
 #### `game/images/characters/ember_lizard/sprites/combat/`
 
@@ -69,7 +66,6 @@
 | `ember_lizard_combat_buff.webp` | Усиление |
 | `ember_lizard_combat_skill.webp` | Особый приём |
 | `ember_lizard_combat_cast_magic.webp` | Заклинание |
-| `ember_lizard_combat_heal.webp` | Лечение |
 
 #### `game/images/characters/forest_queen/sprites/combat/`
 
@@ -81,7 +77,6 @@
 | `forest_queen_combat_defend.webp` | Блок |
 | `forest_queen_combat_skill.webp` | Особый приём |
 | `forest_queen_combat_cast_magic.webp` | Заклинание |
-| `forest_queen_combat_heal.webp` | Лечение |
 
 #### `game/images/characters/sewer_weaver/sprites/combat/`
 
@@ -92,7 +87,6 @@
 | `sewer_weaver_combat_defend.webp` | Блок |
 | `sewer_weaver_combat_buff.webp` | Усиление |
 | `sewer_weaver_combat_cast_magic.webp` | Заклинание |
-| `sewer_weaver_combat_heal.webp` | Лечение |
 
 #### `game/images/characters/silk_spider/sprites/combat/`
 
@@ -105,7 +99,6 @@
 | `silk_spider_combat_buff.webp` | Усиление |
 | `silk_spider_combat_skill.webp` | Особый приём |
 | `silk_spider_combat_cast_magic.webp` | Заклинание |
-| `silk_spider_combat_heal.webp` | Лечение |
 
 #### `game/images/characters/venom_spider/sprites/combat/`
 
@@ -118,7 +111,6 @@
 | `venom_spider_combat_buff.webp` | Усиление |
 | `venom_spider_combat_skill.webp` | Особый приём |
 | `venom_spider_combat_cast_magic.webp` | Заклинание |
-| `venom_spider_combat_heal.webp` | Лечение |
 
 ## Что исключено из очереди
 

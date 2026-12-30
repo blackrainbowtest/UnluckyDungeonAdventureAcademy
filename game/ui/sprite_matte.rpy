@@ -5,7 +5,7 @@ define -70 sprite_matte_poses = {
                     "combat_defeated", "combat_hurt"),
     "sporecap": ("combat_attack", "combat_debuff", "combat_defeated",
                  "combat_hurt"),
-    "stone_guardian": ("combat_cast_magic", "combat_heal"),
+    "stone_guardian": ("combat_cast_magic",),
 }
 
 # Faint export noise only. The coloured dots on the idle sporecap are spores.

@@ -13,6 +13,8 @@ label combat_passives_smoke_start:
         target.update(cell=(1, 1), hp=30)
         neighbor.update(cell=(0, 1), hp=24)
         distant.update(cell=(0, 0), hp=20)
+        for placed in (target, neighbor, distant):
+            placed["cells"] = (placed["cell"],)
 
         renpy.random.pushback([0.0])
         fight.attack_passive(hero, target, 12, "finisher")
