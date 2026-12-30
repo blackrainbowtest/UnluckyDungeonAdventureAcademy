@@ -22,6 +22,16 @@ init -69 python:
         float ud_line(float d, float w) {
             return 1.0 - smoothstep(w, w + .004, abs(d));
         }
+        float ud_smoke(vec2 p, float period) {
+            vec2 cell = floor(p);
+            vec2 f = fract(p);
+            f = f*f*(3.-2.*f);
+            // Wrap both rows so interpolation crosses the loop seam.
+            vec2 nextRow = vec2(cell.x, mod(cell.y+1.,period));
+            cell.y = mod(cell.y,period);
+            return mix(mix(ud_hash(cell),ud_hash(cell+vec2(1.,0.)),f.x),
+                       mix(ud_hash(nextRow),ud_hash(nextRow+vec2(1.,0.)),f.x),f.y);
+        }
         // A strand splits and rejoins under tension. The two thinner
         // fibres bow by different amounts along each length of silk.
         float ud_silk(float y, float x, float pitch, float phase) {
@@ -63,21 +73,53 @@ init -69 python:
             rim = max(0., a-edge);
         }
         if (u_surface.x > 0.) {
-            float wave = sin(uv.x*76.+t*6.+sin(uv.y*32.+t*9.));
-            vec2 sampleUV = uv + vec2(.008*wave, .038+.022*wave+.012*sin(uv.x*143.-t*5.));
-            float flame = max(0.,texture2D(tex0,clamp(sampleUV,0.,1.)).a-a);
-            float hot = .55+.45*sin(uv.y*58.+t*10.+wave);
+            // Three seconds per cycle. Each noise layer travels a whole
+            // number of rows, while individual units start out of phase.
+            float cycle = fract((mod(u_time,3.)+u_mask_seed)/3.);
+            float angleFire = cycle*6.2831853;
             if (u_surface.y < .5) {
-                c = mix(c, vec3(1.,.29,.035)*a, .12+.38*rim);
-                c += vec3(.45,.31,.03)*rim*hot;
-                float fire = flame*(.38+.57*hot);
-                c += vec3(1.,.12+.47*hot,.018)*fire;
-                a += fire;
+                // Follow the convection up the silhouette, sampling down
+                // towards the source. Keep the face and costume legible.
+                vec2 flow = vec2(uv.x*16.,uv.y*8.+cycle*8.);
+                float curl = ud_smoke(flow,8.)-.5;
+                flow.x += curl*1.6;
+                float heat = .68*ud_smoke(flow+4.,8.) + .32*ud_smoke(flow*2.375,19.);
+                float fade = smoothstep(.0,.085,uv.y);
+                c = mix(c, vec3(1.,.16,.015)*a, .055+.39*rim);
+                c += vec3(.5,.45,.055)*rim*heat;
+                if (a < .999) {
+                    float reach = .008+.16*heat*heat*heat + .018*heat;
+                    vec2 stepUV = vec2(.042*curl,reach);
+                    float fuel = 0.;
+                    for (int i=1; i<=5; i++) {
+                        float depth = float(i)*.2;
+                        vec2 sampleUV = uv + stepUV*depth;
+                        fuel += texture2D(tex0,clamp(sampleUV,0.,1.)).a*.2;
+                    }
+                    float glow = texture2D(tex0,clamp(uv+vec2(.024,.023),0.,1.)).a
+                               + texture2D(tex0,clamp(uv+vec2(-.024,.023),0.,1.)).a;
+                    float smoke = texture2D(tex0,clamp(uv+stepUV*1.8,0.,1.)).a;
+                    float mist = smoke * smoothstep(.18,.75,curl+.5) * .24;
+                    float fire = smoothstep(.02,.77,fuel)*(.68+.32*heat);
+                    float core = fuel*(.53+.65*heat) + .09*curl;
+                    vec3 flame = mix(vec3(.96,.018,.004),vec3(1.,.32,.008),smoothstep(.24,.76,core));
+                    flame = mix(flame,vec3(1.,.95,.52),smoothstep(.67,1.04,core));
+                    float halo = .11*glow;
+                    float space = fade*(1.-a);
+                    c += space*(flame*fire+(1.-fire)*(vec3(.38,.32,.34)*mist+vec3(1.,.105,.006)*halo));
+                    a += space*(fire+(1.-fire)*(mist+halo));
+                }
             }
-            vec2 dust = uv*vec2(19.,10.) + vec2(.21*sin(t*3.+uv.y*11.),t*1.8);
-            float spark = ud_line(length((fract(dust)-.5)*vec2(1.,.46)),.052)
-                * step(.72,ud_hash(floor(dust))) * smoothstep(.0,.28,uv.y);
-            c = mix(c,vec3(1.,.72,.12),spark);
+            // Stagger the birth, drift and lifetime of each ember.
+            vec2 dust = uv*vec2(13.,7.) + vec2(.27*sin(angleFire+uv.y*9.),cycle*5.);
+            vec2 cell = floor(dust);
+            cell.y = mod(cell.y,5.);
+            float id = ud_hash(cell);
+            vec2 center = .16+.68*vec2(ud_hash(cell+3.),ud_hash(cell+9.));
+            float d = length((fract(dust)-center)*vec2(1.,.88));
+            float spark = (1.-smoothstep(.009,.046,d)) * smoothstep(.55,.82,id)
+                        * smoothstep(.0,.22,uv.y) * (.64+.36*sin(angleFire*3.+id*47.));
+            c = mix(c,vec3(1.,.34+.59*id,.28),spark);
             a = mix(a,1.,spark);
         }
         if (u_bind.x > 0. && uv.y > .19) {
