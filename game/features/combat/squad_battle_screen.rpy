@@ -472,6 +472,12 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
     $ shade = 1.0 if (living or impact and before_hp) else battle_visual_style["fallen_alpha"]
     $ art = Transform(sprite, xysize=sprite_size, fit="contain", alpha=shade) if sprite else Text(unit["name"][:2].upper(), size=52, color=combat_gold, outlines=[(4, "#21152B", 0, 0)], substitute=False)
 
+    $ streams = squad_visible_streams(unit, visual) if living else ()
+    if streams:
+        $ stream_size = (sprite_size[0], round(min(sprite_size) * .82))
+        $ stream_base = sprite_y - y + round(min(sprite_size) * .035)
+        $ stream_seed = (sum(map(ord, key)) % 17) / 17.0
+
     if moving:
         $ rest_sprite = squad_battle_sprite(battle, unit, resting=True)
         $ rest_art = Transform(rest_sprite, xysize=sprite_size, fit="contain", alpha=shade) if rest_sprite else art
@@ -489,7 +495,11 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
                 fixed at run_brake(facing):
                     align (.5,1.)
                     xysize sprite_size
+                    if streams:
+                        use squad_stream_layer(streams, stream_size, stream_base, stream_seed, False)
                     use squad_battle_sprite_layer(art, visual, key, living, before_hp, sprite_size)
+                    if streams:
+                        use squad_stream_layer(streams, stream_size, stream_base, stream_seed, True)
         else:
             use dash_trail(visual,rest_art,x,sprite_y,sprite_size[0],sprite_size[1])
             $ strike_at = visual["approach"] - .16 * (visual["approach"] - visual["windup"])
@@ -499,13 +509,19 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
                 ypos sprite_y
                 yanchor 1.0
                 xysize sprite_size
+                if streams:
+                    use squad_stream_layer(streams, stream_size, stream_base, stream_seed, False)
                 add art align (.5,1.) at run_stride(visual["windup"], (visual["approach"]-visual["windup"])/2., facing)
+                if streams:
+                    use squad_stream_layer(streams, stream_size, stream_base, stream_seed, True)
     else:
         fixed:
             xcenter x
             ypos sprite_y
             yanchor 1.0
             xysize sprite_size
+            if streams:
+                use squad_stream_layer(streams, stream_size, stream_base, stream_seed, False)
             if impact and (living or before_hp):
                 if living and visual["reactions"].get(key) in ("hit", "critical", "block", "evade") and key != visual["actor"]:
                     $ recovered = squad_battle_sprite(battle, unit, resting=True)
@@ -528,6 +544,8 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
                     id ("squad_idle_{}_{}".format(key, combat_pose(None, unit)))
             else:
                 add art align (0.5, 1.0)
+            if streams:
+                use squad_stream_layer(streams, stream_size, stream_base, stream_seed, True)
 
     if living and (active or selected or targetable or affected):
         $ marker, color = ("▼", combat_gold) if selected else ("◆", "#AEE7EC") if active else ("◇", "#F3AE79") if affected else ("·", combat_muted)
