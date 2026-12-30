@@ -74,3 +74,4 @@ init 3 python:
     register_outfit("fang", _("Клык рыси"), "glass", 0)
     register_outfit("oak", _("Дубовый страж"), "tank", 0)
     register_outfit("finch", _("Зяблик"), "scout", 0)
+    register_outfit("ink", _("Ученик рун"), "mage", 0)
