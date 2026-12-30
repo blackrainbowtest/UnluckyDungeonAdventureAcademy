@@ -220,17 +220,42 @@ init -69 python:
             a = mix(a,1.,flake);
         }
         if (u_surface.z > 0.) {
-            vec2 mist = vec2(uv.x*10.+.16*sin(uv.y*15.+t*4.),uv.y*6.);
-            float seed = ud_hash(floor(mist));
-            float age = fract(t*.64+seed*7.);
-            vec2 p = fract(mist)-vec2(.5,.74-.48*age);
-            float radius = (.07+.13*seed)*smoothstep(0.,.5,age);
-            float d = length(p*vec2(1.,1.65));
-            float bubble = (1.-smoothstep(.015,.046,abs(d-radius))) * step(.62,seed)
-                * smoothstep(0.,.2,age)*(1.-smoothstep(.8,1.,age));
-            c = mix(c,vec3(.38,.85,.08)*a,.12+.09*sin(mist.x+t*4.));
-            c = mix(c,vec3(.68,1.,.13),bubble);
-            a = mix(a,1.,bubble);
+            float cycle = fract((mod(u_time,3.)+u_mask_seed)/3.);
+            float phase = cycle*6.2831853;
+            vec2 flow = uv*vec2(6.,5.)+vec2(.28*sin(uv.y*9.+phase),cycle*3.);
+            float swirl = ud_smoke(flow,3.);
+            float fine = ud_smoke(flow*2.+vec2(1.4*swirl,0.),6.);
+            float vapor = ud_smoke(flow*4.+vec2(fine,swirl),12.);
+            float density = .49*swirl+.34*fine+.17*vapor;
+            float edge = smoothstep(.01,.2,min(uv.x,1.-uv.x))
+                * smoothstep(.0,.13,1.-uv.y)*smoothstep(.12,.66,uv.y);
+            float fog = edge*smoothstep(.22,.84,density)*(.72-.48*a);
+            vec3 gas = mix(vec3(.03,.25,.18),vec3(.66,1.,.12),smoothstep(.33,.87,density));
+            c = mix(c,gas*a,.11*swirl);
+            c = mix(c,gas,fog);
+            a = mix(a,1.,fog);
+
+            // Alternate sides, dissolving each face before the next rise.
+            float side = step(.5,uv.x);
+            float age = fract(cycle+.5*side);
+            float fade = smoothstep(.07,.2,age)*(1.-smoothstep(.24,.42,age));
+            vec2 center = vec2(mix(.17,.83,side)+.03*sin(phase+3.*side),
+                               mix(.52,.8,side)-age*.63);
+            vec2 q = (uv-center)/(.047+.047*age);
+            q += (vec2(fine,vapor)-.5)*(.28+age*.7);
+            q.x = abs(q.x);
+            float dome = length((q+vec2(0.,.19))*vec2(1.,1.08))-.94;
+            float jaw = max(q.x-.49,abs(q.y-.62)-.39);
+            float eye = length((q-vec2(.39,.04))*vec2(1.,.85))-.235;
+            float nose = length(vec2(q.x,(q.y-.39)*.73))-.105;
+            float teeth = max(abs(q.x-.17)-.053,.71-q.y);
+            float shape = max(min(dome,jaw),-min(eye,min(nose,teeth)));
+            float skull = fade*(1.-smoothstep(-.09,.19,shape))*(.36+.52*fine);
+            float glow = fade*(1.-smoothstep(-.3,.74,min(dome,jaw)))*.46;
+            c = mix(c,vec3(.06,.52,.16),glow);
+            a = mix(a,1.,glow);
+            c = mix(c,vec3(.73,1.,.32),skull);
+            a = mix(a,1.,skull);
         }
         if (u_surface.w > 0.) {
             float j = floor(t*6.);
