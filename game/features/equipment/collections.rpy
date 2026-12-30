@@ -71,3 +71,4 @@ init 2 python:
 
 init 3 python:
     register_outfit("pioneer", _("Первопроходец"), "balance", 0)
+    register_outfit("fang", _("Клык рыси"), "glass", 0)
