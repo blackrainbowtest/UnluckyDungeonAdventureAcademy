@@ -56,22 +56,34 @@ init python:
             return
         slots[:] = draft
         bedroom_stacks.pop(i)
+        renpy.hide_screen("storage_details")
         renpy.retain_after_load()
 
-    def chest_group(stack):
-        item = item_database[stack[0]]
-        if equipment_is_unit(stack):
-            return "gear"
-        if stack[0] in squad_potion_actions or stack[0] in tonic_items or stack[0] in ("health_potion","mana_potion","energy_drink"):
-            return "potion"
-        return "food" if item.get("edible") else "other"
+    def storage_resources():
+        result = {}
+        for i, stack in enumerate(inventory["slots"]["resources"]):
+            if not stack:
+                continue
+            item = item_database[stack[0]]
+            if (item.get("type") == "resource" and not item.get("cooking_ingredient")
+                    and not item.get("uses") and not battle_consumable(stack[0])
+                    and stack[0] != "spoiled_food" and bag_movable(stack)):
+                result[("resources", i)] = stack
+        return result
 
-    def chest_order(stack,order):
-        if order==1:
-            return -stack[1]
-        if order==2:
-            return -academy_item_value(stack[0])
-        return forge_item_name(stack[0]).casefold()
+    def store_resources(sheet):
+        if not storage_here() or sheet.get("batch") or sheet.get("inventory_selected") is not None:
+            return
+        selected = storage_resources()
+        if selected:
+            bag_transfer(sheet, selected)
+            action_cue("bag_close")
+            renpy.notify(renpy.translate_string(_("На склад перенесено предметов — {}")).format(
+                sum(stack[1] for stack in selected.values())))
+
+    def storage_rows(tab, field, descending):
+        rows = [(i, stack) for i, stack in enumerate(bedroom_stacks) if inventory_category(stack[0]) == tab]
+        return sorted(rows, key=lambda row: inventory_sort_key(row[1], field), reverse=descending)
 
     class BagHold(renpy.Displayable):
         def __init__(self,sheet,tab,index,side,handle):
@@ -104,39 +116,105 @@ init python:
 screen bedroom_storage():
     modal True
     zorder 172
-    default order = 0
-    default opened = "gear"
-    use nyra_player_panel(_("Склад Найры · ∞"),_("Закрыть"),Hide("bedroom_storage"),(1750,1230)):
-        vbox:
-            pos (110,150)
-            spacing 22
-            hbox:
-                spacing 18
-                for i,label in enumerate((_("Название"),_("Количество"),_("Цена"))):
-                    textbutton label style "modal_button" selected (order==i) action SetScreenVariable("order",i)
-                textbutton _("Открыть сумку") style "modal_button" action [Hide("bedroom_storage"),Show("nyra_character_sheet",initial_tab="inventory")]
-            hbox:
-                viewport:
-                    id "storage_scroll"
-                    xysize (1496,870)
-                    mousewheel True
-                    draggable True
-                    vbox:
-                        spacing 12
-                        for group,title in (("gear",_("Экипировка")),("food",_("Еда")),("potion",_("Зелья")),("other",_("Материалы и инструменты"))):
-                            $ rows = sorted([(chest_order(stack,order),i,stack) for i,stack in enumerate(bedroom_stacks) if chest_group(stack)==group])
-                            textbutton "{}   {}   ·   {}".format("▼" if opened==group else "▶",title,len(rows)) style "modal_button" xsize 1460 action SetScreenVariable("opened",None if opened==group else group)
-                            if opened==group:
-                                for sort_key,i,stack in rows:
-                                    hbox:
-                                        spacing 22
-                                        fixed:
-                                            xysize (110,110)
-                                            use inventory_slot(stack,False,False,110)
-                                        text forge_item_name(stack[0]) size 31 xsize 660 yalign .5
-                                        text "×{}".format(stack[1]) size 30 xsize 145 yalign .5
-                                        textbutton _("Забрать") style "modal_button" yalign .5 action Function(withdraw_stack,i,stack)
-                vbar value YScrollValue("storage_scroll") style "nyra_inventory_scrollbar" xysize (34,870) unscrollable "hide"
+    default tab = "resources" if any(inventory_category(s[0]) == "resources" for s in bedroom_stacks) or not bedroom_stacks else "equipment"
+    default field = "name"
+    default descending = False
+    $ touch = renpy.variant("touch")
+    $ cols, side, gap = (6, 300, 22) if touch else (7, 250, 20)
+    $ width = cols * (side + gap) - gap
+    $ rows = storage_rows(tab, field, descending)
+    $ count = len(rows)
+    $ cells = max(cols * 3, ((count + cols - 1) // cols) * cols)
+    use nyra_player_panel(_("Склад Найры · ∞"), _("Закрыть"), Hide("bedroom_storage"), (2180,1330), "storage_close"):
+        hbox:
+            pos (118,150)
+            spacing 16
+            for category, title in inventory_tabs:
+                if category in ("resources", "equipment"):
+                    button:
+                        id ("storage_tab_" + category)
+                        style "inventory_tab_button"
+                        ysize 82
+                        selected tab == category
+                        action SetScreenVariable("tab", category)
+                        use inventory_control_caption("tab_" + category, title, 32, "inventory_tab_button_text")
+        textbutton _("Открыть сумку"):
+            pos (2050,150)
+            xanchor 1.
+            style "inventory_action_button"
+            ysize 82
+            action [Hide("bedroom_storage"), Show("nyra_character_sheet", initial_tab="inventory")]
+
+        vpgrid:
+            id ("storage_grid_" + tab)
+            cols cols
+            spacing gap
+            pos (118,255)
+            xysize (width,910)
+            mousewheel True
+            draggable True
+            for n in range(cells):
+                $ i, stack = rows[n] if n < count else (None, None)
+                button:
+                    id ("storage_item_" + str(n))
+                    xysize (side,side)
+                    padding (0,0)
+                    background Transform(inventory_art+"slot_idle.webp", xysize=(side,side))
+                    hover_background Transform(inventory_art+"slot_hover.webp", xysize=(side,side))
+                    action (Show("storage_details", index=i, stack=stack) if stack else None)
+                    fixed:
+                        use inventory_slot(stack, show_drag_handle=False, slot_size=side, rarity_tint=True)
+        if (cells // cols) * (side+gap) - gap > 910:
+            vbar:
+                style "nyra_inventory_scrollbar"
+                pos (118+width+18,255)
+                xysize (40,910)
+                value YScrollValue("storage_grid_"+tab)
+        hbox:
+            pos (118,1185)
+            spacing 12
+            for key, title in (("name", _("По имени")), ("price", _("По цене")), ("quantity", _("По количеству"))):
+                button:
+                    id ("storage_sort_" + key)
+                    style "inventory_action_button"
+                    selected field == key
+                    action SetScreenVariable("field", key)
+                    use inventory_control_caption("sort_" + key, title, 30)
+            button:
+                id "storage_direction"
+                style "inventory_action_button"
+                action SetScreenVariable("descending", not descending)
+                use inventory_control_caption("sort_descending" if descending else "sort_ascending", "↓" if descending else "↑", 30)
+        text "[count] / ∞" pos (2050,1195) xanchor 1. size 40 color "#FFF1C1"
+
+screen storage_details(index, stack):
+    modal True
+    zorder 173
+    $ item_id = stack[0]
+    use nyra_player_panel(_("Предмет"), _("Закрыть"), Hide("storage_details"), (1250,960), "storage_detail_close"):
+        fixed:
+            pos (85,175)
+            xysize (190,190)
+            use inventory_slot(stack, show_drag_handle=False, slot_size=190, rarity_tint=True)
+        viewport:
+            pos (305,175)
+            xysize (845,535)
+            mousewheel True
+            draggable True
+            scrollbars "vertical"
+            vbox:
+                spacing 16
+                use inventory_item_details(item_id, 42, 32, inventory_food_quality(stack))
+                if equipment_is_unit(stack):
+                    use equipment_item_attributes(stack)
+                elif len(stack)>2 and (item_id in tonic_items or item_id in ("health_potion","mana_potion","energy_drink")):
+                    text alchemy_caption(stack[2],item_id) size 30 color "#91F5DE"
+        textbutton _("Забрать стопку"):
+            id "storage_take"
+            style "modal_primary_button"
+            xalign .5
+            ypos 765
+            action Function(withdraw_stack,index,stack)
 
 screen bag_operations(sheet,selection):
     hbox:

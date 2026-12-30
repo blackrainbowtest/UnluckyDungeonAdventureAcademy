@@ -18,7 +18,7 @@ init python:
     def pc_redeem(raw):
         global tester_enabled
         code = raw.strip().upper()
-        if code == "UDAA_TESTER":
+        if code == "UDAA_TESTER" and renpy.has_screen("academy_cheat_menu"):
             tester_enabled = True
             return _("Чит-меню включено. Нажмите Home или кнопку на экране.")
         if code not in pc_gifts:
@@ -102,7 +102,7 @@ screen nyra_computer_desktop():
                                 input value prompt length 32 allow "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_0123456789-" size 44 color "#F1FBFF" pixel_width 1070
                         textbutton _("Применить") id "terminal_submit" style "modal_primary_button" xysize (350,112) sensitive bool(command.strip()) action Function(pc_submit)
                     text feedback size 36 color "#95F3C9" substitute False
-                    if tester_enabled:
+                    if tester_enabled and renpy.has_screen("academy_cheat_menu"):
                         textbutton _("Чит-меню") style "modal_action_button" action Show("academy_cheat_menu")
             key "K_RETURN" action Function(pc_submit)
             key "K_KP_ENTER" action Function(pc_submit)

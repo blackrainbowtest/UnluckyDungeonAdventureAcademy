@@ -9,6 +9,7 @@
 ├── .vscode/
 │   └── settings.json
 ├── docs/
+│   ├── REVIEW.md
 │   ├── architecture/
 │   │   ├── AGENTS.md
 │   │   ├── ARCHITECTURE.md
@@ -16,7 +17,6 @@
 │   │   └── PROJECT_TREE.md
 │   ├── assets/
 │   │   ├── ACADEMY_INSTRUCTORS.md
-│   │   ├── CHARACTER_ART_DAILY_PLAN.md
 │   │   └── MISSING_ASSETS.md
 │   ├── design/
 │   │   ├── udaa_daily_routine.md

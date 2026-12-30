@@ -188,6 +188,12 @@ label beginner_forest_route(roster, shortcut=False):
             "Вернуться на опушку":
                 jump beginner_forest_return
         $ beginner_forest_stream_passed = True
+        "Аурелия садится на камень и долго трёт ладонь о колено."
+        nyra "Обожглась?"
+        aurelia "Пишу детям, что у меня руки никогда не дрожат. А сама сейчас флягу открыть не могу."
+        "Найра свинчивает крышку и садится рядом."
+        nyra "Напиши, что у тебя теперь есть напарница. Очень сильная. Победила флягу."
+        aurelia "Тиль попросит нарисовать поединок. Позировать будешь ты."
 
 label beginner_forest_clearing:
     scene beginner_clearing_bg

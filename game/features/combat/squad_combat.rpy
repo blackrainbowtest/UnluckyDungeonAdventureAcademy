@@ -66,6 +66,9 @@ init python:
             self.target_mode = None
             self.menu_group = None
             roster = tuple(squad_members if roster is None else roster)
+            lesson = academy_current_lesson() if "lirissa" in roster else None
+            if lesson and lesson[2] == "magic":
+                roster = tuple(None if k == "lirissa" else k for k in roster)
             self.roster = roster
             support = tuple(support)
             has_allies = any(roster)
@@ -80,13 +83,14 @@ init python:
             if adaptive and training_run is None and "vishap" not in ids:
                 self.hp_rate = encounter_hp_rate(roster,difficulty,remember=True)
             stats = [dungeon_enemy_stats(k, difficulty, route_risk, roster, self.hp_rate) for k in ids]
-            depths = [2 if data.get("spells") else 0 if data.get("armor", 0) >= 3 else 1 for data in stats]
+            # A spell on a melee monster is not a reason to leave the front empty.
+            depths = [data.get("depth_hint", 2 if data["role"] == "caster" else 0) for data in stats]
+            if all(depths):
+                depths[0] = 0
             layout = squad_enemy_layout(list(zip(ids, depths)))
             for index, enemy_id in enumerate(ids):
                 cells = layout[index]
-                line = min((d for d,l in cells), key=lambda d: abs(d-depths[index]))
-                if len(ids) == 1:
-                    line = depths[index]
+                line = min(d for d,l in cells)
                 self.add_enemy(index, enemy_id, stats[index], cells, line, starting_hp if index == 0 else None)
             if monster_id=="vishap":
                 dragon_init(self.units["enemy_0"])
@@ -120,7 +124,9 @@ init python:
         def add_enemy(self, index, monster_id, data, cells, line, starting_hp):
             key = "enemy_{}".format(index)
             if index:
-                data["hp"] = max(1, data["hp"] * 3 // 4)
+                # Preserve tutorial and scripted encounters. Scale escorts with difficulty.
+                percent = min(100, 85 + 5*(self.difficulty-1)) if self.hp_rate is not None else 75
+                data["hp"] = max(1, data["hp"] * percent // 100)
             stats = squad_enemy_stats(data, line if self.formation_rules else None)
             self.units[key] = dict(key=key, name=renpy.translate_string(data["name"]), entity=monster_id, side="enemy", cell=cells[0], cells=cells, line=line,
                                    stats=stats, hp=data["hp"] if starting_hp is None else min(starting_hp, data["hp"]),
@@ -182,7 +188,7 @@ init python:
         def effective_speed(self, unit):
             effects = unit["effects"]
             penalty = 3 if "shock" in effects or "web" in effects else 2 if "slow" in effects else 0
-            return max(0, self.stat(unit, "spd") - penalty)
+            return max(0, self.stat(unit, "spd") - penalty + (outfit_power(unit,"scout") if unit.get("wind_step") else 0))
 
         def interval_percent(self, unit, action):
             if action == "heavy" and unit["side"] == "ally" and unit.get("heavy_fatigue"):
@@ -301,7 +307,11 @@ init python:
                     unit["barrier"] = unit.get("barrier",0)-absorb
                     delta += absorb
                     if unit["hp"] and unit["hp"]+delta<=0 and not unit.get("revived"):
-                        revive = gear_reaction(unit,"once")
+                        revive = outfit_power(unit,"phoenix")
+                        if revive:
+                            unit["rebirth"] = True
+                        else:
+                            revive = gear_reaction(unit,"once")
                         if revive:
                             unit["revived"] = True
                             delta = max(1,unit["max_hp"]*revive//100)-unit["hp"]
@@ -323,6 +333,8 @@ init python:
                     if enemy is not target and squad_touching(enemy, target)]
 
         def add_effect(self, target, effect):
+            if effect=="burn" and outfit_power(target,"phoenix"):
+                return
             if target["key"] == "aurelia" and effect in ("web", "tentacles"):
                 return
             if effect=="web" and (target.get("web_grace") or "web" in target["effects"]):
@@ -351,6 +363,19 @@ init python:
             elif ability_effect == "sweep":
                 targets = self.adjacent_enemies(target)
                 hp_change = -max(1, damage // 2)
+            elif ability_effect == "sister_cover" and self.units["nyra"]["hp"]:
+                targets = [self.units["nyra"]]
+                effect = "rally"
+            elif ability_effect == "sister_cover":
+                return
+            elif ability_effect == "ice_wall":
+                protected = min(self.living("ally"), key=lambda u: u["hp"] / u["max_hp"])
+                barrier = max(1, self.stat(actor, "matk") // 2)
+                if protected.get("barrier", 0) < barrier and combat_passive_roll(actor_key, passive):
+                    protected["barrier"] = barrier
+                    self.lirissa_wall_triggered = True
+                    self.feedback += " " + dungeon_combat_note(_("Ледяной заслон · {name} +{amount}"), name=protected["name"], amount=barrier)
+                return
             elif ability_effect == "rally":
                 others = [unit for unit in self.living("ally") if unit is not actor]
                 targets = sorted(others, key=lambda unit: -self.stat(unit, "atk"))[:1]
@@ -374,6 +399,8 @@ init python:
                     self.add_effect(recipient, effect)
                 else:
                     self.change(recipient, "hp", hp_change)
+            if passive == "riot_mark":
+                self.riot_mark_triggered = True
             name = renpy.translate_string(combat_passives[actor_key][passive][0])
             self.feedback += " " + dungeon_combat_note(_("Срабатывает «{name}»."), name=name)
 
@@ -397,7 +424,12 @@ init python:
                     damage *= {"ice":2,"lightning":3}.get(school,1)
             if target["entity"]=="vishap":
                 damage = dragon_damage(target,damage)
-            return damage, miss
+            if action in reaction_strikes:
+                damage += actor.get("reaction_hit", 0)
+            boost = outfit_power(actor,"balance") or outfit_power(actor,"glass")
+            if action=="spell":
+                boost += outfit_power(actor,"mage")
+            return damage + damage*boost//100, miss
 
         def ally_attack(self, actor, target, action, aim_part=False):
             shadow_spell = action == "spell" and self.dark_aspect(actor)
@@ -412,6 +444,8 @@ init python:
                 return
             if target["entity"]=="vishap":
                 dragon_damage(target,damage,True)
+            if action in reaction_strikes:
+                actor.pop("reaction_hit", None)
             passive = combat_passive_selected(actor["key"])
             if combat_passive_effect(actor["key"], passive) == "critical":
                 critical = combat_passive_roll(actor["key"], passive) or critical
@@ -436,6 +470,10 @@ init python:
             else:
                 dealt = -self.change(target, "hp", -damage)
                 if dealt:
+                    if outfit_power(actor,"hawk"):
+                        for ally in self.living("ally"):
+                            if ally is not actor and ally["time"]>actor["time"]:
+                                ally["time"] -= (ally["time"]-actor["time"])*15//100
                     total = actor.get("drain_credit",0)+dealt*battle_bonus(actor,"lifesteal")
                     recovered,actor["drain_credit"] = divmod(total,100)
                     if recovered:
@@ -656,6 +694,9 @@ init python:
             living = self.living("ally")
             if not self.formation_rules:
                 return living[0]
+            guards = [u for u in living if gear_roll(outfit_power(u,"tank"))]
+            if guards:
+                return renpy.random.choice(guards)
             if self.difficulty == 3 and renpy.random.randrange(100) < 45:
                 return min(living, key=lambda unit: (unit["hp"] / unit["max_hp"], unit["cell"][0]))
             weights = [4 - unit["cell"][0] for unit in living]
@@ -724,6 +765,8 @@ init python:
             return max(1, int(damage * (0.75 if "fear" in actor["effects"] else 1.0)))
 
         def resisted(self,target,effect):
+            if effect=="burn" and outfit_power(target,"phoenix"):
+                return True
             if effect=="slow" and battle_bonus(target,"slow_ward"):
                 return True
             kind = {"shock":"lightning","burn":"fire","slow":"ice","freeze":"ice","web":"stun",
@@ -734,6 +777,10 @@ init python:
             return gear_roll(min(90,chance))
 
         def incoming_damage(self,target,damage,element):
+            if element=="fire" and outfit_power(target,"phoenix"):
+                return 0
+            if outfit_power(target,"glass"):
+                damage = (damage*120+99)//100
             reduction = min(75,battle_bonus(target,"damage_reduction")+battle_bonus(target,element+"_resistance"))
             return max(1,damage*(100-reduction)//100)
 
@@ -741,6 +788,9 @@ init python:
             damage = self.incoming_damage(target,damage,element)
             before = target["hp"]
             self.change(target,"hp",-damage)
+            reflected = outfit_power(target,"thorn") if element=="physical" else 0
+            if reflected and before>target["hp"]:
+                self.change(actor,"hp",-max(1,(before-target["hp"])*reflected//100))
             if target["hp"] and actor["hp"]:
                 counter = gear_reaction(target,"damage")
                 if counter:
@@ -756,6 +806,8 @@ init python:
             action = "heavy" if charged else "normal"
             if renpy.random.randrange(100) < max(0, min(85, evasion)):
                 self.outcome = (action, target["key"], "evade")
+                if outfit_power(target,"scout"):
+                    target["wind_step"] = True
                 self.note(_("{target} уклоняется."), target=target["name"])
                 return
             self.outcome = (action, target["key"], "block" if blocked else None)
@@ -778,6 +830,10 @@ init python:
                     actor["time"] = max(actor["time"], min(u["time"] for u in ready or allies) + 1)
             back = 3 if self.formation_rules and actor.get("line", actor["cell"][0]) == 2 else 0
             if actor["side"] == "ally":
+                if actor["hp"] and outfit_power(actor,"phoenix"):
+                    enemies = self.living("enemy")
+                    if enemies:
+                        self.add_effect(renpy.random.choice(enemies),"burn")
                 for resource, remaining in tuple(actor.get("infusions",{}).items()):
                     self.change(actor,resource,2)
                     if remaining <= 1:
@@ -788,6 +844,7 @@ init python:
                 back = int(bool(back) and actor["recovery_turn"]%3==0)
                 regen = meal_effects(actor["key"]).get("combat_hp_regen", 0)
                 regen += battle_bonus(actor,"combat_hp_regen")
+                regen += actor.get("reaction_regen", 0)
                 self.change(actor, "hp", back + combat_regen_tick(actor, "hp", self.stat(actor, "vit"), 10) + regen)
                 self.change(actor, "mp", back + combat_regen_tick(actor, "mp", actor["max_mp"], 100) + battle_bonus(actor,"mp_regen"))
 
@@ -852,7 +909,7 @@ init python:
                 self.experience_paid = True
                 earned = sum(u["data"].get("xp",training_victory_xp) for u in self.units.values()
                              if u["side"]=="enemy" and u["hp"]==0)
-                companion_gain(allies,earned)
+                notify_catchup(companion_gain(allies, earned, player["level"]))
                 if earned:
                     trained = [k for k in allies if self.units[k].get("took_damage")]
                     companion_gain(trained,max(1,earned//10))

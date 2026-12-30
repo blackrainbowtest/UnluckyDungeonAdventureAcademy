@@ -33,14 +33,14 @@ init python:
                 return True
             i = order[0]
             w,h = sizes[i]
-            depth = enemies[i][1] if len(enemies) > 1 else 1
+            depth = enemies[i][1] if len(enemies) > 1 else 0
             lane = (1,0,2)[i % 3]
             starts = [(d,l) for d in range(4-w) for l in range(4-h)]
             # Avoid placing a small support directly in front of a large silhouette.
             def priority(p):
                 d,l = p
                 covered = any(d <= x < d+w and y < l for x,y in large)
-                return covered, abs(2*(d-depth)+w-1), abs(2*(l-lane)+h-1)
+                return (depth == 0 and d != 0), covered, abs(d-min(depth, 3-w)), abs(2*(l-lane)+h-1)
             starts.sort(key=priority)
             for d,l in starts:
                 cells = tuple((x,y) for y in range(l,l+h) for x in range(d,d+w))
@@ -55,7 +55,7 @@ init python:
         # Oversized custom packs keep every participant. Compact support before the leader.
         smaller = {(3,3):(3,2), (3,2):(2,2), (2,2):(2,1), (3,1):(2,1), (2,1):(1,1)}
         while True:
-            order = sorted(range(len(sizes)), key=lambda i: sizes[i], reverse=True)
+            order = sorted(range(len(sizes)), key=lambda i: (-sizes[i][0]*sizes[i][1], enemies[i][1], i))
             if sum(w*h for w,h in sizes) <= 9 and pack(order, set(), set()):
                 return placed
             i = max(i for i,size in enumerate(sizes) if size in smaller)
@@ -110,7 +110,7 @@ init python:
 
     class SquadTile(renpy.Displayable):
         # Render and hit-test the same four projected corners.
-        def __init__(self, side, cell, color=None, edges=(), **kwargs):
+        def __init__(self, side, cell, color=None, edges=(), accent=None, **kwargs):
             super(SquadTile, self).__init__(**kwargs)
             d,l = cell
             vertices = [squad_floor_point(side, d+u, l+v) for u,v in ((0,0),(1,0),(1,1),(0,1))]
@@ -120,6 +120,7 @@ init python:
             self.points = [(x-left, y-top) for x,y in vertices]
             self.bounds = (max(x for x,y in self.points)+5, self.points[2][1]+5)
             self.color, self.edges = color, edges
+            self.accent = accent
 
         def render(self, width, height, st, at):
             rv = renpy.Render(*self.bounds)
@@ -134,6 +135,15 @@ init python:
                 canvas.circle("#fff4d994", points[i], 4)
             for i in self.edges:
                 canvas.line(self.color[:7]+"9c", points[i], points[(i+1)%4], 4)
+            if self.accent:
+                # Inner glow follows the perimeter, keeping shared cell borders thin.
+                for i in self.edges:
+                    a, b = points[i], points[(i+1)%4]
+                    canvas.line(self.accent+"88", a, b, 8)
+                    canvas.line(self.accent+"ff", a, b, 4)
+                    for x,y in (a,b):
+                        tip = (round(x+(a[0]+b[0]-2*x)*.13), round(y+(a[1]+b[1]-2*y)*.13))
+                        canvas.line("#fff2ca", (x,y), tip, 4)
             return rv
 
     def squad_grid_tiles(battle, selected, affected):
@@ -144,6 +154,7 @@ init python:
                     unit = owners.get((side,(d,l)))
                     color = "#ffffff0b"
                     edges = ()
+                    accent = None
                     if unit:
                         key = unit["key"]
                         color = "#75dbc62b" if side == "ally" else "#ff92742d"
@@ -154,9 +165,12 @@ init python:
                         if (unit is selected or key == getattr(battle,"hover_unit",None)
                                 or (not selected and battle.selection and battle.selection[0] == key)):
                             color = "#ffda7555"
+                        if side == "enemy" and selected is not None and (unit is selected or unit in affected):
+                            accent = "#ff4761" if unit is selected else "#ffb535"
+                            color = accent + ("85" if unit is selected else "65")
                         neighbors = ((d,l-1),(d+1,l),(d,l+1),(d-1,l))
                         edges = tuple(i for i,c in enumerate(neighbors) if c not in squad_cells(unit))
-                    yield SquadTile(side,(d,l),color,edges)
+                    yield SquadTile(side,(d,l),color,edges,accent)
 
 # Secondary damage uses the victim's defence and never rolls another weapon proc.
 define heavy_patterns = {
@@ -177,6 +191,8 @@ init python:
             if kind == "hammer" or key == "gear_guild_fists":
                 return "square"
             return "cross"
+        if actor["key"] == "riot":
+            return "pierce"
         return "square" if actor["key"] == "ironclad" else "cross"
 
     def heavy_neighbors(battle, actor, target):
@@ -192,3 +208,18 @@ init python:
     def heavy_secondary_damage(battle, actor, enemy):
         base, miss = battle.ally_attack_values(actor, enemy, "heavy")
         return max(1, base * heavy_patterns[heavy_pattern(actor)][1] // 100)
+
+    def squad_secondary_targets(battle, actor, target, action):
+        if not target or target["side"] != "enemy":
+            return []
+        if action in ("forgebreaker", "iron_bomb"):
+            return battle.adjacent_enemies(target)
+        if action == "heavy" and not (battle.aim_part and battle.can_aim_part(action, target)):
+            return heavy_neighbors(battle, actor, target)
+        return []
+
+transform squad_target_glow:
+    alpha 1.
+    ease .65 alpha .73
+    ease .65 alpha 1.
+    repeat

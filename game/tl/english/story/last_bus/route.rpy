@@ -193,8 +193,8 @@ translate english last_bus_7_48b10a5b:
 # game/story/last_bus/route.rpy:165
 translate english last_bus_7_f5ca03e8:
 
-    # "Жуки прогрызают проход. За последним шахтёром из темноты выбирается матка."
-    "Beetles chew through the aisle, and the last miner is followed out of the darkness by a queen."
+    # "Жуки прогрызают проход. За последним шахтёром из стены вырывается рудный элементаль."
+    "The beetles chew through the rubble. An ore elemental bursts out of the wall behind the last miner."
 
 # game/story/last_bus/route.rpy:173
 translate english last_bus_7_f27d813d:
@@ -403,8 +403,8 @@ translate english last_bus_12_40439215:
 # game/story/last_bus/route.rpy:283
 translate english last_bus_12_55315af2:
 
-    # "Пока падает последний голем, лопается ещё одна опора."
-    "As the last golem falls, another support bursts."
+    # "Стражник роняет меч. За спиной главы культа трещит ещё одна опора."
+    "The guard drops his sword. Another support cracks behind the cult leader."
 
 # game/story/last_bus/route.rpy:284
 translate english last_bus_12_71a48453:
@@ -642,3 +642,13 @@ translate english blacktail_viaduct_question:
 
 translate english blacktail_viaduct_reply:
     "Riven" "Then I’ll be whistling at your back, Riot."
+
+translate english c5_loop:
+    nyra "That passenger again. I've seen him hand over his ticket three times. We have to break the loop!"
+
+translate english c5_exit:
+    "The passenger finally gets off. The conductor pockets his ticket punch and walks through the door."
+
+translate english strings:
+    old "Остановить повтор рейса в зале депо"
+    new "Break the loop in the depot hall"

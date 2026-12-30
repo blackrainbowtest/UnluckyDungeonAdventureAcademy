@@ -1,3 +1,5 @@
+define catchup_step = 20
+define catchup_cap = 100
 # Основной и вторичный атрибуты растут на каждом уровне. Период считается от L1.
 define growth_roles = {
     "fighter": (_("Физический боец"), "atk", "spd", "vit", 3),
@@ -5,11 +7,11 @@ define growth_roles = {
     "tank": (_("Танк"), "def", "vit", "mdef", 3),
     "duelist": (_("Дуэлянт"), "atk", "spd", "eva", 5),
 }
-define companion_roles = {"momo":"duelist", "aurelia":"mage", "ironclad":"tank", "embertail":"fighter"}
+define companion_roles = {"riot":"duelist", "lirissa":"mage", "momo":"duelist", "aurelia":"mage", "ironclad":"tank", "embertail":"fighter"}
 define growth_initial = (4, 2, 1)
 define growth_skill_cap = 20
 default companion_progress = {key:dict(level=1, exp=0, free_points=6, assigned={}) for key in companion_roles}
-default character_skill_points = {"nyra":1, "momo":1, "aurelia":1, "ironclad":1, "embertail":1}
+default character_skill_points = {key:1 for key in ("nyra",)+tuple(companion_roles)}
 default character_skill_ranks = {}
 
 init python:
@@ -59,21 +61,54 @@ init python:
         player_sync_mana_capacity()
         player["mp"] = min(player["max_mp"],player["mp"]+max(0,player["max_mp"]-old_mp))
 
-    def companion_gain(owners,xp):
-        if xp<=0:
-            return
+    def catchup_rate(level, reference):
+        return min(catchup_cap, max(0, reference-level)*catchup_step)
+
+    def companion_gain(owners, xp, reference=None):
+        # Only earned rewards pass a snapshot of Nyra's level.
+        bonuses = []
+        if xp <= 0:
+            return bonuses
         for owner in dict.fromkeys(owners):
             if owner not in companion_progress:
                 continue
             record = companion_progress[owner]
-            record["exp"] += xp
             before = record["level"]
+            remaining = xp
+            carry = record.get("catchup_carry", 0)
+            extra = 0
+            while remaining > 0:
+                level = record["level"]
+                rate = catchup_rate(level, reference) if reference is not None else 0
+                if not rate:
+                    record["exp"] += remaining
+                    break
+                # Consume only the base XP necessary for this level, then reprice.
+                gap = player_exp_for_level(level+1)-record["exp"]
+                step = min(remaining, max(0, (gap*100-carry+99+rate)//(100+rate)))
+                bonus, carry = divmod(step*rate+carry, 100)
+                remaining -= step
+                record["exp"] += step+bonus
+                extra += bonus
+                if record["exp"] >= player_exp_for_level(level+1):
+                    record["level"] += 1
+            record["catchup_carry"] = carry
             while record["exp"] >= player_exp_for_level(record["level"]+1):
                 record["level"] += 1
             gained = record["level"]-before
             record["free_points"] += gained*player_level_stat_points
             character_skill_points[owner] += gained
             squad_unspent_levels[owner] = squad_unspent_levels.get(owner, 0) + gained
+            if reference is not None:
+                record["last_catchup"] = (xp, extra, max(0, reference-before))
+                if extra:
+                    bonuses.append((owner, extra))
+        return bonuses
+
+    def notify_catchup(bonuses):
+        if bonuses:
+            names = ", ".join("{} +{}".format(character_name(k), v) for k,v in bonuses)
+            renpy.notify(renpy.translate_string(_("Опыт за разницу уровней · {}")).format(names))
 
     def growth_pending(owner):
         record = player if owner=="nyra" else companion_progress.get(owner,{})

@@ -6,7 +6,7 @@ label academy_wait_until_noon:
 label academy_room_rest:
     call screen nyra_bed_menu
     if _return == "nap":
-        $ place_sound("bed")
+        call nyra_sleep_scene(True) from nyra_before_nap
         call academy_time_skip(calendar_advance_hour) from academy_after_room_nap
     elif _return == "sleep":
         jump academy_room_sleep
@@ -18,7 +18,7 @@ label academy_room_sleep:
         "Лечь спать до следующего утра?"
 
         "Спать" if calendar_can_sleep():
-            $ place_sound("bed")
+            call nyra_sleep_scene(False) from nyra_before_sleep
             call academy_time_skip(calendar_sleep_next_day) from academy_after_room_sleep
         "Остаться в комнате":
             pass
@@ -159,6 +159,7 @@ screen shower_cutaway():
     key "game_menu" action Return()
 
 label shower_interlude:
+    $ normal_scene_speed()
     play game_fx "audio/sfx/ud_shower.ogg"
     call screen shower_cutaway with Dissolve(.28)
     stop game_fx fadeout .3

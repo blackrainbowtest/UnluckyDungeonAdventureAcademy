@@ -28,3 +28,6 @@ translate english strings:
 
     old "Осталось ходов: {}"
     new "Turns left: {}"
+
+    old "Красный — цель · Золотой — урон по области (+{})"
+    new "Red — primary target · Gold — area damage (+{})"

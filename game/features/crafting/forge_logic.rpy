@@ -104,6 +104,8 @@ init python:
             return _("Сначала спроси Айронклад о рецепте.")
         base, ingredients, fuel, minimum, tools, _points = forge_required(item_id, repair)
         if not repair:
+            if inventory["gold"]<item_database[item_id].get("forge_fee",0):
+                return _("Не хватает золота на ковку.")
             lo,hi = craft_limits(item_id)
             if not lo<=craft_level<=hi or not power_available(item_id,"craft"):
                 return _("Уровень или рецепт пока недоступен.")
@@ -197,7 +199,8 @@ init python:
             return _("Сними основу перед улучшением.")
         if not old and inventory_occupied("equipment")>=inventory_capacity("equipment"):
             return _("В сумке нет места для готового предмета.")
-        if plan and (not energy_can_spend(plan["energy"]) or game_calendar["hour"]+plan["hours"]>=24 or
+        fee = item_database[key].get("forge_fee",0)
+        if plan and (inventory["gold"]<fee or not energy_can_spend(plan["energy"]) or game_calendar["hour"]+plan["hours"]>=24 or
                      any(inventory_count(k)<n for k,n in job.reserved.items())):
             return _("Условия изменились. Расходы отменены.")
         data = job.preview if hasattr(job,"preview") else power_generate(key,"craft",getattr(job,"level",1),q) if q>30 else None
@@ -218,6 +221,8 @@ init python:
         if data and essence:
             inventory_remove("essence_"+essence)
         if plan:
+            if fee:
+                inventory_spend_gold(fee)
             for k,n in job.reserved.items():
                 inventory_remove(k,n)
             energy_spend(plan["energy"])

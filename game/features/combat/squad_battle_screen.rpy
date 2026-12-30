@@ -27,11 +27,34 @@ define squad_battle_backgrounds = {
     "sewer_weaver_nest": "images/locations/sewer_weaver_nest.webp",
 }
 
+# Порядок определяет движение при нескольких эффектах. Кадр выбираем отдельно.
+define squad_status_poses = (
+    ("sleep", "combat_sleep"), ("silence", "combat_silenced"),
+    ("stun", "combat_stunned"), ("tentacles", "combat_entangled"),
+    ("daze", "combat_confused"), ("freeze", "combat_frozen"),
+    ("web", "combat_webbed"), ("shock", "combat_paralyzed"),
+    ("burn", "combat_burning"), ("poison", "combat_poisoned"),
+    ("fear", "combat_fear"), ("blind", "combat_confused"),
+    ("slow", "combat_debuff"), ("armor_break", "combat_debuff"),
+    ("bleed", "combat_debuff"), ("wet", "combat_debuff"),
+)
+define squad_status_frames = frozenset(dict(squad_status_poses).values())
+
 init python:
+    def squad_ally_frame(entity, pose):
+        if pose in squad_status_frames:
+            for candidate in (pose, "combat_debuff", "combat"):
+                path = character_sprite_path(entity, candidate)
+                if path and renpy.loadable(path):
+                    return candidate
+        return pose
+
     def enemy_combat_art(character_id, pose="combat"):
         if character_id == "beetle":
             character_id = "cave_beetle"
         path = "images/characters/{0}/sprites/combat/{0}_{1}.webp".format(character_id,pose)
+        if character_id in bus_enemy_ids and pose == "combat" and not renpy.loadable(path):
+            return monster_icon_file(character_id + ".webp")
         return clean_sprite_matte(path, character_id, pose) if renpy.loadable(path) else None
 
     def squad_battle_sprite(battle, unit, resting=False):
@@ -41,7 +64,9 @@ init python:
             resting = True
         visual = None if resting else sequence
         if unit["side"] == "ally":
-            pose = combat_pose(visual, unit)
+            pose = squad_ally_frame(unit["entity"], combat_pose(visual, unit))
+            if unit["entity"] in ("riot", "lirissa") and unit["hp"] and not sequence and battle.result() == "victory":
+                pose = "combat_victory"
             if unit["entity"] == "embertail" and not character_has_sprite("embertail", pose):
                 pose = "combat_attack" if pose in ("combat_fast_attack", "combat_heavy_attack", "combat_critical", "combat_cast_magic") else "combat"
             if unit["entity"] == "aurelia" and not character_sprite_path("aurelia",pose):
@@ -52,6 +77,8 @@ init python:
         defeated = not unit["hp"] and (not visual or visual["impact"])
         if defeated:
             art = enemy_combat_art(monster_id,"combat_dead") or enemy_combat_art(monster_id,"combat_defeated")
+            if not art and monster_id in bus_enemy_ids:
+                return Transform(enemy_combat_art(monster_id), xzoom=-1, alpha=.35)
             return Transform(art,xzoom=-1) if art else missing_art
         # The intact action frames would grow the arm back. Keep the damaged
         # silhouette throughout the lunge and reactions, including the last hit.
@@ -67,6 +94,8 @@ init python:
             pose = "combat_buff"
         if pose != "combat":
             art = enemy_combat_art(monster_id,pose)
+            if not art and pose in squad_status_frames and pose != "combat_debuff":
+                art = enemy_combat_art(monster_id, "combat_debuff")
             if art:
                 return Transform(art,xzoom=-1)
         if unit["data"].get("arm_hp") and not unit["arm"]:
@@ -198,12 +227,8 @@ screen squad_battle_scene(battle):
         $ action = battle.target_mode if controlling else None
         $ legal = battle.targets(action or "normal") if controlling else []
         $ forecast = squad_battle_forecast(battle, action, selected)
-        $ affected = []
-        if selected and action == "forgebreaker":
-            $ affected = battle.adjacent_enemies(selected)
-        elif selected and action == "heavy" and not (battle.aim_part and battle.can_aim_part(action, selected)):
-            $ affected = heavy_neighbors(battle, acting, selected)
-        elif selected and ((action == "heal" and acting["key"] == "aurelia") or party_support(acting["key"], battle.support_kind(action))):
+        $ affected = squad_secondary_targets(battle, acting, selected, action)
+        if selected and ((action == "heal" and acting["key"] == "aurelia") or party_support(acting["key"], battle.support_kind(action))):
             $ affected = [ally for ally in legal if ally is not selected]
 
         $ contact = visual and visual["impact"] and visual.get("contact")
@@ -211,14 +236,21 @@ screen squad_battle_scene(battle):
         $ kick = int(visual["shake"]*.55)*(1 if visual["dx"]>=0 else -1) if shake_field else 0
         fixed at (strike_kick(kick) if shake_field else Transform()):
             for tile in squad_grid_tiles(battle, selected if action else None, affected):
-                add tile pos tile.origin
+                if tile.accent:
+                    add tile pos tile.origin at squad_target_glow
+                else:
+                    add tile pos tile.origin
             for unit in ordered_units:
                 if unit["hp"] and unit["key"] != moving:
                     $ foot_x, foot_y = squad_battle_position(unit)
                     $ foot_width = int(squad_battle_sprite_size(unit)[0] * .65)
                     add SquadGroundShadow(foot_width) xcenter foot_x ycenter (foot_y - 5)
             for unit in sprite_order:
-                use squad_battle_unit(battle, unit, unit is selected, unit in legal, unit in affected, controlling)
+                if unit.get("rebirth") and not visual:
+                    $ egg_size = int(min(squad_battle_sprite_size(unit))*.78)
+                    add "images/ui/combat/phoenix_egg.webp" pos squad_battle_position(unit) anchor (.5,1.) xysize (egg_size,egg_size) fit "contain" at phoenix_hatch
+                else:
+                    use squad_battle_unit(battle, unit, unit is selected, unit in legal, unit in affected, controlling)
             if contact:
                 use strike_contact(battle,visual)
             if contact and visual["recoil"]:
@@ -440,6 +472,12 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
     $ shade = 1.0 if (living or impact and before_hp) else battle_visual_style["fallen_alpha"]
     $ art = Transform(sprite, xysize=sprite_size, fit="contain", alpha=shade) if sprite else Text(unit["name"][:2].upper(), size=52, color=combat_gold, outlines=[(4, "#21152B", 0, 0)], substitute=False)
 
+    $ streams = squad_visible_streams(unit, visual) if living else ()
+    if streams:
+        $ stream_size = (sprite_size[0], round(min(sprite_size) * .82))
+        $ stream_base = sprite_y - y + round(min(sprite_size) * .035)
+        $ stream_seed = (sum(map(ord, key)) % 17) / 17.0
+
     if moving:
         $ rest_sprite = squad_battle_sprite(battle, unit, resting=True)
         $ rest_art = Transform(rest_sprite, xysize=sprite_size, fit="contain", alpha=shade) if rest_sprite else art
@@ -457,7 +495,11 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
                 fixed at run_brake(facing):
                     align (.5,1.)
                     xysize sprite_size
+                    if streams:
+                        use squad_stream_layer(streams, stream_size, stream_base, stream_seed, False)
                     use squad_battle_sprite_layer(art, visual, key, living, before_hp, sprite_size)
+                    if streams:
+                        use squad_stream_layer(streams, stream_size, stream_base, stream_seed, True)
         else:
             use dash_trail(visual,rest_art,x,sprite_y,sprite_size[0],sprite_size[1])
             $ strike_at = visual["approach"] - .16 * (visual["approach"] - visual["windup"])
@@ -467,13 +509,19 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
                 ypos sprite_y
                 yanchor 1.0
                 xysize sprite_size
+                if streams:
+                    use squad_stream_layer(streams, stream_size, stream_base, stream_seed, False)
                 add art align (.5,1.) at run_stride(visual["windup"], (visual["approach"]-visual["windup"])/2., facing)
+                if streams:
+                    use squad_stream_layer(streams, stream_size, stream_base, stream_seed, True)
     else:
         fixed:
             xcenter x
             ypos sprite_y
             yanchor 1.0
             xysize sprite_size
+            if streams:
+                use squad_stream_layer(streams, stream_size, stream_base, stream_seed, False)
             if impact and (living or before_hp):
                 if living and visual["reactions"].get(key) in ("hit", "critical", "block", "evade") and key != visual["actor"]:
                     $ recovered = squad_battle_sprite(battle, unit, resting=True)
@@ -496,6 +544,8 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
                     id ("squad_idle_{}_{}".format(key, combat_pose(None, unit)))
             else:
                 add art align (0.5, 1.0)
+            if streams:
+                use squad_stream_layer(streams, stream_size, stream_base, stream_seed, True)
 
     if living and (active or selected or targetable or affected):
         $ marker, color = ("▼", combat_gold) if selected else ("◆", "#AEE7EC") if active else ("◇", "#F3AE79") if affected else ("·", combat_muted)
@@ -533,10 +583,12 @@ screen squad_battle_unit_status(battle, unit, selected, targetable, affected, da
     $ before = visual["before"][key] if visual else vitals
     $ hp, mp = before if visual and not visual["impact"] else vitals
     $ active = key == battle.actor
+    # Keep the front rim visible below the feet, including the diamond tips.
+    $ aura_gap = squad_aura_clearance(unit, visual) if hp and (active or show_card or (selected and battle.target_mode)) else 0
     if show_card and (hp or before[0] or targetable):
         fixed:
             xcenter x
-            ypos (y + 3)
+            ypos (y + aura_gap + 3)
             xysize (252, 100)
             use squad_vitals_card(unit, hp, mp, before, damage, active, selected, targetable, affected)
     if (active or show_card or (selected and battle.target_mode)) and hp and not (visual and not visual["impact"]):
@@ -544,7 +596,7 @@ screen squad_battle_unit_status(battle, unit, selected, targetable, affected, da
         if badges:
             hbox:
                 xcenter x
-                ypos (y+93 if show_card else y+3)
+                ypos (y + aura_gap + (93 if show_card else 3))
                 spacing 4
                 for symbol, caption, duration, positive in badges[:6]:
                     fixed:
@@ -717,8 +769,12 @@ screen squad_battle_controls(battle):
             $ panel_width = 1000 if menu_group in ("inspect", "log") else 1480 if menu_group=="spells" else (1450 if battle.formation_rules and target and target["arm"] else 1120) if menu_group=="attack" else 960 if menu_group=="magic" and actor["key"]!="nyra" else 1160
             if selected_action and menu_group in ("attack", "magic", "spells"):
                 $ panel_width = max(panel_width, min(2000, 100 + 236 * len(battle.targets(selected_action))))
+            $ enemy_aim = selected_action and target and target["side"] == "enemy"
+            if enemy_aim:
+                $ panel_width = min(panel_width, 1480)
             frame:
-                align (.5,.47)
+                modal True
+                align ((.04,.40) if enemy_aim else (.5,.47))
                 xsize panel_width
                 padding (46,46)
                 background opaque_panel
@@ -848,6 +904,9 @@ screen squad_battle_controls(battle):
                         use squad_target_cards(battle, legal, target, group_cast, "mp" if selected_action=="potion_mp" else "hp", panel_width-100)
                         if not group_cast:
                             use combat_condition_labels(target)
+                        $ splash_count = len(squad_secondary_targets(battle, actor, target, selected_action))
+                        if splash_count:
+                            text renpy.translate_string(_("Красный — цель · Золотой — урон по области (+{})")).format(splash_count) size 25 color combat_gold
                         $ forecast = squad_battle_forecast(battle, selected_action, target)
                         if forecast:
                             $ interval = renpy.translate_string(_(" · Интервал {}")).format(battle.gap(actor,selected_action)) if selected_action in squad_main_actions and not getattr(battle,"bonus_active",False) else ""
@@ -911,6 +970,8 @@ init python:
                     forgebreaker="skill",potion_hp="heal",potion_mp="buff",inventory_use="buff")
                 if action in ("normal","quick","heavy") and "critical" in visual["reactions"].values():
                     return "combat_critical"
+                if (key == "riot" and visual.get("riot_mark")) or (key == "lirissa" and visual.get("lirissa_wall")):
+                    return "combat_skill"
                 if action in combat_throws:
                     return "combat_attack"
                 if action in poses or action in tonic_items:
@@ -918,11 +979,9 @@ init python:
             reaction = visual["reactions"].get(key)
             if visual["impact"] and reaction in ("hit","critical","block","evade"):
                 return "combat_"+dict(hit="hurt",critical="hurt",block="defend",evade="dodge")[reaction]
-        for effect,pose in (("stun","stunned"),("tentacles","entangled"),("daze","confused"),("freeze","frozen"),("web","webbed"),("shock","paralyzed"),
-                            ("burn","burning"),("poison","poisoned"),("fear","fear"),("blind","confused"),
-                            ("slow","debuff"),("armor_break","debuff"),("bleed","debuff")):
+        for effect, pose in squad_status_poses:
             if effect in unit["effects"]:
-                return "combat_"+pose
+                return pose
         return "combat"
 
     def combat_statuses(unit):
@@ -983,6 +1042,7 @@ screen combat_status_info(symbol,caption,duration):
         background Solid("#0c071cda")
         action Hide("combat_status_info")
     frame:
+        modal True
         align (.5,.5)
         background opaque_panel
         xsize 920
@@ -1033,6 +1093,7 @@ screen squad_turn_info(battle, schedule, slot):
         background Solid("#0c071cda")
         action Hide("squad_turn_info")
     frame:
+        modal True
         align (.5,.5)
         background opaque_panel
         xsize 1040
@@ -1063,6 +1124,7 @@ screen squad_turn_info(battle, schedule, slot):
 screen squad_target_cards(battle, legal, target, group_cast, meter, panel_space):
     $ friendly = target["side"] == "ally"
     $ candidates = [u for u in battle.units.values() if u["side"] == "ally"] if friendly else sorted(battle.living("enemy"), key=lambda u: u["cell"])
+    $ splash = squad_secondary_targets(battle, battle.units[battle.actor], target, battle.target_mode)
     $ card_width = min(254, (panel_space - 10 * (len(candidates)-1)) // len(candidates))
     $ edge = min(132, card_width - 18)
     hbox:
@@ -1072,19 +1134,20 @@ screen squad_target_cards(battle, legal, target, group_cast, meter, panel_space)
             $ key = unit["key"]
             $ eligible = unit in legal
             $ marked = eligible and (group_cast or unit is target)
-            $ tint = "#80ebc1" if friendly else "#ffd480"
+            $ tint = "#80ebc1" if friendly else "#ff5368" if marked else "#ffb535"
+            $ secondary = unit in splash
             $ current, cap = unit[meter], unit["max_" + meter]
             button:
                 id ("spell_target_" + key)
                 xysize (card_width, edge+96)
                 padding (4,4)
-                background Solid(tint if marked else "#574665" if eligible else "#392e44")
+                background Solid(tint if marked or secondary else "#574665" if eligible else "#392e44")
                 hover_background Solid(tint if marked else "#ac85bf")
                 action (None if group_cast or not eligible else Function(squad_select_on_field,battle,key,True))
                 insensitive_background Solid(tint if marked else "#392e44")
                 fixed:
                     xysize (card_width-8, edge+88)
-                    add Solid("#24423f" if marked and friendly else "#55371f" if marked else "#30233e" if eligible else "#211c2d")
+                    add Solid("#24423f" if marked and friendly else "#682333" if marked else "#55371f" if secondary else "#30233e" if eligible else "#211c2d")
                     vbox:
                         align (.5,.5)
                         spacing 4
@@ -1119,3 +1182,10 @@ screen combat_condition_labels(fighter):
                     if tick:
                         text renpy.translate_string(_(" · −{} HP/ход")).format(tick) size 24 color tint yalign .5
                     text renpy.translate_string(_("Осталось ходов: {}")).format(fighter["effects"][condition]) size 24 color combat_ink yalign .5
+
+transform phoenix_hatch:
+    alpha .25 zoom .6
+    easeout .2 alpha 1. zoom 1.
+    ease .25 zoom 1.1
+    ease .2 zoom .95
+    easein .3 alpha 0. zoom 1.3

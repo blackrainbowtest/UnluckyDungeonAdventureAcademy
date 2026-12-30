@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="0 0 900 900">
+ <defs><radialGradient id="wick">
+  <stop offset="0" stop-color="#ffd17f" stop-opacity=".13"/>
+  <stop offset=".44" stop-color="#ffb140" stop-opacity=".06"/>
+  <stop offset=".64" stop-color="#2a1505" stop-opacity=".30"/>
+  <stop offset=".87" stop-color="#030100" stop-opacity=".92"/>
+  <stop offset=".99" stop-color="#000"/>
+ </radialGradient></defs>
+ <rect width="900" height="900" fill="url(#wick)"/>
+</svg>

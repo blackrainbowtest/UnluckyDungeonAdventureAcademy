@@ -4,6 +4,7 @@ default squad_battle_rewards = ()
 default squad_command_used = False
 
 label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, support, background_kind=None, roster=None, reward_kind=None, patron=None, arena_art=None):
+    $ normal_scene_speed()
     $ squad_battle = SquadCombat(monster_id, starting_hp, difficulty, route_risk, support, roster=roster, adaptive=reward_kind not in ("training","story","sewer") and background_kind != "beginner_forest_stream" and not (reward_kind=="web" and difficulty==1))
     $ squad_battle.apply_prepared_tonics()
     $ squad_battle.spoils = RoomRewards(reward_kind,difficulty,patron) if reward_kind else None
@@ -19,8 +20,12 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
     $ action_cue("boss" if background_kind == "boss_room" or monster_id in ("forest_queen", "vishap") else "start", "result_fx")
     $ battle_pulse(squad_battle)
     show screen squad_battle_scene(squad_battle)
+    $ trail_comment("start", squad_battle)
     window hide None
+    if first_boss_reaction(squad_battle, monster_id):
+        call combat_reaction(squad_battle, monster_id) from squad_first_boss_reaction
     while not squad_battle.result():
+        $ trail_hp = {u["key"]: u["hp"] for u in squad_battle.living("ally")}
         if squad_battle.units[squad_battle.actor]["side"] == "ally":
             $ squad_battle.prepare_actor()
             if not any(squad_battle.actions_left(pool) for pool in squad_action_base):
@@ -59,7 +64,20 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
                 $ combat_impact_fx(squad_battle.visual)
             $ monster_reaction_fx(squad_battle, squad_battle.visual)
             $ renpy.pause(squad_battle.visual["hold"], hard=True, checkpoint=False)
+            if not nyra_web_seen and nyra_new_web(squad_battle):
+                call nyra_web_first(squad_battle) from dungeon_after_first_web
+            elif not nyra_rat_seen and rat_hit_nyra(squad_battle):
+                call nyra_rat_first(squad_battle) from dungeon_after_first_rat
+            elif giant_scene_ready(squad_battle):
+                call giant_encounter(squad_battle) from dungeon_after_giant_encounter
+        if any(u["hp"] > trail_hp.get(u["key"], u["hp"]) for u in squad_battle.living("ally")):
+            $ trail_comment("heal", squad_battle)
         $ squad_battle.visual = None
+        if any(u.get("rebirth") for u in squad_battle.units.values()):
+            $ renpy.pause(.95, hard=True, checkpoint=False)
+            python:
+                for revived_unit in squad_battle.units.values():
+                    revived_unit.pop("rebirth",None)
         if squad_turn_used:
             $ squad_battle.update_actor()
             $ squad_battle.turn_number = squad_battle.turn_number + 1
@@ -83,6 +101,8 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
     hide screen squad_battle_scene
     hide screen squad_battle_backdrop
     $ quick_menu = squad_previous_quick_menu
+    if squad_outcome in ("victory", "defeated"):
+        $ trail_comment(squad_outcome, squad_battle)
     $ squad_battle = None
     window auto
     if squad_outcome == "defeated" and background_kind != "boss_room" and dungeon_try_emergency_dash():
@@ -91,11 +111,12 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
     return squad_outcome
 
 label dungeon_combat(monster_id, starting_hp=None, difficulty=1, route_risk=None, support=(), background_kind=None, roster=None, reward_kind=None, patron=None):
+    $ normal_scene_speed()
     # Story encounters share one combat camera angle from preview to victory.
     $ renpy.dynamic("arena_art")
     $ arena_art = None
     if reward_kind == "story":
-        $ arena_art = battle_location_background(background_kind) or squad_battle_backgrounds.get(background_kind)
+        $ arena_art = bus_battle_art("bus_vishap") if monster_id == "vishap" else battle_location_background(background_kind) or squad_battle_backgrounds.get(background_kind)
     # Regular cave, web and training encounters already show the leader on the map.
     if reward_kind in ("patrol", "story", "field", "sewer"):
         window hide None

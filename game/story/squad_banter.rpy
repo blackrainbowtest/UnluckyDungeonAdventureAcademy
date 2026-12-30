@@ -94,3 +94,83 @@ define squad_banter_lines = (
     (("ironclad", _("Остывает железо, командир.")), ),
     (("ironclad", _("Вот и вся разминка коту под хвост.")), ),
 )
+
+# Separate from idle chatter. Each entry is a two-line exchange with Nyra.
+define trail_exchanges = {
+    "road": {
+        "momo": (_("Если сядем сзади, нас будет подбрасывать!"), _("Закрой сначала банку с вареньем.")),
+        "aurelia": (_("Я заняла нам два места у окна."), _("В разных концах автобуса?")),
+        "ironclad": (_("Слышу, у него ось поёт."), _("Можно сегодня просто доехать?")),
+        "embertail": (_("А если наперегонки с автобусом?"), _("Тогда я за автобус.")),
+    },
+    "start": {
+        "momo": (_("По свистку или по крику?"), _("Смотря что у меня выйдет.")),
+        "aurelia": (_("Видишь белую полосу на щите?"), _("Держусь за ней.")),
+        "ironclad": (_("Первый удар мой."), _("А вторым открой мне проход.")),
+        "embertail": (_("Ну скажи уже «можно»!"), _("Можно. Дышать.")),
+    },
+    "victory": {
+        "momo": (_("Можешь отпустить мой хвост."), _("Я думала, это страховка.")),
+        "aurelia": (_("Сколько пальцев видишь?"), _("Пять. А в кулаке конфета.")),
+        "ironclad": (_("Застёжки выдержали?"), _("Даже та, седьмая.")),
+        "embertail": (_("Я даже не вспотела!"), _("А кто поджёг мне чёлку?")),
+    },
+    "defeated": {
+        "momo": (_("Скажи хоть что-нибудь…"), _("В следующий раз идём по твоей карте.")),
+        "aurelia": (_("Держись за плечо."), _("За какое из трёх?")),
+        "ironclad": (_("Бросай железо. Вынесу тебя."), _("Только молот свой не бросай.")),
+        "embertail": (_("Скажешь, что я полезла зря?"), _("Скажу, что рада тебя слышать.")),
+    },
+    "hungry": {
+        "momo": (_("Это у меня в животе. Не бей!"), _("А рычит на целую стаю.")),
+        "aurelia": (_("Остался сухарь на двоих."), _("Тебе половина с изюмом.")),
+        "ironclad": (_("Сейчас бы корку хлеба."), _("Кто-то обещал не есть в перчатках.")),
+        "embertail": (_("Чем пахнет? Жарким?"), _("Твой бант тлеет.")),
+    },
+    "heal": {
+        "momo": (_("Снова вижу одну Найру!"), _("Куда дела вторую?")),
+        "aurelia": (_("Боль уходит?"), _("Уже машу ей вслед.")),
+        "ironclad": (_("Вот и залатали."), _("Скажи, что без заклёпок.")),
+        "embertail": (_("Снова в бой?"), _("Сначала дай бинт завязать.")),
+    },
+}
+
+init python:
+    def trail_pair(event, members):
+        pool = [key for key in trail_exchanges[event] if key in members]
+        if not pool or "nyra" not in members:
+            return None
+        key = after_cycle("trail_" + event, pool)
+        first, second = trail_exchanges[event][key]
+        return (squad_display_name(key), renpy.translate_string(first),
+                squad_display_name("nyra"), renpy.translate_string(second))
+
+    def trail_comment(event, battle):
+        if web_stage != "done" or renpy.is_skipping():
+            return
+        members = [key for key, unit in battle.units.items() if unit["side"] == "ally"
+                   and (event == "defeated" or (unit["hp"] > 0 and not any(
+                       effect in unit["effects"] for effect in ("freeze", "stun", "silence"))))]
+        if event == "start":
+            hungry = [k for k in members if k != "nyra" and satiety_value(k) < 30]
+            if hungry:
+                event, members = "hungry", ["nyra"] + hungry
+        token = ("trail_day", event)
+        if after_class_memory.get(token) == calendar_elapsed_days():
+            return
+        pair = trail_pair(event, members)
+        if pair:
+            after_class_memory[token] = calendar_elapsed_days()
+            renpy.show_screen("trail_comment_box", pair=pair)
+
+screen trail_comment_box(pair):
+    zorder 98
+    timer 3.8 action Hide("trail_comment_box")
+    frame:
+        xalign .5
+        ypos 180
+        padding (24, 12)
+        background Solid("#181832eb")
+        vbox:
+            text ("{} · {}".format(pair[0], pair[1])) substitute False size 31 color "#ffdf94"
+            text ("{} · {}".format(pair[2], pair[3])) substitute False size 31 color "#ffffff"

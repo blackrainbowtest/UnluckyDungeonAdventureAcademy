@@ -17,6 +17,9 @@ define dormitory_guest_details = {
 }
 
 define character_schedules = {
+    "riot": (((8,19),), (("gym",),)*7),
+    "sylviel": (((16,22),), (("academy_guild",),)*7),
+    "lirissa": (((10,11),(12,14)), (("academy_classroom","academy_classroom"),)*7),
     "momo": (momo_hours, momo_schedule),
     "aurelia": (
         ((0, 6), (9, 12), (12, 14), (14, 16), (16, 19), (19, 22), (22, 24)),
@@ -33,6 +36,10 @@ init python:
                      if start <= game_calendar["hour"] < end), None)
 
     def character_current_room(npc_id):
+        if npc_id == "lirissa" and not lirissa_available():
+            return None
+        if npc_id in ("riot","sylviel") and bus_day <= 5:
+            return None
         slot = character_meeting_slot(npc_id)
         if slot is not None:
             return character_schedules[npc_id][1][calendar_weekday()][slot]

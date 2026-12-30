@@ -115,8 +115,14 @@ label web_route_loop:
             $ web_pack_ids += (renpy.random.choice(web_reinforcements),)
         call dungeon_combat(web_pack_ids[0],difficulty=web_difficulty,support=web_pack_ids[1:],background_kind="forest", reward_kind="web")
         if _return=="victory":
-            if web_wave==4 and web_stage=="report":
-                nyra "Сеть осела. Тропа свободна, а глаз королевы у меня. Можно возвращаться за наградой."
+            if web_wave == len(web_waves) and web_stage in ("loot", "report") and not bus_flags.get("queen"):
+                $ bus_flags["queen"] = True
+                call chapter1_cg("d04_queen") from c7_d04_queen_return
+                "Королева разжимает лапы. Одна за другой лопаются три нити, отмеченные на карте."
+                momo "Найра, под ноги! У неё глаз по камням катится!"
+                "В чёрной глубине мелькает полоска света. За ней ещё одна. Найра закрывает глаз ладонью. Полосы бегут дальше."
+                aurelia "Это же окна. Слышишь, как звенит?"
+                nyra "Так кондуктор даёт сигнал к отправлению. Лириэль стоит на это посмотреть."
             jump web_route_loop
         if player["hp"]<=0:
             $ change_player_hp(1-player["hp"])

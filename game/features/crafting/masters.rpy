@@ -37,6 +37,8 @@ init python:
         grade = alchemy_grade(key) if magic else item_database[key].get("rarity","common")
         tier = power_ranks.index(grade)
         price = (6,12,24,48,96,192)[tier]
+        if not magic and item_database[key].get("outfit"):
+            price = (18,45,110,270,650)[tier]
         if (alchemy_known(key) if magic else key in forge_known):
             return 0, _("Изучено")
         if magic and "alchemy" not in academy_completed_subjects:
@@ -70,7 +72,12 @@ init python:
         if magic:
             alchemy_learn(key)
         else:
-            forge_known[key] = True
+            code = item_database[key].get("outfit")
+            if code:
+                for slot in outfit_slots:
+                    forge_known["gear_"+code+"_"+slot] = True
+            else:
+                forge_known[key] = True
             renpy.notify(renpy.translate_string(_("Изучен рецепт")) + " · " + forge_item_name(key))
         renpy.retain_after_load()
 
@@ -91,7 +98,7 @@ screen master_lessons(magic):
             vbox:
                 spacing 12
                 for grade,heading in forge_group_titles.items():
-                    $ rows = [k for k in (alchemy_recipes if magic else forge_recipes) if (alchemy_grade(k) if magic else item_database[k].get("rarity","common"))==grade]
+                    $ rows = [k for k in (alchemy_recipes if magic else forge_recipes) if (alchemy_grade(k) if magic else item_database[k].get("rarity","common"))==grade and (magic or not item_database[k].get("outfit") or item_database[k]["slot"]=="body")]
                     if rows:
                         textbutton "{}  {}  ·  {}".format("−" if expanded==grade else "+",renpy.translate_string(heading),len(rows)):
                             id ("master_group_"+grade)
@@ -104,6 +111,9 @@ screen master_lessons(magic):
                             for key in rows:
                                 $ price, reason = recipe_access(key,magic)
                                 $ title = alchemy_name(key) if magic else forge_item_name(key)
+                                $ collection = None if magic else item_database[key].get("outfit")
+                                if collection:
+                                    $ title = gear_set_names[collection] + _(" · 9 рецептов")
                                 $ parts = alchemy_recipes[key] if magic else forge_recipes[key][1]
                                 button:
                                     id ("master_recipe_"+key)
@@ -118,7 +128,7 @@ screen master_lessons(magic):
                                             xsize 1060
                                             yalign .5
                                             text title size 35 color "#FFF1D3"
-                                            text forge_ingredient_text(parts) size 28 color "#D5C0DF"
+                                            text (outfits[collection]["description"] if collection else forge_ingredient_text(parts)) size 28 color "#D5C0DF"
                                         vbox:
                                             xsize 530
                                             yalign .5

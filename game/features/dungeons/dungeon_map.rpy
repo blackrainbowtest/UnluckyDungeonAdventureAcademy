@@ -148,6 +148,7 @@ screen dungeon_floor_plan(rooms,current_room,id_prefix,markers=None):
         yfill True
         action Hide("dungeon_floor_plan")
     frame:
+        modal True
         align (.5,.5)
         xysize (2200,1320)
         background opaque_panel

@@ -172,6 +172,8 @@ init python:
                 and not beginner_forest_can_leave())
 
     def quest_waypoint():
+        if quest_tracked=="shelter_flower" and shelter.get("grave")=="flower":
+            return "bus_stop"
         if not quest_tracked or quest_waiting_for_departure(quest_tracked):
             return None
         definition = quest_definitions[quest_tracked]
@@ -206,6 +208,8 @@ init python:
             return {"academy_hall": "academy_order", "quest_board": "academy_route_order"}.get(location)
         if waypoint != location:
             return None
+        if quest_tracked=="shelter_flower" and waypoint=="bus_stop":
+            return "shelter_grave"
         if quest_tracked=="guild_web_nest" and web_stage in ("evening","books","brief"):
             return "guild_liriel" if web_stage=="brief" else "room_bed"
         if location == "bus_stop" and definition.get("stop_button"):
@@ -314,9 +318,10 @@ init python:
         for item, amount in items.items():
             inventory_add(item, amount,source="quest",instance=rewards.get("instances",{}).get(item))
         inventory_gain_gold(rewards.get("gold", 0))
+        reference = player["level"]
         earned_xp, points = gain_player_exp(rewards.get("xp", 0))
-        companion_gain(squad_members,earned_xp)
-        quest_pay_bonus(quest_current(quest_id))
+        bonus_xp = quest_pay_bonus(quest_current(quest_id)) or 0
+        bonuses = companion_gain(squad_members, earned_xp + bonus_xp, reference)
         notify_player_level(points)
         for dish in rewards.get("recipes", ()):
             kitchen_learned_recipes[dish] = True
@@ -329,3 +334,4 @@ init python:
         quest_refresh_clock()
         renpy.retain_after_load()
         renpy.notify(_("Награда получена."))
+        notify_catchup(bonuses)

@@ -191,6 +191,7 @@ style input:
 define dialogue_choice_art = "gui/choice/"
 
 screen choice(items, question=None, question_speaker=None, question_portrait=None, keep_question=False, reverse_answers=False, lesson=False):
+    modal True
     if keep_question:
         $ previous_line = renpy.last_say()
         $ question = previous_line.what
@@ -1804,7 +1805,7 @@ screen confirm(message, yes_action, no_action):
     ## Блокируем остальные экраны.
     modal True
 
-    zorder 200
+    zorder 400
 
     style_prefix "confirm"
 

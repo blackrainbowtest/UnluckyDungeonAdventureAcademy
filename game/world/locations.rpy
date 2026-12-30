@@ -93,6 +93,8 @@ define academy_lesson_unlocks = {
 
 init python:
     def academy_location_available(location_id):
+        if location_id in ("greenhouse", "observatory") and "garden" in bus_flags:
+            return location_id != bus_damaged_room() or quest_completed("bus_repair")
         if location_id == "bus_stop":
             return guild_gate_open() and inventory_has("guild_exit_permit") and not forest_map_blocked()
         if location_id == "library" and quest_status("academy_library_dust") in ("accepted", "progress", "ready"):
@@ -248,6 +250,7 @@ define location_database = {
         "name": _("Библиотека"),
     },
     "greenhouse": {
+        "background": "images/locations/greenhouse.webp",
         "name": _("Оранжерея"),
     },
     "training_grounds": {
@@ -267,6 +270,7 @@ define location_database = {
         "name": _("Баня и спа"),
     },
     "observatory": {
+        "background": "images/locations/observatory.webp",
         "name": _("Обсерватория"),
     },
     "harbor": {

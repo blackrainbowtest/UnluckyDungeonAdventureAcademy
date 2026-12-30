@@ -52,7 +52,12 @@ label guild_first_registration:
     liriel "Мне три пучка серебролиста и отчёт. Листья парные, снизу светлые. Аурелия, на этот раз оставь корни в земле." id guild_first_registration_c269bcdd
     $ guild_registered = True
     $ guild_issue_exit_permit()
+    $ first_herb_contract = not quest_current(guild_herb_order)
     $ quest_begin_story(guild_herb_order)
+    if first_herb_contract and quest_current(guild_herb_order) and not bus_flags.get("intro"):
+        $ bus_flags["intro"] = True
+        if renpy.has_label("chapter1_intro"):
+            call expression "chapter1_intro" from c3_intro_return
     $ calendar_set_hour(18)
     liriel "Уже шесть вечера. На сегодня всё, к воротам не спеши. Завтра после уроков покажешь дежурному пропуск. За калиткой будет автобусная остановка."
 
