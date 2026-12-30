@@ -776,8 +776,10 @@ init -69 python:
             liquid = mix(liquid,vec3(1.,.99-.48*blood,.97-.54*blood),shine);
             float opacity = max(max(trail*(.58+.33*blood),bead),splash)
                 * mask*smoothstep(.0,.09,age)*(.83+.17*blood);
-            c = mix(c,liquid,opacity);
-            a = mix(a,1.,opacity);
+            if (opacity > .001) {
+                c = mix(c,liquid,opacity);
+                a = mix(a,1.,opacity);
+            }
         }
         if (u_sleep_silence.x + u_sleep_silence.y > 0.) {
             vec2 p = (uv-u_halo.xy)/u_halo.z;
