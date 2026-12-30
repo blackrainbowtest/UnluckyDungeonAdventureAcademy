@@ -168,13 +168,12 @@ screen academy_cheat_menu():
     modal True
     zorder 301
 
-    default folded = {"vitals": True, "world": True}
     default item_group = None
     default item_rank = None
     default overrides = {}
     default perk_flags = {}
     default amount = "100"
-    default items_page = False
+    default page = "general"
     default item_search = ""
     default item_amount = "1"
     default selected_item = None
@@ -206,15 +205,17 @@ screen academy_cheat_menu():
         xysize ((2100, 1300) if touch else (1840, 1200))
         add opaque_panel
 
-        text _("Чит-меню") xalign 0.5 ypos 42 size (64 if touch else 56) color "#FFF1C1"
-
-        textbutton (_("Назад") if items_page else _("Предметы")):
-            id "cheat_items_page"
-            pos (60, 32)
-            style "modal_button"
-            yminimum (100 if touch else 82)
-            text_size (38 if touch else 32)
-            action SetScreenVariable("items_page", not items_page)
+        hbox:
+            pos (70, 32)
+            spacing 16
+            for tab, caption in (("general", _("Герой")), ("world", _("Мир и сюжет")), ("items", _("Предметы")), ("effects", _("Эффекты"))):
+                textbutton caption:
+                    id ("cheat_"+tab+"_page")
+                    style "inventory_tab_button"
+                    xysize (380, 96)
+                    text_size 34
+                    selected page == tab
+                    action SetScreenVariable("page", tab)
 
         textbutton "×":
             id "cheat_close"
@@ -227,7 +228,9 @@ screen academy_cheat_menu():
             alt _("Закрыть")
             action close_cheats
 
-        if items_page:
+        if page == "effects":
+            use cheat_effects(squad_battle)
+        elif page == "items":
             use academy_cheat_item_catalog(item_search, item_amount, selected_item, item_scroll, touch, overrides, perk_flags, item_group, item_rank)
         else:
             viewport:
@@ -254,8 +257,7 @@ screen academy_cheat_menu():
                         size (40 if touch else 33)
                         color "#E9B2FF"
 
-                    use cheat_fold(_("Время суток"), not folded.get("time"), SetDict(folded, "time", not folded.get("time")), touch)
-                    if not folded.get("time"):
+                    if page == "world":
                         hbox:
                             spacing 14
                             for period, start in calendar_period_start_hours.items():
@@ -275,8 +277,7 @@ screen academy_cheat_menu():
                             use academy_cheat_button("cheat_hour_forward", _("На час вперёд"),
                                 Function(cheat_apply, calendar_advance_hour), enabled=can_advance, touch=touch)
 
-                    use cheat_fold(_("Золото и опыт"), not folded.get("money"), SetDict(folded, "money", not folded.get("money")), touch)
-                    if not folded.get("money"):
+                    if page == "general":
                         hbox:
                             spacing 18
                             text _("Количество") yalign 0.5 size (40 if touch else 34) color "#FFF1C1"
@@ -304,15 +305,13 @@ screen academy_cheat_menu():
                             use academy_cheat_button("cheat_add_xp", _("Дать XP"), Function(cheat_apply, cheat_change_xp, quantity), enabled=quantity > 0, touch=touch)
                             use academy_cheat_button("cheat_remove_xp", _("Забрать XP"), Function(cheat_apply, cheat_change_xp, -quantity), enabled=quantity > 0 and xp > 0, touch=touch)
 
-                    use cheat_fold(_("Восстановление"), not folded.get("vitals"), SetDict(folded, "vitals", not folded.get("vitals")), touch)
-                    if not folded.get("vitals"):
+                    if page == "general":
                         hbox:
                             spacing 16
                             use academy_cheat_button("cheat_restore_vitals", _("Восстановить HP и MP"), Function(cheat_apply, cheat_restore_vitals), touch=touch)
                             use academy_cheat_button("cheat_restore_energy", _("Восстановить энергию"), Function(cheat_apply, cheat_restore_energy), touch=touch)
 
-                    use cheat_fold(_("Контакты"), not folded.get("contacts"), SetDict(folded, "contacts", not folded.get("contacts")), touch)
-                    if not folded.get("contacts"):
+                    if page == "general":
                         $ open_contacts = [npc_id for npc_id in character_profiles if nyra_character_has_met(npc_id)]
                         hbox:
                             spacing 16
@@ -320,8 +319,7 @@ screen academy_cheat_menu():
                             use academy_cheat_button("cheat_raise_contacts", _("Всем контактам +10%"), Function(cheat_apply, cheat_raise_contacts),
                                 enabled=any(character_friendship(npc_id) < 100 for npc_id in open_contacts), touch=touch)
 
-                    use cheat_fold(_("Мир и сюжет"), not folded.get("world"), SetDict(folded, "world", not folded.get("world")), touch)
-                    if not folded.get("world"):
+                    if page == "world":
                         text _("Открыто локаций: [locations_open]/[locations_total]") size (40 if touch else 33) color "#E9B2FF"
                         use academy_cheat_button("cheat_unlock_locations", _("Открыть все локации"), Function(cheat_apply, cheat_unlock_locations), touch=touch)
 
@@ -329,7 +327,7 @@ screen academy_cheat_menu():
                             use academy_cheat_button("cheat_next_day", _("Перейти к следующему дню"), [close_cheats, Jump("cheat_next_day")], touch=touch)
 
     key "K_HOME" action close_cheats
-    key "game_menu" action (SetScreenVariable("items_page", False) if items_page else close_cheats)
+    key "game_menu" action (SetScreenVariable("page", "general") if page != "general" else close_cheats)
 
 screen cheat_fold(title, expanded, toggle, touch, tint="#FFE1A2"):
     button:
