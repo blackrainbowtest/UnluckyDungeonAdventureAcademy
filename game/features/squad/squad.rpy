@@ -1,4 +1,6 @@
 define 25 squad_roles = {
+    "riot": (_("Стрелок-разведчица"), character_sprite("riot"), ("atk","spd","eva","luck")),
+    "lirissa": (_("Маг льда"), character_sprite("lirissa"), ("matk","mana","mdef","spd")),
     "embertail": (_("Огненная мечница"), character_sprite("embertail"), ("atk", "spd", "vit", "matk")),
     "momo": (_("Боец ближнего боя"), character_sprite("momo"), ("atk", "spd", "eva", "vit")),
     "aurelia": (_("Паладин"), character_sprite("aurelia"), ("matk", "mana", "mdef", "spd")),
@@ -21,7 +23,8 @@ default squad_expedition_vitals = {}
 init python:
     def squad_recruits():
         return [npc_id for npc_id in squad_roles
-                if nyra_character_has_met(npc_id) and character_friendship(npc_id) >= 60]
+                if (npc_id in chapter_invited if npc_id in ("riot","lirissa") else
+                    nyra_character_has_met(npc_id) and character_friendship(npc_id) >= character_friend_threshold)]
 
     def squad_lock_hint():
         if training_run is not None or starter_cave_run is not None:

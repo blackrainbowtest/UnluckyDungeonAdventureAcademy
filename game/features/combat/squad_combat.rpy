@@ -66,6 +66,9 @@ init python:
             self.target_mode = None
             self.menu_group = None
             roster = tuple(squad_members if roster is None else roster)
+            lesson = academy_current_lesson() if "lirissa" in roster else None
+            if lesson and lesson[2] == "magic":
+                roster = tuple(None if k == "lirissa" else k for k in roster)
             self.roster = roster
             support = tuple(support)
             has_allies = any(roster)
@@ -354,6 +357,18 @@ init python:
             elif ability_effect == "sweep":
                 targets = self.adjacent_enemies(target)
                 hp_change = -max(1, damage // 2)
+            elif ability_effect == "sister_cover" and self.units["nyra"]["hp"]:
+                targets = [self.units["nyra"]]
+                effect = "rally"
+            elif ability_effect == "sister_cover":
+                return
+            elif ability_effect == "ice_wall":
+                protected = min(self.living("ally"), key=lambda u: u["hp"] / u["max_hp"])
+                barrier = max(1, self.stat(actor, "matk") // 2)
+                if protected.get("barrier", 0) < barrier and combat_passive_roll(actor_key, passive):
+                    protected["barrier"] = barrier
+                    self.feedback += " " + dungeon_combat_note(_("Ледяной заслон · {name} +{amount}"), name=protected["name"], amount=barrier)
+                return
             elif ability_effect == "rally":
                 others = [unit for unit in self.living("ally") if unit is not actor]
                 targets = sorted(others, key=lambda unit: -self.stat(unit, "atk"))[:1]
@@ -855,7 +870,7 @@ init python:
                 self.experience_paid = True
                 earned = sum(u["data"].get("xp",training_victory_xp) for u in self.units.values()
                              if u["side"]=="enemy" and u["hp"]==0)
-                companion_gain(allies,earned)
+                notify_catchup(companion_gain(allies, earned, player["level"]))
                 if earned:
                     trained = [k for k in allies if self.units[k].get("took_damage")]
                     companion_gain(trained,max(1,earned//10))

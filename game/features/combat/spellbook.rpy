@@ -9,7 +9,7 @@ define arcana = {
     "lightning": (_("Молния"), "shock", ("Разряд","Импульс жизни","Громовой удар","Ускорение","Грозовой фронт","Кара небес")),
     "wind": (_("Воздух"), "daze", ("Порыв","Второе дыхание","Резонанс","Попутный ветер","Смерч","Глаз бури")),
 }
-define arcana_native = {"nyra":"dark","momo":"earth","aurelia":"light","ironclad":"fire","embertail":"fire","morvel":"dark","liriel":"wind","director":"light"}
+define arcana_native = {"riot":"lightning","lirissa":"ice","nyra":"dark","momo":"earth","aurelia":"light","ironclad":"fire","embertail":"fire","morvel":"dark","liriel":"wind","director":"light"}
 define spell_costs = (6,9,12,14,18,24)
 define spell_power = (72,95,120,94,149,188)
 define spell_chances = (0,20,25,70,35,45)

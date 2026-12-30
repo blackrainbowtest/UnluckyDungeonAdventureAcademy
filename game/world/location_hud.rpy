@@ -117,6 +117,7 @@ init python:
                 activities.append(("training_claim", _("Забрать добычу"), Jump("training_claim_loot")))
             if starter_cave_waiting_loot:
                 activities.append(("starter_cave_claim", _("Забрать предметы"), Jump("starter_cave_claim_loot")))
+        chapter_invite_actions(location, activities)
         if location in ("academy_hall", "dining_hall") and guild_can_register():
             activities.append(("guild_first_invitation", _("Пойти с Аурелией в гильдию"), Jump("guild_late_registration")))
         bus_actions(location, activities)
