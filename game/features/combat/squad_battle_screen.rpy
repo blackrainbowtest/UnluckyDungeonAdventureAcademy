@@ -732,6 +732,7 @@ screen squad_battle_controls(battle):
             if enemy_aim:
                 $ panel_width = min(panel_width, 1480)
             frame:
+                modal True
                 align ((.04,.40) if enemy_aim else (.5,.47))
                 xsize panel_width
                 padding (46,46)
@@ -1006,6 +1007,7 @@ screen combat_status_info(symbol,caption,duration):
         background Solid("#0c071cda")
         action Hide("combat_status_info")
     frame:
+        modal True
         align (.5,.5)
         background opaque_panel
         xsize 920
@@ -1056,6 +1058,7 @@ screen squad_turn_info(battle, schedule, slot):
         background Solid("#0c071cda")
         action Hide("squad_turn_info")
     frame:
+        modal True
         align (.5,.5)
         background opaque_panel
         xsize 1040

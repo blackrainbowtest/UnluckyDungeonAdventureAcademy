@@ -221,8 +221,10 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
             xysize (panel_width, panel_height)
             background Solid("#0d0619cf")
             action dismiss_item
+            keyboard_focus False
         $ card_height = panel_height - 180 if equipment_is_unit(selected_stack) else (900 if touch else 790)
         frame:
+            modal True
             align (.5,.5)
             xysize (details_width, card_height)
             padding (68,66)

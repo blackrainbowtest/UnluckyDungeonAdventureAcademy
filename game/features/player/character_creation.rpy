@@ -367,6 +367,7 @@ screen create_nyra():
             background Solid("#0B0714C0")
             action SetScreenVariable("open_category", None)
         frame:
+            modal True
             xalign 0.5
             yalign 0.5
             xsize (1360 if touch_input else 1160)
