@@ -22,6 +22,33 @@ init -69 python:
         float ud_line(float d, float w) {
             return 1.0 - smoothstep(w, w + .004, abs(d));
         }
+        // A strand splits and rejoins under tension. The two thinner
+        // fibres bow by different amounts along each length of silk.
+        float ud_silk(float y, float x, float pitch, float phase) {
+            float lane = floor(y / pitch + .5);
+            float d = y - lane * pitch;
+            float q = x * 19. + phase + lane * 2.3;
+            float flex = sin(q);
+            float width = .0025 + .0011 * cos(q * 1.7);
+            float core = abs(d) - width;
+            float fine = abs(d - .014 * flex - .006 * sin(q * 2.1)) - .001;
+            float filament = abs(d + .027 * flex * flex) - .0006;
+            return min(core, min(fine,filament));
+        }
+        // Transparent gaps only carry silk if there is a grip on each
+        // side. Use the original sprite alpha, never another status effect.
+        float ud_span(vec2 uv, float alpha) {
+            if (alpha > .99) return alpha;
+            vec2 grip = vec2(0.);
+            for (int i=1; i<=7; i++) {
+                vec2 dx = vec2(.064 * float(i),0.);
+                if (min(grip.x,grip.y) > .99) break;
+                grip = max(grip, vec2(
+                    texture2D(tex0, max(uv-dx,vec2(0.))).a,
+                    texture2D(tex0, min(uv+dx,vec2(1.))).a));
+            }
+            return max(alpha, min(grip.x,grip.y));
+        }
     """, fragment_280="""
         vec2 uv = v_tex_coord;
         float t = mod(u_time, 60.) + u_mask_seed;
@@ -53,16 +80,34 @@ init -69 python:
             c = mix(c,vec3(1.,.72,.12),spark);
             a = mix(a,1.,spark);
         }
-        if (u_bind.x > 0.) {
-            vec2 p = (uv-vec2(.47,.57))*vec2(1.,1.15);
-            float r = length(p);
-            float angle = atan(p.y,p.x+.00001) + .12*sin(11.*r);
-            float spoke = abs(sin(6.*angle))*r/6.;
-            float loop = abs(fract(11.*r + .18*cos(12.*angle))-.5)/11.;
-            float silk = max(ud_line(spoke,.0015), ud_line(loop,.001));
-            float cord = ud_line(abs(p.y+.24*p.x+.022*sin(p.x*9.))-.12,.005);
-            float web = max(.78*silk,.94*cord)*smoothstep(.14,.38,uv.y);
-            c = mix(c,vec3(.82,.94,1.)*a,web);
+        if (u_bind.x > 0. && uv.y > .19) {
+            vec2 p = uv - vec2(.5,.5);
+            float seed = u_mask_seed;
+            float sag = .025 * sin(10.*p.x + 5.*p.y + seed);
+            float strand = ud_silk(p.y + .33*p.x + sag, p.x, .166, seed);
+            float crosswind = ud_silk(p.y - .57*p.x + .053 - .031*sin(11.*p.x-4.*p.y),
+                                      p.x+.7*p.y, .207, 2.+seed);
+            float tie = abs(fract(4.3*p.x + 1.8*p.y + .12*sin(p.y*19.+seed))-.5)*.20;
+            float gap = min(strand,crosswind);
+            float weft = abs(fract((p.y - .23*p.x + .018*sin(13.*p.x+seed))*5.4+.22)-.5)*.185;
+            gap = min(gap,weft-.0012);
+            float join = max(.0, .028-abs(strand-crosswind));
+            gap -= join*join*3.0;
+            float lace = tie-.0007 + .005*smoothstep(.026,.081,gap);
+            float dist = min(gap,lace);
+            float joint = max(.0,.018-abs(gap-lace));
+            dist -= joint*joint*5.;
+            if (dist < .012) {
+                float grip = ud_span(uv,gl_FragColor.a);
+                float cover = grip * smoothstep(.19,.365,uv.y);
+                cover *= 1. - smoothstep(.925,.99,uv.y)*(1.-gl_FragColor.a);
+                float thread = 1.-smoothstep(-.001,.0035,dist);
+                float haze = 1.-smoothstep(.0,.012,dist);
+                float opacity = cover*(.67*thread+.17*haze);
+                vec3 silk = mix(vec3(.61,.66,.78),vec3(1.,.97,.96),thread);
+                c = mix(c,silk,opacity);
+                a = mix(a,1.,opacity);
+            }
         }
         if (u_surface.y > 0.) {
             vec2 ice = uv*vec2(14.,10.);
