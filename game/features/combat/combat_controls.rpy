@@ -78,7 +78,15 @@ screen combat_portrait_tile(portrait, name, size, active=False):
         else:
             text name[:2].upper() size (size // 3) color combat_gold align (0.5, 0.5) substitute False
 
-screen combat_header(order, turn, combat_log, menu_action, warnings=(), turn_actions=()):
+define combat_turn_colors = {"ally": "#76EBFF", "enemy": "#FF7264"}
+define combat_turn_icons = {"ally": "images/ui/combat/turn_ally.svg", "enemy": "images/ui/combat/turn_enemy.svg"}
+
+transform combat_turn_float:
+    ease 0.65 yoffset -5
+    ease 0.65 yoffset 0
+    repeat
+
+screen combat_header(order, turn, combat_log, menu_action, turn_side, warnings=(), turn_actions=()):
     hbox:
         pos (combat_edge, combat_edge)
         spacing 10
@@ -97,12 +105,18 @@ screen combat_header(order, turn, combat_log, menu_action, warnings=(), turn_act
         ypos 28
         spacing 10
         for index, (portrait, name) in enumerate(order):
+            $ tile_size = 108 if index == 0 else 92
             fixed:
-                xysize (92,92)
-                use combat_portrait_tile(portrait, name, 92, active=index == 0)
+                yalign .5
+                xysize (tile_size, tile_size)
+                if index == 0:
+                    add Solid(combat_turn_colors[turn_side]) pos (-4,-4) xysize (116,116)
+                use combat_portrait_tile(portrait, name, tile_size, active=index == 0)
+                if index == 0:
+                    add combat_turn_icons[turn_side] xysize (78,66) xcenter -27 ycenter 54
                 if turn_actions:
                     button:
-                        xysize (92,92)
+                        xysize (tile_size,tile_size)
                         padding (0,0)
                         background None
                         hover_background Solid("#FFFFFF20")

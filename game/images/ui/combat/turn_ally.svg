@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="104" height="88" viewBox="0 0 104 88">
+<defs>
+<linearGradient id="ice" x2="0" y2="1"><stop stop-color="#f6ffff"/><stop offset=".48" stop-color="#63edff"/><stop offset="1" stop-color="#428de2"/></linearGradient>
+<linearGradient id="steel" x2="0" y2="1"><stop stop-color="#3578be"/><stop offset="1" stop-color="#12203e"/></linearGradient>
+</defs>
+<g stroke="#100e26" stroke-width="5" stroke-linejoin="round" fill="url(#ice)">
+<path d="M32 24L4 13Q7 32 18 38L10 36Q15 50 27 54L20 54L34 68L52 58L70 68L84 54L77 54Q89 50 94 36L86 38Q97 32 100 13L72 24Z"/>
+<path d="M52 4L81 19L77 47Q74 66 52 83Q30 66 27 47L23 19Z"/>
+</g>
+<path fill="#185390" d="M12 26L22 30L24 37ZM18 43L25 46L26 51ZM92 26L82 30L80 37ZM86 43L79 46L78 51Z"/>
+<path fill="url(#steel)" stroke="#193257" stroke-width="2" d="M52 13L73 24L70 46Q68 59 52 73Q36 59 34 46L31 24Z"/>
+<path fill="#55caff" fill-opacity=".3" d="M52 14L52 72Q36 58 35 45L32 25Z"/>
+<path fill="#fffde1" d="M52 19L57 35L69 40L57 45L52 63L47 45L35 40L47 35Z"/>
+<path fill="#5ddaff" d="M52 33L56 40L52 47L48 40Z"/>
+</svg>

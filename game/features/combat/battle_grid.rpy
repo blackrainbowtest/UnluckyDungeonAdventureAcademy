@@ -158,7 +158,7 @@ init python:
                         key = unit["key"]
                         color = "#75dbc62b" if side == "ally" else "#ff92742d"
                         if key == battle.actor:
-                            color = "#84e3ff48"
+                            color = combat_turn_colors[side] + "48"
                         if unit in affected:
                             color = "#65ebad66" if side == "ally" else "#ff924948"
                         if (unit is selected or key == getattr(battle,"hover_unit",None)

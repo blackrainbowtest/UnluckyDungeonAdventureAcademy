@@ -286,13 +286,13 @@ screen squad_battle_scene(battle):
                 use squad_battle_numbers(unit, visual)
 
         $ proposed = (battle.hover_attack if controlling and battle.menu_group=="attack" else None) or action
-        $ schedule = battle.turn_schedule(5, proposed)
+        $ schedule = (visual and visual.get("turn_order")) or battle.turn_schedule(5, proposed)
         $ queue = [battle.units[entry[0]] for entry in schedule]
         $ turn_actions = [Show("squad_turn_info", battle=battle, schedule=schedule, slot=i) for i in range(len(queue))] if controlling else []
         $ warnings = [i for i,u in enumerate(queue) if u.get("charging") and u not in queue[:i]]
         $ order = [(combat_portrait(unit["side"], unit["entity"]), unit["name"]) for unit in queue]
         use combat_header(order, battle.turn_number,
-                          [SetField(battle, "target_mode", None), SetField(battle, "menu_group", "log")] if controlling else None, ShowMenu(), warnings=warnings, turn_actions=turn_actions)
+                          [SetField(battle, "target_mode", None), SetField(battle, "menu_group", "log")] if controlling else None, ShowMenu(), turn_side=acting["side"], warnings=warnings, turn_actions=turn_actions)
         $ hero_before = visual["before"][hero["key"]] if visual else (hero["hp"], hero["mp"])
         $ hero_hp, hero_mp = hero_before if visual and not visual["impact"] else (hero["hp"], hero["mp"])
         use combat_actor_card(hero["name"], hero["level"], combat_portrait("ally", hero["entity"]),
@@ -551,8 +551,8 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
             if streams:
                 use squad_stream_layer(streams, stream_size, stream_base, stream_seed, True)
 
-    if living and (active or selected or targetable or affected):
-        $ marker, color = ("▼", combat_gold) if selected else ("◆", "#AEE7EC") if active else ("◇", "#F3AE79") if affected else ("·", combat_muted)
+    if living and (selected or (not active and (targetable or affected))):
+        $ marker, color = ("▼", combat_gold) if selected else ("◇", "#F3AE79") if affected else ("·", combat_muted)
         text marker xcenter (x - 111) ycenter (y - 13) size 37 color color outlines [(2, "#21152B", 0, 0)]
 
     if controlling and living:
@@ -587,6 +587,9 @@ screen squad_battle_unit_status(battle, unit, selected, targetable, affected, da
     $ before = visual["before"][key] if visual else vitals
     $ hp, mp = before if visual and not visual["impact"] else vitals
     $ active = key == battle.actor
+    if active and hp:
+        $ turn_x = x + (-139 if unit["side"] == "ally" else 139)
+        add combat_turn_icons[unit["side"]] xcenter turn_x ycenter (y - 54) xysize (90,76) at combat_turn_float
     # Keep the front rim visible below the feet, including the diamond tips.
     $ aura_gap = squad_aura_clearance(unit, visual) if hp and (active or show_card or (selected and battle.target_mode)) else 0
     if show_card and (hp or before[0] or targetable):
@@ -617,7 +620,7 @@ screen squad_battle_unit_status(battle, unit, selected, targetable, affected, da
 
 screen squad_vitals_card(unit, hp, mp, before, damage, active, selected, targetable, affected):
     $ key = unit["key"]
-    $ border = combat_gold if selected else "#AEE7EC" if active else "#F3AE79" if affected else "#8F829C" if targetable else "#433750"
+    $ border = combat_gold if selected else combat_turn_colors[unit["side"]] if active else "#F3AE79" if affected else "#8F829C" if targetable else "#433750"
     $ name = unit["name"]
     $ name = name if len(name) <= 12 else name[:11].rstrip() + "…"
     frame:

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="104" height="88" viewBox="0 0 104 88">
+<defs>
+<linearGradient id="ruby" x2="0" y2="1"><stop stop-color="#ffdfa3"/><stop offset=".42" stop-color="#ff6556"/><stop offset="1" stop-color="#c51347"/></linearGradient>
+<linearGradient id="bone" x2="0" y2="1"><stop stop-color="#fff6d9"/><stop offset="1" stop-color="#ff846a"/></linearGradient>
+</defs>
+<g fill="url(#ruby)" stroke="#1c0c20" stroke-width="5" stroke-linejoin="round">
+<path d="M52 5L74 24Q88 27 96 5Q105 39 79 46L88 53L70 64L52 83L34 64L16 53L25 46Q-1 39 8 5Q16 27 30 24Z"/>
+<path fill="#551332" d="M52 14L80 39L71 58L52 76L33 58L24 39Z"/>
+<path fill="url(#bone)" d="M30 40Q30 20 52 20Q74 20 74 40L70 48L72 56L63 59L61 68H43L41 59L32 56L34 48Z"/>
+</g>
+<path fill="#3a0b1f" d="M35 36L49 43Q47 51 39 47ZM69 36L55 43Q57 51 65 47ZM52 47L57 55H47ZM46 59H50V70H46ZM54 59H58V70H54Z"/>
+<path fill="#fff9d2" d="M11 20L23 29L17 28ZM93 20L81 29L87 28Z"/>
+</svg>
