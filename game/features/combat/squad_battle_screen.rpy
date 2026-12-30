@@ -583,10 +583,12 @@ screen squad_battle_unit_status(battle, unit, selected, targetable, affected, da
     $ before = visual["before"][key] if visual else vitals
     $ hp, mp = before if visual and not visual["impact"] else vitals
     $ active = key == battle.actor
+    # Keep the front rim visible below the feet, including the diamond tips.
+    $ aura_gap = squad_aura_clearance(unit, visual) if hp and (active or show_card or (selected and battle.target_mode)) else 0
     if show_card and (hp or before[0] or targetable):
         fixed:
             xcenter x
-            ypos (y + 3)
+            ypos (y + aura_gap + 3)
             xysize (252, 100)
             use squad_vitals_card(unit, hp, mp, before, damage, active, selected, targetable, affected)
     if (active or show_card or (selected and battle.target_mode)) and hp and not (visual and not visual["impact"]):
@@ -594,7 +596,7 @@ screen squad_battle_unit_status(battle, unit, selected, targetable, affected, da
         if badges:
             hbox:
                 xcenter x
-                ypos (y+93 if show_card else y+3)
+                ypos (y + aura_gap + (93 if show_card else 3))
                 spacing 4
                 for symbol, caption, duration, positive in badges[:6]:
                     fixed:

@@ -88,7 +88,7 @@ init python:
     def squad_stream_model(channel, size, front, count, seed):
         color, period, phase, radius = squad_stream_styles[channel]
         width, height = size
-        opacity = (.96 if front else .68) / (1.0 + .1 * (count - 1))
+        opacity = (.78 if front else .52) / (1.0 + .1 * (count - 1))
         # Only the narrow, curved strip is shaded. No copy of the fighter texture.
         return (Model(size=size).grid_mesh(2, 41).shader("udaa.buff_stream")
             .uniform("u_stream_path", (period, phase + seed, radius, 1.0 if front else -1.0))
@@ -100,6 +100,11 @@ transform squad_stream_clock:
     repeat
 
 screen squad_stream_layer(channels, size, base, seed, front):
+    add squad_aura_model(channels, size[0], seed, front) at squad_stream_clock:
+        xalign .5
+        ypos 1.0
+        yanchor .5
+        yoffset -base
     for channel index channel in channels:
         add squad_stream_model(channel, size, front, len(channels), seed) at squad_stream_clock:
             xalign .5
