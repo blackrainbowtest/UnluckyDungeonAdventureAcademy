@@ -1,0 +1,11 @@
+translate english strings:
+    old "Фу! Липкая! И в ухо попала!"
+    new "Ugh! Sticky! It's in my ear!"
+    old "Не дёргайся! Он на движение идёт!"
+    new "Hold still! It tracks movement!"
+    old "Ой. Он ещё и вилку достанет?"
+    new "What's next? A fork?"
+    old "Тогда объясни ему, что я не завтрак!"
+    new "Then tell it I'm not breakfast!"
+    old "Всё, восьмилапый. Обед отменяется."
+    new "That's it, eight legs. Lunch is canceled."
