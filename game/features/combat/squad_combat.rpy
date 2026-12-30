@@ -188,7 +188,7 @@ init python:
         def effective_speed(self, unit):
             effects = unit["effects"]
             penalty = 3 if "shock" in effects or "web" in effects else 2 if "slow" in effects else 0
-            return max(0, self.stat(unit, "spd") - penalty)
+            return max(0, self.stat(unit, "spd") - penalty + (outfit_power(unit,"scout") if unit.get("wind_step") else 0))
 
         def interval_percent(self, unit, action):
             if action == "heavy" and unit["side"] == "ally" and unit.get("heavy_fatigue"):
@@ -419,7 +419,10 @@ init python:
                 damage = dragon_damage(target,damage)
             if action in reaction_strikes:
                 damage += actor.get("reaction_hit", 0)
-            return damage, miss
+            boost = outfit_power(actor,"balance") or outfit_power(actor,"glass")
+            if action=="spell":
+                boost += outfit_power(actor,"mage")
+            return damage + damage*boost//100, miss
 
         def ally_attack(self, actor, target, action, aim_part=False):
             shadow_spell = action == "spell" and self.dark_aspect(actor)
@@ -460,6 +463,10 @@ init python:
             else:
                 dealt = -self.change(target, "hp", -damage)
                 if dealt:
+                    if outfit_power(actor,"hawk"):
+                        for ally in self.living("ally"):
+                            if ally is not actor and ally["time"]>actor["time"]:
+                                ally["time"] -= (ally["time"]-actor["time"])*15//100
                     total = actor.get("drain_credit",0)+dealt*battle_bonus(actor,"lifesteal")
                     recovered,actor["drain_credit"] = divmod(total,100)
                     if recovered:
@@ -680,6 +687,9 @@ init python:
             living = self.living("ally")
             if not self.formation_rules:
                 return living[0]
+            guards = [u for u in living if gear_roll(outfit_power(u,"tank"))]
+            if guards:
+                return renpy.random.choice(guards)
             if self.difficulty == 3 and renpy.random.randrange(100) < 45:
                 return min(living, key=lambda unit: (unit["hp"] / unit["max_hp"], unit["cell"][0]))
             weights = [4 - unit["cell"][0] for unit in living]
@@ -758,6 +768,8 @@ init python:
             return gear_roll(min(90,chance))
 
         def incoming_damage(self,target,damage,element):
+            if outfit_power(target,"glass"):
+                damage = (damage*120+99)//100
             reduction = min(75,battle_bonus(target,"damage_reduction")+battle_bonus(target,element+"_resistance"))
             return max(1,damage*(100-reduction)//100)
 
@@ -765,6 +777,9 @@ init python:
             damage = self.incoming_damage(target,damage,element)
             before = target["hp"]
             self.change(target,"hp",-damage)
+            reflected = outfit_power(target,"thorn") if element=="physical" else 0
+            if reflected and before>target["hp"]:
+                self.change(actor,"hp",-max(1,(before-target["hp"])*reflected//100))
             if target["hp"] and actor["hp"]:
                 counter = gear_reaction(target,"damage")
                 if counter:
@@ -780,6 +795,8 @@ init python:
             action = "heavy" if charged else "normal"
             if renpy.random.randrange(100) < max(0, min(85, evasion)):
                 self.outcome = (action, target["key"], "evade")
+                if outfit_power(target,"scout"):
+                    target["wind_step"] = True
                 self.note(_("{target} уклоняется."), target=target["name"])
                 return
             self.outcome = (action, target["key"], "block" if blocked else None)

@@ -1,0 +1,73 @@
+init 2 python:
+    outfits = {}
+    outfit_slots = ("head","shoulders","cloak","body","hands","legs","feet","main_hand","off_hand")
+    outfit_roles = {
+        "balance": ("def mdef vit atk spd def accuracy atk matk", "max_hp mana", {3:"atk",6:"def",9:"mdef"}, _("Урон +%d%%")),
+        "glass": ("critical_chance atk spd critical_damage atk accuracy armor_penetration atk critical_damage", "critical_chance", {3:"atk",6:"critical_damage",9:"critical_chance"}, _("Урон +%d%%, входящий урон +20%%")),
+        "tank": ("vit def mdef def block_chance vit max_hp atk def", "damage_reduction", {3:"def",6:"combat_hp_regen",9:"max_hp"}, _("Шанс провокации %d%%")),
+        "scout": ("accuracy spd eva atk spd eva eva atk accuracy", "critical_chance", {3:"spd",6:"accuracy",9:"eva"}, _("После уклонения +%d скорости до конца боя, без накопления")),
+        "mage": ("mana matk mdef matk magic_penetration mana spd matk mana", "critical_chance", {3:"matk",6:"mana",9:"mp_regen"}, _("Урон заклинаний +%d%%")),
+        "thorn": ("vit def mdef def block_chance vit max_hp atk def", "combat_hp_regen", {3:"def",6:"combat_hp_regen",9:"max_hp"}, _("Возврат %d%% потерянного HP при физическом ударе")),
+        "phoenix": ("mana matk mdef vit atk def spd matk atk", "combat_hp_regen", {3:"matk",6:"mp_regen",9:"vit"}, _("Иммунитет к огню и ожогу, поджог случайного врага в конце хода, одно возрождение с %d%% HP")),
+    }
+
+    def register_outfit(code,title,role,tier):
+        primary, extra, thresholds, text_pattern = outfit_roles[role]
+        strength = dict(balance=5+5*tier, glass=20+12*tier, tank=50+10*tier,
+                        scout=1+tier, mage=10+10*tier, thorn=40, phoenix=50)[role]
+        description = text_pattern % strength
+        if code=="hawk":
+            description += _(". Попадание сокращает ожидание союзников на 15%.")
+        outfits[code] = dict(role=role, strength=strength, description=description)
+        gear_set_names[code] = title
+        power_sets[code] = {}
+        for count,stat in thresholds.items():
+            amount = min(power_keys[stat][3],1+tier)
+            if stat in ("mp_regen","combat_hp_regen","eva"):
+                amount = 1+tier//2
+            if stat=="max_hp":
+                amount *= 5
+            power_sets[code][count] = {stat:amount}
+        names = (_("Шлем"),_("Наплечники"),_("Плащ"),_("Доспех"),_("Перчатки"),_("Поножи"),_("Сапоги"),
+                 dict(glass=_("Кинжал"),scout=_("Кинжал"),mage=_("Жезл"),tank=_("Молот"),thorn=_("Молот")).get(role,_("Меч")),
+                 _("Гримуар") if role=="mage" else _("Щит"))
+        stats = tuple(dict.fromkeys((primary+" "+extra).split()))
+        profile = "outfit_"+role
+        power_profiles[profile] = {k:primary.split().count(k)*10+5 for k in stats}
+        for slot,name,focus in zip(outfit_slots,names,primary.split()):
+            key = "gear_"+code+"_"+slot
+            heavy = int(slot in ("body","legs","main_hand"))
+            materials = (
+                (("iron_ore",1+heavy),("linen_cloth",1),("worn_leather",1)),
+                (("bronze_ingot",1+heavy),("iron_ingot",1),("leather_strip",2)),
+                (("blue_steel_ingot",1+heavy),("silver_ore",2),("mana_dust",1)),
+                (("mithril_ingot",2+heavy),("blue_steel_ingot",2),("rune_shard",1)),
+                (("mithril_ingot",5+heavy),("rune_shard",3),("guardian_core",1+heavy)),
+            )[tier]
+            row = dict(name=name+" · "+title, description=description, type="equipment",max_stack=1,
+                slot=slot,rarity=power_ranks[tier],affinities=(focus,),archetype_id=profile,
+                material_family=("leather","iron","steel","steel","steel")[tier],
+                allowed_stats=stats,allowed_effects=(),outfit=code,outfit_limit=(1,2,3,4,6)[tier],
+                icons={"small":"images/items/small/"+key+".webp"},value=(12,35,100,300,900)[tier],
+                availability={"allowed_sources":("craft","grant")},energy_cost=1+tier//2,time_cost=1+tier//2,
+                catalysts=("guardian_core","rune_shard"),forge_fee=(4,16,55,170,520)[tier])
+            if slot=="main_hand":
+                row["weapon_type"] = dict(glass="dagger",scout="dagger",tank="hammer",thorn="hammer",mage="wand").get(role,"sword")
+            item_database[key] = nyra_equipment_items[key] = row
+            forge_recipes[key] = (None,materials)
+
+    def outfit_power(unit,role):
+        if unit["side"]!="ally":
+            return 0
+        loadout = equipment_loadout(unit["key"])
+        code = gear_instances.get(loadout.get("body"),{}).get("set_id")
+        if code not in outfits or role not in (code,outfits[code]["role"]):
+            return 0
+        for slot in outfit_slots:
+            piece = gear_instances.get(loadout.get(slot),{})
+            if piece.get("template_id")!="gear_"+code+"_"+slot or not piece["durability_current"]:
+                return 0
+        return outfits[code]["strength"]
+
+init 3 python:
+    register_outfit("pioneer", _("Первопроходец"), "balance", 0)

@@ -143,7 +143,7 @@ init python:
             s not in row.get("excluded_stats",()) and s in row.get("allowed_stats",power_keys) and t["slot"] in power_registry[power_keys[s][0]]["slots"]}
         negatives = {}
         odds,comp,cap,lo,hi,nmax = power_debuffs[r]
-        if key!="gear_guild_torch" and rng.random()<odds:
+        if not row.get("outfit") and key!="gear_guild_torch" and rng.random()<odds:
             for s in power_pairs.get(primary,())[:rng.randint(1,nmax)]:
                 choices = [n for n in range(1,power_keys[s][2]+1) if base*lo<=100*power_cost(s,n)<=base*hi]
                 if choices:
@@ -155,6 +155,8 @@ init python:
         reserve = base*power_reserves[r]//100 if t["set_id"] else 0
         if t["set_id"]=="arachnid":
             reserve = max(32,reserve)
+        if row.get("outfit"):
+            reserve = max(reserve,(10,18,32,54,90)[r])
         left = total-reserve
         stats = {}
         # Один пункт eva соответствует сразу трём п.п. Дешёвый экземпляр получает резервный профиль.
@@ -205,7 +207,7 @@ init python:
                 left -= effect["cost"]
         limit = rng.randint(low,high)
         # Выбираем одно дополнительное свойство по профилю до распределения остатка.
-        eligible = [s for s in weights if s in affix_labels and power_cost(s,1)<=left]
+        eligible = [s for s in weights if s not in stats and s in affix_labels and power_cost(s,1)<=left]
         if eligible and len(stats)<limit and rng.random()<min(.9,.35+.15*r):
             chosen = rng.choices(eligible,weights=[weights[s] for s in eligible])[0]
             stats[chosen] = 1
@@ -215,7 +217,7 @@ init python:
             options = {}
             for s,w in weights.items():
                 n = stats.get(s,0)
-                if s=="slots" or n>=min(power_keys[s][2],power_keys[s][2] if s in affix_labels else 1 + (s == primary) + (s in row["affinities"]) + r + (level-1)//10) or (not n and len(stats)>=limit):
+                if s=="slots" or n>=min(row.get("outfit_limit",999),power_keys[s][2],power_keys[s][2] if s in affix_labels else 1 + (s == primary) + (s in row["affinities"]) + r + (level-1)//10) or (not n and len(stats)>=limit):
                     continue
                 price = power_cost(s,n+1)-power_cost(s,n)
                 if price<=left:
