@@ -21,6 +21,8 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
     show screen squad_battle_scene(squad_battle)
     $ trail_comment("start", squad_battle)
     window hide None
+    if first_boss_reaction(squad_battle, monster_id):
+        call combat_reaction(squad_battle, monster_id) from squad_first_boss_reaction
     while not squad_battle.result():
         $ trail_hp = {u["key"]: u["hp"] for u in squad_battle.living("ally")}
         if squad_battle.units[squad_battle.actor]["side"] == "ally":

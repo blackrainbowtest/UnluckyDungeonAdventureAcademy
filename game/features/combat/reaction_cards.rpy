@@ -6,13 +6,27 @@ define reaction_options = (
 )
 
 define reaction_lines = {
-    "cave_rat": (_("А теперь моя очередь кусаться!"), _("Ладно, делим булку."), _("Сумку под плащ. Хвост тоже.")),
-    "silk_spider": (_("Сейчас я тебе подстригу лапки."), _("Тише… По одной нитке."), _("Сплету себе щит. Спасибо!")),
-    "shade_hound": (_("Фас! Ой. Это я себе."), _("А половинку мне оставишь?"), _("Сидеть! И лапы на виду!")),
+    "stone_guardian": (_("А если по локтю?"), _("Медленный. Успею отдышаться."), _("Под кулак я не полезу.")),
+    "basalt_construct": (_("Бью по трещине!"), _("Пусть побегает за мной."), _("Укроюсь за колонной.")),
+    "forest_queen": (_("Ваше Величество, ловите!"), _("Не спеши. Следи за лапами."), _("Плащ на руку. Пусть липнет.")),
+    "sewer_weaver": (_("Подсеку опорную лапу."), _("На сухом камне переведу дух."), _("Труба выдержит. Надеюсь.")),
+    "cult_leader": (_("Договоришь потом!"), _("Пока он бубнит, я выдохну."), _("Разряд? Тогда за стену.")),
+    "ghost_conductor": (_("Вот мой билет!"), _("Мне до конечной. Я присяду."), _("Спрячусь за сиденьем.")),
     "vishap": (_("Вижу щель между пластинами."), _("Дыши, Найра. Как на тренировке."), _("За скалу. Быстро!")),
 }
 
+default boss_reactions_seen = set()
+
 init python:
+    def first_boss_reaction(battle, enemy):
+        if enemy not in reaction_lines or enemy in boss_reactions_seen:
+            return False
+        primary = battle.units["enemy_0"]
+        if primary["entity"] != enemy or primary["hp"] <= 0 or battle.result():
+            return False
+        # The same construct can also occur in an ordinary depth-three room.
+        return enemy != "basalt_construct" or battle.background_kind == "boss_room"
+
     def grant_reaction(battle, hero, enemy, choice):
         unit = battle.units[hero]
         seen = unit.setdefault("reaction_choices", {})
@@ -21,18 +35,18 @@ init python:
         key, amount, art, tint, fill, caption = reaction_options[choice]
         seen[enemy] = choice
         unit[key] = unit.get(key, 0) + amount
-        line = reaction_lines["silk_spider" if enemy=="forest_queen" else enemy][choice]
+        line = reaction_lines[enemy][choice]
         note = "{} — {}  ·  {}".format(unit["name"], renpy.translate_string(line), renpy.translate_string(caption).format(amount))
         battle.journal = (battle.journal + (note,))[-30:]
         renpy.notify(note)
         action_cue("buff")
 
 label combat_reaction(battle, enemy):
-    $ reaction_hero = "momo" if enemy == "shade_hound" else "nyra"
-    if not battle.result() and battle.units[reaction_hero]["hp"] > 0:
-        call screen reaction_pick(battle, enemy, reaction_hero)
-        if _return is not None:
-            $ grant_reaction(battle, reaction_hero, enemy, _return)
+    if first_boss_reaction(battle, enemy) and battle.units["nyra"]["hp"] > 0:
+        call screen reaction_pick(battle, enemy, "nyra")
+        $ boss_reactions_seen.add(enemy)
+        if _return in (0, 1, 2):
+            $ grant_reaction(battle, "nyra", enemy, _return)
     return
 
 transform reaction_enemy(enemy):
@@ -70,21 +84,23 @@ screen reaction_pick(battle, enemy, hero):
     modal True
     zorder 351
     default ready = False
-    $ lines = reaction_lines["silk_spider" if enemy=="forest_queen" else enemy]
+    $ lines = reaction_lines[enemy]
     $ bg = battle.background_file or squad_battle_backgrounds.get(battle.background_kind)
     add Transform(game_art(bg), xysize=(2560,1440), blur=6)
     add Solid("#10091f99")
     if not ready:
-        $ edge = 2220 if enemy=="vishap" else 1690 if enemy in ("forest_queen","shade_hound") else 1230
+        $ edge = 2220 if enemy=="vishap" else 1690 if enemy in ("forest_queen","sewer_weaver") else 1230
         add Transform(reaction_enemy(enemy), xysize=(edge,edge), fit="contain") xalign .5 yanchor 1.0 ypos 1370
+        text battle.units["enemy_0"]["name"] xalign .5 ypos 45 size 62 color "#ffdf84" outlines [(5,"#1d102b",0,3)]
         timer 1.6 action SetScreenVariable("ready",True)
         key ["dismiss","game_menu"] action SetScreenVariable("ready",True)
     else:
         add Transform(reaction_face(hero), xysize=(1110,1665), fit="contain") at reaction_portrait
         add Solid("#100a21e5") ypos 960
         text _("Как ответишь?") xalign .5 ypos 23 size 68 bold True color "#ffdf84" outlines [(5,"#1d102b",0,3)]
-        textbutton _("Без бонуса") id "reaction_skip" style "modal_button" pos (2470,60) xanchor 1. action Return(None)
-        key "game_menu" action Return(None)
+        text _("Один выбор · только на этот бой") pos (80,64) size 34 color "#ffdf84"
+        textbutton _("Без бонуса") id "reaction_skip" style "modal_button" pos (2470,60) xanchor 1. action Return("skip")
+        key "game_menu" action Return("skip")
         for i, (key, amount, art, tint, fill, caption) in enumerate(reaction_options):
             button:
                 id ("reaction_" + key)

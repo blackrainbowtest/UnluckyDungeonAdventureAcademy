@@ -16,7 +16,6 @@ label nyra_rat_first(battle):
     if not renpy.is_skipping():
         call screen rat_lunch(battle.background_file or squad_battle_backgrounds.get(battle.background_kind))
         stop rat_scene_fx fadeout .08
-    call combat_reaction(battle, "cave_rat") from rat_lunch_response
     return
 
 transform rat_pan:

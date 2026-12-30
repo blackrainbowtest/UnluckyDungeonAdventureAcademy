@@ -22,7 +22,6 @@ label giant_encounter(battle):
     if not renpy.is_skipping():
         call screen giant_scene(giant_enemy, battle.background_file or squad_battle_backgrounds.get(battle.background_kind))
         stop giant_fx fadeout .12
-    call combat_reaction(battle, giant_enemy) from giant_scene_response
     return
 
 transform giant_floor:
