@@ -84,3 +84,4 @@ init 3 python:
     register_outfit("razor", _("Алый клинок"), "glass", 2)
     register_outfit("fort", _("Бастион"), "tank", 2)
     register_outfit("falcon", _("Сокол"), "scout", 2)
+    register_outfit("prism", _("Призма"), "mage", 2)
