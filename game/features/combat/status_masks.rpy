@@ -53,17 +53,6 @@ init -69 python:
             c = mix(c,vec3(1.,.72,.12),spark);
             a = mix(a,1.,spark);
         }
-        if (u_bind.x > 0.) {
-            vec2 p = (uv-vec2(.47,.57))*vec2(1.,1.15);
-            float r = length(p);
-            float angle = atan(p.y,p.x+.00001) + .12*sin(11.*r);
-            float spoke = abs(sin(6.*angle))*r/6.;
-            float loop = abs(fract(11.*r + .18*cos(12.*angle))-.5)/11.;
-            float silk = max(ud_line(spoke,.0015), ud_line(loop,.001));
-            float cord = ud_line(abs(p.y+.24*p.x+.022*sin(p.x*9.))-.12,.005);
-            float web = max(.78*silk,.94*cord)*smoothstep(.14,.38,uv.y);
-            c = mix(c,vec3(.82,.94,1.)*a,web);
-        }
         if (u_surface.y > 0.) {
             vec2 ice = uv*vec2(14.,10.);
             float facet = ud_hash(floor(ice)+step(fract(ice.x),fract(ice.y)));
@@ -206,8 +195,13 @@ init python:
             if embedded:
                 baked = next((k for k,p in squad_status_poses if p==pose and k in effects),None)
         flags = squad_mask_flags(effects,baked)
+        silk = None
+        if flags[1][0]:
+            silk = squad_silk_layer(art, squad_battle_sprite_size(unit))
+            flags = (flags[0], (0.,) + flags[1][1:], flags[2], flags[3])
         if not any(map(any,flags)):
-            return art
+            return Fixed(art, silk, fit_first=True) if silk else art
         seed = sum(map(ord,unit["key"])) % 19 * .13
         shift = squad_bottom_padding.get(unit["entity"], 0.) * .66
-        return squad_mask_pass(*flags, seed, shift)(art)
+        masked = squad_mask_pass(*flags, seed, shift)(art)
+        return Fixed(masked, silk, fit_first=True) if silk else masked
