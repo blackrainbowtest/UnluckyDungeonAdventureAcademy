@@ -63,3 +63,10 @@ init 5 python hide:
         "iron_ore", _("Прикрывает стрелка. Перед тяжёлым ударом выбирает цель."), charged_attack=28)
     encounter("roof_rope", "bus_roof", _("Крыша автобуса"), "blacktail_assassin", "blacktail_scout")
     encounter("roof_beam", "bus_roof", _("Крыша автобуса"), "blacktail_heavy", "blacktail_scout")
+
+    # Day 11: no living dog in the formation.
+    foe("shade_hound_alpha", _("Тень вожака гончих"), "brute", (2,2), 5, 48, 16, 4, 8,
+        "echo_stone", _("Отделившаяся тень пугает бойцов. Удар по тени не ранит пса."),
+        effect="fear", rage=3)
+    encounter("shelter_shadows", "bus_shelter", _("Коридор приюта"),
+              "shade_hound_alpha", "shade_hound", "shade_hound")
