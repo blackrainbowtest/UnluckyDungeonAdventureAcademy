@@ -72,6 +72,11 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
         if any(u["hp"] > trail_hp.get(u["key"], u["hp"]) for u in squad_battle.living("ally")):
             $ trail_comment("heal", squad_battle)
         $ squad_battle.visual = None
+        if any(u.get("rebirth") for u in squad_battle.units.values()):
+            $ renpy.pause(.95, hard=True, checkpoint=False)
+            python:
+                for revived_unit in squad_battle.units.values():
+                    revived_unit.pop("rebirth",None)
         if squad_turn_used:
             $ squad_battle.update_actor()
             $ squad_battle.turn_number = squad_battle.turn_number + 1

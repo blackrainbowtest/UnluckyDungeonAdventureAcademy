@@ -307,7 +307,11 @@ init python:
                     unit["barrier"] = unit.get("barrier",0)-absorb
                     delta += absorb
                     if unit["hp"] and unit["hp"]+delta<=0 and not unit.get("revived"):
-                        revive = gear_reaction(unit,"once")
+                        revive = outfit_power(unit,"phoenix")
+                        if revive:
+                            unit["rebirth"] = True
+                        else:
+                            revive = gear_reaction(unit,"once")
                         if revive:
                             unit["revived"] = True
                             delta = max(1,unit["max_hp"]*revive//100)-unit["hp"]
@@ -329,6 +333,8 @@ init python:
                     if enemy is not target and squad_touching(enemy, target)]
 
         def add_effect(self, target, effect):
+            if effect=="burn" and outfit_power(target,"phoenix"):
+                return
             if target["key"] == "aurelia" and effect in ("web", "tentacles"):
                 return
             if effect=="web" and (target.get("web_grace") or "web" in target["effects"]):
@@ -758,6 +764,8 @@ init python:
             return max(1, int(damage * (0.75 if "fear" in actor["effects"] else 1.0)))
 
         def resisted(self,target,effect):
+            if effect=="burn" and outfit_power(target,"phoenix"):
+                return True
             if effect=="slow" and battle_bonus(target,"slow_ward"):
                 return True
             kind = {"shock":"lightning","burn":"fire","slow":"ice","freeze":"ice","web":"stun",
@@ -768,6 +776,8 @@ init python:
             return gear_roll(min(90,chance))
 
         def incoming_damage(self,target,damage,element):
+            if element=="fire" and outfit_power(target,"phoenix"):
+                return 0
             if outfit_power(target,"glass"):
                 damage = (damage*120+99)//100
             reduction = min(75,battle_bonus(target,"damage_reduction")+battle_bonus(target,element+"_resistance"))
@@ -819,6 +829,10 @@ init python:
                     actor["time"] = max(actor["time"], min(u["time"] for u in ready or allies) + 1)
             back = 3 if self.formation_rules and actor.get("line", actor["cell"][0]) == 2 else 0
             if actor["side"] == "ally":
+                if actor["hp"] and outfit_power(actor,"phoenix"):
+                    enemies = self.living("enemy")
+                    if enemies:
+                        self.add_effect(renpy.random.choice(enemies),"burn")
                 for resource, remaining in tuple(actor.get("infusions",{}).items()):
                     self.change(actor,resource,2)
                     if remaining <= 1:

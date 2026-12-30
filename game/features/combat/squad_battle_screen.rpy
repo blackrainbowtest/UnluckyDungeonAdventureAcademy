@@ -229,7 +229,11 @@ screen squad_battle_scene(battle):
                     $ foot_width = int(squad_battle_sprite_size(unit)[0] * .65)
                     add SquadGroundShadow(foot_width) xcenter foot_x ycenter (foot_y - 5)
             for unit in sprite_order:
-                use squad_battle_unit(battle, unit, unit is selected, unit in legal, unit in affected, controlling)
+                if unit.get("rebirth") and not visual:
+                    $ egg_size = int(min(squad_battle_sprite_size(unit))*.78)
+                    add "images/ui/combat/phoenix_egg.webp" pos squad_battle_position(unit) anchor (.5,1.) xysize (egg_size,egg_size) fit "contain" at phoenix_hatch
+                else:
+                    use squad_battle_unit(battle, unit, unit is selected, unit in legal, unit in affected, controlling)
             if contact:
                 use strike_contact(battle,visual)
             if contact and visual["recoil"]:
@@ -1147,3 +1151,10 @@ screen combat_condition_labels(fighter):
                     if tick:
                         text renpy.translate_string(_(" · −{} HP/ход")).format(tick) size 24 color tint yalign .5
                     text renpy.translate_string(_("Осталось ходов: {}")).format(fighter["effects"][condition]) size 24 color combat_ink yalign .5
+
+transform phoenix_hatch:
+    alpha .25 zoom .6
+    easeout .2 alpha 1. zoom 1.
+    ease .25 zoom 1.1
+    ease .2 zoom .95
+    easein .3 alpha 0. zoom 1.3
