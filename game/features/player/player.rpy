@@ -82,6 +82,10 @@ init python:
         nyra_met_characters[npc_id] = True
 
     def nyra_character_has_met(npc_id):
+        if npc_id in ("riot","sylviel") and bus_day > 5:
+            return True
+        if npc_id == "lirissa" and "magic" in academy_completed_subjects:
+            return True
         if npc_id in nyra_met_characters:
             return True
         if npc_id == "unknown_student" or npc_id == "director":

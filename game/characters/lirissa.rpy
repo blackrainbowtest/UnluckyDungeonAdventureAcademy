@@ -6,8 +6,11 @@ define lirissa = Character(lirissa_name, image="lirissa", color="#90CBFF")
 define 5 lirissa_data = character_data(
     key="lirissa", name=lirissa_name, speaker=lirissa, role="npc",
     short_name=None, avatars={},
-    profile={"name": lirissa_name, "description": _("Белая лисица, хранительница Лунного равновесия. Преподаёт все школы магии. Терпеть не может семь из восьми.")},
-    relationships=False, required_poses="neutral ice light angry worried embarrassed smile thinking laughing",
+    profile=dict(name=lirissa_name, description=_("Хранительница Лунного равновесия. Преподаёт все школы магии. Терпеть не может семь из восьми."),
+        details=_("Закончите историю синего конверта и заслужите 60% доверия, чтобы пригласить Лириссу на вылазку."), revealed_details="",
+        likes=("mint_lemonade","spiced_pear"), dislikes=("pepper_chicken",), materials=(), extra_food_tastes={},
+        replies=dict(liked=(_("Идеальная температура. Запиши её."),), neutral=(_("Спасибо. Перерыв всё равно пора было сделать."),), disliked=(_("Ты это на уроке огня приготовила?"),))),
+    relationships=True, required_poses="neutral ice light angry worried embarrassed smile thinking laughing",
 )
 
 init python:
