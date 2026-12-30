@@ -1,4 +1,24 @@
 # Build a reusable vector web from the unmirrored source, never from the framebuffer.
+# A moving reflection across the silk only. No changes to attachment points.
+init -69 python:
+    renpy.register_shader("udaa.silk_glint", variables="""
+        uniform float u_time;
+        varying vec2 v_tex_coord;
+    """, fragment_280="""
+        float a = gl_FragColor.a;
+        float phase = dot(v_tex_coord, vec2(9., 5.)) + 0.55*sin(18.*v_tex_coord.y)
+            - mod(u_time, 6.) * 6.2831853 / 6.;
+        float shine = smoothstep(.80,1.,cos(phase));
+        gl_FragColor.rgb = mix(gl_FragColor.rgb,vec3(a),.72*shine);
+        gl_FragColor *= .94 + .06*shine;
+    """)
+
+transform silk_glint:
+    mesh True
+    shader "udaa.silk_glint"
+    pause .05
+    repeat
+
 init python:
     import functools as silk_cache
     import math as silk_math
@@ -73,6 +93,7 @@ init python:
     def silk_vector(center, anchors, gaps, alpha):
         # Stable local variation: never advance the game's rollback RNG.
         lines = []
+        film = []
         seed = center[0]*73 + center[1]*97 + len(anchors)
         def noise():
             nonlocal seed
@@ -87,6 +108,18 @@ init python:
             lines.append('<path d="M%.2f %.2f Q%.2f %.2f %.2f %.2f" stroke-width="%.3f" opacity="%.2f"/>' %
                          (*p,*c,*q,width,opacity))
             return p,c,q
+        def membrane(curve, f, end, link, reach):
+            # Exact quadratic sub-arcs on both threads, pulled inward on the free edge.
+            origin = point(curve,f)
+            for scale,opacity in ((1.48,.21), (1.,.38), (.58,.54)):
+                u = min(1., max(0., f+(end-f)*scale))
+                v = min(1., reach*scale)
+                p,q = point(curve,u),point(link,v)
+                # Polar form of a quadratic Bezier gives the sub-arc control point.
+                ctrl = mix(mix(curve[0],curve[1],f),mix(curve[1],curve[2],f),u)
+                lip = mix(origin,mix(p,q,.5),.28)
+                film.append('<path d="M%.2f %.2f Q%.2f %.2f %.2f %.2f Q%.2f %.2f %.2f %.2f Q%.2f %.2f %.2f %.2fZ" opacity="%.2f"/>' %
+                            (*origin,*ctrl,*p,*lip,*q,*mix(origin,link[1],v),*origin,opacity))
         def drape(p,q,width,slack):
             # Gravity acts vertically regardless of facing. Keep slack off the floor.
             dx,dy = q[0]-p[0],q[1]-p[1]
@@ -108,8 +141,11 @@ init python:
             bend = (x+(noise()-.5)*3., y+abs(origin[0]-to[0])*.2)
             link = strand(origin,bend,to,weight)
             for sign in (-1,1):
-                corner = point(curve,max(0.,min(1.,f+sign*(.055+.09*noise()))))
-                strand(corner,mix(origin,corner,.08),point(link,.32+.25*noise()),.16)
+                end = max(0.,min(1.,f+sign*(.055+.09*noise())))
+                corner = point(curve,end)
+                reach = .32+.25*noise()
+                membrane(curve,f,end,link,reach)
+                strand(corner,mix(origin,corner,.08),point(link,reach),.16)
                 strand(mix(origin,corner,.52),origin,point(link,.24),.105)
             return link
 
@@ -174,6 +210,7 @@ init python:
                 if 3 < distance < 13:
                     join(bridge,.54,point(bands[i],f),.16)
         return ('<svg xmlns="http://www.w3.org/2000/svg" width="896" height="896" viewBox="0 0 64 64">'
+                '<g fill="#f4e8ed" transform="translate(.5 .5)">' + ''.join(film) + '</g>'
                 '<g fill="none" stroke="#f6e9ef" opacity=".92" stroke-linecap="round" transform="translate(.5 .5)">'
                 + ''.join(lines) + '</g></svg>').encode("ascii")
 
@@ -201,4 +238,4 @@ init python:
             return None
         texture, (w,h) = silk
         scale = min(size[0]/w,size[1]/h)
-        return Transform(texture,xysize=(round(w*scale),round(h*scale)),xzoom=flip)
+        return silk_glint(Transform(texture,xysize=(round(w*scale),round(h*scale)),xzoom=flip))
