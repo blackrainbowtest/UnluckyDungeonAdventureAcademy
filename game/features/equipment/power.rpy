@@ -212,12 +212,12 @@ init python:
             chosen = rng.choices(eligible,weights=[weights[s] for s in eligible])[0]
             stats[chosen] = 1
             left -= power_cost(chosen,1)
-        weights = {s:w for s,w in weights.items() if s not in affix_labels or s in stats}
+        weights = {s:w for s,w in weights.items() if row.get("outfit") or s not in affix_labels or s in stats}
         for i in range(sum(v[2] for v in power_keys.values())):
             options = {}
             for s,w in weights.items():
                 n = stats.get(s,0)
-                if s=="slots" or n>=min(row.get("outfit_limit",999),power_keys[s][2],power_keys[s][2] if s in affix_labels else 1 + (s == primary) + (s in row["affinities"]) + r + (level-1)//10) or (not n and len(stats)>=limit):
+                if s=="slots" or n>=min(row.get("stat_limits",{}).get(s,999),power_keys[s][2],power_keys[s][2] if s in affix_labels else 1 + (s == primary) + (s in row["affinities"]) + r + (level-1)//10) or (not n and len(stats)>=limit):
                     continue
                 price = power_cost(s,n+1)-power_cost(s,n)
                 if price<=left:

@@ -11,6 +11,18 @@ init 2 python:
         "phoenix": ("mana matk mdef vit atk def spd matk atk", "combat_hp_regen", {3:"matk",6:"mp_regen",9:"vit"}, _("Иммунитет к огню и ожогу, поджог случайного врага в конце хода, одно возрождение с %d%% HP")),
     }
 
+    # Второе свойство по слоту. Повторение атаки на всех девяти вещах
+    # достигало общего предела уже на редком качестве.
+    outfit_secondary = {
+        "balance": "accuracy max_hp mdef vit atk max_hp spd matk max_hp",
+        "glass": "accuracy critical_damage critical_chance armor_penetration critical_damage spd accuracy critical_chance atk",
+        "tank": "mdef block_chance max_hp vit def max_hp mdef block_chance damage_reduction",
+        "scout": "critical_chance accuracy spd eva atk accuracy spd critical_chance eva",
+        "mage": "magic_penetration mana matk mdef critical_chance spd mana critical_chance magic_penetration",
+        "thorn": "mdef block_chance max_hp vit def max_hp mdef block_chance combat_hp_regen",
+        "phoenix": "matk mana vit combat_hp_regen spd mdef def atk mana",
+    }
+
     def register_outfit(code,title,role,tier):
         primary, extra, thresholds, text_pattern = outfit_roles[role]
         strength = dict(balance=5+5*tier, glass=20+12*tier, tank=50+10*tier,
@@ -34,7 +46,7 @@ init 2 python:
         stats = tuple(dict.fromkeys((primary+" "+extra).split()))
         profile = "outfit_"+role
         power_profiles[profile] = {k:primary.split().count(k)*10+5 for k in stats}
-        for slot,name,focus in zip(outfit_slots,names,primary.split()):
+        for slot,name,focus,second in zip(outfit_slots,names,primary.split(),outfit_secondary[role].split()):
             key = "gear_"+code+"_"+slot
             heavy = int(slot in ("body","legs","main_hand"))
             materials = (
@@ -47,7 +59,8 @@ init 2 python:
             row = dict(name=name+" · "+title, description=description, type="equipment",max_stack=1,
                 slot=slot,rarity=power_ranks[tier],affinities=(focus,),archetype_id=profile,
                 material_family=("leather","iron","steel","steel","steel")[tier],
-                allowed_stats=stats,allowed_effects=(),outfit=code,outfit_limit=(1,2,3,4,6)[tier],
+                allowed_stats=(focus,second),allowed_effects=(),outfit=code,
+                stat_limits={focus:(1,2,3,4,6)[tier], second:(1,1,2,2,3)[tier]},
                 icons={"small":"images/items/small/"+key+".webp"},value=(12,35,100,300,900)[tier],
                 availability={"allowed_sources":("craft","grant")},energy_cost=1+tier//2,time_cost=1+tier//2,
                 catalysts=("guardian_core","rune_shard"),forge_fee=(4,16,55,170,520)[tier])
@@ -92,3 +105,4 @@ init 3 python:
     register_outfit("storm", _("Буревестник"), "scout", 3)
     register_outfit("eclipse", _("Затмение"), "mage", 3)
     register_outfit("titan", _("Титан"), "tank", 4)
+    register_outfit("briar", _("Терновый рыцарь"), "thorn", 4)

@@ -140,6 +140,7 @@ screen forge_work_details(bench):
             $ stat_min,stat_max = power_counts[power_rank(item_id)][:2]
             $ fee = item_database[item_id].get("forge_fee",0)
             if fee:
+                $ stat_max = min(stat_max, len(item_database[item_id]["allowed_stats"]))
                 text _("Цена попытки · [fee] зол.") size 30 color "#FFE299"
             text _("Энергия [cost_energy] · [cost_hours] ч · сложность [difficulty] · до [stat_max] свойств") size 30
             text _("Отмена без затрат. При качестве до 30% материалы сгорают, основа остаётся.") size 28 color "#FFC1CF"
