@@ -85,29 +85,24 @@ init 5 python hide:
     encounter("depot_cult", "bus_depot", _("Ремонтный цех депо"), "cult_leader", "possessed_guard")
     encounter("depot_loop", "bus_depot", _("Внутренний зал депо"), "ghost_conductor", "ghost_passenger")
 
-# Dedicated plates take precedence over matching location art. No random variants.
+# Keep story encounter keys distinct from physical arena directories.
 define bus_arena_sources = {
-    "bus_forest": "forest_ritual",
-    "bus_mine": "guild_mine_tunnel",
+    "bus_forest": "forest",
+    "bus_mine": "guild_mine",
     "bus_greenhouse": "greenhouse",
     "bus_observatory": "observatory",
-    "bus_roof": "forest_bus_roof",
-    "bus_shelter": "orphanage_corridor",
-    "bus_depot": "old_depot_hall",
+    "bus_roof": "bus_roof",
+    "bus_shelter": "orphanage_yard",
+    "bus_depot": "old_depot",
     "bus_vishap": "vishap_lair",
 }
 
 init python:
     def bus_battle_art(kind):
-        plate = "images/locations/battle/{}.webp".format(kind)
-        if renpy.loadable(plate):
-            return plate
-        source = "images/locations/" + bus_arena_sources[kind]
-        if kind not in ("bus_mine", "bus_depot", "bus_vishap"):
-            period = source + "_" + game_calendar["time_of_day"] + ".webp"
-            if renpy.loadable(period):
-                return period
-        return source + ".webp"
+        arena = bus_arena_sources[kind]
+        if arena == "forest":
+            return battle_location_background(arena)
+        return "images/locations/battle/{0}/{0}.webp".format(arena)
 
 # Keep the combatants distinguishable while the art team supplies individual frames.
 define bus_role_symbols = {
