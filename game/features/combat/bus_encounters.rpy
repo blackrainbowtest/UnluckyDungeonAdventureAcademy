@@ -70,3 +70,17 @@ init 5 python hide:
         effect="fear", rage=3)
     encounter("shelter_shadows", "bus_shelter", _("Коридор приюта"),
               "shade_hound_alpha", "shade_hound", "shade_hound")
+
+    # Day 12: alternate encounters, never two sequential bosses.
+    foe("ghost_passenger", _("Призрачный пассажир"), "swift", (1,1), 5, 32, 14, 2, 8,
+        "echo_stone", _("Вытягивает ману прикосновением."), depth_hint=1, effect="drain")
+    foe("possessed_guard", _("Одержимый стражник"), "tank", (1,1), 5, 41, 15, 5, 6,
+        "iron_ore", _("Встаёт впереди и разбивает защиту."), effect="armor_break")
+    foe("cult_leader", _("Глава культа"), "caster", (1,1), 5, 54, 15, 4, 7,
+        "silver_wire", _("Кастует разряд из тыла. Шок лишает его возможности колдовать."),
+        magic_attack=18, spells=("shock",), mp=9, boss=True)
+    foe("ghost_conductor", _("Призрачный кондуктор"), "guardian", (2,2), 5, 53, 17, 5, 6,
+        "echo_stone", _("Перед тяжёлым ударом отмечает пассажира. Защитите цель."),
+        charged_attack=29, boss=True)
+    encounter("depot_cult", "bus_depot", _("Ремонтный цех депо"), "cult_leader", "possessed_guard")
+    encounter("depot_loop", "bus_depot", _("Внутренний зал депо"), "ghost_conductor", "ghost_passenger")
