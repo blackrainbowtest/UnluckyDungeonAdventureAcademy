@@ -19,6 +19,13 @@ image bus_syl worried = Transform("images/characters/sylvelle/sprites/sylvelle_w
 
 default bus_entry_paid = False
 
+init python:
+    # CODEX_2 supplies these channels in game/core/last_bus_audio.rpy.
+    def bus_sound(function, *args):
+        handler = getattr(renpy.store, function, None)
+        if callable(handler):
+            handler(*args)
+
 label last_bus:
     $ bus_entry_paid = False
     if not bus_ready() or world_state["current_location"]!=bus_episodes[bus_day][0] or (bus_day==14 and not forest_bus_running()):
@@ -29,7 +36,9 @@ label last_bus:
     window auto
     call expression "last_bus_"+str(bus_day)
     if _return=="retry":
+        $ bus_sound("bus_audio_end")
         jump academy_location
+    $ bus_sound("bus_audio_end")
     $ quest_event("episode",bus_episodes[bus_day][0])
     $ quest_claim(bus_id())
     if not quest_completed(bus_id()):
@@ -78,8 +87,10 @@ label bus_fight(pack, arena="cave"):
         if not pay_expedition(2, field=True):
             return "retry"
         $ bus_entry_paid = True
+    $ bus_sound("bus_scene_end")
     $ squad_begin_expedition()
     call dungeon_combat(pack[0],difficulty=2,support=pack[1:],background_kind=arena,roster=bus_party(), reward_kind="story")
+    $ bus_sound("bus_audio_end")
     if _return!="victory":
         if player["hp"]<=0:
             $ change_player_hp(1-player["hp"])
@@ -144,8 +155,11 @@ label last_bus_6:
         $ bus_flags["watch"] = True
         "Найра вздрагивает во сне. Под веткой отпечатался свежий след сапога. Носком к дереву." id last_bus_6_b75d85cd
     scene expression location_backdrop("images/locations/ritual_tree.webp", _("Засада на дереве с видом на поляну"))
+    $ bus_sound("bus_cue", "branches")
     "Из клетки вырываются мотыльки. Внизу кто-то шепчет «Найтшейд». Найра едва не отзывается." id last_bus_6_bd88a59b
     scene expression location_backdrop("images/locations/forest_ritual.webp",_("Поляна обряда"))
+    $ bus_sound("bus_cue", "ritual")
+    $ bus_sound("bus_score", "alarm")
     "Из-под соседнего капюшона высовывается рука. Два пальца у запястья. Старый знак разведчиков — свой."
     if "momo" in squad_members:
         momo "Видишь клетку? Защёлка снаружи. Их сюда привезли."
@@ -231,6 +245,7 @@ label last_bus_7:
     nyra "Бранн, вы же сами всех пересчитали." id c1_headcount
     brann "Я тут старшим двадцать лет. Труба впервые стучит в ответ." id c1_listen
     ironclad "Дай сюда. На голой трубе эхо за второй удар сойдёт. Прижми рукавицу к стыку."
+    $ bus_sound("bus_cue", "reply")
     "Айронклад отбивает три коротких. Бранн зажимает трубу обеими ладонями. Из глубины прилетает четвёртый."
     brann "Это я придумал. Четвёртый значит «ждите меня». Ребятам из старой смены всё часы переводил, чтоб не опаздывали."
     ironclad "А их кто-нибудь ждал?"
@@ -288,6 +303,9 @@ label last_bus_8:
 
 label last_bus_9:
     scene expression location_backdrop("images/locations/forest_bus_roof.webp", _("Крыша движущегося автобуса"))
+    $ bus_sound("bus_cue", "roof")
+    $ bus_sound("bus_cue", "wind")
+    $ bus_sound("bus_score", "chase")
     show expression Transform("images/characters/blacktail_heavy/sprites/combat/blacktail_heavy_combat.webp", xysize=(850,990), fit="contain", xanchor=0.5, yanchor=1.0, xpos=1920, ypos=1200) as blacktail_heavy
     show expression Transform("images/characters/blacktail_scout/sprites/combat/blacktail_scout_combat.webp", xysize=(850,925), fit="contain", xanchor=0.5, yanchor=1.0, xpos=1150, ypos=1200) as blacktail_scout
     show expression Transform("images/characters/blacktail_assassin/sprites/combat/blacktail_assassin_combat.webp", xysize=(850,740), fit="contain", xanchor=0.5, yanchor=1.0, xpos=465, ypos=1200) as blacktail_assassin
@@ -339,6 +357,8 @@ label last_bus_10:
         hide bus_riot
     morvel "Три глотка. Три чужие памяти. Если увидишь себя в окне — не открывай."
     scene forest_bus_interior
+    $ bus_sound("bus_cue", "brakes")
+    $ bus_sound("bus_score", "crash")
     $ bus_views = []
     while len(bus_views)<3:
         menu:
@@ -358,6 +378,7 @@ label last_bus_10:
                 scene expression location_backdrop("images/locations/nine_bells.webp", _("Зал девяти колоколов"))
                 "Девять медных колоколов принимают на себя горячее дыхание. Свод шахты останавливается в ладони от крыши."
                 scene forest_bus_interior
+    $ bus_sound("bus_score", "silence")
     show bus_syl surprised at partner_position
     menu:
         "Кто удержал свод?"
@@ -415,6 +436,7 @@ label last_bus_11:
             $ bus_flags["bells"] = True
         "Разбить колокол и увести стаю на звон":
             scene expression location_backdrop("images/locations/orphanage_yard.webp", _("Двор приюта"))
+            $ bus_sound("bus_cue", "shelter")
             "Из-под кроватей вылезают щенки. Их мать уводит стаю за ворота. По потолку ползёт трещина."
     scene expression location_backdrop("images/locations/orphanage.webp",_("Спальня приюта"))
     $ nyra_meet_character("nami")
@@ -436,6 +458,7 @@ label last_bus_11:
 
 label last_bus_12:
     scene expression location_backdrop("images/locations/old_depot.webp",_("Депо"))
+    $ bus_sound("bus_cue", "depot")
     menu:
         "Сменить караул в робе культиста" if bus_flags.get("robe"):
             scene expression location_backdrop("images/locations/old_depot_hall.webp", _("Внутренний зал старого депо"))
@@ -559,6 +582,7 @@ label last_bus_14:
     if bus_flags.get("loop"):
         nyra "Ждём третьего круга… Сейчас!"
     scene expression location_backdrop("images/locations/vishap_lair.webp", _("Логово Вишапа с местом под босса 3×3"))
+    $ bus_sound("bus_score", "vishap")
     show bus_riot warning at partner_position
     "В стене открывается золотой глаз. По зрачку, как по чёрному озеру, плывёт отражение автобуса."
     "Вишап делает первый за четырнадцать лет вдох. Над головой одновременно подпрыгивают девять тяжёлых языков."
@@ -568,21 +592,27 @@ label last_bus_14:
     call bus_fight(bus_packs["vishap"],"boss_room")
     if _return=="retry":
         return "retry"
+    $ bus_sound("bus_cue", "vault")
     "Вишап поднимается. С потолка сыплется щебень. В открытых дверях видна рука кондуктора. Он вышел первым, чтобы держать дверь для остальных."
     if patrol_reunion:
         nyra "У окна ещё одно место. Идите, я подержу." id last_bus_14_eb93c3f7
         "Кондуктор смотрит на пробитый полумесяц и впервые за четырнадцать лет отпускает поручень."
+    $ bus_sound("bus_score", "silence")
     nyra "Вы себя не посчитали." id last_bus_14_d8815717
     menu:
         "Перенести вес свода на колокола и отпустить Вишапа" if bus_flags.get("bells"):
             $ bus_flags["ending"] = "flight"
+            $ bus_sound("bus_score", "flight")
             scene expression location_backdrop("images/locations/academy_epilogue_dawn.webp", _("Академия на рассвете после финала"))
+            $ bus_sound("bus_cue", "nine")
             "Девять нот сливаются в одну. Дракон впервые расправляет спину. На рассвете его тень скользит по окнам академии."
         "Дать семьям проститься с пассажирами" if bus_flags.get("farewell"):
             $ bus_flags["ending"] = "farewell"
+            $ bus_sound("bus_score", "farewell")
             "Мама дышит на стекло. С той стороны появляются два кошачьих ушка и кривые усы. Риот дорисовывает хвост. Медная нить распускается."
         "Обрушить шахту за последним автобусом":
             $ bus_flags["ending"] = "collapse"
+            $ bus_sound("bus_score", "collapse")
             scene expression location_backdrop("images/locations/mine_collapse.webp", _("Разрушенная шахта для ветки обрушения"))
             "Найра перерезает трос. Пыль догоняет автобус у ворот. Дороги под гору больше нет."
     call bus_aftermath from c3_aftermath_return
