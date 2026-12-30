@@ -120,6 +120,8 @@ init python:
         if location in ("academy_hall", "dining_hall") and guild_can_register():
             activities.append(("guild_first_invitation", _("Пойти с Аурелией в гильдию"), Jump("guild_late_registration")))
         bus_actions(location, activities)
+        if after_class_options(location):
+            activities.append(("after_class", _("После занятий"), Jump("after_class")))
         return activities
 
 screen academy_activity_buttons(guests):
@@ -173,7 +175,7 @@ screen academy_activity_buttons(guests):
 screen academy_interaction_tile(button_id, title, activity, size, guided=False, icon_id=None, show_lock=False):
     $ art_id = "academy_order" if button_id == "academy_route_order" else (icon_id or button_id)
     $ art_id = {"ironclad_visit": "ironclad_talk"}.get(art_id, art_id)
-    $ path = action_icon_path(art_id)
+    $ path = "images/ui/hud/hud_icon_contacts.webp" if button_id == "after_class" else action_icon_path(art_id)
     $ label = renpy.translate_string(title)
     $ tile_frame = nyra_creation_art + "portraits/slot_empty.webp"
     $ tile_tint = TintMatrix("#A1E6BE") if guided else IdentityMatrix()

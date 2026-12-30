@@ -38,10 +38,8 @@ label ironclad_menu:
                 $ calendar_advance_hour()
                 show screen character_relationship("ironclad")
                 window auto
-                if favored:
-                    ironclad "Ого! Хороший материал. Покажу ребятам, как он ведёт себя под молотом. Буду у тебя в долгу."
-                else:
-                    ironclad "Подойдёт. Оставлю у горна, пригодится на следующем занятии."
+                $ forge_response = renpy.translate_string(after_cycle(("ore", favored), forge_thanks[favored]))
+                ironclad "[forge_response]"
         "Угостить едой" if character_can_act("ironclad", "gift"):
             jump ironclad_food_gift
         "О персонаже":

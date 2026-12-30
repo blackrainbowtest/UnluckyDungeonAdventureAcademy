@@ -26,7 +26,12 @@ init python:
                               else _("Спасибо за честность. Попробуем что-нибудь другое."))
         else:
             state["reply"] = social_topics[npc_id][state["topic"]][4 + answer]
-        points = 3 if answer == 0 else 0
+        token = (npc_id, state["topic"], state.get("dish"))
+        points = 3 if answer == 0 and token not in social_rewards else 0
+        if points:
+            social_rewards.add(token)
+        if not state.get("dish"):
+            social_previous[npc_id] = state["topic"]
         if npc_id == "momo":
             momo_change_friendship("chat", points)
         else:
@@ -61,7 +66,10 @@ screen social_dialogue(npc_id, encounter=False, dish=None):
     modal True
     zorder 158
     default state = {"dish": dish, "topic": None}
-    default opening_topic = renpy.random.randrange(2)
+    default opening_topic = social_opening(npc_id)
+    default greeting = social_visit_line(npc_id, False)
+    default goodbye = social_visit_line(npc_id, True)
+    on "show" action SetDict(social_visits_count, npc_id, social_visits_count.get(npc_id, 0) + 1)
     default order = renpy.random.choice(((0, 1), (1, 0)))
     $ close = Return(False) if encounter else Hide("social_dialogue")
     $ topic = state["topic"]
@@ -90,7 +98,7 @@ screen social_dialogue(npc_id, encounter=False, dish=None):
             spacing 30
             if reply:
                 text renpy.translate_string(reply) id "social_reply" size 48 color "#FFF1C1"
-                textbutton _("До встречи!") id "social_close" style "modal_action_button" xfill True action close
+                textbutton renpy.translate_string(goodbye) id "social_close" style "modal_action_button" xfill True action close
             elif dish and not tasted:
                 text _("У меня есть кое-что вкусное. Попробуешь?") size 48 color "#FFF1C1"
                 text renpy.translate_string(item_database[dish]["name"]) size 44 color "#FFD990"
@@ -107,14 +115,22 @@ screen social_dialogue(npc_id, encounter=False, dish=None):
                         xfill True
                         action Function(social_answer, npc_id, state, answer)
             elif encounter:
-                text _("Найра, есть минутка?") size 48 color "#FFF1C1"
+                text renpy.translate_string(greeting) size 48 color "#FFF1C1"
                 textbutton _("Давай поговорим") id "social_accept" style "modal_primary_button" xfill True action SetDict(state, "topic", opening_topic)
                 textbutton _("Не сейчас") id "social_decline" style "modal_action_button" xfill True action close
             else:
-                text _("О чём поговорим?") size 48 color "#FFF1C1"
-                for index, line in enumerate(lines):
-                    textbutton renpy.translate_string(line[0]):
-                        id ("social_topic_" + str(index))
-                        style "modal_action_button"
-                        xfill True
-                        action SetDict(state, "topic", index)
+                text renpy.translate_string(greeting) size 48 color "#FFF1C1"
+                viewport:
+                    xysize (1190, 580)
+                    mousewheel True
+                    draggable True
+                    scrollbars "vertical"
+                    vbox:
+                        xsize 1120
+                        spacing 12
+                        for index, line in enumerate(lines):
+                            textbutton renpy.translate_string(line[0]):
+                                id ("social_topic_" + str(index))
+                                style "modal_action_button"
+                                xfill True
+                                action SetDict(state, "topic", index)

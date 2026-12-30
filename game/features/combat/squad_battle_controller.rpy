@@ -19,8 +19,10 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
     $ action_cue("boss" if background_kind == "boss_room" or monster_id in ("forest_queen", "vishap") else "start", "result_fx")
     $ battle_pulse(squad_battle)
     show screen squad_battle_scene(squad_battle)
+    $ trail_comment("start", squad_battle)
     window hide None
     while not squad_battle.result():
+        $ trail_hp = {u["key"]: u["hp"] for u in squad_battle.living("ally")}
         if squad_battle.units[squad_battle.actor]["side"] == "ally":
             $ squad_battle.prepare_actor()
             if not any(squad_battle.actions_left(pool) for pool in squad_action_base):
@@ -59,6 +61,8 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
                 $ combat_impact_fx(squad_battle.visual)
             $ monster_reaction_fx(squad_battle, squad_battle.visual)
             $ renpy.pause(squad_battle.visual["hold"], hard=True, checkpoint=False)
+        if any(u["hp"] > trail_hp.get(u["key"], u["hp"]) for u in squad_battle.living("ally")):
+            $ trail_comment("heal", squad_battle)
         $ squad_battle.visual = None
         if squad_turn_used:
             $ squad_battle.update_actor()
@@ -83,6 +87,8 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
     hide screen squad_battle_scene
     hide screen squad_battle_backdrop
     $ quick_menu = squad_previous_quick_menu
+    if squad_outcome in ("victory", "defeated"):
+        $ trail_comment(squad_outcome, squad_battle)
     $ squad_battle = None
     window auto
     if squad_outcome == "defeated" and background_kind != "boss_room" and dungeon_try_emergency_dash():
