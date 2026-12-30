@@ -581,12 +581,6 @@ label last_bus_14:
             scene expression location_backdrop("images/locations/mine_collapse.webp", _("Разрушенная шахта для ветки обрушения"))
             "Найра перерезает трос. Пыль догоняет автобус у ворот. Дороги под гору больше нет."
     call bus_aftermath from c3_aftermath_return
-    $ world_state["current_location"] = "dormitory_5"
-    scene expression location_backdrop("images/locations/nyra_room.webp",_("Комната Найры"))
-    "Вечером Аурелия раскрывает «Чуткую нить». Между страниц лежит свежий билет. Детским почерком выведено «Спасибо, что подержали дверь»."
-    nyra "Момо, ты чего плачешь?"
-    momo "У меня ветка в глаз попала."
-    nyra "Мы в комнате."
-    momo "Очень длинная ветка."
+    call bus_epilogue from c3_epilogue_return
     centered "Глава I\nПоследний рейс завершён"
     return
