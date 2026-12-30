@@ -1,4 +1,5 @@
 # Риот — neutral happy playful stern warning worried.
+# Боевые позы Риот — combat и 25 вариантов в sprites/combat, загружаются из имён WebP.
 # Сильвиэль — neutral smirk playful surprised explaining worried.
 init python:
     def chapter_contact(key, name, speaker, description, details, likes, dislikes, replies):

@@ -392,6 +392,8 @@ init python:
                     self.add_effect(recipient, effect)
                 else:
                     self.change(recipient, "hp", hp_change)
+            if passive == "riot_mark":
+                self.riot_mark_triggered = True
             name = renpy.translate_string(combat_passives[actor_key][passive][0])
             self.feedback += " " + dungeon_combat_note(_("Срабатывает «{name}»."), name=name)
 
