@@ -355,12 +355,52 @@ init -69 python:
             }
         }
         if (u_bind.w > 0.) {
-            vec2 p = (uv-vec2(.68,.56))*vec2(1.,.9);
-            float shield = ud_line(max(abs(p.x)-.066, max(-p.y-.067, p.y+.59*abs(p.x)-.091)),.005);
-            float crack = ud_line(p.x-.012*sin(p.y*87.),.004)*step(abs(p.y),.075);
-            float mark = max(shield,crack);
-            c = mix(c,vec3(1.,.56,.21),mark);
-            a = mix(a,1.,mark);
+            float cycle = fract((mod(u_time,3.)+u_mask_seed)/3.);
+            vec2 p = (uv-vec2(.727,.51+.009*sin(cycle*6.2831853)))/.081;
+            if (abs(p.x)<3. && p.y> -1.6 && p.y<4.6) {
+                float age = fract(cycle*2.);
+                float impact = smoothstep(.0,.09,age)*(1.-smoothstep(.11,.48,age));
+                // Both pieces separate along the same jagged seam.
+                float seam = .18-.42*p.y+.97*clamp(p.y+.32,0.,.42)-.38;
+                float split = p.x-seam;
+                float gap = .055+.107*impact;
+                vec2 q = vec2(p.x-sign(split)*gap,p.y);
+                float x = abs(q.x);
+                float edge = max(x-.87,max(-q.y-1.05+.31*x,q.y+.52*x+.48*x*x-1.16));
+                float cut = abs(split)-gap;
+                float d = max(edge,-cut);
+                float glow = (1.-smoothstep(.0,.32,d))*(.25+.48*impact);
+                c = mix(c,vec3(1.,.24,.025),glow);
+                a = mix(a,1.,glow);
+                float plate = 1.-smoothstep(-.02,.028,d);
+                float shine = 1.-smoothstep(.0,.35,abs(q.y+.51*q.x+.35));
+                vec3 steel = mix(vec3(.13,.15,.23),vec3(.57,.64,.74),
+                    .28+.23*sign(-q.x)+.44*shine);
+                vec3 brass = mix(vec3(.77,.29,.045),vec3(1.,.86,.47),
+                    clamp(.48-.31*q.y+.19*shine,0.,1.));
+                vec3 metal = mix(steel,brass,smoothstep(-.16,-.12,edge));
+                metal = mix(metal,vec3(1.,.43+.39*impact,.11),
+                    1.-smoothstep(.025,.10+.13*impact,cut));
+                c = mix(c,metal,plate);
+                a = mix(a,1.,plate);
+                // Shards spin outward and accelerate down under gravity.
+                for (int i=0; i<7; i++) {
+                    float k = float(i);
+                    float seed = ud_hash(vec2(k,3.));
+                    float h = clamp((age-.045*k)*1.44,0.,1.);
+                    float side = mod(k,2.)*2.-1.;
+                    vec2 v = p-vec2(side*(.18+h*(.6+seed*1.9)),
+                        .18+.68*seed+4.5*h*h-(1.+seed*2.)*h);
+                    float spin = 7.*seed+side*h*8.;
+                    v = mat2(cos(spin),sin(spin),-sin(spin),cos(spin))*v;
+                    float chip = max(abs(v.x)+.43*v.y,-v.y*.57);
+                    float size = .045+.08*seed;
+                    float opacity = (1.-smoothstep(size,size+.04,chip))
+                        *smoothstep(.0,.06,h)*(1.-smoothstep(.63,.96,h));
+                    c = mix(c,mix(brass,vec3(1.,.93,.69),step(0.,v.x)),opacity);
+                    a = mix(a,1.,opacity);
+                }
+            }
         }
         // Stun and daze share the head anchor and orbit. Stun takes priority.
         if (u_marks.x + u_marks.y > 0. && abs(uv.y-u_halo.y) < .14) {
