@@ -16,6 +16,8 @@ init python:
         if not profile[group][affinity]:
             group = "replies"
         variants = profile[group][affinity]
+        if npc_id == "embertail":
+            variants += ember_food_extra[affinity]
         key = (npc_id, group, affinity)
         previous, pending = character_reply_queues.get(key, (None, ()))
         if not pending:
