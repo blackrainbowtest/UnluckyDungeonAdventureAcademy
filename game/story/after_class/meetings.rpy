@@ -22,3 +22,9 @@ label after_class:
                 $ after_class_seen.add(after_choice)
             $ exit_scene_sprites()
     jump academy_location
+
+init python:
+    def after_cycle(key, lines):
+        index = after_class_memory.get(key, 0)
+        after_class_memory[key] = (index + 1) % len(lines)
+        return lines[index]
