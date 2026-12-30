@@ -98,6 +98,18 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                 ]
                 use inventory_control_caption("tab_" + category, title, 31 if touch else 28, "inventory_tab_button_text")
 
+    if manageable and storage_here() and not batch:
+        textbutton _("Ресурсы на склад"):
+            id "inventory_store_resources"
+            style "inventory_action_button"
+            text_size (31 if touch else 28)
+            xpos (panel_width - grid_x)
+            xanchor 1.0
+            ypos (226 if touch else 219)
+            ysize (82 if touch else 68)
+            sensitive (not selected_stack and bool(storage_resources()))
+            action Function(store_resources, sheet)
+
     if batch:
         hbox:
             pos (grid_x,panel_height-139)

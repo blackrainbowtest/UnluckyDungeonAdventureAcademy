@@ -217,14 +217,15 @@ init python:
         cells = max(columns, occupied + 1, last)
         return min(max(inventory_capacity(category), last), ((cells + columns - 1) // columns) * columns)
 
+    def inventory_sort_key(stack, field):
+        name = renpy.translate_string(item_database.get(stack[0], {}).get("name", stack[0])).casefold()
+        name = name.replace("ё", "е\uffff")
+        value = {"name": name, "price": academy_item_value(stack[0]), "quantity": stack[1]}[field]
+        return value, name, stack[0]
+
     def inventory_sort(category, field, descending):
         slots = inventory["slots"][category]
-        def key(stack):
-            name = renpy.translate_string(item_database.get(stack[0], {}).get("name", stack[0])).casefold()
-            name = name.replace("ё", "е\uffff")
-            value = {"name": name, "price": academy_item_value(stack[0]), "quantity": stack[1]}[field]
-            return value, name, stack[0]
-        slots[:] = sorted((stack for stack in slots if stack), key=key, reverse=descending)
+        slots[:] = sorted((stack for stack in slots if stack), key=lambda stack: inventory_sort_key(stack, field), reverse=descending)
         renpy.retain_after_load()
 
     def inventory_ingredient_portions(item_id):
