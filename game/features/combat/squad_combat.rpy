@@ -855,7 +855,7 @@ init python:
                 self.experience_paid = True
                 earned = sum(u["data"].get("xp",training_victory_xp) for u in self.units.values()
                              if u["side"]=="enemy" and u["hp"]==0)
-                companion_gain(allies,earned)
+                notify_catchup(companion_gain(allies, earned, player["level"]))
                 if earned:
                     trained = [k for k in allies if self.units[k].get("took_damage")]
                     companion_gain(trained,max(1,earned//10))

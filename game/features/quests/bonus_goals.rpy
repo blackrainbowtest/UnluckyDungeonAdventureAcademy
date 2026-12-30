@@ -53,6 +53,7 @@ init python:
         if run["state"]!="claimed" or run.get("bonus_paid"):
             return
         run["bonus_paid"] = True
+        total_xp = 0
         earned = False
         for i,offer in enumerate(run.get("rewards",{}).get("bonus",())):
             if run.get("bonus_counts",{}).get(i,0)<offer["required"]:
@@ -61,9 +62,10 @@ init python:
             reward = offer["reward"]
             inventory_gain_gold(reward["gold"])
             xp,points = gain_player_exp(reward["xp"])
-            companion_gain(squad_members,xp)
+            total_xp += xp
             notify_player_level(points)
             for key,count in reward["items"].items():
                 quest_pending_bonus[key] = quest_pending_bonus.get(key,0)+count
         if earned:
             quest_collect_bonus()
+        return total_xp

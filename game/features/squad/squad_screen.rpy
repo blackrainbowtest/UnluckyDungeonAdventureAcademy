@@ -431,6 +431,10 @@ screen growth_body(owner,open_skills=False):
         hbox:
             spacing 32
             text role_summary(role) size 32 color "#FFD992"
+            if owner != "nyra":
+                $ rate_now = catchup_rate(level, player["level"])
+                $ last_bonus = record.get("last_catchup", (0,0,0))
+                text renpy.translate_string(_("Опыт +{}% · последняя награда {} (+{} за разницу ур. {})")).format(rate_now, last_bonus[0]+last_bonus[1],last_bonus[1],last_bonus[2]) size 25 color "#A9EDC2" substitute False
             if example:
                 text renpy.translate_string(_("Физ. удар · {}")).format(encyclopedia_name(last_studied_stats)) size 28 color "#A9EDC2" substitute False
         hbox:

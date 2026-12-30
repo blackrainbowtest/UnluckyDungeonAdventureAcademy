@@ -314,9 +314,10 @@ init python:
         for item, amount in items.items():
             inventory_add(item, amount,source="quest",instance=rewards.get("instances",{}).get(item))
         inventory_gain_gold(rewards.get("gold", 0))
+        reference = player["level"]
         earned_xp, points = gain_player_exp(rewards.get("xp", 0))
-        companion_gain(squad_members,earned_xp)
-        quest_pay_bonus(quest_current(quest_id))
+        bonus_xp = quest_pay_bonus(quest_current(quest_id)) or 0
+        bonuses = companion_gain(squad_members, earned_xp + bonus_xp, reference)
         notify_player_level(points)
         for dish in rewards.get("recipes", ()):
             kitchen_learned_recipes[dish] = True
@@ -329,3 +330,4 @@ init python:
         quest_refresh_clock()
         renpy.retain_after_load()
         renpy.notify(_("Награда получена."))
+        notify_catchup(bonuses)
