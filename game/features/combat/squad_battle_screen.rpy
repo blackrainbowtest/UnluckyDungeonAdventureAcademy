@@ -44,14 +44,8 @@ init python:
         visual = None if resting else sequence
         if unit["side"] == "ally":
             pose = combat_pose(visual, unit)
-            if unit["entity"] == "riot" and unit["hp"] and not sequence and battle.result() == "victory":
+            if unit["entity"] in ("riot", "lirissa") and unit["hp"] and not sequence and battle.result() == "victory":
                 pose = "combat_victory"
-            if unit["entity"] == "lirissa" and not character_has_sprite("lirissa", pose):
-                owner = unit["entity"]
-                fallback = "worried" if pose in ("combat_hurt","combat_defeated") else "neutral"
-                if pose in ("combat_attack","combat_fast_attack","combat_heavy_attack","combat_critical","combat_cast_magic","combat_skill"):
-                    fallback = "ice"
-                pose = "combat" if character_has_sprite(owner,"combat") else fallback
             if unit["entity"] == "embertail" and not character_has_sprite("embertail", pose):
                 pose = "combat_attack" if pose in ("combat_fast_attack", "combat_heavy_attack", "combat_critical", "combat_cast_magic") else "combat"
             if unit["entity"] == "aurelia" and not character_sprite_path("aurelia",pose):
@@ -933,7 +927,7 @@ init python:
                     forgebreaker="skill",potion_hp="heal",potion_mp="buff",inventory_use="buff")
                 if action in ("normal","quick","heavy") and "critical" in visual["reactions"].values():
                     return "combat_critical"
-                if key == "riot" and visual.get("riot_mark"):
+                if (key == "riot" and visual.get("riot_mark")) or (key == "lirissa" and visual.get("lirissa_wall")):
                     return "combat_skill"
                 if action in combat_throws:
                     return "combat_attack"
@@ -942,7 +936,7 @@ init python:
             reaction = visual["reactions"].get(key)
             if visual["impact"] and reaction in ("hit","critical","block","evade"):
                 return "combat_"+dict(hit="hurt",critical="hurt",block="defend",evade="dodge")[reaction]
-        if key == "riot":
+        if key in ("riot", "lirissa"):
             for effect, pose in (("sleep", "combat_sleep"), ("silence", "combat_silenced")):
                 if effect in unit["effects"]:
                     return pose

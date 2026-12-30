@@ -1,5 +1,6 @@
 # Лирисса · neutral (скрещённые руки), ice (снежинка), light (огонёк)
 # angry, worried, embarrassed, smile, thinking, laughing
+# Боевые позы · 26 WebP в sprites/combat, combat_skill — «Ледяной заслон».
 define -10 lirissa_name = _("Лирисса")
 define lirissa = Character(lirissa_name, image="lirissa", color="#90CBFF")
 

@@ -56,6 +56,7 @@ init python:
 
     def squad_resolve_visual(battle, command=None):
         battle.riot_mark_triggered = False
+        battle.lirissa_wall_triggered = False
         # Only the script loop invokes this. Screens consume the completed resolution.
         # Resolve before durability loss can break the weapon on this hit.
         family = strike_family(battle.units[battle.actor])
@@ -137,7 +138,8 @@ init python:
             hold = battle_visual_timing["feedback"]
         ally_hit = any(stat == "hp" and delta < 0 and battle.units[key]["side"] == "ally"
                        for key, stat, delta in changes)
-        battle.visual = dict(actor=actor, riot_mark=battle.riot_mark_triggered, action=command[0] if command else action, target=target, before=before, before_pose=before_pose, impact=False,
+        battle.visual = dict(actor=actor, riot_mark=battle.riot_mark_triggered, lirissa_wall=battle.lirissa_wall_triggered,
+            action=command[0] if command else action, target=target, before=before, before_pose=before_pose, impact=False,
                              support=support, resolved=action,
                              approach=approach, hold=hold, windup=windup, strike=strike, result=result,
                              contact=bool(approach and result not in ("miss","evade")),

@@ -373,6 +373,7 @@ init python:
                 barrier = max(1, self.stat(actor, "matk") // 2)
                 if protected.get("barrier", 0) < barrier and combat_passive_roll(actor_key, passive):
                     protected["barrier"] = barrier
+                    self.lirissa_wall_triggered = True
                     self.feedback += " " + dungeon_combat_note(_("Ледяной заслон · {name} +{amount}"), name=protected["name"], amount=barrier)
                 return
             elif ability_effect == "rally":
