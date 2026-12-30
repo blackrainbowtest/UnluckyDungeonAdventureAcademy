@@ -23,6 +23,8 @@ init python:
     import re
 
     def battle_location_background(kind):
+        if kind in bus_arena_sources:
+            return bus_battle_art(kind)
         if not kind:
             return None
         prefix = "images/locations/battle/{}/".format(kind)
