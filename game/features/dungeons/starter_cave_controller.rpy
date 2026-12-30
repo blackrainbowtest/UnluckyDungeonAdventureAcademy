@@ -90,7 +90,16 @@ label starter_cave_explore:
                 call start_lockpicking(cave_target,"common",_("Запертая дверь"),starter_cave_state["locks"], is_door=True)
                 $ door_active = False
             elif _return == "force":
+                $ door_hp_before = player["hp"]
                 $ cave_force_door(cave_target)
+                if player["hp"] < door_hp_before:
+                    $ door_loss = door_hp_before - player["hp"]
+                    nyra "Ай! Ещё и заноза… (−[door_loss] HP)" id cave_door_splinter
+                    if not player["hp"]:
+                        if dungeon_try_emergency_dash():
+                            "[dungeon_dash_message!t]"
+                            jump starter_cave_exit
+                        jump starter_cave_defeat
             else:
                 $ door_active = False
         if cave_door_locked(cave_target):

@@ -141,3 +141,22 @@ testcase dungeon_control_safety:
     assert eval len(dungeon_wounded())==2
     click id "expedition_accept"
     advance until id "squad_menu_attack" timeout 15
+
+testcase cave_door_recoil_check:
+    run SetVariable("training_permit", True)
+    run Function(calendar_start_day, 3, 1)
+    run Function(calendar_set_hour, 12)
+    python:
+        assert starter_cave_enter()
+        rooms = starter_cave_current_rooms()
+        door = next(iter(rooms[starter_cave_state["room"]]["links"].values()))
+        damage = max(1, player_stat_value("atk"))
+        rooms[door].update(locked_door=True, door_atk=1, door_hp=2*damage)
+        hp_before = player["hp"]
+        assert cave_door_locked(door)
+        assert not cave_force_door(door)
+        assert player["hp"] == hp_before - (damage+1)//2
+        assert cave_door_hp(door)[0] == damage
+        assert cave_force_door(door)
+        assert player["hp"] == hp_before - (damage+1)//2
+        assert not cave_door_locked(door)
