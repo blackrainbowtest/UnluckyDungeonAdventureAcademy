@@ -25,6 +25,6 @@ label after_class:
 
 init python:
     def after_cycle(key, lines):
-        index = after_class_memory.get(key, 0)
+        index = after_class_memory.get(key, 0) % len(lines)
         after_class_memory[key] = (index + 1) % len(lines)
         return lines[index]
