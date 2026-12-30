@@ -1,18 +1,18 @@
-# School, six spells in ascending cost order, associated status.
+# Keep indices 0–5 stable for saved spell ranks. The last row contains blessings.
 define arcana = {
-    "dark": (_("Тьма"), "fear", ("Теневой шип","Ночная регенерация","Лунный серп","Мощь бездны","Чёрное солнце","Затмение")),
-    "light": (_("Свет"), "blind", ("Искра зари","Свет исцеления","Чистый свет","Святой покров","Звёздный дождь","Рассвет")),
-    "earth": (_("Земля"), "armor_break", ("Каменный зуб","Живые корни","Базальтовый кулак","Каменная броня","Оползень","Землетрясение")),
-    "fire": (_("Огонь"), "burn", ("Фаербол","Тепло очага","Взрыв углей","Пламенный дух","Огненный торнадо","Метеорит")),
-    "water": (_("Вода"), "wet", ("Водяная плеть","Целебный ручей","Прилив","Покров прилива","Гейзер","Цунами")),
-    "ice": (_("Лёд"), "slow", ("Сосулька","Снежный бальзам","Хрустальное копьё","Ледяной щит","Метель","Сердце зимы")),
-    "lightning": (_("Молния"), "shock", ("Разряд","Импульс жизни","Громовой удар","Ускорение","Грозовой фронт","Кара небес")),
-    "wind": (_("Воздух"), "daze", ("Порыв","Второе дыхание","Резонанс","Попутный ветер","Смерч","Глаз бури")),
+    "dark": (_("Тьма"), "fear", ("Теневой шип","Ночная регенерация","Лунный серп","Мощь бездны","Чёрное солнце","Затмение","Шаг сквозь тень","Ночная охота","Клинок мрака")),
+    "light": (_("Свет"), "blind", ("Искра зари","Свет исцеления","Чистый свет","Святой покров","Звёздный дождь","Рассвет","Ореол веры","Доспех зари","Голос солнца")),
+    "earth": (_("Земля"), "armor_break", ("Каменный зуб","Живые корни","Базальтовый кулак","Каменная броня","Оползень","Землетрясение","Печать гранита","Сила недр","Стена из скал")),
+    "fire": (_("Огонь"), "burn", ("Фаербол","Тепло очага","Взрыв углей","Пламенный дух","Огненный торнадо","Метеорит","Жар погони","Сердце пламени","Панцирь из углей")),
+    "water": (_("Вода"), "wet", ("Водяная плеть","Целебный ручей","Прилив","Покров прилива","Гейзер","Цунами","Скользкая рябь","Быстрина","Песнь глубин")),
+    "ice": (_("Лёд"), "slow", ("Сосулька","Снежный бальзам","Хрустальное копьё","Ледяной щит","Метель","Сердце зимы","Инеевый панцирь","Зеркало льда","Морозная кромка")),
+    "lightning": (_("Молния"), "shock", ("Разряд","Импульс жизни","Громовой удар","Ускорение","Грозовой фронт","Кара небес","Заряд клинка","Шаг разряда","Сила грозы")),
+    "wind": (_("Воздух"), "daze", ("Порыв","Второе дыхание","Резонанс","Попутный ветер","Смерч","Глаз бури","Крылья ветра","Режущий вихрь","Стена ветра")),
 }
 define arcana_native = {"riot":"lightning","lirissa":"ice","nyra":"dark","momo":"earth","aurelia":"light","ironclad":"fire","embertail":"fire","morvel":"dark","liriel":"wind","director":"light"}
-define spell_costs = (6,9,12,14,18,24)
-define spell_power = (72,95,120,94,149,188)
-define spell_chances = (0,20,25,70,35,45)
+define spell_costs = (6,9,12,14,18,24,10,12,16)
+define spell_power = (72,95,120,94,149,188,78,88,102)
+define spell_chances = (0,20,25,70,35,45,0,0,0)
 default arcana_focus = {}
 
 init python:
@@ -23,7 +23,7 @@ init python:
         return "spell_{}_{}_{}".format(owner,school,index)
 
     def growth_skills(owner):
-        return list(combat_passives[owner])+[spell_key(owner,k,i) for k in arcana for i in range(6)]
+        return list(combat_passives[owner])+[spell_key(owner,k,i) for k in arcana for i in range(len(arcana[k][2]))]
 
     def spell_rank(owner,school,index):
         return 1+character_skill_ranks.get(spell_key(owner,school,index),0)
@@ -45,6 +45,16 @@ init python:
 # The rank key remains (owner, school, slot) for all six slots.
 define spell_blessings = dict(dark="matk",earth="def",fire="atk",water="mdef",
                               ice="barrier",lightning="spd",wind="eva")
+define extra_spell_blessings = {
+    "dark": ("eva", "spd", "atk"),
+    "light": ("mdef", "def", "matk"),
+    "earth": ("mdef", "atk", "barrier"),
+    "fire": ("spd", "matk", "def"),
+    "water": ("eva", "spd", "matk"),
+    "ice": ("def", "mdef", "atk"),
+    "lightning": ("atk", "eva", "matk"),
+    "wind": ("spd", "atk", "barrier"),
+}
 define light_spells = (None, "heal", "purify", "barrier", "party_heal", "renew")
 define support_labels = {
     "heal": _("Лечение"), "purify": _("Очищение и лечение"), "barrier": _("Барьер"),
@@ -55,6 +65,8 @@ define support_labels = {
 
 init python:
     def spell_support(school,index):
+        if index >= 6:
+            return extra_spell_blessings[school][index-6]
         if school=="light":
             return light_spells[index]
         if index==1:
@@ -86,7 +98,11 @@ init python:
     def support_amount(battle, actor, kind):
         school = battle.school or magic_type(actor["key"])
         power = battle.spell_data(actor)[1]
-        base = (8 + 1.5*battle.stat(actor,"matk")) * power / 100.
+        magic = battle.stat(actor,"matk")
+        if kind == "matk":
+            # A blessing must not amplify its own next cast.
+            magic -= actor.get("blessings", {}).get("matk", (0, 0))[0]
+        base = (8 + 1.5*magic) * power / 100.
         if resonance(battle.roster,school):
             base *= 1.2
         if kind in spell_buff_stats:
@@ -150,13 +166,13 @@ screen spell_menu(battle,actor):
         $ boosted = resonance(battle.roster,school)
         $ affinity = magic_type(actor["key"])==school
         text (" · ".join([renpy.translate_string(arcana[school][0])]+([_("Сродство +10 п.п.")] if affinity else [])+([_("Резонанс +20%")] if boosted else []))) size 27 color combat_gold
-        grid 3 2:
+        grid 3 3:
             spacing 10
             for i,name in enumerate(arcana[school][2]):
                 $ cost,power = spell_details(actor,school,i)
                 button:
                     style "inventory_tab_button"
-                    xysize (443,122)
+                    xysize (443,108)
                     id ("spell_choice_"+str(i))
                     sensitive (cost<=actor["mp"] and "shock" not in actor["effects"])
                     selected (battle.target_mode=="spell" and battle.spell_index==i)

@@ -56,6 +56,9 @@ init 2 python:
         maximum = starter_cave_current_rooms()[dest].get("door_hp", 6 + 4 * starter_cave_difficulty())
         return max(0, maximum - starter_cave_state.get("door_damage", {}).get(dest, 0)), maximum
 
+    def cave_door_recoil(damage, remaining):
+        return (damage + 1) // 2 if damage < remaining else 0
+
     def cave_force_door(dest):
         state = starter_cave_state
         here = state["room"]
@@ -65,9 +68,11 @@ init 2 python:
         strength = max(1, player_stat_value("atk"))
         if strength < cave_door_requirement(dest):
             return False
+        recoil = cave_door_recoil(strength, cave_door_hp(dest)[0])
         damage = state.setdefault("door_damage",{})
         damage[dest] = damage.get(dest,0) + strength
-        if cave_door_hp(dest)[0] > 0:
+        if recoil:
+            change_player_hp(-recoil)
             event_fx("door_hit")
             return False
         event_fx("door_break")

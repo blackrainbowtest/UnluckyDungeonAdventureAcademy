@@ -233,6 +233,11 @@ screen cave_door_choice(dest):
                 text _("Нужно [required_atk] атаки. Используйте отмычку.") size 30 color "#FF998C"
             else:
                 text _("Ударов до разрушения: [strikes]") size 30 color "#AAEDBD"
+                if strikes > 1:
+                    $ recoil = cave_door_recoil(strength, remaining)
+                    text _("Отдача за этот удар: −[recoil] HP") size 30 color "#FFB697"
+                    if recoil >= player["hp"]:
+                        text _("Найра потеряет сознание!") size 30 color "#FF706F"
             textbutton _("Выбить · ударить") id "door_force" style "modal_primary_button" xfill True sensitive (strength >= required_atk) action Return("force")
             textbutton _("Вскрыть отмычкой") id "door_pick" style "modal_action_button" xfill True sensitive inventory_has("lockpick") action Return("pick")
             textbutton _("Отойти") id "door_cancel" style "modal_action_button" xfill True action Return("cancel")

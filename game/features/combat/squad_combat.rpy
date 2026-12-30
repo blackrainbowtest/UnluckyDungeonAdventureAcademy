@@ -239,6 +239,9 @@ init python:
             return max(0, squad_action_base[pool] + equipment_bonus(squad_action_equipment_stats[pool], self.actor))
 
         def actions_left(self, pool):
+            if self.action_budget is not None and self.units[self.actor]["effects"]:
+                if not self.action_limit(pool):
+                    return 0
             return self.action_limit(pool) if self.action_budget is None else self.action_budget[pool][0]
 
         def actions_total(self, pool):
@@ -301,11 +304,12 @@ init python:
             self.feedback = renpy.translate_string(phrase).format(**kwargs)
 
         def change(self, unit, stat, delta):
+            if stat == "hp" and delta < 0 and unit.get("barrier"):
+                absorb = min(-delta, unit["barrier"])
+                unit["barrier"] -= absorb
+                delta += absorb
             if stat=="hp" and unit["side"]=="ally":
                 if delta<0:
-                    absorb = min(-delta,unit.get("barrier",0))
-                    unit["barrier"] = unit.get("barrier",0)-absorb
-                    delta += absorb
                     if unit["hp"] and unit["hp"]+delta<=0 and not unit.get("revived"):
                         revive = outfit_power(unit,"phoenix")
                         if revive:
@@ -829,17 +833,17 @@ init python:
                 if allies:
                     actor["time"] = max(actor["time"], min(u["time"] for u in ready or allies) + 1)
             back = 3 if self.formation_rules and actor.get("line", actor["cell"][0]) == 2 else 0
+            for resource, remaining in tuple(actor.get("infusions",{}).items()):
+                self.change(actor,resource,2)
+                if remaining <= 1:
+                    del actor["infusions"][resource]
+                else:
+                    actor["infusions"][resource] -= 1
             if actor["side"] == "ally":
                 if actor["hp"] and outfit_power(actor,"phoenix"):
                     enemies = self.living("enemy")
                     if enemies:
                         self.add_effect(renpy.random.choice(enemies),"burn")
-                for resource, remaining in tuple(actor.get("infusions",{}).items()):
-                    self.change(actor,resource,2)
-                    if remaining <= 1:
-                        del actor["infusions"][resource]
-                    else:
-                        actor["infusions"][resource] -= 1
                 actor["recovery_turn"] = actor.get("recovery_turn",0)+1
                 back = int(bool(back) and actor["recovery_turn"]%3==0)
                 regen = meal_effects(actor["key"]).get("combat_hp_regen", 0)
@@ -866,8 +870,9 @@ init python:
                 else:
                     actor["effects"][effect] = turns - 1
 
+            if actor.get("blessings"):
+                actor["blessings"] = {k:(n,t-1) for k,(n,t) in actor["blessings"].items() if t>1}
             if actor["side"]=="ally":
-                actor["blessings"] = {k:(n,t-1) for k,(n,t) in actor.get("blessings",{}).items() if t>1}
                 actor["tonics"] = {k:(n,t-1) for k,(n,t) in actor.get("tonics",{}).items() if t>1}
 
         def update_actor(self):

@@ -19,7 +19,7 @@ testcase cheat_items_smoke:
     run Function(renpy.set_screen_variable, "item_amount", "1", screen="academy_cheat_menu")
     click id "cheat_grant_item"
     assert eval inventory_count("pickaxe") == 1 and any(stack == ("pickaxe", 1, 8) for stack in inventory["slots"]["resources"])
-    click id "cheat_items_page"
+    click id "cheat_general_page"
     assert id "cheat_add_gold"
     click id "cheat_unlock_contacts"
     assert eval all(nyra_character_has_met(npc_id) for npc_id in character_profiles)

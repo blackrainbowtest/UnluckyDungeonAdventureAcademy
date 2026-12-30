@@ -4,6 +4,11 @@ define squad_stream_styles = {
     "spd": ("#42E5DE", 1.0, .25, .40),
     "hp":  ("#73E98A", 2.0, .50, .31),
     "mp":  ("#579BFF", 2.4, .75, .37),
+    "matk": ("#EA87FF", 1.7, .12, .36),
+    "def": ("#FFC357", 2.1, .38, .41),
+    "mdef": ("#A695FF", 2.3, .62, .39),
+    "eva": ("#D3FF89", 1.2, .87, .33),
+    "barrier": ("#FFF2B4", 2.6, .20, .42),
 }
 
 init python:
@@ -13,16 +18,19 @@ init python:
             active.add("atk")
         for source in ("tonics", "blessings"):
             for stat, (amount, turns) in unit.get(source, {}).items():
-                if stat in ("atk", "spd") and amount > 0 and turns > 0:
+                if stat in spell_buff_stats and amount > 0 and turns > 0:
                     active.add(stat)
         if unit.get("buff_turns", 0) > 0:
             for stat, amount in combat_talent_bonuses.get(unit.get("buff"), {}).items():
-                if stat in ("atk", "spd") and amount > 0:
+                if stat in spell_buff_stats and amount > 0:
                     active.add(stat)
         for stat, turns in unit.get("infusions", {}).items():
             if stat in ("hp", "mp") and turns > 0:
                 active.add(stat)
-        return tuple(key for key in squad_stream_styles if key in active)
+        if unit.get("barrier", 0) > 0:
+            active.add("barrier")
+        # The aura shader accepts four colors. All statuses remain in inspect.
+        return tuple(key for key in squad_stream_styles if key in active)[:4]
 
     def squad_visible_streams(unit, visual):
         if visual and not visual["impact"]:
@@ -75,6 +83,8 @@ init -69 python:
             mark = max(abs(abs(x) + y - 0.08) - 0.042, abs(x) - 0.19);
         } else if (kind == 2.0) {
             mark = max(min(abs(x), abs(y)) - 0.055, max(abs(x), abs(y)) - 0.16);
+        } else if (kind >= 4.0) {
+            mark = abs(abs(x) + abs(y) - 0.15) - 0.036;
         } else {
             mark = length(vec2(x, y + 0.035)) - 0.125 + 0.42 * max(y, 0.0);
         }
