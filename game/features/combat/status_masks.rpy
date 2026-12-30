@@ -306,7 +306,7 @@ init -69 python:
                 cover *= 1. - smoothstep(.925,.99,uv.y)*(1.-gl_FragColor.a);
                 float thread = 1.-smoothstep(-.001,.0035,dist);
                 float haze = 1.-smoothstep(.0,.012,dist);
-                float opacity = cover*(.67*thread+.17*haze);
+                float opacity = u_bind.x*cover*(.67*thread+.17*haze);
                 vec3 silk = mix(vec3(.61,.66,.78),vec3(1.,.97,.96),thread);
                 c = mix(c,silk,opacity);
                 a = mix(a,1.,opacity);
@@ -880,11 +880,18 @@ define squad_pose_halos = {
 
 init python:
     def squad_mask_flags(effects):
-        return tuple(tuple(float(effects.get(k,0) > 0) for k in group)
+        flags = tuple(tuple(float(effects.get(k,0) > 0) for k in group)
                      for group in (("burn","freeze","poison","shock"),
                                    ("web","tentacles","blind","armor_break"),
                                    ("stun","daze","fear","slow"),("bleed","wet"),
                                    ("sleep","silence")))
+        # Reuse the web channel for intensity. Count only other visible debuffs.
+        bindings = flags[1]
+        if bindings[0]:
+            others = int(sum(map(sum, flags))) - 1
+            intensity = (1., .90, .80, .70, .60)[min(others, 4)]
+            return (flags[0], (intensity,) + bindings[1:]) + flags[2:]
+        return flags
 
     def squad_boon_flags(unit):
         active = squad_active_buffs(unit)
