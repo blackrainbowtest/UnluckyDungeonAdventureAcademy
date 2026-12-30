@@ -413,12 +413,41 @@ init -69 python:
             }
         }
         if (u_marks.z > 0.) {
-            vec2 p = vec2(abs(uv.x-.5)+.005*sin(t*23.),uv.y);
-            float line = ud_line(p.x+.12*p.y-.25,.006);
-            line = max(line,ud_line(p.x+.13*p.y-.29,.004));
-            float dread = line*smoothstep(.08,.19,p.y)*(1.-smoothstep(.28,.44,p.y));
-            c = mix(c,vec3(.10,.024,.17),dread);
-            a = mix(a,1.,dread);
+            vec2 p = (uv-u_halo.xy)/u_halo.z;
+            float cycle = fract((mod(u_time,3.)+u_mask_seed)/3.);
+            float phase = cycle*6.2831853;
+            float shiver = .006*sin(phase*13.)+.004*sin(phase*17.);
+            float chill = 1.-smoothstep(.1,.41,length(p-vec2(0.,.13)));
+            c = mix(c,vec3(.092,.044,.22)*a,chill*(.38+.12*sin(phase*3.)));
+            // Two apparitions rise beside the head and unravel into smoke.
+            float side = step(0.,p.x);
+            float age = fract(cycle*2.+.5*side);
+            float fade = smoothstep(.0,.24,age)*(1.-smoothstep(.65,1.,age));
+            vec2 q = vec2(abs(p.x)-.264+.026*sin(age*6.2831853)+shiver,
+                          p.y-.245+.244*age);
+            if (abs(q.x)<.19 && abs(q.y)<.36) {
+                float mist = ud_smoke(vec2(q.x*25.,q.y*11.+cycle*6.),6.);
+                float tail = smoothstep(.0,.28,q.y);
+                q.x += tail*(.052*sin(q.y*34.+phase*4.)+.058*(mist-.5));
+                float d = length(vec2(q.x*(1.+tail*3.),min(q.y,0.)+max(q.y,0.)*.31));
+                float smoke = d+.055*(mist-.5)+tail*.027;
+                float edge = fade*smoothstep(.0,.05,min(uv.x,1.-uv.x))
+                    * (1.-smoothstep(.23,.355,q.y))
+                    * smoothstep(.0,.05,min(uv.y,1.-uv.y));
+                float glow = (1.-smoothstep(.04,.15,smoke))*edge;
+                float shade = (1.-smoothstep(.053,.088,smoke))*edge;
+                c = mix(c,vec3(.53,.21,.95),glow);
+                a = mix(a,1.,glow);
+                c = mix(c,vec3(.044,.014,.11),shade);
+                a = mix(a,1.,shade);
+                float eyeX = abs(q.x)-.029;
+                float eye = length(vec2(eyeX,(q.y+.29*eyeX)*1.94));
+                float blink = smoothstep(.0,.12,abs(age-.47));
+                float gaze = edge*(.34*(1.-smoothstep(.0,.043,eye))
+                    +.66*(1.-smoothstep(.012,.022,eye)))*(.24+.76*blink);
+                c = mix(c,vec3(.98,.68,1.),gaze);
+                a = mix(a,1.,gaze);
+            }
         }
         if (u_marks.w > 0.) {
             vec2 p = vec2(abs(uv.x-.5)-.25,uv.y-.69+u_head_shift-.07*sin(t*3.));
@@ -561,7 +590,7 @@ init python:
         shift = squad_bottom_padding.get(unit["entity"], 0.) * .66
         entity = unit["entity"]
         halo = squad_halos.get(entity, (.5,.112+shift,1.))
-        if (flags[2][0] or flags[2][1] or flags[1][2]) and entity in squad_pose_halos:
+        if (any(flags[2][:3]) or flags[1][2]) and entity in squad_pose_halos:
             frame = squad_ally_frame(entity,pose) if unit["side"] == "ally" else pose
             halo = squad_pose_halos[entity].get(frame, halo)
         eye_offset = squad_eye_offsets.get(entity, (0.,.18))
