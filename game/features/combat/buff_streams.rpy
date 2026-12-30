@@ -1,14 +1,15 @@
 # Порядок, цвет, период, смещение фазы и радиус не зависят от соседних потоков.
+# Шаг 4/9 исключает совпадение фаз даже для пар со вторым витком.
 define squad_stream_styles = {
-    "atk": ("#FF5959", 1.6, .00, .34),
-    "spd": ("#42E5DE", 1.0, .25, .40),
-    "hp":  ("#73E98A", 2.0, .50, .31),
-    "mp":  ("#579BFF", 2.4, .75, .37),
-    "matk": ("#EA87FF", 1.7, .12, .36),
-    "def": ("#FFC357", 2.1, .38, .41),
-    "mdef": ("#A695FF", 2.3, .62, .39),
-    "eva": ("#D3FF89", 1.2, .87, .33),
-    "barrier": ("#FFF2B4", 2.6, .20, .42),
+    "atk": ("#FF5959", 1.6, 0/9., .34),
+    "spd": ("#42E5DE", 1.0, 4/9., .40),
+    "hp":  ("#73E98A", 2.0, 8/9., .31),
+    "mp":  ("#579BFF", 2.4, 3/9., .37),
+    "matk": ("#EA87FF", 1.7, 7/9., .36),
+    "def": ("#FFC357", 2.1, 2/9., .41),
+    "mdef": ("#A695FF", 2.3, 6/9., .39),
+    "eva": ("#D3FF89", 1.2, 1/9., .33),
+    "barrier": ("#FFF2B4", 2.6, 5/9., .42),
 }
 
 init python:
@@ -32,7 +33,12 @@ init python:
         return active
 
     def squad_buff_channels(unit):
+        if unit.get("hp", 1) <= 0:
+            return ()
         active = squad_active_buffs(unit)
+        # Ярость усиливает удар без записи в effects.
+        if unit.get("side") == "enemy" and "rage" in enemy_behaviors(unit) and Enrage.bonus(unit):
+            active.add("atk")
         # The aura shader accepts four colors. All statuses remain in inspect.
         return tuple(key for key in squad_stream_styles if key in active)[:4]
 
@@ -99,10 +105,16 @@ init -69 python:
     """)
 
 init python:
+    def squad_stream_offsets(count):
+        # Второй виток с противоположной стороны. Основная фаза не меняется.
+        return (0.0, 0.5) if count <= 2 else (0.0,)
+
     def squad_stream_model(channel, size, front, count, seed):
         color, period, phase, radius = squad_stream_styles[channel]
         width, height = size
         opacity = (.78 if front else .52) / (1.0 + .1 * (count - 1))
+        if count <= 2:
+            opacity *= .74
         # Only the narrow, curved strip is shaded. No copy of the fighter texture.
         return (Model(size=size).grid_mesh(2, 41).shader("udaa.buff_stream")
             .uniform("u_stream_path", (period, phase + seed, radius, 1.0 if front else -1.0))
@@ -120,7 +132,8 @@ screen squad_stream_layer(channels, size, base, seed, front):
         yanchor .5
         yoffset -base
     for channel index channel in channels:
-        add squad_stream_model(channel, size, front, len(channels), seed) at squad_stream_clock:
-            xalign .5
-            yalign 1.0
-            yoffset -base
+        for offset index offset in squad_stream_offsets(len(channels)):
+            add squad_stream_model(channel, size, front, len(channels), seed + offset) at squad_stream_clock:
+                xalign .5
+                yalign 1.0
+                yoffset -base

@@ -93,20 +93,19 @@ init python:
         scale = squad_floor_scale(squad_unit_lane(unit)) / squad_floor_scale(2.5)
         return round(width * scale), round(height * scale)
 
-    class SquadGroundShadow(renpy.Displayable):
-        def __init__(self, span, **kwargs):
-            super(SquadGroundShadow, self).__init__(**kwargs)
-            self.span = span
+    # Center the falloff in local UVs, independent of the device's canvas scale.
+    renpy.register_shader("udaa.ground_shadow", glsl=100, variables="""
+        attribute vec2 a_tex_coord;
+        varying vec2 v_ground_pos;
+    """, vertex_200="""
+        v_ground_pos = a_tex_coord * 2.0 - 1.0;
+    """, fragment_200="""
+        float alpha = 0.47 * (1.0 - smoothstep(0.0, 1.0, dot(v_ground_pos, v_ground_pos)));
+        gl_FragColor = vec4(vec3(0.086, 0.055, 0.149) * alpha, alpha);
+    """)
 
-        def render(self, width, height, st, at):
-            w = self.span
-            h = w // 7
-            rv = renpy.Render(w,h)
-            canvas = rv.canvas()
-            for i in range(5):
-                x,y = i*w//16, i*h//16
-                canvas.ellipse("#160e26" + format(35+i*20,"02x"), (x,y,w-2*x,h-2*y))
-            return rv
+    def SquadGroundShadow(span):
+        return Model(size=(span, span // 7)).grid_mesh(2, 2).shader("udaa.ground_shadow")
 
     class SquadTile(renpy.Displayable):
         # Render and hit-test the same four projected corners.
