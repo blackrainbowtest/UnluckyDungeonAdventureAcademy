@@ -37,14 +37,14 @@ init 5 python hide:
     foe("cursed_miner", _("Проклятый шахтёр"), "brute", (1,1), 3, 37, 14, 3, 6,
         "iron_ore", _("Удар кирки ослабляет броню. Защитите отмеченного бойца."),
         effect="armor_break", heavy_percent=150)
-    foe("ore_elemental", _("Рудный элементаль"), "tank", (2,2), 4, 50, 16, 7, 4,
+    foe("ore_elemental", _("Рудный элементаль"), "tank", (2,2), 4, 59, 16, 7, 6,
         "obsidian", _("Занимает четыре клетки. Отмечает цель перед сокрушительным ударом."),
         charged_attack=27)
     encounter("mine_supports", "bus_mine", _("Шахтный тоннель"), "cursed_miner")
     encounter("mine_blockage", "bus_mine", _("Шахтный тоннель"), "ore_elemental", "cursed_miner")
 
     # Day 8: only the reaching shoots and the decoy reflections are targets.
-    foe("predatory_plant", _("Побег хищного растения"), "sustain", (2,1), 4, 35, 13, 3, 5,
+    foe("predatory_plant", _("Побег хищного растения"), "sustain", (2,1), 4, 38, 13, 3, 7,
         "soft_resin", _("Подрежьте побеги, чтобы переплести изгородь. Корни останутся целы."),
         regen=2, effect="slow")
     foe("glass_ray", _("Отражение стеклянного ската"), "swift", (2,1), 4, 30, 13, 2, 9,
@@ -59,10 +59,10 @@ init 5 python hide:
     foe("blacktail_assassin", _("Ассасин «Чёрного хвоста»"), "swift", (1,1), 4, 37, 14, 3, 10,
         "black_flint", _("Оставляет кровоточащие раны. Быстрые удары надёжнее против уклонения."),
         effect="bleed", evasion=10)
-    foe("blacktail_heavy", _("Тяжеловес «Чёрного хвоста»"), "tank", (2,1), 4, 51, 17, 6, 5,
+    foe("blacktail_heavy", _("Тяжеловес «Чёрного хвоста»"), "tank", (2,1), 4, 64, 17, 6, 7,
         "iron_ore", _("Прикрывает стрелка. Перед тяжёлым ударом выбирает цель."), charged_attack=28)
     encounter("roof_rope", "bus_roof", _("Крыша автобуса"), "blacktail_assassin", "blacktail_scout")
-    encounter("roof_beam", "bus_roof", _("Крыша автобуса"), "blacktail_heavy", "blacktail_scout")
+    encounter("roof_beam", "bus_roof", _("Крыша автобуса"), "blacktail_heavy", "blacktail_assassin")
 
     # Day 11: no living dog in the formation.
     foe("shade_hound_alpha", _("Тень вожака гончих"), "brute", (3,1), 5, 48, 16, 4, 8,
@@ -72,14 +72,14 @@ init 5 python hide:
               "shade_hound_alpha", "shade_hound", "shade_hound")
 
     # Day 12: alternate encounters, never two sequential bosses.
-    foe("ghost_passenger", _("Призрачный пассажир"), "swift", (1,1), 5, 32, 14, 2, 8,
+    foe("ghost_passenger", _("Призрачный пассажир"), "swift", (1,1), 5, 37, 14, 2, 9,
         "echo_stone", _("Вытягивает ману прикосновением."), depth_hint=1, effect="drain")
     foe("possessed_guard", _("Одержимый стражник"), "tank", (1,1), 5, 41, 15, 5, 6,
         "iron_ore", _("Встаёт впереди и разбивает защиту."), effect="armor_break")
     foe("cult_leader", _("Глава культа"), "caster", (1,1), 5, 54, 15, 4, 7,
         "silver_wire", _("Кастует разряд из тыла. Шок лишает его возможности колдовать."),
         magic_attack=18, spells=("shock",), mp=9, boss=True)
-    foe("ghost_conductor", _("Призрачный кондуктор"), "guardian", (2,2), 5, 53, 17, 5, 6,
+    foe("ghost_conductor", _("Призрачный кондуктор"), "guardian", (2,2), 5, 65, 17, 5, 8,
         "echo_stone", _("Перед тяжёлым ударом отмечает пассажира. Защитите цель."),
         charged_attack=29, boss=True)
     encounter("depot_cult", "bus_depot", _("Ремонтный цех депо"), "cult_leader", "possessed_guard")
