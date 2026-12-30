@@ -38,3 +38,50 @@ label chapter1_intro:
         $ renpy.pause(3.5)
     $ bus_title_end()
     return
+
+transform c7_camera:
+    align (.5, .5)
+    zoom 1.01
+    ease 4.0 zoom 1.065
+
+transform c7_drift(distance):
+    xoffset distance
+    ease 4.0 xoffset 0
+
+transform c7_frame:
+    alpha 0.0
+    linear .3 alpha 1.0
+    pause 3.4
+    linear .3 alpha 0.0
+
+define c7_layers = {"d01_arrival": "academy_main_square_day", "d06_ambush": "ritual_tree"}
+
+screen c7_picture(shot):
+    fixed:
+        at c7_frame
+        $ root = "images/cg/chapter1/"
+        if shot in c7_layers:
+            $ prefix = root + "layers/" + shot[:3]
+            add ("images/locations/" + c7_layers[shot] + ".webp") xysize (2560,1440) at c7_camera
+            add (prefix + "_nyra.webp") xysize (1570,1390) fit "contain" align (.04,1.0) at c7_drift(-55)
+            add (prefix + "_front.webp") xysize (2712,904) xalign .5 yalign (0.0 if shot == "d01_arrival" else 1.0) at c7_drift(72)
+            add (root + shot + ".webp") at c7_cut
+        else:
+            add (root + shot + ".webp") at c7_camera
+        if shot == "d13_eve":
+            $ guests = [who for who in squad_members if who in squad_roles]
+            for i, who in enumerate(guests):
+                add squad_sprite(who) xysize (660,990) fit "contain" xcenter (1920 + int((i-(len(guests)-1) / 2.0)*300)) yalign 1.0 at c7_drift(48)
+
+transform c7_cut:
+    alpha 0.0
+    pause 2.1
+    ease .6 alpha 1.0
+
+label chapter1_cg(shot):
+    if shot == "d14_flight" and bus_flags.get("ending") != "flight":
+        return
+    if not renpy.is_skipping() and renpy.loadable("images/cg/chapter1/" + shot + ".webp"):
+        $ renpy.show_screen("c7_picture", shot, _transient=True)
+        $ renpy.pause(4.0)
+    return
