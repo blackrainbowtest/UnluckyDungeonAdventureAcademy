@@ -42,3 +42,13 @@ init 5 python hide:
         charged_attack=27)
     encounter("mine_supports", "bus_mine", _("Шахтный тоннель"), "cursed_miner")
     encounter("mine_blockage", "bus_mine", _("Шахтный тоннель"), "ore_elemental", "cursed_miner")
+
+    # Day 8: only the reaching shoots and the decoy reflections are targets.
+    foe("predatory_plant", _("Побег хищного растения"), "sustain", (2,1), 4, 35, 13, 3, 5,
+        "soft_resin", _("Подрежьте побеги, чтобы переплести изгородь. Корни останутся целы."),
+        regen=2, effect="slow")
+    foe("glass_ray", _("Отражение стеклянного ската"), "swift", (2,1), 4, 30, 13, 2, 9,
+        "echo_stone", _("Разбейте отражения. Живые скаты уйдут за светом зеркала."),
+        evasion=9, effect="drain")
+    encounter("garden_shoots", "bus_greenhouse", _("Оранжерея"), "predatory_plant", "predatory_plant")
+    encounter("mirror_rays", "bus_observatory", _("Обсерватория"), "glass_ray", "glass_ray")
