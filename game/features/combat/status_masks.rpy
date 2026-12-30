@@ -332,18 +332,8 @@ init -69 python:
             c = mix(c,vec3(1.,.56,.21),mark);
             a = mix(a,1.,mark);
         }
-        if (u_marks.x > 0.) {
-            vec2 p = (uv-vec2(.5,.109+u_head_shift))*vec2(1.,2.75);
-            float angle = atan(p.y,p.x+.00001);
-            float r = length(p);
-            float turn = angle-2.25*t;
-            vec2 q = vec2(r-.166,.166*(mod(turn+1.0472,2.0944)-1.0472));
-            q.y *= 1.65;
-            float star = 1.-smoothstep(.032,.041,length(q)*(.95+.36*cos(5.*atan(q.y,q.x+.0001))));
-            c = mix(c,vec3(1.,.86,.19),star);
-            a = mix(a,1.,star);
-        }
-        if (u_marks.y > 0. && abs(uv.y-u_halo.y) < .14) {
+        // Stun and daze share the head anchor and orbit. Stun takes priority.
+        if (u_marks.x + u_marks.y > 0. && abs(uv.y-u_halo.y) < .14) {
             float phase = 6.2831853*fract((mod(u_time,3.)+u_mask_seed)/3.);
             vec2 p = (uv-u_halo.xy)/u_halo.z;
             p.y -= .009*sin(phase*2.);
@@ -362,7 +352,26 @@ init -69 python:
             a = mix(a,1.,line);
             for (int i=0; i<3; i++) {
                 float theta = phase*2.+float(i)*2.0943951;
-                vec2 q = abs(p-vec2(.215*cos(theta),.05658*sin(theta)));
+                vec2 delta = p-vec2(.215*cos(theta),.05658*sin(theta));
+                if (u_marks.x > 0.) {
+                    // Fold each star into ten sectors, then shade one straight edge.
+                    float radius = .046+.007*sin(theta);
+                    float r = length(delta);
+                    float angleStar = atan(delta.x, -delta.y+.00001)+.32*sin(theta+phase);
+                    float wedge = abs(mod(angleStar+.62831853,1.25663706)-.62831853);
+                    float edgeStar = r*(cos(wedge)+2.3*sin(wedge))-radius;
+                    float halo = .76*(1.-smoothstep(.012,.073,r));
+                    float outline = 1.-smoothstep(.003,.014,edgeStar);
+                    float fill = 1.-smoothstep(-.006,.002,edgeStar);
+                    vec3 gold = mix(vec3(1.,.62,.035),vec3(1.,1.,.73),
+                                    1.-smoothstep(-.025,.017,delta.y));
+                    c = mix(c,vec3(1.,.43,.02),halo);
+                    a = mix(a,1.,halo);
+                    c = mix(c,mix(vec3(.81,.31,.01),gold,fill),outline);
+                    a = mix(a,1.,outline);
+                    continue;
+                }
+                vec2 q = abs(delta);
                 float size = .023+.006*sin(theta);
                 float ray = sqrt(q.x)+sqrt(q.y);
                 float spark = 1.-smoothstep(size,size+.016,ray*ray);
@@ -478,7 +487,7 @@ init python:
         shift = squad_bottom_padding.get(unit["entity"], 0.) * .66
         entity = unit["entity"]
         halo = squad_halos.get(entity, (.5,.112+shift,1.))
-        if flags[2][1] and entity in squad_pose_halos:
+        if (flags[2][0] or flags[2][1]) and entity in squad_pose_halos:
             frame = squad_ally_frame(entity,pose) if unit["side"] == "ally" else pose
             halo = squad_pose_halos[entity].get(frame, halo)
         return squad_mask_pass(*flags, seed, shift, halo)(art)
