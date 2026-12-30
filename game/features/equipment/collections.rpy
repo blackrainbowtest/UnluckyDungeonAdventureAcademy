@@ -78,3 +78,4 @@ init 3 python:
     register_outfit("brass", _("Латунный дозор"), "balance", 1)
     register_outfit("viper", _("Гадюка"), "glass", 1)
     register_outfit("granite", _("Каменная стена"), "tank", 1)
+    register_outfit("lynx", _("Лесная тропа"), "scout", 1)
