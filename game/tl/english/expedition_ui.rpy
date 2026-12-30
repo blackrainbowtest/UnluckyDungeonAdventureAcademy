@@ -54,8 +54,7 @@ translate english strings:
     old "MP за ход"
     new "MP per turn"
 
-    old "[effect_name] · 20% + удача, максимум 25% · [duration] ход."
-    new "[effect_name] · 20% + luck, capped at 25% · [duration] turns"
+
 
     old "{actor} готовит тяжёлый удар по бойцу {target}."
     new "{actor} is winding up a heavy attack against {target}."
@@ -2262,8 +2261,8 @@ translate english strings:
     old "Подбери состав и число порций каждого ингредиента."
     new "Choose the composition and number of portions of each ingredient."
 
-    old "Поджог при попадании. Базовый шанс 20%, ещё 1% за единицу удачи, до 25%."
-    new "Burn on hit, baseline chance 20%, another 1% per unit of luck, up to 25%."
+    old "При попадании с шансом 25% поджигает цель."
+    new "25% chance to burn the target on hit."
 
     old "Подкрепление · шанс появления 1 из 3 за зал"
     new "Reinforcements · 1 in 3 chance per room"
@@ -3429,8 +3428,8 @@ translate english strings:
     old "Шанс добычи, %"
     new "Drop chance, %"
 
-    old "Шанс за победу с текущей удачей. Из строки материалов выпадает один вид. Еда может удвоить количество. Экипировке нужен остаток бюджета, рецепту — неизученное блюдо."
-    new "Chance to win with current luck. One type falls out of a string of materials. Food can double the amount. Equipment needs the balance of budget, recipe needs an unexplored dish."
+    old "Шансы за победу. Выпадает один вид материалов. Еда может удвоить количество. Для экипировки нужен остаток бюджета, для рецепта — неизученное блюдо."
+    new "Chances per victory. One material type drops. Food can double the quantity. Equipment requires remaining budget. Recipes require an unlearned dish."
 
     old "Шанс крита"
     new "Crit chance"

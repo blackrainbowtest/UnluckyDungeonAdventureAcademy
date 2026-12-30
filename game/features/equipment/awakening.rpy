@@ -14,7 +14,7 @@ init 2 python:
         drain="Кража маны",extra_attack="Повторный удар",dragon_fire="Пламя Вишапа",counter="Контратака",
         fire_resistance="Защита от огня",combat_hp_regen="Регенерация",shield="Барьер",stun_resistance="Стойкость к оглушению",
         resurrection="Возрождение",spd="Скорость",eva="Уклонение",extra_turn="Дополнительный ход",slow_ward="Иммунитет к замедлению",
-        loot_bonus="Добыча",experience_bonus="Опыт",luck_percent="Удача",mana_saving="Экономия маны",
+        loot_bonus="Добыча",experience_bonus="Опыт",control_percent="Контроль магии",mana_saving="Экономия маны",
         potion_power="Сила зелий",critical_chance="Шанс крита",status_resistance="Стойкость к эффектам")
     for _ak,_ap,_al in (("slow_ward",40,1),("mana_saving",5,25),("potion_power",4,30)):
         power_prices[_ak] = _ap
@@ -29,7 +29,7 @@ init 2 python:
         if slot=="feet":
             return "spd eva extra_turn slow_ward status_resistance critical_chance shield".split()
         if slot in ("bag","ring","amulet"):
-            return "loot_bonus experience_bonus luck_percent mana_saving potion_power critical_chance status_resistance".split()
+            return "loot_bonus experience_bonus control_percent mana_saving potion_power critical_chance status_resistance".split()
         return "counter fire_resistance combat_hp_regen shield stun_resistance resurrection status_resistance".split()
 
     def aw_options(key):

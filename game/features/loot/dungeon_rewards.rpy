@@ -9,7 +9,7 @@ init python:
         return round(loot_budgets[profile]*(1+.1*(level-1))*difficulty)
 
     def loot_equipment_chance(profile,difficulty):
-        chance = loot_chances[profile]*(1+equipment_bonus("loot_bonus")/100.)*loot_multiplier()*(1+.12*(difficulty-1))
+        chance = loot_chances[profile]*(1+equipment_bonus("loot_bonus")/100.)*(1+.12*(difficulty-1))
         return max(0,min(1,chance))
 
     def dungeon_roll_equipment(difficulty, level, boss=False, reserved=None, rng=None, pending=None, profile=None, remaining=None):
@@ -59,7 +59,7 @@ init python:
         pool = dungeon_material_groups.get(enemy_id,())
         limit = max(power_resource_base[2],loot_budget("normal",1,difficulty)) if budget is None else budget
         eligible = [key for key in pool if power_available(key,"monster") and 0<resource_vp(key)<=limit]
-        chance = min(1,(.06+.04*difficulty)*loot_multiplier())
+        chance = min(1,(.06+.04*difficulty))
         return eligible, chance if eligible else 0, limit
 
     def dungeon_roll_material(enemy_id, difficulty=1, budget=None):

@@ -965,6 +965,8 @@ screen squad_battle_controls(battle):
 
 init python:
     def combat_symbol(group, key):
+        if group == "stats" and key == "control":
+            return game_art("images/ui/combat/stats/control.svg")
         path = "images/ui/combat/{}/{}".format(group,key)
         return game_art(path+".webp" if renpy.loadable(path+".webp") else path+".png")
 

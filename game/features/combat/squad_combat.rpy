@@ -23,6 +23,9 @@ init python:
     def squad_mana_limit(key, stats):
         return player["max_mp"] if key == "nyra" else 20 + stats["mana"] * 5 + equipment_bonus("max_mp", key) + meal_effects(key).get("max_mp", 0)
 
+    def attribute_recovery(vit, atk, defense, mana, matk):
+        return max(0, vit + atk // 5 + defense // 5), max(0, mana + matk // 5)
+
     class SquadCombat:
         school = None
         spell_index = 0
@@ -178,9 +181,8 @@ init python:
 
         def turn_recovery(self, unit):
             # Full effective attributes, including starting points and temporary bonuses.
-            hp = self.stat(unit, "vit") + self.stat(unit, "atk") // 5 + self.stat(unit, "def") // 5
-            mp = self.stat(unit, "mana") + self.stat(unit, "matk") // 5
-            return max(0, hp), max(0, mp)
+            return attribute_recovery(self.stat(unit,"vit"), self.stat(unit,"atk"), self.stat(unit,"def"),
+                                      self.stat(unit,"mana"), self.stat(unit,"matk"))
 
         def counter_chance(self, unit):
             if not unit["hp"] or self.main_blocked(unit) or any(k in unit["effects"] for k in ("stun", "freeze", "sleep")):

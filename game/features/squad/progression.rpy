@@ -174,15 +174,15 @@ init python:
         renpy.retain_after_load()
 
 init python:
-    def growth_projection(owner, stats, draft, key, enemy=None):
+    def growth_projection(owner, stats, draft, key, enemy=None, projected=None):
+        projected = projected or squad_allied_stats(owner,pending=draft)
         # Preview one point before allocation, then compare the draft with that row reverted.
         count = draft.get(key,0)
-        before = dict(stats)
-        for stat in stats:
-            if stat != key and draft.get(stat):
-                before[stat] = player_stat_value(stat,draft[stat]) if owner=="nyra" else stats[stat]+draft[stat]
-        after = before.copy()
-        after[key] = player_stat_value(key,count or 1) if owner=="nyra" else stats[key]+(count or 1)
+        before = dict(projected)
+        before[key] = stats[key]
+        after = dict(projected)
+        if not count:
+            after[key] = squad_allied_stats(owner,pending={key:1})[key] if key == "control" else stats[key]+1
         def result(title, metric):
             return "{} {} {} → {}".format("+"+str(count or 1),renpy.translate_string(title),metric(before),metric(after))
         if enemy and key=="atk":
@@ -206,4 +206,4 @@ init python:
             return result(_("Снижение физ. урона"),lambda s:round(.75*s["def"]+.35*s["vit"],2))
         if key=="mana":
             return result(_("Макс. MP"),lambda s:squad_mana_limit(owner,before)+(s[key]-before[key])*(4 if owner=="nyra" else 5))
-        return result(_("Итоговая удача"),lambda s:s[key])
+        return result(_("Предел MP"),lambda s:safe_spell_mp(s["control"],s["matk"],s["mana"],1,True))

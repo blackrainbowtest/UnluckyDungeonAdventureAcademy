@@ -32,7 +32,7 @@ define nyra_stat_labels = [
     ("spd", _("Скорость")),
     ("vit", _("Выносливость")),
     ("mana", _("Магический запас")),
-    ("luck", _("Удача")),
+    ("control", _("Контроль магии")),
 ]
 
 define nyra_creation_tutorial_pages = (
@@ -55,7 +55,7 @@ define nyra_creation_stat_help = {
     "spd": _("Сокращает ожидание следующего хода."),
     "vit": _("Снижает урон и расширяет сумку. Каждое очко даёт +1 HP за ход."),
     "mana": _("Увеличивает запас MP. Каждое очко даёт +1 MP за ход."),
-    "luck": _("Повышает шанс найти редкие материалы и снаряжение в подземельях."),
+    "control": _("Повышает безопасный расход MP за одно заклинание. На предел также влияют магическая атака, запас маны и уровень заклинания."),
 }
 
 
@@ -389,7 +389,7 @@ screen create_nyra():
                         action SetDict(player["talents"], open_category["key"], talent_id)
                         hbox:
                             spacing 22
-                            $ art_key = {"silent_step":"weakest_enemy","quick_dash":"spd","invisibility":"eva","observation":"luck","medicine":"heal_ally","damage":"atk","dodge":"spd","endurance":"def"}.get(talent_id)
+                            $ art_key = {"silent_step":"weakest_enemy","quick_dash":"spd","invisibility":"eva","observation":"observation","medicine":"heal_ally","damage":"atk","dodge":"spd","endurance":"def"}.get(talent_id)
                             add (combat_symbol("stats",art_key) if art_key else squad_passive_art(combat_passives["nyra"][talent_id][3])) xysize (92,92) yalign .5
                             vbox:
                                 xsize (1020 if touch_input else 820)

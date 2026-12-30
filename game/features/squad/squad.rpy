@@ -1,5 +1,5 @@
 define 25 squad_roles = {
-    "riot": (_("Стрелок-разведчица"), character_sprite("riot"), ("atk","spd","eva","luck")),
+    "riot": (_("Стрелок-разведчица"), character_sprite("riot"), ("atk","spd","eva","control")),
     "lirissa": (_("Маг льда"), character_sprite("lirissa"), ("matk","mana","mdef","spd")),
     "embertail": (_("Огненная мечница"), character_sprite("embertail"), ("atk", "spd", "vit", "matk")),
     "momo": (_("Боец ближнего боя"), character_sprite("momo"), ("atk", "spd", "eva", "vit")),
@@ -76,11 +76,12 @@ init python:
     def squad_sprite(npc_id):
         return character_sprite("nyra", "combat") if npc_id == "nyra" else squad_roles[npc_id][1]
 
-    def squad_allied_stats(npc_id, position=None, gear=None, fed=True):
+    def squad_allied_stats(npc_id, position=None, gear=None, fed=True, pending=None):
+        pending = pending or {}
         if gear is None:
             gear = gear_totals(equipment_loadout(npc_id))
         if npc_id == "nyra":
-            stats = {key: player_stat_value(key,gear=gear,fed=fed) for key, _label in nyra_stat_labels}
+            stats = {key: player_stat_value(key,pending.get(key,0),gear=gear,fed=fed) for key, _label in nyra_stat_labels}
         else:
             stats = role_stats(member_role(npc_id),member_level(npc_id))
             # Role training keeps an unconfigured companion useful before spending points.
@@ -90,7 +91,8 @@ init python:
                 stats["atk"] += 3
             for key,amount in companion_progress[npc_id]["assigned"].items():
                 stats[key] += amount
-            stats = {key: max(0, value + gear.get(key,0) + (satiety_bonus(npc_id, key) + meal_effects(npc_id).get(key, 0) if fed else 0)) for key, value in stats.items()}
+            stats = {key: max(0, value + pending.get(key,0) + gear.get(key,0) + (satiety_bonus(npc_id, key) + meal_effects(npc_id).get(key, 0) if fed else 0)) for key, value in stats.items()}
+            stats["control"] = stats["control"] * (100 + gear.get("control_percent",0)) // 100
         if position is not None:
             for key, amount in squad_line_bonuses[position[0]].items():
                 stats[key] += amount

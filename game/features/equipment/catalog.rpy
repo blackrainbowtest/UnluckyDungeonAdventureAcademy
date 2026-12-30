@@ -59,7 +59,7 @@ define nyra_equipment_items = {
         rarity=rarity,affinities=(stat,),availability={"allowed_sources":("quest","nest")},bound=True,
         sellable=False,icons={"small":"images/items/small/"+key+".webp"})
         for key,name,desc,slot,stat,rarity in (
-            ("gear_guild_torch",_("Смоляной факел"),_("Поджог при попадании. Базовый шанс 20%, ещё 1% за единицу удачи, до 25%."),"main_hand","atk","common"),
+            ("gear_guild_torch",_("Смоляной факел"),_("При попадании с шансом 25% поджигает цель."),"main_hand","atk","common"),
             ("gear_guild_guard",_("Щит дозорной"),_("Щит с клеймом гильдии."),"off_hand","def","common"),
             ("gear_guild_fists",_("Боевые перчатки"),_("Утяжелённые перчатки для ударов вблизи."),"main_hand","atk","common"),
             ("gear_arachnid_buckler",_("Паучий щит"),_("Щит из цельного панциря королевы."),"off_hand","def","rare"),

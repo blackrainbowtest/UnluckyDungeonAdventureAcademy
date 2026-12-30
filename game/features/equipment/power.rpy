@@ -15,7 +15,7 @@ init python:
         scout=dict(spd=35,stealth=20,accuracy=25,eva=20), traveler=dict(slots=50,max_energy=30,hunger_reduction=20),
         artisan=dict(crafting_bonus=35,mining_bonus=35,slots=30))
     power_profiles["tank"]["def"] = power_profiles["tank"].pop("defense")
-    power_prices = dict(vitality=12,luck_percent=2,web_ward=35,attack=5,magic_attack=5,defense=4,magic_defense=4,max_hp=1,max_mp=2,speed=12,accuracy=12,
+    power_prices = dict(vitality=12,control_percent=2,web_ward=35,attack=5,magic_attack=5,defense=4,magic_defense=4,max_hp=1,max_mp=2,speed=12,accuracy=12,
         evasion=20,critical_chance=20,critical_damage=8,block_chance=15,armor_penetration=8,magic_penetration=8,
         hp_regen=15,mp_regen=25,lifesteal=35,healing_bonus=12,damage_reduction=40,fire_resistance=8,ice_resistance=8,
         lightning_resistance=8,poison_resistance=8,dark_resistance=10,holy_resistance=10,status_resistance=20,
@@ -24,7 +24,7 @@ init python:
     power_curves = {k: (v, v*1.5, v*2.5, v*4) for k,v in power_prices.items()
                     if k in ("evasion","critical_chance","speed","lifesteal","damage_reduction","loot_bonus","experience_bonus")}
     # Внутренний ключ, количество единиц на шаг, предел шага на предмет и от комплекта одежды.
-    power_keys = {"vit":("vitality",1,5,12),"luck_percent":("luck_percent",1,25,25),"web_ward":("web_ward",1,1,1),"atk":("attack",1,10,24),"matk":("magic_attack",1,10,24),"def":("defense",1,8,24),
+    power_keys = {"vit":("vitality",1,5,12),"control_percent":("control_percent",1,25,25),"web_ward":("web_ward",1,1,1),"atk":("attack",1,10,24),"matk":("magic_attack",1,10,24),"def":("defense",1,8,24),
         "mdef":("magic_defense",1,8,24),"mana":("max_mp",5,6,20),"spd":("speed",1,4,12),
         "accuracy":("accuracy",1,12,35),"eva":("evasion",3,6,12),"combat_hp_regen":("hp_regen",1,2,3),
         "slots":("inventory_capacity",1,12,12)}
@@ -169,14 +169,13 @@ init python:
             stats[primary] = count
             left -= power_cost(primary,count)
         if crown:
-            stats.update(web_ward=1, luck_percent=25)
-            left -= power_cost("web_ward",1) + power_cost("luck_percent",25)
+            stats.update(web_ward=1, control_percent=25)
+            left -= power_cost("web_ward",1) + power_cost("control_percent",25)
             high = max(high, len(stats))
         effects = []
         if key=="gear_guild_torch":
             flame = dict(power_effects["burn"],chance=.25,max_activations=99)
             flame["cost"] = power_effect_cost(flame)
-            flame.update(chance=.20,luck_scaling=True)
             if left<flame["cost"]:
                 return None
             effects.append(flame)
@@ -319,6 +318,8 @@ init python:
         serial = renpy.random.choice(candidates)
         gear_instances[serial]["durability_current"] -= 1
         after = gear_totals(equipment_loadout(owner))
+        if before.get("control_percent") != after.get("control_percent"):
+            unit["stats"]["control"] = squad_allied_stats(owner,gear=after)["control"]
         for key in unit["stats"]:
             unit["stats"][key] = max(0,unit["stats"][key]+after.get(key,0)-before.get(key,0))
         if not gear_instances[serial]["durability_current"]:
@@ -351,7 +352,7 @@ init python:
                     continue
                 key = (serial,e["effect_id"])
                 count,last = state.get(key,(0,None))
-                chance = min(.25,.20+.01*battle.stat(actor,"luck")) if e.get("luck_scaling") else e["chance"]
+                chance = e["chance"]
                 if count>=e["max_activations"] or last==actor["time"] or renpy.random.random()>=chance:
                     continue
                 name = e["effect_id"]

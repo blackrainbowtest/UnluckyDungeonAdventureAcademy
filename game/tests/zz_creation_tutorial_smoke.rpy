@@ -37,7 +37,7 @@ testcase creation_tutorial_smoke:
     click id "creation_tutorial_next"
     assert id "creation_tutorial_stat_mana"
     click id "creation_tutorial_next"
-    assert id "creation_tutorial_stat_luck"
+    assert id "creation_tutorial_stat_control"
     pause 0.1
     click id "creation_tutorial_next"
     assert id "creation_tutorial_stat_class"

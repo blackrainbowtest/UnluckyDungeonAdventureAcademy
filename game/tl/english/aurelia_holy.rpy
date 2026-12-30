@@ -212,17 +212,17 @@ translate english strings:
     old "HP за ход"
     new "HP per Turn"
 
-    old "Удача, %"
-    new "Luck, %"
+    old "Контроль магии, %"
+    new "Magic Control, %"
 
     old "Защита от паутины"
     new "Web Ward"
 
-    old "Удача"
-    new "Luck"
+    old "Контроль магии"
+    new "Magic Control"
 
-    old "Повышает шанс найти редкие материалы и снаряжение в подземельях."
-    new "Increases the chance of finding rare materials and equipment in dungeons."
+    old "Повышает безопасный расход MP за одно заклинание. На предел также влияют магическая атака, запас маны и уровень заклинания."
+    new "Raises the safe MP limit per spell. Magic Attack, Mana Reserve and spell rank also affect the limit."
 
     old "Наблюдательность"
     new "Observation"

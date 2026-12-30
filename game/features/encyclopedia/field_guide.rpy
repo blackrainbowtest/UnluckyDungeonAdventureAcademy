@@ -96,7 +96,7 @@ screen field_guide(key):
     vbox:
         spacing 14
         text _("Места встреч и добыча") id "field_guide_title" size 43 color "#F6E6B9" bold True
-        text _("Шанс за победу с текущей удачей. Из строки материалов выпадает один вид. Еда может удвоить количество. Экипировке нужен остаток бюджета, рецепту — неизученное блюдо.") size 28 color "#D4C8DF" xmaximum 1750
+        text _("Шансы за победу. Выпадает один вид материалов. Еда может удвоить количество. Для экипировки нужен остаток бюджета, для рецепта — неизученное блюдо.") size 28 color "#D4C8DF" xmaximum 1750
         for site,depth,mode in guide_records(key):
             frame:
                 background Solid("#25263D")

@@ -4,7 +4,7 @@ define equipment_stat_labels = (
     ("bonus_actions", _("Дополнительные действия")),
     ("accuracy", _("Точность")),
     ("combat_hp_regen", _("HP за ход")),
-    ("luck_percent", _("Удача, %")),
+    ("control_percent", _("Контроль магии, %")),
     ("web_ward", _("Защита от паутины")),
 )
 
@@ -304,10 +304,7 @@ screen gear_description(data):
             elif effect["effect_id"] in dungeon_effect_specs:
                 $ effect_name = renpy.translate_string(dungeon_effect_specs[effect["effect_id"]][0])
                 $ duration = effect["duration_turns"]
-                if effect.get("luck_scaling"):
-                    text _("[effect_name] · 20% + удача, максимум 25% · [duration] ход.") size 26 color "#99EBA8"
-                else:
-                    text _("[effect_name] · [probability]% · [duration] ход.") size 28 color "#99EBA8"
+                text _("[effect_name] · [probability]% · [duration] ход.") size 28 color "#99EBA8"
             else:
                 text _("При атаке [probability]% · +[gain] [gauge]") size 28 color "#99EBA8"
 

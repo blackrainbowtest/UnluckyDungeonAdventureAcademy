@@ -20,11 +20,11 @@ translate english strings:
     old "Залы 1–3 · панцирь или сапоги · по {}% за зал"
     new "Rooms 1–3 · shell or boots · {}% each per room"
 
-    old "За ход от характеристик · +{:.1f} HP · +{:.2f} MP"
-    new "Per turn from stats · +{:.1f} HP · +{:.2f} MP"
+    old "За ход от характеристик · +{} HP · +{} MP"
+    new "Per turn from stats · +{} HP · +{} MP"
 
-    old "Шанс добычи отряда ×{:.3f}"
-    new "Party drop chance ×{:.3f}"
+    old "Безопасно · основная школа, ур. 1 · {} MP"
+    new "Safe limit · main school, rank 1 · {} MP"
 
     old "Осталось ходов: {}"
     new "Turns left: {}"

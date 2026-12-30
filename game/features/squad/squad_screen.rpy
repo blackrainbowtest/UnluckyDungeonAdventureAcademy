@@ -420,6 +420,7 @@ screen growth_body(owner,open_skills=False):
     $ stats_left = record["free_points"]-sum(draft.get(k,0) for k,label in nyra_stat_labels)
     $ skill_left = character_skill_points[owner]-sum(draft.get(k,0) for k in growth_skills(owner))
     $ stats = squad_allied_stats(owner)
+    $ projected = squad_allied_stats(owner,pending=draft) if draft else stats
     $ xp = record["exp"]-player_exp_for_level(level)
     $ needed = player_exp_for_level(level+1)-player_exp_for_level(level)
     $ can_edit = growth_can_edit(owner)
@@ -510,7 +511,7 @@ screen growth_body(owner,open_skills=False):
                             allow_underfull True
                             for key,label in nyra_stat_labels:
                                 $ amount = draft.get(key,0)
-                                $ value = player_stat_value(key,amount) if owner=="nyra" else stats[key]+amount
+                                $ value = projected[key]
                                 fixed:
                                     xysize (845,106)
                                     add Transform(nyra_creation_art+"stats/stat_row_bg.webp",xysize=(845,106))
@@ -520,18 +521,16 @@ screen growth_body(owner,open_skills=False):
                                         xsize 458
                                         text renpy.translate_string(label) size 32 color "#FFF1DA"
                                         if can_edit and (amount or stats_left>0):
-                                            text growth_projection(owner,stats,draft,key,example) size 21 color "#A9EDC2" substitute False
+                                            text growth_projection(owner,stats,draft,key,example,projected) size 21 color "#A9EDC2" substitute False
                                     use growth_controls(owner,draft,key,can_edit,stats_left>0,value,490)
                             fixed:
                                 xysize (845,106)
-                                $ hp_rate = (stats["vit"] + draft.get("vit", 0)) / 10.
-                                $ mp_rate = (squad_mana_limit(owner,stats) + draft.get("mana",0)*(4 if owner=="nyra" else 5)) / 100.
-                                $ luck_delta = player_stat_value("luck",draft.get("luck",0))-stats["luck"] if owner=="nyra" else draft.get("luck",0) if owner in squad_members else 0
-                                $ factor = loot_multiplier(luck_delta)
+                                $ hp_rate,mp_rate = attribute_recovery(projected["vit"],projected["atk"],projected["def"],projected["mana"],projected["matk"])
+                                $ safe = safe_spell_mp(projected["control"],projected["matk"],projected["mana"],1,True)
                                 vbox:
                                     align (.5,.5)
-                                    text renpy.translate_string(_("За ход от характеристик · +{:.1f} HP · +{:.2f} MP")).format(hp_rate,mp_rate) size 26 color "#A9EDC2"
-                                    text renpy.translate_string(_("Шанс добычи отряда ×{:.3f}")).format(factor) size 26 color "#FFD992"
+                                    text renpy.translate_string(_("За ход от характеристик · +{} HP · +{} MP")).format(hp_rate,mp_rate) size 26 color "#A9EDC2"
+                                    text renpy.translate_string(_("Безопасно · основная школа, ур. 1 · {} MP")).format(safe) size 26 color "#FFD992"
             vbar value YScrollValue("growth_scroll") style "nyra_inventory_scrollbar" xysize (34,615) unscrollable "hide"
 
 
