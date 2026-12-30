@@ -52,3 +52,14 @@ init 5 python hide:
         evasion=9, effect="drain")
     encounter("garden_shoots", "bus_greenhouse", _("Оранжерея"), "predatory_plant", "predatory_plant")
     encounter("mirror_rays", "bus_observatory", _("Обсерватория"), "glass_ray", "glass_ray")
+
+    # Day 9
+    foe("blacktail_scout", _("Разведчик «Чёрного хвоста»"), "swift", (1,1), 4, 27, 13, 2, 11,
+        "spider_silk", _("Заходит с тыла и замедляет бойца."), depth_hint=2, effect="slow")
+    foe("blacktail_assassin", _("Ассасин «Чёрного хвоста»"), "swift", (1,1), 4, 37, 14, 3, 10,
+        "black_flint", _("Оставляет кровоточащие раны. Быстрые удары надёжнее против уклонения."),
+        effect="bleed", evasion=10)
+    foe("blacktail_heavy", _("Тяжеловес «Чёрного хвоста»"), "tank", (2,1), 4, 51, 17, 6, 5,
+        "iron_ore", _("Прикрывает стрелка. Перед тяжёлым ударом выбирает цель."), charged_attack=28)
+    encounter("roof_rope", "bus_roof", _("Крыша автобуса"), "blacktail_assassin", "blacktail_scout")
+    encounter("roof_beam", "bus_roof", _("Крыша автобуса"), "blacktail_heavy", "blacktail_scout")
