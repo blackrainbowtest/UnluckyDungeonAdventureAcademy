@@ -54,17 +54,30 @@ transform c7_frame:
     pause 3.4
     linear .3 alpha 0.0
 
-define c7_layers = {"d01_arrival": "academy_main_square_day", "d06_ambush": "ritual_tree"}
+transform c7_arrival_gaze:
+    parallel:
+        xoffset -55
+        ease 2.7 xoffset 0
+    parallel:
+        alpha 1.0
+        pause 2.1
+        ease .6 alpha 0.0
+
+define c7_layers = {"d06_ambush": "ritual_tree"}
 
 screen c7_picture(shot):
     fixed:
         at c7_frame
         $ root = "images/cg/chapter1/"
-        if shot in c7_layers:
+        if shot == "d01_arrival":
+            add "images/locations/academy_main_square_day.webp" xysize (2560,1440) at c7_camera
+            add "images/characters/nyra/sprites/Special/nyra_looking_up.webp" xysize (840,1260) align (.08,1.0) at c7_arrival_gaze
+            add "images/cg/chapter1/layers/d01_front.webp" xysize (2712,904) align (.5,0.0) at c7_drift(72)
+        elif shot in c7_layers:
             $ prefix = root + "layers/" + shot[:3]
             add ("images/locations/" + c7_layers[shot] + ".webp") xysize (2560,1440) at c7_camera
             add (prefix + "_nyra.webp") xysize (1570,1390) fit "contain" align (.04,1.0) at c7_drift(-55)
-            add (prefix + "_front.webp") xysize (2712,904) xalign .5 yalign (0.0 if shot == "d01_arrival" else 1.0) at c7_drift(72)
+            add (prefix + "_front.webp") xysize (2712,904) xalign .5 yalign 1.0 at c7_drift(72)
             add (root + shot + ".webp") at c7_cut
         else:
             add (root + shot + ".webp") at c7_camera
@@ -82,7 +95,7 @@ label chapter1_cg(shot):
     $ normal_scene_speed()
     if shot == "d14_flight" and bus_flags.get("ending") != "flight":
         return
-    if renpy.loadable("images/cg/chapter1/" + shot + ".webp"):
+    if shot == "d01_arrival" or renpy.loadable("images/cg/chapter1/" + shot + ".webp"):
         $ renpy.show_screen("c7_picture", shot, _transient=True)
         $ renpy.pause(4.0)
     return
