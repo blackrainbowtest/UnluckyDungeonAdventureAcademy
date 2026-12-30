@@ -43,7 +43,7 @@ define squad_status_frames = frozenset(dict(squad_status_poses).values())
 init python:
     def squad_ally_frame(entity, pose):
         if pose in squad_status_frames:
-            for candidate in (pose, "combat_debuff", "combat"):
+            for candidate in ("combat_debuff", "combat"):
                 path = character_sprite_path(entity, candidate)
                 if path and renpy.loadable(path):
                     return candidate
@@ -93,9 +93,8 @@ init python:
         if pose == "combat" and Enrage.bonus(unit):
             pose = "combat_buff"
         if pose != "combat":
-            art = enemy_combat_art(monster_id,pose)
-            if not art and pose in squad_status_frames and pose != "combat_debuff":
-                art = enemy_combat_art(monster_id, "combat_debuff")
+            frame = "combat_debuff" if pose in squad_status_frames else pose
+            art = enemy_combat_art(monster_id,frame)
             if art:
                 return Transform(art,xzoom=-1)
         if unit["data"].get("arm_hp") and not unit["arm"]:

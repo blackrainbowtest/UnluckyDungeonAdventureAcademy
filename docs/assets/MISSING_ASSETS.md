@@ -2,9 +2,9 @@
 
 ## Приоритет первой главы
 
-Риот и Лирисса получили по 26 прозрачных WebP по шаблону Найры в каталогах `game/images/characters/riot/sprites/combat/` и `game/images/characters/lirissa/sprites/combat/`.
+Для всех отрицательных статусов используется один кадр `<id>_combat_debuff.webp` без нарисованных эффектов. Если его нет, используется обычная стойка. Отдельные статусные кадры не заказываем. Координаты головы для кадра после отражения задаются в `squad_halos` в [status_masks.rpy](../../game/features/combat/status_masks.rpy).
 
-В наличии 26 кадров Эмбертейл и 22 кадра Вишапа. Все 70 файлов из прежнего календаря персонажей найдены. Визуальную приёмку поз, прозрачности, кадрирования, аватаров и сюжетного реквизита провести в игре. Вызовы 12 иллюстраций и восемь боевых площадок подключены.
+Все 70 файлов из прежнего календаря персонажей найдены. Визуальную приёмку поз, прозрачности, кадрирования, аватаров и сюжетного реквизита провести в игре. Вызовы 12 иллюстраций и восемь боевых площадок подключены.
 
 ## Ранее проверенные ресурсы
 
@@ -31,7 +31,6 @@
 | `acid_centipede_combat_fast_attack.webp` | Быстрая атака |
 | `acid_centipede_combat_critical.webp` | Критическое попадание |
 | `acid_centipede_combat_defend.webp` | Блок |
-| `acid_centipede_combat_entangled.webp` | Захват щупальцами |
 | `acid_centipede_combat_buff.webp` | Усиление |
 | `acid_centipede_combat_cast_magic.webp` | Заклинание |
 | `acid_centipede_combat_heal.webp` | Лечение |
@@ -43,7 +42,6 @@
 | `basalt_construct_combat_fast_attack.webp` | Быстрая атака |
 | `basalt_construct_combat_critical.webp` | Критическое попадание |
 | `basalt_construct_combat_defend.webp` | Блок |
-| `basalt_construct_combat_entangled.webp` | Захват щупальцами |
 | `basalt_construct_combat_buff.webp` | Усиление |
 | `basalt_construct_combat_cast_magic.webp` | Заклинание |
 | `basalt_construct_combat_heal.webp` | Лечение |
@@ -56,7 +54,6 @@
 | `cave_moth_combat_heavy_attack.webp` | Тяжёлый удар |
 | `cave_moth_combat_critical.webp` | Критическое попадание |
 | `cave_moth_combat_defend.webp` | Блок |
-| `cave_moth_combat_entangled.webp` | Захват щупальцами |
 | `cave_moth_combat_buff.webp` | Усиление |
 | `cave_moth_combat_skill.webp` | Особый приём |
 | `cave_moth_combat_heal.webp` | Лечение |
@@ -69,7 +66,6 @@
 | `ember_lizard_combat_heavy_attack.webp` | Тяжёлый удар |
 | `ember_lizard_combat_critical.webp` | Критическое попадание |
 | `ember_lizard_combat_defend.webp` | Блок |
-| `ember_lizard_combat_entangled.webp` | Захват щупальцами |
 | `ember_lizard_combat_buff.webp` | Усиление |
 | `ember_lizard_combat_skill.webp` | Особый приём |
 | `ember_lizard_combat_cast_magic.webp` | Заклинание |
@@ -83,7 +79,6 @@
 | `forest_queen_combat_heavy_attack.webp` | Тяжёлый удар |
 | `forest_queen_combat_critical.webp` | Критическое попадание |
 | `forest_queen_combat_defend.webp` | Блок |
-| `forest_queen_combat_entangled.webp` | Захват щупальцами |
 | `forest_queen_combat_skill.webp` | Особый приём |
 | `forest_queen_combat_cast_magic.webp` | Заклинание |
 | `forest_queen_combat_heal.webp` | Лечение |
@@ -95,7 +90,6 @@
 | `sewer_weaver_combat_fast_attack.webp` | Быстрая атака |
 | `sewer_weaver_combat_critical.webp` | Критическое попадание |
 | `sewer_weaver_combat_defend.webp` | Блок |
-| `sewer_weaver_combat_entangled.webp` | Захват щупальцами |
 | `sewer_weaver_combat_buff.webp` | Усиление |
 | `sewer_weaver_combat_cast_magic.webp` | Заклинание |
 | `sewer_weaver_combat_heal.webp` | Лечение |
@@ -108,7 +102,6 @@
 | `silk_spider_combat_heavy_attack.webp` | Тяжёлый удар |
 | `silk_spider_combat_critical.webp` | Критическое попадание |
 | `silk_spider_combat_defend.webp` | Блок |
-| `silk_spider_combat_entangled.webp` | Захват щупальцами |
 | `silk_spider_combat_buff.webp` | Усиление |
 | `silk_spider_combat_skill.webp` | Особый приём |
 | `silk_spider_combat_cast_magic.webp` | Заклинание |
@@ -122,7 +115,6 @@
 | `venom_spider_combat_heavy_attack.webp` | Тяжёлый удар |
 | `venom_spider_combat_critical.webp` | Критическое попадание |
 | `venom_spider_combat_defend.webp` | Блок |
-| `venom_spider_combat_entangled.webp` | Захват щупальцами |
 | `venom_spider_combat_buff.webp` | Усиление |
 | `venom_spider_combat_skill.webp` | Особый приём |
 | `venom_spider_combat_cast_magic.webp` | Заклинание |

@@ -14,6 +14,7 @@ init -69 python:
         uniform vec4 u_bind;
         uniform vec4 u_marks;
         uniform vec2 u_drops;
+        uniform vec2 u_sleep_silence;
         varying vec2 v_tex_coord;
     """, fragment_functions="""
         float ud_hash(vec2 p) {
@@ -620,16 +621,41 @@ init -69 python:
             c = mix(c,liquid,opacity);
             a = mix(a,1.,opacity);
         }
+        if (u_sleep_silence.x + u_sleep_silence.y > 0.) {
+            vec2 p = (uv-u_halo.xy)/u_halo.z;
+            float cycle = fract((mod(u_time,3.)+u_mask_seed)/3.);
+            if (u_sleep_silence.x > 0.) {
+                float side = u_halo.x > .5 ? -1. : 1.;
+                for (int i=0; i<2; i++) {
+                    float age = fract(cycle*2.+float(i)*.5);
+                    vec2 q = p-vec2(side*(.16+.14*age),.14-.20*age);
+                    q /= .028+.025*age;
+                    float z = min(abs(abs(q.y)-1.),abs(q.x+.85*q.y));
+                    float mark = (1.-smoothstep(.13,.26,z))*step(abs(q.x),1.)
+                        *step(abs(q.y),1.18)*sin(age*3.14159265);
+                    c = mix(c,vec3(.72,.89,1.),mark);
+                    a = mix(a,1.,mark);
+                }
+            }
+            if (u_sleep_silence.y > 0.) {
+                vec2 q = p-u_eye_offset-vec2(0.,.067);
+                float d = min(abs(length(q)-.058),max(abs(q.x+q.y),length(q)-.058));
+                float mark = (1.-smoothstep(.006,.013,d))*(.85+.15*sin(cycle*12.56637));
+                c = mix(c,vec3(1.,.36,.39),mark);
+                a = mix(a,1.,mark);
+            }
+        }
         gl_FragColor = vec4(min(c,vec3(a)),a);
     """)
 
-transform squad_mask_pass(surface, bindings, marks, drops, seed, head_shift=0., halo=(.5,.112,1.), eye_offset=(0.,.18)):
+transform squad_mask_pass(surface, bindings, marks, drops, sleep_silence, seed, head_shift=0., halo=(.5,.112,1.), eye_offset=(0.,.18)):
     mesh True
     shader "udaa.status_mask"
     u_surface surface
     u_bind bindings
     u_marks marks
     u_drops drops
+    u_sleep_silence sleep_silence
     u_mask_seed seed
     u_head_shift head_shift
     u_halo halo
@@ -640,26 +666,38 @@ transform squad_mask_pass(surface, bindings, marks, drops, seed, head_shift=0., 
 # Halo centre and scale in displayed UV space, after enemy facing.
 # Defaults follow combat_debuff. Override per pose when the head moves.
 define squad_halos = {
+    # Enemies without combat_debuff use the mirrored idle sprite.
+    "blacktail_assassin": (.285,.10,.68), "blacktail_heavy": (.59,.10,.69),
+    "blacktail_scout": (.49,.10,.63), "cult_leader": (.49,.11,.69),
+    "cultist_archer": (.46,.10,.63), "cultist_mage": (.48,.10,.67),
+    "cultist_swordsman": (.44,.10,.68), "cursed_miner": (.46,.10,.77),
+    "ghost_conductor": (.51,.10,.59), "ghost_passenger": (.41,.10,.64),
+    "glass_ray": (.36,.55,.67), "ore_elemental": (.53,.13,.73),
+    "possessed_guard": (.48,.10,.59), "predatory_plant": (.27,.16,.92),
+    "shade_hound_alpha": (.21,.16,.67),
     "nyra": (.67,.097,.79), "aurelia": (.69,.105,.72),
-    "embertail": (.61,.11,.78), "ironclad": (.65,.135,.65),
-    "lirissa": (.61,.105,.76), "momo": (.62,.105,.78), "riot": (.55,.11,.76),
+    "embertail": (.63,.133,.78), "ironclad": (.69,.18,.65),
+    "lirissa": (.61,.105,.76), "momo": (.65,.133,.78), "riot": (.55,.11,.76),
     "acid_centipede": (.20,.49,.62), "ash_salamander": (.22,.42,.72),
     "basalt_construct": (.32,.12,.77), "blade_stalker": (.28,.37,.81),
-    "cave_bat": (.43,.23,.77), "beetle": (.25,.52,.67),
+    "cave_bat": (.40,.29,.77), "beetle": (.25,.52,.67),
     "cave_mimic": (.50,.20,1.), "cave_moth": (.39,.40,.69),
-    "cave_rat": (.23,.36,.68), "crystal_crab": (.33,.32,.82),
-    "ember_lizard": (.20,.49,.65), "forest_queen": (.44,.38,.75),
+    "cave_rat": (.24,.44,.68), "crystal_crab": (.33,.32,.82),
+    "ember_lizard": (.20,.49,.65), "forest_queen": (.40,.52,.75),
     "frost_crawler": (.21,.51,.62), "mana_wisp": (.5,.28,.82),
     "moss_slug": (.23,.39,.7), "rootling": (.36,.21,.86),
     "sewer_weaver": (.32,.29,.64), "shade_hound": (.23,.44,.67),
     "silk_spider": (.41,.61,.62), "slime": (.48,.26,.91),
     "sporecap": (.50,.20,.88), "stone_guardian": (.45,.21,.8),
-    "venom_spider": (.36,.44,.72), "vishap": (.22,.46,.67),
+    "venom_spider": (.36,.49,.72), "vishap": (.22,.46,.67),
 }
 
 # From halo centre to eyes, in units of halo scale after facing.
 define squad_eye_offsets = {
     "nyra": (.048,.212), "beetle": (-.02,.26),
+    "embertail": (.04,.157), "ironclad": (.025,.135),
+    "lirissa": (.036,.163), "riot": (.036,.17), "momo": (.045,.20),
+    "aurelia": (.02,.14),
 }
 
 define squad_pose_halos = {
@@ -674,11 +712,12 @@ define squad_pose_halos = {
 }
 
 init python:
-    def squad_mask_flags(effects, baked=None):
-        return tuple(tuple(float(k != baked and effects.get(k,0) > 0) for k in group)
+    def squad_mask_flags(effects):
+        return tuple(tuple(float(effects.get(k,0) > 0) for k in group)
                      for group in (("burn","freeze","poison","shock"),
                                    ("web","tentacles","blind","armor_break"),
-                                   ("stun","daze","fear","slow"),("bleed","wet")))
+                                   ("stun","daze","fear","slow"),("bleed","wet"),
+                                   ("sleep","silence")))
 
     def squad_mask_art(art, unit, visual, living, resting=False):
         if not squad_masks_enabled or not living:
@@ -688,25 +727,15 @@ init python:
             effects = visual.get("before_pose",{}).get(unit["key"],{}).get("effects",effects)
         if not effects:
             return art
-        # Only suppress the mark present in the actual legacy frame.
-        pose = combat_pose(None if resting else visual, dict(unit,effects=effects))
-        baked = None
-        if pose in squad_status_frames and pose != "combat_debuff":
-            entity = unit["entity"]
-            if unit["side"] == "ally":
-                embedded = squad_ally_frame(entity,pose) == pose
-            else:
-                embedded = not (entity=="stone_guardian" and not unit["arm"]) and enemy_combat_art(entity,pose) is not None
-            if embedded:
-                baked = next((k for k,p in squad_status_poses if p==pose and k in effects),None)
-        flags = squad_mask_flags(effects,baked)
+        flags = squad_mask_flags(effects)
         if not any(map(any,flags)):
             return art
         seed = sum(map(ord,unit["key"])) % 19 * .13
         shift = squad_bottom_padding.get(unit["entity"], 0.) * .66
         entity = unit["entity"]
         halo = squad_halos.get(entity, (.5,.112+shift,1.))
-        if (any(flags[2][:3]) or flags[1][2]) and entity in squad_pose_halos:
+        if entity in squad_pose_halos and (any(flags[2][:3]) or flags[1][2] or any(flags[4])):
+            pose = combat_pose(None if resting else visual, dict(unit,effects=effects))
             frame = squad_ally_frame(entity,pose) if unit["side"] == "ally" else pose
             halo = squad_pose_halos[entity].get(frame, halo)
         eye_offset = squad_eye_offsets.get(entity, (0.,.18))

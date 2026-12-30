@@ -13,7 +13,9 @@ label mask_test_scene:
 testcase combat_status_masks:
     run Start("mask_test_scene")
     pause until id "squad_end_turn" timeout 20
-    assert eval squad_mask_flags({"burn":1,"freeze":2,"rally":1},"burn")[0] == (0.,1.,0.,0.)
+    assert eval squad_mask_flags({"burn":1,"freeze":2,"rally":1})[0] == (1.,1.,0.,0.)
+    assert eval all(squad_ally_frame("embertail",pose) == "combat_debuff" for pose in squad_status_frames)
+    assert eval squad_mask_flags({"sleep":1,"silence":1})[4] == (1.,1.)
     pause .5
     python:
         mask_fighter = squad_battle.units["nyra"]

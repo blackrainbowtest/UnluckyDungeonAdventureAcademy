@@ -1,12 +1,10 @@
 # Only the listed exports have a baked light matte. Keep intentional colours
 # (magic, poison, eyes) and opaque highlights. New fog belongs on its own layer.
 define -70 sprite_matte_poses = {
-    "ironclad": ("combat_burning", "combat_confused", "combat_entangled",
-                 "combat_paralyzed", "combat_poisoned", "combat_webbed"),
     "shade_hound": ("combat", "combat_attack", "combat_debuff",
-                    "combat_defeated", "combat_hurt", "combat_stunned"),
+                    "combat_defeated", "combat_hurt"),
     "sporecap": ("combat_attack", "combat_debuff", "combat_defeated",
-                 "combat_hurt", "combat_stunned"),
+                 "combat_hurt"),
     "stone_guardian": ("combat_cast_magic", "combat_heal"),
 }
 
