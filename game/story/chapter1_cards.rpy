@@ -29,11 +29,12 @@ screen c7_title(heading):
             add Solid("#bd9155", xysize=(325, 3)) yalign .5
         text _("Последний рейс") size 122 color "#fff4d7" xalign .5
 
+# A normal pause accepts dismiss (touch, click, Space, Enter) and native skip.
+# The transient screen expires at the end of the interaction, including load.
 label chapter1_intro:
     $ bus_title_chime()
     if not renpy.is_skipping():
-        show screen c7_title(_("Глава I"))
+        $ renpy.show_screen("c7_title", _("Глава I"), _transient=True)
         $ renpy.pause(3.5)
-        hide screen c7_title
     $ bus_title_end()
     return
