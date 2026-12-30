@@ -88,3 +88,4 @@ init 3 python:
     register_outfit("phoenix", _("Феникс"), "phoenix", 4)
     register_outfit("dawn", _("Рассвет"), "balance", 3)
     register_outfit("reaper", _("Жнец"), "glass", 3)
+    register_outfit("glacier", _("Ледник"), "tank", 3)
