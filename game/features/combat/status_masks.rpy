@@ -427,15 +427,53 @@ init -69 python:
             a = mix(a,1.,arrow);
         }
         if (u_drops.x + u_drops.y > 0.) {
-            vec2 v = uv*vec2(10.,5.);
-            vec2 cell = floor(v);
-            float seed = ud_hash(cell);
-            float h = fract(t*1.3+seed);
-            vec2 p = fract(v)-vec2(.5,.18+.64*h);
-            float d = length(p*vec2(1.,1.35))+.59*max(-p.y,0.);
-            float red = u_drops.y < .5 ? 1. : u_drops.x*step(.5,seed);
-            float drop = (1.-smoothstep(.083,.121,d))*step(.46,ud_hash(cell.yx+3.))*sin(h*3.14159);
-            c = mix(c,mix(vec3(.24,.78,1.),vec3(1.,.07,.13),red)*a,drop);
+            // A lane owns one rivulet, falling bead and impact. Alternating
+            // lanes keep both liquids visible when the two statuses coexist.
+            float lane = floor(uv.x*16.);
+            float blood = u_drops.x*(1.-u_drops.y*mod(lane,2.));
+            float seed = ud_hash(vec2(lane,3.));
+            float x = (lane+.4+.2*seed)/16.;
+            float dx = uv.x-x;
+            float ground = .974-u_head_shift/.66;
+            float cycle = fract((mod(u_time,3.)+u_mask_seed)/3.);
+            float age = fract(cycle*(3.-blood)+lane*.381966+.23*seed);
+            float start = .26+.33*seed;
+            // Only emit from opaque parts of the original sprite.
+            float mask = texture2D(tex0,vec2(x,start)).a;
+            if (mask < .5) {
+                start = .63-.25*seed;
+                mask = texture2D(tex0,vec2(x,start)).a;
+            }
+            float radius = (.0075+.003*blood)*(.83+.32*seed);
+            float run = min(.105+.1*seed,(ground-start)*.65);
+            float fall = clamp((age-.45)/.33,0.,1.);
+            float y = start+run*smoothstep(.0,.45,age)+(ground-start-run)*fall*fall;
+            float depth = clamp((uv.y-start)/run,0.,1.);
+            float bend = .005*sin(depth*6.2831853)*sin(seed*17.);
+            float trail = (1.-smoothstep(.16,.56,abs(dx-bend)/radius))
+                * smoothstep(start-.012,start+.01,uv.y)
+                * (1.-smoothstep(min(y,start+run),min(y,start+run)+.01,uv.y))
+                * (1.-smoothstep(.45,.99,age))*gl_FragColor.a;
+            vec2 q = vec2(dx-.005*sin(6.2831853*smoothstep(.0,.45,age))*sin(seed*17.),uv.y-y)/radius;
+            q.y /= 1.28+.72*fall;
+            float d = length(vec2(q.x*(1.+max(-q.y,0.)*.7),q.y));
+            float bead = (1.-smoothstep(.77,1.16,d))*(1.-smoothstep(.76,.8,age));
+            float shine = (1.-smoothstep(.12,.46,length(q+vec2(.29,.32))))*bead;
+            float hit = clamp((age-.78)/.22,0.,1.);
+            vec2 impact = vec2(abs(dx),uv.y-ground);
+            float h = dx<0. ? .023 : .036;
+            float spray = length(impact-vec2(.021*hit,-4.*h*hit*(1.-hit)));
+            float splash = max(1.-smoothstep(.002,.006,spray),
+                1.-smoothstep(.003,.009,length(impact*vec2(.44,1.))))
+                * smoothstep(.0,.08,hit)*(1.-smoothstep(.35,1.,hit));
+            vec3 dark = mix(vec3(.08,.48,.8),vec3(.54,.012,.048),blood);
+            vec3 bright = mix(vec3(.55,.93,1.),vec3(1.,.085,.095),blood);
+            vec3 liquid = mix(dark,bright,max(bead*(1.-.62*d),splash));
+            liquid = mix(liquid,vec3(1.,.99-.48*blood,.97-.54*blood),shine);
+            float opacity = max(max(trail*(.58+.33*blood),bead),splash)
+                * mask*smoothstep(.0,.09,age)*(.83+.17*blood);
+            c = mix(c,liquid,opacity);
+            a = mix(a,1.,opacity);
         }
         gl_FragColor = vec4(min(c,vec3(a)),a);
     """)
