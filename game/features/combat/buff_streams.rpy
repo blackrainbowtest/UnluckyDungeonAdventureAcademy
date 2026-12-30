@@ -12,7 +12,7 @@ define squad_stream_styles = {
 }
 
 init python:
-    def squad_buff_channels(unit):
+    def squad_active_buffs(unit):
         active = set()
         if unit.get("effects", {}).get("rally", 0) > 0:
             active.add("atk")
@@ -29,6 +29,10 @@ init python:
                 active.add(stat)
         if unit.get("barrier", 0) > 0:
             active.add("barrier")
+        return active
+
+    def squad_buff_channels(unit):
+        active = squad_active_buffs(unit)
         # The aura shader accepts four colors. All statuses remain in inspect.
         return tuple(key for key in squad_stream_styles if key in active)[:4]
 

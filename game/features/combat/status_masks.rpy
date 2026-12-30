@@ -10,6 +10,10 @@ init -69 python:
         uniform float u_head_shift;
         uniform vec3 u_halo;
         uniform vec2 u_eye_offset;
+        uniform vec4 u_boon;
+        uniform vec4 u_magic;
+        uniform vec4 u_ward;
+        uniform float u_ward_flash;
         uniform vec4 u_surface;
         uniform vec4 u_bind;
         uniform vec4 u_marks;
@@ -69,11 +73,147 @@ init -69 python:
         float a = gl_FragColor.a;
         vec3 c = gl_FragColor.rgb;
         float rim = 0.;
-        if (u_surface.x + u_surface.y + u_surface.w > 0.) {
+        if (u_surface.x + u_surface.y + u_surface.w + u_boon.w > 0.) {
             vec2 off = max(px*2., vec2(.009));
             float edge = min(texture2D(tex0,uv+vec2(off.x,0.)).a,texture2D(tex0,uv-vec2(off.x,0.)).a);
             edge = min(edge,min(texture2D(tex0,uv+vec2(0.,off.y)).a,texture2D(tex0,uv-vec2(0.,off.y)).a));
             rim = max(0., a-edge);
+        }
+        // Buffs share this pass with status masks. Keep the face unobscured.
+        float buffCycle = fract((mod(u_time,3.)+u_mask_seed)/3.);
+        float beat = 6.2831853*buffCycle;
+        vec2 bp = uv-.5;
+        float edgeFade = 1.-smoothstep(.44,.5,max(abs(bp.x),abs(bp.y)));
+        if (u_boon.z > 0.) {
+            // Offset copies stay behind the original silhouette.
+            float drift = .055+.023*sin(beat*2.);
+            float echo = texture2D(tex0,clamp(uv+vec2(drift,0.),0.,1.)).a;
+            echo += .46*texture2D(tex0,clamp(uv+vec2(1.73*drift,.006),0.,1.)).a;
+            float alphaEcho = echo*.42*(1.-a)*edgeFade;
+            c += vec3(.61,1.,.73)*alphaEcho;
+            a += alphaEcho;
+        }
+        if (u_boon.w > 0.) {
+            float heat = .5+.5*sin(beat*3.-uv.y*5.);
+            float spread = .015+.022*heat;
+            float haze = 0.;
+            for (int i=0; i<6; i++) {
+                float angle = float(i)*1.04719755;
+                vec2 offset = spread*vec2(cos(angle),sin(angle)+.5);
+                haze += texture2D(tex0,clamp(uv+offset,0.,1.)).a;
+            }
+            float blaze = (1.-a)*min(1.,haze*.36)*edgeFade;
+            c += vec3(1.,.065,.027)*blaze;
+            a += blaze;
+            c = mix(c,vec3(1.,.08,.018)*a,.13*heat+.7*rim);
+        }
+        if (u_boon.y > 0.) {
+            // Narrow, staggered streaks accelerate past the fighter.
+            vec2 lane = vec2(uv.x,uv.y+.18*uv.x)*vec2(1.,16.);
+            float seed = ud_hash(vec2(floor(lane.y),5.));
+            float age = fract(buffCycle*3.+seed);
+            float dx = uv.x-.04-age*.85;
+            float dy = abs(fract(lane.y)-.5);
+            float streak = (1.-smoothstep(.037,.105,dy))*smoothstep(-.32,.0,dx)
+                *(1.-smoothstep(.0,.025,dx))*sin(age*3.14159)*edgeFade
+                *smoothstep(.18,.45,uv.y)*(1.-.67*a);
+            c = mix(c,vec3(.24,1.,.93),streak);
+            a = mix(a,1.,streak);
+        }
+        if (u_boon.x > 0.) {
+            float age = fract(buffCycle*2.+step(.5,uv.x)*.5);
+            float x = abs(abs(bp.x)-.32);
+            float y = uv.y-.78+.49*age;
+            float d = max(x-.054,abs(y-.76*x)-.009);
+            d = min(d,max(x-.043,abs(y-.065-.76*x)-.006));
+            float arrow = (1.-smoothstep(-.002,.005,d))*sin(age*3.14159);
+            float glow = (1.-smoothstep(.0,.035,d))*sin(age*3.14159);
+            c = mix(c,vec3(.91,.035,.09),glow);
+            a = mix(a,1.,glow);
+            c = mix(c,vec3(1.,.68,.45),arrow);
+        }
+        // Mana sparks, healing crosses and arcane diamonds use separate lanes.
+        if (u_magic.x+u_magic.y+u_magic.z > 0.) {
+            for (int i=0; i<3; i++) {
+                float activeFx = i==0 ? u_magic.x : (i==1 ? u_magic.y : u_magic.z);
+                if (activeFx < .5) continue;
+                float lane = floor(uv.x*8.);
+                float seed = ud_hash(vec2(lane,float(i)+3.));
+                float age = fract(buffCycle*2.+seed);
+                vec2 q = vec2(fract(uv.x*8.)-.5,0.)/8.;
+                q.x += .018*sin(age*6.28318+seed*13.);
+                q.y = uv.y-.89+.64*age;
+                q = abs(q);
+                float d = max(max(q.x,q.y)-.026,min(q.x,q.y)-.007);
+                vec3 color = vec3(.10,1.,.41);
+                if (i==1) {
+                    d = sqrt(q.x)+sqrt(q.y);
+                    d = d*d-.036;
+                    color = vec3(.12,.58,1.);
+                } else if (i==2) {
+                    d = abs(q.x+q.y*.64-.016)-.003;
+                    color = vec3(.98,.32,1.);
+                }
+                float life = sin(age*3.14159)*(1.-.33*a);
+                float glow = (1.-smoothstep(.0,.019,d))*life;
+                float core = (1.-smoothstep(-.004,.003,d))*life;
+                c = mix(c,color,glow);
+                a = mix(a,1.,glow);
+                c = mix(c,vec3(1.),core*.78);
+            }
+        }
+        if (u_magic.w > 0.) {
+            vec2 orbit = vec2(bp.x,(bp.y-.07+u_head_shift)*2.7);
+            float angle = atan(orbit.y,orbit.x+.00001)-beat;
+            float r = length(orbit);
+            float arc = ud_line(r-.39,.003);
+            float sector = mod(angle+.392699,.785398)-.392699;
+            vec2 q = vec2(sector*.33,r-.33);
+            float rune = max(ud_line(abs(q.x)+abs(q.y)*.68-.027,.004),
+                             ud_line(q.x,.003)*step(abs(q.y),.052));
+            float alphaRune = max(.52*arc,rune)*(1.-a*step(orbit.y,0.));
+            c = mix(c,vec3(.77,.61,1.),alphaRune);
+            a = mix(a,1.,alphaRune);
+        }
+        if (u_ward.x+u_ward.y+u_ward.z > 0.) {
+            vec2 q = bp*vec2(1.09,1.);
+            float r = length(q);
+            // Nearest centre of two staggered grids gives a hexagonal cell.
+            vec2 pitch = vec2(1.,1.73205);
+            vec2 h = q*(8.+6.*r*r);
+            vec2 h1 = mod(h,pitch)-.5*pitch;
+            vec2 h2 = mod(h+.5*pitch,pitch)-.5*pitch;
+            vec2 cell = dot(h1,h1)<dot(h2,h2) ? h1 : h2;
+            vec2 v = abs(cell);
+            float hex = smoothstep(.456,.50,max(v.x,dot(v,vec2(.5,.866025))));
+            float pulse = .5+.5*sin(beat*2.+uv.y*11.);
+            if (u_ward.x > 0.) {
+                float band = 1.-smoothstep(.045,.136,abs(r-.337));
+                float gold = band*(.14+.84*hex)*(.55+.45*sin(beat*2.+h.x+h.y));
+                c = mix(c,vec3(1.,.69,.17),gold);
+                a = mix(a,1.,gold);
+            }
+            float hit = u_ward.z*u_ward_flash;
+            if (u_ward.y+hit > 0.) {
+                float edge = smoothstep(.24,.49,r);
+                float shell = 1.-smoothstep(.478,.491,r);
+                float shine = 1.-smoothstep(.001,.025,abs(r-.475));
+                float glass = shell*(.045+.20*edge+hex*(.035+.29*edge)+.32*hit);
+                float strength = max(u_ward.y,hit);
+                float opacity = min(.95,glass+shine*(.53+.32*pulse))*strength;
+                vec3 tint = mix(vec3(.22,.69,1.),vec3(.92,1.,1.),min(1.,shine+hit));
+                c = mix(c,tint,opacity);
+                a = mix(a,1.,opacity);
+                vec2 fracture = q-vec2(.33,.06);
+                float angle = atan(fracture.y,fracture.x+.00001);
+                float len = length(fracture);
+                float crack = abs(sin(3.*angle+.46*sin(len*76.)+.22*sin(len*153.)))*len;
+                float damage = max(u_ward.w,hit*.58);
+                float split = ud_line(crack,.003)*shell*strength*damage
+                    *(1.-smoothstep(.06,.24,len));
+                c = mix(c,vec3(1.),split);
+                a = mix(a,1.,split);
+            }
         }
         if (u_surface.x > 0.) {
             // Three seconds per cycle. Each noise layer travels a whole
@@ -648,9 +788,12 @@ init -69 python:
         gl_FragColor = vec4(min(c,vec3(a)),a);
     """)
 
-transform squad_mask_pass(surface, bindings, marks, drops, sleep_silence, seed, head_shift=0., halo=(.5,.112,1.), eye_offset=(0.,.18)):
+transform squad_mask_pass(surface, bindings, marks, drops, sleep_silence, boon, magic, ward, seed, head_shift=0., halo=(.5,.112,1.), eye_offset=(0.,.18)):
     mesh True
     shader "udaa.status_mask"
+    u_boon boon
+    u_magic magic
+    u_ward ward
     u_surface surface
     u_bind bindings
     u_marks marks
@@ -660,8 +803,12 @@ transform squad_mask_pass(surface, bindings, marks, drops, sleep_silence, seed, 
     u_head_shift head_shift
     u_halo halo
     u_eye_offset eye_offset
-    pause .033
-    repeat
+    parallel:
+        u_ward_flash (ward[2])
+        easeout .24 u_ward_flash 0.0
+    parallel:
+        pause .033
+        repeat
 
 # Halo centre and scale in displayed UV space, after enemy facing.
 # Defaults follow combat_debuff. Override per pose when the head moves.
@@ -719,15 +866,36 @@ init python:
                                    ("stun","daze","fear","slow"),("bleed","wet"),
                                    ("sleep","silence")))
 
+    def squad_boon_flags(unit):
+        active = squad_active_buffs(unit)
+        rage = unit.get("side") == "enemy" and Enrage.bonus(unit) > 0
+        dodge = "eva" in active or unit.get("guard") == "evade"
+        boon = (float("atk" in active), float("spd" in active), float(dodge), float(rage))
+        magic = tuple(float(k in active) for k in ("hp","mp","matk","mdef"))
+        hp = unit.get("barrier",0)
+        # Warn when only a few absorption points remain.
+        damage = max(0., 1.-hp/8.) if hp > 0 else 0.
+        ward = (float("def" in active), float(hp > 0), 0., damage)
+        return boon, magic, ward
+
+    def squad_visible_boons(unit, visual, resting=False):
+        prior = visual.get("before_pose",{}).get(unit["key"],{}) if visual else {}
+        if visual and not visual["impact"] and "boon_flags" in prior:
+            return prior["boon_flags"]
+        boon, magic, ward = squad_boon_flags(unit)
+        if visual and visual["impact"] and not resting:
+            absorbed = unit.get("barrier_absorbed",0)
+            if absorbed > prior.get("absorbed",absorbed):
+                ward = (ward[0],ward[1],1.,ward[3] if ward[1] else 1.)
+        return boon, magic, ward
+
     def squad_mask_art(art, unit, visual, living, resting=False):
         if not squad_masks_enabled or not living:
             return art
         effects = unit["effects"]
         if visual and not visual["impact"]:
             effects = visual.get("before_pose",{}).get(unit["key"],{}).get("effects",effects)
-        if not effects:
-            return art
-        flags = squad_mask_flags(effects)
+        flags = squad_mask_flags(effects) + squad_visible_boons(unit,visual,resting)
         if not any(map(any,flags)):
             return art
         seed = sum(map(ord,unit["key"])) % 19 * .13

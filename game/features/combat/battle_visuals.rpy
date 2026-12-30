@@ -62,7 +62,8 @@ init python:
         family = strike_family(battle.units[battle.actor])
         before = {key: (unit["hp"], unit["mp"]) for key, unit in battle.units.items()}
         # Resolution mutates these fields before the approach is shown.
-        before_pose = {key: dict(hp=u["hp"], streams=squad_buff_channels(u), effects=dict(u["effects"]),
+        before_pose = {key: dict(hp=u["hp"], streams=squad_buff_channels(u), boon_flags=squad_boon_flags(u),
+                                 absorbed=u.get("barrier_absorbed",0), effects=dict(u["effects"]),
                                  charging=u.get("charging"), arm=u.get("arm"),
                                  barrier=u.get("barrier",0), blessings=dict(u.get("blessings",{})))
                        for key, u in battle.units.items()}

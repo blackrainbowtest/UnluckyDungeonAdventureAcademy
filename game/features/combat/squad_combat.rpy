@@ -306,6 +306,7 @@ init python:
         def change(self, unit, stat, delta):
             if stat == "hp" and delta < 0 and unit.get("barrier"):
                 absorb = min(-delta, unit["barrier"])
+                unit["barrier_absorbed"] = unit.get("barrier_absorbed",0) + absorb
                 unit["barrier"] -= absorb
                 delta += absorb
             if stat=="hp" and unit["side"]=="ally":
