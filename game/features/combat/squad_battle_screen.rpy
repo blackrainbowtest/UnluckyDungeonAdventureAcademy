@@ -472,6 +472,8 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
     $ shade = 1.0 if (living or impact and before_hp) else battle_visual_style["fallen_alpha"]
     $ art = Transform(sprite, xysize=sprite_size, fit="contain", alpha=shade) if sprite else Text(unit["name"][:2].upper(), size=52, color=combat_gold, outlines=[(4, "#21152B", 0, 0)], substitute=False)
 
+    if sprite:
+        $ art = squad_mask_art(art, unit, visual, living)
     $ streams = squad_visible_streams(unit, visual) if living else ()
     if streams:
         $ stream_size = (sprite_size[0], round(min(sprite_size) * .82))
@@ -481,6 +483,8 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
     if moving:
         $ rest_sprite = squad_battle_sprite(battle, unit, resting=True)
         $ rest_art = Transform(rest_sprite, xysize=sprite_size, fit="contain", alpha=shade) if rest_sprite else art
+        if rest_sprite:
+            $ rest_art = squad_mask_art(rest_art, unit, visual, living, resting=True)
         $ perspective = squad_motion_scale(y,visual["dy"])
         $ facing = 1 if visual["dx"] >= 0 else -1
         if visual["dx"] or visual["dy"]:
@@ -527,6 +531,7 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
                     $ recovered = squad_battle_sprite(battle, unit, resting=True)
                     if recovered:
                         $ recovered_art = Transform(recovered, xysize=sprite_size, fit="contain", alpha=shade)
+                        $ recovered_art = squad_mask_art(recovered_art, unit, visual, living, resting=True)
                         $ art = squad_pose_change(art, recovered_art, min(.28, visual["hold"] * .75))
                 use squad_battle_sprite_layer(art, visual, key, living, before_hp, sprite_size)
             elif select_pulse:
