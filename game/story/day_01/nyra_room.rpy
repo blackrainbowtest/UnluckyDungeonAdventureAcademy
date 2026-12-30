@@ -124,7 +124,6 @@ define day01_phone_responses = {
 
 # Завершение первого дня
 label day_01_sleep:
-    $ place_sound("bed")
     window auto
     $ calendar_set_period("night")
     $ exit_scene_sprites()
@@ -140,5 +139,6 @@ label day_01_sleep:
     "Найра ложится в кровать."
     nyra "Возможно, завтра и начнётся моя великая история!"
     nyra "Только после завтрака..."
+    call nyra_sleep_scene(False) from day01_before_sleep
 
     jump day_01_end
