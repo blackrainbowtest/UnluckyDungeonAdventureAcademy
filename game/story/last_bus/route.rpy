@@ -61,10 +61,7 @@ label bus_train:
             jump academy_location
     if energy_spend(1):
         $ bus_training = (calendar_elapsed_days(),bus_stat)
-        riot "На третьем ударе часов я стояла у ворот. Ты опять руку протянула."
-    nyra "Так ты видела?! А кто в семь лет на той ступеньке оба клыка оставил?"
-    riot "Один. Второй я обменяла у тебя на обещание всегда меня брать с собой."
-    show bus_riot happy at partner_position
+        show bus_riot happy at partner_position
         riot "Личный рекорд! Честно. В этот раз часы шли."
         hide bus_riot
     else:
@@ -94,6 +91,9 @@ label last_bus_5:
     show bus_riot playful at partner_position
     riot "Ты на каждом повороте оставляешь одну и ту же царапину. Иди сюда, дурочка." id last_bus_5_f1ea9832
     "Риот так крепко обнимает Найру, что медаль оставляет на щеке отпечаток единицы."
+    riot "На третьем ударе часов я стояла у ворот. Ты опять руку протянула."
+    nyra "Так ты видела?! А кто в семь лет на той ступеньке оба клыка оставил?"
+    riot "Один. Второй я обменяла у тебя на обещание всегда меня брать с собой."
     show bus_riot happy at partner_position
     riot "Попробуй теперь от меня сбеги. У меня рекорд академии! Буду в спортзале. Там и душ уже починили." id last_bus_5_68bfb43c
     hide bus_riot
