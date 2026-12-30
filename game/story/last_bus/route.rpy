@@ -555,6 +555,8 @@ label last_bus_14:
         nyra "Ждём третьего круга… Сейчас!"
     scene expression location_backdrop("images/locations/vishap_lair.webp", _("Логово Вишапа с местом под босса 3×3"))
     show bus_riot warning at partner_position
+    "В стене открывается золотой глаз. По зрачку, как по чёрному озеру, плывёт отражение автобуса."
+    "Вишап делает первый за четырнадцать лет вдох. Над головой одновременно подпрыгивают девять тяжёлых языков."
     riot "Слева! Он расправляет крылья!"
     hide bus_riot
     nyra "Крылья закрывают сердце! Замахнётся хвостом — бейте по метке. Втянет воздух — в голову!" id last_bus_14_1515e9ff
@@ -578,6 +580,7 @@ label last_bus_14:
             $ bus_flags["ending"] = "collapse"
             scene expression location_backdrop("images/locations/mine_collapse.webp", _("Разрушенная шахта для ветки обрушения"))
             "Найра перерезает трос. Пыль догоняет автобус у ворот. Дороги под гору больше нет."
+    call bus_aftermath from c3_aftermath_return
     $ world_state["current_location"] = "dormitory_5"
     scene expression location_backdrop("images/locations/nyra_room.webp",_("Комната Найры"))
     "Вечером Аурелия раскрывает «Чуткую нить». Между страниц лежит свежий билет. Детским почерком выведено «Спасибо, что подержали дверь»."
