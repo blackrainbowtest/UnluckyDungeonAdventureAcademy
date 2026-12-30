@@ -259,14 +259,57 @@ init -69 python:
             a = mix(a,1.,skull);
         }
         if (u_surface.w > 0.) {
-            float j = floor(t*6.);
-            float run = uv.x+.036*sin(uv.y*47.+j)+.015*sin(uv.y*100.);
-            float bolt = ud_line(abs(run-.5)-.258,.003);
-            bolt = max(bolt,ud_line(run+.27*uv.y-.87,.001)*step(.28,uv.y)*step(uv.y,.59));
-            float flash = (.4+.6*ud_hash(vec2(j,2.))) * smoothstep(.02,.23,uv.y) * (1.-smoothstep(.78,.98,uv.y));
-            c += vec3(.4,.42,.1)*rim*flash;
-            c = mix(c,vec3(1.,.93,.38),bolt*flash);
-            a = mix(a,1.,bolt*flash);
+            float cycle = fract((mod(u_time,3.)+u_mask_seed)/3.);
+            float pulse = .5+.5*sin(6.2831853*(uv.y*2.-cycle*4.));
+            c += rim*vec3(.19,.41,.92)*(.25+.66*pulse);
+            float light = 0.;
+            float core = 0.;
+            float glow = 0.;
+            // Stagger short discharges. Each path changes only while dark.
+            for (int i=0; i<3; i++) {
+                float lane = float(i);
+                float clockArc = cycle*7.+lane*.3333;
+                float age = fract(clockArc);
+                vec2 id = vec2(mod(floor(clockArc),7.),lane+u_mask_seed);
+                float seed = ud_hash(id);
+                float life = smoothstep(.0,.16,age)*(1.-smoothstep(.48,1.,age));
+                vec2 origin = vec2(.285+.215*lane+.12*(seed-.5),.24+.51*ud_hash(id+5.));
+                vec2 q = uv-origin;
+                float slope = .95*(ud_hash(id+7.)-.5);
+                q.x -= q.y*slope;
+                float y = q.y*26.;
+                float shift = seed*12.+age*.38;
+                // Two angular waves meet at the spark emitter.
+                float bend = .061*(abs(fract(y*.47+shift)-.5)-abs(fract(shift)-.5))
+                           + .096*(abs(fract(y*.27-shift)-.5)-abs(fract(-shift)-.5));
+                float x = q.x-bend;
+                float branch = abs(x+q.y*sign(seed-.5)*1.04);
+                float d = min(abs(x),branch+.027*abs(q.y)+max(0.,-q.y));
+                float fade = life*(1.-smoothstep(.08,.225,abs(q.y+.065-.13*age)));
+                glow = max(glow,fade*(1.-smoothstep(.0,.043,d)));
+                light = max(light,fade*(1.-smoothstep(.001,.012,d)));
+                core = max(core,fade*(1.-smoothstep(.0007,.0049,d)));
+                // Short, tapered sparks fly out from the junction.
+                vec2 v = uv-origin;
+                float r = length(v);
+                float angle = atan(v.y,v.x+.00001)+seed*6.28;
+                float ray = abs(sin(angle*3.))*r;
+                float spark = (1.-smoothstep(.001,.009,ray))
+                    * (1.-smoothstep(.0,.023,abs(r-age*(.074+.028*cos(angle*5.)))));
+                float flare = life*(1.-smoothstep(.0,.038,r));
+                light = max(light,max(flare,life*spark));
+                core = max(core,max(flare,life*spark));
+            }
+            float border = smoothstep(.0,.07,min(uv.y,1.-uv.y));
+            glow *= border*(.52+.48*a);
+            light *= border;
+            core *= border;
+            c = mix(c,vec3(.36,.12,1.),glow*.82);
+            a = mix(a,1.,glow*.82);
+            c = mix(c,vec3(.15,.72,1.),light);
+            a = mix(a,1.,light);
+            c = mix(c,vec3(.92,1.,1.),core);
+            a = mix(a,1.,core);
         }
         if (u_bind.y > 0.) {
             float h = uv.y+.09*sin(uv.x*6.+.24*sin(t*3.));
