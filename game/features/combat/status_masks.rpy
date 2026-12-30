@@ -8,6 +8,7 @@ init -69 python:
         uniform float u_time;
         uniform float u_mask_seed;
         uniform float u_head_shift;
+        uniform vec3 u_halo;
         uniform vec4 u_surface;
         uniform vec4 u_bind;
         uniform vec4 u_marks;
@@ -288,7 +289,7 @@ init -69 python:
             c = mix(c,vec3(1.,.56,.21),mark);
             a = mix(a,1.,mark);
         }
-        if (u_marks.x + u_marks.y > 0.) {
+        if (u_marks.x > 0.) {
             vec2 p = (uv-vec2(.5,.109+u_head_shift))*vec2(1.,2.75);
             float angle = atan(p.y,p.x+.00001);
             float r = length(p);
@@ -296,10 +297,38 @@ init -69 python:
             vec2 q = vec2(r-.166,.166*(mod(turn+1.0472,2.0944)-1.0472));
             q.y *= 1.65;
             float star = 1.-smoothstep(.032,.041,length(q)*(.95+.36*cos(5.*atan(q.y,q.x+.0001))));
-            float orbit = ud_line(r-.213-.018*sin(3.*turn),.005)*step(.23,fract(turn*.63662));
-            float mark = max(u_marks.x*star,u_marks.y*orbit);
-            c = mix(c,vec3(1.,.86,.19),mark);
-            a = mix(a,1.,mark);
+            c = mix(c,vec3(1.,.86,.19),star);
+            a = mix(a,1.,star);
+        }
+        if (u_marks.y > 0. && abs(uv.y-u_halo.y) < .14) {
+            float phase = 6.2831853*fract((mod(u_time,3.)+u_mask_seed)/3.);
+            vec2 p = (uv-u_halo.xy)/u_halo.z;
+            p.y -= .009*sin(phase*2.);
+            p.y -= .105*p.x*sin(phase);
+            vec2 ring = p*vec2(1.,3.8);
+            float angle = atan(ring.y,ring.x+.00001);
+            float turn = angle-2.*phase;
+            float d = abs(length(ring)-.215-.014*sin(3.*turn));
+            float trail = pow(.5+.5*cos(3.*turn),2.);
+            float width = .006+.009*trail;
+            float glow = (1.-smoothstep(.0,.052,d))*(.26+.46*trail);
+            float line = (1.-smoothstep(width,width+.007,d))*(.24+.76*trail);
+            c = mix(c,vec3(1.,.43,.025),glow);
+            a = mix(a,1.,glow);
+            c = mix(c,vec3(1.,.89,.36),line);
+            a = mix(a,1.,line);
+            for (int i=0; i<3; i++) {
+                float theta = phase*2.+float(i)*2.0943951;
+                vec2 q = abs(p-vec2(.215*cos(theta),.05658*sin(theta)));
+                float size = .023+.006*sin(theta);
+                float ray = sqrt(q.x)+sqrt(q.y);
+                float spark = 1.-smoothstep(size,size+.016,ray*ray);
+                float halo = 1.-smoothstep(.0,.047,length(q));
+                c = mix(c,vec3(1.,.68,.06),halo);
+                a = mix(a,1.,halo);
+                c = mix(c,vec3(1.,1.,.85),spark);
+                a = mix(a,1.,spark);
+            }
         }
         if (u_marks.z > 0.) {
             vec2 p = vec2(abs(uv.x-.5)+.005*sin(t*23.),uv.y);
@@ -329,7 +358,7 @@ init -69 python:
         gl_FragColor = vec4(min(c,vec3(a)),a);
     """)
 
-transform squad_mask_pass(surface, bindings, marks, drops, seed, head_shift=0.):
+transform squad_mask_pass(surface, bindings, marks, drops, seed, head_shift=0., halo=(.5,.112,1.)):
     mesh True
     shader "udaa.status_mask"
     u_surface surface
@@ -338,8 +367,40 @@ transform squad_mask_pass(surface, bindings, marks, drops, seed, head_shift=0.):
     u_drops drops
     u_mask_seed seed
     u_head_shift head_shift
+    u_halo halo
     pause .033
     repeat
+
+# Halo centre and scale in displayed UV space, after enemy facing.
+# Defaults follow combat_debuff. Override per pose when the head moves.
+define squad_halos = {
+    "nyra": (.67,.097,.79), "aurelia": (.69,.105,.72),
+    "embertail": (.61,.11,.78), "ironclad": (.65,.135,.65),
+    "lirissa": (.61,.105,.76), "momo": (.62,.105,.78), "riot": (.55,.11,.76),
+    "acid_centipede": (.20,.49,.62), "ash_salamander": (.22,.42,.72),
+    "basalt_construct": (.32,.12,.77), "blade_stalker": (.28,.37,.81),
+    "cave_bat": (.43,.23,.77), "beetle": (.25,.52,.67),
+    "cave_mimic": (.50,.20,1.), "cave_moth": (.39,.40,.69),
+    "cave_rat": (.23,.36,.68), "crystal_crab": (.33,.32,.82),
+    "ember_lizard": (.20,.49,.65), "forest_queen": (.44,.38,.75),
+    "frost_crawler": (.21,.51,.62), "mana_wisp": (.5,.28,.82),
+    "moss_slug": (.23,.39,.7), "rootling": (.36,.21,.86),
+    "sewer_weaver": (.32,.29,.64), "shade_hound": (.23,.44,.67),
+    "silk_spider": (.41,.61,.62), "slime": (.48,.26,.91),
+    "sporecap": (.50,.20,.88), "stone_guardian": (.45,.21,.8),
+    "venom_spider": (.36,.44,.72), "vishap": (.22,.46,.67),
+}
+
+define squad_pose_halos = {
+    "nyra": {
+        "combat": (.59,.095,.77), "combat_attack": (.55,.10,.78),
+        "combat_buff": (.55,.10,.78), "combat_cast_magic": (.60,.10,.78),
+        "combat_critical": (.58,.10,.78), "combat_defend": (.58,.10,.78),
+        "combat_dodge": (.76,.28,.75), "combat_fast_attack": (.68,.21,.76),
+        "combat_heal": (.48,.10,.77), "combat_heavy_attack": (.67,.24,.76),
+        "combat_hurt": (.61,.11,.77), "combat_skill": (.50,.10,.77),
+    },
+}
 
 init python:
     def squad_mask_flags(effects, baked=None):
@@ -372,4 +433,9 @@ init python:
             return art
         seed = sum(map(ord,unit["key"])) % 19 * .13
         shift = squad_bottom_padding.get(unit["entity"], 0.) * .66
-        return squad_mask_pass(*flags, seed, shift)(art)
+        entity = unit["entity"]
+        halo = squad_halos.get(entity, (.5,.112+shift,1.))
+        if flags[2][1] and entity in squad_pose_halos:
+            frame = squad_ally_frame(entity,pose) if unit["side"] == "ally" else pose
+            halo = squad_pose_halos[entity].get(frame, halo)
+        return squad_mask_pass(*flags, seed, shift, halo)(art)
