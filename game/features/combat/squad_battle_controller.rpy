@@ -63,6 +63,8 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
             $ renpy.pause(squad_battle.visual["hold"], hard=True, checkpoint=False)
             if not nyra_web_seen and nyra_new_web(squad_battle):
                 call nyra_web_first(squad_battle) from dungeon_after_first_web
+            elif not nyra_rat_seen and rat_hit_nyra(squad_battle):
+                call nyra_rat_first(squad_battle) from dungeon_after_first_rat
         if any(u["hp"] > trail_hp.get(u["key"], u["hp"]) for u in squad_battle.living("ally")):
             $ trail_comment("heal", squad_battle)
         $ squad_battle.visual = None
