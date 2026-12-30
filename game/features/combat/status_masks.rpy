@@ -450,10 +450,43 @@ init -69 python:
             }
         }
         if (u_marks.w > 0.) {
-            vec2 p = vec2(abs(uv.x-.5)-.25,uv.y-.69+u_head_shift-.07*sin(t*3.));
-            float arrow = ud_line(abs(p.x)+p.y-.034,.007)*step(abs(p.x),.053);
-            c = mix(c,vec3(.55,.78,1.),arrow);
-            a = mix(a,1.,arrow);
+            float cycle = fract((mod(u_time,3.)+u_mask_seed)/3.);
+            float ground = .925-u_head_shift/.66;
+            vec2 p = uv-vec2(.5,ground);
+            // Clock dial on the floor. Hide the far arc behind the feet.
+            vec2 dial = p*vec2(1.,5.8);
+            float radius = length(dial);
+            float angle = atan(dial.y,dial.x+.00001);
+            float sweep = .5+.5*cos(angle-6.2831853*cycle);
+            float tick = (1.-smoothstep(.06,.16,abs(sin(12.*angle))))
+                * smoothstep(.234,.25,radius)*(1.-smoothstep(.282,.288,radius));
+            float ring = abs(radius-.306);
+            float arc = max(tick,1.-smoothstep(.005,.016,ring));
+            float shine = (1.-smoothstep(.0,.052,ring))*.34;
+            float opacity = (arc*.72+shine)*(.38+.62*sweep)
+                * (1.-a*(1.-smoothstep(-.01,.01,p.y)));
+            c = mix(c,vec3(.21,.95,.91),opacity);
+            a = mix(a,1.,opacity);
+
+            // Cascading chevrons slow down as they approach the dial.
+            float x = abs(abs(p.x)-.30);
+            if (x < .1 && p.y < .04) {
+                float glow = 0.;
+                float line = 0.;
+                for (int i=0; i<3; i++) {
+                    float age = fract(cycle*2.+float(i)/3.);
+                    float fade = smoothstep(.0,.28,age)*(1.-smoothstep(.64,1.,age));
+                    float y = p.y+.39-.37*age*(1.48-.48*age);
+                    float d = max(abs(y+x*.65)-.009,.0)+max(x-.051,.0);
+                    glow = max(glow,fade*(1.-smoothstep(.0,.035,d)));
+                    line = max(line,fade*(1.-smoothstep(.0,.005,d)));
+                }
+                c = mix(c,vec3(.025,.41,.62),glow*.86);
+                a = mix(a,1.,glow*.86);
+                c = mix(c,mix(vec3(.24,.92,.89),vec3(.89,1.,.98),
+                    1.-smoothstep(.0,.05,x)),line);
+                a = mix(a,1.,line);
+            }
         }
         if (u_drops.x + u_drops.y > 0.) {
             // A lane owns one rivulet, falling bead and impact. Alternating
