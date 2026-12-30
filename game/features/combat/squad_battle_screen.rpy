@@ -32,6 +32,8 @@ init python:
         if character_id == "beetle":
             character_id = "cave_beetle"
         path = "images/characters/{0}/sprites/combat/{0}_{1}.webp".format(character_id,pose)
+        if character_id in bus_enemy_ids and pose == "combat" and not renpy.loadable(path):
+            return monster_icon_file(character_id + ".webp")
         return clean_sprite_matte(path, character_id, pose) if renpy.loadable(path) else None
 
     def squad_battle_sprite(battle, unit, resting=False):
@@ -52,6 +54,8 @@ init python:
         defeated = not unit["hp"] and (not visual or visual["impact"])
         if defeated:
             art = enemy_combat_art(monster_id,"combat_dead") or enemy_combat_art(monster_id,"combat_defeated")
+            if not art and monster_id in bus_enemy_ids:
+                return Transform(enemy_combat_art(monster_id), xzoom=-1, alpha=.35)
             return Transform(art,xzoom=-1) if art else missing_art
         # The intact action frames would grow the arm back. Keep the damaged
         # silhouette throughout the lunge and reactions, including the last hit.

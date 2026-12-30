@@ -65,7 +65,7 @@ init 5 python hide:
     encounter("roof_beam", "bus_roof", _("Крыша автобуса"), "blacktail_heavy", "blacktail_scout")
 
     # Day 11: no living dog in the formation.
-    foe("shade_hound_alpha", _("Тень вожака гончих"), "brute", (2,2), 5, 48, 16, 4, 8,
+    foe("shade_hound_alpha", _("Тень вожака гончих"), "brute", (3,1), 5, 48, 16, 4, 8,
         "echo_stone", _("Отделившаяся тень пугает бойцов. Удар по тени не ранит пса."),
         effect="fear", rage=3)
     encounter("shelter_shadows", "bus_shelter", _("Коридор приюта"),
@@ -108,3 +108,13 @@ init python:
             if renpy.loadable(period):
                 return period
         return source + ".webp"
+
+# Keep the combatants distinguishable while the art team supplies individual frames.
+define bus_role_symbols = {
+    "brute": "atk", "tank": "def", "swift": "spd", "caster": "matk",
+    "guardian": "mdef", "sustain": "vit",
+}
+
+init python:
+    def bus_enemy_symbol(key):
+        return "images/ui/combat/stats/" + bus_role_symbols[enemy_role_ids[key]] + ".webp"

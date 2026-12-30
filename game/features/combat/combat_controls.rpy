@@ -45,6 +45,10 @@ init python:
         path = encyclopedia_art + filename
         if renpy.loadable(path):
             return path
+        key = filename.removesuffix(".webp")
+        if key in bus_enemy_ids:
+            sprite = "images/characters/{0}/sprites/combat/{0}_combat.webp".format(key)
+            return sprite if renpy.loadable(sprite) else bus_enemy_symbol(key)
         if filename == "cave_bat.webp":
             return "images/characters/cave_bat/sprites/cave_bat_neutral.webp"
         if filename in ("forest_queen.webp","silk_spider.webp"):
