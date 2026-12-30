@@ -34,7 +34,7 @@ init python:
 # Узкая лента вместо полноэкранной текстуры. Вершины описывают спираль,
 # фрагменты рисуют штрих и знак. Обе половины используют одни часы GPU.
 init -69 python:
-    renpy.register_shader("udaa.buff_stream", glsl=100, variables="""
+    renpy.register_shader("udaa.buff_stream", variables="""
         attribute vec2 a_tex_coord;
         uniform vec2 u_model_size;
         uniform float u_time;

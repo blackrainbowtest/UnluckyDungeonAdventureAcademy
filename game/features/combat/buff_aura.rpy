@@ -1,7 +1,7 @@
 # Две половины одного эллипса. Дальняя рисуется до бойца, ближняя после.
 # Геометрия в долях ширины спрайта, высота столбиков в тех же единицах.
 init -69 python:
-    renpy.register_shader("udaa.buff_aura", glsl=100, variables="""
+    renpy.register_shader("udaa.buff_aura", variables="""
         attribute vec2 a_tex_coord;
         uniform vec2 u_model_size;
         uniform float u_time;
