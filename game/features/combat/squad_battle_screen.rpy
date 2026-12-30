@@ -198,12 +198,8 @@ screen squad_battle_scene(battle):
         $ action = battle.target_mode if controlling else None
         $ legal = battle.targets(action or "normal") if controlling else []
         $ forecast = squad_battle_forecast(battle, action, selected)
-        $ affected = []
-        if selected and action == "forgebreaker":
-            $ affected = battle.adjacent_enemies(selected)
-        elif selected and action == "heavy" and not (battle.aim_part and battle.can_aim_part(action, selected)):
-            $ affected = heavy_neighbors(battle, acting, selected)
-        elif selected and ((action == "heal" and acting["key"] == "aurelia") or party_support(acting["key"], battle.support_kind(action))):
+        $ affected = squad_secondary_targets(battle, acting, selected, action)
+        if selected and ((action == "heal" and acting["key"] == "aurelia") or party_support(acting["key"], battle.support_kind(action))):
             $ affected = [ally for ally in legal if ally is not selected]
 
         $ contact = visual and visual["impact"] and visual.get("contact")
@@ -211,7 +207,10 @@ screen squad_battle_scene(battle):
         $ kick = int(visual["shake"]*.55)*(1 if visual["dx"]>=0 else -1) if shake_field else 0
         fixed at (strike_kick(kick) if shake_field else Transform()):
             for tile in squad_grid_tiles(battle, selected if action else None, affected):
-                add tile pos tile.origin
+                if tile.accent:
+                    add tile pos tile.origin at squad_target_glow
+                else:
+                    add tile pos tile.origin
             for unit in ordered_units:
                 if unit["hp"] and unit["key"] != moving:
                     $ foot_x, foot_y = squad_battle_position(unit)
@@ -717,8 +716,11 @@ screen squad_battle_controls(battle):
             $ panel_width = 1000 if menu_group in ("inspect", "log") else 1480 if menu_group=="spells" else (1450 if battle.formation_rules and target and target["arm"] else 1120) if menu_group=="attack" else 960 if menu_group=="magic" and actor["key"]!="nyra" else 1160
             if selected_action and menu_group in ("attack", "magic", "spells"):
                 $ panel_width = max(panel_width, min(2000, 100 + 236 * len(battle.targets(selected_action))))
+            $ enemy_aim = selected_action and target and target["side"] == "enemy"
+            if enemy_aim:
+                $ panel_width = min(panel_width, 1480)
             frame:
-                align (.5,.47)
+                align ((.04,.40) if enemy_aim else (.5,.47))
                 xsize panel_width
                 padding (46,46)
                 background opaque_panel
@@ -848,6 +850,9 @@ screen squad_battle_controls(battle):
                         use squad_target_cards(battle, legal, target, group_cast, "mp" if selected_action=="potion_mp" else "hp", panel_width-100)
                         if not group_cast:
                             use combat_condition_labels(target)
+                        $ splash_count = len(squad_secondary_targets(battle, actor, target, selected_action))
+                        if splash_count:
+                            text renpy.translate_string(_("Красный — цель · Золотой — урон по области (+{})")).format(splash_count) size 25 color combat_gold
                         $ forecast = squad_battle_forecast(battle, selected_action, target)
                         if forecast:
                             $ interval = renpy.translate_string(_(" · Интервал {}")).format(battle.gap(actor,selected_action)) if selected_action in squad_main_actions and not getattr(battle,"bonus_active",False) else ""
@@ -1063,6 +1068,7 @@ screen squad_turn_info(battle, schedule, slot):
 screen squad_target_cards(battle, legal, target, group_cast, meter, panel_space):
     $ friendly = target["side"] == "ally"
     $ candidates = [u for u in battle.units.values() if u["side"] == "ally"] if friendly else sorted(battle.living("enemy"), key=lambda u: u["cell"])
+    $ splash = squad_secondary_targets(battle, battle.units[battle.actor], target, battle.target_mode)
     $ card_width = min(254, (panel_space - 10 * (len(candidates)-1)) // len(candidates))
     $ edge = min(132, card_width - 18)
     hbox:
@@ -1072,19 +1078,20 @@ screen squad_target_cards(battle, legal, target, group_cast, meter, panel_space)
             $ key = unit["key"]
             $ eligible = unit in legal
             $ marked = eligible and (group_cast or unit is target)
-            $ tint = "#80ebc1" if friendly else "#ffd480"
+            $ tint = "#80ebc1" if friendly else "#ff5368" if marked else "#ffb535"
+            $ secondary = unit in splash
             $ current, cap = unit[meter], unit["max_" + meter]
             button:
                 id ("spell_target_" + key)
                 xysize (card_width, edge+96)
                 padding (4,4)
-                background Solid(tint if marked else "#574665" if eligible else "#392e44")
+                background Solid(tint if marked or secondary else "#574665" if eligible else "#392e44")
                 hover_background Solid(tint if marked else "#ac85bf")
                 action (None if group_cast or not eligible else Function(squad_select_on_field,battle,key,True))
                 insensitive_background Solid(tint if marked else "#392e44")
                 fixed:
                     xysize (card_width-8, edge+88)
-                    add Solid("#24423f" if marked and friendly else "#55371f" if marked else "#30233e" if eligible else "#211c2d")
+                    add Solid("#24423f" if marked and friendly else "#682333" if marked else "#55371f" if secondary else "#30233e" if eligible else "#211c2d")
                     vbox:
                         align (.5,.5)
                         spacing 4

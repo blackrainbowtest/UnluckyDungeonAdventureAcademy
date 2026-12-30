@@ -419,6 +419,13 @@ screen inventory_give(item_id, slot, sheet, owner, battle, potion):
     default aim = None
     $ hostile = item_id in combat_throws
     $ party = [u["key"] for u in battle.living("enemy")] if hostile else inventory_party(battle)
+    $ blast = []
+    if hostile and aim in party:
+        $ main_victim = battle.units[aim]
+        $ blast = squad_secondary_targets(battle, battle.units[battle.actor], main_victim, item_id)
+        for tile in squad_grid_tiles(battle, main_victim, blast):
+            if tile.accent:
+                add tile pos tile.origin at squad_target_glow
     $ width = min(350, 2340 // max(1, len(party)))
     $ edge = min(248, width - 16)
     frame:
@@ -430,6 +437,8 @@ screen inventory_give(item_id, slot, sheet, owner, battle, potion):
             xalign .5
             text (_("В кого бросить?") if hostile else _("Кому дать?")) size 52 color "#FFD992" xalign .5
             text renpy.translate_string(item_database[item_id]["name"]) size 38 color "#FFF1DA" xalign .5
+            if blast:
+                text renpy.translate_string(_("Красный — цель · Золотой — урон по области (+{})")).format(len(blast)) size 28 color "#FFD992" xalign .5
             if item_id in tonic_items and battle is None:
                 text _("Усиление сработает в следующем бою героя.") size 31 color "#CDB8E4" xalign .5
             hbox:
@@ -447,7 +456,7 @@ screen inventory_give(item_id, slot, sheet, owner, battle, potion):
                         id ("give_to_"+member)
                         xysize (width, 448)
                         padding (0, 0)
-                        background Solid("#79542B" if hostile and aim == member else "#352644")
+                        background Solid("#852838" if hostile and aim == member else "#714818" if hostile and battle.units[member] in blast else "#352644")
                         hover_background Solid("#634475")
                         insensitive_background Solid("#251E30")
                         sensitive allowed

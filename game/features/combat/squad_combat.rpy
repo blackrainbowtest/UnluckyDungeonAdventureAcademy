@@ -80,13 +80,14 @@ init python:
             if adaptive and training_run is None and "vishap" not in ids:
                 self.hp_rate = encounter_hp_rate(roster,difficulty,remember=True)
             stats = [dungeon_enemy_stats(k, difficulty, route_risk, roster, self.hp_rate) for k in ids]
-            depths = [2 if data.get("spells") else 0 if data.get("armor", 0) >= 3 else 1 for data in stats]
+            # A spell on a melee monster is not a reason to leave the front empty.
+            depths = [2 if data["role"] == "caster" else 0 for data in stats]
+            if all(depths):
+                depths[0] = 0
             layout = squad_enemy_layout(list(zip(ids, depths)))
             for index, enemy_id in enumerate(ids):
                 cells = layout[index]
-                line = min((d for d,l in cells), key=lambda d: abs(d-depths[index]))
-                if len(ids) == 1:
-                    line = depths[index]
+                line = min(d for d,l in cells)
                 self.add_enemy(index, enemy_id, stats[index], cells, line, starting_hp if index == 0 else None)
             if monster_id=="vishap":
                 dragon_init(self.units["enemy_0"])
@@ -120,7 +121,9 @@ init python:
         def add_enemy(self, index, monster_id, data, cells, line, starting_hp):
             key = "enemy_{}".format(index)
             if index:
-                data["hp"] = max(1, data["hp"] * 3 // 4)
+                # Preserve tutorial and scripted encounters. Scale escorts with difficulty.
+                percent = min(100, 85 + 5*(self.difficulty-1)) if self.hp_rate is not None else 75
+                data["hp"] = max(1, data["hp"] * percent // 100)
             stats = squad_enemy_stats(data, line if self.formation_rules else None)
             self.units[key] = dict(key=key, name=renpy.translate_string(data["name"]), entity=monster_id, side="enemy", cell=cells[0], cells=cells, line=line,
                                    stats=stats, hp=data["hp"] if starting_hp is None else min(starting_hp, data["hp"]),
