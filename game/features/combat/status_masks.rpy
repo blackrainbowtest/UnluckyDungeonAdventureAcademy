@@ -152,20 +152,70 @@ init -69 python:
             }
         }
         if (u_surface.y > 0.) {
-            vec2 ice = uv*vec2(14.,10.);
-            float facet = ud_hash(floor(ice)+step(fract(ice.x),fract(ice.y)));
-            float frost = .22+.24*facet+.35*rim;
-            c = mix(c,vec3(.46,.83,1.)*a,frost);
-            float needle = pow(max(0.,cos(uv.x*148.)),6.);
-            float icicle = max(0.,texture2D(tex0,max(vec2(0.),uv-vec2(0.,needle*.055))).a-a);
-            c += vec3(.46,.87,1.)*icicle;
-            a += icicle;
-            vec2 snow = uv*8.;
-            float seed = ud_hash(floor(snow));
-            vec2 q = fract(snow)-.5;
-            float ray = abs(sin(3.*atan(q.y,q.x+.0001)))*length(q);
-            float flake = (1.-smoothstep(.012,.038,ray))*(1.-smoothstep(.08,.11+.09*seed,length(q)))
-                * smoothstep(.54,.9,seed)*(.5+.5*sin(3.*t+seed*44.));
+            float winter = fract((mod(u_time,3.)+u_mask_seed)/3.);
+            float phaseIce = winter*6.2831853;
+            // As for fire, trace back to the silhouette, but upwards:
+            // only downward-facing edges can support hanging ice.
+            float glint = pow(max(0.,cos(phaseIce+uv.x*11.+uv.y*6.)),8.);
+            c = mix(c,vec3(.18,.65,.94)*a,.075+.41*rim);
+            c += vec3(.34,.52,.59)*rim*(.48+.48*glint);
+            // Frost grows inwards from exposed fabric and up from the feet.
+            // Keep the veins fixed to the sprite; only their highlights move.
+            if (gl_FragColor.a > .01 && uv.y > .26) {
+                vec2 grain = uv*vec2(10.,8.) + u_mask_seed;
+                float drift = ud_smoke(grain,32.);
+                float detail = ud_smoke(grain*3.7,64.);
+                float reach = .022+.052*drift;
+                float exposed = 1.-texture2D(tex0,min(uv+vec2(.0,reach),vec2(1.))).a;
+                float feet = smoothstep(.69,.99,uv.y);
+                float deposit = smoothstep(.26,.44,uv.y)*smoothstep(.32,.94,
+                    .42*drift+.24*detail+.28*exposed+.38*feet);
+                float spine = abs(drift+.13*detail-.55);
+                float twig = abs(detail-.47);
+                float veins = max(1.-smoothstep(.003,.035,spine),
+                    (1.-smoothstep(.002,.061,twig))*(1.-smoothstep(.0,.21,spine)));
+                float coat = deposit*(.32+.24*detail+.1*glint);
+                c = mix(c,vec3(.24,.68,.98)*a,coat);
+                c += vec3(.46,.83,1.)*gl_FragColor.a*deposit*veins*(.48+.33*glint);
+            }
+            if (a < .999) {
+                float column = uv.x*22.;
+                float id = ud_hash(vec2(floor(column),2.));
+                float side = fract(column)-.30-.40*ud_hash(vec2(floor(column),8.));
+                float taper = max(0.,1.-abs(side)/(.19+.16*id));
+                float small = max(0.,1.-abs(fract(column*1.74)-.5)*3.6);
+                float extent = .009+max((.043+.079*id)*taper*taper,.032*small*small);
+                float support = 0.;
+                for (int i=1;i<=5;i++) {
+                    vec2 source = uv-vec2(0.,extent*float(i)*.2);
+                    support = max(support,texture2D(tex0,max(source,vec2(0.))).a);
+                }
+                float border = max(texture2D(tex0,uv+vec2(.006,0.)).a,
+                                   texture2D(tex0,uv-vec2(.006,0.)).a);
+                float iceAlpha = max(.57*border,.91*support)*(1.-a)
+                                 *(1.-smoothstep(.945,.999,uv.y));
+                float bevel = 1.-smoothstep(.01,.11,abs(side+.045));
+                vec3 iceTint = mix(vec3(.14,.57,.93),vec3(.56,.91,1.),.42+.4*taper);
+                iceTint = mix(iceTint,vec3(.94,1.,1.),.62*bevel+.35*glint);
+                c += iceTint*iceAlpha;
+                a += iceAlpha;
+            }
+
+            float fog = ud_smoke(vec2(uv.x*5.+.4*sin(phaseIce),uv.y*13.+winter*2.),2.);
+            float mist = smoothstep(.32,.91,fog)*smoothstep(.66,.92,uv.y)
+                * (1.-smoothstep(.92,1.,uv.y))*smoothstep(.0,.18,min(uv.x,1.-uv.x))*.28;
+            c = mix(c,vec3(.59,.82,.95),mist);
+            a = mix(a,1.,mist);
+
+            vec2 snow = uv*vec2(9.,7.)+vec2(.34*sin(phaseIce+uv.y*6.),-winter*3.);
+            vec2 cell = floor(snow);
+            cell.y = mod(cell.y,3.);
+            float seed = ud_hash(cell);
+            vec2 q = fract(snow)-.2-.6*vec2(ud_hash(cell+2.),ud_hash(cell+7.));
+            float ray = abs(sin(3.*atan(q.y,q.x+.0001)+phaseIce))*length(q);
+            float flake = (1.-smoothstep(.009,.033,ray))*(1.-smoothstep(.035,.06+.09*seed,length(q)))
+                * smoothstep(.45,.84,seed)*(.63+.32*sin(phaseIce*2.+seed*44.))
+                * smoothstep(.0,.12,min(uv.y,1.-uv.y))*(1.-.72*a);
             c = mix(c,vec3(.91,.99,1.),flake);
             a = mix(a,1.,flake);
         }
