@@ -61,7 +61,10 @@ label bus_train:
             jump academy_location
     if energy_spend(1):
         $ bus_training = (calendar_elapsed_days(),bus_stat)
-        show bus_riot happy at partner_position
+        riot "На третьем ударе часов я стояла у ворот. Ты опять руку протянула."
+    nyra "Так ты видела?! А кто в семь лет на той ступеньке оба клыка оставил?"
+    riot "Один. Второй я обменяла у тебя на обещание всегда меня брать с собой."
+    show bus_riot happy at partner_position
         riot "Личный рекорд! Честно. В этот раз часы шли."
         hide bus_riot
     else:
@@ -138,6 +141,12 @@ label last_bus_6:
     scene expression location_backdrop("images/locations/ritual_tree.webp", _("Засада на дереве с видом на поляну"))
     "Из клетки вырываются мотыльки. Внизу кто-то шепчет «Найтшейд». Найра едва не отзывается." id last_bus_6_bd88a59b
     scene expression location_backdrop("images/locations/forest_ritual.webp",_("Поляна обряда"))
+    "Из-под соседнего капюшона высовывается рука. Два пальца у запястья. Старый знак разведчиков — свой."
+    if "momo" in squad_members:
+        momo "Видишь клетку? Защёлка снаружи. Их сюда привезли."
+    if "aurelia" in squad_members:
+        aurelia "У крайнего школьный жетон. Дай мне отвести его от огня."
+    "Человек у клетки" "Если ты меня слышишь, Найтшейд, не смотри сюда."
     menu:
         "Выбить фонари и напасть":
             call bus_fight(bus_packs["cave_moth"],"forest")
