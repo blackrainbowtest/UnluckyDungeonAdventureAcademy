@@ -68,13 +68,16 @@ label bus_epilogue:
         "Каэл красными чернилами проводит на карте новый путь через перевал. Внизу, у старой шахты, оставляет маленький белый квадрат."
         cael "Здесь поставим скамью. Иногда людям нужно куда-то прийти, даже когда дальше дороги нет."
 
+    if shelter.get("met"):
+        call shelter_epilogue from window_seats_epilogue_return
+
     scene expression location_backdrop("images/locations/academy_main_square.webp", _("Площадь академии"), period="evening")
     with dissolve
     show bus_riot neutral at partner_position
     "Риот сидит на указателе и раскачивает ногами. На коленях у неё две булочки. Одну она роняет Найре в ладони."
     riot "Я всё думаю, как ей рассказать про нас. Пока бежали, у меня в голове целая речь была."
-    nyra "А сейчас?"
-    riot "Сейчас я хочу пожаловаться, что ты съела мою булку."
+    "Найра отламывает хрустящий уголок. Риот провожает его взглядом."
+    riot "Мам, она опять ест моё. Вот. Вся речь."
     nyra "Ты сама мне её дала!"
     show bus_riot playful at partner_position
     riot "Вот. Уже получается как дома."

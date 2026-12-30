@@ -172,6 +172,8 @@ init python:
                 and not beginner_forest_can_leave())
 
     def quest_waypoint():
+        if quest_tracked=="shelter_flower" and shelter.get("grave")=="flower":
+            return "bus_stop"
         if not quest_tracked or quest_waiting_for_departure(quest_tracked):
             return None
         definition = quest_definitions[quest_tracked]
@@ -206,6 +208,8 @@ init python:
             return {"academy_hall": "academy_order", "quest_board": "academy_route_order"}.get(location)
         if waypoint != location:
             return None
+        if quest_tracked=="shelter_flower" and waypoint=="bus_stop":
+            return "shelter_grave"
         if quest_tracked=="guild_web_nest" and web_stage in ("evening","books","brief"):
             return "guild_liriel" if web_stage=="brief" else "room_bed"
         if location == "bus_stop" and definition.get("stop_button"):

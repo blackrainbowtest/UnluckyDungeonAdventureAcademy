@@ -17,6 +17,8 @@ label ironclad_visit:
 label ironclad_menu:
     hide screen character_relationship
     menu:
+        "Рассказать о Нами" if nyra_character_has_met("nami") and not shelter.get("tools") and "ironclad" not in squad_members:
+            call shelter_tools from ironclad_nami_return
         "Поговорить" if character_can_act("ironclad", "talk"):
             if character_visit_is_busy("ironclad"):
                 call character_visit_busy("ironclad") from ironclad_after_busy_visit

@@ -10,6 +10,9 @@ init python:
 
     def quest_subject_name(kind, subject):
         if kind == "episode":
+            if subject in bus_quests:
+                room = "bus_stop" if subject=="shelter_flower" and shelter.get("grave")=="flower" else bus_quests[subject]["waypoint"]
+                return renpy.translate_string(location_database[room]["name"])
             return renpy.translate_string(location_database[subject]["name"])
         if subject is None or kind == "minigame":
             return ""

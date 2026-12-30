@@ -17,6 +17,12 @@ define -1 bus_quests = {"last_bus_"+str(day):dict(title=title,description=desc,c
 define -1 bus_repair_order = dict(title=_("После звона"), description=_("В гильдии помоги бригаде восстановить повреждённое здание. Принеси медную руду или поработай час."), category="side", source="story", hidden=True, story_turn_in=True, waypoint="academy_guild", waypoint_button="bus_repair", objectives=(("episode","bus_repair",1),), rewards={"gold":20,"xp":25})
 init -1 python:
     bus_quests["bus_repair"] = bus_repair_order
+    for _sid,_stitle,_sdesc in (
+        ("shelter_seats",_("Три пассажира"),_("Рассади игрушечных пассажиров Тиля в приюте напротив гильдии.")),
+        ("shelter_bell",_("Звон под полом"),_("Из гильдии зайди в приют. Исследуй мастерскую под спальней и объясни ночной звон.")),
+        ("shelter_flower",_("С левой стороны"),_("На остановке выбери лесной рейс с цветком с 06:00 до 22:00. Потом вернись к Люнетте через гильдию.")),
+        ("shelter_tools",_("Пустая петля"),_("В гильдии выбери визит в приют и передай Нами сумку Айронклад."))):
+        bus_quests[_sid] = dict(title=_stitle,description=_sdesc,category="side",source="story",hidden=True,story_turn_in=True,waypoint="academy_guild",waypoint_button="shelter_visit",objectives=(("episode",_sid,1),),rewards={})
 
 default bus_day = 5
 default bus_due = 0
