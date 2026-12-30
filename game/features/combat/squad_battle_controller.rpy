@@ -101,7 +101,7 @@ label dungeon_combat(monster_id, starting_hp=None, difficulty=1, route_risk=None
     $ renpy.dynamic("arena_art")
     $ arena_art = None
     if reward_kind == "story":
-        $ arena_art = battle_location_background(background_kind) or squad_battle_backgrounds.get(background_kind)
+        $ arena_art = bus_battle_art("bus_vishap") if monster_id == "vishap" else battle_location_background(background_kind) or squad_battle_backgrounds.get(background_kind)
     # Regular cave, web and training encounters already show the leader on the map.
     if reward_kind in ("patrol", "story", "field", "sewer"):
         window hide None

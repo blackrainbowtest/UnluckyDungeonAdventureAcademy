@@ -84,7 +84,7 @@ init python:
                 self.hp_rate = encounter_hp_rate(roster,difficulty,remember=True)
             stats = [dungeon_enemy_stats(k, difficulty, route_risk, roster, self.hp_rate) for k in ids]
             # A spell on a melee monster is not a reason to leave the front empty.
-            depths = [2 if data["role"] == "caster" else 0 for data in stats]
+            depths = [data.get("depth_hint", 2 if data["role"] == "caster" else 0) for data in stats]
             if all(depths):
                 depths[0] = 0
             layout = squad_enemy_layout(list(zip(ids, depths)))
