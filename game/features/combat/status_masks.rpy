@@ -9,6 +9,7 @@ init -69 python:
         uniform float u_mask_seed;
         uniform float u_head_shift;
         uniform vec3 u_halo;
+        uniform vec2 u_eye_offset;
         uniform vec4 u_surface;
         uniform vec4 u_bind;
         uniform vec4 u_marks;
@@ -321,8 +322,37 @@ init -69 python:
             c = mix(c,tint*a,vine);
         }
         if (u_bind.z > 0.) {
-            float blink = ud_line(uv.y-.26-u_head_shift+.015*sin(uv.x*16.),.037);
-            c = mix(c,vec3(.035,.012,.081)*a,blink*.94);
+            vec2 p = (uv-u_halo.xy)/u_halo.z-u_eye_offset;
+            if (abs(p.x)<.34 && abs(p.y)<.15) {
+                float cycle = fract((mod(u_time,3.)+u_mask_seed)/3.);
+                float phase = cycle*6.2831853;
+                float gust = .5+.5*sin(phase*3.-p.x*9.);
+                float y = p.y+.013*sin(p.x*18.-phase*2.)+.007*sin(p.x*32.-phase*4.);
+                float edge = 1.-smoothstep(.12,.33,abs(p.x));
+                edge *= smoothstep(.0,.06,min(uv.x,1.-uv.x));
+                // Horizontal flow uses the wrapping axis of the smoke noise.
+                vec2 flow = vec2(y*38.+3.,p.x*8.-cycle*9.);
+                float dust = ud_smoke(flow,9.);
+                float fine = ud_smoke(flow*vec2(2.6,2.)+dust,18.);
+                float thick = .54*dust+.46*fine;
+                float cloud = edge*(1.-smoothstep(.005,.046+.058*thick,abs(y)))
+                    * (.3+.56*thick+.14*gust);
+                vec3 sand = mix(vec3(.32,.14,.048),vec3(1.,.79,.43),thick);
+                c = mix(c,sand,cloud);
+                a = mix(a,1.,cloud);
+                // Faster grains and wispy streaks at the edges of the gust.
+                vec2 grid = vec2(p.x*19.-cycle*27.,y*78.);
+                vec2 cell = floor(grid);
+                cell.x = mod(cell.x,27.);
+                float seed = ud_hash(cell);
+                vec2 q = fract(grid)-.2-.6*vec2(seed,ud_hash(cell+5.));
+                float grain = 1.-smoothstep(.045,.19,length(q*vec2(1.7,1.)));
+                float streak = smoothstep(.61,.89,fine)*(1.-smoothstep(.01,.065,abs(y)));
+                float grit = edge*(1.-smoothstep(.028,.117,abs(y)))
+                    * max(grain*step(.56,seed),.78*streak);
+                c = mix(c,vec3(1.,.88,.57),grit);
+                a = mix(a,1.,grit);
+            }
         }
         if (u_bind.w > 0.) {
             vec2 p = (uv-vec2(.68,.56))*vec2(1.,.9);
@@ -410,7 +440,7 @@ init -69 python:
         gl_FragColor = vec4(min(c,vec3(a)),a);
     """)
 
-transform squad_mask_pass(surface, bindings, marks, drops, seed, head_shift=0., halo=(.5,.112,1.)):
+transform squad_mask_pass(surface, bindings, marks, drops, seed, head_shift=0., halo=(.5,.112,1.), eye_offset=(0.,.18)):
     mesh True
     shader "udaa.status_mask"
     u_surface surface
@@ -420,6 +450,7 @@ transform squad_mask_pass(surface, bindings, marks, drops, seed, head_shift=0., 
     u_mask_seed seed
     u_head_shift head_shift
     u_halo halo
+    u_eye_offset eye_offset
     pause .033
     repeat
 
@@ -441,6 +472,11 @@ define squad_halos = {
     "silk_spider": (.41,.61,.62), "slime": (.48,.26,.91),
     "sporecap": (.50,.20,.88), "stone_guardian": (.45,.21,.8),
     "venom_spider": (.36,.44,.72), "vishap": (.22,.46,.67),
+}
+
+# From halo centre to eyes, in units of halo scale after facing.
+define squad_eye_offsets = {
+    "nyra": (.048,.212), "beetle": (-.02,.26),
 }
 
 define squad_pose_halos = {
@@ -487,7 +523,8 @@ init python:
         shift = squad_bottom_padding.get(unit["entity"], 0.) * .66
         entity = unit["entity"]
         halo = squad_halos.get(entity, (.5,.112+shift,1.))
-        if (flags[2][0] or flags[2][1]) and entity in squad_pose_halos:
+        if (flags[2][0] or flags[2][1] or flags[1][2]) and entity in squad_pose_halos:
             frame = squad_ally_frame(entity,pose) if unit["side"] == "ally" else pose
             halo = squad_pose_halos[entity].get(frame, halo)
-        return squad_mask_pass(*flags, seed, shift, halo)(art)
+        eye_offset = squad_eye_offsets.get(entity, (0.,.18))
+        return squad_mask_pass(*flags, seed, shift, halo, eye_offset)(art)
