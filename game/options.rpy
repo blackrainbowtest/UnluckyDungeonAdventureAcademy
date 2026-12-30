@@ -24,6 +24,7 @@ define gui.show_name = True
 ## Версия игры.
 
 define config.version = "0.2.0-alpha"
+define academy_alpha_cheats = config.version.lower().partition("-")[2].startswith("alpha")
 
 # The launcher loads the project before packaging. Ship the count with the game.
 init python hide:
@@ -245,7 +246,8 @@ init python:
     # Keep development tools in the working copy only.
     build.classify('docs/', None)
     build.classify('game/tests/', None)
-    build.classify('game/debug/', None)
+    if not academy_alpha_cheats:
+        build.classify('game/debug/', None)
     build.classify('**.psd', None)
     build.classify('**.xcf', None)
     build.classify('**.kra', None)

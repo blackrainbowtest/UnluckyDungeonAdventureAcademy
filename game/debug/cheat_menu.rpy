@@ -126,6 +126,9 @@ init python:
 
 label cheat_skip_prologue:
 label cheat_skip_to_free_roam:
+    hide screen create_nyra_tutorial
+    if renpy.get_screen("create_nyra"):
+        $ nyra_starting_strength = player["stats"]["atk"] + player["stats"]["vit"]
     if not day_01_completed:
         $ cheat_complete_registration()
         $ day_01_completed = True
@@ -136,6 +139,7 @@ label cheat_skip_to_free_roam:
     $ day_02_breakfast_slots = (None,) * len(day_02_breakfast_slots)
     $ training_navigation_taught = True
     $ dungeon_combat_taught = True
+    $ stream_briefed = True
     $ calendar_set_hour(academy_lesson_hours[0][0])
     $ world_state["current_location"] = "academy_hall"
     hide screen hud
@@ -147,8 +151,9 @@ label cheat_next_day:
 
 screen academy_cheat_hotkey():
     zorder 300
-    if tester_enabled and not main_menu and not _menu:
+    if academy_alpha_cheats and not main_menu and not _menu:
         key "K_HOME" action ToggleScreen("academy_cheat_menu")
+    if tester_enabled and not main_menu and not _menu:
         if renpy.variant("touch") and exploration_ui_active() and not renpy.get_screen("academy_cheat_menu"):
             textbutton _("Чит-меню"):
                 id "cheat_touch_open"
@@ -237,6 +242,11 @@ screen academy_cheat_menu():
                     xfill True
                     spacing 12
 
+                    if not day_01_completed:
+                        use academy_cheat_button("cheat_skip_prologue", _("Пропустить пролог и обучение"), [close_cheats, Jump("cheat_skip_prologue")], touch=touch)
+                    elif can_skip_breakfast:
+                        use academy_cheat_button("cheat_free_roam", _("Пропустить обучение"), [close_cheats, Jump("cheat_skip_to_free_roam")], touch=touch)
+
                     text _("Золото: [inventory['gold']]   ·   Уровень: [level]   ·   Опыт: [xp] XP"):
                         size (43 if touch else 35)
                         color "#FFF1C1"
@@ -315,11 +325,7 @@ screen academy_cheat_menu():
                         text _("Открыто локаций: [locations_open]/[locations_total]") size (40 if touch else 33) color "#E9B2FF"
                         use academy_cheat_button("cheat_unlock_locations", _("Открыть все локации"), Function(cheat_apply, cheat_unlock_locations), touch=touch)
 
-                        if not day_01_completed:
-                            use academy_cheat_button("cheat_skip_prologue", _("Пропустить пролог и обучение"), [close_cheats, Jump("cheat_skip_prologue")], touch=touch)
-                        elif can_skip_breakfast:
-                            use academy_cheat_button("cheat_free_roam", _("Пропустить обучение"), [close_cheats, Jump("cheat_skip_to_free_roam")], touch=touch)
-                        elif can_skip_day:
+                        if can_skip_day and not can_skip_breakfast:
                             use academy_cheat_button("cheat_next_day", _("Перейти к следующему дню"), [close_cheats, Jump("cheat_next_day")], touch=touch)
 
     key "K_HOME" action close_cheats
