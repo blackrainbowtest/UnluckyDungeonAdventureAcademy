@@ -1,7 +1,13 @@
 # Прибытие в академию
 label day_01_arrival:
+    scene black
+    "За воротами бьют часы. На третьем ударе Найра по привычке протягивает руку назад."
+    nyra "Риот, на ступеньке лёд…"
+    "Пальцы смыкаются на пустом месте."
     scene day01_bg_academy_main_square
-    with None
+    with dissolve
+    "Над крышами плывёт утренний туман. Из него одна за другой вырастают башни академии."
+    nyra "Вот бы ты это видела."
     show nyra neutral at nyra_enter_courtyard
     $ renpy.pause(1.25, hard=True)
     nyra "Так. До встречи с директором ещё десять минут. Успела!" id day_01_arrival_6ff187d2
