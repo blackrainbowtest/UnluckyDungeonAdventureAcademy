@@ -34,3 +34,53 @@ init python:
         bus_title_end()
         for channel in ("bus_scene", "bus_air"):
             renpy.music.stop(channel=channel, fadeout=.18)
+
+default bus_score_name = None
+default bus_score_location = None
+default bus_score_battle = False
+default bus_resume_tracks = ()
+
+init 20 python:
+    bus_scores = ("alarm", "chase", "crash", "vishap", "flight", "farewell", "collapse")
+
+    def bus_play_score(fade):
+        if bus_score_name == "silence":
+            renpy.music.stop(channel="music", fadeout=fade)
+        else:
+            path = "audio/last_bus/" + bus_score_name + ".ogg"
+            renpy.music.play(path, channel="music", loop=True, fadeout=fade,
+                             fadein=fade, relative_volume=.65, if_changed=True)
+
+    def bus_score(name):
+        global bus_score_name, bus_score_location, bus_score_battle, bus_resume_tracks
+        if name not in bus_scores and name != "silence":
+            raise ValueError("Unknown chapter score: " + str(name))
+        if bus_score_name is None:
+            bus_resume_tracks = tuple(renpy.music.get_loop(channel="music") or game_music_tracks)
+        previous = bus_score_name
+        bus_score_name = name
+        bus_score_location = world_state.get("current_location")
+        bus_score_battle = squad_battle is not None
+        if previous != name:
+            bus_play_score(.4 if name == "silence" else .8)
+
+    def bus_audio_end():
+        global bus_score_name, bus_score_location, bus_score_battle, bus_resume_tracks
+        bus_scene_end()
+        if bus_score_name is not None:
+            tracks = list(bus_resume_tracks or game_music_tracks)
+            if tracks:
+                renpy.music.play(tracks, channel="music", loop=True, fadeout=.55, fadein=.8)
+            else:
+                renpy.music.stop(channel="music", fadeout=.55)
+        bus_score_name = bus_score_location = None
+        bus_score_battle = False
+        bus_resume_tracks = ()
+
+    # The base game restores its playlist at init priority 10 on load.
+    def bus_restore_score():
+        bus_scene_end()
+        if bus_score_name is not None:
+            bus_play_score(.12)
+
+    config.after_load_callbacks.append(bus_restore_score)
