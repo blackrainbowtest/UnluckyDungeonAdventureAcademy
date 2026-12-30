@@ -32,3 +32,13 @@ init 5 python hide:
         "spider_silk", _("Стреляет из второго ряда и замедляет цель."), effect="slow", depth_hint=1)
     encounter("cult_patrol", "bus_forest", _("Поляна обряда"),
               "cultist_swordsman", "cultist_mage", "cultist_archer")
+
+    # Day 7
+    foe("cursed_miner", _("Проклятый шахтёр"), "brute", (1,1), 3, 37, 14, 3, 6,
+        "iron_ore", _("Удар кирки ослабляет броню. Защитите отмеченного бойца."),
+        effect="armor_break", heavy_percent=150)
+    foe("ore_elemental", _("Рудный элементаль"), "tank", (2,2), 4, 50, 16, 7, 4,
+        "obsidian", _("Занимает четыре клетки. Отмечает цель перед сокрушительным ударом."),
+        charged_attack=27)
+    encounter("mine_supports", "bus_mine", _("Шахтный тоннель"), "cursed_miner")
+    encounter("mine_blockage", "bus_mine", _("Шахтный тоннель"), "ore_elemental", "cursed_miner")
