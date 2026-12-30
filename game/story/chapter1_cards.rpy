@@ -12,12 +12,12 @@ transform c7_mote(delay):
         linear 0.6 alpha 0.8
         linear 1.5 alpha 0.0
 
-screen c7_title(heading):
+screen c7_title(heading, finished=False):
     add Solid("#090916dc")
     for i in range(17):
         add Solid("#ffe1a1", xysize=(5, 5)) xpos (350 + i * 113) ypos (530 + i * 137 % 540) at c7_mote(i * .085)
     vbox:
-        align (.5, .5)
+        align (.5, .30 if finished else .5)
         spacing 26
         at c7_reveal
         text heading size 68 color "#e7be77" xalign .5
@@ -84,4 +84,36 @@ label chapter1_cg(shot):
     if not renpy.is_skipping() and renpy.loadable("images/cg/chapter1/" + shot + ".webp"):
         $ renpy.show_screen("c7_picture", shot, _transient=True)
         $ renpy.pause(4.0)
+    return
+
+screen c7_summary():
+    modal True
+    use c7_title(_("Глава I завершена"), True)
+    $ claimed = sum(1 for runs in quest_runs.values() for run in runs if run["state"] == "claimed")
+    hbox:
+        xalign .5
+        ypos 760
+        spacing 64
+        for caption, value in ((_("Дней прошло"), calendar_elapsed_days()), (_("Побеждено монстров"), total_monster_victories()), (_("Заданий сдано"), claimed)):
+            vbox:
+                xsize 620
+                spacing 16
+                text str(value) size 86 color "#ffe2a1" xalign .5
+                text caption size 48 color "#fff4d7" xalign .5 text_align .5
+    textbutton _("Продолжить"):
+        align (.5, .88)
+        xysize (700, 150)
+        background Solid("#68492b")
+        hover_background Solid("#906639")
+        text_color "#fff4d7"
+        text_size 58
+        text_align (.5, .5)
+        action Return()
+    key "dismiss" action Return()
+    if renpy.is_skipping():
+        timer .01 action Return()
+
+label chapter1_outro:
+    if not renpy.is_skipping():
+        call screen c7_summary()
     return
