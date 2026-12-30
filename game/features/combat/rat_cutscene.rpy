@@ -12,10 +12,10 @@ init python:
                     and 0 < hero["hp"] < v["before"]["nyra"][0])
 
 label nyra_rat_first(battle):
+    $ normal_scene_speed()
     $ nyra_rat_seen = True
-    if not renpy.is_skipping():
-        call screen rat_lunch(battle.background_file or squad_battle_backgrounds.get(battle.background_kind))
-        stop rat_scene_fx fadeout .08
+    call screen rat_lunch(battle.background_file or squad_battle_backgrounds.get(battle.background_kind))
+    stop rat_scene_fx fadeout .08
     return
 
 transform rat_pan:

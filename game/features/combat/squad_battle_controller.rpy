@@ -4,6 +4,7 @@ default squad_battle_rewards = ()
 default squad_command_used = False
 
 label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, support, background_kind=None, roster=None, reward_kind=None, patron=None, arena_art=None):
+    $ normal_scene_speed()
     $ squad_battle = SquadCombat(monster_id, starting_hp, difficulty, route_risk, support, roster=roster, adaptive=reward_kind not in ("training","story","sewer") and background_kind != "beginner_forest_stream" and not (reward_kind=="web" and difficulty==1))
     $ squad_battle.apply_prepared_tonics()
     $ squad_battle.spoils = RoomRewards(reward_kind,difficulty,patron) if reward_kind else None
@@ -110,6 +111,7 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
     return squad_outcome
 
 label dungeon_combat(monster_id, starting_hp=None, difficulty=1, route_risk=None, support=(), background_kind=None, roster=None, reward_kind=None, patron=None):
+    $ normal_scene_speed()
     # Story encounters share one combat camera angle from preview to victory.
     $ renpy.dynamic("arena_art")
     $ arena_art = None

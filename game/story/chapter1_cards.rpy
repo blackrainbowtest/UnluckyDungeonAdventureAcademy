@@ -29,13 +29,13 @@ screen c7_title(heading, finished=False):
             add Solid("#bd9155", xysize=(325, 3)) yalign .5
         text _("Последний рейс") size 122 color "#fff4d7" xalign .5
 
-# A normal pause accepts dismiss (touch, click, Space, Enter) and native skip.
+# A single touch, click, Space or Enter still dismisses the card.
 # The transient screen expires at the end of the interaction, including load.
 label chapter1_intro:
+    $ normal_scene_speed()
     $ bus_title_chime()
-    if not renpy.is_skipping():
-        $ renpy.show_screen("c7_title", _("Глава I"), _transient=True)
-        $ renpy.pause(3.5)
+    $ renpy.show_screen("c7_title", _("Глава I"), _transient=True)
+    $ renpy.pause(3.5)
     $ bus_title_end()
     return
 
@@ -79,9 +79,10 @@ transform c7_cut:
     ease .6 alpha 1.0
 
 label chapter1_cg(shot):
+    $ normal_scene_speed()
     if shot == "d14_flight" and bus_flags.get("ending") != "flight":
         return
-    if not renpy.is_skipping() and renpy.loadable("images/cg/chapter1/" + shot + ".webp"):
+    if renpy.loadable("images/cg/chapter1/" + shot + ".webp"):
         $ renpy.show_screen("c7_picture", shot, _transient=True)
         $ renpy.pause(4.0)
     return
@@ -110,10 +111,8 @@ screen c7_summary():
         text_align (.5, .5)
         action Return()
     key "dismiss" action Return()
-    if renpy.is_skipping():
-        timer .01 action Return()
 
 label chapter1_outro:
-    if not renpy.is_skipping():
-        call screen c7_summary()
+    $ normal_scene_speed()
+    call screen c7_summary()
     return

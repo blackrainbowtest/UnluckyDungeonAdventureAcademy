@@ -1,9 +1,9 @@
 # Presentation only. The caller owns the clock, recovery and the dawn cue.
 label nyra_sleep_scene(nap):
+    $ normal_scene_speed()
     window hide None
     $ place_sound("bed")
-    if not renpy.is_skipping():
-        call screen nyra_sleep_panel(nap)
+    call screen nyra_sleep_panel(nap)
     return
 
 transform nyra_sleep_camera(duration):

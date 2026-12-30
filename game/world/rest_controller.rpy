@@ -159,6 +159,7 @@ screen shower_cutaway():
     key "game_menu" action Return()
 
 label shower_interlude:
+    $ normal_scene_speed()
     play game_fx "audio/sfx/ud_shower.ogg"
     call screen shower_cutaway with Dissolve(.28)
     stop game_fx fadeout .3

@@ -17,11 +17,11 @@ init python:
                 and any(u["key"] == "momo" for u in battle.living("ally")))
 
 label giant_encounter(battle):
+    $ normal_scene_speed()
     $ giant_enemy = battle.units[battle.visual["actor"]]["entity"]
     $ giant_scenes_seen.add(giant_enemy)
-    if not renpy.is_skipping():
-        call screen giant_scene(giant_enemy, battle.background_file or squad_battle_backgrounds.get(battle.background_kind))
-        stop giant_fx fadeout .12
+    call screen giant_scene(giant_enemy, battle.background_file or squad_battle_backgrounds.get(battle.background_kind))
+    stop giant_fx fadeout .12
     return
 
 transform giant_floor:
