@@ -417,6 +417,8 @@ init python:
                     damage *= {"ice":2,"lightning":3}.get(school,1)
             if target["entity"]=="vishap":
                 damage = dragon_damage(target,damage)
+            if action in reaction_strikes:
+                damage += actor.get("reaction_hit", 0)
             return damage, miss
 
         def ally_attack(self, actor, target, action, aim_part=False):
@@ -432,6 +434,8 @@ init python:
                 return
             if target["entity"]=="vishap":
                 dragon_damage(target,damage,True)
+            if action in reaction_strikes:
+                actor.pop("reaction_hit", None)
             passive = combat_passive_selected(actor["key"])
             if combat_passive_effect(actor["key"], passive) == "critical":
                 critical = combat_passive_roll(actor["key"], passive) or critical
@@ -808,6 +812,7 @@ init python:
                 back = int(bool(back) and actor["recovery_turn"]%3==0)
                 regen = meal_effects(actor["key"]).get("combat_hp_regen", 0)
                 regen += battle_bonus(actor,"combat_hp_regen")
+                regen += actor.get("reaction_regen", 0)
                 self.change(actor, "hp", back + combat_regen_tick(actor, "hp", self.stat(actor, "vit"), 10) + regen)
                 self.change(actor, "mp", back + combat_regen_tick(actor, "mp", actor["max_mp"], 100) + battle_bonus(actor,"mp_regen"))
 

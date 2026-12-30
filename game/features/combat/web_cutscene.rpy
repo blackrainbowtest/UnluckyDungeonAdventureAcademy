@@ -189,7 +189,8 @@ transform silk_flash:
 
 label nyra_web_first(battle):
     $ nyra_web_seen = True
+    $ silk_source = battle.units.get(battle.visual.get("actor"), {}).get("entity")
     if not renpy.is_skipping():
-        $ silk_source = battle.units.get(battle.visual.get("actor"), {}).get("entity")
         call screen nyra_web_panel(battle.background_file or squad_battle_backgrounds.get(battle.background_kind), any(u["key"] == "momo" for u in battle.living("ally")), silk_source if silk_source in ("forest_queen", "silk_spider") else "silk_spider")
+    call combat_reaction(battle, silk_source if silk_source in ("forest_queen", "silk_spider") else "silk_spider") from web_first_response
     return
