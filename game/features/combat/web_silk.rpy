@@ -70,46 +70,109 @@ init python:
                     gaps.append((p,q))
         return center,anchors,gaps
 
-    def silk_vector(center, anchors, gaps):
-        # Coordinates in a 64-cell square. Each strand has a core and a fine edge.
+    def silk_vector(center, anchors, gaps, alpha):
+        # Stable local variation: never advance the game's rollback RNG.
         lines = []
+        seed = center[0]*73 + center[1]*97 + len(anchors)
+        def noise():
+            nonlocal seed
+            seed = (seed*1664525+1013904223) & 0xffffffff
+            return seed / 4294967296.
         def mix(p,q,f):
             return (p[0]+(q[0]-p[0])*f, p[1]+(q[1]-p[1])*f)
-        def cord(p,q,control,width,opacity=.9):
+        def point(curve,t):
+            p,c,q = curve
+            return mix(mix(p,c,t),mix(c,q,t),t)
+        def strand(p,c,q,width,opacity=.92):
             lines.append('<path d="M%.2f %.2f Q%.2f %.2f %.2f %.2f" stroke-width="%.3f" opacity="%.2f"/>' %
-                         (*p,*control,*q,width,opacity))
-        def bundle(p,q,sag,width):
-            mid = mix(p,q,.5)
-            for factor,thick in ((1.,1.),(-.58,.46),(.1,.28)):
-                cord(p,q,(mid[0]+sag[0]*factor,mid[1]+sag[1]*factor),width*thick)
-            for f in (.14,.28,.74,.86):
-                point = mix(p,q,f)
-                offset = 2*f*(1-f)
-                cord(mix(point,(point[0]+sag[0],point[1]+sag[1]),offset),
-                     mix(point,(point[0]-sag[0],point[1]-sag[1]),offset*.58),mix(p,q,f+.075),.12,.76)
-        for i,p in enumerate(anchors):
-            q = anchors[(i+1)%len(anchors)]
-            dx,dy = p[0]-center[0],p[1]-center[1]
-            width = (.41,.19,.29,.16,.34)[i%5]
-            if i%3 == 1:
-                cord(center,p,mix(center,p,.5),width,.77)
-            else:
-                bundle(center,p,(-dy*.095,dx*.095),width)
-            for k,f in enumerate((.31,.62,.91)):
-                if k==2 and silk_math.dist(p,q)>23:
-                    continue
-                a = mix(center,p,f+.058*silk_math.sin(i*7.4+k))
-                b = mix(center,q,f+.058*silk_math.sin(((i+1)%len(anchors))*7.4+k))
-                mid = mix(a,b,.5)
-                cord(a,b,mix(mid,center,.24),(.15,.24,.31)[k],.84)
-                cord(a,b,mix(mid,center,.37),.105,.72)
-                # Curved gussets where the cross threads meet the spokes.
-                for end in (a,b):
-                    cord(mix(end,center,.19),mix(end,mid,.37),mix(end,center,.045),.14)
-                    cord(mix(end,center,.11),mix(end,mid,.21),end,.095)
-        for i,(p,q) in enumerate(gaps):
-            bundle(p,q,(-(q[1]-p[1])*.13,(q[0]-p[0])*.13),.33 if i%2 else .43)
-            cord(mix(p,q,.5),mix(center,q,.76),q,.16)
+                         (*p,*c,*q,width,opacity))
+            return p,c,q
+        def drape(p,q,width,slack):
+            # Gravity acts vertically regardless of facing. Keep slack off the floor.
+            dx,dy = q[0]-p[0],q[1]-p[1]
+            x,y = mix(p,q,.37+.26*noise())
+            drop = min(63-y,abs(dx)*slack)
+            curve = strand(p,(x,min(63,y+drop)),q,width)
+            if width > .22:
+                for sign in (-1,1):
+                    spread = sign*(.045+.092*noise())
+                    edge = strand(p,(x-dy*spread,min(63,y+drop+dx*spread)),q,width*(.26+.24*noise()),.82)
+                    for f in (.12,.42,.72):
+                        a = f+.12*noise()
+                        strand(point(curve,a),point(curve,a+.065),point(edge,a+.11),.105,.74)
+            return curve
+        def join(curve,f,to,weight):
+            # Split the strand into a small fan around its attachment.
+            origin = point(curve,f)
+            x,y = mix(origin,to,.48)
+            bend = (x+(noise()-.5)*3., y+abs(origin[0]-to[0])*.2)
+            link = strand(origin,bend,to,weight)
+            for sign in (-1,1):
+                corner = point(curve,max(0.,min(1.,f+sign*(.055+.09*noise()))))
+                strand(corner,mix(origin,corner,.08),point(link,.32+.25*noise()),.16)
+                strand(mix(origin,corner,.52),origin,point(link,.24),.105)
+            return link
+
+        rows = {}
+        for y,row in enumerate(alpha):
+            xs = [x for x,v in enumerate(row) if v>=112]
+            if xs:
+                rows[y] = ((xs[0],y),(xs[-1],y))
+        top,bottom = min(rows),max(rows)
+        height = bottom-top
+        def hook(f,side):
+            y = top+height*f
+            choices = [pair[side] for j,pair in rows.items() if abs(j-y)<max(2,height*.08)]
+            if not choices:
+                return rows[min(rows,key=lambda j:abs(j-y))][side]
+            return max(choices,key=lambda p:abs(p[0]-center[0])-1.2*abs(p[1]-y))
+        # Stagger the load across the upper body, flank and hips.
+        bands = []
+        for l,r in ((.25,.33),(.355,.515),(.565,.38),(.59,.60),(.745,.685),(.79,.89)):
+            p,q = hook(l+.05*noise(),0),hook(r+.045*noise(),1)
+            if q[0]-p[0] < 5:
+                continue
+            band = drape(p,q,.29+.21*noise(),.16+.30*noise())
+            if bands:
+                prev = bands[-1]
+                f = .11+.09*noise()
+                while f < .92:
+                    other = max(.09,min(.91,f+.34*(noise()-.5)))
+                    a,b = point(prev,f),point(band,other)
+                    if silk_math.dist(a,b)>3:
+                        link = join(prev,f,b,.13+.16*noise())
+                        join(band,other,point(link,.44),.14)
+                    f += .155+.16*noise()
+            bands.append(band)
+        # Loose filament forks between unevenly loaded spans.
+        for upper, lower in zip(bands, bands[1:]):
+            f = .24+.5*noise()
+            a = point(upper,f)
+            b = point(lower,1.-f)
+            if silk_math.dist(a,b) > 7:
+                link = join(upper,f,b,.24)
+                join(lower,1.-f,point(link,.4),.18)
+                join(link,.48,point(lower,f),.13)
+        # Short, separate catches over projecting limbs. No central wheel.
+        for p in anchors:
+            if not bands or p[1] < top+.145*height:
+                continue
+            distance,i,f = min((silk_math.dist(p,point(b,t)),i,t) for i,b in enumerate(bands)
+                        for t in (.12,.32,.55,.76,.89))
+            if 2 < distance < 19:
+                tether = join(bands[i],f,p,.21+.16*noise())
+                if distance > 7:
+                    join(tether,.63,point(bands[i],.18+.56*f),.17)
+        for p,q in gaps:
+            if max(p[1],q[1]) < top+.24*height:
+                continue
+            bridge = drape(p,q,.27+.12*noise(),.10+.22*noise())
+            if bands:
+                mid = point(bridge,.54)
+                distance,i,f = min((silk_math.dist(mid,point(b,t)),i,t) for i,b in enumerate(bands)
+                                   for t in (.17,.44,.68,.86))
+                if 3 < distance < 13:
+                    join(bridge,.54,point(bands[i],f),.16)
         return ('<svg xmlns="http://www.w3.org/2000/svg" width="896" height="896" viewBox="0 0 64 64">'
                 '<g fill="none" stroke="#f6e9ef" opacity=".92" stroke-linecap="round" transform="translate(.5 .5)">'
                 + ''.join(lines) + '</g></svg>').encode("ascii")
@@ -118,10 +181,11 @@ init python:
     def silk_texture(path):
         source = renpy.load_surface(path)
         small = silk_pg.transform.smoothscale(source,(64,64))
-        geometry = silk_geometry([[small.get_at((x,y))[3] for x in range(64)] for y in range(64)])
+        alpha = [[small.get_at((x,y))[3] for x in range(64)] for y in range(64)]
+        geometry = silk_geometry(alpha)
         if not geometry:
             return None
-        return im.Data(silk_vector(*geometry),"silk.svg"), source.get_size()
+        return im.Data(silk_vector(*geometry,alpha),"silk.svg"), source.get_size()
 
     def squad_silk_layer(art, size):
         child,flip = art,1
