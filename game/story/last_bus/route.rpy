@@ -168,7 +168,7 @@ label last_bus_6:
     "Человек у клетки" "Если ты меня слышишь, Найтшейд, не смотри сюда."
     menu:
         "Выбить фонари и напасть":
-            call bus_fight(bus_packs["cave_moth"],"forest")
+            call bus_fight(bus_packs["cult_patrol"], bus_enemy_arenas["cult_patrol"])
             if _return=="retry":
                 return "retry"
             $ bus_flags["robe"] = True
@@ -221,15 +221,15 @@ label last_bus_7:
             return "retry"
         "Подпереть свод рудой · один удар киркой" if inventory_has("pickaxe"):
             scene expression location_backdrop("images/locations/guild_mine_tunnel.webp", _("Шахтный тоннель"))
-            call bus_fight(bus_packs["beetle"])
+            call bus_fight(bus_packs["mine_supports"], bus_enemy_arenas["mine_supports"])
             if _return=="retry":
                 return "retry"
             $ inventory_use_tool("pickaxe")
             $ bus_flags["supports"] = True
         "Ответить тремя ударами и направить жуков к завалу":
             scene expression location_backdrop("images/locations/guild_mine_tunnel.webp", _("Шахтный тоннель"))
-            "Жуки прогрызают проход. За последним шахтёром из темноты выбирается матка."
-            call bus_fight(bus_packs["crystal_crab"])
+            "Жуки прогрызают проход. За последним шахтёром из стены вырывается рудный элементаль." id last_bus_7_f5ca03e8
+            call bus_fight(bus_packs["mine_blockage"], bus_enemy_arenas["mine_blockage"])
             if _return=="retry":
                 return "retry"
             if inventory_has("pickaxe"):
@@ -284,7 +284,7 @@ label last_bus_8:
         "Оранжерея · переплести корни в изгородь":
             scene expression location_backdrop("images/locations/greenhouse.webp",_("Оранжерея"))
             nyra "Подрежем только те побеги, что тянутся к стеклу!"
-            call bus_fight(bus_packs["rootling"],"forest")
+            call bus_fight(bus_packs["garden_shoots"], bus_enemy_arenas["garden_shoots"])
             if _return=="retry":
                 return "retry"
             $ bus_flags["garden"] = True
@@ -292,7 +292,7 @@ label last_bus_8:
         "Обсерватория · увести стеклянных скатов зеркалом":
             scene expression location_backdrop("images/locations/observatory.webp",_("Обсерватория"))
             nyra "Аурелия, поворачивай зеркало! Я разберусь с теми, кто летит на свет."
-            call bus_fight(bus_packs["mana_wisp"],"forest")
+            call bus_fight(bus_packs["mirror_rays"], bus_enemy_arenas["mirror_rays"])
             if _return=="retry":
                 return "retry"
             $ bus_flags["garden"] = False
@@ -330,13 +330,13 @@ label last_bus_9:
             riot "Мама… Дай руку. Нет, я сама поведу. Просто дай руку." id last_bus_9_4dd2dabd
             hide bus_riot
             "Риот отталкивается от бортика и уходит на соседнюю крышу. Верёвка натягивается, подхватывая Найру над просветом."
-            call bus_fight(bus_packs["cave_bat"],"forest")
+            call bus_fight(bus_packs["roof_rope"], bus_enemy_arenas["roof_rope"])
             if _return=="retry":
                 return "retry"
             $ bus_flags["trust"] = True
         "Спрятать список и срезать путь":
             "Найра ныряет под балку. Риот приходится отпустить верёвку, чтобы не врезаться в опору."
-            call bus_fight(bus_packs["blade_stalker"],"forest")
+            call bus_fight(bus_packs["roof_beam"], bus_enemy_arenas["roof_beam"])
             if _return=="retry":
                 return "retry"
             "Найра складывает лист вчетверо, пряча мамино имя под большим пальцем." id last_bus_9_adaf650a
@@ -430,7 +430,7 @@ label last_bus_11:
         "Удержать гончих в круге света, пока выходят дети":
             scene expression location_backdrop("images/locations/orphanage_corridor.webp", _("Коридор приюта"))
             aurelia "Не трогай пса! Видишь, от чего он пятится? Бей по теням на стене!" id last_bus_11_dc6104a9
-            call bus_fight(bus_packs["shade_hound"],"forest")
+            call bus_fight(bus_packs["shelter_shadows"], bus_enemy_arenas["shelter_shadows"])
             if _return=="retry":
                 return "retry"
             $ bus_flags["bells"] = True
@@ -469,13 +469,20 @@ label last_bus_12:
         "Показать медную нить и войти вместе с семьями" if bus_flags.get("cult"):
             $ bus_flags["families"] = True
             "Женщина с детской варежкой в руках освобождает место у колокола."
+        "Остановить повтор рейса в зале депо":
+            scene expression location_backdrop("images/locations/old_depot_hall.webp", _("Внутренний зал старого депо"))
+            nyra "Опять тот же пассажир. Я уже трижды видела, как он отдаёт билет. Надо разорвать петлю!" id c5_loop
+            call bus_fight(bus_packs["depot_loop"], bus_enemy_arenas["depot_loop"])
+            if _return=="retry":
+                return "retry"
+            "Пассажир наконец выходит. Кондуктор прячет компостер и проходит сквозь дверь." id c5_exit
         "Пройти через ремонтный цех":
             scene expression location_backdrop("images/locations/old_depot_hall.webp", _("Внутренний зал старого депо"))
-            call bus_fight(bus_packs["basalt_construct"])
+            call bus_fight(bus_packs["depot_cult"], bus_enemy_arenas["depot_cult"])
             if _return=="retry":
                 return "retry"
             $ bus_flags["bells"] = False
-            "Пока падает последний голем, лопается ещё одна опора."
+            "Стражник роняет меч. За спиной главы культа трещит ещё одна опора." id last_bus_12_55315af2
     scene expression location_backdrop("images/locations/cult_hideout.webp", _("Тайное убежище культистов"))
     "Женщина у стола распускает рукавичку. Пряжа ложится на пол кудрявой дорожкой."
     "Женщина" "Он уехал в сентябре. Я ему пару к зиме связала. С тех пор каждую осень перевязываю на размер больше."
