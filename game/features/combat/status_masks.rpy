@@ -313,13 +313,56 @@ init -69 python:
             a = mix(a,1.,core);
         }
         if (u_bind.y > 0.) {
-            float h = uv.y+.09*sin(uv.x*6.+.24*sin(t*3.));
-            float d = abs(abs(h-.62)-.119);
-            float vine = 1.-smoothstep(.029,.036,d);
-            vec3 tint = mix(vec3(.24,.06,.33),vec3(.87,.35,.78),1.-smoothstep(.0,.026,d));
-            float ring = length(vec2(fract(uv.x*19.)-.5,d*19.));
-            tint += vec3(.38,.36,.18)*(1.-smoothstep(.025,.08,abs(ring-.2)));
-            c = mix(c,tint*a,vine);
+            float ground = .944-u_head_shift/.66;
+            float height = .435-.72*u_head_shift;
+            float rise = ground-uv.y;
+            float x = abs(uv.x-.5);
+            if (rise>-.055 && rise<height+.11 && x<.48) {
+                float side = step(.5,uv.x);
+                float phase = 6.2831853*fract((mod(u_time,3.)+u_mask_seed)/3.)+side*2.4;
+                float lift = height*(.96+.055*sin(phase));
+                // Project a tapered helix on each side. Back turns disappear
+                // behind the original silhouette, even with other masks active.
+                vec2 p = vec2(x,rise);
+                vec2 prev = vec2(.38,0.);
+                float best = 8.;
+                float along = 0.;
+                float across = 0.;
+                float front = 0.;
+                for (int i=1; i<=28; i++) {
+                    float h = float(i)/28.;
+                    float turn = h*8.75+.43*h*sin(phase-h*5.);
+                    float reach = .118+.04*h*h*sin(phase+h*6.);
+                    vec2 point = vec2(.262-.113*h+reach*cos(turn)+.146*smoothstep(.81,1.,h),
+                                      lift*h-.034*sin(turn));
+                    vec2 dir = point-prev;
+                    float u = clamp(dot(p-prev,dir)/dot(dir,dir),0.,1.);
+                    float s = h-(1.-u)/28.;
+                    float depth = sin(s*(8.75+.43*sin(phase-s*5.)));
+                    vec2 delta = p-prev-u*dir;
+                    float width = .041-.018*s-.021*smoothstep(.7,1.,s);
+                    float dist = length(delta)/width;
+                    if (dist<best && (depth>0. || gl_FragColor.a<.5)) {
+                        best = dist;
+                        along = s;
+                        across = dist*sign(dot(delta,vec2(-dir.y,dir.x)));
+                        front = depth;
+                    }
+                    prev = point;
+                }
+                float body = 1.-smoothstep(.91,1.04,best);
+                float roundness = sqrt(max(0.,1.-best*best));
+                vec3 tint = mix(vec3(.075,.02,.14),vec3(.53,.15,.61),roundness);
+                tint += vec3(.35,.24,.39)*(1.-smoothstep(.0,.24,abs(across-.48)));
+                float cup = length(vec2((fract(along*19.)-.5)*.96,(across+.38)*.75));
+                float row = (1.-smoothstep(.7,.89,along))*smoothstep(.18,.54,abs(front));
+                tint = mix(tint,vec3(.95,.53,.81),row*(1.-smoothstep(.2,.29,cup)));
+                tint = mix(tint,vec3(.31,.045,.33),row*(1.-smoothstep(.08,.15,cup)));
+                tint *= .68+.32*smoothstep(-.6,.55,front);
+                c *= 1.-.38*(1.-smoothstep(.92,1.43,best));
+                c = mix(c,tint,body);
+                a = mix(a,1.,body);
+            }
         }
         if (u_bind.z > 0.) {
             vec2 p = (uv-u_halo.xy)/u_halo.z-u_eye_offset;

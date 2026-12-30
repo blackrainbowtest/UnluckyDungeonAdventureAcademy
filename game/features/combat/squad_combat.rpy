@@ -337,6 +337,8 @@ init python:
                     if enemy is not target and squad_touching(enemy, target)]
 
         def add_effect(self, target, effect):
+            if effect == "tentacles" and target["side"] != "ally":
+                return
             if effect=="burn" and outfit_power(target,"phoenix"):
                 return
             if target["key"] == "aurelia" and effect in ("web", "tentacles"):
