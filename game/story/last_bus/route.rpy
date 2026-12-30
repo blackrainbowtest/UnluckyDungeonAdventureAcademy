@@ -36,7 +36,12 @@ label last_bus:
         jump academy_location
     $ bus_day += 1
     $ bus_queue()
-    if bus_day==7:
+    if bus_day == 15:
+        if renpy.has_label("chapter1_outro"):
+            call expression "chapter1_outro" from c3_outro_return
+        else:
+            centered "Глава I\nПоследний рейс завершён"
+    elif bus_day==7:
         nyra "Рассвело. Если успею на первый рейс, застану Айронклад в гильдии." id last_bus_3b151871
     elif bus_day<=14:
         $ bus_hint = quest_definitions[bus_id()]["description"]
@@ -582,5 +587,4 @@ label last_bus_14:
             "Найра перерезает трос. Пыль догоняет автобус у ворот. Дороги под гору больше нет."
     call bus_aftermath from c3_aftermath_return
     call bus_epilogue from c3_epilogue_return
-    centered "Глава I\nПоследний рейс завершён"
     return
