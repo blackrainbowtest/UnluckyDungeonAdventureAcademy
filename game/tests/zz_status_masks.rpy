@@ -27,4 +27,6 @@ testcase combat_status_masks:
     run SetField(squad_battle, "visual", None)
     pause .3
     run Function(mask_fighter["effects"].clear)
+    assert eval squad_boon_flags(mask_fighter)[2][0] == 1.
+    run Function(mask_fighter["blessings"].clear)
     assert eval squad_mask_art("clean",mask_fighter,None,True) == "clean"
