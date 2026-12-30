@@ -106,6 +106,7 @@ label last_bus_5:
     nyra "Риот?! Ты как меня нашла?" id last_bus_5_7da5fe79
     show bus_riot playful at partner_position
     riot "Ты на каждом повороте оставляешь одну и ту же царапину. Иди сюда, дурочка." id last_bus_5_f1ea9832
+    call chapter1_cg("d05_reunion") from c7_d05_reunion_return
     "Риот так крепко обнимает Найру, что медаль оставляет на щеке отпечаток единицы."
     riot "На третьем ударе часов я стояла у ворот. Ты опять руку протянула."
     nyra "Так ты видела?! А кто в семь лет на той ступеньке оба клыка оставил?"
@@ -123,6 +124,7 @@ label last_bus_5:
     show bus_syl smirk at partner_position
     sylviel "Сильвиэль. Некромантка. Загляни королеве в глаз. У мёртвых прекрасная память на лица." id last_bus_5_34869cab
     scene forest_bus_interior
+    call chapter1_cg("d05_memory") from c7_d05_memory_return
     "Доски ящика. Руки в чёрных рукавах. В щели трижды мелькает столб с одной глубокой зарубкой."
     menu:
         "Что запомнила королева?"
@@ -160,6 +162,7 @@ label last_bus_6:
     scene expression location_backdrop("images/locations/forest_ritual.webp",_("Поляна обряда"))
     $ bus_sound("bus_cue", "ritual")
     $ bus_sound("bus_score", "alarm")
+    call chapter1_cg("d06_ambush") from c7_d06_ambush_return
     "Из-под соседнего капюшона высовывается рука. Два пальца у запястья. Старый знак разведчиков — свой."
     if "momo" in squad_members:
         momo "Видишь клетку? Защёлка снаружи. Их сюда привезли."
@@ -321,6 +324,7 @@ label last_bus_9:
     riot "Про «Чёрный хвост», Найра. Посмотри на меня." id last_bus_9_21f933f7
     hide bus_riot
     "Найра узнаёт голос с поляны. Разведчик передаёт ей список тех, кого культ обещает вернуть. Посередине страницы — имя мамы."
+    call chapter1_cg("d09_chase") from c7_d09_chase_return
     "Автобус входит в поворот. С крыши срывается лист с печатью депо. Найра прижимает его к жести ладонью."
     riot "Сейчас будет развилка! Найра, почему ты встала?"
     "Под пальцами — мамина подпись. Даже крохотная клякса там, где она всегда ставила точку вместо сердечка."
@@ -366,6 +370,7 @@ label last_bus_10:
             "Водитель" if "wheel" not in bus_views:
                 $ bus_views.append("wheel")
                 show bus_driver neutral at partner_position
+                call chapter1_cg("d10_disaster") from c7_d10_disaster_return
                 "Тормоз проваливается до пола. Кондуктор выбивает дверь ногой и выпрыгивает первым."
                 hide bus_driver
             "Ученица" if "girl" not in bus_views:
@@ -439,6 +444,7 @@ label last_bus_11:
             $ bus_sound("bus_cue", "shelter")
             "Из-под кроватей вылезают щенки. Их мать уводит стаю за ворота. По потолку ползёт трещина."
     scene expression location_backdrop("images/locations/orphanage.webp",_("Спальня приюта"))
+    call chapter1_cg("d11_rescue") from c7_d11_rescue_return
     $ nyra_meet_character("nami")
     $ nyra_meet_character("lunetta")
     show nami neutral at child_left
@@ -513,6 +519,7 @@ label last_bus_13:
     sorenna "Зачёт по следопытству сдали пятеро. Шестого пойдём вытаскивать." id c1_six
     hide sorenna
     hide veyla
+    call chapter1_cg("d13_eve") from c7_d13_eve_return
     liriel "Выбери два дела. Потом выезжаем. Тех, кто останется, заберу выводить людей." id last_bus_13_9e949884
     $ bus_help = []
     while len(bus_help)<2:
@@ -592,6 +599,7 @@ label last_bus_14:
     $ bus_sound("bus_score", "vishap")
     show bus_riot warning at partner_position
     "В стене открывается золотой глаз. По зрачку, как по чёрному озеру, плывёт отражение автобуса."
+    call chapter1_cg("d14_awake") from c7_d14_awake_return
     "Вишап делает первый за четырнадцать лет вдох. Над головой одновременно подпрыгивают девять тяжёлых языков."
     riot "Слева! Он расправляет крылья!"
     hide bus_riot
@@ -610,6 +618,7 @@ label last_bus_14:
         "Перенести вес свода на колокола и отпустить Вишапа" if bus_flags.get("bells"):
             $ bus_flags["ending"] = "flight"
             $ bus_sound("bus_score", "flight")
+            call chapter1_cg("d14_flight") from c7_d14_flight_return
             scene expression location_backdrop("images/locations/academy_epilogue_dawn.webp", _("Академия на рассвете после финала"))
             $ bus_sound("bus_cue", "nine")
             "Девять нот сливаются в одну. Дракон впервые расправляет спину. На рассвете его тень скользит по окнам академии."

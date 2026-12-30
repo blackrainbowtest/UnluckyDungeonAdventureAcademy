@@ -6,6 +6,7 @@ label day_01_arrival:
     "Пальцы смыкаются на пустом месте."
     scene day01_bg_academy_main_square
     with dissolve
+    call chapter1_cg("d01_arrival") from c7_d01_arrival_return
     "Над крышами плывёт утренний туман. Из него одна за другой вырастают башни академии."
     nyra "Вот бы ты это видела."
     show nyra neutral at nyra_enter_courtyard

@@ -117,6 +117,7 @@ label web_route_loop:
         if _return=="victory":
             if web_wave == len(web_waves) and web_stage in ("loot", "report") and not bus_flags.get("queen"):
                 $ bus_flags["queen"] = True
+                call chapter1_cg("d04_queen") from c7_d04_queen_return
                 "Королева разжимает лапы. Одна за другой лопаются три нити, отмеченные на карте."
                 momo "Найра, под ноги! У неё глаз по камням катится!"
                 "В чёрной глубине мелькает полоска света. За ней ещё одна. Найра закрывает глаз ладонью. Полосы бегут дальше."
