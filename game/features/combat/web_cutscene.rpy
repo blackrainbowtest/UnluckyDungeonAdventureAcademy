@@ -153,7 +153,7 @@ screen nyra_web_panel(backdrop, momo_here, monster="silk_spider"):
     add "images/characters/nyra/sprites/combat/nyra_combat.webp" xysize (1160,1160) at silk_ready
     add "images/characters/nyra/sprites/Comedy/nyra_shocked.webp" xysize (1280,1920) at silk_surprise
     add Transform("images/cg/web/reaction.webp", crop=(10,0,867,860), zoom=1.65) at silk_close(2.15,1.95)
-    add "images/characters/nyra/sprites/combat/nyra_combat_webbed.webp" xysize (1330,1330) at silk_caught
+    add "images/cg/web/nyra_caught.webp" xysize (1330,1330) at silk_caught
     add WebSilk() zoom 2.
     add Transform("images/cg/web/reaction.webp", crop=(897,0,867,860), zoom=1.65) at silk_close(6.4,2.6)
     $ middle = _("Момо") if momo_here else _("Найра")

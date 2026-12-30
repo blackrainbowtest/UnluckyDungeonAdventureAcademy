@@ -27,7 +27,28 @@ define squad_battle_backgrounds = {
     "sewer_weaver_nest": "images/locations/sewer_weaver_nest.webp",
 }
 
+# Порядок определяет движение при нескольких эффектах. Кадр выбираем отдельно.
+define squad_status_poses = (
+    ("sleep", "combat_sleep"), ("silence", "combat_silenced"),
+    ("stun", "combat_stunned"), ("tentacles", "combat_entangled"),
+    ("daze", "combat_confused"), ("freeze", "combat_frozen"),
+    ("web", "combat_webbed"), ("shock", "combat_paralyzed"),
+    ("burn", "combat_burning"), ("poison", "combat_poisoned"),
+    ("fear", "combat_fear"), ("blind", "combat_confused"),
+    ("slow", "combat_debuff"), ("armor_break", "combat_debuff"),
+    ("bleed", "combat_debuff"), ("wet", "combat_debuff"),
+)
+define squad_status_frames = frozenset(dict(squad_status_poses).values())
+
 init python:
+    def squad_ally_frame(entity, pose):
+        if pose in squad_status_frames:
+            for candidate in (pose, "combat_debuff", "combat"):
+                path = character_sprite_path(entity, candidate)
+                if path and renpy.loadable(path):
+                    return candidate
+        return pose
+
     def enemy_combat_art(character_id, pose="combat"):
         if character_id == "beetle":
             character_id = "cave_beetle"
@@ -43,7 +64,7 @@ init python:
             resting = True
         visual = None if resting else sequence
         if unit["side"] == "ally":
-            pose = combat_pose(visual, unit)
+            pose = squad_ally_frame(unit["entity"], combat_pose(visual, unit))
             if unit["entity"] in ("riot", "lirissa") and unit["hp"] and not sequence and battle.result() == "victory":
                 pose = "combat_victory"
             if unit["entity"] == "embertail" and not character_has_sprite("embertail", pose):
@@ -73,6 +94,8 @@ init python:
             pose = "combat_buff"
         if pose != "combat":
             art = enemy_combat_art(monster_id,pose)
+            if not art and pose in squad_status_frames and pose != "combat_debuff":
+                art = enemy_combat_art(monster_id, "combat_debuff")
             if art:
                 return Transform(art,xzoom=-1)
         if unit["data"].get("arm_hp") and not unit["arm"]:
@@ -936,15 +959,9 @@ init python:
             reaction = visual["reactions"].get(key)
             if visual["impact"] and reaction in ("hit","critical","block","evade"):
                 return "combat_"+dict(hit="hurt",critical="hurt",block="defend",evade="dodge")[reaction]
-        if key in ("riot", "lirissa"):
-            for effect, pose in (("sleep", "combat_sleep"), ("silence", "combat_silenced")):
-                if effect in unit["effects"]:
-                    return pose
-        for effect,pose in (("stun","stunned"),("tentacles","entangled"),("daze","confused"),("freeze","frozen"),("web","webbed"),("shock","paralyzed"),
-                            ("burn","burning"),("poison","poisoned"),("fear","fear"),("blind","confused"),
-                            ("slow","debuff"),("armor_break","debuff"),("bleed","debuff")):
+        for effect, pose in squad_status_poses:
             if effect in unit["effects"]:
-                return "combat_"+pose
+                return pose
         return "combat"
 
     def combat_statuses(unit):
