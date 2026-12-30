@@ -24,4 +24,3 @@ label after_duel:
     $ quest_begin_story("ember_revenge", track=False)
     embertail "Найди два куска меди для гарды. В кузне соберём пару мечей. Второй тебе. Надо же мне с кем-то брать реванш."
     return
-

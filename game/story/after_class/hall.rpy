@@ -22,4 +22,3 @@ label after_hall:
         instructor "Листы на контрольной я пересчитаю лично."
         unknown_student "А у вас оправдания в рассрочку?"
     return
-
