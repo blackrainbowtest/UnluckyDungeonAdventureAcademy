@@ -1,6 +1,8 @@
 define -90 missing_art = "gui/shared/missing.svg"
 
 define -90 shared_action_icons = {
+    "bus_supplies": "forge_supply",
+    "bus_repair": "forge_anvil",
     "shared_room_to_corridor": "room_door",
     "academy_route_main_gate": "academy_to_main_gate",
     "corridor_dormitory_5_bathroom": "take_shower",
