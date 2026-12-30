@@ -196,12 +196,30 @@ init -69 python:
             float hit = u_ward.z*u_ward_flash;
             if (u_ward.y+hit > 0.) {
                 float edge = smoothstep(.24,.49,r);
-                float shell = 1.-smoothstep(.478,.491,r);
-                float shine = 1.-smoothstep(.001,.025,abs(r-.475));
-                float glass = shell*(.045+.20*edge+hex*(.035+.29*edge)+.32*hit);
+                float shell = 1.-smoothstep(.398,.49,r);
+                // Project a truncated icosahedron onto the dome. Fold signs
+                // to compare the 12 pentagon and 20 hexagon planes cheaply.
+                vec3 n = vec3(q,sqrt(max(0.,.49*.49-r*r)))/.49;
+                float tilt = .28+.055*sin(beat);
+                n.xz = mat2(cos(tilt),sin(tilt),-sin(tilt),cos(tilt))*n.xz;
+                n = abs(n);
+                const float phi = 1.618034;
+                vec3 pent = (n+phi*n.yzx)/(phi+2.-2./3.);
+                float five = max(pent.x,max(pent.y,pent.z));
+                vec3 face = (phi*n+(phi-1.)*n.yzx)/(phi+1.);
+                float diagonal = (n.x+n.y+n.z)/(phi+1.);
+                float best = max(diagonal,max(face.x,max(face.y,face.z)));
+                float runner = max(min(diagonal,face.x),min(face.y,face.z));
+                runner = max(runner,min(max(diagonal,face.x),max(face.y,face.z)));
+                // A seam lies where the two closest planes tie.
+                float gap = min(abs(best-five),max(best,five)-runner);
+                float seam = 1.-smoothstep(.001,.009,gap);
+                float halo = 1.-smoothstep(.0,.028,gap);
+                float glass = shell*(.042+.17*edge+.26*hit+.04*step(best,five)
+                    +seam*(.27+.18*edge+.15*hit)+halo*(.065+.055*pulse));
                 float strength = max(u_ward.y,hit);
-                float opacity = min(.95,glass+shine*(.53+.32*pulse))*strength;
-                vec3 tint = mix(vec3(.22,.69,1.),vec3(.92,1.,1.),min(1.,shine+hit));
+                float opacity = min(.95,glass)*strength;
+                vec3 tint = mix(vec3(.22,.69,1.),vec3(.92,1.,1.),min(1.,hit+.46*seam));
                 c = mix(c,tint,opacity);
                 a = mix(a,1.,opacity);
                 vec2 fracture = q-vec2(.33,.06);
