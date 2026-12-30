@@ -120,6 +120,8 @@ init python:
         if location in ("academy_hall", "dining_hall") and guild_can_register():
             activities.append(("guild_first_invitation", _("Пойти с Аурелией в гильдию"), Jump("guild_late_registration")))
         bus_actions(location, activities)
+        if after_class_options(location):
+            activities.append(("after_class", _("После занятий"), Jump("after_class")))
         return activities
 
 screen academy_activity_buttons(guests):
