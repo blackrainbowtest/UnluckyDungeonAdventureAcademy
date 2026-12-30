@@ -15,7 +15,7 @@ init python:
                              loop=False, relative_volume=.58)
 
     def bus_title_end():
-        renpy.music.stop(channel="bus_title", fadeout=.12)
+        renpy.music.stop(channel="bus_title", fadeout=0)
 
     # Finite wind gusts never loop. Nailed to a different channel from the roof.
     renpy.music.register_channel("bus_scene", mixer="sfx", loop=False)
@@ -79,8 +79,22 @@ init 20 python:
 
     # The base game restores its playlist at init priority 10 on load.
     def bus_restore_score():
-        bus_scene_end()
+        for channel in ("bus_title", "bus_scene", "bus_air"):
+            renpy.music.stop(channel=channel, fadeout=0)
         if bus_score_name is not None:
             bus_play_score(.12)
 
     config.after_load_callbacks.append(bus_restore_score)
+
+    def bus_check_context():
+        global bus_score_battle
+        if bus_score_name is None or renpy.context_nesting_level():
+            return
+        if world_state.get("current_location") != bus_score_location or (
+                bus_score_battle and squad_battle is None):
+            bus_audio_end()
+        elif squad_battle is not None and not bus_score_battle:
+            bus_scene_end()
+            bus_score_battle = True
+
+    config.start_interact_callbacks.append(bus_check_context)
