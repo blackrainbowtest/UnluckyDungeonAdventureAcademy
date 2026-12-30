@@ -275,7 +275,9 @@ label last_bus_8:
             call bus_fight(bus_packs["mana_wisp"],"forest")
             if _return=="retry":
                 return "retry"
+            $ bus_flags["garden"] = False
             "Скаты послушно уходят за отражением луны. Внизу лопаются стёкла оранжереи."
+    call bus_damage from c3_damage_return
     liriel "Выпускники перебили всех. Пришли за премией. А я нашла свидетельство о смерти заказчика. Дата смерти — четырнадцать лет назад." id last_bus_8_77df2a8d
     return
 
