@@ -538,7 +538,8 @@ label last_bus_13:
                     "Ударить в такт":
                         "Эхо раскалывает заготовку. Морвель успевает отвести осколки."
             "Закончить подготовку":
-                return
+                break
+    call bus_supper from c3_supper_return
     return
 
 label last_bus_14:
