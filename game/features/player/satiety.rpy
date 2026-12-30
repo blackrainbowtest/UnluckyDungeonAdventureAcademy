@@ -5,6 +5,8 @@ define satiety_hungry = 50
 define satiety_day_loss = 50
 define satiety_expedition_day_loss = 60
 define satiety_stats = {
+    "riot": ("atk","spd","eva"),
+    "lirissa": ("matk","mana","mdef"),
     "embertail": ("atk", "spd", "matk"),
     "nyra": ("atk", "matk", "vit"),
     "momo": ("atk", "spd", "eva"),
@@ -164,7 +166,7 @@ screen party_meal_notice():
 
 screen meal_dialogue():
     $ eater, food, fullness = meal_dialogues[0]
-    $ lines = {"embertail": _("Я чуть меч не откусила! Взяла перекус из сумки."), "nyra": _("Эй! Я уже собственный хвост за булочку приняла. Поела сама. Всё равно дуюсь."), "momo": _("Я так громко урчала, а ты даже не заметила! Всё, я сама нашла обед."), "aurelia": _("Я, конечно, умею поститься. Но сегодня мы об этом не договаривались! Пришлось самой взять еду."), "ironclad": _("Слышала грохот? Это мой живот, а не наковальня. Обед я уже взяла сама.")}
+    $ lines = {"riot": _("На пустой желудок прицел прыгает! Я взяла перекус."), "lirissa": _("Пришлось разморозить обед из твоей сумки. В следующий раз обойдёмся без голодовки."), "embertail": _("Я чуть меч не откусила! Взяла перекус из сумки."), "nyra": _("Эй! Я уже собственный хвост за булочку приняла. Поела сама. Всё равно дуюсь."), "momo": _("Я так громко урчала, а ты даже не заметила! Всё, я сама нашла обед."), "aurelia": _("Я, конечно, умею поститься. Но сегодня мы об этом не договаривались! Пришлось самой взять еду."), "ironclad": _("Слышала грохот? Это мой живот, а не наковальня. Обед я уже взяла сама.")}
     $ summary = renpy.translate_string(_("Из сумки · {} ×1   •   Сытость {}%")).format(renpy.translate_string(item_database[food]["name"]), fullness)
     key "game_menu" action Function(dismiss_meal)
     add Solid("#120B1F88")
@@ -175,7 +177,7 @@ screen meal_dialogue():
         background modal_surface("#261932","#DBAE66","#63486C")
         hbox:
             spacing 38
-            add Transform(character_sprite_path(eater,"pouting"), xysize=(390,540), fit="contain") yalign 1.0
+            add Transform(character_sprite_path(eater,"pouting") or character_sprite_path(eater,"worried") or character_sprite_path(eater), xysize=(390,540), fit="contain") yalign 1.0
             vbox:
                 yalign .5
                 spacing 24

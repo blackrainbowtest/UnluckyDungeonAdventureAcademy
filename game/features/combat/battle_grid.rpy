@@ -191,6 +191,8 @@ init python:
             if kind == "hammer" or key == "gear_guild_fists":
                 return "square"
             return "cross"
+        if actor["key"] == "riot":
+            return "pierce"
         return "square" if actor["key"] == "ironclad" else "cross"
 
     def heavy_neighbors(battle, actor, target):

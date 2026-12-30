@@ -15,6 +15,8 @@ init -80 python:
         for ext in (".webp", ".png"):
             if renpy.loadable(base + ext):
                 return base + ext
+        if key in ("invite_riot","invite_lirissa"):
+            return character_registry[key[7:]]["portrait"]
         if key == "embertail_visit":
             return "images/characters/embertail/avatars/embertail.webp"
         if key == "cael_visit":

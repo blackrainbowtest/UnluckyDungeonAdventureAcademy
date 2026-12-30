@@ -44,6 +44,8 @@ screen nyra_squad_contents(panel_width, panel_height):
                             text "+" align (0.5, 0.36) size 90 color "#FFD992"
                             text _("Добавить друга") align (0.5, 0.9) size 30 color "#E9DCEF"
 
+        if not locked and "lirissa" in squad_members and academy_current_lesson() and academy_current_lesson()[2] == "magic":
+            text _("Лирисса ведёт урок магии. После звонка она вернётся в бой.") xalign 0.5 ypos 490 size 30 color "#FFD992"
         if locked:
             $ restriction = renpy.translate_string(squad_lock_hint())
             text (renpy.translate_string(_("Состав, позиции и прокачка спутников заблокированы.")) + " " + restriction) xalign 0.5 ypos 490 size 30 color "#FFD992"
@@ -106,7 +108,7 @@ init python:
     def squad_passive_art(effect):
         if effect == "pickpocket":
             return "images/ui/treasure/coin.svg"
-        return combat_symbol("stats", {"critical":"atk","rally":"spd","blind":"eva"}.get(effect,effect))
+        return combat_symbol("stats", {"critical":"atk","rally":"spd","blind":"eva","armor_break":"def","sister_cover":"atk","freeze":"stun","slow":"spd","ice_wall":"mdef"}.get(effect,effect))
 
     def squad_orbit(dx,dy,delay,ghost,trans,st,at):
         t = max(0.,min(1.,(st-delay)/.38))
