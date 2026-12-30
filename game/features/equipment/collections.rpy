@@ -108,3 +108,4 @@ init 3 python:
     register_outfit("briar", _("Терновый рыцарь"), "thorn", 4)
     register_outfit("crown", _("Корона солнца"), "balance", 4)
     register_outfit("abyss", _("Сердце бездны"), "glass", 4)
+    register_outfit("hawk", _("Небесный ястреб"), "scout", 4)
