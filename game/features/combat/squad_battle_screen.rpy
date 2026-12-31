@@ -261,7 +261,7 @@ screen squad_battle_scene(battle):
                 $ damage = battle.forgebreaker_damage(acting, unit, False)
             elif unit in affected and action == "heavy":
                 $ damage = heavy_secondary_damage(battle, acting, unit)
-            use squad_battle_unit_status(battle, unit, unit is selected, unit in legal, unit in affected, damage, vitals_view[0] in ("all", unit["key"]))
+            use squad_battle_unit_status(battle, unit, unit is selected, unit in legal, unit in affected, damage, vitals_view[0] in ("all", unit["key"]) or (controlling and battle.menu_group=="attack" and bool(action) and (unit is selected or unit in affected)))
         # Keep each unit's target button above overlapping foreground sprites.
         if controlling:
             for unit in ordered_units:
@@ -472,6 +472,8 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
     $ moving = visual and visual["actor"] == key and visual["approach"]
     $ select_pulse = controlling and battle.selection and battle.selection[0] == key
     $ shade = 1.0 if (living or impact and before_hp) else battle_visual_style["fallen_alpha"]
+    if controlling and battle.menu_group == "attack" and battle.target_mode and unit["side"]=="enemy" and not selected and not affected:
+        $ shade *= .56
     $ art = Transform(sprite, xysize=sprite_size, fit="contain", alpha=shade) if sprite else Text(unit["name"][:2].upper(), size=52, color=combat_gold, outlines=[(4, "#21152B", 0, 0)], substitute=False)
 
     if sprite:
@@ -597,7 +599,7 @@ screen squad_battle_unit_status(battle, unit, selected, targetable, affected, da
     $ aura_gap = squad_aura_clearance(unit, visual) if hp and (active or show_card or (selected and battle.target_mode)) else 0
     if show_card and (hp or before[0] or targetable):
         fixed:
-            xcenter x
+            xcenter (round(1720 + (x-1400)*.80) if battle.menu_group=="attack" and unit["side"]=="enemy" and y<1100 else x)
             ypos (y + aura_gap + 3)
             xysize (252, 100)
             use squad_vitals_card(unit, hp, mp, before, damage, active, selected, targetable, affected)
@@ -757,11 +759,14 @@ screen squad_battle_controls(battle):
                 text_color "#ffdf9b"
                 action Show("dragon_aim",boss=boss)
 
-        use radial_commands_bar(battle, actor, reset_action, close_panel)
+        if menu_group == "attack":
+            use physical_wheel(battle, actor, target, close_panel)
+        else:
+            use radial_commands_bar(battle, actor, reset_action, close_panel)
 
-        if menu_group and menu_group not in radial_options:
-            $ panel_width = 1000 if menu_group in ("inspect", "log") else 1480 if menu_group=="spells" else (1450 if battle.formation_rules and target and target["arm"] else 1120) if menu_group=="attack" else 960 if menu_group=="magic" and actor["key"]!="nyra" else 1160
-            if selected_action and menu_group in ("attack", "magic", "spells"):
+        if menu_group and menu_group != "attack" and menu_group not in radial_options:
+            $ panel_width = 1000 if menu_group in ("inspect", "log") else 1480 if menu_group=="spells" else 960 if menu_group=="magic" and actor["key"]!="nyra" else 1160
+            if selected_action and menu_group in ("magic", "spells"):
                 $ panel_width = max(panel_width, min(2000, 100 + 236 * len(battle.targets(selected_action))))
             $ enemy_aim = selected_action and target and target["side"] == "enemy"
             if enemy_aim:
@@ -825,8 +830,6 @@ screen squad_battle_controls(battle):
                                 sensitive battle.available("inventory_use")
                     else:
                         $ actions = squad_control_groups[menu_group]
-                        if menu_group == "attack" and (not battle.formation_rules or not target or not target["arm"]):
-                            $ actions = actions[:3]
                         if menu_group == "magic":
                             $ actions = tuple(pair for pair in actions if actor["key"]=="nyra" or (pair[0]=="heal" and actor["key"]=="aurelia"))
                             if actor["key"]=="ironclad":
@@ -857,24 +860,14 @@ screen squad_battle_controls(battle):
                                             hbox:
                                                 xalign .5
                                                 spacing 8
-                                                if menu_group=="attack":
-                                                    use school_badge(action,48)
                                                 text title size 27 color combat_ink yalign .5 textalign 0.5 substitute False
-                                            if menu_group == "attack" and not getattr(battle,"bonus_active",False):
-                                                $ cost = battle.interval_percent(actor, action)
-                                                text renpy.translate_string(_("Интервал {}%")).format(cost) size 23 color ("#ff928b" if cost > 125 else combat_ink) xalign .5
                                             if preview:
                                                 text str(preview[0]) size 26 color combat_gold xalign 0.5
                                             elif not enabled:
                                                 text squad_battle_action_note(battle, actor, action) size 23 color combat_muted xalign 0.5
                                             elif action in squad_attack_actions and target is not None:
                                                 text _("Другая цель") size 23 color combat_muted xalign 0.5
-                        if menu_group == "attack":
-                            text _("Тяжёлая подряд задержит следующий ход на 75%. Смените основной приём, чтобы снять усталость.") size 24 color combat_gold
-                        if selected_action == "heavy" and target and not (battle.aim_part and battle.can_aim_part("heavy", target)):
-                            $ shape, percent = heavy_patterns[heavy_pattern(actor)]
-                            text renpy.translate_string(_("{} · Урон соседям: {}%")).format(renpy.translate_string(shape), percent) size 26 color combat_gold
-                        elif selected_action == "guard":
+                        if selected_action == "guard":
                             text (charge_forecast(battle,actor) or _("Блок снижает урон следующего удара. Эффект зависит от защиты и выносливости.")) size 28 color combat_ink
                         elif selected_action == "evade":
                             text _("Повысить шанс уклониться от следующего удара.") size 28 color combat_ink
@@ -886,7 +879,6 @@ screen squad_battle_controls(battle):
                             text _("Поражает цель и соседей по стороне клетки. Один раз за бой.") size 28 color combat_ink
 
                     $ legal = battle.targets(selected_action) if selected_action else []
-                    $ aim_part = False
                     $ support = battle.support_kind(selected_action)
                     $ innate = selected_action == "heal" and actor["key"] == "aurelia"
                     $ group_cast = innate or party_support(actor["key"], support)
@@ -907,28 +899,6 @@ screen squad_battle_controls(battle):
                         if forecast:
                             $ interval = renpy.translate_string(_(" · Интервал {}")).format(battle.gap(actor,selected_action)) if selected_action in squad_main_actions and not getattr(battle,"bonus_active",False) else ""
                             text (combat_forecast_text(forecast)+interval) size 27 color combat_ink substitute False
-                        if battle.can_aim_part(selected_action, target):
-                            $ aim_part = battle.aim_part
-                            hbox:
-                                spacing 8
-                                textbutton _("Корпус"):
-                                    id "squad_aim_body"
-                                    style "combat_command"
-                                    at combat_lift
-                                    selected not aim_part
-                                    action SetField(battle, "aim_part", False)
-                                textbutton dungeon_part_name(target["data"]):
-                                    id "squad_aim_part"
-                                    style "combat_command"
-                                    at combat_lift
-                                    selected aim_part
-                                    action SetField(battle, "aim_part", True)
-                        if (aim_part or selected_action == "part") and forecast:
-                            hbox:
-                                spacing 24
-                                use combat_vitals(target["arm"], target["data"]["arm_hp"], damage=forecast[0], width=212)
-                                if target.get("charging") and forecast[0]>=target["arm"]:
-                                    text _("Попадание сорвёт замах") size 25 color combat_gold
                     elif support or innate:
                         text _("Нет подходящей цели") size 26 color combat_muted
                     hbox:
@@ -944,7 +914,7 @@ screen squad_battle_controls(battle):
                                 xminimum 270
                                 yminimum 80
                                 sensitive valid
-                                action Return((selected_action, target["key"] if needs_target and target in legal else None, aim_part))
+                                action Return((selected_action, target["key"] if needs_target and target in legal else None, False))
 
         if dungeon_combat_taught and not menu_group and not selected_action and battle.visual is None and not renpy.get_screen("stream_training"):
             add chatter

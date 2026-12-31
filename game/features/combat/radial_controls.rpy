@@ -78,3 +78,103 @@ translate english strings:
     new "No skills available"
     old "Закончить ход"
     new "End turn"
+
+define attack_offsets = {"quick": (300,100), "normal": (100,300), "heavy": (500,300), "part": (300,500)}
+
+screen physical_wheel(battle, actor, target, close_panel):
+    $ move = battle.target_mode
+    $ legal = battle.targets(move) if move else []
+    $ ready = move and target in legal and battle.available(move)
+    $ forecast = squad_battle_forecast(battle, move, target) if ready else None
+    $ splash = squad_secondary_targets(battle, actor, target, move) if ready else []
+    $ part_hit = ready and (move=="part" or (battle.aim_part and battle.can_aim_part(move,target)))
+    button:
+        xfill True
+        yfill True
+        background Solid("#100a221c")
+        hover_background Solid("#100a221c")
+        action close_panel
+        alt _("Назад")
+    if move:
+        $ enemies = sorted(legal, key=lambda u:u["cell"])
+        for n, enemy in enumerate(enemies):
+            $ delta = n - (len(enemies)-1)*.5
+            $ chosen = enemy is target
+            $ edge = "#ff6574" if chosen else "#ffc85a" if enemy in splash else "#8e759f"
+            button:
+                id ("spell_target_"+enemy["key"])
+                pos (1280+round(delta*158), 256+round(9*delta*delta))
+                anchor (.5,.5)
+                xysize (146,174)
+                padding (6,6)
+                background modal_surface("#271732f5",edge,"#533456")
+                hover_background modal_surface("#533456",combat_gold,edge)
+                action Function(squad_select_on_field,battle,enemy["key"],True)
+                alt enemy["name"]
+                vbox:
+                    align (.5,.5)
+                    add combat_portrait("enemy",enemy["entity"]) xysize (116,116) fit "contain" xalign .5
+                    text ("№{} · {}".format(int(enemy["key"].split("_")[-1])+1,enemy["hp"])) size 24 xalign .5 color combat_ink
+                    bar value enemy["hp"] range max(1,enemy["max_hp"]) xysize (126,12) left_bar Solid(edge) right_bar Solid("#100820")
+    fixed:
+        pos (980,400)
+        xysize (600,600)
+        for strike, title in squad_control_groups["attack"]:
+            $ tile = radial_dir+"wheel_"+strike+".svg"
+            $ allowed = battle.available(strike)
+            $ interval = battle.interval_percent(actor,strike)
+            imagebutton:
+                id ("squad_action_"+strike)
+                idle tile
+                hover Transform(tile,matrixcolor=BrightnessMatrix(.13))
+                selected_idle Transform(tile,matrixcolor=BrightnessMatrix(.18))
+                selected_hover Transform(tile,matrixcolor=BrightnessMatrix(.22))
+                insensitive Transform(tile,matrixcolor=SaturationMatrix(0.),alpha=.55)
+                focus_mask True
+                alt title
+                sensitive allowed
+                selected move==strike
+                action [SetField(battle,"target_mode",strike),SetField(battle,"aim_part",False)]
+                hovered SetField(battle,"hover_attack",strike)
+                unhovered SetField(battle,"hover_attack",None)
+            vbox:
+                pos attack_offsets[strike]
+                anchor (.5,.5)
+                spacing 3
+                add ("images/ui/combat/"+strike+".svg") xysize (68,68) xalign .5 alpha (1. if allowed else .45)
+                text title size 28 color (combat_gold if allowed else combat_muted) xalign .5
+                if allowed and not getattr(battle,"bonus_active",False):
+                    text ("%d%%" % interval) size 24 color ("#ff9088" if interval>125 else combat_ink) xalign .5
+        imagebutton:
+            id "squad_confirm"
+            align (.5,.5)
+            idle Transform(radial_dir+"base.webp",xysize=(208,208))
+            hover Transform(radial_dir+"base.webp",xysize=(208,208),matrixcolor=BrightnessMatrix(.16))
+            insensitive Transform(radial_dir+"base.webp",xysize=(208,208),matrixcolor=SaturationMatrix(0.),alpha=.75)
+            alt _("Подтвердить")
+            sensitive bool(ready)
+            action (Return((move,target["key"],bool(battle.aim_part and move!="part"))) if ready else None)
+        add (radial_dir+"confirm.svg") align (.5,.5) alpha (1. if ready else .34)
+    frame:
+        xcenter 1280
+        ypos 1010
+        padding (22,10)
+        background Solid("#160d29ed")
+        vbox:
+            xalign .5
+            if forecast:
+                text (target["name"]+" · "+combat_forecast_text(forecast)) size 26 color combat_ink xalign .5 substitute False
+                if part_hit:
+                    text (dungeon_part_name(target["data"])+" · "+str(target["arm"])+" HP") size 26 color combat_gold xalign .5
+                    if target.get("charging") and forecast[0]>=target["arm"]:
+                        text _("Попадание сорвёт замах") size 25 color combat_gold xalign .5
+                elif move=="heavy":
+                    $ shape, percent = heavy_patterns[heavy_pattern(actor)]
+                    text renpy.translate_string(_("{} · Урон соседям: {}%")).format(renpy.translate_string(shape), percent) size 25 color combat_gold xalign .5
+            else:
+                text _("Тяжёлая подряд задержит следующий ход на 75%. Смените основной приём, чтобы снять усталость.") size 23 color combat_gold
+    if ready and battle.can_aim_part(move,target):
+        textbutton (dungeon_part_name(target["data"]) if not part_hit else _("Корпус")):
+            style "combat_command"
+            pos (1610,740)
+            action ToggleField(battle,"aim_part")

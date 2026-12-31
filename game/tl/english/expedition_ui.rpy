@@ -2063,8 +2063,12 @@ translate english strings:
     old "Отдых"
     new "Rest"
 
-    old "Открой «Атаку», выбери удар и проверь цель. Коснись слизня, чтобы выбрать его, затем подтверди действие. «Закончить ход» отдаст очередь даже при оставшихся действиях."
-    new "Open Attack and choose a strike. Tap the slime to target it, then confirm. End Turn gives up any actions you have left."
+    old "Сначала нажми сумку. Слева откроются навыки, справа — инвентарь. Используй дополнительное действие до последнего основного, иначе ход закончится."
+    new "Tap the bag first. Skills are on the left and inventory on the right. Use your bonus action before your last main action ends the turn."
+    old "Нажми скрещённые мечи. Слева выбери меч для атаки, справа — щит для защиты. Сфера открывает атакующую и защитную магию. Заклинание тоже тратит основное действие."
+    new "Tap the crossed swords. Choose the sword on the left to attack or the shield on the right to defend. The orb opens offensive and defensive spells. Casting also costs a main action."
+    old "Выбери удар на кольце, коснись портрета слизня и нажми галочку в центре. Касание вне кольца отменяет выбор. Двойная стрелка завершает ход."
+    new "Choose a strike on the wheel, tap the slime portrait and confirm with the central check mark. Tap outside to cancel. The double arrow ends your turn."
 
     old "Открой инвентарь, выбери энергетик и выпей его."
     new "Open your inventory, choose an energy drink and drink it."
