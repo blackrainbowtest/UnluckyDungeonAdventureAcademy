@@ -98,6 +98,7 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
         $ room_received = squad_battle.spoils.claim()
         call room_absorb(squad_battle.spoils.items,room_received,reward_kind)
         $ room_received = None
+    $ renpy.stop_skipping()
     hide screen squad_battle_scene
     hide screen squad_battle_backdrop
     $ quick_menu = squad_previous_quick_menu

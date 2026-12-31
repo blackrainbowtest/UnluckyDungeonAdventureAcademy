@@ -134,7 +134,7 @@ screen dialogue_quick_controls(touch):
 
 screen dialogue_skip_button():
     # Respect the same scoped lock as Ctrl, Tab and both Skip actions.
-    if _skipping:
+    if _skipping and not battle_screen_visible():
         $ touch = renpy.variant("touch")
         $ button_size = 128 if touch else 104
         fixed:

@@ -32,6 +32,7 @@ label speed_fight_start:
     scene training_dungeon_bg
     $ config.skipping = "fast"
     call dungeon_combat("slime", background_kind="cave")
+    "Playback restored"
     return
 
 testcase speed_fight:
@@ -44,3 +45,21 @@ testcase speed_fight:
     keysym "K_TAB"
     assert eval not renpy.is_skipping()
     assert id "squad_end_turn"
+    keysym "K_LCTRL"
+    assert eval config.skipping is None
+    click id "squad_menu_physical"
+    pause .4
+    click id "squad_sector_defense"
+    click pos (1280,900)
+    click id "squad_confirm"
+    pause until "Playback restored" timeout 20
+    assert eval _skipping and config.skipping is None
+    assert id "dialogue_quick_skip"
+
+testcase speed_preview:
+    run Start("mask_test_scene")
+    pause until id "squad_end_turn" timeout 20
+    assert not id "dialogue_quick_skip"
+    assert eval not _skipping and not Skip().get_sensitive()
+    keysym "K_TAB"
+    assert eval config.skipping is None
