@@ -81,13 +81,22 @@ translate english strings:
 
 define attack_offsets = {"quick": (300,100), "normal": (100,300), "heavy": (500,300), "part": (300,500)}
 
+define defense_slots = {"guard":"quick", "evade":"normal", "taunt":"heavy", "retreat":"part"}
+define defense_icons = {
+    "guard":"images/ui/combat/guard.webp",
+    "evade":"images/ui/combat/effects/evade.webp",
+    "taunt":"images/ui/combat/radial/taunt.svg",
+    "retreat":"images/ui/combat/radial/retreat.svg",
+}
+
 screen physical_wheel(battle, actor, target, close_panel):
+    $ defending = battle.menu_group == "defense"
     $ move = battle.target_mode
-    $ legal = battle.targets(move) if move else []
-    $ ready = move and target in legal and battle.available(move)
-    $ forecast = squad_battle_forecast(battle, move, target) if ready else None
-    $ splash = squad_secondary_targets(battle, actor, target, move) if ready else []
-    $ part_hit = ready and (move=="part" or (battle.aim_part and battle.can_aim_part(move,target)))
+    $ legal = battle.targets(move) if move and not defending else []
+    $ ready = move and (defending or target in legal) and battle.available(move)
+    $ forecast = squad_battle_forecast(battle, move, target) if ready and not defending else None
+    $ splash = squad_secondary_targets(battle, actor, target, move) if ready and not defending else []
+    $ part_hit = ready and not defending and (move=="part" or (battle.aim_part and battle.can_aim_part(move,target)))
     button:
         xfill True
         yfill True
@@ -95,7 +104,7 @@ screen physical_wheel(battle, actor, target, close_panel):
         hover_background Solid("#100a221c")
         action close_panel
         alt _("Назад")
-    if move:
+    if move and not defending:
         $ enemies = sorted(legal, key=lambda u:u["cell"])
         for n, enemy in enumerate(enemies):
             $ delta = n - (len(enemies)-1)*.5
@@ -119,8 +128,9 @@ screen physical_wheel(battle, actor, target, close_panel):
     fixed:
         pos (980,400)
         xysize (600,600)
-        for strike, title in squad_control_groups["attack"]:
-            $ tile = radial_dir+"wheel_"+strike+".svg"
+        for strike, title in squad_control_groups[battle.menu_group]:
+            $ slot = defense_slots[strike] if defending else strike
+            $ tile = radial_dir+"wheel_"+slot+".svg"
             $ allowed = battle.available(strike)
             $ interval = battle.interval_percent(actor,strike)
             imagebutton:
@@ -138,12 +148,14 @@ screen physical_wheel(battle, actor, target, close_panel):
                 hovered SetField(battle,"hover_attack",strike)
                 unhovered SetField(battle,"hover_attack",None)
             vbox:
-                pos attack_offsets[strike]
+                pos attack_offsets[slot]
                 anchor (.5,.5)
                 spacing 3
-                add ("images/ui/combat/"+strike+".svg") xysize (68,68) xalign .5 alpha (1. if allowed else .45)
-                text title size 28 color (combat_gold if allowed else combat_muted) xalign .5
-                if allowed and not getattr(battle,"bonus_active",False):
+                add (defense_icons[strike] if defending else "images/ui/combat/"+strike+".svg") xysize (74,74) fit "contain" xalign .5 alpha (1. if allowed else .45)
+                text title size (24 if defending else 28) color (combat_gold if allowed else combat_muted) xalign .5
+                if defending and not allowed:
+                    text (_("Двери заперты") if strike=="retreat" else _("Нет союзников") if len(battle.living("ally"))<2 else _("Уже действует")) size 19 color combat_muted xalign .5
+                elif allowed and not defending and not getattr(battle,"bonus_active",False):
                     text ("%d%%" % interval) size 24 color ("#ff9088" if interval>125 else combat_ink) xalign .5
         imagebutton:
             id "squad_confirm"
@@ -153,7 +165,7 @@ screen physical_wheel(battle, actor, target, close_panel):
             insensitive Transform(radial_dir+"base.webp",xysize=(208,208),matrixcolor=SaturationMatrix(0.),alpha=.75)
             alt _("Подтвердить")
             sensitive bool(ready)
-            action (Return((move,target["key"],bool(battle.aim_part and move!="part"))) if ready else None)
+            action (Return((move, None, False) if defending else (move,target["key"],bool(battle.aim_part and move!="part"))) if ready else None)
         add (radial_dir+"confirm.svg") align (.5,.5) alpha (1. if ready else .34)
     frame:
         xcenter 1280
@@ -162,7 +174,18 @@ screen physical_wheel(battle, actor, target, close_panel):
         background Solid("#160d29ed")
         vbox:
             xalign .5
-            if forecast:
+            if defending:
+                if move == "guard":
+                    text (charge_forecast(battle,actor) or _("Блок снижает урон следующего удара. Эффект зависит от защиты и выносливости.")) size 28 color combat_ink
+                elif move == "evade":
+                    text combat_effect_help["evade"] size 28 color combat_ink
+                elif move == "taunt":
+                    text combat_effect_help["taunt"] size 28 color combat_gold
+                elif move == "retreat":
+                    text _("Отступить из боя? Нажми галочку для подтверждения.") size 28 color "#ffb297"
+                else:
+                    text _("Выбери защитное действие") size 28 color combat_gold
+            elif forecast:
                 text (target["name"]+" · "+combat_forecast_text(forecast)) size 26 color combat_ink xalign .5 substitute False
                 if part_hit:
                     text (dungeon_part_name(target["data"])+" · "+str(target["arm"])+" HP") size 26 color combat_gold xalign .5
@@ -173,8 +196,24 @@ screen physical_wheel(battle, actor, target, close_panel):
                     text renpy.translate_string(_("{} · Урон соседям: {}%")).format(renpy.translate_string(shape), percent) size 25 color combat_gold xalign .5
             else:
                 text _("Тяжёлая подряд задержит следующий ход на 75%. Смените основной приём, чтобы снять усталость.") size 23 color combat_gold
-    if ready and battle.can_aim_part(move,target):
+    if ready and not defending and battle.can_aim_part(move,target):
         textbutton (dungeon_part_name(target["data"]) if not part_hit else _("Корпус")):
             style "combat_command"
             pos (1610,740)
             action ToggleField(battle,"aim_part")
+
+translate english strings:
+    old "Провокация"
+    new "Taunt"
+    old "До следующего хода бойца враги выбирают его целью. Уже начатые замахи и массовые атаки сохраняются."
+    new "Enemies target this fighter until their next turn. Committed strikes and area attacks are unaffected."
+    old "{actor} вызывает врагов на себя."
+    new "{actor} taunts the enemies."
+    old "Отступить из боя? Нажми галочку для подтверждения."
+    new "Retreat from battle? Tap the check mark to confirm."
+    old "Выбери защитное действие"
+    new "Choose a defensive action"
+    old "Нет союзников"
+    new "No allies"
+    old "Уже действует"
+    new "Already active"

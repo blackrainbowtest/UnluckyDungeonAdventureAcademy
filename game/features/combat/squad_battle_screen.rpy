@@ -1,7 +1,7 @@
 define squad_control_groups = {
     "attack": (("quick", _("Быстрая")), ("normal", _("Обычная")), ("heavy", _("Тяжёлая")), ("part", _("Удар по части"))),
     "magic": (("heal", _("Исцеление")), ("talent", _("Талант"))),
-    "defense": (("guard", _("Защита")), ("evade", _("Уклонение")), ("retreat", _("Отступить"))),
+    "defense": (("guard", _("Блок")), ("evade", _("Уклонение")), ("taunt", _("Провокация")), ("retreat", _("Отступить"))),
 }
 
 # Transparent space below the feet, as a fraction of the rendered idle image width.
@@ -603,7 +603,7 @@ screen squad_battle_unit_status(battle, unit, selected, targetable, affected, da
             ypos (y + aura_gap + 3)
             xysize (252, 100)
             use squad_vitals_card(unit, hp, mp, before, damage, active, selected, targetable, affected)
-    if (active or show_card or (selected and battle.target_mode)) and hp and not (visual and not visual["impact"]):
+    if (active or show_card or unit.get("taunting") or (selected and battle.target_mode)) and hp and not (visual and not visual["impact"]):
         $ badges = combat_statuses(unit)
         if badges:
             hbox:
@@ -656,8 +656,8 @@ screen squad_vitals_card(unit, hp, mp, before, damage, active, selected, targeta
             use squad_resource_row("HP", hp, unit["max_hp"], before[0], "#77C99E" if unit["side"] == "ally" else "#DB737D", 23, damage, "squad_hp_" + key)
             if unit["max_mp"]:
                 use squad_resource_row("MP", mp, unit["max_mp"], before[1], "#82BDF2", 20, 0, "squad_mp_" + key)
-            if unit["effects"] or unit.get("buff") or unit.get("guard"):
-                $ effect_count = len(unit["effects"]) + bool(unit.get("buff")) + bool(unit.get("guard"))
+            if unit["effects"] or unit.get("buff") or unit.get("guard") or unit.get("taunting"):
+                $ effect_count = len(unit["effects"]) + bool(unit.get("buff")) + bool(unit.get("guard")) + bool(unit.get("taunting"))
                 text "✦ {}".format(effect_count) size 17 color combat_gold
 
 screen squad_resource_row(label, current, maximum, previous, fill, height, damage=0, text_id=None, bar_width=70, text_width=120):
@@ -759,12 +759,12 @@ screen squad_battle_controls(battle):
                 text_color "#ffdf9b"
                 action Show("dragon_aim",boss=boss)
 
-        if menu_group == "attack":
+        if menu_group in ("attack", "defense"):
             use physical_wheel(battle, actor, target, close_panel)
         else:
             use radial_commands_bar(battle, actor, reset_action, close_panel)
 
-        if menu_group and menu_group != "attack" and menu_group not in radial_options:
+        if menu_group and menu_group not in ("attack", "defense") and menu_group not in radial_options:
             $ panel_width = 1000 if menu_group in ("inspect", "log") else 1480 if menu_group=="spells" else 960 if menu_group=="magic" and actor["key"]!="nyra" else 1160
             if selected_action and menu_group in ("magic", "spells"):
                 $ panel_width = max(panel_width, min(2000, 100 + 236 * len(battle.targets(selected_action))))
@@ -867,11 +867,7 @@ screen squad_battle_controls(battle):
                                                 text squad_battle_action_note(battle, actor, action) size 23 color combat_muted xalign 0.5
                                             elif action in squad_attack_actions and target is not None:
                                                 text _("Другая цель") size 23 color combat_muted xalign 0.5
-                        if selected_action == "guard":
-                            text (charge_forecast(battle,actor) or _("Блок снижает урон следующего удара. Эффект зависит от защиты и выносливости.")) size 28 color combat_ink
-                        elif selected_action == "evade":
-                            text _("Повысить шанс уклониться от следующего удара.") size 28 color combat_ink
-                        elif selected_action == "talent":
+                        if selected_action == "talent":
                             $ talent = player_talent("physical")
                             if talent in talent_descriptions:
                                 text talent_descriptions[talent] size 28 color combat_ink
@@ -907,7 +903,7 @@ screen squad_battle_controls(battle):
                         if selected_action:
                             $ needs_target = selected_action in squad_attack_actions or selected_action == "heal" or selected_action in squad_potion_actions
                             $ valid = battle.available(selected_action) and (not needs_target or target in legal)
-                            textbutton (_("Отступить") if selected_action == "retreat" else _("Подтвердить")):
+                            textbutton _("Подтвердить"):
                                 id "squad_confirm"
                                 style "combat_command"
                                 at combat_lift
@@ -921,6 +917,8 @@ screen squad_battle_controls(battle):
 
 init python:
     def combat_symbol(group, key):
+        if group == "effects" and key == "taunt":
+            return radial_dir + "taunt.svg"
         if group == "stats" and key == "control":
             return game_art("images/ui/combat/stats/control.svg")
         path = "images/ui/combat/{}/{}".format(group,key)
@@ -934,7 +932,7 @@ init python:
             if key == visual["actor"]:
                 action = visual.get("action")
                 poses = dict(normal="attack",quick="fast_attack",heavy="heavy_attack",part="attack",
-                    guard="defend",evade="dodge",talent="buff",
+                    guard="defend",taunt="defend",evade="dodge",talent="buff",
                     forgebreaker="skill",potion_hp="buff",potion_mp="buff",inventory_use="buff")
                 if action in ("spell", "heal"):
                     return "combat_cast_magic"
@@ -975,6 +973,8 @@ init python:
                 rows.append((k,"{} {:+}".format(renpy.translate_string(dict(nyra_stat_labels).get(k,k)),n),unit["buff_turns"],True))
         if unit.get("barrier"):
             rows.append(("barrier",renpy.translate_string(_("Барьер · {} HP")).format(unit["barrier"]),None,True))
+        if unit.get("taunting"):
+            rows.append(("taunt", _("Провокация"), None, True))
         if unit.get("guard"):
             rows.append((unit["guard"],_("Блок до удара") if unit["guard"]=="guard" else _("Уклонение до удара"),None,True))
         return rows
@@ -996,6 +996,7 @@ define combat_effect_help = {
     "blind": _("Противник промахивается при атаке. Может лечиться."),
     "rally": _("Физическая атака увеличена на 3."),
     "barrier": _("Поглощает входящий урон до исчерпания запаса барьера."),
+    "taunt": _("До следующего хода бойца враги выбирают его целью. Уже начатые замахи и массовые атаки сохраняются."),
     "guard": _("Усиливает защиту от следующего удара."),
     "evade": _("Шанс уклониться от следующей физической атаки выше на 28 процентных пунктов."),
     "hp": _("В конце хода восстанавливает 2 HP."),

@@ -22,6 +22,8 @@ init python:
     def combat_fx(action,result):
         if result in ("evade","miss","block"):
             game_fx("guard" if result=="block" else "evade")
+        elif action == "taunt":
+            game_fx("guard")
         elif action in ("guard","evade","spell","heal"):
             game_fx(action)
         elif action in ("talent","charge"):

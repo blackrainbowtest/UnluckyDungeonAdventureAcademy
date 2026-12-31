@@ -1,5 +1,5 @@
 define squad_attack_actions = ("quick", "normal", "heavy", "spell", "part", "forgebreaker")
-define squad_main_actions = ("quick", "normal", "heavy", "part", "guard", "evade", "retreat", "spell")
+define squad_main_actions = ("quick", "normal", "heavy", "part", "guard", "evade", "taunt", "retreat", "spell")
 define squad_skill_actions = ("heal", "talent", "forgebreaker")
 define squad_action_base = {"main": 1, "bonus": 1}
 define squad_action_equipment_stats = {"main": "main_actions", "bonus": "bonus_actions"}
@@ -266,6 +266,9 @@ init python:
             actor = self.units[self.actor]
             if actor["side"] != "ally" or not actor["hp"]:
                 return False
+            if action == "taunt":
+                if len(self.living("ally")) < 2 or actor.get("taunting"):
+                    return False
             if action=="retreat" and self.background_kind=="boss_room":
                 return False
             if action == "end_turn":
@@ -332,6 +335,8 @@ init python:
                     delta += delta*battle_bonus(unit,"healing_bonus")//100
             before = unit[stat]
             unit[stat] = max(0, min(unit["max_" + stat], before + delta))
+            if stat == "hp" and not unit[stat]:
+                unit.pop("taunting", None)
             change = unit[stat] - before
             if stat=="hp" and change<0 and unit["side"]=="ally" and unit["key"]!="nyra":
                 unit["took_damage"] = True
@@ -677,6 +682,12 @@ init python:
                 if extra:
                     self.change(target,"mp" if stat=="hp" else "hp",3)
                 self.note(_("{target}: зелье восстановило {amount} {resource}."), target=target["name"], amount=restored, resource=stat.upper())
+            elif action == "taunt":
+                for ally in self.living("ally"):
+                    ally.pop("taunting", None)
+                actor["taunting"] = True
+                self.outcome = (action, actor["key"], "ready")
+                self.note(_("{actor} вызывает врагов на себя."), actor=actor["name"])
             elif action in ("guard", "evade"):
                 self.outcome = (action, actor["key"], "ready")
                 actor["guard"] = action
@@ -709,6 +720,9 @@ init python:
             living = self.living("ally")
             if not self.formation_rules:
                 return living[0]
+            for ally in living:
+                if ally.get("taunting"):
+                    return ally
             guards = [u for u in living if gear_roll(outfit_power(u,"tank"))]
             if guards:
                 return renpy.random.choice(guards)
@@ -907,6 +921,7 @@ init python:
 
         def prepare_actor(self):
             if self.action_budget is None:
+                self.units[self.actor].pop("taunting", None)
                 if "stun" in self.units[self.actor]["effects"]:
                     self.action_budget = {pool:(0,0) for pool in squad_action_base}
                     return
