@@ -86,19 +86,36 @@ transform combat_turn_float:
     ease 0.65 yoffset 0
     repeat
 
+screen combat_header_button(icon, caption, command, widget_id, cx):
+    fixed:
+        xcenter cx ycenter 82
+        xysize (132,132)
+        add (radial_dir+"shadow.svg") xysize (152,152) pos (-10,-4) alpha .75
+        $ art = Composite((132,132),
+            (0,0), Transform(radial_dir+"base.webp", xysize=(132,132)),
+            (30,27), Transform(radial_dir+icon, xysize=(72,72)))
+        imagebutton:
+            id widget_id
+            at combat_lift
+            idle art
+            insensitive Transform(art, matrixcolor=SaturationMatrix(.15), alpha=.68)
+            alt caption
+            tooltip caption
+            action command
+
 screen combat_header(order, turn, combat_log, menu_action, turn_side, warnings=(), turn_actions=()):
-    hbox:
-        pos (combat_edge, combat_edge)
-        spacing 10
-        frame:
-            background Solid(combat_panel_fill)
-            padding (16, 13)
-            text "{} {}".format(renpy.translate_string(_("Ход")), turn) size 34 color combat_gold
-        textbutton _("Журнал"):
-            style "combat_command"
-            id "combat_log"
-            yminimum 76
-            action combat_log
+    fixed:
+        pos (combat_edge,32)
+        xysize (240,108)
+        add (radial_dir+"turn_badge.svg")
+        text "{} {}".format(renpy.translate_string(_("Ход")), turn):
+            xcenter 120 ycenter 50
+            size (40 if turn < 1000 else 32)
+            color combat_gold
+            outlines [(2,"#1a0d21",0,2)]
+            layout "nobreak"
+    use combat_header_button("header_log.svg", _("Журнал"), combat_log, "combat_log", combat_edge+319)
+    use combat_header_button("header_menu.svg", _("Меню"), menu_action, "combat_menu", config.screen_width-combat_edge-66)
     hbox:
         id "combat_turn_order"
         xalign 0.5
@@ -125,13 +142,6 @@ screen combat_header(order, turn, combat_log, menu_action, turn_side, warnings=(
                 if index in warnings:
                     text "!" align (1.0,0.0) size 40 color "#FFBD59" outlines [(3,"#5B161B",0,0)]
         text "…" size 40 yalign 0.5 color combat_muted
-    textbutton _("Меню"):
-        style "combat_command"
-        xalign 1.0
-        ypos combat_edge
-        xoffset -combat_edge
-        yminimum 76
-        action menu_action
 
 screen combat_vitals(hp, maximum, mp=0, max_mp=0, damage=0, ally=False, width=168):
     $ hp_fill = max(0, min(width, width * hp // max(1, maximum)))

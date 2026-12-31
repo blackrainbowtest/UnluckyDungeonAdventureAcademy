@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">
+<defs><linearGradient id="gold" x2="0%" y2="100%"><stop stop-color="#fff7d2"/><stop offset=".55" stop-color="#ffdc86"/><stop offset="1" stop-color="#e79838"/></linearGradient></defs>
+<path d="M10 22H70M10 43H70M10 64H70" stroke="#160820" stroke-width="13" stroke-linecap="round"/>
+<path d="M10 19H70M10 40H70M10 61H70" stroke="url(#gold)" stroke-width="10" stroke-linecap="round"/>
+</svg>
