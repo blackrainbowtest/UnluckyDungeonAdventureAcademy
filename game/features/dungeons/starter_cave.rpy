@@ -252,6 +252,7 @@ init python:
         if candidates and gear_roll(40):
             starter_cave_state["layout"][renpy.random.choice(candidates)] = "passage_chest"
         squad_generate_cave_packs(rooms, difficulty)
+        cave_seed_events(rooms)
         starter_cave_roll_room_background(starter_cave_state["room"])
         return True
 

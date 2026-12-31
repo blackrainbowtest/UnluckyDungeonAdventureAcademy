@@ -62,6 +62,17 @@ label starter_cave_explore:
         show nyra holding_map at nyra_courtyard_position
     $ cave_here = starter_cave_state["room"]
     $ cave_target = starter_cave_room_enemy(cave_here)
+    if cave_here == "entrance" and rescue_map:
+        $ rescue_map = False
+        $ cave_bonus("iron_ore", 4)
+    $ incident = cave_present_event(cave_here)
+    if incident:
+        call cave_incident(incident) from cave_incident_return
+        if _return == "defeated":
+            jump starter_cave_defeat
+        if _return == "retreat":
+            jump starter_cave_exit
+        jump starter_cave_explore
     if starter_cave_state.get("ambush"):
         $ cave_target = starter_cave_state["ambush"]
         window auto

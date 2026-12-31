@@ -147,6 +147,8 @@ label academy_location:
     jump academy_location_story_events
 
 label academy_location_hud:
+    if world_state["current_location"] == "academy_hall" and rescue_due:
+        call rescue_reunion from academy_rescue_return
     $ companion_day_off()
     $ companion_notice = companion_encounter(world_state["current_location"])
     if companion_notice:

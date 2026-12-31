@@ -6,6 +6,8 @@ default squad_command_used = False
 label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, support, background_kind=None, roster=None, reward_kind=None, patron=None, arena_art=None):
     $ normal_scene_speed()
     $ squad_battle = SquadCombat(monster_id, starting_hp, difficulty, route_risk, support, roster=roster, adaptive=reward_kind not in ("training","story","sewer") and background_kind != "beginner_forest_stream" and not (reward_kind=="web" and difficulty==1))
+    if reward_kind == "cave" and starter_cave_run and starter_cave_run.get("altar"):
+        $ squad_battle.units["nyra"]["stats"]["atk"] += starter_cave_run["altar"]
     $ squad_battle.apply_prepared_tonics()
     $ squad_battle.spoils = RoomRewards(reward_kind,difficulty,patron) if reward_kind else None
     if monster_id == "cave_mimic" and reward_kind == "cave":
