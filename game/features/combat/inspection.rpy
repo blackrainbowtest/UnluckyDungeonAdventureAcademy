@@ -19,6 +19,8 @@ screen squad_inspection(battle, close_panel):
     $ friendly = side=="ally"
     $ role_title = hero_classes[display["key"]][0] if friendly else enemy_growth[display["data"]["role"]][0]
     $ subtitle = renpy.translate_string(role_title)
+    if friendly and squad_story_guest(display["key"]):
+        $ subtitle += "  ·  " + renpy.translate_string(_("Сюжетный союзник"))
     if not friendly:
         $ subtitle += "  ·  "+renpy.translate_string(_("Клеток: {}")).format(len(squad_cells(display)))
     fixed:

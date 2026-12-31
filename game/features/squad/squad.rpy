@@ -96,8 +96,14 @@ init python:
                 stats[key] += amount
         return stats
 
-    def squad_begin_expedition():
-        for owner in squad_members:
+    def squad_display_roster():
+        return squad_battle.roster if squad_battle is not None else squad_members
+
+    def squad_story_guest(key):
+        return bool(key and key not in squad_members and key in squad_display_roster())
+
+    def squad_begin_expedition(roster=None):
+        for owner in (squad_members if roster is None else roster):
             if owner and owner in squad_expedition_vitals:
                 hp,mp = squad_expedition_vitals[owner]
                 squad_expedition_vitals[owner] = (max(1,hp),mp)

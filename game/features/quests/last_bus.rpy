@@ -76,9 +76,8 @@ init python:
                 return
             bus_loot.pop(0)
 
-    def bus_party():
-        slots = list(squad_members)
-        for guest in ("momo","aurelia"):
-            if guest not in slots and None in slots:
-                slots[slots.index(None)] = guest
-        return tuple(slots)
+    def bus_party(guest=None, replacement=None):
+        # Only an explicit scene companion can occupy a temporary slot.
+        if guest is None:
+            return tuple(squad_members)
+        return squad_guest_roster(guest, replacement)

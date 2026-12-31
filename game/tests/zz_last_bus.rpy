@@ -148,3 +148,41 @@ label last_bus_model_test:
         test_room_clear("story",("shade_hound",),2)
         world_state["current_location"] = "bus_stop"
     jump last_bus
+
+label bus_roster_check:
+    $ squad_members = ("momo", "ironclad", "embertail", "riot")
+    $ squad_battle = SquadCombat("shade_hound_alpha",None,2,None,(),roster=bus_party("aurelia", 1))
+    show screen nyra_character_sheet(initial_tab="squad")
+    pause
+    return
+
+testcase bus_roster_consistency:
+    run Start("bus_roster_check")
+    pause until id "story_guest_aurelia" timeout 15
+    assert eval squad_display_roster() == ("momo", "aurelia", "embertail", "riot")
+    assert eval squad_members == ("momo", "ironclad", "embertail", "riot")
+    assert eval not squad_story_guest("momo") and bus_party("aurelia") is None
+    assert eval bus_party("riot") == squad_members
+    click id "squad_roster_2"
+    assert id "story_guest_aurelia"
+    click id "player_panel_close"
+    run SetVariable("squad_battle", None)
+    assert eval squad_display_roster() == squad_members and not squad_story_guest("aurelia")
+    run SetVariable("squad_members", (None,None,None,None))
+    assert eval bus_party() == (None,None,None,None)
+    assert eval bus_party("aurelia") == ("aurelia",None,None,None)
+    assert eval all(d["portrait"] != missing_art and renpy.loadable(d["portrait"]) for d in character_registry.values() if d["type"]=="npc")
+
+label bus_ambush_check:
+    $ squad_members = (None, None, None, None)
+    $ bus_entry_paid = True
+    $ dungeon_combat_taught = True
+    $ player["stats"]["spd"] = 100
+    call bus_fight(bus_packs["cult_patrol"], bus_enemy_arenas["cult_patrol"])
+    return
+
+testcase bus_ambush_solo:
+    run Start("bus_ambush_check")
+    advance until id "squad_end_turn" timeout 25
+    assert eval [u["key"] for u in squad_battle.living("ally")] == ["nyra"]
+    assert eval len(squad_battle.living("enemy")) == 3

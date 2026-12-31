@@ -102,6 +102,8 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
     $ squad_outcome = squad_battle.result()
     if squad_outcome in ("victory", "defeated"):
         $ action_cue(squad_outcome, "result_fx")
+    if squad_outcome == "victory" and reward_kind == "story" and monster_id == "vishap":
+        $ remember_trophy("ember_scale", squad_battle.roster)
     $ achievement_unfinished_battle(squad_battle, squad_outcome)
     $ squad_defeated_support = squad_battle.finish(squad_outcome)
     $ squad_battle_rewards = squad_defeated_support if squad_outcome == "victory" else ()
@@ -133,7 +135,7 @@ label dungeon_combat(monster_id, starting_hp=None, difficulty=1, route_risk=None
     # Regular cave, web and training encounters already show the leader on the map.
     if reward_kind in ("patrol", "story", "field", "sewer"):
         window hide None
-        show screen dungeon_encounter_glimpse(monster_id, background_kind, reward_kind, arena_art)
+        show screen dungeon_encounter_glimpse(monster_id, background_kind, reward_kind, arena_art, roster)
         pause 1.2
         hide screen dungeon_encounter_glimpse
     $ squad_battle_rewards = ()

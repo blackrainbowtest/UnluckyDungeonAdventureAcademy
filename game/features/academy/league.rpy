@@ -64,8 +64,14 @@ screen campus_board():
                 for line in league_news:
                     text line size 30
                 for key,row in campus_cast.items():
-                    text "{} · {} · ур. {} · {}".format(row[0],row[1],league_levels.get(key,1),location_database[campus_place(key)]["name"]) size 34 color "#a8ddff"
-                    text (row[2]+" · "+row[3]) size 30
+                    hbox:
+                        spacing 20
+                        add character_portrait(key) xysize (106,106) fit "contain"
+                        vbox:
+                            yalign .5
+                            xsize 1700
+                            text "{} · {} · ур. {} · {}".format(row[0],row[1],league_levels.get(key,1),location_database[campus_place(key)]["name"]) size 34 color "#a8ddff"
+                            text (row[2]+" · "+row[3]) size 30
                 for week,table in sorted(league_archive.items(),reverse=True):
                     text _("Неделя [week]") size 40 color "#ffdc8e"
                     for i,entry in enumerate(table):

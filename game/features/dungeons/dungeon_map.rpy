@@ -75,7 +75,7 @@ screen dungeon_room_subject(enemy_id, center=1410):
         id "dungeon_room_enemy"
 
 # Direct encounters have no exploration screen. Keep story backgrounds intact.
-screen dungeon_encounter_glimpse(enemy_id, arena=None, encounter=None, artwork=None):
+screen dungeon_encounter_glimpse(enemy_id, arena=None, encounter=None, artwork=None, roster=None):
     zorder 148
     if artwork:
         add artwork xysize (config.screen_width, config.screen_height)
@@ -94,6 +94,20 @@ screen dungeon_encounter_glimpse(enemy_id, arena=None, encounter=None, artwork=N
     if encounter is not None:
         add "nyra holding_map" at nyra_courtyard_position
     use dungeon_room_subject(enemy_id)
+    for guest in (roster or ()):
+        if guest and guest not in squad_members:
+            frame:
+                id "encounter_story_guest"
+                align (.5, .92)
+                background modal_surface("#241732ee","#ffd992","#624472")
+                padding (24,14)
+                hbox:
+                    spacing 20
+                    add character_portrait(guest) xysize (112,112) fit "contain"
+                    vbox:
+                        yalign .5
+                        text _("Сюжетный союзник") color "#FFD992" size 30
+                        text character_name(guest) size 38 color "#FFF1DA" substitute False
 
 screen dungeon_room_map(rooms, current_room, id_prefix, markers=None, enemy_id=None):
     if enemy_id:

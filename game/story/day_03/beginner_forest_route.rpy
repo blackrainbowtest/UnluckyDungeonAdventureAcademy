@@ -8,7 +8,7 @@ image forest_bus_exterior = day01_background("forest_bus_exterior", _("Оста�
 default momo_forest_compass_seen = False
 default guild_gate_tutorial = False
 
-screen forest_replacement():
+screen forest_replacement(guest="aurelia"):
     modal True
     frame:
         align (0.5, 0.5)
@@ -16,7 +16,12 @@ screen forest_replacement():
         background Solid("#241732")
         vbox:
             spacing 12
-            text _("Кто подождёт на опушке?") size 36
+            hbox:
+                spacing 18
+                add character_portrait(guest) xysize (108,108) fit "contain"
+                text (renpy.translate_string(_("Сюжетный союзник · {}")).format(character_name(guest))) yalign .5 size 36 color "#FFD992"
+            text _("Кто временно уступит место?") size 32
+            text _("После боя вернётся обычный состав.") size 25
             for index, member in enumerate(squad_members):
                 textbutton squad_display_name(member) action Return(index)
             textbutton _("Вернуться") action Return(None)
@@ -134,7 +139,7 @@ label beginner_forest_departure:
     "Аурелия обматывает конец верёвки вокруг запястья и протягивает Найре второй." id beginner_forest_departure_d4109f9d
     if "alchemy" not in academy_completed_subjects:
         aurelia "Если перепутаешь растения, переверни лист. У серебролиста листья парные и светлые снизу."
-    $ squad_begin_expedition()
+    $ squad_begin_expedition(forest_guest_roster)
     call beginner_forest_route(forest_guest_roster, forest_take_shortcut) from guild_after_beginner_forest
     $ forest_guest_roster = None
     jump academy_location

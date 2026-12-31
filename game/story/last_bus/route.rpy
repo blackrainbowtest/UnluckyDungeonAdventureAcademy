@@ -96,14 +96,21 @@ label bus_train:
         nyra "Сначала бы отдышаться."
     jump academy_location
 
-label bus_fight(pack, arena="cave"):
+label bus_fight(pack, arena="cave", guest=None):
+    $ renpy.dynamic("story_roster")
+    $ story_roster = bus_party(guest)
+    if story_roster is None:
+        call screen forest_replacement(guest)
+        if _return is None:
+            return "retry"
+        $ story_roster = bus_party(guest, _return)
     if not bus_entry_paid:
         if not pay_expedition(2, field=True):
             return "retry"
         $ bus_entry_paid = True
     $ bus_sound("bus_scene_end")
-    $ squad_begin_expedition()
-    call dungeon_combat(pack[0],difficulty=2,support=pack[1:],background_kind=arena,roster=bus_party(), reward_kind="story")
+    $ squad_begin_expedition(story_roster)
+    call dungeon_combat(pack[0],difficulty=2,support=pack[1:],background_kind=arena,roster=story_roster, reward_kind="story")
     $ bus_sound("bus_audio_end")
     if _return!="victory":
         if player["hp"]<=0:
@@ -238,7 +245,7 @@ label last_bus_7:
             return "retry"
         "Подпереть свод рудой · один удар киркой" if inventory_has("pickaxe"):
             scene expression location_backdrop("images/locations/guild_mine_tunnel.webp", _("Шахтный тоннель"))
-            call bus_fight(bus_packs["mine_supports"], bus_enemy_arenas["mine_supports"])
+            call bus_fight(bus_packs["mine_supports"], bus_enemy_arenas["mine_supports"], guest="ironclad")
             if _return=="retry":
                 return "retry"
             $ inventory_use_tool("pickaxe")
@@ -246,7 +253,7 @@ label last_bus_7:
         "Ответить тремя ударами и направить жуков к завалу":
             scene expression location_backdrop("images/locations/guild_mine_tunnel.webp", _("Шахтный тоннель"))
             "Жуки прогрызают проход. За последним шахтёром из стены вырывается рудный элементаль." id last_bus_7_f5ca03e8
-            call bus_fight(bus_packs["mine_blockage"], bus_enemy_arenas["mine_blockage"])
+            call bus_fight(bus_packs["mine_blockage"], bus_enemy_arenas["mine_blockage"], guest="ironclad")
             if _return=="retry":
                 return "retry"
             if inventory_has("pickaxe"):
@@ -309,7 +316,7 @@ label last_bus_8:
         "Обсерватория · увести стеклянных скатов зеркалом":
             scene expression location_backdrop("images/locations/observatory.webp",_("Обсерватория"))
             nyra "Аурелия, поворачивай зеркало! Я разберусь с теми, кто летит на свет."
-            call bus_fight(bus_packs["mirror_rays"], bus_enemy_arenas["mirror_rays"])
+            call bus_fight(bus_packs["mirror_rays"], bus_enemy_arenas["mirror_rays"], guest="aurelia")
             if _return=="retry":
                 return "retry"
             $ bus_flags["garden"] = False
@@ -348,13 +355,13 @@ label last_bus_9:
             riot "Мама… Дай руку. Нет, я сама поведу. Просто дай руку." id last_bus_9_4dd2dabd
             hide bus_riot
             "Риот отталкивается от бортика и уходит на соседнюю крышу. Верёвка натягивается, подхватывая Найру над просветом."
-            call bus_fight(bus_packs["roof_rope"], bus_enemy_arenas["roof_rope"])
+            call bus_fight(bus_packs["roof_rope"], bus_enemy_arenas["roof_rope"], guest="riot")
             if _return=="retry":
                 return "retry"
             $ bus_flags["trust"] = True
         "Спрятать список и срезать путь":
             "Найра ныряет под балку. Риот приходится отпустить верёвку, чтобы не врезаться в опору."
-            call bus_fight(bus_packs["roof_beam"], bus_enemy_arenas["roof_beam"])
+            call bus_fight(bus_packs["roof_beam"], bus_enemy_arenas["roof_beam"], guest="riot")
             if _return=="retry":
                 return "retry"
             "Найра складывает лист вчетверо, пряча мамино имя под большим пальцем." id last_bus_9_adaf650a
@@ -461,7 +468,7 @@ label last_bus_11:
         "Удержать гончих в круге света, пока выходят дети":
             scene expression location_backdrop("images/locations/orphanage_corridor.webp", _("Коридор приюта"))
             aurelia "Не трогай пса! Видишь, от чего он пятится? Бей по теням на стене!" id last_bus_11_dc6104a9
-            call bus_fight(bus_packs["shelter_shadows"], bus_enemy_arenas["shelter_shadows"])
+            call bus_fight(bus_packs["shelter_shadows"], bus_enemy_arenas["shelter_shadows"], guest="aurelia")
             if _return=="retry":
                 return "retry"
             $ bus_flags["bells"] = True
@@ -642,10 +649,9 @@ label last_bus_14:
     riot "Слева! Он расправляет крылья!"
     hide bus_riot
     nyra "Крылья закрывают сердце! Замахнётся хвостом — бейте по метке. Втянет воздух — в голову!" id last_bus_14_1515e9ff
-    call bus_fight(bus_packs["vishap"],"boss_room")
+    call bus_fight(bus_packs["vishap"],"boss_room", guest="riot")
     if _return=="retry":
         return "retry"
-    $ remember_trophy("ember_scale",bus_party())
     $ bus_sound("bus_cue", "vault")
     "Вишап поднимается. С потолка сыплется щебень. В открытых дверях видна рука кондуктора. Он вышел первым, чтобы держать дверь для остальных."
     "На полу лежит его список. Найра проводит пальцем по строчкам. Против каждого имени — дырочка от компостера. Внизу ещё одна строчка, без имени."

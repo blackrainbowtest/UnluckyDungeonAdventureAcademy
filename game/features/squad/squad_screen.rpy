@@ -1,7 +1,7 @@
 screen nyra_squad_contents(panel_width, panel_height):
     default squad_view = {"selected": 0, "picker": None, "gear": None,
                           "equipment_slot": None, "equipment_selected": None}
-    $ roster = ("nyra",) + squad_members
+    $ roster = ("nyra",) + squad_display_roster()
     $ active_index = squad_view["selected"]
     $ active_id = roster[active_index]
     $ locked = not squad_editable()
@@ -36,10 +36,12 @@ screen nyra_squad_contents(panel_width, panel_height):
                                 use tutorial_marker(287,22)
                             $ portrait = character_portrait(npc_id)
                             if portrait and renpy.loadable(portrait):
-                                add Transform(portrait, xysize=(153, 158), fit="contain") align (0.5, 0.0)
+                                add Transform(portrait, xysize=(153, 140 if squad_story_guest(npc_id) else 158), fit="contain") align (0.5, 0.0)
                             else:
-                                add Transform(squad_sprite(npc_id), xysize=(153, 158), fit="contain") align (0.5, 0.0)
-                            text character_short_name(npc_id) align (0.5, 0.93) size 30 color "#FFF1DA" substitute False
+                                add Transform(squad_sprite(npc_id), xysize=(153, 140 if squad_story_guest(npc_id) else 158), fit="contain") align (0.5, 0.0)
+                            if squad_story_guest(npc_id):
+                                text _("Сюжетный союзник") id ("story_guest_"+npc_id) xalign .5 ypos 180 size 22 color "#FFD992"
+                            text character_short_name(npc_id) align (0.5, 0.82 if squad_story_guest(npc_id) else 0.93) size 30 color "#FFF1DA" substitute False
                         else:
                             text "+" align (0.5, 0.36) size 90 color "#FFD992"
                             text _("Добавить друга") align (0.5, 0.9) size 30 color "#E9DCEF"
@@ -456,7 +458,7 @@ screen growth_body(owner,open_skills=False):
             spacing 30
             use xp_meter(xp,needed)
             use school_badge(magic_type(owner))
-            text (arcana[magic_type(owner)][0]+(_(" · Резонанс +20%") if resonance(squad_members,magic_type(owner)) else "")) size 30 color "#ffd891" yalign .5
+            text (arcana[magic_type(owner)][0]+(_(" · Резонанс +20%") if resonance(squad_display_roster(),magic_type(owner)) else "")) size 30 color "#ffd891" yalign .5
         hbox:
             spacing 20
             textbutton _("Характеристики · [stats_left]") style "modal_action_button" xysize (570,100) selected (not skills_tab) action SetLocalVariable("skills_tab",False)
