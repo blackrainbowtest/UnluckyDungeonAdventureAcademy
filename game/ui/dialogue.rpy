@@ -50,7 +50,7 @@ screen dialogue_panel(who, what, is_nyra=False, portrait=None, on_dismiss=None, 
     $ speaker_on_right = who is not None and not is_nyra
     $ touch_layout = renpy.variant("touch")
     $ panel_zoom = (0.85 if touch_layout else 0.65) if on_dismiss else (1.16 if touch_layout else 1.0)
-    $ skip_clearance = 64 if show_controls and touch_layout and not speaker_on_right else 0
+    $ skip_clearance = 64 if show_controls and _skipping and touch_layout and not speaker_on_right else 0
     if is_nyra:
         $ portrait = character_portrait("nyra")
     elif who is not None and portrait is None:
@@ -133,15 +133,17 @@ screen dialogue_quick_controls(touch):
 
 
 screen dialogue_skip_button():
-    $ touch = renpy.variant("touch")
-    $ button_size = 128 if touch else 104
-    fixed:
-        id "dialogue_skip_position"
-        align (1.0, 1.0)
-        offset ((-96, -80) if touch else (-56, -52))
-        xysize (button_size, button_size)
-        use dialogue_quick_button("skip", _("Пропуск"), _("Пропуск"), Skip(), button_size,
-            alternate_action=Skip(fast=True, confirm=True))
+    # Respect the same scoped lock as Ctrl, Tab and both Skip actions.
+    if _skipping:
+        $ touch = renpy.variant("touch")
+        $ button_size = 128 if touch else 104
+        fixed:
+            id "dialogue_skip_position"
+            align (1.0, 1.0)
+            offset ((-96, -80) if touch else (-56, -52))
+            xysize (button_size, button_size)
+            use dialogue_quick_button("skip", _("Пропуск"), _("Пропуск"), Skip(), button_size,
+                alternate_action=Skip(fast=True, confirm=True))
 
 
 screen dialogue_quick_button(icon, title, short_title, button_action, button_size, alternate_action=None):

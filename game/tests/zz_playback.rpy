@@ -26,6 +26,7 @@ testcase speed_check:
     assert eval _skipping
 
 label speed_fight_start:
+    $ quick_menu = True
     $ dungeon_combat_taught = True
     $ player["stats"]["spd"] = 100
     scene training_dungeon_bg
@@ -38,3 +39,8 @@ testcase speed_fight:
     pause until screen "squad_battle_controls" timeout 30
     assert eval not _skipping and not renpy.is_skipping()
     assert eval not Skip().get_sensitive() and not Skip(fast=True).get_sensitive()
+    assert screen "quick_menu"
+    assert not id "dialogue_quick_skip"
+    keysym "K_TAB"
+    assert eval not renpy.is_skipping()
+    assert id "squad_end_turn"
