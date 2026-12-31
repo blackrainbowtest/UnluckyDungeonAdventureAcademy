@@ -8,7 +8,9 @@ init python:
         if dish in ("cheese_flatbread","tomato_flatbread"):
             return ("roll",)
         if "walnuts" in ingredients:
-            return ("nuts",)
+            return ("nuts", "milk" if "milk" in ingredients else "water") if dish=="walnut_porridge" else ("nuts",)
+        if "lemon" in ingredients:
+            return ("squeeze",)
         steps = []
         if any(k in ingredients for k in ("apple","pear","carrot","tomato","potato","cucumber","plum","onion")):
             steps.append("cut")
@@ -21,6 +23,7 @@ init python:
         return steps
 
     prep_prompts = {
+        "squeeze": _("Потяни лимон вниз к стакану и отпусти. Повтори трижды."),
         "nuts": _("Расколи четыре ореха. Нажимай на подсвеченный орех."),
         "roll": _("Води скалкой от края до края по стрелке."),
         "stir": _("Веди ложку по кругу по часовой стрелке. Сделай два оборота."),
@@ -37,12 +40,15 @@ init python:
             self.level = 0
             self.passes = 0
             self.nuts = (0,3,1,2)
+            self.presses, self.press = 0, 0
             self.turn = 0.0
             self.angle = None
             self.message = ""
 
         def progress(self, st):
-            if self.mode == "nuts":
+            if self.mode == "squeeze":
+                return self.presses*100//3
+            elif self.mode == "nuts":
                 return len(self.paint)*25
             elif self.mode == "roll":
                 return self.passes*25
@@ -71,7 +77,23 @@ init python:
             for y in range(94,700,95):
                 box("#c37f49",45,y,1010,4)
             value = self.progress(st)
-            if self.mode == "nuts":
+            if self.mode == "squeeze":
+                rounded("#483348",396,450,308,240,44)
+                rounded("#a4d3ed",410,461,280,213,35)
+                height = 48*self.presses + self.press//4
+                if height:
+                    box("#ffeb65",430,649-height,240,height)
+                if self.press>60:
+                    c.line("#ffe358",(550,342),(550,623-height),14)
+                cy = 190+self.press//2
+                h = 142-self.press//3
+                for scale,col in ((1,"#a46020"),(.95,"#fff3a6"),(.83,"#ffca21")):
+                    c.polygon(col,[(550+round(195*scale*math.cos(i*math.pi/24)),cy+round(h*scale*math.sin(i*math.pi/24))) for i in range(48)])
+                for i in range(8):
+                    a = i*math.pi/4
+                    c.line("#fff5ba",(550,cy),(550+round(160*math.cos(a)),cy+round(.83*h*math.sin(a))),8)
+                c.polygon("#fff4c4",[(784,245),(828,245),(828,348),(855,348),(806,410),(757,348),(784,348)])
+            elif self.mode == "nuts":
                 for i,(cx,cy) in enumerate(((335,213),(765,213),(335,528),(765,528))):
                     if i in self.paint:
                         for side in (-1,1):
@@ -79,7 +101,7 @@ init python:
                             c.circle("#ffe29a",(cx+side*81,cy),50)
                             c.circle("#ce8646",(cx+side*81,cy),22)
                     else:
-                        if self.nuts[len(self.paint)]==i:
+                        if len(self.paint)<4 and self.nuts[len(self.paint)]==i:
                             c.circle("#fff491",(cx,cy),143)
                             c.circle("#86eab6",(cx,cy),135)
                         c.circle("#623221",(cx,cy),109)
@@ -155,7 +177,7 @@ init python:
                     renpy.redraw(self,.02)
             rounded("#261830",114,783,872,48,22)
             if value:
-                box("#ffc34d" if value<=92 or self.mode in ("spread","cut") else "#ed4749",135,793,round(8.3*value),28)
+                box("#ffc34d" if value<=92 or self.mode not in ("water","milk") else "#ed4749",135,793,round(8.3*value),28)
             if self.message:
                 msg = renpy.render(Text(self.message,size=36,color="#ffffff",outlines=[(3,"#25162b",0,0)]),1000,80,st,at)
                 r.blit(msg,((1100-msg.get_size()[0])//2,669))
@@ -169,7 +191,15 @@ init python:
             if self.hold is None or ev.type not in (pygame.MOUSEMOTION,pygame.MOUSEBUTTONDOWN,pygame.MOUSEBUTTONUP):
                 return
             release = ev.type == pygame.MOUSEBUTTONUP and ev.button == 1
-            if self.mode == "nuts":
+            if self.mode == "squeeze":
+                ox,oy = self.last
+                if 325<=ox<=775 and 35<=oy<=345:
+                    self.press = max(0,min(192,int(y-oy)))
+                if release:
+                    if self.press>=150:
+                        self.presses += 1
+                    self.press = 0
+            elif self.mode == "nuts":
                 if release and len(self.paint)<4:
                     i = self.nuts[len(self.paint)]
                     cx,cy = (335+430*(i%2),213+315*(i//2))
