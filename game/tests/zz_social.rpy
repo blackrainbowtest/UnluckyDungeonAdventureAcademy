@@ -15,6 +15,9 @@ testcase social_smoke:
     run Language(None)
     run Start("social_smoke_start")
     assert eval set(social_topics) == set(character_profiles)
+    assert eval set(social_topics) == set(social_visits)
+    assert eval all(len(pair) == 2 and all(pair) for pair in social_visits.values())
+    assert eval all(social_visit_line(npc, end) for npc in social_topics for end in (False, True))
     assert eval all(len(rows) >= 2 and all(len(row) == 6 for row in rows) for rows in social_topics.values())
     click id "nyra_contact_director"
     click id "profile_chat"
@@ -58,3 +61,16 @@ testcase social_smoke:
     pause until screen "academy_quests"
     assert eval quest_status("test_visit") == "cancelled" and not nyra_treat_opinions["spiced_pear"]
     run Function(renpy.unlink_save, "social-smoke")
+
+label social_lirissa_encounter_start:
+    $ nyra_meet_character("lirissa")
+    $ location_id = "academy_classroom"
+    call screen social_dialogue("lirissa", encounter=True)
+    return
+
+testcase social_lirissa_encounter:
+    run Start("social_lirissa_encounter_start")
+    click id "social_accept"
+    click id "social_answer_0"
+    assert id "social_reply"
+    click id "social_close"
