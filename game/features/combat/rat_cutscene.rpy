@@ -3,14 +3,6 @@ default nyra_rat_seen = False
 init python:
     renpy.music.register_channel("rat_scene_fx", mixer="sfx", loop=False)
 
-    def rat_hit_nyra(battle):
-        v = battle.visual
-        hero = battle.units.get("nyra")
-        return bool(hero and v["target"] == "nyra"
-                    and battle.units[v["actor"]]["entity"] == "cave_rat"
-                    and v["result"] not in ("miss", "evade", "block")
-                    and 0 < hero["hp"] < v["before"]["nyra"][0])
-
 label nyra_rat_first(battle):
     $ normal_scene_speed()
     $ nyra_rat_seen = True

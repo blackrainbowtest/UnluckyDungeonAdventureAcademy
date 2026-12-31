@@ -3,22 +3,8 @@ default giant_scenes_seen = set()
 init python:
     renpy.music.register_channel("giant_fx", mixer="sfx", loop=False)
 
-    def giant_scene_ready(battle):
-        v = battle.visual
-        actor = battle.units[v["actor"]]
-        enemy = actor["entity"]
-        if enemy in giant_scenes_seen or actor["hp"] <= 0:
-            return False
-        if enemy == "vishap":
-            return v["resolved"] == "charge" and actor.get("warning") is not None and any(
-                u["key"] == "nyra" for u in battle.living("ally"))
-        return (enemy == "shade_hound" and v["target"] == "momo"
-                and v["result"] not in ("miss","evade")
-                and any(u["key"] == "momo" for u in battle.living("ally")))
-
-label giant_encounter(battle):
+label giant_encounter(battle, giant_enemy):
     $ normal_scene_speed()
-    $ giant_enemy = battle.units[battle.visual["actor"]]["entity"]
     $ giant_scenes_seen.add(giant_enemy)
     call screen giant_scene(giant_enemy, battle.background_file or squad_battle_backgrounds.get(battle.background_kind))
     stop giant_fx fadeout .12

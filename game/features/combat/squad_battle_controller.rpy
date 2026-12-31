@@ -22,6 +22,13 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
     show screen squad_battle_scene(squad_battle)
     $ trail_comment("start", squad_battle)
     window hide None
+    $ opening_enemy = encounter_movie(squad_battle)
+    if opening_enemy in ("vishap", "shade_hound"):
+        call giant_encounter(squad_battle, opening_enemy) from dungeon_after_giant_encounter
+    elif opening_enemy == "cave_rat":
+        call nyra_rat_first(squad_battle) from dungeon_after_first_rat
+    elif opening_enemy:
+        call nyra_web_first(squad_battle, opening_enemy) from dungeon_after_first_web
     if first_boss_reaction(squad_battle, monster_id):
         call combat_reaction(squad_battle, monster_id) from squad_first_boss_reaction
     while not squad_battle.result():
@@ -64,12 +71,6 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
                 $ combat_impact_fx(squad_battle.visual)
             $ monster_reaction_fx(squad_battle, squad_battle.visual)
             $ renpy.pause(squad_battle.visual["hold"], hard=True, checkpoint=False)
-            if not nyra_web_seen and nyra_new_web(squad_battle):
-                call nyra_web_first(squad_battle) from dungeon_after_first_web
-            elif not nyra_rat_seen and rat_hit_nyra(squad_battle):
-                call nyra_rat_first(squad_battle) from dungeon_after_first_rat
-            elif giant_scene_ready(squad_battle):
-                call giant_encounter(squad_battle) from dungeon_after_giant_encounter
         if any(u["hp"] > trail_hp.get(u["key"], u["hp"]) for u in squad_battle.living("ally")):
             $ trail_comment("heal", squad_battle)
         $ squad_battle.visual = None
@@ -128,3 +129,20 @@ label dungeon_combat(monster_id, starting_hp=None, difficulty=1, route_risk=None
     $ combat_pickpockets = ()
     call dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, support, background_kind, roster, reward_kind, patron, arena_art) from dungeon_after_squad_combat
     return _return
+
+init python:
+    def encounter_movie(battle):
+        allies = {u["key"] for u in battle.living("ally")}
+        # Show only one introduction per encounter, prioritising the leader.
+        for unit in sorted(battle.living("enemy"), key=lambda u: u["key"] != "enemy_0"):
+            key = unit["entity"]
+            if key == "shade_hound" and key not in giant_scenes_seen and "momo" in allies:
+                return key
+            if "nyra" not in allies:
+                continue
+            if key == "vishap" and key not in giant_scenes_seen:
+                return key
+            if key == "cave_rat" and not nyra_rat_seen:
+                return key
+            if key in ("silk_spider", "forest_queen", "venom_spider", "sewer_weaver") and not nyra_web_seen:
+                return key

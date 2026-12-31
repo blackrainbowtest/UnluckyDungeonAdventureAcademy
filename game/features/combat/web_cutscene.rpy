@@ -1,12 +1,6 @@
 default nyra_web_seen = False
 
 init python:
-    def nyra_new_web(battle):
-        prior = battle.visual.get("before_pose", {}).get("nyra")
-        hero = battle.units.get("nyra")
-        return bool(prior and hero and hero["hp"] > 0
-                    and "web" not in prior["effects"] and "web" in hero["effects"])
-
     # Shared motion for Nyra and the centre of the net, in half-resolution pixels.
     def silk_pull(st):
         import math
@@ -187,9 +181,8 @@ transform silk_flash:
     linear .05 alpha .56
     linear .13 alpha 0.
 
-label nyra_web_first(battle):
+label nyra_web_first(battle, silk_source):
     $ normal_scene_speed()
     $ nyra_web_seen = True
-    $ silk_source = battle.units.get(battle.visual.get("actor"), {}).get("entity")
-    call screen nyra_web_panel(battle.background_file or squad_battle_backgrounds.get(battle.background_kind), any(u["key"] == "momo" for u in battle.living("ally")), silk_source if silk_source in ("forest_queen", "silk_spider") else "silk_spider")
+    call screen nyra_web_panel(battle.background_file or squad_battle_backgrounds.get(battle.background_kind), any(u["key"] == "momo" for u in battle.living("ally")), silk_source)
     return
