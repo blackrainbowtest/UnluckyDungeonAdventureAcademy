@@ -19,12 +19,12 @@ default academy_free_lunch_day = None
 
 init python:
     def academy_can_take_free_lunch():
-        return academy_lunch_is_open() and academy_free_lunch_day != calendar_elapsed_days()
+        return academy_free_lunch_day != calendar_elapsed_days()
 
     def academy_take_free_lunch(tutorial=False):
         global academy_free_lunch_day
         if not academy_can_take_free_lunch():
-            return _("Один бесплатный обед в день в большую перемену, с 12:00 до 14:00.")
+            return _("Сегодня ты уже получила бесплатный обед.")
         if not inventory_add("student_lunch", allow_overflow=tutorial):
             return _("В сумке нет места для блюда.")
         academy_free_lunch_day = calendar_elapsed_days()

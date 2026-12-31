@@ -292,7 +292,7 @@ init python:
         if not momo_morning_stage and game_calendar["hour"] >= academy_lesson_hours[-1][1]:
             if target == "academy_classroom" and quest_status("academy_library_dust") != "ready":
                 return _("Уроки закончились. Я сегодня не дежурная, что мне там делать?")
-            if target == "dining_hall":
+            if target == "dining_hall" and not academy_can_take_free_lunch():
                 return _("После уроков в столовой уже убирают. Неприлично сейчас туда заходить.")
         return {
             "staff_room": _("В учительскую? Пока совсем не хочется."),

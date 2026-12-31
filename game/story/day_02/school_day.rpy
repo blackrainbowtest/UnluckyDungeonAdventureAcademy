@@ -180,6 +180,9 @@ label day_02_lunch_bell:
 
 label day_02_after_classes:
     show momo happy at partner_position
+    if academy_can_take_free_lunch():
+        momo "Ты с урока на урок, а обед так и остался на раздаче. Я забрала его для тебя. Держи!"
+        $ renpy.notify(academy_take_free_lunch(tutorial=True))
     $ tomorrow_subjects = ", ".join(renpy.translate_string(academy_subject_names[subject])
         for subject in academy_weekly_schedule[(calendar_weekday() + 1) % len(academy_weekdays)])
     momo "На сегодня всё! Завтра по расписанию — [tomorrow_subjects]." id day_02_after_classes_ddbc00a0

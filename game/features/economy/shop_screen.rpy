@@ -282,7 +282,7 @@ screen academy_shop_row(item_id, price, buying, row_width, touch, cafeteria=Fals
             fixed:
                 xysize (price_width, button_size)
                 yalign 0.5
-                text (_("Куплено") if owned_tool else _("Бесплатно") if item_id == "student_lunch" else _("[price] зол.")):
+                text (_("Куплено") if owned_tool else (_("Бесплатно") if academy_can_take_free_lunch() else _("Получено")) if item_id == "student_lunch" else _("[price] зол.")):
                     align (0.5, 0.5)
                     size (40 if touch else 34)
                     color "#FFF1C1"

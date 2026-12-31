@@ -13,7 +13,11 @@ label day_02_first_cafeteria:
     show nyra curious at nyra_courtyard_position
     show momo presenting at partner_position
     window auto
-    momo "Смотри, в меню сверху стандартный студенческий обед. Каждая студентка может взять его бесплатно один раз в день, на большой перемене с двенадцати до двух."
+    if not academy_can_take_free_lunch():
+        if quest_progress("momo_first_cafeteria", 1) == 0:
+            $ quest_event("obtain", "student_lunch", unique=("lunch_credit", calendar_elapsed_days()))
+        jump academy_first_cafeteria_lunch
+    momo "Каждый день тебе положен бесплатный обед. Даже если прозвенит звонок, твою порцию оставят до конца дня."
     momo "Нажми «Купить обед», а у самой верхней строки выбери бесплатную порцию."
     jump academy_location
 
@@ -23,8 +27,9 @@ label day_02_return_to_lesson:
 
 label academy_first_cafeteria_lunch:
     window hide
-    call screen academy_shop(cafeteria=True, guided_lunch=True)
-    if _return and quest_status("momo_first_cafeteria") == "ready":
+    if academy_can_take_free_lunch():
+        call screen academy_shop(cafeteria=True, guided_lunch=True)
+    if quest_status("momo_first_cafeteria") == "ready":
         $ quest_complete_story("momo_first_cafeteria")
         $ quest_begin_story("academy_story_monsters")
         $ momo_morning_stage = "monsters_route"
