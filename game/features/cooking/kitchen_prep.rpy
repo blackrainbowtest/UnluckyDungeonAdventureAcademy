@@ -5,6 +5,8 @@ init python:
         ingredients = kitchen_recipes[dish]
         if dish in ("bread_with_jam","blueberry_toast"):
             return ("spread",)
+        if dish in ("cheese_flatbread","tomato_flatbread"):
+            return ("roll",)
         steps = []
         if any(k in ingredients for k in ("apple","pear","carrot","tomato","potato","cucumber","plum","onion")):
             steps.append("cut")
@@ -17,6 +19,7 @@ init python:
         return steps
 
     prep_prompts = {
+        "roll": _("Води скалкой от края до края по стрелке."),
         "stir": _("Веди ложку по кругу по часовой стрелке. Сделай два оборота."),
     }
 
@@ -29,12 +32,15 @@ init python:
             self.hold = None
             self.last = None
             self.level = 0
+            self.passes = 0
             self.turn = 0.0
             self.angle = None
             self.message = ""
 
         def progress(self, st):
-            if self.mode == "stir":
+            if self.mode == "roll":
+                return self.passes*25
+            elif self.mode == "stir":
                 return min(100,int(self.turn*100/(4*math.pi)))
             if self.mode == "spread":
                 return min(100, len(self.paint)*100//132)
@@ -59,7 +65,22 @@ init python:
             for y in range(94,700,95):
                 box("#c37f49",45,y,1010,4)
             value = self.progress(st)
-            if self.mode == "stir":
+            if self.mode == "roll":
+                r0 = 148+35*self.passes
+                for radius,col in ((r0+9,"#ac6638"),(r0,"#fce19d")):
+                    c.circle(col,(550,368),radius)
+                right = self.passes%2==0
+                end = 866 if right else 234
+                sign = 1 if right else -1
+                c.line("#875434",(550,368),(end,368),15)
+                c.polygon("#875434",[(end,335),(end,401),(end+sign*42,368)])
+                x = int(self.last[0]) if self.last else (234 if right else 866)
+                x = max(200,min(x,900))
+                rounded("#613524",x-18,63,36,602,16)
+                rounded("#914623",x-71,167,142,405,36)
+                rounded("#e9af63",x-59,171,118,395,32)
+                box("#ffdb92",x-37,202,17,326)
+            elif self.mode == "stir":
                 for radius,col in ((315,"#302338"),(300,"#e6b768"),(285,"#493444"),(263,"#ffda95")):
                     c.circle(col,(550,370),radius)
                 for n in range(24):
@@ -127,7 +148,14 @@ init python:
             if self.hold is None or ev.type not in (pygame.MOUSEMOTION,pygame.MOUSEBUTTONDOWN,pygame.MOUSEBUTTONUP):
                 return
             release = ev.type == pygame.MOUSEBUTTONUP and ev.button == 1
-            if self.mode == "stir":
+            if self.mode == "roll":
+                if ev.type == pygame.MOUSEMOTION and 75<y<670:
+                    self.last = (x,y)
+                    if self.passes<4 and (x>=825 if self.passes%2==0 else x<=275):
+                        self.passes += 1
+                if release:
+                    self.last = None
+            elif self.mode == "stir":
                 a = math.atan2(y-370,x-550)
                 if 85 <= math.hypot(x-550,y-370) <= 318:
                     if self.angle is not None:
