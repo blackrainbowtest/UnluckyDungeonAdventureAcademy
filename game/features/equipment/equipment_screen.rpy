@@ -4,7 +4,7 @@ define equipment_stat_labels = (
     ("bonus_actions", _("Дополнительные действия")),
     ("accuracy", _("Точность")),
     ("combat_hp_regen", _("HP за ход")),
-    ("control_percent", _("Контроль магии, %")),
+    ("control_percent", _("Контроль, %")),
     ("web_ward", _("Защита от паутины")),
 )
 

@@ -165,6 +165,5 @@ init python:
         extension = 0 if boss and control else 1 if boss or control else 3
         duration = dungeon_effect_specs[effect][1]+min(extension,int(extra/16))
         chance = min(85,spell_chances[battle.spell_index]+int(extra*.75))
-        if effect in data.get("immunities",()):
-            chance = 0
+        chance = control_chance(battle,actor,target,effect,chance)
         return effect,chance,duration

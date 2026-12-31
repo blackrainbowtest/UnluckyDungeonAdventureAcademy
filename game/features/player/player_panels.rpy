@@ -138,7 +138,7 @@ screen nyra_profile_content():
                 add "images/ui/hud/hud_panel_avatar_bg.webp" xysize (520,520) xalign .5
                 add Transform(game_art(portrait),xysize=(500,500),fit="contain") align (.5,.5)
                 add ("images/ui/combat/"+magic_type("nyra")+".svg") xysize (92,92) align (.9,.9)
-            text renpy.translate_string(growth_roles[player["role"]][0]) size 39 xalign .5 color "#f4d598"
+            text class_caption("nyra") size 39 xalign .5 color "#f4d598"
             textbutton _("Активные эффекты") style "modal_action_button" xysize (565,84) action Show("nyra_effects")
             if guild_registered:
                 $ badge = guild_rank()

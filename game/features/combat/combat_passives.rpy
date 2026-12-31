@@ -70,8 +70,10 @@ init python:
         if passive is not None:
             return combat_passives[npc_id][passive][3]
 
-    def combat_passive_roll(npc_id, passive):
+    def combat_passive_roll(npc_id, passive, battle=None, actor=None, target=None):
         chance = combat_passive_chance(npc_id, passive)
+        if battle is not None:
+            chance = control_chance(battle,actor,target,combat_passive_effect(npc_id,passive),chance)
         hits = combat_passive_practice.get(passive, 0)
         if hits < combat_passive_rank_hits[-1]:
             combat_passive_practice[passive] = hits + 1

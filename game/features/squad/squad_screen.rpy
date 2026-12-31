@@ -99,7 +99,7 @@ screen squad_picker(squad_view, panel_width, panel_height):
                                 use school_badge(magic_type(npc_id))
                                 vbox:
                                     yalign .5
-                                    text squad_roles[npc_id][0] size 32 color "#dec3ff"
+                                    text class_caption(npc_id) size 27 color "#dec3ff"
                                     if npc_id in squad_members:
                                         text _("В отряде") size 28 color "#9ae9cb"
                             action [SetDict(squad_view,"arrival",npc_id), Function(squad_assign, squad_view["picker"] - 1, npc_id), SetDict(squad_view, "picker", None)]
@@ -378,33 +378,37 @@ screen squad_passive_picker(npc_id):
                     ysize 112
                     action Show("member_growth",owner=npc_id,open_skills=True)
 
-screen nyra_role_picker():
+screen nyra_role_picker(owner="nyra", creating=True):
     modal True
     zorder 210
     key "game_menu" action Hide("nyra_role_picker")
-    use nyra_player_panel(_("Класс Найры"), _("Закрыть"), Hide("nyra_role_picker"), (1800,1050)):
+    use nyra_player_panel(_("Подкласс"), _("Закрыть"), Hide("nyra_role_picker"), (1800,1050)):
         vbox:
             pos (95,175)
             spacing 26
-            text _("Класс задаёт стартовые характеристики и прирост за уровень. Твои очки сохранятся.") size 32 xmaximum 1560
-            for role in ("fighter","mage","tank"):
-                button:
-                    style "modal_action_button"
-                    xysize (1580,188)
-                    selected (player["role"]==role)
-                    action [Function(creation_role,role),Hide("nyra_role_picker")]
-                    vbox:
-                        align (.5,.5)
-                        spacing 10
-                        text renpy.translate_string(growth_roles[role][0]) size 40 color "#FFE2A3" xalign .5
-                        text role_summary(role) size 32 color "#FFF1DA" xalign .5
+            text (class_caption(owner)+" · "+class_growth(owner)) size 38 color combat_gold
+            text _("Класс закреплён. Подкласс даёт ещё +1 за уровень. Вложенные очки сохраняются.") size 30 xmaximum 1560
+            grid 2 3:
+                spacing 18
+                for role in growth_roles:
+                    button:
+                        id ("subclass_"+role)
+                        style "modal_action_button"
+                        xysize (770,180)
+                        selected (hero_subclass(owner)==role)
+                        action [Function(creation_role,role) if creating else Function(choose_subclass,owner,role),Hide("nyra_role_picker")]
+                        vbox:
+                            align (.5,.5)
+                            spacing 10
+                            text renpy.translate_string(growth_roles[role][0]) size 40 color "#FFE2A3" xalign .5
+                            text role_summary(role) size 32 color "#FFF1DA" xalign .5
 
 screen member_growth(owner,open_skills=False,lesson=False):
     $ close_growth = Return() if lesson else Hide("member_growth")
     modal True
     zorder 165
     key "game_menu" action close_growth
-    $ title = "{} · Ур. {}".format(squad_display_name(owner),member_level(owner))
+    $ title = "{} · {} · Ур. {}".format(squad_display_name(owner),class_caption(owner),member_level(owner))
     use nyra_player_panel(title,_("Закрыть"),close_growth,(2040,1310)):
         fixed:
             pos (110,160)
@@ -417,8 +421,7 @@ screen growth_body(owner,open_skills=False):
     default skills_tab = open_skills
     $ record = player if owner=="nyra" else companion_progress[owner]
     $ level = member_level(owner)
-    $ role = member_role(owner)
-    $ title = "{} · {} · Lv. {}".format(squad_display_name(owner),renpy.translate_string(growth_roles[role][0]),level)
+    $ role = hero_subclass(owner)
     $ stats_left = record["free_points"]-sum(draft.get(k,0) for k,label in nyra_stat_labels)
     $ skill_left = character_skill_points[owner]-sum(draft.get(k,0) for k in growth_skills(owner))
     $ stats = squad_allied_stats(owner)
@@ -435,7 +438,13 @@ screen growth_body(owner,open_skills=False):
         $ example = dungeon_enemy_stats(last_studied_stats) if last_studied_stats and not skills_tab and can_edit and (stats_left or any(draft.values())) else None
         hbox:
             spacing 32
-            text role_summary(role) size 32 color "#FFD992"
+            text class_growth(owner) size 26 color "#FFD992"
+            textbutton (renpy.translate_string(growth_roles[role][0])+" · "+role_summary(role)):
+                id "subclass_open"
+                style "inventory_tab_button"
+                text_size 24
+                sensitive (can_edit and not any(draft.values()))
+                action Show("nyra_role_picker",owner=owner,creating=False)
             if owner != "nyra":
                 $ rate_now = catchup_rate(level, player["level"])
                 $ last_bonus = record.get("last_catchup", (0,0,0))

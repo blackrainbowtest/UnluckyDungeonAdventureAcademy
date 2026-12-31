@@ -25,7 +25,7 @@ screen nyra_guild_card():
                 spacing 15
                 text renpy.translate_string(_("Ранг гильдии · {rank}")).format(rank=rank or "—") size 40 color accent
                 text character_name("nyra") size 62 color "#fff1ce" bold True substitute False
-                text renpy.translate_string(growth_roles[player["role"]][0]) size 36 color "#f2e5ff"
+                text class_caption("nyra") size 36 color "#f2e5ff"
                 hbox:
                     spacing 46
                     text renpy.translate_string(_("Уровень · {level}")).format(level=player.get("level",1)) size 33 color "#ffdfab"

@@ -41,7 +41,7 @@ init python:
             damage = self.enemy_damage(actor, self.stat(actor,"matk") - mitigation)
             damage = self.receive_hit(actor,target,damage,"lightning")
             gear_wear_action(target,"armor")
-            if target["hp"] and not self.resisted(target,"shock"):
+            if target["hp"] and not self.resisted(target,"shock") and gear_roll(control_chance(self,actor,target,"shock",80)):
                 target["effects"]["shock"] = 2
             target["guard"] = None
             self.note(_("{actor} поражает {target} током: {damage} урона."), actor=actor["name"], target=target["name"], damage=damage)
@@ -50,9 +50,12 @@ init python:
         @staticmethod
         def apply(self, actor, target, charged):
             effect = actor["data"].get("effect")
+            base = actor["data"].get("control_chance",80)
             if effect and self.resisted(target,effect):
                 effect = None
-            if charged and target["hp"] and gear_roll(35) and not self.resisted(target,"stun"):
+            elif effect in contested_effects and not gear_roll(control_chance(self,actor,target,effect,base)):
+                effect = None
+            if charged and target["hp"] and gear_roll(control_chance(self,actor,target,"daze",35)) and not self.resisted(target,"stun"):
                 self.add_effect(target,"daze")
             ward = False
             if target["hp"] and effect == "drain":

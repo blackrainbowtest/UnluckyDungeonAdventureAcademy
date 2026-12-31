@@ -32,7 +32,7 @@ define nyra_stat_labels = [
     ("spd", _("Скорость")),
     ("vit", _("Выносливость")),
     ("mana", _("Магический запас")),
-    ("control", _("Контроль магии")),
+    ("control", _("Контроль")),
 ]
 
 define nyra_creation_tutorial_pages = (
@@ -55,7 +55,7 @@ define nyra_creation_stat_help = {
     "spd": _("Сокращает ожидание следующего хода."),
     "vit": _("Снижает урон и расширяет сумку. Каждое очко даёт +1 HP за ход."),
     "mana": _("Увеличивает запас MP. Каждое очко даёт +1 MP за ход."),
-    "control": _("Повышает безопасный расход MP за одно заклинание. На предел также влияют магическая атака, запас маны и уровень заклинания."),
+    "control": _("Помогает навязать контроль и устоять против него. Повышает безопасный расход MP."),
 }
 
 
@@ -312,7 +312,7 @@ screen create_nyra():
             hover_background Transform(nyra_creation_art + "stats/stat_row_bg.webp", xysize=(608, 82), matrixcolor=BrightnessMatrix(.12))
             action Show("nyra_role_picker")
             fixed:
-                text _("Класс") xpos 24 yalign 0.5 size 34 color "#FFF1DA"
+                text class_caption("nyra") xpos 24 yalign 0.5 size 34 color "#FFF1DA"
                 add Transform(nyra_creation_art + "stats/stat_value.webp", xysize=(388, 56)) xpos 196 yalign 0.5
                 text renpy.translate_string(growth_roles[player["role"]][0]) xcenter 390 yalign 0.5 size 31 color "#FFE2A0"
 
@@ -468,7 +468,7 @@ screen create_nyra_tutorial():
         if stat_index == len(nyra_stat_labels):
             $ stat_key = "class"
             $ title = _("Класс")
-            $ explanation = _("Нажми «Класс», чтобы выбрать бойца, мага или танка. Класс влияет на рост характеристик. Твои очки сохранятся.")
+            $ explanation = _("Найра — ассасин. Нажми «Ассасин» и выбери подкласс. За уровень класс даёт +3 к атаке, подкласс — ещё +1 к своей характеристике.")
             $ area = (1700, 719, 608, 82)
             $ panel_position = (730, 830)
         elif 0 <= stat_index < len(nyra_stat_labels):

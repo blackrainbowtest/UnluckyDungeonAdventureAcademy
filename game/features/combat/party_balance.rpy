@@ -4,13 +4,14 @@ define encounter_balance = dict(ally=35, hero=10, cap=90, ally_cap=125, offense=
 init python:
     def encounter_reference(owner, level, tier):
         role = member_role(owner)
-        stats = role_stats(role, level)
-        primary, secondary = growth_roles[role][1:3]
+        stats = role_stats(hero_subclass(owner),level,owner)
+        primary, secondary = growth_roles[hero_subclass(owner)][1:3]
         points = 6 + (level - 1) * player_level_stat_points
         stats[primary] += (points + 1) // 2
         stats[secondary] += points // 2
         if owner != "nyra":
-            stats[primary] += 3 + (level - 1) // 2
+            primary = next(iter(hero_classes[owner][1]))
+            stats[primary] += 3
             if primary != "atk":
                 stats["atk"] += 3
         stats["matk" if role in ("mage","paladin") else "atk"] += 2 * tier

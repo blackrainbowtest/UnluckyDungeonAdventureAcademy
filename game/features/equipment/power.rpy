@@ -342,7 +342,7 @@ init python:
         worn = equipment_loadout(actor["key"])
         silk = {item_database[gear_instances[s]["template_id"]]["slot"] for s in worn.values()
                 if gear_instances[s]["durability_current"] and gear_instances[s].get("set_id")=="arachnid"}
-        if len(silk)>=3 and target["hp"] and "web" not in target["data"].get("immunities",()) and gear_roll(55):
+        if len(silk)>=3 and target["hp"] and "web" not in target["data"].get("immunities",()) and gear_roll(control_chance(battle,actor,target,"web",55)):
             battle.add_effect(target,"web")
         for serial in worn.values():
             if not gear_instances[serial]["durability_current"]:
@@ -353,6 +353,8 @@ init python:
                 key = (serial,e["effect_id"])
                 count,last = state.get(key,(0,None))
                 chance = e["chance"]
+                if e["effect_id"] in contested_effects:
+                    chance = control_chance(battle,actor,target,e["effect_id"],chance*100)/100.
                 if count>=e["max_activations"] or last==actor["time"] or renpy.random.random()>=chance:
                     continue
                 name = e["effect_id"]

@@ -212,17 +212,17 @@ translate english strings:
     old "HP за ход"
     new "HP per Turn"
 
-    old "Контроль магии, %"
-    new "Magic Control, %"
+    old "Контроль, %"
+    new "Control, %"
 
     old "Защита от паутины"
     new "Web Ward"
 
-    old "Контроль магии"
-    new "Magic Control"
+    old "Контроль"
+    new "Control"
 
-    old "Повышает безопасный расход MP за одно заклинание. На предел также влияют магическая атака, запас маны и уровень заклинания."
-    new "Raises the safe MP limit per spell. Magic Attack, Mana Reserve and spell rank also affect the limit."
+    old "Помогает навязать контроль и устоять против него. Повышает безопасный расход MP."
+    new "Helps inflict and resist control effects. Raises the safe MP limit."
 
     old "Наблюдательность"
     new "Observation"

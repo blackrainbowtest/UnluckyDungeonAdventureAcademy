@@ -92,9 +92,14 @@ init python:
                 gold = combat_pickpocket(target["key"],target["level"],battle.difficulty)
                 battle.note(_("Найра добывает {gold} золота ловким ударом."),gold=gold)
             elif effect in dungeon_effect_specs and target["hp"]:
-                battle.add_effect(target,effect)
+                if effect not in contested_effects or gear_roll(technique_chance(battle,actor,target,key,effect)):
+                    battle.add_effect(target,effect)
                 if key=="riot_mark":
                     battle.riot_mark_triggered = True
+
+            bonus = technique_control.get(key)
+            if bonus and target["hp"] and gear_roll(technique_chance(battle,actor,target,key,bonus)):
+                battle.add_effect(target,bonus)
 
     def active_healing(battle,actor):
         return 8 + 3*battle.stat(actor,"matk")//2 + (5 if actor["key"]=="aurelia" else 0) + 2*(active_rank(actor["key"],"heal")-1)
@@ -130,6 +135,11 @@ init python:
             caption += " · "+renpy.translate_string(_("Дополнительных целей {}")).format(len(technique_neighbors(battle,target,effect)))
         elif effect == "pickpocket":
             caption += " · "+_("Кража золота")
+        status = technique_control.get(key,effect)
+        if status in contested_effects:
+            if status != effect:
+                caption += " · "+renpy.translate_string(dungeon_effect_specs[status][0])
+            caption += " {}%".format(technique_chance(battle,actor,target,key,status))
         return caption
 
 screen bonus_skill_wheel(battle,actor,target,close_panel):

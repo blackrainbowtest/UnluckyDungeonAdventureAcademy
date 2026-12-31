@@ -83,10 +83,10 @@ init python:
         if npc_id == "nyra":
             stats = {key: player_stat_value(key,pending.get(key,0),gear=gear,fed=fed) for key, _label in nyra_stat_labels}
         else:
-            stats = role_stats(member_role(npc_id),member_level(npc_id))
+            stats = role_stats(hero_subclass(npc_id),member_level(npc_id),npc_id)
             # Role training keeps an unconfigured companion useful before spending points.
-            primary = growth_roles[member_role(npc_id)][1]
-            stats[primary] += 3 + (member_level(npc_id)-1)//2
+            primary = next(iter(hero_classes[npc_id][1]))
+            stats[primary] += 3
             if primary != "atk":
                 stats["atk"] += 3
             for key,amount in companion_progress[npc_id]["assigned"].items():

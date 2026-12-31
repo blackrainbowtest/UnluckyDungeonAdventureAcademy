@@ -9,7 +9,7 @@ define 1 squad_potion_actions = {"potion_hp": ("health_potion", "hp", health_pot
 
 init python:
     def squad_enemy_stats(data, line=None):
-        stats = {"atk": data["attack"], "def": data["armor"], "spd": data.get("speed", 5),
+        stats = {"control":data.get("control",4+data.get("level",1)), "atk": data["attack"], "def": data["armor"], "spd": data.get("speed", 5),
                  "eva": data.get("evasion", 0), "vit": data.get("endurance", 0),
                  "mdef": data.get("magic_defense", 0), "matk": data.get("magic_attack",data["attack"]), "mana": data.get("mp",0)}
         if line is not None:
@@ -165,7 +165,7 @@ init python:
             return self.units[self.inspected_units[side]]
 
         def stat(self, unit, key):
-            value = unit["stats"][key] + combat_talent_bonuses.get(unit.get("buff"), {}).get(key, 0)
+            value = (unit["stats"].get(key,5) if key=="control" else unit["stats"][key]) + combat_talent_bonuses.get(unit.get("buff"), {}).get(key, 0)
             if unit["key"]=="nyra" and key in combat_talent_bonuses.get(unit.get("buff"),{}):
                 value += active_rank("nyra","talent")-1
             value += unit.get("tonics",{}).get(key,(0,0))[0]
@@ -423,7 +423,7 @@ init python:
                 else:
                     effect = ability_effect
 
-            if not targets or not (effect or hp_change) or not combat_passive_roll(actor_key, passive):
+            if not targets or not (effect or hp_change) or not combat_passive_roll(actor_key, passive, self, actor, target):
                 return
             for recipient in targets:
                 if effect:
@@ -514,7 +514,7 @@ init python:
                     effect,chance,duration = affliction
                     if gear_roll(chance):
                         self.add_effect(target,effect,duration)
-                if shadow_spell and target["hp"]:
+                if shadow_spell and target["hp"] and gear_roll(control_chance(self,actor,target,"slow",80)):
                     target["effects"]["slow"] = max(2, target["effects"].get("slow", 0))
                     self.note(_("Теневой удар → {target}: {damage} урона и −2 к скорости."), target=target["name"], damage=damage)
                 elif critical:
@@ -700,9 +700,11 @@ init python:
             elif action == "taunt":
                 for ally in self.living("ally"):
                     ally.pop("taunting", None)
-                actor["taunting"] = True
+                actor["provoked"] = tuple(enemy["key"] for enemy in self.living("enemy")
+                    if gear_roll(control_chance(self,actor,enemy,"taunt",75)))
+                actor["taunting"] = bool(actor["provoked"])
                 self.outcome = (action, actor["key"], "ready")
-                self.note(_("{actor} вызывает врагов на себя."), actor=actor["name"])
+                self.note(_("{actor} · Провокация: {count}/{total}"), actor=actor["name"],count=len(actor["provoked"]),total=len(self.living("enemy")))
             elif action in ("guard", "evade"):
                 self.outcome = (action, actor["key"], "ready")
                 actor["guard"] = action
@@ -738,7 +740,7 @@ init python:
             if not self.formation_rules:
                 return living[0]
             for ally in living:
-                if ally.get("taunting"):
+                if ally.get("taunting") and self.actor in ally.get("provoked",()):
                     return ally
             guards = [u for u in living if gear_roll(outfit_power(u,"tank"))]
             if guards:

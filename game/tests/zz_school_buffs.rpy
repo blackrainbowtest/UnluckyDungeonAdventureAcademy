@@ -119,8 +119,8 @@ init python:
         finally:
             player["role"] = original
         assert member_role("aurelia")=="paladin"
-        first,last = role_stats("paladin"),role_stats("paladin",10)
-        assert all(last[k]-first[k]==9 for k in ("def","mdef","matk"))
+        first,last = role_stats("keeper",1,"aurelia"),role_stats("keeper",10,"aurelia")
+        assert last["matk"]-first["matk"]==18 and all(last[k]-first[k]==9 for k in ("def","mdef"))
         assert sum(last.values())==sum(role_stats("mage",10).values())
         assert spell_role_factor("aurelia","ward")>spell_role_factor("lirissa","ward")
         assert spell_role_factor("aurelia","attack")<spell_role_factor("lirissa","attack")

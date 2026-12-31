@@ -8,7 +8,7 @@ define inspection_stats = (
     ("atk", _("Атака")), ("def", _("Защита")),
     ("matk", _("Маг. атака")), ("mdef", _("Маг. защита")),
     ("spd", _("Скорость")), ("eva", _("Уклонение")),
-    ("vit", _("Выносливость")), ("mana", _("Магический запас")),
+    ("control", _("Контроль")), ("vit", _("Выносливость")), ("mana", _("Магический запас")),
 )
 
 screen squad_inspection(battle, close_panel):
@@ -17,7 +17,7 @@ screen squad_inspection(battle, close_panel):
     $ roster = battle.living(side)
     $ index_now = roster.index(display) if display in roster else 0
     $ friendly = side=="ally"
-    $ role_title = growth_roles[member_role(display["key"])][0] if friendly else enemy_growth[display["data"]["role"]][0]
+    $ role_title = hero_classes[display["key"]][0] if friendly else enemy_growth[display["data"]["role"]][0]
     $ subtitle = renpy.translate_string(role_title)
     if not friendly:
         $ subtitle += "  ·  "+renpy.translate_string(_("Клеток: {}")).format(len(squad_cells(display)))
@@ -114,19 +114,20 @@ screen squad_inspection(battle, close_panel):
                     text resource.upper() pos (62,0) size 27 color tint
                     text "{} / {}".format(current,cap) xpos 479 xanchor 1.0 size 28 color combat_ink
                     bar value current range max(1,cap) pos (62,40) xysize (417,13) left_bar Solid(tint) right_bar Solid("#51405f")
-        grid 2 4:
+        grid 2 5:
             pos (66,511)
             xspacing 30
-            yspacing 6
+            yspacing 3
             for stat,title in inspection_stats:
                 $ value = battle.effective_speed(display) if stat=="spd" else battle.stat(display,stat)
-                $ delta = value-display["stats"][stat]
+                $ delta = value-display["stats"].get(stat,5)
                 fixed:
-                    xysize (479,55)
+                    xysize (479,46)
                     add Solid("#ab89df13")
-                    add combat_symbol("stats",stat) xysize (43,43) pos (8,6)
+                    add combat_symbol("stats",stat) xysize (38,38) pos (8,4)
                     text title xpos 62 yalign .5 size 26 color "#e8ddeb"
                     text (str(value)+(" ({:+})".format(delta) if delta else "")) xpos 466 xanchor 1.0 yalign .5 size 26 color ("#96efba" if delta>0 else "#ff928b" if delta<0 else combat_gold)
+            null
         for info_key index info_key in (display["key"],):
             viewport:
                 id "inspect_notes"

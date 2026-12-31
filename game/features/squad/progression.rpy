@@ -1,15 +1,26 @@
 define catchup_step = 20
 define catchup_cap = 100
-# Основной и вторичный атрибуты растут на каждом уровне. Период считается от L1.
-define growth_roles = {
-    "fighter": (_("Физический боец"), "atk", "spd", "vit", 3),
-    "mage": (_("Боевой маг"), "matk", "mana", "mdef", 3),
-    "paladin": (_("Паладин"), "matk", "def", "mdef", 3),
-    "tank": (_("Танк"), "def", "vit", "mdef", 3),
-    "duelist": (_("Дуэлянт"), "atk", "spd", "eva", 5),
+# Fixed identity and three automatic points, independent of the chosen specialization.
+define hero_classes = {
+    "nyra": (_("Ассасин"), {"atk":3}),
+    "aurelia": (_("Паладин"), {"matk":2,"def":1}),
+    "ironclad": (_("Страж"), {"def":2,"control":1}),
+    "embertail": (_("Берсерк"), {"atk":2,"def":1}),
+    "momo": (_("Мастер боевых искусств"), {"atk":1,"control":2}),
+    "riot": (_("Стрелок"), {"atk":2,"spd":1}),
+    "lirissa": (_("Архимаг"), {"matk":2,"control":1}),
 }
-define companion_roles = {"riot":"duelist", "lirissa":"mage", "momo":"duelist", "aurelia":"paladin", "ironclad":"tank", "embertail":"fighter"}
-define growth_initial = (4, 2, 1)
+# Keep existing save IDs and starting allocations. Second field earns +1 per level.
+define growth_roles = {
+    "fighter": (_("Воин"),"atk","spd","vit"),
+    "mage": (_("Боевой маг"),"matk","mana","mdef"),
+    "tank": (_("Защитник"),"def","vit","mdef"),
+    "duelist": (_("Дуэлянт"),"spd","atk","eva"),
+    "mystic": (_("Мистик"),"control","mana","matk"),
+    "keeper": (_("Хранитель"),"mdef","def","vit"),
+}
+define companion_roles = {"riot":"duelist","lirissa":"mage","momo":"duelist","aurelia":"paladin","ironclad":"tank","embertail":"fighter"}
+define companion_specialties = {"aurelia":"keeper"}
 define growth_skill_cap = 20
 default companion_progress = {key:dict(level=1, exp=0, free_points=6, assigned={}) for key in companion_roles}
 default character_skill_points = {key:1 for key in ("nyra",)+tuple(companion_roles)}
@@ -22,33 +33,56 @@ init python:
     def member_role(owner):
         return player["role"] if owner=="nyra" else companion_roles[owner]
 
-    def role_stats(role,level=1):
-        title,primary,secondary,third,interval = growth_roles[role]
+    def hero_subclass(owner):
+        if owner=="nyra":
+            return player["role"]
+        return companion_progress[owner].get("subclass",companion_specialties.get(owner,member_role(owner)))
+
+    def class_caption(owner):
+        return renpy.translate_string(hero_classes[owner][0])
+
+    def role_stats(role,level=1,owner="nyra"):
         stats = {key:5 for key,label in nyra_stat_labels}
-        gains = level-1
-        if role=="paladin":
-            # Same total growth per level as the other roles, split across both defences.
-            stats["matk"] += 2+gains
-            stats["def"] += 2+gains
-            stats["mdef"] += 1+gains
-            stats["mana"] += 2+gains//interval
-            return stats
-        stats[primary] += growth_initial[0]+2*gains
-        stats[secondary] += growth_initial[1]+gains
-        stats[third] += growth_initial[2]+gains//interval
+        if owner=="aurelia":
+            stats.update(matk=7,mana=7,mdef=6)
+            stats["def"] = 7
+        else:
+            initial = growth_roles[role][1:] if owner=="nyra" else growth_roles[member_role(owner)][1:]
+            if owner in ("momo","riot"):
+                initial = ("atk","spd","eva")
+            for stat,amount in zip(initial,(4,2,1)):
+                stats[stat] += amount
+        for key,amount in hero_classes[owner][1].items():
+            stats[key] += amount*(level-1)
+        stats[growth_roles[role][1]] += level-1
         return stats
 
-    def role_summary(role):
-        title,a,b,c,period = growth_roles[role]
-        if role=="paladin":
-            return renpy.translate_string(_("Маг. атака и обе защиты +1 за ур. · запас магии +1 каждые 3 ур."))
+    def class_growth(owner):
         labels = dict(nyra_stat_labels)
-        return renpy.translate_string(_("{a} +2 · {b} +1 · {c} +1 каждые {n} ур.")).format(
-            a=renpy.translate_string(labels[a]), b=renpy.translate_string(labels[b]),
-            c=renpy.translate_string(labels[c]), n=period)
+        return " · ".join("{} +{}".format(renpy.translate_string(labels[key]),points)
+                          for key,points in hero_classes[owner][1].items())
+
+    def role_summary(role):
+        return renpy.translate_string(_("{} +1 за уровень")).format(
+            renpy.translate_string(dict(nyra_stat_labels)[growth_roles[role][1]]))
+
+    def choose_subclass(owner,role):
+        if role not in growth_roles or not growth_can_edit(owner):
+            return
+        if owner=="nyra":
+            level = member_level(owner)
+            before = role_stats(player["role"],level)
+            for key,value in role_stats(role,level).items():
+                player["stats"][key] += value-before[key]
+            player["role"] = role
+            player_sync_mana_capacity()
+            player["mp"] = min(player["mp"],player["max_mp"])
+        else:
+            companion_progress[owner]["subclass"] = role
+        renpy.retain_after_load()
 
     def creation_role(role):
-        if role not in ("fighter","mage","tank") or player["level"]!=1:
+        if role not in growth_roles or player["level"]!=1:
             return
         before = role_stats(player["role"])
         for key,value in role_stats(role).items():
@@ -217,8 +251,3 @@ init python:
         if key=="mana":
             return result(_("Макс. MP"),lambda s:squad_mana_limit(owner,before)+(s[key]-before[key])*(4 if owner=="nyra" else 5))
         return result(_("Предел MP"),lambda s:safe_spell_mp(s["control"],s["matk"],s["mana"],1,True,owner))
-
-
-translate english strings:
-    old "Маг. атака и обе защиты +1 за ур. · запас магии +1 каждые 3 ур."
-    new "Magic attack and both defenses +1 per level · mana +1 every 3 levels"
