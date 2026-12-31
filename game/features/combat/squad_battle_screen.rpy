@@ -295,8 +295,7 @@ screen squad_battle_scene(battle):
                           [SetField(battle, "target_mode", None), SetField(battle, "menu_group", "log")] if controlling else None, ShowMenu(), turn_side=acting["side"], warnings=warnings, turn_actions=turn_actions)
         $ hero_before = visual["before"][hero["key"]] if visual else (hero["hp"], hero["mp"])
         $ hero_hp, hero_mp = hero_before if visual and not visual["impact"] else (hero["hp"], hero["mp"])
-        use combat_actor_card(hero["name"], hero["level"], combat_portrait("ally", hero["entity"]),
-                              hero_hp, hero["max_hp"], hero_mp, hero["max_mp"], hero_before)
+        use combat_actor_card(battle, hero, hero_hp, hero_mp, hero_before, controlling)
 
         $ tapped = battle.units.get(vitals_view[0])
         if controlling and not battle.menu_group and tapped and tapped["hp"] and tapped["effects"]:
@@ -648,25 +647,21 @@ screen squad_battle_numbers(unit, visual):
             substitute False
 
 screen squad_action_budget(battle):
-    frame:
+    fixed:
         id "squad_action_budget"
-        xpos combat_edge
-        ypos 1178
-        background Solid(combat_panel_fill)
-        padding (23, 15)
-        hbox:
-            spacing 26
-            for pool, symbol, title in (("main", "●", _("Основное")), ("bonus", "■", _("Дополнительное"))):
-                $ remaining = battle.actions_left(pool)
-                $ total = battle.actions_total(pool)
-                hbox:
-                    spacing 10
-                    text symbol size 34 color (combat_gold if remaining else combat_muted)
-                    text "{} {}/{}".format(renpy.translate_string(title), remaining, total):
-                        id ("squad_actions_" + pool)
-                        size 32
-                        color (combat_ink if remaining else combat_muted)
-                        substitute False
+        pos (0,180)
+        xysize (896,72)
+        for pool, title, left, right, tint in (("main", _("Основное"), 54, 365, "#ffcf71"), ("bonus", _("Дополнительное"), 436, 842, "#63eee4")):
+            $ remaining = battle.actions_left(pool)
+            $ total = battle.actions_total(pool)
+            $ accent = tint if remaining else "#96899f"
+            text "◆" xpos left ycenter 35 size 30 color accent
+            text renpy.translate_string(title) xpos (left+40) ycenter 35 size 31 color (combat_ink if remaining else accent) layout "nobreak"
+            text "{}/{}".format(remaining,total):
+                id ("squad_actions_" + pool)
+                xpos right xanchor 1.0 ycenter 35
+                size 34
+                color accent
 
 
 screen squad_battle_controls(battle):
@@ -685,9 +680,8 @@ screen squad_battle_controls(battle):
         $ back = reset_action if selected_action else ([SetField(battle,"school",None)] if battle.school else [SetField(battle,"menu_group","arcane")]) if menu_group=="spells" else close_panel
         key "game_menu" action (back if menu_group else ShowMenu())
 
-        use squad_action_budget(battle)
         if battle.main_blocked(actor) and not menu_group:
-            text _("Доступны только дополнительные действия") xpos combat_edge ypos 1130 size 28 color combat_gold outlines [(2,"#180e30",0,0)]
+            text _("Доступны только дополнительные действия") xpos combat_edge ypos 1070 size 28 color combat_gold outlines [(2,"#180e30",0,0)]
         $ boss = battle.units["enemy_0"]
         if boss["entity"]=="vishap" and not menu_group and not selected_action:
             $ aim_title = renpy.translate_string(_("Фаза {} · Цель · {}")).format(dragon_phase(boss),renpy.translate_string(dragon_parts[boss["aim"]]))

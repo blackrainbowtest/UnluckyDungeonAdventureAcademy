@@ -153,28 +153,45 @@ screen combat_vitals(hp, maximum, mp=0, max_mp=0, damage=0, ally=False, width=16
                 if mp:
                     add Solid("#82BDF2") xysize (max(1, width * mp // max_mp), 8)
 
-screen combat_actor_card(name, level, portrait, hp, max_hp, mp, max_mp, before=None):
-    $ before = before or (hp, mp)
-    $ display_name = name if len(name) <= 25 else name[:24].rstrip() + "…"
-    frame:
-        pos (combat_edge, 1246)
-        xysize (765, 146)
-        background Solid(combat_panel_fill)
-        padding (16, 12)
-        hbox:
-            spacing 20
-            use combat_portrait_tile(portrait, name, 122, active=True)
-            vbox:
-                spacing 9
-                yalign 0.5
-                text renpy.translate_string(_("{name} · ур. {level}")).format(name=display_name, level=level):
-                    size 32
-                    color combat_gold
-                    substitute False
-                    layout "nobreak"
-                use squad_resource_row("HP", hp, max_hp, before[0], "#77C99E", 24, bar_width=286, text_width=179)
-                if max_mp:
-                    use squad_resource_row("MP", mp, max_mp, before[1], "#82BDF2", 20, bar_width=286, text_width=179)
+screen combat_actor_card(battle, hero, hp, mp, before, controlling):
+    $ portrait = combat_portrait("ally", hero["entity"])
+    $ heading = renpy.translate_string(_("{name} · ур. {level}")).format(name=hero["name"], level=hero["level"])
+    fixed:
+        pos (combat_edge, 1120)
+        xysize (896, 294)
+        add (radial_dir + "actor_card.svg")
+        if portrait:
+            $ face = AlphaMask(Transform(portrait, xysize=(116,116), fit="cover"), radial_dir+"inspect_mask.svg")
+            add face xysize (134,134) xcenter 114 ycenter 101
+        else:
+            text hero["name"][:2].upper() xcenter 114 ycenter 101 size 44 color combat_gold substitute False
+        text heading xpos 218 ycenter 50 size min(37, 750 // max(1,len(heading))) color combat_gold layout "nobreak" substitute False
+        for i, (kind, amount, tint) in enumerate((("hp",hp,"#70e2ae"), ("mp",mp,"#81c7ff"))):
+            $ cap = hero["max_"+kind]
+            if cap or kind=="hp":
+                $ row_y = 106 + 44*i if hero["max_mp"] else 128
+                $ amount_text = "{} / {}".format(amount,cap)
+                add combat_symbol("effects",kind) xysize (42,42) xpos 212 ycenter row_y
+                text kind.upper() xpos 262 ycenter row_y size 26 color tint
+                add Solid("#776481") xpos 321 ycenter row_y xysize (340,24)
+                bar:
+                    xpos 323 ycenter row_y xysize (336,20)
+                    value AnimatedValue(amount, max(1,cap), delay=battle_visual_timing["resource"], old_value=before[i])
+                    left_bar Solid(tint)
+                    right_bar Solid("#382d47")
+                    thumb None
+                    left_gutter 0
+                    right_gutter 0
+                add Solid("#ffffff35") pos (323,row_y-10) xysize (336,4)
+                text amount_text xpos 849 xanchor 1.0 ycenter row_y size min(29, 292//len(amount_text)) color combat_ink layout "nobreak"
+        if controlling:
+            use squad_action_budget(battle)
+        else:
+            $ current = battle.units.get(battle.actor) or hero
+            hbox:
+                xcenter 448 ycenter 215 spacing 14
+                add combat_turn_icons[current["side"]] xysize (42,42)
+                text current["name"] yalign .5 size 29 color combat_turn_colors[current["side"]] substitute False
 
 screen combat_command_button(group, caption, button_action, widget_id, selected=False, enabled=True):
     $ touch = renpy.variant("touch")
