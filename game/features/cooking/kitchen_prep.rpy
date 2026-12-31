@@ -12,7 +12,13 @@ init python:
             steps.append("milk")
         elif not steps or dish in ("vegetable_soup","mushroom_stew","chickpea_chowder","plum_compote"):
             steps.append("water" if "bread" not in ingredients else "cut")
+        if dish in ("berry_oatmeal","honey_oatmeal","blueberry_curd","forest_cream_soup"):
+            steps.append("stir")
         return steps
+
+    prep_prompts = {
+        "stir": _("Веди ложку по кругу по часовой стрелке. Сделай два оборота."),
+    }
 
     class KitchenBoard(renpy.Displayable):
         def __init__(self, mode, dish):
@@ -23,9 +29,13 @@ init python:
             self.hold = None
             self.last = None
             self.level = 0
+            self.turn = 0.0
+            self.angle = None
             self.message = ""
 
         def progress(self, st):
+            if self.mode == "stir":
+                return min(100,int(self.turn*100/(4*math.pi)))
             if self.mode == "spread":
                 return min(100, len(self.paint)*100//132)
             if self.mode == "cut":
@@ -49,7 +59,22 @@ init python:
             for y in range(94,700,95):
                 box("#c37f49",45,y,1010,4)
             value = self.progress(st)
-            if self.mode == "spread":
+            if self.mode == "stir":
+                for radius,col in ((315,"#302338"),(300,"#e6b768"),(285,"#493444"),(263,"#ffda95")):
+                    c.circle(col,(550,370),radius)
+                for n in range(24):
+                    a = n*math.pi/12
+                    c.circle("#9f5835",(550+int(191*math.cos(a)),370+int(191*math.sin(a))),6)
+                    b = a+self.turn
+                    radius = 65+(n*79)%164
+                    c.circle("#c88044",(550+int(radius*math.cos(b)),370+int(radius*math.sin(b))),10)
+                c.polygon("#7c4629",[(716,356),(766,356),(741,401)])
+                angle = self.angle if self.angle is not None else self.turn
+                x,y = 550+int(191*math.cos(angle)),370+int(191*math.sin(angle))
+                c.line("#714127",(x,y),(x+102,y-135),34)
+                c.circle("#79442c",(x,y),51)
+                c.circle("#ba7239",(x,y),39)
+            elif self.mode == "spread":
                 for col,pad in (("#863f20",0),("#d47c30",15),("#ffdc94",36)):
                     rounded(col,216+pad,43+pad,668-2*pad,654-2*pad,76)
                 for i in range(25):
@@ -102,7 +127,19 @@ init python:
             if self.hold is None or ev.type not in (pygame.MOUSEMOTION,pygame.MOUSEBUTTONDOWN,pygame.MOUSEBUTTONUP):
                 return
             release = ev.type == pygame.MOUSEBUTTONUP and ev.button == 1
-            if self.mode == "spread":
+            if self.mode == "stir":
+                a = math.atan2(y-370,x-550)
+                if 85 <= math.hypot(x-550,y-370) <= 318:
+                    if self.angle is not None:
+                        delta = (a-self.angle+math.pi)%(2*math.pi)-math.pi
+                        if abs(delta)<1.6:
+                            self.turn = max(0,self.turn+delta)
+                    self.angle = a
+                else:
+                    self.angle = None
+                if release:
+                    self.angle = None
+            elif self.mode == "spread":
                 ox,oy = self.last
                 steps = min(100,1+int(max(abs(x-ox),abs(y-oy))//20))
                 for k in range(1,steps+1):
@@ -123,7 +160,7 @@ init python:
                 if 72<=self.level<=92:
                     return True
                 self.message = _("Маловато! Попробуй ещё.") if self.level<72 else _("Перелив! Ещё раз.")
-            if self.mode in ("spread","cut") and self.progress(st)>=100 and release:
+            if (self.mode in ("spread","cut") or self.mode in prep_prompts) and self.progress(st)>=100 and release:
                 return True
             if release:
                 self.hold = None
@@ -143,7 +180,7 @@ screen kitchen_prep(mode,dish):
     add kitchen_minigame_art + "station.webp"
     add Solid("#150e23aa")
     $ prep_name = renpy.translate_string(item_database[dish]["name"])
-    $ instruction = {"spread": _("Размажь джем по всему квадрату на хлебе."), "cut": _("Проведи по каждой линии сверху вниз."), "milk": _("Удерживай кастрюлю, чтобы налить молоко."), "water": _("Удерживай кастрюлю, чтобы налить воду.")}[mode]
+    $ instruction = prep_prompts[mode] if mode in prep_prompts else {"spread": _("Размажь джем по всему квадрату на хлебе."), "cut": _("Проведи по каждой линии сверху вниз."), "milk": _("Удерживай кастрюлю, чтобы налить молоко."), "water": _("Удерживай кастрюлю, чтобы налить воду.")}[mode]
     text prep_name xalign .5 ypos 70 size 58 color "#ffdc94"
     text instruction xalign .5 ypos 170 size 43 color "#ffffff"
     add board pos (730,280)
