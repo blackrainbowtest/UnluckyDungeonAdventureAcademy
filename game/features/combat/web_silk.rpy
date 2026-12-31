@@ -90,7 +90,7 @@ init python:
                     gaps.append((p,q))
         return center,anchors,gaps
 
-    def silk_vector(center, anchors, gaps, alpha):
+    def silk_vector(center, anchors, gaps, alpha, crown=False):
         # Stable local variation: never advance the game's rollback RNG.
         lines = []
         film = []
@@ -209,6 +209,15 @@ init python:
                                    for t in (.17,.44,.68,.86))
                 if 3 < distance < 13:
                     join(bridge,.54,point(bands[i],f),.16)
+        if crown and bands:
+            def edge(f, side):
+                return rows[min(rows,key=lambda y:abs(y-top-f*height))][side]
+            left,right = edge(.065,0),edge(.085,1)
+            if right[0]-left[0] >= 5:
+                fringe = drape(left,right,.16,.12)
+                temple = edge(.155,0)
+                join(fringe,.12,temple,.13)
+                join(bands[0],.08,temple,.17)
         return ('<svg xmlns="http://www.w3.org/2000/svg" width="896" height="896" viewBox="0 0 64 64">'
                 '<g fill="#f4e8ed" transform="translate(.5 .5)">' + ''.join(film) + '</g>'
                 '<g fill="none" stroke="#f6e9ef" opacity=".92" stroke-linecap="round" transform="translate(.5 .5)">'
@@ -222,7 +231,8 @@ init python:
         geometry = silk_geometry(alpha)
         if not geometry:
             return None
-        return im.Data(silk_vector(*geometry,alpha),"silk.svg"), source.get_size()
+        crown = path.rsplit("/",1)[-1].startswith(("nyra_combat_", "momo_combat_", "aurelia_combat_", "embertail_combat_"))
+        return im.Data(silk_vector(*geometry,alpha,crown),"silk.svg"), source.get_size()
 
     def squad_silk_layer(art, size):
         child,flip = art,1

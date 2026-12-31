@@ -929,8 +929,8 @@ init python:
             layer = squad_silk_layer(art, squad_battle_sprite_size(unit))
             if layer is not None:
                 silk = Transform(layer, alpha=intensity)
-                # Keep the shader web for animated tags without a source file.
-                flags = (flags[0], (0.,) + flags[1][1:]) + flags[2:]
+                # A faint shader underlay fills gaps between the anchored curves.
+                flags = (flags[0], (.18*intensity,) + flags[1][1:]) + flags[2:]
         if not any(map(any,flags)):
             return Fixed(art,silk,fit_first=True) if silk is not None else art
         seed = sum(map(ord,unit["key"])) % 19 * .13
