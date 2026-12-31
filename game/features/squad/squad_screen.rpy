@@ -63,6 +63,8 @@ screen squad_picker(squad_view, panel_width, panel_height):
         hbox:
             spacing 35
             text _("Друзья") size 42 color "#FFF1DA"
+            if companion_busy("embertail"):
+                text _("Эмбертейл на поединке до завтра") size 30 color "#FFD992"
             textbutton _("К построению") style "inventory_action_button" text_size 30 action SetDict(squad_view, "picker", None)
         if not friends:
             text _("Пригласить можно знакомых со статусом «Друзья» или выше (от 60% отношений).") size 34 color "#E9DCEF"
@@ -238,9 +240,9 @@ screen squad_formation_editor(squad_view, roster, locked):
                 $ baseline = sum(neutral[k] for k in satiety_stats[active_id])
                 $ bonus = sum(stats[k]-neutral[k] for k in satiety_stats[active_id])
                 $ percent = 100.0*bonus/max(1,baseline)
-                text renpy.translate_string(_("Сытость {}% · {:+.1f}%")).format(satiety_value(active_id),percent) size 28 color "#FFD992" yalign 0.5
+                text renpy.translate_string(_("Общая сытость {}% · {:+.1f}%")).format(satiety_value(active_id),percent) size 28 color "#FFD992" yalign 0.5
                 if active_id != "nyra":
-                    textbutton _("Покормить"):
+                    textbutton _("Дать блюдо"):
                         id "squad_feed_member"
                         style "inventory_tab_button"
                         text_size 26
@@ -298,18 +300,15 @@ screen squad_formation_editor(squad_view, roster, locked):
 screen squad_feed_picker(npc_id):
     modal True
     zorder 155
-    $ title = renpy.translate_string(_("Покормить · {name}")).format(name=squad_display_name(npc_id))
+    $ title = renpy.translate_string(_("Дать блюдо · {name}")).format(name=squad_display_name(npc_id))
     $ portions = [(item_id, inventory_ingredient_portions(item_id)) for item_id, item in item_database.items() if item.get("edible") and inventory_has(item_id)]
     use nyra_player_panel(title, _("Закрыть"), Hide("squad_feed_picker"), (1160, 950), close_id="squad_feed_close"):
         vbox:
             pos (78, 150)
             xsize 1004
             spacing 16
-            text renpy.translate_string(_("Сытость: {value}%")).format(value=satiety_value(npc_id)) size 36 color "#FFD992"
-            $ auto = squad_auto_feed.get(npc_id,True)
-            textbutton (_("Платный завтрак ✓") if auto else _("Платный завтрак выключен")) style "modal_button" action SetDict(squad_auto_feed,npc_id,not auto)
-            text _("Утром до 100% · 1 монета за каждые 10% из кошелька Найры") size 26
-            text _("Ниже 20% сытости спутница сама возьмёт самую сытную еду из сумки вместо платного завтрака.") size 27 color "#FFD992"
+            text renpy.translate_string(_("Общая сытость: {value}%")).format(value=satiety_value(npc_id)) size 36 color "#FFD992"
+            text _("Сытость общая для отряда. Бонусы блюда получит выбранный герой.") size 27 color "#FFD992"
             $ active_food = ", ".join("{} +{}".format(renpy.translate_string(label), meal_effects(npc_id)[key]) for key, label in food_bonus_labels if key in meal_effects(npc_id))
             viewport:
                 xysize (1004, 375)

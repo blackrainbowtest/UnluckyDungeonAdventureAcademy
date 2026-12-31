@@ -23,7 +23,7 @@ default squad_expedition_vitals = {}
 init python:
     def squad_recruits():
         return [npc_id for npc_id in squad_roles
-                if (npc_id in chapter_invited if npc_id in ("riot","lirissa") else
+                if not companion_busy(npc_id) and (npc_id in chapter_invited if npc_id in ("riot","lirissa") else
                     nyra_character_has_met(npc_id) and character_friendship(npc_id) >= character_friend_threshold)]
 
     def squad_lock_hint():
@@ -48,8 +48,6 @@ init python:
         if npc_id and npc_id not in squad_members:
             action_cue("join")
         squad_members = tuple(roster)
-        if npc_id and satiety_value(npc_id) < auto_meal_threshold:
-            hungry_waiting.add(npc_id)
         renpy.retain_after_load()
 
     def squad_set_formation(formation):
@@ -114,20 +112,10 @@ init python:
         slots[index] = guest
         return tuple(slots)
 
-default squad_auto_feed = {}
 init python:
-    def squad_meal_price(owner):
-        return max(0,(100-satiety_value(owner)+9)//10)
-
     def squad_daily_care():
+        companion_day_off()
         for owner in companion_progress:
-            if owner in squad_members and not auto_meal(owner) and squad_auto_feed.get(owner,True) and squad_battle is None:
-                price = squad_meal_price(owner)
-                if price and inventory["gold"]>=price:
-                    inventory_spend_gold(price)
-                    satiety_change(owner,100-satiety_value(owner))
-                elif price:
-                    renpy.notify(character_short_name(owner)+_(" — не хватает золота на еду."))
             if owner in squad_expedition_vitals:
                 stats = squad_allied_stats(owner)
                 cap = squad_health_limit(owner,stats)

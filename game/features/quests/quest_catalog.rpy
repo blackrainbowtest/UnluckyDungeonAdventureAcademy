@@ -22,6 +22,14 @@ define quest_objective_labels = {
 # Each objective is (event or live condition, subject ID or None, required amount).
 define quest_definitions = {
     **bus_quests,
+    "companions_apples": dict(title=_("Яблоко для дракона"), category="personal", source="story",
+        hidden=True, story_turn_in=True, waypoint="dormitory_5_kitchen", location="academy_hall",
+        description=_("Испеки яблоко с корицей для спектакля в приюте. Принеси его Аурелии в главный корпус."),
+        objectives=(("deliver","baked_apple",1),), rewards={"xp":18,"friendship":{"aurelia":6}}),
+    "companions_echo": dict(title=_("У сундука есть слух"), category="personal", source="story",
+        hidden=True, story_turn_in=True, waypoint="training_grounds", location="academy_hall",
+        description=_("Открой сундук в Начальной пещере и вернись к Момо в главный корпус. Она ждёт ответа на пари."),
+        objectives=(("chest",None,1),), rewards={"xp":20,"gold":12,"friendship":{"momo":5}}),
     "momo_first_drink": {
         "title": _("Энергетик от Момо"), "description": _("Открой инвентарь, выбери энергетик и выпей его."),
         "category": "lesson", "source": "story", "npc": "momo", "hidden": True,

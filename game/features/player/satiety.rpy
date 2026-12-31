@@ -20,14 +20,15 @@ default nyra_hunger_notice_day = None
 
 init python:
     def satiety_value(character="nyra"):
-        return character_satiety.get(character, satiety_start)
+        return character_satiety.get("nyra", satiety_start)
 
     def satiety_change(character, amount, automatic=True):
+        character = "nyra"
         character_satiety[character] = max(0, min(satiety_max, satiety_value(character) + amount))
 
         if satiety_value(character) >= auto_meal_threshold:
             hungry_waiting.discard(character)
-        elif automatic and amount < 0 and (character == "nyra" or character in squad_members):
+        elif automatic and amount < 0:
             if squad_battle is not None or momo_morning_stage:
                 hungry_waiting.add(character)
             else:
@@ -41,10 +42,7 @@ init python:
 
     def satiety_advance_days(days, in_expedition):
         loss = satiety_expedition_day_loss if in_expedition else satiety_day_loss
-        for character in dict.fromkeys(("nyra",) + tuple(character_satiety) + tuple(squad_members)):
-            if character is not None:
-                satiety_change(character, -loss * days, automatic=False)
-
+        satiety_change("nyra", -loss * days, automatic=False)
         if not auto_meal("nyra"):
             satiety_notice_hunger()
 
@@ -109,8 +107,6 @@ init python:
         if squad_battle is not None or momo_morning_stage:
             hungry_waiting.add(owner)
             return False
-        if owner != "nyra" and owner not in squad_members:
-            return False
         slots = inventory["slots"]["resources"]
         best = max(((food_satiety_points(stack[0]), inventory_food_quality(stack), i)
                     for i, stack in enumerate(slots) if stack and item_database[stack[0]].get("edible")
@@ -128,10 +124,9 @@ init python:
         return True
 
     def retry_hungry_party():
-        hungry_waiting.intersection_update(("nyra",) + tuple(squad_members))
-        for owner in ("nyra",) + tuple(squad_members):
-            if owner in hungry_waiting:
-                auto_meal(owner)
+        hungry_waiting.intersection_update(("nyra",))
+        if hungry_waiting:
+            auto_meal("nyra")
 
     def hunger_fx(eating=False):
         global next_hunger_sound
@@ -161,7 +156,7 @@ screen party_meal_notice():
             use meal_dialogue
         elif hungry_waiting and renpy.get_screen("hud") and any(stack and food_satiety_points(stack[0]) and not item_database[stack[0]].get("quest_locked") for stack in inventory["slots"]["resources"]):
             timer 0.15 action Function(retry_hungry_party)
-        elif renpy.get_screen("hud") and any(satiety_value(k) < auto_meal_threshold for k in ("nyra",) + tuple(squad_members) if k):
+        elif renpy.get_screen("hud") and satiety_value() < auto_meal_threshold:
             timer 12.0 repeat True action Function(hunger_fx, _update_screens=False)
 
 screen meal_dialogue():

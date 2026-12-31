@@ -147,6 +147,10 @@ label academy_location:
     jump academy_location_story_events
 
 label academy_location_hud:
+    $ companion_day_off()
+    $ companion_notice = companion_encounter(world_state["current_location"])
+    if companion_notice:
+        call companion_visit(companion_notice) from academy_after_companion_visit
     $ poke_enter("academy",world_state["current_location"])
     python:
         for poke_tag in ("director","ironclad","morvel","aurelia_seated"):

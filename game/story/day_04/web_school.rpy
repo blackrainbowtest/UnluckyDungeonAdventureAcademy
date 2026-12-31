@@ -67,7 +67,6 @@ label web_morning:
         window hide
         call screen nyra_inventory(tutorial_food="walnut_porridge")
         window auto
-    $ satiety_change("momo",food_satiety_points("walnut_porridge"))
     show momo eating
     momo "Ты оставила мне самую хрустящую корочку!"
     nyra "Ты же её с краешка ложкой подкапывала. На всю кухню слышно было." id momo_shower_return_50056faf
