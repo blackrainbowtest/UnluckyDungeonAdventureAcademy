@@ -1,5 +1,6 @@
 default starter_cave_state = starter_cave_initial_state()
 default starter_cave_run = None
+default cave_last_easy_opener = None
 default starter_cave_waiting_loot = {}
 
 init python:
@@ -73,10 +74,19 @@ init python:
                      and not (two_bosses and key=="basalt_construct")]
         rooms = {}
         encounters = []
+        if difficulty == 1:
+            available.append("cave_bat")
+            encounters = available[:]
+            renpy.random.shuffle(encounters)
+            if encounters[-1] == cave_last_easy_opener and len(encounters) > 1:
+                other = renpy.random.randrange(len(encounters) - 1)
+                encounters[-1], encounters[other] = encounters[other], encounters[-1]
         for i,cell in enumerate(parents):
             key = names.setdefault(cell,"depth_%d"%i)
             if key in starter_cave_rooms:
                 room = dict(starter_cave_rooms[key])
+                if difficulty == 1 and key == "ore_corridor":
+                    room["enemy"] = encounters.pop()
             elif key=="basalt_hall":
                 room = dict(starter_cave_rooms["guardian_hall"],name=_("Зал базальтового голема"),
                             enemy="basalt_construct", finding="basalt_chest")
@@ -221,7 +231,7 @@ init python:
                 break
 
     def starter_cave_enter(difficulty=1):
-        global starter_cave_run, starter_cave_state
+        global starter_cave_run, starter_cave_state, cave_last_easy_opener
         if (difficulty not in starter_cave_difficulties or not guild_cave_difficulty_allowed(difficulty)
                 or not dungeon_can_enter() or not energy_spend(expedition_cost(difficulty))):
             return False
@@ -231,6 +241,8 @@ init python:
         starter_cave_state = starter_cave_initial_state()
         two_bosses = difficulty > 1 and renpy.random.randrange(100) < starter_cave_two_boss_chance
         rooms = starter_cave_generate_rooms(difficulty, player.get("level", 1), two_bosses)
+        if difficulty == 1:
+            cave_last_easy_opener = rooms["ore_corridor"]["enemy"]
         starter_cave_state.update(difficulty=difficulty, rooms=rooms,
                                   layout=starter_cave_roll_findings(difficulty, rooms))
         # One extra unlocked chest can occupy an otherwise empty ordinary room.
