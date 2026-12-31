@@ -55,8 +55,16 @@ init python:
                 if side>0 and self.total>=self.limit>0:
                     canvas.circle("#80ffad",spell_arc_xy(self.limit/self.total,1),11)
                 xy = spell_arc_xy(min(1.,fraction),side)
-                for r,c in ((26,"#542867"),(22,"#ffdc94"),(17,"#249eea" if side>0 else "#311936"),(8,"#fff9da")):
-                    canvas.circle(c,xy,r)
+                if side < 0:
+                    # Passive indicator, with no draggable thumb.
+                    canvas.line("#fff6cc",pts[max(0,self.risk-1)],xy,16)
+                elif self.total>=self.minimum:
+                    x,y = xy
+                    for radius,color in ((48,"#18204f"),(44,"#ffdc94"),(40,"#096ab8"),(34,"#138fda")):
+                        canvas.circle(color,xy,radius)
+                    for direction in (-1,1):
+                        canvas.lines("#ffffff",False,[(x-17,y+direction*7),
+                            (x,y+direction*22),(x+17,y+direction*7)],6)
             return rv
 
         def event(self,ev,x,y,st):
@@ -64,14 +72,19 @@ init python:
                 return
             drag = getattr(self.battle,"mana_drag",False)
             if ev.type==wheel_pg.MOUSEBUTTONDOWN and ev.button==1:
-                if x<520 or abs(wheel_math.hypot(x-420,y-420)-365)>49:
+                hx,hy = spell_arc_xy(self.mp/max(1,self.total),1)
+                grabbed = wheel_math.hypot(x-hx,y-hy)<=68
+                if not grabbed and (x<520 or not 314<=wheel_math.hypot(x-420,y-420)<=438):
                     return
+                self.battle.mana_offset = y-hy if grabbed else 0
                 self.battle.mana_drag = True
             elif drag and ev.type==wheel_pg.MOUSEBUTTONUP and ev.button==1:
                 self.battle.mana_drag = False
             elif not (drag and ev.type==wheel_pg.MOUSEMOTION):
                 return
-            angle = wheel_math.atan2(420-y,max(1,x-420))
+            # Invert only the vertical component so a straight swipe spans the arc.
+            vertical = (420-y+self.battle.mana_offset)/365.
+            angle = wheel_math.asin(max(-1.,min(1.,vertical)))
             self.battle.charge_mp = max(self.minimum,min(self.total,round(self.total*(.5+angle/2.25))))
             renpy.restart_interaction()
             raise renpy.IgnoreEvent()
@@ -167,6 +180,8 @@ screen spell_wheel(battle,actor,target,back):
                     xalign .5
                     text caption size 26 xalign .5 color combat_gold
                     text value size 39 color tint xalign .5
+                    if sign>0 and total>=minimum:
+                        text _("Тяни вверх или вниз") size 23 textalign .5 xalign .5 color "#c3edff"
         $ page = min(battle.spell_page,max(0,(len(legal)-1)//5))
         $ visible = legal[page*5:page*5+5]
         for n,u in enumerate(visible):
@@ -237,3 +252,5 @@ translate english strings:
     new "Need {} more MP"
     old "Безопасно до {} MP"
     new "Safe up to {} MP"
+    old "Тяни вверх или вниз"
+    new "Drag up or down"
