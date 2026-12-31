@@ -150,6 +150,9 @@ label academy_location_hud:
     if world_state["current_location"] == "academy_hall" and rescue_due:
         call rescue_reunion from academy_rescue_return
     $ companion_day_off()
+    if campus_pending and world_state["current_location"] == "academy_hall" and calendar_elapsed_days() >= campus_pending[1] and not momo_morning_stage and squad_editable():
+        $ companion_last_visit = calendar_elapsed_days()
+        call campus_visit("payoff",campus_pending[0]) from campus_promised_visit
     $ companion_notice = companion_encounter(world_state["current_location"])
     if companion_notice:
         call companion_visit(companion_notice) from academy_after_companion_visit

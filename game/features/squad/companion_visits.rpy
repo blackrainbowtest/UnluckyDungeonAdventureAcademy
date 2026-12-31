@@ -40,6 +40,8 @@ init python:
                 or (web_stage and web_stage != "done")):
             return
         companion_last_visit = today
+        if room == "academy_hall" and campus_pending:
+            return campus_offer()
         if ("embertail" in squad_members and embertail_joined and web_stage == "done"
                 and bus_day != 13 and today-companion_asked.get("duel",-10)>=5 and renpy.random.randrange(100)<20):
             companion_asked["duel"] = today
@@ -52,8 +54,13 @@ init python:
             quest = renpy.random.choice(offers)
             companion_asked[quest] = today
             return ("offer",quest)
+        if room == "academy_hall" and not campus_pending:
+            return campus_offer()
 
 label companion_visit(event):
+    if event[0] in ("payoff","rumour"):
+        call campus_visit(event[0],event[1]) from campus_after_visit
+        return
     window auto
     if event[0] == "invite":
         $ companion_name = character_short_name(event[1])
