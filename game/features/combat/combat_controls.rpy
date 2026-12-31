@@ -232,13 +232,5 @@ screen combat_log_lines(lines):
 screen combat_known_monster_facts(monster_id):
     $ facts = encyclopedia_monsters.get(monster_id, {}).get("facts", {})
     $ revealed = [key for key in encyclopedia_knowledge.get(monster_id, ()) if key in facts and facts[key][1] and (key in ("ice","lightning") or (key=="basic" and monster_id in ("sewer_weaver","vishap","forest_queen","silk_spider","cave_mimic")))]
-    if revealed:
-        viewport:
-            ysize min(185, 66 * len(revealed))
-            mousewheel True
-            draggable True
-            scrollbars "vertical"
-            vbox:
-                spacing 6
-                for fact in revealed:
-                    text encyclopedia_fact_text(monster_id, fact) size 26 color combat_muted substitute False
+    for fact in revealed:
+        text encyclopedia_fact_text(monster_id, fact) size 26 color combat_muted substitute False

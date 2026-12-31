@@ -221,9 +221,10 @@ screen squad_battle_scene(battle):
         $ sprite_order = [unit for unit in ordered_units if unit["key"] != moving]
         if moving:
             $ sprite_order.append(battle.units[moving])
-        $ selected = squad_battle_target(battle) if controlling else None
+        $ inspecting = controlling and battle.menu_group=="inspect"
+        $ selected = inspection_focus(battle) if inspecting else squad_battle_target(battle) if controlling else None
         $ action = battle.target_mode if controlling else None
-        $ legal = battle.targets(action or "normal") if controlling else []
+        $ legal = battle.targets(action or "normal") if controlling and not inspecting else []
         $ forecast = squad_battle_forecast(battle, action, selected)
         $ affected = squad_secondary_targets(battle, acting, selected, action)
         if selected and ((action == "heal" and acting["key"] == "aurelia") or party_support(acting["key"], battle.support_kind(action))):
@@ -233,7 +234,7 @@ screen squad_battle_scene(battle):
         $ shake_field = contact or (visual and visual["impact"] and visual.get("recoil"))
         $ kick = int(visual["shake"]*.55)*(1 if visual["dx"]>=0 else -1) if shake_field else 0
         fixed at (strike_kick(kick) if shake_field else Transform()):
-            for tile in squad_grid_tiles(battle, selected if action else None, affected):
+            for tile in squad_grid_tiles(battle, selected if action or inspecting else None, affected):
                 if tile.accent:
                     add tile pos tile.origin at squad_target_glow
                 else:
@@ -321,66 +322,6 @@ screen squad_battle_scene(battle):
 
         if visual and visual["impact"] and visual.get("ally_hit"):
             add "images/ui/combat/damage_rim.svg" xysize (config.screen_width, config.screen_height) at party_damage_fade
-
-screen squad_battle_details(battle, display):
-    vbox:
-        spacing 9
-        $ role_title = enemy_growth[display["data"]["role"]][0] if display["side"]=="enemy" else growth_roles[member_role(display["key"])][0]
-        if display["side"] == "enemy":
-            $ role_title = "{} · {}".format(renpy.translate_string(role_title), _("Клеток: {}").format(len(squad_cells(display))))
-        hbox:
-            spacing 18
-            use combat_portrait_tile(combat_portrait(display["side"],display["entity"]),display["name"],104)
-            vbox:
-                spacing 8
-                text "{} · {}".format(display["name"],renpy.translate_string(role_title)) size 31 color combat_gold substitute False
-                hbox:
-                    spacing 14
-                    for resource,icon in (("hp","vit"),("mp","mana")):
-                        add combat_symbol("stats",icon) xysize (38,38)
-                        text "{}  {} / {}".format(resource.upper(),display[resource],display["max_"+resource]) size 28 yalign .5 xsize 244 color combat_ink
-        grid 2 3:
-            spacing 12
-            for stat, title in (("atk", _("Атака")), ("def", _("Защита")), ("spd", _("Скорость")),
-                                ("matk", _("Маг. атака")), ("mdef", _("Маг. защита")), ("eva", _("Уклонение"))):
-                $ value = battle.effective_speed(display) if stat == "spd" else battle.stat(display, stat)
-                $ delta = value - display["stats"][stat]
-                hbox:
-                    spacing 10
-                    add combat_symbol("stats",stat) xysize (38,38)
-                    text title size 26 xsize 188 yalign .5 color combat_ink
-                    text (str(value) + (" ({:+})".format(delta) if delta else "")) size 26 xsize 194 yalign .5 color ("#96efba" if delta>0 else "#ff928b" if delta<0 else combat_ink)
-        if display["side"] == "ally":
-            $ hp_gain, mp_gain = battle.turn_recovery(display)
-            text renpy.translate_string(_("От характеристик за ход · +{} HP · +{} MP · Контратака {}%")).format(hp_gain, mp_gain, battle.counter_chance(display)) size 25 color combat_gold
-        $ statuses = combat_statuses(display)
-        null height 12
-        text renpy.translate_string(_("Эффекты · {}")).format(len(statuses)) size 32 color combat_gold
-        if statuses:
-            viewport:
-                ysize min(228,76*len(statuses))
-                mousewheel True
-                draggable True
-                scrollbars "vertical"
-                vbox:
-                    spacing 6
-                    for symbol, caption, duration, positive in statuses:
-                        button:
-                            background Solid("#281b40")
-                            hover_background Solid("#493362")
-                            padding (14,6)
-                            action Show("combat_status_info",symbol=symbol,caption=caption,duration=duration)
-                            hbox:
-                                spacing 16
-                                add combat_symbol("effects",symbol) xysize (56,56)
-                                text caption xsize 626 yalign .5 size 25 color ("#A7F0C4" if positive else "#FFB5AB") substitute False
-                                text ("×{}".format(duration) if duration else "—") yalign .5 size 26 color combat_gold
-            text _("× — осталось ходов носителя") size 23 color combat_muted
-        if display.get("data", {}).get("arm_hp"):
-            $ part = renpy.translate_string(dungeon_part_name(display["data"]))
-            text "{} · {}/{} HP".format(part, display["arm"], display["data"]["arm_hp"]) size 27 color combat_muted
-        if display["side"] == "enemy":
-            use combat_known_monster_facts(display["entity"])
 
 # Дыхание и боковая реакция независимы. Компенсация нижнего поля
 # сохраняет высоту опоры даже у спрайтов с прозрачным отступом.
@@ -471,13 +412,15 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
     $ moving = visual and visual["actor"] == key and visual["approach"]
     $ select_pulse = controlling and battle.selection and battle.selection[0] == key
     $ shade = 1.0 if (living or impact and before_hp) else battle_visual_style["fallen_alpha"]
+    if controlling and battle.menu_group=="inspect" and not selected:
+        $ shade *= .36
     if controlling and battle.menu_group == "attack" and battle.target_mode and unit["side"]=="enemy" and not selected and not affected:
         $ shade *= .56
     $ art = Transform(sprite, xysize=sprite_size, fit="contain", alpha=shade) if sprite else Text(unit["name"][:2].upper(), size=52, color=combat_gold, outlines=[(4, "#21152B", 0, 0)], substitute=False)
 
     if sprite:
         $ art = squad_mask_art(art, unit, visual, living)
-    $ streams = squad_visible_streams(unit, visual) if living else ()
+    $ streams = squad_visible_streams(unit, visual) if living and not (controlling and battle.menu_group=="inspect" and not selected) else ()
     if streams:
         $ stream_size = (sprite_size[0], round(min(sprite_size) * .82))
         $ stream_base = sprite_y - y + round(min(sprite_size) * .035)
@@ -765,8 +708,10 @@ screen squad_battle_controls(battle):
         else:
             use radial_commands_bar(battle, actor, reset_action, close_panel)
 
-        if menu_group and menu_group not in ("attack", "defense", "skills") and menu_group not in radial_options:
-            $ panel_width = 1000 if menu_group in ("inspect", "log") else 1480 if menu_group=="spells" else 1160
+        if menu_group=="inspect":
+            use squad_inspection(battle,close_panel)
+        elif menu_group and menu_group not in ("attack", "defense", "skills") and menu_group not in radial_options:
+            $ panel_width = 1000 if menu_group=="log" else 1480 if menu_group=="spells" else 1160
             if selected_action and menu_group=="spells":
                 $ panel_width = max(panel_width, min(2000, 100 + 236 * len(battle.targets(selected_action))))
             $ enemy_aim = selected_action and target and target["side"] == "enemy"
@@ -781,17 +726,7 @@ screen squad_battle_controls(battle):
                 vbox:
                     xfill True
                     spacing 12
-                    if menu_group == "inspect":
-                        $ inspected = battle.inspected_unit(battle.inspection_side)
-                        hbox:
-                            spacing 15
-                            $ candidates = battle.living()
-                            $ chosen_index = candidates.index(inspected) if inspected in candidates else 0
-                            textbutton "◀" style "inventory_tab_button" xysize (90,70) action Function(squad_select_on_field,battle,candidates[chosen_index-1]["key"],False)
-                            text renpy.translate_string(_("Осмотр · {} / {}")).format(chosen_index+1,len(candidates)) size 33 color combat_gold yalign .5 xsize 680 textalign .5
-                            textbutton "▶" style "inventory_tab_button" xysize (90,70) action Function(squad_select_on_field,battle,candidates[(chosen_index+1)%len(candidates)]["key"],False)
-                        use squad_battle_details(battle, inspected)
-                    elif menu_group=="spells":
+                    if menu_group=="spells":
                         use spell_menu(battle,actor)
                     elif menu_group == "log":
                         use combat_log_lines(battle.journal)

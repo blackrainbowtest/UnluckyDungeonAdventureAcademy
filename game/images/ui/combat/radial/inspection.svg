@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="980" viewBox="0 0 1120 980">
+<defs>
+<linearGradient id="silver" x1="0" y1="0" x2="34%" y2="100%">
+<stop stop-color="#fffaff"/><stop offset=".12" stop-color="#a69ab2"/><stop offset=".27" stop-color="#eee8fa"/><stop offset=".45" stop-color="#76677f"/><stop offset=".7" stop-color="#d4c6df"/><stop offset=".88" stop-color="#887d93"/><stop offset="1" stop-color="#f7eaff"/>
+</linearGradient>
+<linearGradient id="enamel" x2="0%" y2="100%"><stop stop-color="#48234f"/><stop offset=".18" stop-color="#23162f"/><stop offset=".66" stop-color="#161022"/><stop offset="1" stop-color="#301837"/></linearGradient>
+<linearGradient id="gold"><stop stop-color="#b16326"/><stop offset=".44" stop-color="#fff4ae"/><stop offset="1" stop-color="#c17a32"/></linearGradient>
+</defs>
+<path d="M74 14H1046L1106 74V872L1046 932H74L14 872V74Z" fill="url(#enamel)" stroke="#0a0516" stroke-width="24"/>
+<path d="M74 14H1046L1106 74V872L1046 932H74L14 872V74Z" fill="none" stroke="url(#silver)" stroke-width="13"/>
+<path d="M80 29H1040L1091 80V866L1040 917H80L29 866V80Z" fill="none" stroke="#9583a4" stroke-width="3"/>
+<path d="M89 37H1031M37 94V840M1083 94V840M89 909H1031" stroke="#59465e" stroke-width="2"/>
+<path d="M55 152H1065M55 361H1065" stroke="#8f7e9d" stroke-width="2"/>
+<path d="M402 923L503 909 560 882 617 909 718 923 610 931 560 967 510 931Z" fill="#21122e" stroke="url(#silver)" stroke-width="5"/>
+<path d="M560 871L608 920 560 974 512 920Z" stroke="#572c14" stroke-width="3" fill="url(#gold)"/>
+<path d="M560 883L596 920 560 960 524 920Z" stroke="#39124d" stroke-width="4" fill="#942bea"/>
+<path d="M560 885L559 920 525 920Z" fill="#edbaff"/><path d="M560 885L559 920 595 920Z" fill="#b96aff"/><path d="M560 957L559 920 595 920Z" fill="#520c91"/><path d="M560 901L577 920 560 939 543 920Z" fill="#c77fff"/>
+</svg>
