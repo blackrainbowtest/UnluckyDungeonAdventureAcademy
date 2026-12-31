@@ -96,6 +96,7 @@ label chapter1_cg(shot):
     if shot == "d14_flight" and bus_flags.get("ending") != "flight":
         return
     if shot == "d01_arrival" or renpy.loadable("images/cg/chapter1/" + shot + ".webp"):
+        $ campus_album.setdefault(shot,calendar_elapsed_days()+1)
         $ renpy.show_screen("c7_picture", shot, _transient=True)
         $ renpy.pause(4.0)
     return

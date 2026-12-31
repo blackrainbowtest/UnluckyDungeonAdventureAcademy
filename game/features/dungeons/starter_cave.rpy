@@ -297,6 +297,7 @@ init python:
                 if starter_cave_difficulty() == 2:
                     starter_cave_medium_cleared = True
                 if starter_cave_difficulty() not in first_cave_clears:
+                    remember_trophy("iron_ore",squad_members)
                     first_cave_clears.add(starter_cave_difficulty())
                     inventory_gain_gold(20*starter_cave_difficulty())
                     renpy.notify(_("Первая зачистка! Золото получено."))

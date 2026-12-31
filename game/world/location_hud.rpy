@@ -14,6 +14,7 @@ init python:
         if location == "dormitory_5" and player.get("room_access"):
             activities.extend((
                 ("room_storage", _("Склад"), Show("bedroom_storage")),
+                ("room_trophies", _("Трофеи и альбом"), Show("bedroom_keepsakes")),
                 ("room_bed", _("Кровать"), Jump("academy_room_rest")),
                 ("room_computer", _("Компьютер"), Show("nyra_computer_desktop")),
                 ("room_bookshelf", _("Книжная полка"), Jump("room_books")),
@@ -132,6 +133,8 @@ init python:
 
 screen academy_activity_buttons(guests):
     $ location = world_state["current_location"]
+    if location=="dormitory_5" and player.get("room_access") and not momo_morning_stage:
+        use keepsake_decor
     $ period = game_calendar["time_of_day"]
     $ touch = renpy.variant("touch")
     $ travel_width = 710 if touch else 620
@@ -180,7 +183,7 @@ screen academy_activity_buttons(guests):
 
 screen academy_interaction_tile(button_id, title, activity, size, guided=False, icon_id=None, show_lock=False):
     $ art_id = "academy_order" if button_id == "academy_route_order" else (icon_id or button_id)
-    $ art_id = {"campus_board":"guild_board","silk_trade":"guild_board","ironclad_visit": "ironclad_talk", "shelter_visit":"guild_board", "shelter_grave":"guild_stop_forest"}.get(art_id, art_id)
+    $ art_id = {"room_trophies":"room_bookshelf","campus_board":"guild_board","silk_trade":"guild_board","ironclad_visit": "ironclad_talk", "shelter_visit":"guild_board", "shelter_grave":"guild_stop_forest"}.get(art_id, art_id)
     $ path = "images/ui/hud/hud_icon_contacts.webp" if button_id == "after_class" else action_icon_path(art_id)
     $ label = renpy.translate_string(title)
     $ tile_frame = nyra_creation_art + "portraits/slot_empty.webp"
