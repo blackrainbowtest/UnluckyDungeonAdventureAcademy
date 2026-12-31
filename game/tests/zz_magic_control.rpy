@@ -36,6 +36,8 @@ testcase spell_wheel_charge:
     assert eval squad_battle.school=="fire"
     click pos (770,468)
     assert eval squad_battle.target_mode=="spell"
+    click pos (927,1011)
+    assert eval squad_battle.charge_mp==spell_details(squad_battle.units["nyra"],"fire",0)[0]
     drag pos (1135,682) to pos (1034,429) steps 5
     pause .5
     assert eval squad_battle.charge_mp==42

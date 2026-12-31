@@ -43,11 +43,15 @@ init python:
                     if side<0:
                         rgb = (min(255,74+4*k),min(232,366-3*k),92)
                         color = tuple(round(c*(1 if k<self.risk else .46)) for c in rgb)
-                    elif k*self.total < self.minimum*100:
+                    elif self.total < self.minimum:
                         color = "#514363"
                     else:
                         color = "#70dcff" if k<100*fraction else "#364778"
                     canvas.line(color,pts[k],pts[k+1],14)
+                if side>0 and self.total>=self.minimum>0:
+                    x,y = spell_arc_xy(self.minimum/self.total,1)
+                    tip = (x+round((x-420)*.058),y+round((y-420)*.058))
+                    canvas.line("#fff5ce",(x,y),tip,5)
                 if side>0 and self.total>=self.limit>0:
                     canvas.circle("#80ffad",spell_arc_xy(self.limit/self.total,1),11)
                 xy = spell_arc_xy(min(1.,fraction),side)
