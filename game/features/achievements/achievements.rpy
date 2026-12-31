@@ -40,7 +40,7 @@ init -1 python:
         return nyra_boss_victories() + nyra_adventure_stats.get("bosses_in_unfinished_battles", 0)
 
     def achievement_mastered_recipes():
-        return sum(craft_auto(dish) for dish in kitchen_recipe_successes)
+        return sum(craft_stars(dish) >= 5 for dish in kitchen_recipe_successes)
 
     def achievement_lessons():
         return sum(kind == "lesson" for kind, subject, event_id in quest_seen_events)

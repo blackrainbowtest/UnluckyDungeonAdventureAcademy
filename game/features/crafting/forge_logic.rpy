@@ -144,7 +144,7 @@ init python:
 
     def forge_begin(item_id, repair_serial, materials, fuel_count, automatic=False):
         global craft_transaction,craft_result
-        if repair_serial is not None or (automatic and not craft_auto(item_id)):
+        if repair_serial is not None or (automatic and not craft_auto_ready(item_id)):
             return None
         problem = forge_start_problem(item_id,None,materials,fuel_count)
         if problem:
@@ -185,6 +185,10 @@ init python:
         if not old and inventory_occupied("equipment")>=inventory_capacity("equipment"):
             return _("В сумке нет места для готового предмета.")
         fee = item_database[key].get("forge_fee",0)
+        if getattr(job,"automatic",False):
+            if not craft_auto_ready(key) or q <= 30:
+                return _("Условия изменились. Расходы отменены.")
+            fee += craft_auto_fee
         if plan and (inventory["gold"]<fee or not energy_can_spend(plan["energy"]) or game_calendar["hour"]+plan["hours"]>=24 or
                      any(inventory_count(k)<n for k,n in job.reserved.items())):
             return _("Условия изменились. Расходы отменены.")
@@ -289,7 +293,7 @@ init python:
         if alchemy_missing_tools(item_id):
             renpy.notify(_("Сначала купи инструменты у Морвель."))
             return False
-        if automatic and not craft_auto(item_id):
+        if automatic and not craft_auto_ready(item_id):
             return
         ingredients = alchemy_recipes[item_id]
         slots = inventory["slots"]["resources"]
@@ -307,6 +311,8 @@ init python:
             slots[:] = before
             renpy.notify(_("В сумке нет места для результата."))
             return
+        if automatic:
+            inventory_spend_gold(craft_auto_fee)
         forge_fx("brew")
         stage = craft_stage(score,True,errors)
         xp = craft_record("alchemy",item_id,stage["score"],automatic,difficulty=1.25 if item_id in alchemy_variants else 1.)

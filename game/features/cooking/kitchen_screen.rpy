@@ -93,7 +93,7 @@ screen kitchen_workspace(initial_dish):
                     SetScreenVariable("purchase", (None, (available, unavailable, cost))), bool(available) and not unavailable)
                 use kitchen_action("breakfast_cook", _("Приготовить"), None, Return(("cook", dish)), ready)
                 if craft_auto(dish):
-                    use kitchen_action("kitchen_auto", _("Автоготовка"), None, Return(("auto", dish)), ready)
+                    use kitchen_action("kitchen_auto", _("Авто · [craft_auto_fee] зол."), None, Return(("auto", dish)), ready and craft_auto_ready(dish))
         else:
             $ ingredient, (units, rejected, total) = purchase
             $ prices = {item_id: market_stock["academy"]["rows"][item_id]["price"] for item_id in units}

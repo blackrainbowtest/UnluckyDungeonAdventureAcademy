@@ -201,6 +201,8 @@ init python:
         if not dish:
             return False
 
+        if automatic and (not craft_auto_ready(dish) or quality <= 30):
+            return False
         if quality>30 and not automatic:
             quality = min(100,quality+equipment_bonus("cooking_bonus"))
         if quality <= 30:
@@ -216,6 +218,8 @@ init python:
             resource_slots[:] = previous_slots
             return False
         day_02_breakfast_slots = (None,) * len(day_02_breakfast_slots)
+        if automatic:
+            inventory_spend_gold(craft_auto_fee)
         game_fx("cook")
         if dish != "spoiled_food":
             if not kitchen_knows_recipe(dish):

@@ -146,10 +146,10 @@ screen forge_work_details(bench):
             text _("Отмена без затрат. При качестве до 30% материалы сгорают, основа остаётся.") size 28 color "#FFC1CF"
             if craft_auto(item_id):
                 $ predict = craft_predict(item_id)
-                textbutton _("Автоматически · [predict]%"):
+                textbutton _("Авто · [predict]% · +[craft_auto_fee] зол."):
                     style "modal_action_button"
                     xsize 760
-                    sensitive (not problem)
+                    sensitive (not problem and craft_auto_ready(item_id))
                     action Return((item_id,None,tuple(bench["materials"]),bench["fuel"],True))
             if base:
                 $ base_serial = forge_available_base(base)
@@ -526,7 +526,7 @@ screen academy_alchemy_bench():
                         spacing 18
                         textbutton _("Начертить знак") id ("alchemy_brew_"+recipe) style "modal_primary_button" sensitive ready action Show("alchemy_drawing",potion=recipe)
                         if craft_auto(recipe):
-                            textbutton _("Автоматически") style "modal_action_button" sensitive ready action Function(alchemy_auto_brew,recipe)
+                            textbutton _("Авто · [craft_auto_fee] зол.") style "modal_action_button" sensitive (ready and craft_auto_ready(recipe)) action Function(alchemy_auto_brew,recipe)
                 else:
                     $ experiment = next((k for k,v in alchemy_recipes.items() if sorted(v)==sorted((i,portions) for i in mixture)),None)
                     text _("Подбери состав и число порций каждого ингредиента.") size 35 color "#FFF1DA"

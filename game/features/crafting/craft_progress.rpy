@@ -1,3 +1,4 @@
+define craft_auto_fee = 2
 default craft_mastery = {}
 default craft_successes = {}
 default craft_history = {}
@@ -51,7 +52,12 @@ init python:
         return kitchen_mastery(key) if key in kitchen_recipes else sum(craft_successes.get(key,0)>=n for n in craft_star_counts)
 
     def craft_auto(key):
-        return craft_stars(key)>=5
+        # Counts are recorded only after a product is delivered, including grades below 60.
+        return craft_counts.get(key,0) > 0 or craft_stars(key) > 0
+
+    def craft_auto_ready(key):
+        fee = item_database.get(key,{}).get("forge_fee",0) if key in forge_recipes else 0
+        return craft_auto(key) and inventory["gold"] >= fee + craft_auto_fee
 
     def craft_predict(key):
         values = sorted(craft_history.get(key,())) or [60]
@@ -87,3 +93,9 @@ init python:
 
     def craft_grade(q):
         return (_("Низкое"),_("Стандартное"),_("Хорошее"),_("Отличное"),_("Превосходное"),_("Шедевр"))[sum(q>=n for n in (30,60,80,95,100))]
+
+translate english strings:
+    old "Авто · [craft_auto_fee] зол."
+    new "Auto · [craft_auto_fee] gold"
+    old "Авто · [predict]% · +[craft_auto_fee] зол."
+    new "Auto · [predict]% · +[craft_auto_fee] gold"

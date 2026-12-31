@@ -20,7 +20,9 @@ label kitchen_finish_attempt(dish, automatic=False, use_recipe=True):
     $ kitchen_preparation = KitchenPreparation(dish, use_recipe)
     if dish == "spoiled_food":
         $ kitchen_result_quality = 0
-    elif automatic and craft_auto(dish):
+    elif automatic:
+        if not craft_auto_ready(dish):
+            return
         $ kitchen_result_quality = craft_predict(dish)
     else:
         $ kitchen_timing_session = KitchenTiming(dish=dish)
