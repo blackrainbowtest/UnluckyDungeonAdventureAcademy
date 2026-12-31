@@ -13,7 +13,7 @@ init python:
             stats[primary] += 3 + (level - 1) // 2
             if primary != "atk":
                 stats["atk"] += 3
-        stats["matk" if role == "mage" else "atk"] += 2 * tier
+        stats["matk" if role in ("mage","paladin") else "atk"] += 2 * tier
         stats["def"] += tier
         return stats
 
@@ -34,7 +34,7 @@ init python:
         crit = min(100,max(0,gear.get("critical_chance",0))) / 100.
         physical = (1-miss/100.) * (hit + crit * (hit*(.5+gear.get("critical_damage",0)/100.)+1))
         spell = dungeon_attack_values("spell", *args)[0]
-        cost, power = (spell_costs[0],spell_power[0]+10) if reference else spell_details(
+        cost, power = (spell_costs[0],round((spell_power[0]+10)*spell_role_factor(owner))) if reference else spell_details(
             dict(key=owner,side="ally"),magic_type(owner),0)
         casts = min(4,max(0,mp)//max(1,cost))
         magical = max(1,round(spell*power/100.))

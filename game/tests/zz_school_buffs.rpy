@@ -88,3 +88,46 @@ init python:
 testcase spell_budget_check:
     run Function(check_school_buffs)
     run Function(check_spell_budget)
+
+init python:
+    def check_caster_profiles():
+        b = SquadCombat("slime",None,1,None,(),roster=())
+        b.actor = "nyra"
+        a,enemy = b.units["nyra"],b.units["enemy_0"]
+        enemy["stats"]["mdef"] = 0
+        original = player["role"]
+        results = {}
+        try:
+            for role in ("fighter","mage"):
+                player["role"] = role
+                a["stats"] = role_stats(role,1)
+                a["mp"] = a["max_mp"] = 50
+                b.school,b.spell_index = "fire",0
+                hits = []
+                for mp in (8,23,50):
+                    b.charge_mp = mp
+                    hits.append(b.ally_attack_values(a,enemy,"spell")[0])
+                b.school,b.spell_index = "dark",8
+                b.charge_mp = 23
+                buff = spell_blessing(b,a,"atk")
+                results[role] = hits,buff
+                print("CasterBalance",role,hits,buff)
+            physical,magical = results["fighter"][0],results["mage"][0]
+            assert magical[-1]>=2*physical[-1]
+            assert magical[-1]-magical[0]>=2*(physical[-1]-physical[0])
+            assert results["mage"][1][0]>results["fighter"][1][0]
+        finally:
+            player["role"] = original
+        assert member_role("aurelia")=="paladin"
+        first,last = role_stats("paladin"),role_stats("paladin",10)
+        assert all(last[k]-first[k]==9 for k in ("def","mdef","matk"))
+        assert sum(last.values())==sum(role_stats("mage",10).values())
+        assert spell_role_factor("aurelia","ward")>spell_role_factor("lirissa","ward")
+        assert spell_role_factor("aurelia","attack")<spell_role_factor("lirissa","attack")
+        assert spell_efficiency("aurelia",[0,0,0,10],"ward")>spell_efficiency("aurelia",[0,0,0,0],"ward")
+        assert spell_efficiency("momo",[0,0,0,0],"attack")==1.
+
+testcase caster_profiles:
+    run Function(check_caster_profiles)
+    run Function(check_school_buffs)
+    run Function(check_spell_budget)

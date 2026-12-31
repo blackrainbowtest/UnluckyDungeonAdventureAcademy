@@ -478,7 +478,7 @@ screen growth_body(owner,open_skills=False):
                             spacing 24
                             textbutton _("Сделать основной") style "modal_button" sensitive (can_edit and school!=magic_type(owner)) action Function(change_focus,owner,school)
                             text renpy.translate_string(_("Основная школа — {}   |   3 героя одной школы дают +20% силы её заклинаниям")).format(arcana[magic_type(owner)][0]) size 26 yalign .5 color "#ffe8ae"
-                        text _("Магия и навыки используют общие очки. Уровень заклинания даёт +8 п.п. силы.") size 26
+                        text _("Общие очки с навыками · +8 п.п. базовой силы за ранг до бонуса класса.") size 26
                         for i,name in enumerate(arcana[school][2]):
                             $ key = spell_key(owner,school,i)
                             $ rank = spell_rank(owner,school,i)+draft.get(key,0)
@@ -486,8 +486,8 @@ screen growth_body(owner,open_skills=False):
                                 spacing 18
                                 use school_badge(school)
                                 text name size 32 xsize 410 yalign .5
-                                $ mana_cost, strength = spell_details(dict(side="ally",key=owner),school,i)
-                                text "{} MP · {}".format(mana_cost,spell_summary(school,i,strength+8*draft.get(key,0),owner)) size 25 xsize 798 yalign .5
+                                $ mana_cost, strength = spell_details(dict(side="ally",key=owner),school,i,draft.get(key,0))
+                                text "{} MP · {}".format(mana_cost,spell_summary(school,i,strength,owner)) size 25 xsize 798 yalign .5
                                 use growth_controls(owner,draft,key,can_edit,skill_left>0 and rank<=growth_skill_cap,rank)
                     elif skills_tab:
                         text _("Очко даёт +2 п.п. к шансу. Практика тоже повышает шанс. Действует выбранный талант.") size 29 color "#DDBBFA" xmaximum 1680
@@ -585,3 +585,8 @@ screen formation_list(view):
             spacing 18
             for key,(title,positions) in squad_formations.items():
                 textbutton title style "modal_button" xysize (850,106) action [SetDict(view,"previous",squad_formation),Function(squad_set_formation,key),Hide("formation_list")]
+
+
+translate english strings:
+    old "Общие очки с навыками · +8 п.п. базовой силы за ранг до бонуса класса."
+    new "Shared skill points · +8 base power points per rank before class bonuses."

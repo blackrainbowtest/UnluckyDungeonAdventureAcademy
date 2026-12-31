@@ -4,10 +4,11 @@ define catchup_cap = 100
 define growth_roles = {
     "fighter": (_("Физический боец"), "atk", "spd", "vit", 3),
     "mage": (_("Боевой маг"), "matk", "mana", "mdef", 3),
+    "paladin": (_("Паладин"), "matk", "def", "mdef", 3),
     "tank": (_("Танк"), "def", "vit", "mdef", 3),
     "duelist": (_("Дуэлянт"), "atk", "spd", "eva", 5),
 }
-define companion_roles = {"riot":"duelist", "lirissa":"mage", "momo":"duelist", "aurelia":"mage", "ironclad":"tank", "embertail":"fighter"}
+define companion_roles = {"riot":"duelist", "lirissa":"mage", "momo":"duelist", "aurelia":"paladin", "ironclad":"tank", "embertail":"fighter"}
 define growth_initial = (4, 2, 1)
 define growth_skill_cap = 20
 default companion_progress = {key:dict(level=1, exp=0, free_points=6, assigned={}) for key in companion_roles}
@@ -25,6 +26,13 @@ init python:
         title,primary,secondary,third,interval = growth_roles[role]
         stats = {key:5 for key,label in nyra_stat_labels}
         gains = level-1
+        if role=="paladin":
+            # Same total growth per level as the other roles, split across both defences.
+            stats["matk"] += 2+gains
+            stats["def"] += 2+gains
+            stats["mdef"] += 1+gains
+            stats["mana"] += 2+gains//interval
+            return stats
         stats[primary] += growth_initial[0]+2*gains
         stats[secondary] += growth_initial[1]+gains
         stats[third] += growth_initial[2]+gains//interval
@@ -32,13 +40,15 @@ init python:
 
     def role_summary(role):
         title,a,b,c,period = growth_roles[role]
+        if role=="paladin":
+            return renpy.translate_string(_("Маг. атака и обе защиты +1 за ур. · запас магии +1 каждые 3 ур."))
         labels = dict(nyra_stat_labels)
         return renpy.translate_string(_("{a} +2 · {b} +1 · {c} +1 каждые {n} ур.")).format(
             a=renpy.translate_string(labels[a]), b=renpy.translate_string(labels[b]),
             c=renpy.translate_string(labels[c]), n=period)
 
     def creation_role(role):
-        if role not in growth_roles or role=="duelist" or player["level"]!=1:
+        if role not in ("fighter","mage","tank") or player["level"]!=1:
             return
         before = role_stats(player["role"])
         for key,value in role_stats(role).items():
@@ -207,3 +217,8 @@ init python:
         if key=="mana":
             return result(_("Макс. MP"),lambda s:squad_mana_limit(owner,before)+(s[key]-before[key])*(4 if owner=="nyra" else 5))
         return result(_("Предел MP"),lambda s:safe_spell_mp(s["control"],s["matk"],s["mana"],1,True,owner))
+
+
+translate english strings:
+    old "Маг. атака и обе защиты +1 за ур. · запас магии +1 каждые 3 ур."
+    new "Magic attack and both defenses +1 per level · mana +1 every 3 levels"

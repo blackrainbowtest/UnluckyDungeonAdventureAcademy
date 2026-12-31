@@ -20,7 +20,7 @@ init python:
         # Work in half-points and round down after affinity and again after the class bonus.
         half_points = 2 * control + 4 * matk + mana + 4 * rank
         limit = max(0, half_points * (6 if native else 5) // 10)
-        return limit*6//5 if owner and member_role(owner)=="mage" else limit
+        return limit*6//5 if owner and member_role(owner) in ("mage","paladin") else limit
 
     def magic_type(owner):
         return arcana_focus.get(owner,arcana_native.get(owner,"wind"))
@@ -37,10 +37,18 @@ init python:
     def resonance(roster,school):
         return sum(magic_type(k)==school for k in ("nyra",)+tuple(roster) if k)>=3
 
-    def spell_details(actor,school,index):
+    def spell_role_factor(owner,profile="attack"):
+        role = member_role(owner)
+        if role=="paladin":
+            return 1.65 if profile in ("ward","healing") else 1.4 if profile=="bless" else 1.15
+        return 1.5 if role=="mage" else 1.
+
+    def spell_details(actor,school,index,pending=0):
         native = magic_type(actor["key"])==school
         cost = aw_mana(actor,spell_costs[index]+(0 if native else 2))
-        power = spell_power[index]+8*(spell_rank(actor["key"],school,index)-1)+(10 if native else 0)
+        power = spell_power[index]+8*(spell_rank(actor["key"],school,index)+pending-1)+(10 if native else 0)
+        if spell_support(school,index) is None:
+            power = round(power*spell_role_factor(actor["key"]))
         return cost,power
 
     def change_focus(owner,school):

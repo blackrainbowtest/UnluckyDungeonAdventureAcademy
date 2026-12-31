@@ -93,7 +93,30 @@ define spell_stat_prices = {
     "mdef": (2.5,26), "spd": (4.,12), "eva": (3.5,18),
 }
 
+# Relative value of matk, control, mana and mdef for each use of extra MP.
+define spell_investment = {
+    "attack":  (55,25,15, 5),
+    "curse":   (30,50,10,10),
+    "bless":   (40,35,15,10),
+    "healing": (40,15,35,10),
+    "ward":    (15,30,10,45),
+}
+
 init python:
+    def spell_mastery(battle,actor,kind):
+        # A temporary blessing must not recursively improve its own replacement.
+        values = []
+        for key in ("matk","control","mana","mdef"):
+            value = battle.stat(actor,key)
+            if key == kind:
+                value -= actor.get("blessings",{}).get(key,(0,0))[0]
+            values.append(max(0,value-5))
+        return values
+
+    def spell_efficiency(owner,values,profile):
+        weight = sum(n*w for n,w in zip(values,spell_investment[profile]))/100.
+        return spell_role_factor(owner,profile)+.75*weight/(weight+9.)
+
     def spell_budget(battle,actor):
         school = battle.school or magic_type(actor["key"])
         index = battle.spell_index
@@ -104,13 +127,27 @@ init python:
         gain = effective_mp(mp,limit)-effective_mp(minimum,limit)
         # Risk can only recover a fraction of the loss from overcharging.
         gain += .4*(mp-minimum-gain)*risk/100.
+        kind = spell_support(school,index)
+        values = spell_mastery(battle,actor,kind)
+        if kind is None:
+            profile = "attack"
+        elif kind in ("barrier","def","mdef"):
+            profile = "ward"
+        elif kind in spell_buff_stats:
+            profile = "bless"
+        else:
+            profile = "healing"
+        efficiency = spell_efficiency(actor["key"],values,profile)
+        effect_efficiency = spell_efficiency(actor["key"],values,"curse") if kind is None else efficiency
         magic = battle.stat(actor,"matk")
-        if spell_support(school,index)=="matk":
+        if kind=="matk":
             magic -= actor.get("blessings",{}).get("matk",(0,0))[0]
         scale = (8+1.5*magic)*(1.2 if resonance(battle.roster,school) else 1.)
         base = scale*potency/100.
-        extra = gain*2*potency/100.
-        return mp, potency+round(3*gain), limit, risk, base, extra
+        # Offensive potency already contains the class multiplier for damage.
+        raw_power = potency if kind else potency/spell_role_factor(actor["key"])
+        extra = gain*2*raw_power/100.*effect_efficiency
+        return mp, potency+round(3*gain*efficiency), limit, risk, base, extra
 
     def spell_blessing(battle,actor,kind):
         base,extra = spell_budget(battle,actor)[4:]
@@ -121,7 +158,7 @@ init python:
     def spell_affliction(battle,actor,target):
         school = battle.school or magic_type(actor["key"])
         effect = arcana[school][1]
-        base,extra = spell_budget(battle,actor)[4:]
+        extra = spell_budget(battle,actor)[5]
         data = target["data"]
         control = effect in ("daze","shock","blind")
         boss = data.get("boss") or target["entity"] in ("stone_guardian","vishap","forest_queen")

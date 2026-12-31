@@ -3,7 +3,7 @@ define 25 squad_roles = {
     "lirissa": (_("Маг льда"), character_sprite("lirissa"), ("matk","mana","mdef","spd")),
     "embertail": (_("Огненная мечница"), character_sprite("embertail"), ("atk", "spd", "vit", "matk")),
     "momo": (_("Боец ближнего боя"), character_sprite("momo"), ("atk", "spd", "eva", "vit")),
-    "aurelia": (_("Паладин"), character_sprite("aurelia"), ("matk", "mana", "mdef", "spd")),
+    "aurelia": (_("Паладин"), character_sprite("aurelia"), ("matk", "def", "mdef", "mana")),
     "ironclad": (_("Воин-кузнец"), character_sprite("ironclad"), ("def", "vit", "mdef", "atk")),
 }
 define squad_lines = (_("Передний ряд"), _("Средний ряд"), _("Задний ряд"))
