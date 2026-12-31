@@ -20,7 +20,10 @@ screen radial_commands_bar(battle, actor, reset_action, close_panel):
     $ group = battle.menu_group
     if group in radial_options:
         dismiss action close_panel
-    for name, cx, caption, pool, children in radial_commands:
+    $ radial_touch = renpy.variant("touch")
+    $ radial_size = (282,282) if radial_touch else (252,252)
+    for name, base_x, caption, pool, children in radial_commands:
+        $ cx = int(2320 + (base_x - 2320) * 1.10) if radial_touch else base_x
         $ active = group == name or group in children
         $ enabled = (pool is None or battle.actions_left(pool) > 0) and not (name == "arcane" and "shock" in actor["effects"])
         $ choose = Return(("end_turn", None, False)) if name == "end_turn" else close_panel if active else reset_action + [SetField(battle,"menu_group",name)]
@@ -31,9 +34,9 @@ screen radial_commands_bar(battle, actor, reset_action, close_panel):
         imagebutton:
             id ("squad_end_turn" if name=="end_turn" else "squad_menu_"+name)
             pos (cx, 1252) anchor (.5,.5)
-            idle Transform(art, xysize=(252,252))
-            hover Transform(art, xysize=(252,252), matrixcolor=BrightnessMatrix(.14))
-            insensitive Transform(art, xysize=(252,252), matrixcolor=SaturationMatrix(.12), alpha=.52)
+            idle Transform(art, xysize=radial_size)
+            hover Transform(art, xysize=radial_size, matrixcolor=BrightnessMatrix(.14))
+            insensitive Transform(art, xysize=radial_size, matrixcolor=SaturationMatrix(.12), alpha=.52)
             focus_mask True
             alt caption
             tooltip caption
@@ -42,7 +45,7 @@ screen radial_commands_bar(battle, actor, reset_action, close_panel):
         if group == name and name in radial_options:
             fixed:
                 at radial_open
-                pos (cx-238, 920)
+                pos (cx-238, 892 if radial_touch else 920)
                 xysize (476,206)
                 for side, option in enumerate(radial_options[name]):
                     $ destination, label_text, icon = option
