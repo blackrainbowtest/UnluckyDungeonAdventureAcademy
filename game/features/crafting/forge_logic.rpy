@@ -61,23 +61,8 @@ init python:
         if quote is not None and (available, cost) != quote:
             renpy.notify(_("Покупка изменилась. Проверь количество и стоимость."))
             return
-        if inventory["gold"] < cost:
-            renpy.notify(_("Не хватает золота."))
+        if not market_buy_resources(available, cost, ("forge","expedition","academy")):
             return
-        slots = inventory["slots"]["resources"]
-        draft = slots[:]
-        limit = inventory_resource_capacity()
-        for material, amount in available.items():
-            if not _inventory_place(draft, material, amount, item_database[material]["max_stack"], limit):
-                renpy.notify(_("В сумке нет места для всей покупки."))
-                return
-        if not market_reserve_order(available,("forge","expedition","academy")):
-            return
-        slots[:] = draft
-        inventory_spend_gold(cost)
-        for item_id, amount in available.items():
-            quest_event("buy", item_id, amount)
-            quest_event("obtain", item_id, amount)
         forge_quick_fill(bench)
         renpy.retain_after_load()
 

@@ -65,6 +65,22 @@ init python:
         assert inventory["gold"]==10000-sum(p for k,left,p,n in quote), quote
         assert not market_alchemy_quote("tonic_spd")
 
+    def rpg_forge_purchase_check():
+        inventory["gold"] = 10000
+        market_refresh_all()
+        for item in forge_recipes:
+            order, missing, cost = forge_missing_purchase(item, False, 0)
+            if order and cost and not missing:
+                break
+        else:
+            raise AssertionError("No stocked forge recipe")
+        bench = dict(item=item, serial=None, fuel=0)
+        before = {k: inventory_count(k) for k in order}
+        forge_purchase_missing(bench, (order, cost))
+        forge_purchase_missing(bench, (order, cost))
+        assert inventory["gold"] == 10000-cost
+        assert all(inventory_count(k)==before[k]+n for k,n in order.items())
+
     def rpg_bonus_check():
         key = "academy_slime_order"
         quest_accept(key)
@@ -109,6 +125,9 @@ testcase rpg_tonics:
 
 testcase rpg_market:
     run Function(rpg_market_check)
+
+testcase rpg_forge_purchase:
+    run Function(rpg_forge_purchase_check)
 
 testcase rpg_bonus:
     run Function(rpg_bonus_check)

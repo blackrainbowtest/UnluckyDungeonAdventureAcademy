@@ -66,26 +66,8 @@ init python:
         if quote is not None and (available, cost) != quote:
             renpy.notify(_("Покупка изменилась. Проверь количество и стоимость."))
             return
-        if inventory["gold"] < cost:
-            renpy.notify(_("Не хватает золота."))
+        if not market_buy_resources(available, cost, ("academy",)):
             return
-        slots = inventory["slots"]["resources"]
-        draft = slots[:]
-        limit = inventory_resource_capacity()
-        for item_id, units in available.items():
-            item = item_database[item_id]
-            metadata = (item["uses"],) if item.get("uses") else ()
-            if inventory_occupied("resources") > limit or not _inventory_place(
-                    draft, item_id, units, item["max_stack"], limit, metadata):
-                renpy.notify(_("В сумке нет места для всей покупки."))
-                return
-        if not market_reserve_order(available,("academy",)):
-            return
-        slots[:] = draft
-        inventory_spend_gold(cost)
-        for item_id, amount in available.items():
-            quest_event("buy", item_id, amount)
-            quest_event("obtain", item_id, amount)
         kitchen_select_recipe(dish)
         renpy.retain_after_load()
 

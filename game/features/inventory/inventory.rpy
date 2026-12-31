@@ -155,6 +155,21 @@ init python:
     def inventory_tool_uses(stack):
         return stack[2] if len(stack) == 3 else item_database[stack[0]]["uses"]
 
+    def inventory_resource_draft(order):
+        # Only new resource stacks. Transfers preserve their existing metadata.
+        limit = inventory_resource_capacity()
+        if not order or inventory_occupied("resources") > limit:
+            return None
+        draft = inventory["slots"]["resources"][:]
+        for key, count in order.items():
+            if type(count) is not int or count <= 0 or inventory_category(key) != "resources":
+                return None
+            row = item_database[key]
+            metadata = (row["uses"],) if "uses" in row else ()
+            if not _inventory_place(draft, key, count, row["max_stack"], limit, metadata):
+                return None
+        return draft
+
     def inventory_use_tool(tool_id, item_id=None, amount=0, slot_index=None):
         slots = inventory["slots"]["resources"]
         tools = [(inventory_tool_uses(stack), index) for index, stack in enumerate(slots)
