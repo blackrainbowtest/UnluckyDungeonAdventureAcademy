@@ -245,7 +245,7 @@ screen cave_door_choice(dest):
 screen cave_difficulty_picker(level):
     modal True
     key "game_menu" action Return(0)
-    use nyra_player_panel(_("Начальная пещера"),_("Назад"),Return(0),(1550,850)):
+    use nyra_player_panel(_("Начальная пещера"),_("Назад"),Return(0),(1550,1140)):
         vbox:
             pos (95,164)
             spacing 18
@@ -275,5 +275,11 @@ screen cave_difficulty_picker(level):
                             text str(cost) size 42 color "#ffdb75" yalign .5
                             for n in range(4):
                                 add ("images/ui/hud/energy/energy_"+("active" if n<cost else "empty")+".webp") xysize (43,97)
+            text _("Возможная добыча · шёлк, клыки, руда, экипировка, рецепты") size 30 color "#ffda81"
+            for tier in (1,2,3):
+                if tier not in first_cave_clears:
+                    text _("Первая зачистка · сложность [tier] · +[tier]0 зол.") size 27
+            if pinned_blueprint:
+                text blueprint_shortage() size 27 xmaximum 1340
             text _("Энергия списывается один раз за спуск. Тайные комнаты не входят в расчёт.") size 29 xalign .5
             textbutton _("Остаться на площадке") style "modal_button" xalign .5 action Return(0)

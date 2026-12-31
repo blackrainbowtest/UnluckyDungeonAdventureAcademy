@@ -1,3 +1,4 @@
+default first_cave_clears = set()
 default starter_cave_state = starter_cave_initial_state()
 default starter_cave_run = None
 default cave_last_easy_opener = None
@@ -293,6 +294,10 @@ init python:
             if starter_cave_state["completed"]:
                 if starter_cave_difficulty() == 2:
                     starter_cave_medium_cleared = True
+                if starter_cave_difficulty() not in first_cave_clears:
+                    first_cave_clears.add(starter_cave_difficulty())
+                    inventory_gain_gold(20*starter_cave_difficulty())
+                    renpy.notify(_("Первая зачистка! Золото получено."))
                 quest_event("dungeon", "starter_cave")
             alchemy_learn("mist")
 

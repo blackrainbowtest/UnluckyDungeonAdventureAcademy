@@ -94,6 +94,9 @@ label companion_visit(event):
         show momo waving at partner_position with dissolve
         if event[0] == "finish":
             $ quest_claim(event[1])
+            $ forge_known["gear_grip_gloves"] = True
+            $ forge_known["gear_hunters_gloves"] = True
+            $ renpy.notify(_("Момо поделилась чертежами перчаток с накладками и перчаток охотника."))
             momo "Ну? Когда замок щёлкнул, что ты услышала вторым?"
             menu:
                 "Второй щелчок. Эхо!":

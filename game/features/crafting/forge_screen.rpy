@@ -124,6 +124,11 @@ screen forge_work_details(bench):
             $ stars = craft_stars(item_id)
             $ lo, hi = craft_limits(item_id)
             $ plan = craft_plan(item_id,craft_level)
+            if serial is None:
+                textbutton (_("Снять отметку") if pinned_blueprint == (item_id,craft_level) else _("Отслеживать материалы")) style "modal_action_button" action ToggleVariable("pinned_blueprint",true_value=(item_id,craft_level),false_value=None)
+                for mat, total in plan["ingredients"]:
+                    if inventory_count(mat)<total:
+                        textbutton ("⌕ "+forge_item_name(mat)+" ×"+str(total-inventory_count(mat))) style "inventory_action_button" action Show("material_routes",material=mat)
             $ cost_energy, cost_hours = plan["energy"],plan["hours"]
             $ difficulty = round(plan["difficulty"],2)
             $ points = min((3+3*max(minimum,bench["fuel"]))*12,round(points*min(1.35,difficulty)))
@@ -573,3 +578,35 @@ screen alchemy_order(recipe):
                     text _("Остаток [left] · цена [p]") size 32 xsize 470 color "#FFD992"
                     textbutton _("Купить ×[n]") style "modal_action_button" sensitive bool(n) action Function(market_alchemy_buy,recipe,((k,left,p,n),),k)
             textbutton _("Купить всё доступное · [total]") style "modal_primary_button" sensitive bool(total) action Function(market_alchemy_buy,recipe,quote)
+
+default pinned_blueprint = None
+
+init python:
+    def blueprint_shortage():
+        if not pinned_blueprint:
+            return ""
+        key, level = pinned_blueprint
+        missing = ["{} ×{}".format(forge_item_name(k),n-inventory_count(k)) for k,n in craft_plan(key,level)["ingredients"] if inventory_count(k)<n]
+        return forge_item_name(key)+" · "+(", ".join(missing) or _("Материалы собраны"))
+
+screen material_routes(material):
+    modal True
+    zorder 310
+    key "game_menu" action Hide("material_routes")
+    add Solid("#140e21fa")
+    use nyra_player_panel(forge_item_name(material), _("Закрыть"), Hide("material_routes"), (1840,1120)):
+        viewport:
+            pos (90,155)
+            xysize (1650,850)
+            draggable True
+            mousewheel True
+            scrollbars "vertical"
+            vbox:
+                spacing 20
+                if any(material in pool for pool in forge_chest_materials.values()):
+                    text _("Начальная пещера · сундуки. Содержимое зависит от сложности и ценности находок.") size 31
+                for enemy, pool in dungeon_material_groups.items():
+                    if material in pool and enemy in dungeon_enemies:
+                        text encyclopedia_name(enemy) size 39 color "#ffdb86"
+                        use field_guide(enemy)
+                text _("Если нужного материала нет в добыче, проверь закупку в кузне.") size 30
