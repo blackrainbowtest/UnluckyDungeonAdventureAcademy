@@ -27,6 +27,8 @@ init python:
         return max(0, vit + atk // 5 + defense // 5), max(0, mana + matk // 5)
 
     class SquadCombat:
+        charge_mp = None
+        spell_page = 0
         school = None
         support_filter = False
         spell_index = 0
@@ -34,8 +36,7 @@ init python:
         hover_attack = None
 
         def spell_data(self,actor):
-            school = self.school or magic_type(actor["key"])
-            return spell_details(actor,school,self.spell_index)
+            return charged_spell(self,actor)[:2]
         background_kind = None
         background_file = None
         inspection_side = "enemy"
@@ -287,6 +288,10 @@ init python:
             if action == "inventory_use":
                 return True
             if action == "spell":
+                school = self.school or magic_type(actor["key"])
+                slots = actor.get("spell_slots")
+                if slots is not None and self.spell_index not in slots.get(school,()):
+                    return False
                 return actor["mp"] >= self.spell_data(actor)[0] and bool(self.targets(action))
             if action == "heal":
                 return (actor["key"] in ("nyra", "aurelia") and not self.dark_aspect(actor)
@@ -621,6 +626,8 @@ init python:
                 return False
             if aim_part and not self.can_aim_part(action, target):
                 return False
+            if action == "spell":
+                charge = charged_spell(self,actor)
             self.inspect(actor["key"])
             if target is not None:
                 self.inspect(target["key"])
@@ -713,6 +720,8 @@ init python:
                 else:
                     actor.update(buff=talent, buff_turns=2, used_talent=True)
                     self.note(_("Талант Найры действует два следующих хода."))
+            if action == "spell":
+                finish_charge(self,actor,charge)
             pool = self.action_pool(action)
             remaining, total = self.action_budget[pool]
             self.action_budget[pool] = (remaining - 1, total)
@@ -893,7 +902,10 @@ init python:
                 regen += battle_bonus(actor,"combat_hp_regen")
                 regen += actor.get("reaction_regen", 0)
                 self.change(actor, "hp", back + hp_gain + regen)
-                self.change(actor, "mp", back + mp_gain + battle_bonus(actor,"mp_regen"))
+                self.change(actor, "mp", heat_recovery(actor,back + mp_gain + battle_bonus(actor,"mp_regen")))
+                for key in ("heat_stop","heat_half"):
+                    if actor.get(key):
+                        actor[key] -= 1
 
                 if not skip_talent_tick and actor["buff_turns"]:
                     actor["buff_turns"] -= 1

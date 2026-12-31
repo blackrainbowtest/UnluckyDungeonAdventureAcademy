@@ -16,10 +16,11 @@ define spell_chances = (0,20,25,70,35,45,0,0,0)
 default arcana_focus = {}
 
 init python:
-    def safe_spell_mp(control, matk, mana, rank, native):
-        # Work in half-points and round down only after applying affinity.
+    def safe_spell_mp(control, matk, mana, rank, native, owner=None):
+        # Work in half-points and round down after affinity and again after the class bonus.
         half_points = 2 * control + 4 * matk + mana + 4 * rank
-        return max(0, half_points * (6 if native else 5) // 10)
+        limit = max(0, half_points * (6 if native else 5) // 10)
+        return limit*6//5 if owner and member_role(owner)=="mage" else limit
 
     def magic_type(owner):
         return arcana_focus.get(owner,arcana_native.get(owner,"wind"))
@@ -151,49 +152,6 @@ define spell_buff_stats = ("atk","matk","def","mdef","spd","eva")
 
 screen school_badge(school, side=54):
     add ("images/ui/combat/"+school+".svg") xysize (side,side) yalign .5
-
-screen spell_menu(battle,actor):
-    $ school = battle.school
-    hbox:
-        spacing 16
-        for element,(name,status,names) in arcana.items():
-            button:
-                style "inventory_tab_button"
-                xysize (154,128)
-                padding (4,4)
-                selected (school==element)
-                action [SetField(battle,"school",element),SetField(battle,"target_mode",None)]
-                vbox:
-                    align (.5,.5)
-                    add ("images/ui/combat/"+element+".svg") xysize (60,60) xalign .5
-                    text name size 24 xalign .5
-    if school:
-        $ boosted = resonance(battle.roster,school)
-        $ affinity = magic_type(actor["key"])==school
-        text (" · ".join([renpy.translate_string(arcana[school][0])]+([_("Сродство +10 п.п.")] if affinity else [])+([_("Резонанс +20%")] if boosted else []))) size 27 color combat_gold
-        $ choices = [(i, name) for i, name in enumerate(arcana[school][2]) if bool(spell_support(school,i)) == battle.support_filter]
-        $ spell_rows = (len(choices)+2)//3
-        grid 3 spell_rows:
-            spacing 10
-            for i,name in choices:
-                $ cost,power = spell_details(actor,school,i)
-                $ safe = safe_spell_mp(battle.stat(actor,"control"),battle.stat(actor,"matk"),battle.stat(actor,"mana"),spell_rank(actor["key"],school,i),affinity)
-                button:
-                    style "inventory_tab_button"
-                    xysize (443,108)
-                    id ("spell_choice_"+str(i))
-                    sensitive (cost<=actor["mp"] and "shock" not in actor["effects"])
-                    selected (battle.target_mode=="spell" and battle.spell_index==i)
-                    action [SetField(battle,"spell_index",i),SetField(battle,"target_mode","spell")]
-                    vbox:
-                        align (.5,.5)
-                        text renpy.translate_string(_("{} · Ур. {}")).format(renpy.translate_string(name),spell_rank(actor["key"],school,i)) size 27 xalign .5
-                        text renpy.translate_string(_("{} MP · Безопасно до {} MP")).format(cost,safe) size 21 xalign .5 color ("#A9EDC2" if cost<=actor["mp"] else "#ed9393")
-                        text spell_summary(school,i,power,actor["key"]) size 20 xalign .5 textalign .5 color "#ffd385"
-            for empty in range((-len(choices)) % 3):
-                null width 443 height 108
-    else:
-        text _("Выбери школу магии") size 32 color combat_gold
 
 translate english strings:
     old "{} MP · Безопасно до {} MP"

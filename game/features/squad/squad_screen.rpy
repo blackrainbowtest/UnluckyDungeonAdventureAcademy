@@ -540,7 +540,7 @@ screen growth_body(owner,open_skills=False):
                             fixed:
                                 xysize (845,106)
                                 $ hp_rate,mp_rate = attribute_recovery(projected["vit"],projected["atk"],projected["def"],projected["mana"],projected["matk"])
-                                $ safe = safe_spell_mp(projected["control"],projected["matk"],projected["mana"],1,True)
+                                $ safe = safe_spell_mp(projected["control"],projected["matk"],projected["mana"],1,True,owner)
                                 vbox:
                                     align (.5,.5)
                                     text renpy.translate_string(_("За ход от характеристик · +{} HP · +{} MP")).format(hp_rate,mp_rate) size 26 color "#A9EDC2"

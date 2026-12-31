@@ -206,4 +206,4 @@ init python:
             return result(_("Снижение физ. урона"),lambda s:round(.75*s["def"]+.35*s["vit"],2))
         if key=="mana":
             return result(_("Макс. MP"),lambda s:squad_mana_limit(owner,before)+(s[key]-before[key])*(4 if owner=="nyra" else 5))
-        return result(_("Предел MP"),lambda s:safe_spell_mp(s["control"],s["matk"],s["mana"],1,True))
+        return result(_("Предел MP"),lambda s:safe_spell_mp(s["control"],s["matk"],s["mana"],1,True,owner))

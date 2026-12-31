@@ -677,7 +677,7 @@ screen squad_battle_controls(battle):
         $ selected_action = battle.target_mode
         $ reset_action = [SetField(battle, "target_mode", None), SetField(battle, "aim_part", False)]
         $ close_panel = reset_action + [SetField(battle, "menu_group", None)]
-        $ back = reset_action if selected_action else ([SetField(battle,"school",None)] if battle.school else [SetField(battle,"menu_group","arcane")]) if menu_group=="spells" else close_panel
+        $ back = reset_action if selected_action else ([SetField(battle,"school",None)] if battle.school and len(wheel_schools(actor,battle.support_filter))>1 else [SetField(battle,"menu_group","arcane")]) if menu_group=="spells" else close_panel
         key "game_menu" action (back if menu_group else ShowMenu())
 
         if battle.main_blocked(actor) and not menu_group:
@@ -695,7 +695,9 @@ screen squad_battle_controls(battle):
                 text_color "#ffdf9b"
                 action Show("dragon_aim",boss=boss)
 
-        if menu_group in ("attack", "defense"):
+        if menu_group=="spells":
+            use spell_wheel(battle,actor,target,back)
+        elif menu_group in ("attack", "defense"):
             use physical_wheel(battle, actor, target, close_panel)
         elif menu_group=="skills":
             use bonus_skill_wheel(battle, actor, target, close_panel)
@@ -704,10 +706,8 @@ screen squad_battle_controls(battle):
 
         if menu_group=="inspect":
             use squad_inspection(battle,close_panel)
-        elif menu_group and menu_group not in ("attack", "defense", "skills") and menu_group not in radial_options:
-            $ panel_width = 1000 if menu_group=="log" else 1480 if menu_group=="spells" else 1160
-            if selected_action and menu_group=="spells":
-                $ panel_width = max(panel_width, min(2000, 100 + 236 * len(battle.targets(selected_action))))
+        elif menu_group and menu_group not in ("attack", "defense", "skills", "spells") and menu_group not in radial_options:
+            $ panel_width = 1000 if menu_group=="log" else 1160
             $ enemy_aim = selected_action and target and target["side"] == "enemy"
             if enemy_aim:
                 $ panel_width = min(panel_width, 1480)
@@ -720,9 +720,7 @@ screen squad_battle_controls(battle):
                 vbox:
                     xfill True
                     spacing 12
-                    if menu_group=="spells":
-                        use spell_menu(battle,actor)
-                    elif menu_group == "log":
+                    if menu_group == "log":
                         use combat_log_lines(battle.journal)
                     elif menu_group == "items":
                         $ bag_groups = battle_bag_groups(battle)

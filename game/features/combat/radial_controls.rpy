@@ -8,7 +8,7 @@ define radial_commands = (
 )
 define radial_options = {
     "physical": (("attack", _("Атака"), "attack"), ("defense", _("Защита"), "defense")),
-    "arcane": (("offense", _("Атакующая магия"), "fire"), ("support", _("Защитная магия"), "light")),
+    "arcane": (("offense", _("Атакующая магия"), "fire"), ("support", _("Магия поддержки"), "light")),
     "extra": (("skills", _("Навыки"), "magic"), ("items", _("Инвентарь"), "items")),
 }
 
@@ -50,7 +50,7 @@ screen radial_commands_bar(battle, actor, reset_action, close_panel):
                     $ sector = Transform(radial_dir + ("sector_right.svg" if side else "sector.svg"), xzoom=-1 if side else 1)
                     $ commands = reset_action + [SetField(battle,"menu_group",destination)]
                     if name == "arcane":
-                        $ commands = reset_action + [SetField(battle,"support_filter",bool(side)), SetField(battle,"school",None), SetField(battle,"menu_group","spells")]
+                        $ commands = reset_action + [Function(open_spell_branch,battle,bool(side))]
                     button:
                         id ("squad_sector_"+destination)
                         xpos (238*side)
@@ -72,8 +72,8 @@ translate english strings:
     new "Physical actions"
     old "Атакующая магия"
     new "Offensive magic"
-    old "Защитная магия"
-    new "Defensive magic"
+    old "Магия поддержки"
+    new "Support magic"
     old "Нет доступных навыков"
     new "No skills available"
     old "Закончить ход"
