@@ -460,6 +460,8 @@ init python:
             boost = outfit_power(actor,"balance") or outfit_power(actor,"glass")
             if action=="spell":
                 boost += outfit_power(actor,"mage")
+            if actor["key"]=="nyra" and nyra_style=="hunt":
+                boost += 30 if action=="part" else 15 if target["entity"]=="vishap" else 0
             return damage + damage*boost//100, miss
 
         def ally_attack(self, actor, target, action, aim_part=False):
@@ -492,6 +494,8 @@ init python:
             if action == "part" or aim_part:
                 if not self.formation_rules and combat_passive_effect(actor["key"], passive) == "pickpocket":
                     self.attack_passive(actor, target, damage, passive)
+                if actor["key"]=="nyra" and nyra_style=="hunt" and action!="part":
+                    damage += damage*30//100
                 previous_arm = target["arm"]
                 target["arm"] = max(0, previous_arm - damage)
                 if self.resource_changes is not None:
@@ -506,6 +510,8 @@ init python:
             else:
                 dealt = -self.change(target, "hp", -damage)
                 if dealt:
+                    if actor["key"]=="nyra" and action in ("quick","normal","heavy"):
+                        style_strike(self,actor,target,dealt)
                     if outfit_power(actor,"hawk"):
                         for ally in self.living("ally"):
                             if ally is not actor and ally["time"]>actor["time"]:
@@ -864,6 +870,8 @@ init python:
             action = "heavy" if charged else "normal"
             if renpy.random.randrange(100) < max(0, min(85, evasion)):
                 self.outcome = (action, target["key"], "evade")
+                if target["key"]=="nyra" and nyra_style=="shadow":
+                    self.change(actor,"hp",-max(1,self.stat(target,"atk")*40//100))
                 if outfit_power(target,"scout"):
                     target["wind_step"] = True
                 self.note(_("{target} уклоняется."), target=target["name"])

@@ -241,6 +241,8 @@ screen squad_formation_editor(squad_view, roster, locked):
                 $ bonus = sum(stats[k]-neutral[k] for k in satiety_stats[active_id])
                 $ percent = 100.0*bonus/max(1,baseline)
                 text renpy.translate_string(_("Общая сытость {}% · {:+.1f}%")).format(satiety_value(active_id),percent) size 28 color "#FFD992" yalign 0.5
+                if active_id == "nyra":
+                    textbutton (nyra_styles[nyra_style][0] if nyra_style else _("Выбрать стиль")) style "inventory_tab_button" text_size 25 action Show("nyra_style_picker")
                 if active_id != "nyra":
                     textbutton _("Дать блюдо"):
                         id "squad_feed_member"
