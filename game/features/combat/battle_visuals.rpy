@@ -153,6 +153,17 @@ init python:
                 numbers.setdefault(target, []).insert(0, (result, None, None))
         if action in combat_passives.get(actor,{}) or action in ("talent", "charge", "spell", "heal", "forgebreaker"):
             reactions.setdefault(actor, "ready" if action == "charge" else "spell")
+        # Compare values too: refreshing an existing blessing may not add a stream.
+        for key, unit in battle.units.items():
+            if unit["side"] != "ally" or not unit["hp"] or key == actor or key in reactions:
+                continue
+            prior = before_pose[key]
+            if (unit.get("barrier",0) > prior["barrier"]
+                    or any(value > prior["blessings"].get(stat,(0,0))
+                           for stat,value in unit.get("blessings",{}).items())
+                    or unit["effects"].get("rally",0) > prior["effects"].get("rally",0)
+                    or set(squad_buff_channels(unit)) - set(prior["streams"])):
+                reactions[key] = "buff"
         if not (reactions or battle.feedback):
             return used
         if not reactions:
@@ -185,6 +196,8 @@ init python:
         if kind == "evade":
             direction = 1 if visual["dx"] >= 0 else -1
             return battle_dodge(battle_visual_timing["evade"], direction * battle_visual_style["evade_distance"])
+        if kind == "buff":
+            return battle_glow(visual["hold"], "#ffdf95", battle_visual_style["effect_zoom"])
         if kind in ("hp", "mp", "spell", "ready"):
             return battle_glow(battle_visual_timing["effect"], battle_visual_style[kind], battle_visual_style["effect_zoom"])
         return Transform()

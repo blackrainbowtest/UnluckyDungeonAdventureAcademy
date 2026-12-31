@@ -92,7 +92,7 @@ screen duo_flash(pair):
     zorder 300
     add Solid("#190e37dc")
     for i,k in enumerate(pair):
-        add Transform(squad_sprite(k),xysize=(850,1000),fit="contain") align (.18+.64*i,.4) at duo_slide(2*i-1)
+        add Transform(ally_combat_art(k, "combat_skill"),xysize=(850,1000),fit="contain") align (.18+.64*i,.4) at duo_slide(2*i-1)
     text duo_moves[pair][0] size 85 align (.5,.86) color "#ffda78" outlines [(6,"#301842",0,0)]
     timer 1.05 action Return()
     key ["dismiss","game_menu"] action Return()

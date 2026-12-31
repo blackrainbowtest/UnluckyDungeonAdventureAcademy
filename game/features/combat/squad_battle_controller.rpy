@@ -104,6 +104,8 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
         $ action_cue(squad_outcome, "result_fx")
     if squad_outcome == "victory" and reward_kind == "story" and monster_id == "vishap":
         $ remember_trophy("ember_scale", squad_battle.roster)
+    if squad_outcome == "victory" and not squad_battle.spoils:
+        $ renpy.pause(battle_visual_timing["effect"], checkpoint=False)
     $ achievement_unfinished_battle(squad_battle, squad_outcome)
     $ squad_defeated_support = squad_battle.finish(squad_outcome)
     $ squad_battle_rewards = squad_defeated_support if squad_outcome == "victory" else ()
