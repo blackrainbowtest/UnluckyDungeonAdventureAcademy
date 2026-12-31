@@ -30,3 +30,61 @@ init python:
 
 testcase school_buffs:
     run Function(check_school_buffs)
+
+init python:
+    def check_spell_budget():
+        b = SquadCombat("slime",None,1,None,(),roster=())
+        b.actor = "nyra"
+        b.prepare_actor()
+        hero,foe = b.units["nyra"], b.units["enemy_0"]
+        hero["mp"] = hero["max_mp"] = 80
+        b.school,b.spell_index = "dark",7
+        assert b.support_kind("spell")=="spd"
+        before = b.stat(hero,"spd")
+        start = b.gap(hero)
+        b.charge_mp = 12
+        low = spell_blessing(b,hero,"spd")
+        b.charge_mp = 23
+        high = spell_blessing(b,hero,"spd")
+        assert high[0]>low[0] and high[1]>low[1]
+        assert hero["mp"]==80 and not hero.get("blessings")
+        assert b.ally_turn("spell","nyra")
+        assert hero["blessings"]["spd"]==high
+        assert b.stat(hero,"spd")==before+high[0] and b.gap(hero)<start
+        b.charge_mp = 12
+        assert hero not in b.targets("spell")
+        b.charge_mp = 23
+        assert hero not in b.targets("spell")
+        b.charge_mp = 40
+        assert hero in b.targets("spell")
+        for turn in range(high[1]):
+            assert hero["blessings"]["spd"][1]==high[1]-turn
+            b.advance(hero,"guard")
+        assert b.stat(hero,"spd")==before
+        b.school,b.spell_index = "fire",2
+        b.charge_mp = None
+        _,chance,turns = spell_affliction(b,hero,foe)
+        b.charge_mp = 30
+        status,boosted,longer = spell_affliction(b,hero,foe)
+        assert boosted>chance and longer>turns
+        b.add_effect(foe,status,longer)
+        assert foe["effects"][status]==longer
+        immune = dict(foe,data=dict(foe["data"],immunities=(status,)))
+        assert spell_affliction(b,hero,immune)[1]==0
+        for school,(_,_,names) in arcana.items():
+            b.school = school
+            for i in range(len(names)):
+                b.spell_index = i
+                kind = b.support_kind("spell")
+                if kind not in spell_buff_stats:
+                    continue
+                last = (0,0)
+                for cost in range(1,hero["mp"]+1):
+                    b.charge_mp = cost
+                    current = spell_blessing(b,hero,kind)
+                    assert current[0]>=last[0] and current[1]>=last[1]
+                    last = current
+
+testcase spell_budget_check:
+    run Function(check_school_buffs)
+    run Function(check_spell_budget)

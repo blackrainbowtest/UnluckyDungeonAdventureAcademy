@@ -94,18 +94,29 @@ init python:
         if not target:
             return renpy.translate_string(_("Нет подходящей цели"))
         if kind:
+            if kind in spell_buff_stats:
+                amount,turns = spell_blessing(battle,actor,kind)
+                preview = dict(target,blessings=dict(target.get("blessings",{})))
+                preview["blessings"][kind] = (amount,turns)
+                before,after = battle.stat(target,kind),battle.stat(preview,kind)
+                label = "{} +{} ({} → {}) · ".format(support_title(actor["key"],kind),amount,before,after)
+                label += renpy.translate_string(_("Ходов: {}")).format(turns)
+                if kind=="spd":
+                    label += renpy.translate_string(_(" · Интервал {} → {}")).format(
+                        battle.gap(target),battle.gap(preview))
+                return label
             amount = support_amount(battle,actor,kind)
-            group = party_support(actor["key"],kind)
-            recipients = battle.targets("spell") if group else [target]
-            if kind not in spell_buff_stats and kind!="barrier":
+            recipients = battle.targets("spell") if party_support(actor["key"],kind) else [target]
+            if kind!="barrier":
                 amount = sum(min(amount,u["max_hp"]-u["hp"]) for u in recipients)
-            return "{} +{} · {}".format(support_title(actor["key"],kind),amount,
-                renpy.translate_string(_("3 хода")) if kind in spell_buff_stats else "×"+str(len(recipients)))
+            return "{} +{} · ×{}".format(support_title(actor["key"],kind),amount,len(recipients))
         forecast = squad_battle_forecast(battle,"spell",target)
-        status = arcana[battle.school][1]
-        chance = 0 if status in target["data"].get("immunities",()) else spell_chances[battle.spell_index]
-        return "{} · {} {}%".format(combat_forecast_text(forecast),
-            renpy.translate_string(dungeon_effect_specs[status][0]).split(" · ")[0],chance)
+        status,chance,turns = spell_affliction(battle,actor,target)
+        label = combat_forecast_text(forecast) or ""
+        if chance:
+            label += " · {} {}% · ".format(renpy.translate_string(dungeon_effect_specs[status][0]).split(" · ")[0],chance)
+            label += renpy.translate_string(_("Ходов: {}")).format(turns)
+        return label
 
 screen spell_wheel(battle,actor,target,back):
     $ schools = wheel_schools(actor,battle.support_filter)
@@ -224,6 +235,10 @@ screen spell_wheel(battle,actor,target,back):
                 text (renpy.translate_string(_("Безопасно до {} MP")).format(limit)+"  ·  "+(renpy.translate_string(_("Перегрев"))+" 100% · " if risk==100 else "")+heat_warning(mp,limit)) size 25 xalign .5 color ("#ffad85" if risk else "#90e4be")
 
 translate english strings:
+    old "Ходов: {}"
+    new "Turns: {}"
+    old " · Интервал {} → {}"
+    new " · Interval {} → {}"
     old "−25% HP · оглушение · без регена MP ×2"
     new "−25% HP · stun · no MP regen ×2"
     old "−10% HP · шок на ход"

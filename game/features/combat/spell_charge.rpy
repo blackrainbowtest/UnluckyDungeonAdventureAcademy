@@ -40,13 +40,7 @@ init python:
         return mp - .25*sum(max(0,mp-limit*x) for x in (1,1.5,2))
 
     def charged_spell(battle,actor):
-        school = battle.school or magic_type(actor["key"])
-        i = battle.spell_index
-        price, power = spell_details(actor,school,i)
-        mp = max(price,min(actor["mp"],battle.charge_mp or price))
-        limit = spell_capacity(battle,actor,school,i)
-        gain = effective_mp(mp,limit)-effective_mp(price,limit)
-        return mp, power+round(3*gain), limit, spell_heat(mp,limit)
+        return spell_budget(battle,actor)[:4]
 
     def pick_spell(battle,i):
         actor = battle.units[battle.actor]
@@ -92,3 +86,48 @@ init python:
         if actor.get("heat_stop"):
             return 0
         return amount//2 if actor.get("heat_half") else amount
+
+# Cost of one stat point in spell budget, then its per-cast cap.
+define spell_stat_prices = {
+    "atk": (3.,24), "matk": (3.25,22), "def": (2.5,26),
+    "mdef": (2.5,26), "spd": (4.,12), "eva": (3.5,18),
+}
+
+init python:
+    def spell_budget(battle,actor):
+        school = battle.school or magic_type(actor["key"])
+        index = battle.spell_index
+        minimum, potency = spell_details(actor,school,index)
+        mp = max(minimum,min(actor["mp"],battle.charge_mp or minimum))
+        limit = spell_capacity(battle,actor,school,index)
+        risk = spell_heat(mp,limit)
+        gain = effective_mp(mp,limit)-effective_mp(minimum,limit)
+        # Risk can only recover a fraction of the loss from overcharging.
+        gain += .4*(mp-minimum-gain)*risk/100.
+        magic = battle.stat(actor,"matk")
+        if spell_support(school,index)=="matk":
+            magic -= actor.get("blessings",{}).get("matk",(0,0))[0]
+        scale = (8+1.5*magic)*(1.2 if resonance(battle.roster,school) else 1.)
+        base = scale*potency/100.
+        extra = gain*2*potency/100.
+        return mp, potency+round(3*gain), limit, risk, base, extra
+
+    def spell_blessing(battle,actor,kind):
+        base,extra = spell_budget(battle,actor)[4:]
+        price,cap = spell_stat_prices[kind]
+        amount = min(cap,max(1,int((base+.75*extra)/price)))
+        return amount, min(6,3+int(extra/16))
+
+    def spell_affliction(battle,actor,target):
+        school = battle.school or magic_type(actor["key"])
+        effect = arcana[school][1]
+        base,extra = spell_budget(battle,actor)[4:]
+        data = target["data"]
+        control = effect in ("daze","shock","blind")
+        boss = data.get("boss") or target["entity"] in ("stone_guardian","vishap","forest_queen")
+        extension = 0 if boss and control else 1 if boss or control else 3
+        duration = dungeon_effect_specs[effect][1]+min(extension,int(extra/16))
+        chance = min(85,spell_chances[battle.spell_index]+int(extra*.75))
+        if effect in data.get("immunities",()):
+            chance = 0
+        return effect,chance,duration

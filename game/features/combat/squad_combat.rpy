@@ -361,7 +361,7 @@ init python:
             return [enemy for enemy in self.living("enemy")
                     if enemy is not target and squad_touching(enemy, target)]
 
-        def add_effect(self, target, effect):
+        def add_effect(self, target, effect, duration=None):
             if effect == "tentacles" and target["side"] != "ally":
                 return
             if effect=="burn" and outfit_power(target,"phoenix"):
@@ -370,7 +370,7 @@ init python:
                 return
             if effect=="web" and (target.get("web_grace") or "web" in target["effects"]):
                 return
-            duration = dungeon_effect_specs[effect][1]
+            duration = duration or dungeon_effect_specs[effect][1]
             target["effects"][effect] = max(duration, target["effects"].get(effect, 0))
 
         def attack_passive(self, actor, target, damage, passive):
@@ -468,6 +468,7 @@ init python:
             actor["first_strike"] = False
             damage, miss = self.ally_attack_values(actor, target, action)
             if action == "spell":
+                affliction = spell_affliction(self,actor,target)
                 self.change(actor, "mp", -self.spell_data(actor)[0])
             elif not critical and renpy.random.randrange(100) < miss:
                 self.outcome = (action, target["key"], "evade")
@@ -510,10 +511,9 @@ init python:
                     if recovered:
                         self.change(actor,"hp",recovered)
                 if action=="spell" and target["hp"]:
-                    school = self.school or magic_type(actor["key"])
-                    effect = arcana[school][1]
-                    if effect not in target["data"].get("immunities",()) and gear_roll(spell_chances[self.spell_index]):
-                        self.add_effect(target,effect)
+                    effect,chance,duration = affliction
+                    if gear_roll(chance):
+                        self.add_effect(target,effect,duration)
                 if shadow_spell and target["hp"]:
                     target["effects"]["slow"] = max(2, target["effects"].get("slow", 0))
                     self.note(_("Теневой удар → {target}: {damage} урона и −2 к скорости."), target=target["name"], damage=damage)
@@ -926,7 +926,9 @@ init python:
                     actor["effects"][effect] = turns - 1
 
             if actor.get("blessings"):
-                actor["blessings"] = {k:(n,t-1) for k,(n,t) in actor["blessings"].items() if t>1}
+                fresh = actor.pop("fresh_blessings",())
+                actor["blessings"] = {k:(n,t if k in fresh else t-1)
+                    for k,(n,t) in actor["blessings"].items() if k in fresh or t>1}
             if actor["side"]=="ally":
                 actor["tonics"] = {k:(n,t-1) for k,(n,t) in actor.get("tonics",{}).items() if t>1}
 

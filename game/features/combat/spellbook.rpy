@@ -91,7 +91,7 @@ init python:
         if kind:
             label = support_title(owner, kind)
             if kind in spell_buff_stats:
-                label += renpy.translate_string(_(" · 3 хода"))
+                label += renpy.translate_string(_(" · 3–6 ходов"))
             return "{} · {}%".format(label,power)
         status = renpy.translate_string(dungeon_effect_specs[arcana[school][1]][0]).split(" · ")[0]
         return "{}% · {} {}%".format(power,status,spell_chances[index])
@@ -102,30 +102,29 @@ init python:
                 del unit["effects"][effect]
 
     def support_amount(battle, actor, kind):
+        return support_values(battle,actor,kind)[0]
+
+    def support_values(battle,actor,kind):
         school = battle.school or magic_type(actor["key"])
+        if kind in spell_buff_stats:
+            return spell_blessing(battle,actor,kind)
         power = battle.spell_data(actor)[1]
-        magic = battle.stat(actor,"matk")
-        if kind == "matk":
-            # A blessing must not amplify its own next cast.
-            magic -= actor.get("blessings", {}).get("matk", (0, 0))[0]
-        base = (8 + 1.5*magic) * power / 100.
+        base = (8 + 1.5*battle.stat(actor,"matk")) * power / 100.
         if resonance(battle.roster,school):
             base *= 1.2
-        if kind in spell_buff_stats:
-            return max(1,min(6 if kind in ("eva","spd") else 12,round(base/(10 if kind in ("eva","spd") else 6))))
         coefficient = dict(heal=1.2 if school=="light" else .8,purify=.45,
                            barrier=1.15 if school=="light" else .85,party_heal=.5,renew=.42)
-        return max(1,round(base*coefficient[kind]))
+        return max(1,round(base*coefficient[kind])),0
 
     def support_targets(battle,actor,kind):
-        amount = support_amount(battle,actor,kind)
+        amount,duration = support_values(battle,actor,kind)
         candidates = []
         for unit in battle.living("ally"):
             if kind=="barrier":
                 useful = unit.get("barrier",0)<amount
             elif kind in spell_buff_stats:
                 value,turns = unit.get("blessings",{}).get(kind,(0,0))
-                useful = value<amount or (value==amount and turns<3)
+                useful = value<amount or (value==amount and turns<duration)
             else:
                 useful = unit["hp"]<unit["max_hp"] or (kind in ("purify","renew") and any(e!="rally" for e in unit["effects"]))
             if useful:
@@ -134,13 +133,15 @@ init python:
 
     def cast_support(battle, actor, target, kind):
         targets = support_targets(battle,actor,kind) if party_support(actor["key"], kind) else [target]
-        amount = support_amount(battle,actor,kind)
+        amount,duration = support_values(battle,actor,kind)
         battle.change(actor,"mp",-battle.spell_data(actor)[0])
         for unit in targets:
             if kind=="barrier":
                 unit["barrier"] = amount
             elif kind in spell_buff_stats:
-                unit.setdefault("blessings",{})[kind] = (amount,3)
+                unit.setdefault("blessings",{})[kind] = (amount,duration)
+                if unit is actor:
+                    actor.setdefault("fresh_blessings",set()).add(kind)
             else:
                 if kind in ("purify","renew"):
                     spell_cleanse(unit)
@@ -148,11 +149,16 @@ init python:
         battle.outcome = ("heal" if kind not in spell_buff_stats and kind!="barrier" else "spell",target["key"],None)
         battle.feedback = support_title(actor["key"], kind)+" · "+", ".join(u["name"] for u in targets)
 
+        if duration:
+            battle.feedback += " +{} · ".format(amount)+renpy.translate_string(_("Ходов: {}")).format(duration)
+
 define spell_buff_stats = ("atk","matk","def","mdef","spd","eva")
 
 screen school_badge(school, side=54):
     add ("images/ui/combat/"+school+".svg") xysize (side,side) yalign .5
 
 translate english strings:
+    old " · 3–6 ходов"
+    new " · 3–6 turns"
     old "{} MP · Безопасно до {} MP"
     new "{} MP · Safe up to {} MP"
