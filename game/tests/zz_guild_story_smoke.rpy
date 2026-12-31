@@ -72,21 +72,21 @@ testcase guild_forest_smoke:
     assert eval world_state["current_location"] == "bus_stop" and inventory_has("guild_exit_permit")
     click id "guild_stop_forest"
     click "Купить билет в Лес новичков за 20 золота"
-    click pos (1280, 650) until id "guild_forest_trail" timeout 15
+    advance until id "guild_forest_trail" timeout 45
     assert eval aurelia_forest_fare_given and inventory["gold"] == 0 and nyra_adventure_stats["gold_spent"] == 20
     assert eval momo_forest_compass_seen and inventory_has("momo_magic_compass")
     assert eval world_state["current_location"] == "beginner_forest" and quest_waypoint() == "beginner_forest"
     click id "guild_forest_trail"
     click pos (1280, 650) until "Перевернуть парные листья" timeout 15
     click "Перевернуть парные листья"
-    click pos (1280, 650) until "Сразиться со слизнем вместе с Аурелией" timeout 15
+    advance until "Сразиться со слизнем вместе с Аурелией" timeout 35
     assert eval not inventory_has("silverleaf")
     run Function(renpy.save, "guild-stream-smoke")
     click "Сразиться со слизнем вместе с Аурелией"
     advance until screen "stream_training" timeout 15
     click "Дальше"
     click "Пропустить"
-    advance until id "squad_menu_attack" timeout 15
+    advance until id "squad_menu_physical" timeout 15
     assert eval set(squad_battle.units) == {"nyra", "momo", "aurelia", "enemy_0"}
     assert eval squad_members == ("momo", None, None, None)
     run Function(renpy.load, "guild-stream-smoke")
@@ -169,19 +169,22 @@ testcase guild_forest_combat_smoke:
     click pos (1280, 650) until id "guild_stop_forest" timeout 15
     click id "guild_stop_forest"
     click "Купить билет в Лес новичков за 20 золота"
-    click pos (1280, 650) until id "guild_forest_trail" timeout 15
+    advance until id "guild_forest_trail" timeout 45
     click id "guild_forest_trail"
     click pos (1280, 650) until "Перевернуть парные листья" timeout 15
     click "Перевернуть парные листья"
-    click pos (1280, 650) until "Сразиться со слизнем вместе с Аурелией" timeout 15
+    advance until "Сразиться со слизнем вместе с Аурелией" timeout 35
     click "Сразиться со слизнем вместе с Аурелией"
     advance until screen "stream_training" timeout 15
-    click "Дальше"
-    click "Пропустить"
-    advance until id "squad_menu_attack" timeout 15
+    click "Дальше" repeat 12 timeout 40
+    click "В бой"
+    assert eval stream_briefed and dungeon_combat_taught
+    advance until id "squad_menu_physical" timeout 15
     assert eval squad_battle.units["aurelia"]["side"] == "ally"
     assert eval squad_battle.actor == "nyra"
-    click id "squad_menu_attack"
+    click id "squad_menu_physical"
+    pause .4
+    click id "squad_sector_attack"
     click id "squad_action_normal"
     click id "squad_confirm"
     click pos (1280, 650) until screen "forest_gathering" timeout 15
@@ -427,3 +430,44 @@ testcase guild_delayed_school:
     click id "hud_map"
     click id "map_main_gate"
     assert eval not guild_gate_tutorial and guild_gate_hint_seen
+
+label combat_guide_test_start:
+    call combat_intro
+    jump mask_test_scene
+
+testcase combat_guide_skip:
+    run Language(None)
+    run Start("combat_guide_test_start")
+    pause until screen "stream_training" timeout 20
+    click "Дальше"
+    click "Назад"
+    click "Пропустить"
+    pause until id "squad_menu_inspect"
+    assert eval stream_briefed and dungeon_combat_taught
+    click id "squad_menu_inspect"
+    pause until id "battle_guide"
+    click id "battle_guide"
+    pause until screen "stream_training"
+    click "Дальше" repeat 11 timeout 40
+    click "К осмотру"
+    assert id "inspection_panel"
+    assert eval squad_battle.actor == "nyra" and squad_battle.actions_left("main") == 1
+
+label stream_cards_test_start:
+    $ player["stats"].update(atk=90, spd=100)
+    call dungeon_combat("slime", background_kind="beginner_forest_stream", roster=("momo","aurelia"), reward_kind="field")
+    return
+
+testcase stream_cards_complete:
+    run Language(None)
+    run Start("stream_cards_test_start")
+    pause until screen "stream_training" timeout 20
+    click "Дальше" repeat 12 timeout 40
+    click "В бой"
+    pause until id "squad_menu_physical"
+    assert eval stream_briefed and dungeon_combat_taught
+    click id "squad_menu_physical"
+    pause .4
+    click id "squad_sector_attack"
+    click id "squad_action_normal"
+    click id "squad_confirm"

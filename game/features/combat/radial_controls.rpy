@@ -159,7 +159,7 @@ screen physical_wheel(battle, actor, target, close_panel):
                     text combat_effect_help["evade"] size 28 color combat_ink
                 elif move == "taunt":
                     text combat_effect_help["taunt"] size 28 color combat_gold
-                    text ("  ·  ".join("{}%".format(control_chance(battle,actor,e,"taunt",75)) for e in battle.living("enemy"))) size 26 xalign .5 color combat_ink
+                    text ("  ·  ".join("№{} · {}%".format(int(e["key"].split("_")[-1])+1,control_chance(battle,actor,e,"taunt",75)) for e in battle.living("enemy"))) size 26 xalign .5 color combat_ink
                 elif move == "retreat":
                     text _("Отступить из боя? Нажми галочку для подтверждения.") size 28 color "#ffb297"
                 else:

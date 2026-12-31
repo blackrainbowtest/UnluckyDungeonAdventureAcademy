@@ -127,7 +127,13 @@ screen squad_inspection(battle, close_panel):
                     add combat_symbol("stats",stat) xysize (38,38) pos (8,4)
                     text title xpos 62 yalign .5 size 26 color "#e8ddeb"
                     text (str(value)+(" ({:+})".format(delta) if delta else "")) xpos 466 xanchor 1.0 yalign .5 size 26 color ("#96efba" if delta>0 else "#ff928b" if delta<0 else combat_gold)
-            null
+            textbutton _("Памятка боя"):
+                id "battle_guide"
+                style "modal_action_button"
+                xysize (479,46)
+                padding (4,2)
+                text_size 27
+                action Show("stream_training",stream=False,review=True)
         for info_key index info_key in (display["key"],):
             viewport:
                 id "inspect_notes"

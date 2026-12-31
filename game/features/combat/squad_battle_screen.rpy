@@ -904,6 +904,8 @@ screen combat_status_info(symbol,caption,duration):
                 add combat_symbol("effects",symbol) xysize (82,82)
                 text caption size 34 xsize 660 yalign .5 color combat_gold substitute False
             text combat_effect_help.get(symbol,_("Временный бонус к характеристике. Его величина уже учтена в окне осмотра.")) size 30 color combat_ink
+            if symbol in contested_effects:
+                text _("При наложении каждый пункт разницы контроля меняет шанс на 2 процентных пункта (до ±25). Предел — 90%. Иммунитет исключает эффект.") size 26 color combat_gold
             if duration:
                 text _("Осталось ходов носителя — [duration]") size 27 color combat_muted
             textbutton _("Понятно") style "modal_button" xalign .5 action Hide("combat_status_info")
