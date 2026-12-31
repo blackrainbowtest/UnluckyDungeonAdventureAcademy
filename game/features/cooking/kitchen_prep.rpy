@@ -7,6 +7,8 @@ init python:
             return ("spread",)
         if dish in ("cheese_flatbread","tomato_flatbread"):
             return ("roll",)
+        if "walnuts" in ingredients:
+            return ("nuts",)
         steps = []
         if any(k in ingredients for k in ("apple","pear","carrot","tomato","potato","cucumber","plum","onion")):
             steps.append("cut")
@@ -19,6 +21,7 @@ init python:
         return steps
 
     prep_prompts = {
+        "nuts": _("Расколи четыре ореха. Нажимай на подсвеченный орех."),
         "roll": _("Води скалкой от края до края по стрелке."),
         "stir": _("Веди ложку по кругу по часовой стрелке. Сделай два оборота."),
     }
@@ -33,12 +36,15 @@ init python:
             self.last = None
             self.level = 0
             self.passes = 0
+            self.nuts = (0,3,1,2)
             self.turn = 0.0
             self.angle = None
             self.message = ""
 
         def progress(self, st):
-            if self.mode == "roll":
+            if self.mode == "nuts":
+                return len(self.paint)*25
+            elif self.mode == "roll":
                 return self.passes*25
             elif self.mode == "stir":
                 return min(100,int(self.turn*100/(4*math.pi)))
@@ -65,7 +71,22 @@ init python:
             for y in range(94,700,95):
                 box("#c37f49",45,y,1010,4)
             value = self.progress(st)
-            if self.mode == "roll":
+            if self.mode == "nuts":
+                for i,(cx,cy) in enumerate(((335,213),(765,213),(335,528),(765,528))):
+                    if i in self.paint:
+                        for side in (-1,1):
+                            c.circle("#6e381e",(cx+side*81,cy),66)
+                            c.circle("#ffe29a",(cx+side*81,cy),50)
+                            c.circle("#ce8646",(cx+side*81,cy),22)
+                    else:
+                        if self.nuts[len(self.paint)]==i:
+                            c.circle("#fff491",(cx,cy),143)
+                            c.circle("#86eab6",(cx,cy),135)
+                        c.circle("#623221",(cx,cy),109)
+                        c.circle("#b96831",(cx,cy),100)
+                        for dx in (-50,0,50):
+                            c.lines("#70341b",False,[(cx+dx,cy-76),(cx+dx-18,cy-20),(cx+dx+10,cy+16),(cx+dx,cy+80)],10)
+            elif self.mode == "roll":
                 r0 = 148+35*self.passes
                 for radius,col in ((r0+9,"#ac6638"),(r0,"#fce19d")):
                     c.circle(col,(550,368),radius)
@@ -148,7 +169,13 @@ init python:
             if self.hold is None or ev.type not in (pygame.MOUSEMOTION,pygame.MOUSEBUTTONDOWN,pygame.MOUSEBUTTONUP):
                 return
             release = ev.type == pygame.MOUSEBUTTONUP and ev.button == 1
-            if self.mode == "roll":
+            if self.mode == "nuts":
+                if release and len(self.paint)<4:
+                    i = self.nuts[len(self.paint)]
+                    cx,cy = (335+430*(i%2),213+315*(i//2))
+                    if math.hypot(x-cx,y-cy)<150:
+                        self.paint.add(i)
+            elif self.mode == "roll":
                 if ev.type == pygame.MOUSEMOTION and 75<y<670:
                     self.last = (x,y)
                     if self.passes<4 and (x>=825 if self.passes%2==0 else x<=275):
