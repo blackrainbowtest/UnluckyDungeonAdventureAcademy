@@ -1,4 +1,5 @@
 # Аурелия Фоксблейд
+# combat_skill — Священный отклик, Милость Света, Ослепление. combat_buff — расходники.
 # Эмоции и позы с собственным изображением
 # combat, confused, curious, explaining, farewell, greeting, listening, neutral, pouting, talking,
 # thinking, warm_smile, worried
