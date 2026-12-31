@@ -703,6 +703,8 @@ screen squad_battle_controls(battle):
             use bonus_skill_wheel(battle, actor, target, close_panel)
         else:
             use radial_commands_bar(battle, actor, reset_action, close_panel)
+            if not menu_group and not selected_action and duo_options(battle):
+                textbutton _("Вместе") style "modal_action_button" align (.94,.69) action Show("duo_select",b=battle)
 
         if menu_group=="inspect":
             use squad_inspection(battle,close_panel)

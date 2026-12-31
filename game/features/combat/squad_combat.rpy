@@ -467,6 +467,10 @@ init python:
             critical = actor["first_strike"]
             actor["first_strike"] = False
             damage, miss = self.ally_attack_values(actor, target, action)
+            if getattr(self,"duet_pending",None) and action=="normal":
+                damage = duet_hit(self,self.duet_pending,target,damage)
+                self.duet_pending = None
+                miss = 0
             if action == "spell":
                 affliction = spell_affliction(self,actor,target)
                 self.change(actor, "mp", -self.spell_data(actor)[0])
@@ -836,6 +840,10 @@ init python:
 
         def receive_hit(self,actor,target,damage,element):
             damage = self.incoming_damage(target,damage,element)
+            if target.get("fire_guard") and target.get("barrier") and damage>0:
+                reflected_fire = min(target["fire_guard"],target["barrier"],damage)
+                target["fire_guard"] -= reflected_fire
+                self.change(actor,"hp",-reflected_fire)
             before = target["hp"]
             self.change(target,"hp",-damage)
             reflected = outfit_power(target,"thorn") if element=="physical" else 0

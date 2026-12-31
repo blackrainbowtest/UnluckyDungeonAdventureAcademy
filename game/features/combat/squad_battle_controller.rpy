@@ -49,7 +49,16 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
                     show screen squad_battle_controls(squad_battle)
                     call combat_intro from dungeon_after_combat_intro
                     hide screen squad_battle_controls
+                if not duo_taught and any(not duo_lock(squad_battle,pair) for pair in duo_options(squad_battle)):
+                    $ duo_taught = True
+                    "Теперь доступна кнопка «Вместе». Выбери пару и цель. Приём тратит твой основной ход, а напарница сохраняет свой."
+                    window hide
                 call screen squad_battle_controls(squad_battle)
+            if _return[0] == "duet":
+                $ duo_target, duo_pair = _return[1:]
+                $ squad_battle.duet_pending = duo_pair
+                call screen duo_flash(duo_pair)
+                $ _return = ("normal",duo_target,False)
             $ squad_battle.target_mode = None
             $ squad_battle.aim_part = False
             $ squad_battle.menu_group = None
