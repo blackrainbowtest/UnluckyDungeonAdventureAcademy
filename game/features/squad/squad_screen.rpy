@@ -106,6 +106,8 @@ screen squad_picker(squad_view, panel_width, panel_height):
 
 init python:
     def squad_passive_art(effect):
+        if effect == "burn":
+            return combat_symbol("effects","burn")
         if effect == "pickpocket":
             return "images/ui/treasure/coin.svg"
         return combat_symbol("stats", {"critical":"atk","rally":"spd","blind":"eva","armor_break":"def","sister_cover":"atk","freeze":"stun","slow":"spd","ice_wall":"mdef"}.get(effect,effect))
@@ -489,6 +491,7 @@ screen growth_body(owner,open_skills=False):
                                 use growth_controls(owner,draft,key,can_edit,skill_left>0 and rank<=growth_skill_cap,rank)
                     elif skills_tab:
                         text _("Очко даёт +2 п.п. к шансу. Практика тоже повышает шанс. Действует выбранный талант.") size 29 color "#DDBBFA" xmaximum 1680
+                        text _("Приёмы можно применять вручную раз за бой. Выбранный талант также срабатывает автоматически.") size 27 color "#A9EDC2"
                         for key,(name,description,base,effect) in combat_passives[owner].items():
                             $ equipped = combat_passive_selected(owner)==key
                             $ invested = character_skill_ranks.get(key,0)+draft.get(key,0)
@@ -505,6 +508,17 @@ screen growth_body(owner,open_skills=False):
                                         bar value StaticValue(invested, growth_skill_cap) xsize 930 ysize 8 left_bar Solid("#EDBF73") right_bar Solid("#594868")
                                         text renpy.translate_string(description) size 29 color "#E9DCEF"
                                     use growth_controls(owner,draft,key,can_edit,skill_left>0 and invested<growth_skill_cap)
+                        if innate_actions.get(owner):
+                            text _("Встроенные навыки") size 32 color combat_gold
+                            for entry in innate_actions[owner]:
+                                $ key = innate_key(owner,entry)
+                                $ rank = active_rank(owner,entry)+draft.get(key,0)
+                                hbox:
+                                    spacing 22
+                                    add active_art(owner,entry) xysize (80,80) fit "contain"
+                                    text active_caption(owner,entry) size 30 xsize 610 yalign .5
+                                    text innate_upgrade(entry) size 26 xsize 500 yalign .5 color "#A9EDC2"
+                                    use growth_controls(owner,draft,key,can_edit,skill_left>0 and rank<=growth_skill_cap,rank)
                     else:
                         grid 2 5:
                             spacing 16
@@ -551,7 +565,7 @@ screen growth_body(owner,open_skills=False):
 
 screen growth_controls(owner,draft,key,can_edit,available,value=None,left=0):
     $ invested = draft.get(key,0)
-    $ title = dict(nyra_stat_labels).get(key) or combat_passives[owner].get(key,(_("Заклинание"),))[0]
+    $ title = dict(nyra_stat_labels).get(key) or next((active_caption(owner,a) for a in innate_actions.get(owner,()) if innate_key(owner,a)==key), None) or combat_passives[owner].get(key,(_("Заклинание"),))[0]
     fixed:
         xpos left
         yalign .5

@@ -28,7 +28,7 @@ init python:
         return "spell_{}_{}_{}".format(owner,school,index)
 
     def growth_skills(owner):
-        return list(combat_passives[owner])+[spell_key(owner,k,i) for k in arcana for i in range(len(arcana[k][2]))]
+        return list(combat_passives[owner])+[innate_key(owner,a) for a in innate_actions.get(owner,())]+[spell_key(owner,k,i) for k in arcana for i in range(len(arcana[k][2]))]
 
     def spell_rank(owner,school,index):
         return 1+character_skill_ranks.get(spell_key(owner,school,index),0)

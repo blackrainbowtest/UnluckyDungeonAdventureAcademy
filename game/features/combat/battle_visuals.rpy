@@ -151,7 +151,7 @@ init python:
             reactions[target] = result
             if result != "ready":
                 numbers.setdefault(target, []).insert(0, (result, None, None))
-        if action in ("talent", "charge", "spell", "heal", "forgebreaker"):
+        if action in combat_passives.get(actor,{}) or action in ("talent", "charge", "spell", "heal", "forgebreaker"):
             reactions.setdefault(actor, "ready" if action == "charge" else "spell")
         if not (reactions or battle.feedback):
             return used

@@ -165,6 +165,8 @@ init python:
 
         def stat(self, unit, key):
             value = unit["stats"][key] + combat_talent_bonuses.get(unit.get("buff"), {}).get(key, 0)
+            if unit["key"]=="nyra" and key in combat_talent_bonuses.get(unit.get("buff"),{}):
+                value += active_rank("nyra","talent")-1
             value += unit.get("tonics",{}).get(key,(0,0))[0]
             value += unit.get("blessings",{}).get(key,(0,0))[0]
             if unit["key"]=="nyra" and bus_training==(calendar_elapsed_days(),key):
@@ -211,6 +213,8 @@ init python:
                 return spell_support(self.school or magic_type(self.actor),self.spell_index)
 
         def targets(self, action):
+            if action in combat_passives.get(self.actor, {}):
+                return technique_targets(self,self.units[self.actor],action)
             kind = self.support_kind(action)
             if kind:
                 return support_targets(self,self.units[self.actor],kind)
@@ -258,7 +262,7 @@ init python:
         def action_pool(self, action):
             if action in squad_main_actions:
                 return "main"
-            if action in squad_skill_actions or action in squad_potion_actions or action in combat_throws or action == "inventory_use":
+            if action in combat_passives.get(self.actor,{}) or action in squad_skill_actions or action in squad_potion_actions or action in combat_throws or action == "inventory_use":
                 return "bonus"
             return None
 
@@ -278,6 +282,8 @@ init python:
                 return False
             if action in ("spell", "heal") and "shock" in actor["effects"]:
                 return False
+            if action in combat_passives.get(self.actor,{}):
+                return action not in actor.get("used_techniques",()) and bool(self.targets(action))
             if action == "inventory_use":
                 return True
             if action == "spell":
@@ -527,7 +533,7 @@ init python:
 
         def forgebreaker_damage(self, actor, target, main_target):
             attack = self.stat(actor, "atk")
-            power = 2.5 * attack if main_target else attack
+            power = (2.5 * attack if main_target else attack) * (1+.05*(active_rank(actor["key"],"forgebreaker")-1))
             mitigation = 0.4 * self.stat(target, "def") + 0.3 * self.stat(target, "vit")
             return max(1, int(power - mitigation))
 
@@ -611,7 +617,7 @@ init python:
                 self.end_ally_turn(actor)
                 return True
             target = None if action == "inventory_use" else self.units.get(target_key)
-            if (action in squad_attack_actions or action == "heal" or action in squad_potion_actions or action in combat_throws) and target not in self.targets(action):
+            if (action in combat_passives.get(self.actor,{}) or action in squad_attack_actions or action == "heal" or action in squad_potion_actions or action in combat_throws) and target not in self.targets(action):
                 return False
             if aim_part and not self.can_aim_part(action, target):
                 return False
@@ -624,6 +630,8 @@ init python:
             elif action == "inventory_use":
                 if not self.use_inventory_item(target_key):
                     return False
+            elif action in combat_passives.get(self.actor,{}):
+                use_technique(self,actor,target,action)
             elif action == "forgebreaker":
                 self.forgebreaker(actor, target)
             elif self.support_kind(action):
@@ -634,7 +642,7 @@ init python:
                 self.change(actor, "mp", -aw_mana(actor,combat_heal_cost))
                 light_bonus = 5 if actor["key"] == "aurelia" else 0
                 recipients = self.targets("heal") if light_bonus else [target]
-                amount = 8 + 3 * self.stat(actor, "matk") // 2 + light_bonus
+                amount = active_healing(self,actor)
                 restored = 0
                 for ally in recipients:
                     if light_bonus:
@@ -697,7 +705,7 @@ init python:
                 talent = player_talent("physical")
                 if talent == "medicine":
                     actor["used_talent"] = True
-                    restored = self.change(actor, "hp", 12)
+                    restored = self.change(actor, "hp", 12+2*(active_rank("nyra","talent")-1))
                     effect = next((key for key in ("tentacles", "web", "daze", "poison", "burn") if key in actor["effects"]), None)
                     if effect:
                         del actor["effects"][effect]

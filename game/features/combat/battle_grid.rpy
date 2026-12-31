@@ -211,6 +211,8 @@ init python:
     def squad_secondary_targets(battle, actor, target, action):
         if not target or target["side"] != "enemy":
             return []
+        if action in combat_passives.get(actor["key"],{}):
+            return technique_neighbors(battle,target,combat_passive_effect(actor["key"],action))
         if action in ("forgebreaker", "iron_bomb"):
             return battle.adjacent_enemies(target)
         if action == "heavy" and not (battle.aim_part and battle.can_aim_part(action, target)):

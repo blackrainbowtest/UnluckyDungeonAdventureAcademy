@@ -2063,8 +2063,8 @@ translate english strings:
     old "Отдых"
     new "Rest"
 
-    old "Сначала нажми сумку. Слева откроются навыки, справа — инвентарь. Используй дополнительное действие до последнего основного, иначе ход закончится."
-    new "Tap the bag first. Skills are on the left and inventory on the right. Use your bonus action before your last main action ends the turn."
+    old "Нажми кнопку со звездой и сумкой. Слева откроются навыки, справа — инвентарь. Используй дополнительное действие до последнего основного, иначе ход закончится."
+    new "Tap the star and bag button. Skills are on the left and inventory on the right. Use your bonus action before your last main action ends the turn."
     old "Нажми скрещённые мечи. Слева выбери меч для атаки, справа — щит для защиты. Сфера открывает атакующую и защитную магию. Заклинание тоже тратит основное действие."
     new "Tap the crossed swords. Choose the sword on the left to attack or the shield on the right to defend. The orb opens offensive and defensive spells. Casting also costs a main action."
     old "Выбери удар на кольце, коснись портрета слизня и нажми галочку в центре. Касание вне кольца отменяет выбор. Двойная стрелка завершает ход."

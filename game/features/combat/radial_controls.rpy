@@ -2,14 +2,14 @@ define radial_dir = "images/ui/combat/radial/"
 define radial_commands = (
     ("physical", 1160, _("Физические действия"), "main", ("attack", "defense")),
     ("arcane", 1430, _("Магия"), "main", ("spells",)),
-    ("extra", 1700, _("Дополнительные действия"), "bonus", ("magic", "items")),
+    ("extra", 1700, _("Навыки и инвентарь"), "bonus", ("skills", "items")),
     ("inspect", 1970, _("Осмотр"), None, ("inspect",)),
     ("end_turn", 2320, _("Закончить ход"), None, ()),
 )
 define radial_options = {
     "physical": (("attack", _("Атака"), "attack"), ("defense", _("Защита"), "defense")),
     "arcane": (("offense", _("Атакующая магия"), "fire"), ("support", _("Защитная магия"), "light")),
-    "extra": (("magic", _("Навыки"), "magic"), ("items", _("Инвентарь"), "items")),
+    "extra": (("skills", _("Навыки"), "magic"), ("items", _("Инвентарь"), "items")),
 }
 
 transform radial_open:
@@ -133,20 +133,7 @@ screen physical_wheel(battle, actor, target, close_panel):
             $ tile = radial_dir+"wheel_"+slot+".svg"
             $ allowed = battle.available(strike)
             $ interval = battle.interval_percent(actor,strike)
-            imagebutton:
-                id ("squad_action_"+strike)
-                idle tile
-                hover Transform(tile,matrixcolor=BrightnessMatrix(.13))
-                selected_idle Transform(tile,matrixcolor=BrightnessMatrix(.18))
-                selected_hover Transform(tile,matrixcolor=BrightnessMatrix(.22))
-                insensitive Transform(tile,matrixcolor=SaturationMatrix(0.),alpha=.55)
-                focus_mask True
-                alt title
-                sensitive allowed
-                selected move==strike
-                action [SetField(battle,"target_mode",strike),SetField(battle,"aim_part",False)]
-                hovered SetField(battle,"hover_attack",strike)
-                unhovered SetField(battle,"hover_attack",None)
+            use wheel_sector(battle,strike,title,tile,move,allowed)
             vbox:
                 pos attack_offsets[slot]
                 anchor (.5,.5)
@@ -157,16 +144,7 @@ screen physical_wheel(battle, actor, target, close_panel):
                     text (_("Двери заперты") if strike=="retreat" else _("Нет союзников") if len(battle.living("ally"))<2 else _("Уже действует")) size 19 color combat_muted xalign .5
                 elif allowed and not defending and not getattr(battle,"bonus_active",False):
                     text ("%d%%" % interval) size 24 color ("#ff9088" if interval>125 else combat_ink) xalign .5
-        imagebutton:
-            id "squad_confirm"
-            align (.5,.5)
-            idle Transform(radial_dir+"base.webp",xysize=(208,208))
-            hover Transform(radial_dir+"base.webp",xysize=(208,208),matrixcolor=BrightnessMatrix(.16))
-            insensitive Transform(radial_dir+"base.webp",xysize=(208,208),matrixcolor=SaturationMatrix(0.),alpha=.75)
-            alt _("Подтвердить")
-            sensitive bool(ready)
-            action (Return((move, None, False) if defending else (move,target["key"],bool(battle.aim_part and move!="part"))) if ready else None)
-        add (radial_dir+"confirm.svg") align (.5,.5) alpha (1. if ready else .34)
+        use wheel_confirm(ready,(Return((move, None, False) if defending else (move,target["key"],bool(battle.aim_part and move!="part"))) if ready else None))
     frame:
         xcenter 1280
         ypos 1010
@@ -217,3 +195,35 @@ translate english strings:
     new "No allies"
     old "Уже действует"
     new "Already active"
+
+screen wheel_sector(battle,command,title,tile,move,allowed,explain=False):
+    imagebutton:
+        id ("squad_action_"+command)
+        idle (tile if allowed else Transform(tile,matrixcolor=SaturationMatrix(0.),alpha=.55))
+        hover Transform(tile,matrixcolor=BrightnessMatrix(.13))
+        selected_idle Transform(tile,matrixcolor=BrightnessMatrix(.18))
+        selected_hover Transform(tile,matrixcolor=BrightnessMatrix(.22))
+        insensitive Transform(tile,matrixcolor=SaturationMatrix(0.),alpha=.55)
+        focus_mask True
+        alt title
+        sensitive allowed or explain
+        selected move==command
+        action [SetField(battle,"target_mode",command),SetField(battle,"aim_part",False)]
+        hovered SetField(battle,"hover_attack",command)
+        unhovered SetField(battle,"hover_attack",None)
+
+screen wheel_confirm(ready,confirm_action):
+    imagebutton:
+        id "squad_confirm"
+        align (.5,.5)
+        idle Transform(radial_dir+"base.webp",xysize=(208,208))
+        hover Transform(radial_dir+"base.webp",xysize=(208,208),matrixcolor=BrightnessMatrix(.16))
+        insensitive Transform(radial_dir+"base.webp",xysize=(208,208),matrixcolor=SaturationMatrix(0.),alpha=.75)
+        alt _("Подтвердить")
+        sensitive bool(ready)
+        action confirm_action
+    add (radial_dir+"confirm.svg") align (.5,.5) alpha (1. if ready else .34)
+
+translate english strings:
+    old "Навыки и инвентарь"
+    new "Skills and inventory"

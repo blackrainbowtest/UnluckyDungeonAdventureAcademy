@@ -26,6 +26,8 @@ init python:
             game_fx("guard")
         elif action in ("guard","evade","spell","heal"):
             game_fx(action)
+        elif any(action in entries for entries in combat_passives.values()):
+            game_fx("spell" if action in ("momo_rally","riot_cover","lirissa_wall","aurelia_mend") else "attack")
         elif action in ("talent","charge"):
             game_fx("spell")
         elif action == "iron_bomb":

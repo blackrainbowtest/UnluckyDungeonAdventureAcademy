@@ -1,6 +1,5 @@
 define squad_control_groups = {
     "attack": (("quick", _("Быстрая")), ("normal", _("Обычная")), ("heavy", _("Тяжёлая")), ("part", _("Удар по части"))),
-    "magic": (("heal", _("Исцеление")), ("talent", _("Талант"))),
     "defense": (("guard", _("Блок")), ("evade", _("Уклонение")), ("taunt", _("Провокация")), ("retreat", _("Отступить"))),
 }
 
@@ -761,12 +760,14 @@ screen squad_battle_controls(battle):
 
         if menu_group in ("attack", "defense"):
             use physical_wheel(battle, actor, target, close_panel)
+        elif menu_group=="skills":
+            use bonus_skill_wheel(battle, actor, target, close_panel)
         else:
             use radial_commands_bar(battle, actor, reset_action, close_panel)
 
-        if menu_group and menu_group not in ("attack", "defense") and menu_group not in radial_options:
-            $ panel_width = 1000 if menu_group in ("inspect", "log") else 1480 if menu_group=="spells" else 960 if menu_group=="magic" and actor["key"]!="nyra" else 1160
-            if selected_action and menu_group in ("magic", "spells"):
+        if menu_group and menu_group not in ("attack", "defense", "skills") and menu_group not in radial_options:
+            $ panel_width = 1000 if menu_group in ("inspect", "log") else 1480 if menu_group=="spells" else 1160
+            if selected_action and menu_group=="spells":
                 $ panel_width = max(panel_width, min(2000, 100 + 236 * len(battle.targets(selected_action))))
             $ enemy_aim = selected_action and target and target["side"] == "enemy"
             if enemy_aim:
@@ -796,16 +797,16 @@ screen squad_battle_controls(battle):
                         use combat_log_lines(battle.journal)
                     elif menu_group == "items":
                         $ bag_groups = battle_bag_groups(battle)
-                        $ active_tab = bag_tab or next((k for k in ("supplies", "potions", "food") if bag_groups[k]), "supplies")
+                        $ active_tab = bag_tab if bag_tab and (bag_tab!="supplies" or bag_groups["supplies"]) else next((k for k in ("potions", "food", "supplies") if bag_groups[k]), "potions")
                         $ carried = bag_groups[active_tab]
                         text _("Боевой инвентарь") size 36 color combat_gold
                         hbox:
                             spacing 10
-                            for tab_key, caption in (("supplies", _("Расходники")), ("food", _("Еда")), ("potions", _("Зелья"))):
+                            for tab_key, caption in (("potions", _("Зелья")), ("food", _("Еда"))) + ((("supplies", _("Метательные")),) if bag_groups["supplies"] else ()):
                                 textbutton "{} ({})".format(renpy.translate_string(caption), len(bag_groups[tab_key])):
                                     id ("battle_bag_" + tab_key)
                                     style "inventory_tab_button"
-                                    xysize (280, 80)
+                                    xysize ((330 if bag_groups["supplies"] else 518), 94)
                                     text_size 28
                                     selected active_tab == tab_key
                                     action SetScreenVariable("bag_tab", tab_key)
@@ -814,66 +815,13 @@ screen squad_battle_controls(battle):
                         else:
                             viewport:
                                 id ("battle_bag_list_" + active_tab)
-                                ymaximum 450
+                                ysize min(540, 164*len(carried))
                                 draggable True
                                 mousewheel True
                                 vbox:
                                     for slot, item_id, count, cmd, enabled, widget in carried:
                                         $ choose = Show("inventory_give",item_id=item_id,slot=slot,sheet=None,owner=None,battle=battle,potion=None if cmd=="inventory_use" else cmd)
                                         use combat_item_row(item_id, count, choose, widget, enabled)
-                        if battle.actor == "nyra":
-                            textbutton _("Инвентарь"):
-                                id "squad_full_inventory"
-                                style "combat_command"
-                                at combat_lift
-                                action Show("nyra_character_sheet", initial_tab="inventory", battle=battle)
-                                sensitive battle.available("inventory_use")
-                    else:
-                        $ actions = squad_control_groups[menu_group]
-                        if menu_group == "magic":
-                            $ actions = tuple(pair for pair in actions if actor["key"]=="nyra" or (pair[0]=="heal" and actor["key"]=="aurelia"))
-                            if actor["key"]=="ironclad":
-                                $ actions += (("forgebreaker",_("Сокрушитель наковален")),)
-                        if not actions:
-                            text _("Нет доступных навыков") size 30 color combat_muted
-                        if actions:
-                            hbox:
-                                spacing 8
-                                for action, title in actions:
-                                    $ title = squad_battle_title(battle, actor, action, title)
-                                    $ enabled = battle.available(action)
-                                    $ option_target = target if target in battle.targets(action) else None
-                                    $ preview = squad_battle_forecast(battle, action, option_target)
-                                    button:
-                                        id ("squad_action_" + action)
-                                        style "combat_command"
-                                        at combat_lift
-                                        xsize ((panel_width - 96 - (len(actions) - 1) * 8) // len(actions))
-                                        yminimum (108 if touch else 94)
-                                        action [SetField(battle, "target_mode", action), SetField(battle, "aim_part", False)]
-                                        sensitive enabled
-                                        hovered SetField(battle,"hover_attack",action)
-                                        unhovered SetField(battle,"hover_attack",None)
-                                        selected action == selected_action
-                                        vbox:
-                                            spacing 4
-                                            hbox:
-                                                xalign .5
-                                                spacing 8
-                                                text title size 27 color combat_ink yalign .5 textalign 0.5 substitute False
-                                            if preview:
-                                                text str(preview[0]) size 26 color combat_gold xalign 0.5
-                                            elif not enabled:
-                                                text squad_battle_action_note(battle, actor, action) size 23 color combat_muted xalign 0.5
-                                            elif action in squad_attack_actions and target is not None:
-                                                text _("Другая цель") size 23 color combat_muted xalign 0.5
-                        if selected_action == "talent":
-                            $ talent = player_talent("physical")
-                            if talent in talent_descriptions:
-                                text talent_descriptions[talent] size 28 color combat_ink
-                        elif selected_action == "forgebreaker":
-                            text _("Поражает цель и соседей по стороне клетки. Один раз за бой.") size 28 color combat_ink
-
                     $ legal = battle.targets(selected_action) if selected_action else []
                     $ support = battle.support_kind(selected_action)
                     $ innate = selected_action == "heal" and actor["key"] == "aurelia"
@@ -934,6 +882,8 @@ init python:
                 poses = dict(normal="attack",quick="fast_attack",heavy="heavy_attack",part="attack",
                     guard="defend",taunt="defend",evade="dodge",talent="buff",
                     forgebreaker="skill",potion_hp="buff",potion_mp="buff",inventory_use="buff")
+                if action in combat_passives.get(key,{}):
+                    return "combat_skill"
                 if action in ("spell", "heal"):
                     return "combat_cast_magic"
                 if action in ("normal","quick","heavy") and "critical" in visual["reactions"].values():
@@ -970,6 +920,8 @@ init python:
             rows.append((key,renpy.translate_string(_("Восстановление "))+key.upper(),turns,True))
         if unit.get("buff"):
             for k,n in combat_talent_bonuses.get(unit["buff"],{}).items():
+                if unit["key"]=="nyra":
+                    n += active_rank("nyra","talent")-1
                 rows.append((k,"{} {:+}".format(renpy.translate_string(dict(nyra_stat_labels).get(k,k)),n),unit["buff_turns"],True))
         if unit.get("barrier"):
             rows.append(("barrier",renpy.translate_string(_("Барьер · {} HP")).format(unit["barrier"]),None,True))
