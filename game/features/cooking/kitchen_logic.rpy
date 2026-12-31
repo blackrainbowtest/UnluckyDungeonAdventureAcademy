@@ -20,6 +20,15 @@ init python:
         name = renpy.translate_string(item_database[dish]["name"])
         renpy.notify(renpy.translate_string(_("Изучен рецепт · {dish}")).format(dish=name))
 
+    def kitchen_provisions(items, source, chance):
+        if player["level"] > 5 or renpy.random.randrange(100) >= chance:
+            return
+        scroll = next((k for k in items if k in kitchen_scroll_items), None)
+        dish = kitchen_scroll_items[scroll]["unlocks_recipe"] if scroll else renpy.random.choice(kitchen_starter_recipes)
+        ingredients = [k for k in kitchen_recipes[dish] if power_available(k,source)]
+        for k in renpy.random.sample(ingredients, min(len(ingredients), 2 if scroll or source=="chest" else 1)):
+            items[k] = items.get(k,0)+1
+
     def kitchen_roll_scroll(chance, reserved=None, rng=None):
         rng = renpy.random if rng is None else rng
         reserved = reserved or {}
@@ -28,7 +37,11 @@ init python:
         eligible = [scroll_id for scroll_id, item in kitchen_scroll_items.items()
                     if not kitchen_knows_recipe(item["unlocks_recipe"])
                     and not inventory_has(scroll_id) and not reserved.get(scroll_id)]
-        return {rng.choice(eligible): 1} if eligible else {}
+        levels = {"common":1, "uncommon":3, "rare":6, "epic":10, "legendary":15, "mythical":20}
+        eligible = [k for k in eligible if levels[kitchen_scroll_items[k]["rarity"]] <= player["level"]]
+        if not eligible:
+            return {}
+        return {rng.choice(eligible): 1}
 
     def kitchen_recipe_amounts(dish):
         ingredients = kitchen_recipes[dish]

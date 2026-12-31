@@ -459,6 +459,7 @@ init python:
                 budget -= resource_vp(material)*amount
                 contents["items"][material] = contents["items"].get(material, 0) + amount
             contents["items"].update(kitchen_roll_scroll(20 + 6 * difficulty, starter_cave_reserved_gear()))
+            kitchen_provisions(contents["items"],"chest",100)
             chests[finding_id] = contents
             nyra_record_stat("chests_opened")
             quest_event("chest", finding_id)

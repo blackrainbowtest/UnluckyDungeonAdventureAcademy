@@ -32,10 +32,13 @@ init python:
                     items[key] = items.get(key,0)+n
                     budget -= n*resource_vp(key)
                 reserved = dict(starter_cave_reserved_gear())
+                reserved.update(starter_cave_waiting_loot)
                 reserved.update(self.items)
                 items.update(dungeon_roll_equipment(d,data["level"],boss=boss,reserved=reserved,
                     pending=self.gear,profile=profile,remaining=budget))
                 items.update(kitchen_roll_scroll(loot_percent(25+5*d if boss else 10+4*d),reserved))
+                if first:
+                    kitchen_provisions(items,"monster",100 if boss else 45)
             else:
                 items.update(dungeon_roll_material(enemy,d))
                 if kind=="training":
@@ -43,7 +46,9 @@ init python:
                     gold = encounter_reward(round(raw*(1+equipment_bonus("gold_bonus")/100.)),data["level"],training_enemies[enemy]["level"])
                     if training_enemies[enemy]["slime"]:
                         items["slime"] = training_enemies[enemy]["slime"]
-                    items.update(kitchen_roll_scroll(loot_percent(8),{**starter_cave_waiting_loot,**training_run.get("materials",{})}))
+                    items.update(kitchen_roll_scroll(loot_percent(8),{**starter_cave_waiting_loot,**training_run.get("materials",{}),**self.items}))
+                    if first:
+                        kitchen_provisions(items,"monster",50)
                 elif kind=="field":
                     xp = 10 if enemy=="venom_spider" else 5
                 elif kind=="sewer":

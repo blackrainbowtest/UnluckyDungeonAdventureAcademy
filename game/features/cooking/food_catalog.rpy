@@ -77,8 +77,8 @@ define kitchen_recipes = {
 define kitchen_starter_recipes = ("bread_with_jam", "baked_apple", "vegetable_soup", "honey_oatmeal")
 
 define kitchen_dish_tiers = {
-    "common": ("bread_with_jam", "baked_apple", "vegetable_soup"),
-    "uncommon": ("honey_apple", "spiced_pear", "honey_oatmeal", "cheese_toast", "blueberry_toast", "garden_salad", "plum_compote", "cabbage_stew"),
+    "common": ("bread_with_jam", "baked_apple", "vegetable_soup", "honey_apple", "spiced_pear"),
+    "uncommon": ("honey_oatmeal", "cheese_toast", "blueberry_toast", "garden_salad", "plum_compote", "cabbage_stew"),
     "rare": ("berry_oatmeal", "walnut_porridge", "mushroom_stew", "fish_toast", "chickpea_salad", "trail_sandwich",
              "berry_dessert", "rosemary_potatoes", "cheese_flatbread", "apple_oat_crumble", "pear_walnut_salad", "tomato_flatbread"),
     "epic": ("chicken_broth", "mint_lemonade", "strawberry_pancakes", "lemon_fish_salad", "blueberry_curd", "plum_cheese_toast", "berry_herbal_tea"),
