@@ -278,6 +278,7 @@ init python:
                 return
             quest_seen_events[event_id] = True
         achievement_event(kind, subject, amount)
+        league_add(kind)
         if not quest_runs or amount <= 0:
             return
         for quest_id, runs in quest_runs.items():

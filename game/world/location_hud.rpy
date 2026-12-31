@@ -124,6 +124,8 @@ init python:
         shelter_actions(location, activities)
         if after_class_options(location):
             activities.append(("after_class", _("После занятий"), Jump("after_class")))
+        if day_01_completed and location in ("academy_hall","academy_courtyard","dining_hall"):
+            activities.append(("campus_board",_("Жизнь академии"),Show("campus_board")))
         if spider_pact and location=="beginner_forest":
             activities.append(("silk_trade",_("Шёлк королевы"),Jump("silk_trade")))
         return activities
@@ -178,7 +180,7 @@ screen academy_activity_buttons(guests):
 
 screen academy_interaction_tile(button_id, title, activity, size, guided=False, icon_id=None, show_lock=False):
     $ art_id = "academy_order" if button_id == "academy_route_order" else (icon_id or button_id)
-    $ art_id = {"ironclad_visit": "ironclad_talk", "shelter_visit":"guild_board", "shelter_grave":"guild_stop_forest"}.get(art_id, art_id)
+    $ art_id = {"campus_board":"guild_board","silk_trade":"guild_board","ironclad_visit": "ironclad_talk", "shelter_visit":"guild_board", "shelter_grave":"guild_stop_forest"}.get(art_id, art_id)
     $ path = "images/ui/hud/hud_icon_contacts.webp" if button_id == "after_class" else action_icon_path(art_id)
     $ label = renpy.translate_string(title)
     $ tile_frame = nyra_creation_art + "portraits/slot_empty.webp"

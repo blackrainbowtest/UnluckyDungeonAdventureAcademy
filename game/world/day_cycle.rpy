@@ -10,6 +10,7 @@ init python:
             if days_passed > 0:
                 companion_daily_training(days_passed)
                 for day_index in range(days_passed):
+                    league_tick(previous_day+day_index+1)
                     if day_index:
                         player_reset_food()
                     satiety_advance_days(1, training_run is not None or starter_cave_run is not None)
