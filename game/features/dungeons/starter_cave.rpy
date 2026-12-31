@@ -185,6 +185,8 @@ init python:
     def starter_cave_enemy_aggressive(enemy_id, room_id=None):
         if not enemy_id:
             return False
+        if spider_pact and enemy_id=="venom_spider":
+            return False
         if starter_cave_state.get("sneak",{}).get(room_id):
             return False
         support = starter_cave_current_rooms()[room_id].get("group_support", ()) if room_id is not None else ()

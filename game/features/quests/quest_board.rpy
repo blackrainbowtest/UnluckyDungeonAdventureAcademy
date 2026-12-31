@@ -9,6 +9,8 @@ init python:
         return renpy.translate_string(quest_definitions[quest_id]["title"])
 
     def quest_subject_name(kind, subject):
+        if subject=="queen_eye":
+            return _("Печать перемирия") if spider_pact else _("Глаз или печать королевы")
         if kind == "episode":
             if subject in bus_quests:
                 room = "bus_stop" if subject=="shelter_flower" and shelter.get("grave")=="flower" else bus_quests[subject]["waypoint"]

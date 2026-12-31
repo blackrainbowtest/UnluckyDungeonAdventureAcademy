@@ -60,6 +60,8 @@ init python:
         if run is None:
             return 0
         kind, subject, amount = quest_definitions[quest_id]["objectives"][index]
+        if subject == "queen_eye" and spider_pact:
+            subject = "queen_pact"
         count = run["progress"].get(index, 0)
         if run["state"] not in quest_terminal_states and kind in quest_live_objectives:
             if kind == "deliver":
@@ -78,6 +80,8 @@ init python:
         delivered = {}
         for kind, item, count in definition["objectives"]:
             if kind == "deliver":
+                if item=="queen_eye" and spider_pact:
+                    item = "queen_pact"
                 delivered[item] = delivered.get(item, 0) + count
         return delivered
 

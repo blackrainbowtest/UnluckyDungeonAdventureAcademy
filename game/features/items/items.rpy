@@ -31,6 +31,8 @@ define item_database = {
               rarity="common", icons={"small":"images/items/small/"+k+".webp"})
        for k,(name,effect,damage,price) in combat_throws.items()},
     **awakening_materials,
+    "queen_pact": {"name":_("Печать перемирия"),"description":_("Нить королевы с оттиском гильдейской печати."),
+        "type":"quest","max_stack":1,"sellable":False,"icons":{"small":"images/items/small/spider_silk.webp"}},
     "queen_eye": {"name":_("Глаз королевы пауков"),"description":_("Доказательство зачистки логова для Лириэль."),
         "type":"quest","max_stack":1,"sellable":False,"icons":{"small":"images/items/small/queen_eye.webp"}},
     **forge_material_items,

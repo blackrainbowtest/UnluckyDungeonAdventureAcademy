@@ -105,6 +105,25 @@ label web_route_loop:
         $ web_collect()
         jump web_route_loop
     if _return=="fight":
+        if web_stage=="hunt" and web_wave==len(web_waves)-1 and not web_boss_entered:
+            "Лапа королевы зависает над белым коконом. Изнутри доносится стук. Она отодвигает кладку от тропы."
+            aurelia "Она закрывает собой детей. Дай мне свой пропуск. Покажу, какую дорогу нам нужно освободить."
+            menu:
+                "Предложить мир · торговля шёлком и чертёж плаща вместо щита":
+                    $ spider_pact = True
+                    $ bus_flags["queen"] = True
+                    $ forge_known["gear_travel_cloak"] = True
+                    $ forge_known["gear_ranger_cloak"] = True
+                    $ web_cache.append("queen_pact")
+                    $ web_wave = len(web_waves)
+                    $ web_stage = "loot"
+                    $ web_collect()
+                    "Паучиха прижимает пропуск к шёлку. В отпечатке вспыхивает ряд окон. Слышен звон автобусного колокольчика."
+                    aurelia "Смотри. Она сама срезала сети с тропы."
+                    nyra "А это мы покажем Лириэль. У меня пропуск обычно не звенит."
+                    jump web_route_loop
+                "Вступить в бой · глаз и паучий щит за победу":
+                    pass
         if web_wave == len(web_waves)-1 and not web_boss_entered:
             call screen dungeon_boss_warning()
             if not _return:
@@ -130,4 +149,21 @@ label web_route_loop:
     $ web_boss_entered = False
     $ calendar_advance_hour()
     $ outings_since_shower += 1
+    jump academy_location
+
+default spider_pact = False
+default silk_trade_day = -1
+label silk_trade:
+    if not spider_pact or world_state["current_location"]!="beginner_forest":
+        jump academy_location
+    if silk_trade_day == calendar_elapsed_days():
+        "На ветке осталась только вчерашняя нить. Следующий свёрток появится завтра."
+    else:
+        menu:
+            "Оставить мёд в обмен на два мотка шёлка" if inventory_has("honey"):
+                $ inventory_remove("honey")
+                $ cave_bonus("spider_silk",2)
+                $ silk_trade_day = calendar_elapsed_days()
+            "Уйти":
+                pass
     jump academy_location

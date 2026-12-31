@@ -124,6 +124,8 @@ init python:
         shelter_actions(location, activities)
         if after_class_options(location):
             activities.append(("after_class", _("После занятий"), Jump("after_class")))
+        if spider_pact and location=="beginner_forest":
+            activities.append(("silk_trade",_("Шёлк королевы"),Jump("silk_trade")))
         return activities
 
 screen academy_activity_buttons(guests):
