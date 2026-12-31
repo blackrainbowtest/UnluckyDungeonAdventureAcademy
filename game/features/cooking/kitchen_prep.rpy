@@ -1,0 +1,161 @@
+init python:
+    import pygame_sdl2 as pygame
+
+    def kitchen_steps(dish):
+        ingredients = kitchen_recipes[dish]
+        if dish in ("bread_with_jam","blueberry_toast"):
+            return ("spread",)
+        steps = []
+        if any(k in ingredients for k in ("apple","pear","carrot","tomato","potato","cucumber","plum","onion")):
+            steps.append("cut")
+        if "milk" in ingredients:
+            steps.append("milk")
+        elif not steps or dish in ("vegetable_soup","mushroom_stew","chickpea_chowder","plum_compote"):
+            steps.append("water" if "bread" not in ingredients else "cut")
+        return steps
+
+    class KitchenBoard(renpy.Displayable):
+        def __init__(self, mode, dish):
+            super(KitchenBoard,self).__init__()
+            self.mode = mode
+            self.apple = "apple" in kitchen_recipes[dish]
+            self.paint = set()
+            self.hold = None
+            self.last = None
+            self.level = 0
+            self.message = ""
+
+        def progress(self, st):
+            if self.mode == "spread":
+                return min(100, len(self.paint)*100//132)
+            if self.mode == "cut":
+                return len(self.paint)*100//3
+            return min(100,int(40*(st-self.hold))) if self.hold is not None else self.level
+
+        def render(self,width,height,st,at):
+            r = renpy.Render(1100,850)
+            c = r.canvas()
+            def box(col,x,y,w,h):
+                c.rect(col,(x,y,w,h))
+            def rounded(col,x,y,w,h,radius):
+                box(col,x+radius,y,w-2*radius,h)
+                box(col,x,y+radius,w,h-2*radius)
+                for i in (x+radius,x+w-radius):
+                    for j in (y+radius,y+h-radius):
+                        c.circle(col,(i,j),radius)
+            rounded("#361c22",15,22,1070,745,68)
+            rounded("#a45c36",15,6,1070,740,68)
+            rounded("#da9557",32,21,1036,706,60)
+            for y in range(94,700,95):
+                box("#c37f49",45,y,1010,4)
+            value = self.progress(st)
+            if self.mode == "spread":
+                for col,pad in (("#863f20",0),("#d47c30",15),("#ffdc94",36)):
+                    rounded(col,216+pad,43+pad,668-2*pad,654-2*pad,76)
+                for i in range(25):
+                    c.circle("#e5ae66",(290+i*133%521,105+i*73%516),6+i%6)
+                c.rect("#ad5f38",(280,100,540,540),4)
+                for i,j in self.paint:
+                    c.circle("#921742",(302+i*45,122+j*45),33)
+                for i,j in self.paint:
+                    x,y = 302+i*45,122+j*45
+                    c.circle("#c62a53",(x,y),29)
+                    if (i*3+j)%5==0:
+                        c.line("#ff90a1",(x-11,y-10),(x+4,y-15),6)
+            elif self.mode == "cut":
+                for i,x in enumerate((240,550,860)):
+                    color = "#bd3132" if self.apple else "#679137"
+                    for sign in (-1,1):
+                        cx = x+sign*(75 if i in self.paint else 36)
+                        c.circle(color,(cx,370),103)
+                        c.circle("#ffe69c" if i in self.paint else "#f06343" if self.apple else "#a8ca56",(cx,370),90)
+                        c.circle("#663427" if i in self.paint else "#fff0ba",(cx-16,345),10)
+                    if i not in self.paint:
+                        for y in range(177,553,33):
+                            box("#fff9d6",x-4,y,8,22)
+                        c.polygon("#fff9d6",[(x-24,550),(x+24,550),(x,581)])
+            else:
+                rounded("#30283d",132,221,836,86,37)
+                rounded("#50475e",224,126,652,521,75)
+                rounded("#231e38",245,145,610,482,56)
+                if value:
+                    h = int(value*4.3)
+                    box("#fff3d1" if self.mode=="milk" else "#53c5ef",270,590-h,560,h)
+                    box("#ffffff",270,590-h,560,5)
+                c.rect("#83ff9f",(255,194,590,86),9)
+                if self.hold is not None:
+                    box("#fff4d9" if self.mode=="milk" else "#a8edff",537,32,26,558-int(value*4.3))
+                    renpy.redraw(self,.02)
+            rounded("#261830",114,783,872,48,22)
+            if value:
+                box("#ffc34d" if value<=92 or self.mode in ("spread","cut") else "#ed4749",135,793,round(8.3*value),28)
+            if self.message:
+                msg = renpy.render(Text(self.message,size=36,color="#ffffff",outlines=[(3,"#25162b",0,0)]),1000,80,st,at)
+                r.blit(msg,((1100-msg.get_size()[0])//2,669))
+            return r
+
+        def event(self,ev,x,y,st):
+            if ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1 and 0<=x<1100 and 0<=y<850:
+                self.hold = st
+                self.last = (x,y)
+                self.message = ""
+            if self.hold is None or ev.type not in (pygame.MOUSEMOTION,pygame.MOUSEBUTTONDOWN,pygame.MOUSEBUTTONUP):
+                return
+            release = ev.type == pygame.MOUSEBUTTONUP and ev.button == 1
+            if self.mode == "spread":
+                ox,oy = self.last
+                steps = min(100,1+int(max(abs(x-ox),abs(y-oy))//20))
+                for k in range(1,steps+1):
+                    a = int((ox+(x-ox)*k/steps-280)//45)
+                    b = int((oy+(y-oy)*k/steps-100)//45)
+                    for i in range(a-1,a+2):
+                        for j in range(b-1,b+2):
+                            if 0<=i<12 and 0<=j<12:
+                                self.paint.add((i,j))
+                self.last = (x,y)
+            elif self.mode == "cut":
+                ox,oy = self.last
+                for i,cx in enumerate((240,550,860)):
+                    if abs(ox-cx)<135 and abs(x-cx)<135 and min(oy,y)<296 and max(oy,y)>450:
+                        self.paint.add(i)
+            elif release:
+                self.level = self.progress(st)
+                if 72<=self.level<=92:
+                    return True
+                self.message = _("Маловато! Попробуй ещё.") if self.level<72 else _("Перелив! Ещё раз.")
+            if self.mode in ("spread","cut") and self.progress(st)>=100 and release:
+                return True
+            if release:
+                self.hold = None
+            if ev.type in (pygame.MOUSEMOTION,pygame.MOUSEBUTTONDOWN,pygame.MOUSEBUTTONUP):
+                renpy.redraw(self,0)
+                raise renpy.IgnoreEvent()
+
+screen kitchen_prep(mode,dish):
+    modal True
+    zorder 181
+    on "show" action SetField(config,"skipping",None)
+    key "game_menu" action NullAction()
+    key "skip" action NullAction()
+    key "toggle_skip" action NullAction()
+    key "fast_skip" action NullAction()
+    default board = KitchenBoard(mode,dish)
+    add kitchen_minigame_art + "station.webp"
+    add Solid("#150e23aa")
+    $ prep_name = renpy.translate_string(item_database[dish]["name"])
+    $ instruction = {"spread": _("Размажь джем по всему квадрату на хлебе."), "cut": _("Проведи по каждой линии сверху вниз."), "milk": _("Удерживай кастрюлю, чтобы налить молоко."), "water": _("Удерживай кастрюлю, чтобы налить воду.")}[mode]
+    text prep_name xalign .5 ypos 70 size 58 color "#ffdc94"
+    text instruction xalign .5 ypos 170 size 43 color "#ffffff"
+    add board pos (730,280)
+    text (_("Отпусти, когда жидкость достигнет зелёной зоны.") if mode in ("milk","water") else _("Заполни шкалу и отпусти палец.")) xalign .5 ypos 1200 size 38 color "#fff1c1"
+
+label kitchen_manual(dish, timing):
+    $ prep_queue = kitchen_steps(dish)
+    $ prep_index = 0
+    while prep_index < len(prep_queue):
+        call screen kitchen_prep(prep_queue[prep_index],dish)
+        $ prep_index += 1
+    if "spread" in prep_queue:
+        return 100
+    call screen kitchen_timing(timing, dish)
+    return _return

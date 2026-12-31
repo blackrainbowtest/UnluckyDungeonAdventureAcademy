@@ -24,7 +24,7 @@ label kitchen_finish_attempt(dish, automatic=False, use_recipe=True):
         $ kitchen_result_quality = craft_predict(dish)
     else:
         $ kitchen_timing_session = KitchenTiming(dish=dish)
-        call screen kitchen_timing(kitchen_timing_session)
+        call kitchen_manual(dish, kitchen_timing_session) from kitchen_after_preparation
         $ kitchen_result_quality = _return
     $ prepared_dish = kitchen_preparation.finish(kitchen_result_quality,automatic)
     if prepared_dish == "spoiled_food":

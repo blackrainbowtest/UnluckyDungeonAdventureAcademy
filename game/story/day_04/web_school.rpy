@@ -60,7 +60,7 @@ label web_morning:
         for ingredient in kitchen_recipes["walnut_porridge"]:
             inventory_add(ingredient,allow_overflow=True)
     $ web_timing = GuildBreakfastTiming()
-    call screen kitchen_timing(web_timing)
+    call kitchen_manual("walnut_porridge", web_timing) from guild_porridge_ready
     $ kitchen_select_recipe("walnut_porridge")
     $ web_dish = day_02_cook_breakfast(quality=_return,story_meal=True)
     if web_dish == "walnut_porridge" and inventory_has(web_dish):

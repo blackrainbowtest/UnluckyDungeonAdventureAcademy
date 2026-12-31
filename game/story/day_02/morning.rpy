@@ -47,7 +47,7 @@ label day_02_breakfast_at_counter:
     if _return != "cook":
         jump day_02_breakfast_at_counter
     $ kitchen_timing_session = KitchenTiming(tutorial=True)
-    call screen kitchen_timing(kitchen_timing_session)
+    call kitchen_manual("bread_with_jam", kitchen_timing_session) from first_toast_ready
     if not day_02_cook_breakfast(tutorial=True, quality=_return):
         $ renpy.notify(_("Для завтрака нужно больше 30%. Попробуй ещё раз."))
         jump day_02_breakfast_at_counter

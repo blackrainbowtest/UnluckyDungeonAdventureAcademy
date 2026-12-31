@@ -24,7 +24,8 @@ init python:
             canvas.lines("#76E6A6", False, target, 23)
             return render
 
-screen kitchen_timing(timing):
+screen kitchen_timing(timing, dish=None):
+    $ sweet = any(k in kitchen_recipes.get(dish, ()) for k in ("apple","cinnamon","honey","blueberries","strawberries","plum","pear","berry_preserves"))
     on "show" action SetField(config, "skipping", None)
     key "skip" action NullAction()
     key "toggle_skip" action NullAction()
@@ -46,7 +47,7 @@ screen kitchen_timing(timing):
         xysize (config.screen_width, config.screen_height)
         padding (0, 0)
         background None
-        alt _("Бросить щепотку соли")
+        alt (_("Добавить щепотку сахара") if sweet else _("Бросить щепотку соли"))
         action (NullAction() if released else toss)
         fixed:
             xysize (2560, 1440)
@@ -70,7 +71,7 @@ screen kitchen_timing(timing):
             add Solid("#180E19C0", xysize=(2560, 230))
             add Solid("#180E19C0", xysize=(2560, 160)) yalign 1.0
             text _("Готовка") xalign 0.5 ypos 42 size 55 color "#FFF1C1"
-            text _("Брось соль, когда рука окажется в зелёном секторе.") xalign 0.5 ypos 131 size 39 color "#F6E7EE"
+            text (_("Добавь сахар, когда рука окажется в зелёном секторе.") if sweet else _("Брось соль, когда рука окажется в зелёном секторе.")) xalign 0.5 ypos 131 size 39 color "#F6E7EE"
             if timing.required_hits > 1:
                 $ hits = timing.hits
                 $ required = timing.required_hits
