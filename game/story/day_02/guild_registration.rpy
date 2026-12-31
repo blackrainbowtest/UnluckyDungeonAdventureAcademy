@@ -120,6 +120,8 @@ label guild_liriel_visit:
     elif quest_status(guild_beetle_order) == "ready":
         liriel "Жука записала. Сторожку подопрут до вечера. Хорошо, что ты сначала осмотрела балки."
         $ quest_claim(guild_beetle_order)
+        if not quest_completed(guild_beetle_order):
+            jump academy_location_hud
         liriel "Пока рабочие ходили к сторожке, у дальней тропы пропали указатели. Повешу заказ. Если возьмёшься, начни с поляны, где видела паутину."
     elif quest_status(guild_spider_order) == "ready":
         if beginner_spider_signs_outcome == "rerouted":

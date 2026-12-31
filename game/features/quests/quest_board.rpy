@@ -181,7 +181,10 @@ screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_b
                     text quest_name(quest_id) size (53 if touch else 47) color "#FFF1C1"
                 if definition.get("test"):
                     text _("Тестовое задание") size 27 color "#FFC891"
-                text renpy.translate_string(definition["description"]) size (37 if touch else 33) color "#F1E3F3"
+                if director_waiting(quest_id):
+                    text _("Свободное время до завтра. Утром зайди к директору.") size 38 color "#FFD992"
+                else:
+                    text renpy.translate_string(definition["description"]) size (37 if touch else 33) color "#F1E3F3"
                 if quest_waiting_for_departure(quest_id):
                     text _("Выход после уроков, с 15:00 до 18:00.") size 32 color "#FFD992"
                 if definition.get("npc"):
@@ -193,11 +196,14 @@ screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_b
                         quests=", ".join(quest_name(key) for key in definition["requires"])) size 30 color "#FFC891"
                 if status == "locked" and definition.get("availability_text"):
                     text renpy.translate_string(definition["availability_text"]) size 30 color "#FFC891"
+                if quest_id in (guild_beetle_order, guild_spider_order) and not run:
+                    text _("Хитин и кожа из сторожки, шёлк из ложбины. В кузне из них и перчаток с накладками можно сделать перчатки охотника.") size 30 color "#FFD992"
                 if definition.get("related"):
                     text renpy.translate_string(_("Связанные задания: {quests}")).format(
                         quests=", ".join(quest_name(key) for key in definition["related"])) size 28 color "#E0C9EB"
-                text _("Цели") size 34 color "#E9B2FF"
-                for index, (kind, subject, amount) in enumerate(definition["objectives"]):
+                if not director_waiting(quest_id):
+                    text _("Цели") size 34 color "#E9B2FF"
+                for index, (kind, subject, amount) in enumerate(() if director_waiting(quest_id) else definition["objectives"]):
                     $ count = quest_progress(quest_id, index, run) if run else 0
                     $ caption = renpy.translate_string(quest_objective_labels[kind])
                     $ target = quest_subject_name(kind, subject)
@@ -301,7 +307,9 @@ screen quest_tracker():
                 yminimum 64
                 alt (_("Развернуть задание") if quest_tracker_collapsed else _("Свернуть задание"))
                 action ToggleVariable("quest_tracker_collapsed")
-            if not quest_tracker_collapsed:
+            if director_waiting(tracked_id):
+                text _("Свободное время до завтра. Утром зайди к директору.") size 34 color "#FFD992" xmaximum 550
+            elif not quest_tracker_collapsed:
                 for index, (kind, subject, required) in enumerate(quest_definitions[tracked_id]["objectives"]):
                     $ progress = quest_progress(tracked_id, index)
                     $ target = quest_subject_name(kind, subject)

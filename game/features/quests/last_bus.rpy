@@ -44,6 +44,10 @@ init python:
     def bus_ready():
         return web_stage=="done" and bus_day in bus_episodes and calendar_elapsed_days()>=bus_due
 
+    def director_waiting(key):
+        return (key == "last_bus_5" and bus_day == 5 and web_stage == "done"
+                and calendar_elapsed_days() < bus_due and bus_flags.get("director_return") == bus_due)
+
     def bus_damaged_room():
         return "observatory" if bus_flags.get("garden") else "greenhouse"
 

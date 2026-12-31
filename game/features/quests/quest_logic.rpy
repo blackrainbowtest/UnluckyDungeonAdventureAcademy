@@ -174,7 +174,7 @@ init python:
     def quest_waypoint():
         if quest_tracked=="shelter_flower" and shelter.get("grave")=="flower":
             return "bus_stop"
-        if not quest_tracked or quest_waiting_for_departure(quest_tracked):
+        if not quest_tracked or director_waiting(quest_tracked) or quest_waiting_for_departure(quest_tracked):
             return None
         definition = quest_definitions[quest_tracked]
         if quest_status(quest_tracked) == "ready":

@@ -121,7 +121,15 @@ label academy_location:
         show director neutral at partner_position
         if bus_ready() and bus_day==5:
             jump last_bus
-        academy_director "Найра, я сейчас занята. Пожалуйста, не мешай мне."
+        if bus_day == 5 and web_stage == "done" and calendar_elapsed_days() < bus_due:
+            if not director_waiting(bus_id()):
+                $ bus_flags["director_return"] = bus_due
+                academy_director "Найра, загляни завтра с утра. Сегодня ты свободна." id director_wait_free
+                nyra "Целый вечер мой? Надо успеть уйти, пока вы не передумали!" id director_wait_nyra
+            else:
+                academy_director "Завтра, Найра. А сейчас иди отдыхай." id director_wait_again
+        else:
+            academy_director "Найра, я сейчас занята. Пожалуйста, не мешай мне."
     elif location_id == "academy_alchemy":
         show morvel neutral at partner_position
         if morvel_spill_day is not None and calendar_elapsed_days() > morvel_spill_day and not morvel_apologized:
@@ -147,3 +155,18 @@ label academy_location_hud:
     window hide
     call screen hud(location_title=location_title)
     return
+
+translate english director_wait_free:
+    academy_director "Come by tomorrow morning, Nyra. You've got the rest of the day off."
+
+translate english director_wait_nyra:
+    nyra "A whole evening to myself? I'd better get out of here before you change your mind!"
+
+translate english director_wait_again:
+    academy_director "Tomorrow, Nyra. Go get some rest."
+
+translate english strings:
+    old "Свободное время до завтра. Утром зайди к директору."
+    new "You're free until tomorrow. Visit the director in the morning."
+    old "Хитин и кожа из сторожки, шёлк из ложбины. В кузне из них и перчаток с накладками можно сделать перчатки охотника."
+    new "Chitin and leather from the watchpost, silk from the hollow. Use them at the forge to turn padded gloves into hunter's gloves."
