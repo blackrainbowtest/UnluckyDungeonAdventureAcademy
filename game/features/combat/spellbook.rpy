@@ -16,6 +16,11 @@ define spell_chances = (0,20,25,70,35,45,0,0,0)
 default arcana_focus = {}
 
 init python:
+    def safe_spell_mp(control, matk, mana, rank, native):
+        # Work in half-points and round down only after applying affinity.
+        half_points = 2 * control + 4 * matk + mana + 4 * rank
+        return max(0, half_points * (6 if native else 5) // 10)
+
     def magic_type(owner):
         return arcana_focus.get(owner,arcana_native.get(owner,"wind"))
 
@@ -170,6 +175,7 @@ screen spell_menu(battle,actor):
             spacing 10
             for i,name in enumerate(arcana[school][2]):
                 $ cost,power = spell_details(actor,school,i)
+                $ safe = safe_spell_mp(battle.stat(actor,"control"),battle.stat(actor,"matk"),battle.stat(actor,"mana"),spell_rank(actor["key"],school,i),affinity)
                 button:
                     style "inventory_tab_button"
                     xysize (443,108)
@@ -180,6 +186,11 @@ screen spell_menu(battle,actor):
                     vbox:
                         align (.5,.5)
                         text renpy.translate_string(_("{} · Ур. {}")).format(renpy.translate_string(name),spell_rank(actor["key"],school,i)) size 27 xalign .5
-                        text "{} MP · {}".format(cost,spell_summary(school,i,power,actor["key"])) size 21 xalign .5 textalign .5 color ("#ffd385" if cost<=actor["mp"] else "#ed9393")
+                        text renpy.translate_string(_("{} MP · Безопасно до {} MP")).format(cost,safe) size 21 xalign .5 color ("#A9EDC2" if cost<=actor["mp"] else "#ed9393")
+                        text spell_summary(school,i,power,actor["key"]) size 20 xalign .5 textalign .5 color "#ffd385"
     else:
         text _("Выбери школу магии") size 32 color combat_gold
+
+translate english strings:
+    old "{} MP · Безопасно до {} MP"
+    new "{} MP · Safe up to {} MP"

@@ -54,7 +54,7 @@ init python:
         for owner in members:
             bonuses = gear_totals(equipment_loadout(owner))
             total += sum(power_cost(k, n) for k,n in bonuses.items()
-                         if n > 0 and k not in field_affixes and k not in ("slots", "luck_percent", "web_ward"))
+                         if n > 0 and k not in field_affixes and k not in ("slots", "control_percent", "web_ward"))
         return min(15, total // (40 * len(members)))
 
     def adapt_enemy(enemy, roster, hp_rate=None):

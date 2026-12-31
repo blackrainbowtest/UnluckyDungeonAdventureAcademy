@@ -56,3 +56,19 @@ testcase cheat_effects_smoke:
     assert eval squad_battle.actions_left("main")
     click id "cheat_close"
     run SetField(_test, "timeout", previous_timeout)
+
+testcase combat_aura_density:
+    python:
+        foe = dict(side="enemy", key="enemy_0", hp=51, max_hp=100, data={"rage":4}, effects={})
+        prior = dict(impact=False, before_pose={"enemy_0":dict(streams=squad_buff_channels(foe))})
+    assert eval squad_buff_channels(foe) == ()
+    run SetDict(foe, "hp", 50)
+    assert eval squad_visible_streams(foe, prior) == ()
+    run SetDict(prior, "impact", True)
+    assert eval squad_visible_streams(foe, prior) == ("atk",)
+    run SetDict(foe, "effects", {"rally": 2})
+    assert eval squad_buff_channels(foe) == ("atk",)
+    run SetDict(foe, "hp", 0)
+    assert eval squad_buff_channels(foe) == ()
+    assert eval tuple(n * len(squad_stream_offsets(n)) for n in range(5)) == (0, 2, 4, 3, 4)
+    assert eval len({(style[2] + shift) % 1 for style in squad_stream_styles.values() for shift in squad_stream_offsets(2)}) == 2 * len(squad_stream_styles)

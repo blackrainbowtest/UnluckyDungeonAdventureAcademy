@@ -50,16 +50,17 @@ label aurelia_holy_model_test_start:
     $ assert quest_status(aurelia_toy_quest) == "ready" and not aurelia_sewer_available()
     $ assert aurelia_complete_quest() and not aurelia_complete_quest()
     $ assert inventory_count("gear_quiet_prayer") == 1 and character_friendship("aurelia") == 65
-    $ change_nyra_stat("luck", 1)
-    $ assert player_stat_value("luck") == 6 and player_loot_luck() == 1
+    $ change_nyra_stat("control", 1)
+    $ assert player_stat_value("control") == 6
     $ equipment_set("head", equipment_choices("head")[0][2])
-    $ assert player_stat_value("luck") == 7 and player_loot_luck() == 2
+    $ assert player_stat_value("control") == 7
     $ inventory_add("gear_azure_rapier")
     $ player["talents"]["physical"] = "medicine"
     $ aurelia_test_battle = SquadCombat("sewer_weaver", None, 1, None, (), roster=())
     $ aurelia_test_hero = aurelia_test_battle.units["nyra"]
     $ aurelia_test_enemy = aurelia_test_battle.units["enemy_0"]
     $ aurelia_miss_before = aurelia_test_battle.ally_attack_values(aurelia_test_hero, aurelia_test_enemy, "heavy")[1]
+    $ gear_instances[equipment_choices("main_hand")[0][2]]["stats"]["accuracy"] = 8
     $ equipment_set("main_hand", equipment_choices("main_hand")[0][2])
     $ assert aurelia_test_battle.ally_attack_values(aurelia_test_hero, aurelia_test_enemy, "heavy")[1] == aurelia_miss_before - 8
     $ aurelia_test_hero["stats"]["eva"] = 0
@@ -68,9 +69,11 @@ label aurelia_holy_model_test_start:
     $ aurelia_test_battle.enemy_strike(aurelia_test_enemy, aurelia_test_hero, False)
     $ assert "web" in aurelia_test_hero["effects"]
     $ aurelia_test_hero["hp"] = 30
+    $ aurelia_test_battle.actor = "nyra"
+    $ recovery = aurelia_test_battle.turn_recovery(aurelia_test_hero)[0] + battle_bonus(aurelia_test_hero,"combat_hp_regen")
     $ assert aurelia_test_battle.ally_turn("talent")
-    $ assert "web" not in aurelia_test_hero["effects"] and aurelia_test_hero["hp"] == 42
-    $ assert aurelia_test_battle.ally_turn("end_turn") and aurelia_test_hero["hp"] == 46
+    $ assert "web" not in aurelia_test_hero["effects"] and aurelia_test_battle.action_budget is None
+    $ assert aurelia_test_hero["hp"] == 42 + recovery
     "Проверка Аурелии."
     return
 

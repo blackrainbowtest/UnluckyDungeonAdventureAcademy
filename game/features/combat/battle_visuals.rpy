@@ -54,15 +54,33 @@ init python:
         serial = battle.selection[1] if battle.selection else 0
         battle.selection = (key, serial + 1)
 
+    def squad_ranged_weapon(unit):
+        if unit["side"] == "enemy":
+            return unit["entity"] == "cultist_archer" or unit["data"].get("role") == "caster"
+        serial = equipment_loadout(unit["key"]).get("main_hand")
+        gear = gear_instances.get(serial)
+        if gear and (not gear.get("durability_enabled", True) or gear.get("durability_current")):
+            key = gear["template_id"]
+            kind = item_database.get(key, {}).get("weapon_type") or forge_blank_kind(key)
+            if kind in ("bow", "crossbow", "gun", "rifle", "wand", "staff"):
+                return True
+            if kind:
+                return False
+        return unit["entity"] in ("riot", "lirissa")
+
     def squad_resolve_visual(battle, command=None):
         battle.riot_mark_triggered = False
         battle.lirissa_wall_triggered = False
         # Only the script loop invokes this. Screens consume the completed resolution.
         # Resolve before durability loss can break the weapon on this hit.
         family = strike_family(battle.units[battle.actor])
+        ranged = squad_ranged_weapon(battle.units[battle.actor])
+        # Resolution advances the clock before the current strike is displayed.
+        turn_order = battle.turn_schedule(5, command[0] if command else None)
         before = {key: (unit["hp"], unit["mp"]) for key, unit in battle.units.items()}
         # Resolution mutates these fields before the approach is shown.
-        before_pose = {key: dict(hp=u["hp"], streams=squad_buff_channels(u), effects=dict(u["effects"]),
+        before_pose = {key: dict(hp=u["hp"], streams=squad_buff_channels(u), boon_flags=squad_boon_flags(u),
+                                 absorbed=u.get("barrier_absorbed",0), effects=dict(u["effects"]),
                                  charging=u.get("charging"), arm=u.get("arm"),
                                  barrier=u.get("barrier",0), blessings=dict(u.get("blessings",{})))
                        for key, u in battle.units.items()}
@@ -95,6 +113,9 @@ init python:
             strike = monster_cue(battle.units[actor], "attack") or strike
         approach, hold, windup, backswing, distance, shake = battle_motion.get(
             physical, (0, battle_visual_timing["effect"], 0, 0, 0, battle_motion["normal"][-1]))
+        if ranged and physical in combat_physical_attacks and action != "forgebreaker":
+            approach = windup = 0
+            hold = battle_visual_timing["effect"]
         dx = dy = back_x = back_y = 0
         if approach:
             x, y = squad_battle_position(battle.units[actor])
@@ -130,7 +151,7 @@ init python:
             reactions[target] = result
             if result != "ready":
                 numbers.setdefault(target, []).insert(0, (result, None, None))
-        if action in ("talent", "charge", "spell", "forgebreaker"):
+        if action in ("talent", "charge", "spell", "heal", "forgebreaker"):
             reactions.setdefault(actor, "ready" if action == "charge" else "spell")
         if not (reactions or battle.feedback):
             return used
@@ -138,7 +159,7 @@ init python:
             hold = battle_visual_timing["feedback"]
         ally_hit = any(stat == "hp" and delta < 0 and battle.units[key]["side"] == "ally"
                        for key, stat, delta in changes)
-        battle.visual = dict(actor=actor, riot_mark=battle.riot_mark_triggered, lirissa_wall=battle.lirissa_wall_triggered,
+        battle.visual = dict(actor=actor, turn_order=turn_order, riot_mark=battle.riot_mark_triggered, lirissa_wall=battle.lirissa_wall_triggered,
             action=command[0] if command else action, target=target, before=before, before_pose=before_pose, impact=False,
                              support=support, resolved=action,
                              approach=approach, hold=hold, windup=windup, strike=strike, result=result,

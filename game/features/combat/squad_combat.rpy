@@ -23,14 +23,8 @@ init python:
     def squad_mana_limit(key, stats):
         return player["max_mp"] if key == "nyra" else 20 + stats["mana"] * 5 + equipment_bonus("max_mp", key) + meal_effects(key).get("max_mp", 0)
 
-    def combat_regen_tick(unit, resource, points, divisor):
-        # Keep fractions for this battle only. Never bank healing at full health.
-        key = resource + "_regen_remainder"
-        if not unit["hp"] or unit[resource] >= unit["max_" + resource]:
-            unit[key] = 0
-            return 0
-        gain, unit[key] = divmod(unit.get(key, 0) + max(0, int(points)), divisor)
-        return gain
+    def attribute_recovery(vit, atk, defense, mana, matk):
+        return max(0, vit + atk // 5 + defense // 5), max(0, mana + matk // 5)
 
     class SquadCombat:
         school = None
@@ -185,6 +179,19 @@ init python:
                     value = value*9//10
             return value
 
+        def turn_recovery(self, unit):
+            # Full effective attributes, including starting points and temporary bonuses.
+            return attribute_recovery(self.stat(unit,"vit"), self.stat(unit,"atk"), self.stat(unit,"def"),
+                                      self.stat(unit,"mana"), self.stat(unit,"matk"))
+
+        def counter_chance(self, unit):
+            if not unit["hp"] or self.main_blocked(unit) or any(k in unit["effects"] for k in ("stun", "freeze", "sleep")):
+                return 0
+            return min(40, max(0, self.stat(unit, "def")))
+
+        def target_weight(self, unit):
+            return (4 - unit["cell"][0]) * (20 + max(0, self.stat(unit, "def")))
+
         def effective_speed(self, unit):
             effects = unit["effects"]
             penalty = 3 if "shock" in effects or "web" in effects else 2 if "slow" in effects else 0
@@ -306,6 +313,7 @@ init python:
         def change(self, unit, stat, delta):
             if stat == "hp" and delta < 0 and unit.get("barrier"):
                 absorb = min(-delta, unit["barrier"])
+                unit["barrier_absorbed"] = unit.get("barrier_absorbed",0) + absorb
                 unit["barrier"] -= absorb
                 delta += absorb
             if stat=="hp" and unit["side"]=="ally":
@@ -337,6 +345,8 @@ init python:
                     if enemy is not target and squad_touching(enemy, target)]
 
         def add_effect(self, target, effect):
+            if effect == "tentacles" and target["side"] != "ally":
+                return
             if effect=="burn" and outfit_power(target,"phoenix"):
                 return
             if target["key"] == "aurelia" and effect in ("web", "tentacles"):
@@ -703,7 +713,7 @@ init python:
                 return renpy.random.choice(guards)
             if self.difficulty == 3 and renpy.random.randrange(100) < 45:
                 return min(living, key=lambda unit: (unit["hp"] / unit["max_hp"], unit["cell"][0]))
-            weights = [4 - unit["cell"][0] for unit in living]
+            weights = [self.target_weight(unit) for unit in living]
             return renpy.random.choices(living, weights=weights)[0]
 
         def enemy_turn(self):
@@ -724,6 +734,7 @@ init python:
                 actor["charging"] = None
                 actor["staggered"] = False
                 if "heal" in spells and actor["mp"] >= dungeon_enemy_spell_cost["heal"] and actor["hp"] < actor["max_hp"]:
+                    self.outcome = ("heal", actor["key"], None)
                     self.change(actor, "mp", -dungeon_enemy_spell_cost["heal"])
                     amount = self.change(actor, "hp", max(8, actor["max_hp"] // 4))
                     self.note(_("{actor} лечится на {amount} HP."), actor=actor["name"], amount=amount)
@@ -733,6 +744,7 @@ init python:
             elif actor["entity"]=="vishap":
                 dragon_turn(self,actor,target)
             elif not charging and "heal" in spells and actor["mp"] >= dungeon_enemy_spell_cost["heal"] and actor["hp"] * 2 <= actor["max_hp"]:
+                self.outcome = ("heal", actor["key"], None)
                 self.change(actor, "mp", -dungeon_enemy_spell_cost["heal"])
                 healing = max(8, actor["max_hp"] // 4) if self.formation_rules else 7 + actor["level"] * 2
                 amount = self.change(actor, "hp", healing)
@@ -819,8 +831,15 @@ init python:
             damage = enemy_physical_damage(self,actor,target,charged,blocked)
             element = enemy_hit_element(actor)
             damage = self.receive_hit(actor,target,damage,element)
+            # Gear reactions resolve in receive_hit. A normal riposte needs a real hit.
+            riposte = 0
+            if damage and actor["hp"] and gear_roll(self.counter_chance(target)):
+                power = max(1, (self.stat(target, "atk") - self.stat(actor, "def") // 2) // 2)
+                riposte = -self.change(actor, "hp", -power)
             ward = OnHitStatus.apply(self,actor,target,charged)
             self.note(_("{actor} → {target}: {damage} урона."), actor=actor["name"], target=target["name"], damage=damage)
+            if riposte:
+                self.feedback += " " + dungeon_combat_note(_("{name} контратакует и наносит {damage} урона."), name=target["name"], damage=riposte)
             if ward:
                 self.feedback += " " + renpy.translate_string(_("Венец рассеивает паутину."))
 
@@ -846,11 +865,12 @@ init python:
                         self.add_effect(renpy.random.choice(enemies),"burn")
                 actor["recovery_turn"] = actor.get("recovery_turn",0)+1
                 back = int(bool(back) and actor["recovery_turn"]%3==0)
+                hp_gain, mp_gain = self.turn_recovery(actor)
                 regen = meal_effects(actor["key"]).get("combat_hp_regen", 0)
                 regen += battle_bonus(actor,"combat_hp_regen")
                 regen += actor.get("reaction_regen", 0)
-                self.change(actor, "hp", back + combat_regen_tick(actor, "hp", self.stat(actor, "vit"), 10) + regen)
-                self.change(actor, "mp", back + combat_regen_tick(actor, "mp", actor["max_mp"], 100) + battle_bonus(actor,"mp_regen"))
+                self.change(actor, "hp", back + hp_gain + regen)
+                self.change(actor, "mp", back + mp_gain + battle_bonus(actor,"mp_regen"))
 
                 if not skip_talent_tick and actor["buff_turns"]:
                     actor["buff_turns"] -= 1
@@ -923,3 +943,10 @@ init python:
             player["mp"] = hero["mp"]
             return tuple(unit["entity"] for unit in self.units.values()
                          if unit["side"] == "enemy" and unit["key"] != "enemy_0" and unit["hp"] == 0)
+
+translate english strings:
+    old "{name} контратакует и наносит {damage} урона."
+    new "{name} counters for {damage} damage."
+
+    old "От характеристик за ход · +{} HP · +{} MP · Контратака {}%"
+    new "Per turn from stats · +{} HP · +{} MP · Counter {}%"

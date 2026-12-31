@@ -44,8 +44,7 @@ translate english strings:
     old "Макс. MP"
     new "Max MP"
 
-    old "Шанс редкой добычи, п. п."
-    new "Rare loot chance, percentage points"
+
 
     old "Шанс дополнительной добычи, п. п."
     new "Extra loot chance, percentage points"

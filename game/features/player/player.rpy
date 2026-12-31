@@ -118,8 +118,8 @@ init python:
             return equipment_bonus(key) if gear is None else gear.get(key,0)
         bonus = momo_bond_attack if stat == "atk" and momo_bond_earned else 0
         value = player_base_stat(stat) + pending_points + bonus + equipped(stat) + (daily_food_bonuses.get(stat, 0) + satiety_bonus("nyra", stat) if fed else 0)
-        if stat == "luck":
-            value = value * (100 + equipped("luck_percent")) // 100
+        if stat == "control":
+            value = value * (100 + equipped("control_percent")) // 100
         return max(0, value)
 
     def player_save_stat_allocation(draft):
@@ -133,23 +133,8 @@ init python:
         draft.clear()
         renpy.retain_after_load()
 
-    def player_loot_luck():
-        # Count the strongest food bonus once, even with a temporary guest.
-        roster = squad_battle.roster if squad_battle is not None else squad_members
-        food = daily_food_bonuses.get("luck", 0)
-        points = max(0, player_stat_value("luck") - food - 5)
-        for owner in roster:
-            if owner:
-                bonus = meal_effects(owner).get("luck", 0)
-                points += max(0, squad_allied_stats(owner)["luck"] - bonus - 5)
-                food = max(food, bonus)
-        return points + food
-
-    def loot_multiplier(pending=0):
-        return 1.0 + (player_loot_luck() + pending) / 32.0
-
     def loot_percent(base):
-        return min(100, max(0, round(base * loot_multiplier(), 2)))
+        return min(100, max(0, round(base, 2)))
 
     def loot_roll(base):
         return renpy.random.random() * 100 < loot_percent(base)
