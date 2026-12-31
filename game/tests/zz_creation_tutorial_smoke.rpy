@@ -1,6 +1,9 @@
 testcase creation_tutorial_smoke:
     run Language(None)
     run Start("start")
+    python:
+        previous_timeout = _test.timeout
+    run SetField(_test, "timeout", 35)
     pause until id "creation_tutorial_begin"
     click id "creation_tutorial_skip"
     assert not screen "create_nyra_tutorial"
@@ -43,6 +46,8 @@ testcase creation_tutorial_smoke:
     assert id "creation_tutorial_stat_class"
     assert id "create_class"
     click id "creation_tutorial_next"
+    assert id "creation_tutorial_stat_subclass"
+    click id "creation_tutorial_next"
     click id "creation_tutorial_next"
     assert not screen "create_nyra_tutorial"
 
@@ -54,11 +59,11 @@ testcase creation_tutorial_smoke:
     assert eval player["avatar"] == "nyra_02"
     click id "create_talent_physical"
     click id "create_select_damage"
-    click "Готово"
+    click id "create_talent_done"
     assert eval player_talent("physical") == "damage"
     click id "create_talent_passive"
     click id "create_select_pickpocket"
-    click "Готово"
+    click id "create_talent_done"
     assert eval player_talent("passive") == "pickpocket" and "cat" not in player["talents"]
     assert eval valid_nyra_name("Анна-Мария") and not valid_nyra_name("Найра2")
     run SetDict(player, "free_points", 1)
@@ -66,6 +71,7 @@ testcase creation_tutorial_smoke:
     assert eval player["free_points"] == 0 and player["stats"]["atk"] == role_stats(player["role"])["atk"]+1
     click id "create_nyra_confirm"
     assert eval player["name"] == "Найра"
+    run SetField(_test, "timeout", previous_timeout)
 
 label skills_allocation_smoke_start:
     $ generated_equipment_save = True

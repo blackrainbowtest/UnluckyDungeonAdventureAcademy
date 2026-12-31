@@ -1754,8 +1754,8 @@ translate english strings:
     old "Навести порядок"
     new "Tidy up"
 
-    old "Найра — ассасин. Нажми «Ассасин» и выбери подкласс. За уровень класс даёт +3 к атаке, подкласс — ещё +1 к своей характеристике."
-    new "Nyra is an assassin. Tap Assassin to select a subclass. Each level grants +3 attack and +1 to the subclass stat."
+    old "Найра всегда остаётся ассасином и получает +3 к атаке за уровень. Нажми на строку «Ассасин», чтобы выбрать один из шести подклассов."
+    new "Nyra is always an Assassin and gains +3 Attack per level. Tap the Assassin row to choose one of six subclasses."
 
     old "Нажми «Посетить урок». Дальше по расписанию основы магии."
     new "Choose Attend Class. Magic Basics is next on the timetable."

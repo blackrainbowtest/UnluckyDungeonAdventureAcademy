@@ -41,7 +41,7 @@ define nyra_creation_tutorial_pages = (
     ((218, 715, 644, 187), (948, 421), _("Имя и возраст"),
      _("Имя может состоять из букв, пробелов и дефисов. Максимум [nyra_name_max_length] символов. Например, Анна-Мария. Если оставить поле пустым, героиню будут звать Найра. Возраст меняется стрелками под именем.")),
     ((918, 188, 1430, 554), (730, 830), _("Характеристики"),
-     _("Распредели 6 очков. «+» повышает характеристику, «−» возвращает очко.")),
+     _("На старте у тебя 6 очков. «+» вкладывает очко, «−» возвращает его. За каждый новый уровень получишь ещё 2 свободных очка и 1 очко навыков.")),
     ((236, 928, 2110, 246), (730, 380), _("Таланты"),
      _("Нажми на карточку «Скрытность», «Физические навыки» или «Пассивные способности». В каждой категории действует один выбранный талант.")),
 )
@@ -49,13 +49,13 @@ define nyra_creation_tutorial_pages = (
 define nyra_creation_stat_help = {
     "atk": _("Усиливает удары. Каждые 5 очков дают +1 HP за ход."),
     "def": _("Снижает урон, повышает шанс контратаки и привлекает врагов. Каждые 5 очков дают +1 HP за ход."),
-    "matk": _("Усиливает магию и лечение. Каждые 5 очков дают +1 MP за ход."),
+    "matk": _("Усиливает заклинания и лечение. Можно вложить больше маны без перегрева. Каждые 5 очков дают +1 MP за ход."),
     "mdef": _("Снижает урон от вражеских заклинаний."),
     "eva": _("Повышает шанс уклониться от удара."),
-    "spd": _("Сокращает ожидание следующего хода."),
+    "spd": _("Чем выше скорость, тем раньше Найра снова ходит. Быстрый удар сокращает ожидание, тяжёлый — увеличивает."),
     "vit": _("Снижает урон и расширяет сумку. Каждое очко даёт +1 HP за ход."),
-    "mana": _("Увеличивает запас MP. Каждое очко даёт +1 MP за ход."),
-    "control": _("Помогает навязать контроль и устоять против него. Повышает безопасный расход MP."),
+    "mana": _("Каждое очко даёт Найре +4 к максимуму MP и +1 MP за ход. Большой запас позволяет чаще применять заклинания."),
+    "control": _("Если у Найры на 5 контроля больше, шанс оглушить врага растёт с 60% до 70%. Контроль также помогает сопротивляться таким эффектам и тратить MP без перегрева."),
 }
 
 
@@ -376,30 +376,39 @@ screen create_nyra():
             vbox:
                 spacing 18
                 text open_category["name"] xalign 0.5 size 44 color "#FFD891"
-                for talent_id, talent_name in open_category["options"]:
-                    $ chosen = player_talent(open_category["key"]) == talent_id
-                    button:
-                        id ("create_select_" + talent_id)
-                        style "inventory_action_button"
-                        xfill True
-                        yminimum (125 if touch_input else 110)
-                        background modal_surface("#513969" if chosen else "#352449","#ffda96" if chosen else "#805c9e","#5b3e70")
-                        hover_background Solid("#5B4175")
-                        selected chosen
-                        action SetDict(player["talents"], open_category["key"], talent_id)
-                        hbox:
-                            spacing 22
-                            $ art_key = {"silent_step":"weakest_enemy","quick_dash":"spd","invisibility":"eva","observation":"observation","medicine":"heal_ally","damage":"atk","dodge":"spd","endurance":"def"}.get(talent_id)
-                            add (combat_symbol("stats",art_key) if art_key else squad_passive_art(combat_passives["nyra"][talent_id][3])) xysize (92,92) yalign .5
-                            vbox:
-                                xsize (1020 if touch_input else 820)
-                                spacing 6
-                                text talent_name size (40 if touch_input else 36) color ("#FFE2A3" if chosen else "#FFF1DA")
-                                text talent_descriptions[talent_id] size (34 if touch_input else 30) color "#E9DCEF"
-                                if open_category["key"] == "passive":
-                                    $ chance_label = renpy.translate_string(_("Шанс срабатывания: {chance}%")).format(chance=combat_passive_chance("nyra", talent_id))
-                                    text chance_label size (32 if touch_input else 27) color "#FFDB93" substitute False
+                viewport:
+                    ysize 844
+                    mousewheel True
+                    draggable True
+                    scrollbars "vertical"
+                    vscrollbar_unscrollable "hide"
+                    vbox:
+                        spacing 18
+                        for talent_id, talent_name in open_category["options"]:
+                            $ chosen = player_talent(open_category["key"]) == talent_id
+                            button:
+                                id ("create_select_" + talent_id)
+                                style "inventory_action_button"
+                                xfill True
+                                yminimum (125 if touch_input else 110)
+                                background modal_surface("#513969" if chosen else "#352449","#ffda96" if chosen else "#805c9e","#5b3e70")
+                                hover_background Solid("#5B4175")
+                                selected chosen
+                                action SetDict(player["talents"], open_category["key"], talent_id)
+                                hbox:
+                                    spacing 22
+                                    $ art_key = {"silent_step":"weakest_enemy","quick_dash":"spd","invisibility":"eva","observation":"observation","medicine":"heal_ally","damage":"atk","dodge":"spd","endurance":"def"}.get(talent_id)
+                                    add (combat_symbol("stats",art_key) if art_key else squad_passive_art(combat_passives["nyra"][talent_id][3])) xysize (92,92) yalign .5
+                                    vbox:
+                                        xsize (1020 if touch_input else 820)
+                                        spacing 6
+                                        text talent_name size (40 if touch_input else 36) color ("#FFE2A3" if chosen else "#FFF1DA")
+                                        text talent_descriptions[talent_id] size (34 if touch_input else 30) color "#E9DCEF"
+                                        if open_category["key"] == "passive":
+                                            $ chance_label = renpy.translate_string(_("Шанс срабатывания: {chance}%")).format(chance=combat_passive_chance("nyra", talent_id))
+                                            text chance_label size (32 if touch_input else 27) color "#FFDB93" substitute False
                 textbutton _("Готово"):
+                    id "create_talent_done"
                     xalign 0.5
                     xysize (264, 72)
                     style "inventory_action_button"
@@ -432,7 +441,7 @@ screen create_nyra_tutorial():
                 color "#FFE2A0"
                 outlines [(2, "#220F34")]
 
-            text _("Показать, как выбрать портрет и имя, распределить очки и настроить таланты?"):
+            text _("Показать, как выбрать портрет, имя и подкласс Найры, распределить очки и настроить таланты?"):
                 xalign 0.5
                 ycenter 330
                 xsize 1100
@@ -464,11 +473,16 @@ screen create_nyra_tutorial():
                         action button_action
     else:
         $ stat_index = step - 3
-        $ last_step = stat_index == len(nyra_stat_labels) + 1
-        if stat_index == len(nyra_stat_labels):
+        $ last_step = stat_index == len(nyra_stat_labels) + 2
+        if stat_index in (len(nyra_stat_labels), len(nyra_stat_labels)+1):
             $ stat_key = "class"
             $ title = _("Класс")
-            $ explanation = _("Найра — ассасин. Нажми «Ассасин» и выбери подкласс. За уровень класс даёт +3 к атаке, подкласс — ещё +1 к своей характеристике.")
+            $ explanation = _("Найра всегда остаётся ассасином и получает +3 к атаке за уровень. Нажми на строку «Ассасин», чтобы выбрать один из шести подклассов.")
+            if stat_index > len(nyra_stat_labels):
+                $ stat_key = "subclass"
+                $ title = _("Подкласс")
+                $ current_role = hero_subclass("nyra")
+                $ explanation = renpy.translate_string(_("{} · {}. Подкласс меняет и стартовые характеристики. Позже его можно сменить в «Развитии». Вложенные вручную очки сохранятся.")).format(renpy.translate_string(growth_roles[current_role][0]), role_summary(current_role))
             $ area = (1700, 719, 608, 82)
             $ panel_position = (730, 830)
         elif 0 <= stat_index < len(nyra_stat_labels):
@@ -561,8 +575,8 @@ translate english strings:
     old "Имя может состоять из букв, пробелов и дефисов. Максимум [nyra_name_max_length] символов. Например, Анна-Мария. Если оставить поле пустым, героиню будут звать Найра. Возраст меняется стрелками под именем."
     new "Names can use up to [nyra_name_max_length] characters, including letters, spaces, and hyphens. For example, Anna-Marie. Leave it blank to use Nyra. Use the arrows below the name to change her age."
 
-    old "Распредели 6 очков. «+» повышает характеристику, «−» возвращает очко."
-    new "Assign 6 points. Select + to raise a stat or − to take back a point."
+    old "На старте у тебя 6 очков. «+» вкладывает очко, «−» возвращает его. За каждый новый уровень получишь ещё 2 свободных очка и 1 очко навыков."
+    new "Start with 6 points. Use + to invest a point and − to take it back. Each level grants 2 more free stat points and 1 skill point."
 
     old "Нажми на карточку «Скрытность», «Физические навыки» или «Пассивные способности». В каждой категории действует один выбранный талант."
     new "Select Stealth, Physical Skills, or Passive Abilities. You can equip one talent in each category."
@@ -573,8 +587,8 @@ translate english strings:
     old "Снижает урон, повышает шанс контратаки и привлекает врагов. Каждые 5 очков дают +1 HP за ход."
     new "Reduces damage, attracts enemies and increases counter chance. Every 5 points restore 1 HP per turn."
 
-    old "Усиливает магию и лечение. Каждые 5 очков дают +1 MP за ход."
-    new "Boosts spells and healing. Every 5 points restore 1 MP per turn."
+    old "Усиливает заклинания и лечение. Можно вложить больше маны без перегрева. Каждые 5 очков дают +1 MP за ход."
+    new "Strengthens spells and healing and lets you spend more mana safely. Every 5 points restore 1 extra MP per turn."
 
     old "Снижает урон от вражеских заклинаний."
     new "Reduces damage from enemy spells."
@@ -582,14 +596,14 @@ translate english strings:
     old "Повышает шанс уклониться от удара."
     new "Raises the chance to dodge a strike."
 
-    old "Сокращает ожидание следующего хода."
-    new "Shortens the wait until the next turn."
+    old "Чем выше скорость, тем раньше Найра снова ходит. Быстрый удар сокращает ожидание, тяжёлый — увеличивает."
+    new "Higher speed brings Nyra’s next turn closer. A quick attack shortens the wait, a heavy one extends it."
 
     old "Снижает урон и расширяет сумку. Каждое очко даёт +1 HP за ход."
     new "Reduces damage and adds bag space. Each point restores 1 HP per turn."
 
-    old "Увеличивает запас MP. Каждое очко даёт +1 MP за ход."
-    new "Increases max MP. Each point restores 1 MP per turn."
+    old "Каждое очко даёт Найре +4 к максимуму MP и +1 MP за ход. Большой запас позволяет чаще применять заклинания."
+    new "Each point gives Nyra +4 maximum MP and restores 1 extra MP per turn. A larger pool lets you cast more often."
 
     old "Обучение"
     new "Tutorial"
@@ -597,8 +611,8 @@ translate english strings:
     old "Настройка героини"
     new "Set up your character"
 
-    old "Показать, как выбрать портрет и имя, распределить очки и настроить таланты?"
-    new "Want to see how to pick a portrait and name, assign points, and choose talents?"
+    old "Показать, как выбрать портрет, имя и подкласс Найры, распределить очки и настроить таланты?"
+    new "Learn how to choose Nyra’s portrait, name and subclass, spend points and select talents?"
 
     old "Начать обучение"
     new "Start tutorial"
@@ -701,3 +715,7 @@ translate english strings:
 
     old "Найра"
     new "Nyra"
+
+translate english strings:
+    old "{} · {}. Подкласс меняет и стартовые характеристики. Позже его можно сменить в «Развитии». Вложенные вручную очки сохранятся."
+    new "{} · {}. Your subclass also changes starting stats. Switch it later in Development without losing manually invested points."

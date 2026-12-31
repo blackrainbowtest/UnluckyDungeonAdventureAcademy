@@ -221,8 +221,8 @@ translate english strings:
     old "Контроль"
     new "Control"
 
-    old "Помогает навязать контроль и устоять против него. Повышает безопасный расход MP."
-    new "Helps inflict and resist control effects. Raises the safe MP limit."
+    old "Если у Найры на 5 контроля больше, шанс оглушить врага растёт с 60% до 70%. Контроль также помогает сопротивляться таким эффектам и тратить MP без перегрева."
+    new "With 5 more Control than her target, Nyra raises a 60% stun chance to 70%. Control also helps resist such effects and spend MP safely."
 
     old "Наблюдательность"
     new "Observation"
