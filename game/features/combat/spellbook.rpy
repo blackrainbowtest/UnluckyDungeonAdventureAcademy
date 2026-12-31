@@ -171,9 +171,11 @@ screen spell_menu(battle,actor):
         $ boosted = resonance(battle.roster,school)
         $ affinity = magic_type(actor["key"])==school
         text (" · ".join([renpy.translate_string(arcana[school][0])]+([_("Сродство +10 п.п.")] if affinity else [])+([_("Резонанс +20%")] if boosted else []))) size 27 color combat_gold
-        grid 3 3:
+        $ choices = [(i, name) for i, name in enumerate(arcana[school][2]) if bool(spell_support(school,i)) == battle.support_filter]
+        $ spell_rows = (len(choices)+2)//3
+        grid 3 spell_rows:
             spacing 10
-            for i,name in enumerate(arcana[school][2]):
+            for i,name in choices:
                 $ cost,power = spell_details(actor,school,i)
                 $ safe = safe_spell_mp(battle.stat(actor,"control"),battle.stat(actor,"matk"),battle.stat(actor,"mana"),spell_rank(actor["key"],school,i),affinity)
                 button:
@@ -188,6 +190,8 @@ screen spell_menu(battle,actor):
                         text renpy.translate_string(_("{} · Ур. {}")).format(renpy.translate_string(name),spell_rank(actor["key"],school,i)) size 27 xalign .5
                         text renpy.translate_string(_("{} MP · Безопасно до {} MP")).format(cost,safe) size 21 xalign .5 color ("#A9EDC2" if cost<=actor["mp"] else "#ed9393")
                         text spell_summary(school,i,power,actor["key"]) size 20 xalign .5 textalign .5 color "#ffd385"
+            for empty in range((-len(choices)) % 3):
+                null width 443 height 108
     else:
         text _("Выбери школу магии") size 32 color combat_gold
 

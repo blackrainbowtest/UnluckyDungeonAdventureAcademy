@@ -1,6 +1,6 @@
 define squad_attack_actions = ("quick", "normal", "heavy", "spell", "part", "forgebreaker")
-define squad_main_actions = ("quick", "normal", "heavy", "part", "guard", "evade", "retreat")
-define squad_skill_actions = ("spell", "heal", "talent", "forgebreaker")
+define squad_main_actions = ("quick", "normal", "heavy", "part", "guard", "evade", "retreat", "spell")
+define squad_skill_actions = ("heal", "talent", "forgebreaker")
 define squad_action_base = {"main": 1, "bonus": 1}
 define squad_action_equipment_stats = {"main": "main_actions", "bonus": "bonus_actions"}
 define ironclad_crushing_chance = 15
@@ -28,6 +28,7 @@ init python:
 
     class SquadCombat:
         school = None
+        support_filter = False
         spell_index = 0
         hover_unit = None
         hover_attack = None

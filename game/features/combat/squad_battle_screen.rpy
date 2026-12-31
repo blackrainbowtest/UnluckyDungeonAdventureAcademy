@@ -1,6 +1,6 @@
 define squad_control_groups = {
     "attack": (("quick", _("Быстрая")), ("normal", _("Обычная")), ("heavy", _("Тяжёлая")), ("part", _("Удар по части"))),
-    "magic": (("spell", _("Заклинание")), ("heal", _("Исцеление")), ("talent", _("Талант"))),
+    "magic": (("heal", _("Исцеление")), ("talent", _("Талант"))),
     "defense": (("guard", _("Защита")), ("evade", _("Уклонение")), ("retreat", _("Отступить"))),
 }
 
@@ -738,7 +738,7 @@ screen squad_battle_controls(battle):
         $ selected_action = battle.target_mode
         $ reset_action = [SetField(battle, "target_mode", None), SetField(battle, "aim_part", False)]
         $ close_panel = reset_action + [SetField(battle, "menu_group", None)]
-        $ back = reset_action if selected_action else ([SetField(battle,"school",None)] if battle.school else [SetField(battle,"menu_group","magic")]) if menu_group=="spells" else close_panel
+        $ back = reset_action if selected_action else ([SetField(battle,"school",None)] if battle.school else [SetField(battle,"menu_group","arcane")]) if menu_group=="spells" else close_panel
         key "game_menu" action (back if menu_group else ShowMenu())
 
         use squad_action_budget(battle)
@@ -757,25 +757,9 @@ screen squad_battle_controls(battle):
                 text_color "#ffdf9b"
                 action Show("dragon_aim",boss=boss)
 
-        hbox:
-            xalign 1.0
-            xoffset -combat_edge
-            ypos (combat_touch_actions_y if touch else combat_actions_y)
-            spacing 10
-            for group, title in (("attack", _("Атака")), ("defense", _("Защита")), ("magic", _("Навыки")),
-                                 ("items", _("Вещи")), ("inspect", _("Осмотр"))):
-                $ pool = "main" if group in ("attack", "defense") else "bonus" if group in ("magic", "items") else None
-                use combat_command_button(group, title, reset_action + [SetField(battle, "menu_group", group)],
-                                          "squad_menu_" + group, selected=group == menu_group,
-                                          enabled=(pool is None or battle.actions_left(pool) > 0))
-            textbutton _("Закончить\nход"):
-                id "squad_end_turn"
-                style "combat_command"
-                at combat_lift
-                xysize ((190, 188) if touch else (180, 146))
-                action Return(("end_turn", None, False))
+        use radial_commands_bar(battle, actor, reset_action, close_panel)
 
-        if menu_group:
+        if menu_group and menu_group not in radial_options:
             $ panel_width = 1000 if menu_group in ("inspect", "log") else 1480 if menu_group=="spells" else (1450 if battle.formation_rules and target and target["arm"] else 1120) if menu_group=="attack" else 960 if menu_group=="magic" and actor["key"]!="nyra" else 1160
             if selected_action and menu_group in ("attack", "magic", "spells"):
                 $ panel_width = max(panel_width, min(2000, 100 + 236 * len(battle.targets(selected_action))))
@@ -844,15 +828,17 @@ screen squad_battle_controls(battle):
                         if menu_group == "attack" and (not battle.formation_rules or not target or not target["arm"]):
                             $ actions = actions[:3]
                         if menu_group == "magic":
-                            $ actions = tuple(pair for pair in actions if pair[0]=="spell" or actor["key"]=="nyra" or (pair[0]=="heal" and actor["key"]=="aurelia"))
+                            $ actions = tuple(pair for pair in actions if actor["key"]=="nyra" or (pair[0]=="heal" and actor["key"]=="aurelia"))
                             if actor["key"]=="ironclad":
                                 $ actions += (("forgebreaker",_("Сокрушитель наковален")),)
+                        if not actions:
+                            text _("Нет доступных навыков") size 30 color combat_muted
                         if actions:
                             hbox:
                                 spacing 8
                                 for action, title in actions:
                                     $ title = squad_battle_title(battle, actor, action, title)
-                                    $ enabled = ("shock" not in actor["effects"]) if action=="spell" else battle.available(action)
+                                    $ enabled = battle.available(action)
                                     $ option_target = target if target in battle.targets(action) else None
                                     $ preview = squad_battle_forecast(battle, action, option_target)
                                     button:
@@ -861,7 +847,7 @@ screen squad_battle_controls(battle):
                                         at combat_lift
                                         xsize ((panel_width - 96 - (len(actions) - 1) * 8) // len(actions))
                                         yminimum (108 if touch else 94)
-                                        action ([SetField(battle,"school",None),SetField(battle,"target_mode",None),SetField(battle,"menu_group","spells")] if action=="spell" else [SetField(battle, "target_mode", action), SetField(battle, "aim_part", False)])
+                                        action [SetField(battle, "target_mode", action), SetField(battle, "aim_part", False)]
                                         sensitive enabled
                                         hovered SetField(battle,"hover_attack",action)
                                         unhovered SetField(battle,"hover_attack",None)
@@ -877,11 +863,11 @@ screen squad_battle_controls(battle):
                                             if menu_group == "attack" and not getattr(battle,"bonus_active",False):
                                                 $ cost = battle.interval_percent(actor, action)
                                                 text renpy.translate_string(_("Интервал {}%")).format(cost) size 23 color ("#ff928b" if cost > 125 else combat_ink) xalign .5
-                                            if preview and action!="spell":
+                                            if preview:
                                                 text str(preview[0]) size 26 color combat_gold xalign 0.5
                                             elif not enabled:
                                                 text squad_battle_action_note(battle, actor, action) size 23 color combat_muted xalign 0.5
-                                            elif action in squad_attack_actions and action!="spell" and target is not None:
+                                            elif action in squad_attack_actions and target is not None:
                                                 text _("Другая цель") size 23 color combat_muted xalign 0.5
                         if menu_group == "attack":
                             text _("Тяжёлая подряд задержит следующий ход на 75%. Смените основной приём, чтобы снять усталость.") size 24 color combat_gold
