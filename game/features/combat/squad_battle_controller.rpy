@@ -25,8 +25,10 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
     $ trail_comment("start", squad_battle)
     window hide None
     $ opening_enemy = encounter_movie(squad_battle)
-    if opening_enemy in ("vishap", "shade_hound"):
+    if opening_enemy == "vishap" or (opening_enemy == "shade_hound" and any(u["key"] == "momo" for u in squad_battle.living("ally"))):
         call giant_encounter(squad_battle, opening_enemy) from dungeon_after_giant_encounter
+    elif opening_enemy in encounter_cuts:
+        call encounter_cut(squad_battle, opening_enemy) from dungeon_after_encounter_cut
     elif opening_enemy == "cave_rat":
         call nyra_rat_first(squad_battle) from dungeon_after_first_rat
     elif opening_enemy:
@@ -162,4 +164,6 @@ init python:
             if key == "cave_rat" and not nyra_rat_seen:
                 return key
             if key in ("silk_spider", "forest_queen", "venom_spider", "sewer_weaver") and not nyra_web_seen:
+                return key
+            if key in encounter_cuts and key not in encounter_cuts_seen and key not in giant_scenes_seen:
                 return key
