@@ -1,56 +1,81 @@
-screen academy_lunch_wait_button(wait_action, location_panel=False):
-    textbutton _("Дождаться следующего занятия"):
-        id "academy_lunch_wait"
-        style ("location_activity_button" if location_panel else "modal_action_button")
-        action wait_action
-
 screen academy_cafeteria_shop(feedback=None):
     modal True
     zorder 150
     use academy_shop(cafeteria=True, initial_feedback=feedback)
 
+screen cafeteria_action(caption, result, duration=None, primary=False):
+    button:
+        id ("academy_lunch_" + result)
+        style ("modal_primary_button" if primary else "modal_action_button")
+        xsize 930
+        padding (46, 0)
+        action Return(result)
+        alt (caption + (" · " + duration if duration else ""))
+        fixed:
+            ysize (152 if renpy.variant("touch") else 112)
+            text caption:
+                style "modal_button_text"
+                size (39 if renpy.variant("touch") else 35)
+                xalign (0.0 if duration else .5)
+                xmaximum (640 if duration else 830)
+                bold primary
+            if duration:
+                text duration align (1., .5) color "#FFDE91" size 35 bold True
+
+
 screen academy_cafeteria_table():
     modal True
     zorder 150
-    key "game_menu" action Return(False)
-    add "gui/overlay/confirm.png"
+    $ guest = academy_aurelia_at_table()
+    $ lunch = academy_lunch_is_open()
+    $ topics = guest and room_can_chat("aurelia")
+    $ gift = guest and character_can_act("aurelia", "gift")
+    $ busy = guest and character_visit_is_busy("aurelia")
+    $ hour_cost = renpy.translate_string(_("1 ч."))
+    $ columns = 2 if guest and lunch else 1
+    $ rows = max(2 + int(topics) + int(gift) if guest else 0, 2 if lunch else 0)
+    $ step = 168 if renpy.variant("touch") else 128
+    $ footer_y = 326 + rows*step + (80 if lunch and rows == 2 else 0)
+    $ table_size = (1130 + (columns-1)*1000, footer_y + step + 34)
+    $ heading = renpy.translate_string(_("Столовая")) + "  ·  {:02d}:00".format(game_calendar["hour"])
+    use nyra_player_panel(heading, _("Закрыть"), Return(False), table_size, close_id="academy_lunch_close"):
+        hbox:
+            xalign .5
+            ypos 166
+            spacing 70
+            if guest:
+                vbox:
+                    spacing 16
+                    fixed:
+                        xysize (930,120)
+                        add character_portrait("aurelia") xysize (112,112) fit "contain" align (.04,.5)
+                        text character_name("aurelia") align (.5,.5) color "#FFE0A5" bold True size 44
+                        add Solid("#BE925A") xysize (930,2) yalign 1.
+                    use cafeteria_action(_("Поговорить"), "talk", None if busy else hour_cost, True)
+                    if topics:
+                        use cafeteria_action(_("Выбрать тему разговора"), "chat", hour_cost)
+                    if gift:
+                        use cafeteria_action(_("Угостить едой"), "gift", hour_cost)
+                    use cafeteria_action(_("О персонаже"), "profile")
+            if lunch:
+                $ next_day, start, end, subject = academy_next_lesson()
+                vbox:
+                    spacing 16
+                    fixed:
+                        xysize (930,120)
+                        text _("Обеденная перемена") align (.5,.5) color "#FFE0A5" bold True size 44
+                        add Solid("#BE925A") xysize (930,2) yalign 1.
+                    use cafeteria_action(_("Перекусить"), "snack", hour_cost, True)
+                    use cafeteria_action(_("Дождаться урока"), "wait", renpy.translate_string(_("до {:02d}:00")).format(start))
+                    text (renpy.translate_string(_("Дальше · {}")).format(renpy.translate_string(academy_subject_names[subject]))) xalign .5 yoffset 18 size 34 color "#E3CFFF"
+        textbutton _("Встать из-за стола"):
+            id "academy_lunch_stand"
+            style "modal_action_button"
+            xalign .5
+            ypos footer_y
+            xsize 790
+            action Return(False)
 
-    frame:
-        align (0.5, 0.5)
-        padding (36, 28)
-        background Solid("#21152BF5")
-        vbox:
-            xsize 1000
-            spacing 18
-            text "{:02d}:00".format(game_calendar["hour"]) size 36 color "#E9B2FF"
-            if academy_aurelia_at_table():
-                text character_name("aurelia") size 44 color "#FFF1C1"
-                text _("Разговор и угощение занимают по 1 ч.") size 30 color "#E9B2FF"
-                textbutton _("Поговорить"):
-                    id "academy_lunch_talk"
-                    style "modal_action_button"
-                    action Return("talk")
-                if room_can_chat("aurelia"):
-                    textbutton _("Выбрать тему разговора") style "modal_action_button" action Return("chat")
-                textbutton _("О персонаже"):
-                    id "academy_lunch_profile"
-                    style "modal_action_button"
-                    action Return("profile")
-                if character_can_act("aurelia", "gift"):
-                    textbutton _("Угостить едой"):
-                        id "academy_lunch_gift"
-                        style "modal_action_button"
-                        action Return("gift")
-            if academy_lunch_is_open():
-                textbutton _("Перекусить"):
-                    id "academy_lunch_snack"
-                    style "modal_action_button"
-                    action Return("snack")
-                use academy_lunch_wait_button(Return("wait"))
-            textbutton _("Встать из-за стола"):
-                id "academy_lunch_stand"
-                style "modal_action_button"
-                action Return(False)
 
 screen academy_cafeteria_food():
     modal True
