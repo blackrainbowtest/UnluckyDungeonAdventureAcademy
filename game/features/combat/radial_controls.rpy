@@ -107,82 +107,65 @@ screen physical_wheel(battle, actor, target, close_panel):
         hover_background Solid("#100a221c")
         action close_panel
         alt _("Назад")
-    if move and not defending:
-        $ enemies = sorted(legal, key=lambda u:u["cell"])
-        for n, enemy in enumerate(enemies):
-            $ delta = n - (len(enemies)-1)*.5
-            $ chosen = enemy is target
-            $ edge = "#ff6574" if chosen else "#ffc85a" if enemy in splash else "#8e759f"
-            button:
-                id ("spell_target_"+enemy["key"])
-                pos (1280+round(delta*158), 256+round(9*delta*delta))
-                anchor (.5,.5)
-                xysize (146,174)
-                padding (6,6)
-                background modal_surface("#271732f5",edge,"#533456")
-                hover_background modal_surface("#533456",combat_gold,edge)
-                action Function(squad_select_on_field,battle,enemy["key"],True)
-                alt enemy["name"]
+    fixed at wheel_slide(None if defending else "enemy"):
+        if move and legal:
+            use wheel_targets(battle,legal,target,splash)
+        fixed:
+            pos (980,400)
+            xysize (600,600)
+            for strike, title in squad_control_groups[battle.menu_group]:
+                $ slot = defense_slots[strike] if defending else strike
+                $ tile = radial_dir+"wheel_"+slot+".svg"
+                $ allowed = battle.available(strike)
+                $ interval = battle.interval_percent(actor,strike)
+                use wheel_sector(battle,strike,title,tile,move,allowed)
                 vbox:
-                    align (.5,.5)
-                    add combat_portrait("enemy",enemy["entity"]) xysize (116,116) fit "contain" xalign .5
-                    text ("№{} · {}".format(int(enemy["key"].split("_")[-1])+1,enemy["hp"])) size 24 xalign .5 color combat_ink
-                    bar value enemy["hp"] range max(1,enemy["max_hp"]) xysize (126,12) left_bar Solid(edge) right_bar Solid("#100820")
-    fixed:
-        pos (980,400)
-        xysize (600,600)
-        for strike, title in squad_control_groups[battle.menu_group]:
-            $ slot = defense_slots[strike] if defending else strike
-            $ tile = radial_dir+"wheel_"+slot+".svg"
-            $ allowed = battle.available(strike)
-            $ interval = battle.interval_percent(actor,strike)
-            use wheel_sector(battle,strike,title,tile,move,allowed)
+                    pos attack_offsets[slot]
+                    anchor (.5,.5)
+                    spacing 3
+                    add (defense_icons[strike] if defending else "images/ui/combat/"+strike+".svg") xysize (74,74) fit "contain" xalign .5 alpha (1. if allowed else .45)
+                    text title size (24 if defending else 28) color (combat_gold if allowed else combat_muted) xalign .5
+                    if defending and not allowed:
+                        text (_("Двери заперты") if strike=="retreat" else _("Нет союзников") if len(battle.living("ally"))<2 else _("Уже действует")) size 19 color combat_muted xalign .5
+                    elif allowed and not defending and not getattr(battle,"bonus_active",False):
+                        text ("%d%%" % interval) size 24 color ("#ff9088" if interval>125 else combat_ink) xalign .5
+            use wheel_confirm(ready,(Return((move, None, False) if defending else (move,target["key"],bool(battle.aim_part and move!="part"))) if ready else None))
+        frame:
+            xcenter 1280
+            xmaximum 1350
+            ypos 1010
+            padding (22,10)
+            background Solid("#160d29ed")
             vbox:
-                pos attack_offsets[slot]
-                anchor (.5,.5)
-                spacing 3
-                add (defense_icons[strike] if defending else "images/ui/combat/"+strike+".svg") xysize (74,74) fit "contain" xalign .5 alpha (1. if allowed else .45)
-                text title size (24 if defending else 28) color (combat_gold if allowed else combat_muted) xalign .5
-                if defending and not allowed:
-                    text (_("Двери заперты") if strike=="retreat" else _("Нет союзников") if len(battle.living("ally"))<2 else _("Уже действует")) size 19 color combat_muted xalign .5
-                elif allowed and not defending and not getattr(battle,"bonus_active",False):
-                    text ("%d%%" % interval) size 24 color ("#ff9088" if interval>125 else combat_ink) xalign .5
-        use wheel_confirm(ready,(Return((move, None, False) if defending else (move,target["key"],bool(battle.aim_part and move!="part"))) if ready else None))
-    frame:
-        xcenter 1280
-        ypos 1010
-        padding (22,10)
-        background Solid("#160d29ed")
-        vbox:
-            xalign .5
-            if defending:
-                if move == "guard":
-                    text (charge_forecast(battle,actor) or _("Блок снижает урон следующего удара. Эффект зависит от защиты и выносливости.")) size 28 color combat_ink
-                elif move == "evade":
-                    text combat_effect_help["evade"] size 28 color combat_ink
-                elif move == "taunt":
-                    text combat_effect_help["taunt"] size 28 color combat_gold
-                    text ("  ·  ".join("№{} · {}%".format(int(e["key"].split("_")[-1])+1,control_chance(battle,actor,e,"taunt",75)) for e in battle.living("enemy"))) size 26 xalign .5 color combat_ink
-                elif move == "retreat":
-                    text _("Отступить из боя? Нажми галочку для подтверждения.") size 28 color "#ffb297"
+                xalign .5
+                if defending:
+                    if move == "guard":
+                        text (charge_forecast(battle,actor) or _("Блок снижает урон следующего удара. Эффект зависит от защиты и выносливости.")) size 28 color combat_ink
+                    elif move == "evade":
+                        text combat_effect_help["evade"] size 28 color combat_ink
+                    elif move == "taunt":
+                        text combat_effect_help["taunt"] size 28 color combat_gold
+                        text ("  ·  ".join("№{} · {}%".format(int(e["key"].split("_")[-1])+1,control_chance(battle,actor,e,"taunt",75)) for e in battle.living("enemy"))) size 26 xalign .5 color combat_ink
+                    elif move == "retreat":
+                        text _("Отступить из боя? Нажми галочку для подтверждения.") size 28 color "#ffb297"
+                    else:
+                        text _("Выбери защитное действие") size 28 color combat_gold
+                elif forecast:
+                    text (target["name"]+" · "+combat_forecast_text(forecast)) size 26 color combat_ink xalign .5 substitute False
+                    if part_hit:
+                        text (dungeon_part_name(target["data"])+" · "+str(target["arm"])+" HP") size 26 color combat_gold xalign .5
+                        if target.get("charging") and forecast[0]>=target["arm"]:
+                            text _("Попадание сорвёт замах") size 25 color combat_gold xalign .5
+                    elif move=="heavy":
+                        $ shape, percent = heavy_patterns[heavy_pattern(actor)]
+                        text renpy.translate_string(_("{} · Урон соседям: {}%")).format(renpy.translate_string(shape), percent) size 25 color combat_gold xalign .5
                 else:
-                    text _("Выбери защитное действие") size 28 color combat_gold
-            elif forecast:
-                text (target["name"]+" · "+combat_forecast_text(forecast)) size 26 color combat_ink xalign .5 substitute False
-                if part_hit:
-                    text (dungeon_part_name(target["data"])+" · "+str(target["arm"])+" HP") size 26 color combat_gold xalign .5
-                    if target.get("charging") and forecast[0]>=target["arm"]:
-                        text _("Попадание сорвёт замах") size 25 color combat_gold xalign .5
-                elif move=="heavy":
-                    $ shape, percent = heavy_patterns[heavy_pattern(actor)]
-                    text renpy.translate_string(_("{} · Урон соседям: {}%")).format(renpy.translate_string(shape), percent) size 25 color combat_gold xalign .5
-            else:
-                text _("Тяжёлая подряд задержит следующий ход на 75%. Смените основной приём, чтобы снять усталость.") size 23 color combat_gold
-    if ready and not defending and battle.can_aim_part(move,target):
-        textbutton (dungeon_part_name(target["data"]) if not part_hit else _("Корпус")):
-            style "combat_command"
-            pos (1610,740)
-            action ToggleField(battle,"aim_part")
+                    text _("Тяжёлая подряд задержит следующий ход на 75%. Смените основной приём, чтобы снять усталость.") size 23 color combat_gold
+        if ready and not defending and battle.can_aim_part(move,target):
+            textbutton (dungeon_part_name(target["data"]) if not part_hit else _("Корпус")):
+                style "combat_command"
+                pos (1610,740)
+                action ToggleField(battle,"aim_part")
 
 translate english strings:
     old "Провокация"
@@ -212,11 +195,49 @@ screen wheel_sector(battle,command,title,tile,move,allowed,explain=False):
         alt title
         sensitive allowed or explain
         selected move==command
-        action [SetField(battle,"target_mode",command),SetField(battle,"aim_part",False)]
+        action [SetField(battle,"spell_page",0),SetField(battle,"target_mode",command),SetField(battle,"aim_part",False)]
         hovered SetField(battle,"hover_attack",command)
         unhovered SetField(battle,"hover_attack",None)
 
-screen wheel_confirm(ready,confirm_action):
+define spell_hues = dict(fire="#ff7954",water="#4ebcff",earth="#e5a867",ice="#88efff",
+                         lightning="#d39aff",dark="#ac7aff",light="#ffdf77",wind="#6bf5bc")
+
+transform wheel_slide(side):
+    subpixel True
+    ease .2 xoffset ({"enemy":-554,"ally":554}.get(side,0))
+
+transform wheel_warning:
+    alpha .95
+    ease .45 alpha .33
+    ease .45 alpha .95
+    repeat
+
+screen wheel_targets(battle,legal,target,others):
+    $ page = min(battle.spell_page,(len(legal)-1)//5)
+    $ visible = legal[page*5:page*5+5]
+    for n,u in enumerate(visible):
+        $ delta = n-(len(visible)-1)/2.
+        $ edge = ("#ff7979" if u["side"]=="enemy" else "#82edba") if u is target else combat_gold if u in others else "#856ea3"
+        button:
+            id ("spell_target_"+u["key"])
+            pos (1280+round(delta*166),238+round(10*delta*delta))
+            anchor (.5,.5)
+            xysize (150,168)
+            padding (6,6)
+            background modal_surface("#241537fa",edge,"#674878")
+            hover_background modal_surface("#543768",combat_gold,"#674878")
+            action Function(squad_select_on_field,battle,u["key"],True)
+            alt u["name"]
+            vbox:
+                align (.5,.5)
+                add combat_portrait(u["side"],u["entity"]) xysize (108,108) fit "contain" xalign .5
+                bar value u["hp"] range max(1,u["max_hp"]) xysize (130,10) left_bar Solid(edge) right_bar Solid("#11091b")
+                text ("{}/{}".format(u["hp"],u["max_hp"])) size 23 xalign .5 color combat_ink
+    if len(legal)>5:
+        for step in (-1,1):
+            textbutton ("‹" if step<0 else "›") style "combat_command" xcenter (1280+step*490) ycenter 260 action SetField(battle,"spell_page",(page+step)%((len(legal)+4)//5))
+
+screen wheel_confirm(ready,confirm_action,school=None,danger=False):
     imagebutton:
         id "squad_confirm"
         align (.5,.5)
@@ -226,6 +247,10 @@ screen wheel_confirm(ready,confirm_action):
         alt _("Подтвердить")
         sensitive bool(ready)
         action confirm_action
+    if school:
+        add "images/ui/combat/charge_gem.svg" align (.5,.5) matrixcolor TintMatrix(spell_hues[school]) alpha (1. if ready else .35)
+        if danger:
+            add "images/ui/combat/charge_gem.svg" align (.5,.5) matrixcolor TintMatrix("#ff4133") at wheel_warning
     add (radial_dir+"confirm.svg") align (.5,.5) alpha (1. if ready else .34)
 
 translate english strings:

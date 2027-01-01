@@ -11,7 +11,15 @@ label morvel_visit:
             morvel "Серебролист ты уже умеешь отличать. Теперь покажу, что с ним делать." id morvel_lab_after_silverleaf
         nyra "А с чего мне начать?"
         morvel "Возьми ступку и котелок. Рецепты здоровья и маны уже лежат на столе. Остальным научу по два в день."
+label morvel_topics:
     menu:
+        "Выбрать тему разговора" if room_can_chat("morvel"):
+            call room_conversation("morvel") from room_topics_morvel
+            if not _return:
+                jump morvel_topics
+            hide screen character_relationship
+            $ calendar_advance_hour()
+            jump academy_location
         "Зачем на флаконах отпечаток лапы?":
             call morvel_seal from morvel_visit_seal
         "Что в розовом флаконе? (Кабинет закроется до завтра)" if morvel_spill_day is None:

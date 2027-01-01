@@ -42,13 +42,13 @@ define dungeon_equipment_catalog = {
 }
 
 define equipment_rarity_labels = {
-    "common": (_("Обычная"), "#BFC0C8"),
-    "uncommon": (_("Необычная"), "#99EBA8"),
-    "rare": (_("Редкая"), "#94C8FF"),
-    "epic": (_("Эпическая"), "#D2A1FF"),
-    "legendary": (_("Легендарная"), "#FFD381"),
-    "mythical": (_("Мифическая"), "#FF7F86"),
-    "unique": (_("Уникальная"), "#FF7F86"),
+    "common": (_("Обычная"), "#C5CAD3"),
+    "uncommon": (_("Необычная"), "#52DE8A"),
+    "rare": (_("Редкая"), "#52AEFF"),
+    "epic": (_("Эпическая"), "#BD73FF"),
+    "legendary": (_("Легендарная"), "#FFB638"),
+    "mythical": (_("Мифическая"), "#FF5268"),
+    "unique": (_("Уникальная"), "#FF5268"),
 }
 
 define equipment_value_scale = {"uncommon": 650, "rare": 1000, "epic": 2000, "legendary": 4200, "mythical": 6500}

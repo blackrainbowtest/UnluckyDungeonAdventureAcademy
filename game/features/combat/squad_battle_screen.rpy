@@ -48,10 +48,21 @@ init python:
                     return candidate
         return pose
 
+    def ally_combat_art(entity, pose):
+        # Combat always keeps a full-body silhouette, including on missing art.
+        frame = squad_ally_frame(entity, pose)
+        if not character_has_sprite(entity, frame):
+            frame = "combat"
+        return clean_sprite_matte(game_art(character_sprite_path(entity, frame)), entity, frame)
+
     def enemy_combat_art(character_id, pose="combat"):
         if character_id == "beetle":
             character_id = "cave_beetle"
         path = "images/characters/{0}/sprites/combat/{0}_{1}.webp".format(character_id,pose)
+        if character_id in ("cave_bat", "cave_beetle") and not renpy.loadable(path):
+            if pose == "combat_attack" or (character_id == "cave_beetle" and pose == "combat_defend"):
+                path = "images/characters/{0}/sprites/{0}_{1}.webp".format(
+                    character_id, "attack" if pose == "combat_attack" else "guard")
         if character_id in bus_enemy_ids and pose == "combat" and not renpy.loadable(path):
             return monster_icon_file(character_id + ".webp")
         return clean_sprite_matte(path, character_id, pose) if renpy.loadable(path) else None
@@ -63,15 +74,10 @@ init python:
             resting = True
         visual = None if resting else sequence
         if unit["side"] == "ally":
-            pose = squad_ally_frame(unit["entity"], combat_pose(visual, unit))
-            if unit["entity"] in ("riot", "lirissa") and unit["hp"] and not sequence and battle.result() == "victory":
+            pose = combat_pose(visual, unit)
+            if unit["hp"] and not sequence and battle.result() == "victory":
                 pose = "combat_victory"
-            if unit["entity"] == "embertail" and not character_has_sprite("embertail", pose):
-                pose = "combat_attack" if pose in ("combat_fast_attack", "combat_heavy_attack", "combat_critical", "combat_cast_magic") else "combat"
-            if unit["entity"] == "aurelia" and not character_sprite_path("aurelia",pose):
-                pose = "worried" if pose in ("combat_hurt","combat_defeated") and character_sprite_path("aurelia","worried") else "neutral"
-            asset = game_art(character_sprite_path(unit["entity"], pose))
-            return clean_sprite_matte(asset, unit["entity"], pose)
+            return ally_combat_art(unit["entity"], pose)
         monster_id = unit["entity"]
         defeated = not unit["hp"] and (not visual or visual["impact"])
         if defeated:
@@ -249,7 +255,9 @@ screen squad_battle_scene(battle):
                     $ egg_size = int(min(squad_battle_sprite_size(unit))*.78)
                     add "images/ui/combat/phoenix_egg.webp" pos squad_battle_position(unit) anchor (.5,1.) xysize (egg_size,egg_size) fit "contain" at phoenix_hatch
                 else:
-                    use squad_battle_unit(battle, unit, unit is selected, unit in legal, unit in affected, controlling)
+                    use squad_battle_unit(battle, unit, unit is selected, unit in legal, unit in affected, controlling, legal[0]["side"] if legal else None)
+            if visual and visual.get("cast"):
+                use cast_animation(visual["cast"],visual["impact"])
             if contact:
                 use strike_contact(battle,visual)
             if contact and visual["recoil"]:
@@ -396,7 +404,7 @@ init python:
             return monster_breathe(seconds * tempo, rise * depth, margin)
         return squad_status_motion(seconds * tempo, rise * depth, margin, size * shift, reaction)
 
-screen squad_battle_unit(battle, unit, selected, targetable, affected, controlling):
+screen squad_battle_unit(battle, unit, selected, targetable, affected, controlling, target_side=None):
     $ key = unit["key"]
     $ x, y = squad_battle_position(unit)
     $ sprite = squad_battle_sprite(battle, unit)
@@ -413,7 +421,7 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
     $ shade = 1.0 if (living or impact and before_hp) else battle_visual_style["fallen_alpha"]
     if controlling and battle.menu_group=="inspect" and not selected:
         $ shade *= .36
-    if controlling and battle.menu_group == "attack" and battle.target_mode and unit["side"]=="enemy" and not selected and not affected:
+    if controlling and battle.menu_group in ("attack","skills","spells") and battle.target_mode and unit["side"]==target_side and not selected and not affected:
         $ shade *= .56
     $ art = Transform(sprite, xysize=sprite_size, fit="contain", alpha=shade) if sprite else Text(unit["name"][:2].upper(), size=52, color=combat_gold, outlines=[(4, "#21152B", 0, 0)], substitute=False)
 
@@ -823,6 +831,8 @@ init python:
                     return "combat_attack"
                 if action in poses or action in tonic_items:
                     return "combat_"+poses.get(action,"buff")
+            if visual["impact"] and key != visual["actor"] and visual["reactions"].get(key) == "buff":
+                return "combat_buff"
             reaction = visual["reactions"].get(key)
             if visual["impact"] and reaction in ("hit","critical","block","evade"):
                 return "combat_"+dict(hit="hurt",critical="hurt",block="defend",evade="dodge")[reaction]

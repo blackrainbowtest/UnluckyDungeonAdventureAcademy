@@ -17,6 +17,12 @@ label ironclad_visit:
 label ironclad_menu:
     hide screen character_relationship
     menu:
+        "Выбрать тему разговора" if room_can_chat("ironclad"):
+            call room_conversation("ironclad") from room_topics_ironclad
+            if not _return:
+                jump ironclad_menu
+            $ calendar_advance_hour()
+            jump academy_location
         "Рассказать о Нами" if nyra_character_has_met("nami") and not shelter.get("tools") and "ironclad" not in squad_members:
             call shelter_tools from ironclad_nami_return
         "Поговорить" if character_can_act("ironclad", "talk"):

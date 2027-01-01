@@ -100,7 +100,7 @@ init python:
         for pattern in alchemy_patterns(key):
             if pattern <= edges:
                 return 100, pattern
-            if close or len(pattern)>len(edges):
+            if close or len(pattern)>len(edges) or key in master_glyphs:
                 continue
             nodes = set(i for edge in pattern for i in edge)
             for old in nodes:
@@ -117,7 +117,7 @@ init python:
     def alchemy_guides(key):
         signs = ("health_potion","mana_potion","energy_drink","rose","mist","spark")
         primary = next(k for k in signs if alchemy_symbols[k][1]==alchemy_symbols[key][1])
-        return (primary,) + tuple(k for k in signs if k != primary)
+        return (primary,) + tuple(k for k in signs if k != primary) + tuple(master_glyphs)
 
     def alchemy_analyze(key, edges):
         edges = frozenset(edges)
@@ -137,12 +137,17 @@ init python:
                 if match:
                     candidates.append((match[0],len(match[1]),sign,match[1]))
         for accuracy, count, sign, pattern in sorted(candidates,reverse=True):
-            if len(pattern-used)<2:
+            if len(pattern-used) < (count//2+1 if sign in master_glyphs else 2):
                 continue
             used = used | pattern
             found.append(sign)
             value = (2*count*accuracy)//100
-            if sign in ("health_potion","rose"):
+            if sign in master_glyphs:
+                kind = master_glyphs[sign][2]
+                hp += 4*count if kind=="hp" else 0
+                mp += 4*count if kind=="mp" else 0
+                turns += 3 if kind=="time" else 0
+            elif sign in ("health_potion","rose"):
                 hp += value
             elif sign in ("mana_potion","mist"):
                 mp += value
@@ -150,8 +155,8 @@ init python:
                 turns += 1
         # Only meaningful detail raises potency. Random extra lines dilute it.
         detail = max(0,len(used)-3-len(edges-used))
-        turns = min(3,turns+detail//3)
-        return (score,turns,min(16,hp),min(16,mp),detail), tuple(found)
+        turns = min(6,turns+detail//3)
+        return (score,turns,min(48,hp),min(48,mp),detail), tuple(found)
 
     def alchemy_extras(traits):
         return traits[3:5] if len(traits)>=5 else (0,0)
@@ -188,6 +193,14 @@ init python:
             self.stroke = []
             self.result = None
             self.settled = False
+            self.sparks = []
+
+        def scatter(self, st, burst):
+            for i in range(16 if burst else 3):
+                angle = i*2.4+st*7
+                speed = (80+i*10) if burst else 65
+                self.sparks.append((st,self.cursor,speed*math.cos(angle),speed*math.sin(angle),burst))
+            self.sparks = self.sparks[-72:]
 
         def per_interact(self):
             if not self.preview:
@@ -200,16 +213,29 @@ init python:
             center = (size//2,size//2)
             canvas.circle("#21132F",center,size//2)
             canvas.circle("#EABE78",center,size//2-4,4)
+            for radius in (.36,.46,.48):
+                canvas.circle("#654369",center,int(size*radius),2)
+            for tick in range(60):
+                a = tick*math.pi/30
+                canvas.line("#C79762",*(tuple(round(size*(.5+d*f)) for f in (math.cos(a),math.sin(a))) for d in (.48,.455 if tick%5==0 else .47)),2)
             for i in range(12):
+                canvas.circle("#EAC282",circle_node(i,size),11 if self.preview else 26)
                 canvas.circle("#976BAF",circle_node(i,size),8 if self.preview else 22)
             paths = [self.points] if self.preview else [[circle_node(i,size) for i in edge] for edge in self.edges]
             for path in paths:
                 for a,b in zip(path,path[1:]):
-                    canvas.line("#91F5DE",a,b,10)
+                    canvas.line("#386279",a,b,9 if self.preview else 19)
+                    canvas.line("#91F5DE",a,b,4 if self.preview else 9)
+                    canvas.line("#EAFFFF",a,b,2)
             if self.anchor is not None:
                 canvas.circle("#FFD992",circle_node(self.anchor,size),18)
             if self.stroke:
                 canvas.line("#FFFFFF",circle_node(self.stroke[-1],size),self.cursor,6)
+            for born,(x,y),vx,vy,burst in getattr(self,"sparks",()):
+                t = st-born
+                if 0 <= t < .42:
+                    canvas.circle("#FFE492" if burst else "#98FFFF",(int(x+t*vx),int(y+t*vy+155*t*t)),max(1,int(8-18*t)))
+                    renpy.redraw(self,.025)
             return rv
 
         def refresh(self):
@@ -246,6 +272,8 @@ init python:
                 return
             down = ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1
             up = ev.type == pygame.MOUSEBUTTONUP and ev.button == 1
+            if not (down or up or ev.type == pygame.MOUSEMOTION):
+                return
             self.cursor = (int(x),int(y))
             if down:
                 node = alchemy_node(self.cursor)
@@ -262,6 +290,9 @@ init python:
                     self.connect(self.stroke[-1],node)
                     self.stroke = [node]
                     self.dragged = True
+                if not hasattr(self,"sparks"):
+                    self.sparks = []
+                self.scatter(st,up)
                 if up:
                     renpy.display.focus.set_grab(None)
                     if self.dragged:

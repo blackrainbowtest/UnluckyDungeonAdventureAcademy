@@ -7,7 +7,7 @@ define -1 awakening_materials = {
     **{"essence_"+k:dict(name="Эссенция · "+v[2],description="Гарантирует карту «"+v[2]+"» при ковке.",type="resource",max_stack=50,rarity="rare",sellable=False,icons={"small":"images/ui/treasure/gem.svg"}) for k,v in essence_sources.items()}}
 
 init 2 python:
-    aw_colors = ("#94dea4","#69c4ff","#cb91ff","#ffcf63")
+    aw_colors = tuple(equipment_rarity_labels[r][1] for r in ("uncommon","rare","epic","legendary"))
     aw_titles = ("Необычная","Редкая","Эпическая","Легендарная")
     aw_names = dict(burn="Ожог",freeze="Заморозка",stun="Оцепенение",poison="Яд",bleed="Кровотечение",
         lifesteal="Вампиризм",armor_penetration="Пробивание",shock="Молния",wet="Ливень",web="Паутина",

@@ -1,5 +1,7 @@
 default squad_unspent_levels = {}
 default squad_drop_request = None
+default squad_gear_queue = []
+default squad_gear_deferred = set()
 
 init python:
     def squad_upgrade_slot(owner, serial):
@@ -19,12 +21,39 @@ init python:
             return slot
 
     def squad_offer_drop(serial):
+        if (any(squad_members) and serial not in squad_gear_deferred
+                and serial not in squad_gear_queue
+                and (not squad_drop_request or serial != squad_drop_request[1])):
+            squad_gear_queue.append(serial)
+
+    def squad_check_bag():
+        for stack in inventory["slots"]["equipment"]:
+            if equipment_is_unit(stack) and not equipment_is_worn(stack):
+                squad_offer_drop(stack[2])
+
+    def squad_pick_request():
         global squad_drop_request
-        if squad_drop_request:
+        if squad_drop_request or equipment_lock_hint():
             return
-        candidates = [k for k in squad_members if k and squad_upgrade_slot(k, serial)]
-        if candidates and gear_roll(55):
-            squad_drop_request = (renpy.random.choice(candidates), serial)
+        while squad_gear_queue:
+            serial = squad_gear_queue.pop(0)
+            candidates = [k for k in squad_members if k and squad_upgrade_slot(k,serial)]
+            if candidates:
+                squad_drop_request = (renpy.random.choice(candidates),serial)
+                break
+
+    def squad_update_roster(roster):
+        global squad_members, squad_drop_request
+        squad_members = tuple(roster)
+        # Equipment already lives in the shared bag. Only release its serials.
+        for owner in tuple(squad_equipped):
+            if owner not in squad_members:
+                squad_equipped.pop(owner,None)
+        if squad_drop_request and squad_drop_request[0] not in squad_members:
+            squad_drop_request = None
+        squad_gear_queue.clear()
+        if any(squad_members):
+            squad_check_bag()
 
     def squad_request_ready():
         if (not exploration_ui_active() or meal_dialogues or momo_morning_stage
@@ -54,14 +83,27 @@ init python:
             slot = squad_upgrade_slot(owner, serial)
             if accept and slot and not equipment_lock_hint():
                 equipment_set(slot, serial, owner)
+            elif not accept and slot:
+                squad_gear_deferred.add(serial)
             squad_drop_request = None
+            if accept and slot:
+                squad_check_bag()
 
+    def squad_restore_gear():
+        if any(owner not in squad_members for owner in squad_equipped):
+            squad_update_roster(squad_members)
+        else:
+            squad_check_bag()
+
+    config.after_load_callbacks.append(squad_restore_gear)
     config.overlay_screens.append("squad_requests")
 
 screen squad_requests():
     zorder 294
     modal (squad_next_request() is not None)
     $ request = squad_next_request()
+    if not request and squad_gear_queue and not equipment_lock_hint() and squad_request_ready():
+        timer .12 action Function(squad_pick_request)
     if request:
         $ speaker, serial = request
         if serial is not None and not squad_upgrade_slot(speaker, serial):

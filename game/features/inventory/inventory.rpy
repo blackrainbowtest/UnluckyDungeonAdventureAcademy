@@ -118,6 +118,9 @@ init python:
                 if stack == (item_id, 1):
                     draft[index] = (item_id, 1, item_database[item_id]["uses"])
         current[:] = draft
+        if item_id in nyra_equipment_items:
+            for index in indices:
+                squad_offer_drop(current[index][2])
         quest_event("obtain", item_id, amount)
         return True
 

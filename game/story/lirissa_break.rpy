@@ -4,7 +4,12 @@ label lirissa_visit:
     show nyra thinking at nyra_courtyard_position
     show lirissa thinking at partner_position
     window auto
+label lirissa_topics:
     menu:
+        "Выбрать тему разговора" if room_can_chat("lirissa"):
+            call room_conversation("lirissa") from room_topics_lirissa
+            if not _return:
+                jump lirissa_topics
         "Синий конверт" if lirissa_letter_stage == 0:
             call lirissa_letter from lirissa_mail_visit_0
         "Семь печатей" if lirissa_letter_stage == 1:

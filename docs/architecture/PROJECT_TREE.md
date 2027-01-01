@@ -9,22 +9,49 @@
 ├── .vscode/
 │   └── settings.json
 ├── docs/
-│   ├── REVIEW.md
+│   ├── ITEM_POWER.md
+│   ├── PROJECT.md
+│   ├── README.md
 │   ├── architecture/
 │   │   ├── AGENTS.md
 │   │   ├── ARCHITECTURE.md
 │   │   ├── MODULE_DEPENDENCIES.md
 │   │   └── PROJECT_TREE.md
+│   ├── archive/
+│   │   └── TELEGRAM_POST.md
 │   ├── assets/
 │   │   ├── ACADEMY_INSTRUCTORS.md
-│   │   └── MISSING_ASSETS.md
+│   │   ├── MISSING_ASSETS.md
+│   │   └── MUSIC_SUNO.md
+│   ├── combat-effects/
 │   ├── design/
-│   │   ├── udaa_daily_routine.md
-│   │   ├── UDAA_progression_ideas.md
-│   │   └── UDAA_UI_UX_Redesign_Spec.md
+│   │   ├── combat-radial.png
+│   │   ├── fire-ui.jpg
+│   │   ├── previews/
+│   │   │   ├── item-comparison.png
+│   │   │   ├── item-effect.png
+│   │   │   ├── ring-compareslot.png
+│   │   │   ├── ring-leftcheck.png
+│   │   │   └── ring-rightcheck.png
+│   │   └── water-ui.jpg
+│   ├── ideas/
+│   │   └── UDAA_progression_ideas.md
+│   ├── qa/
+│   │   ├── REVIEW.md
+│   │   └── debug_list.md
 │   ├── story/
-│   │   └── DAY_02_03_GUILD_STORY.md
-│   └── UDAA_UI_UX_Redesign_Spec.pdf
+│   │   ├── DAY_02_03_GUILD_STORY.md
+│   │   └── STORY.md
+│   └── tasks/
+│       ├── COMBAT_EFFECTS.md
+│       ├── LIVING_ACADEMY.md
+│       ├── MAGIC.md
+│       ├── README.md
+│       ├── RPG_BALANCE_ALCHEMY_PLAN.md
+│       ├── STORY_ART.md
+│       ├── UDAA_UI_UX_Redesign_Spec.md
+│       ├── UDAA_UI_UX_Redesign_Spec.pdf
+│       └── udaa_daily_routine.md
 ├── game/
 │   ├── characters/
 │   │   ├── aurelia.rpy

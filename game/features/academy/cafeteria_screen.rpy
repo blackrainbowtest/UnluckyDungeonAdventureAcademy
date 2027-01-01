@@ -30,6 +30,8 @@ screen academy_cafeteria_table():
                     id "academy_lunch_talk"
                     style "modal_action_button"
                     action Return("talk")
+                if room_can_chat("aurelia"):
+                    textbutton _("Выбрать тему разговора") style "modal_action_button" action Return("chat")
                 textbutton _("О персонаже"):
                     id "academy_lunch_profile"
                     style "modal_action_button"

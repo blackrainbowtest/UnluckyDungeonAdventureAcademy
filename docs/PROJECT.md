@@ -62,7 +62,7 @@ Unlucky Dungeon Adventure Academy · Ren’Py 8.5.3 · 0.2.0-alpha · ориен
 | [`features/combat/squad_battle_screen.rpy`](../game/features/combat/squad_battle_screen.rpy) | Экраны `squad_battle_scene` и `squad_battle_controls`. Рядом `radial_controls.rpy` — команды, `inspection.rpy` — осмотр, `status_masks.rpy` — визуальные эффекты. |
 | [`story/combat_intro.rpy`](../game/story/combat_intro.rpy) | `stream_training` — первый бой, пропуск и повторный просмотр из осмотра. Выбор бонуса при встрече с боссом отдельно в `features/combat/reaction_cards.rpy`. |
 
-Последнее основное действие закрывает ход. Навыки и предметы обычно используют дополнительное. Для изменения длительности или шанса проверь одновременно расчёт, применение и подсказку. Формулы и цены характеристик — [MAGIC.md](design/MAGIC.md).
+Последнее основное действие закрывает ход. Навыки и предметы обычно используют дополнительное. Для изменения длительности или шанса проверь одновременно расчёт, применение и подсказку. Формулы и цены характеристик — [MAGIC.md](tasks/MAGIC.md).
 
 ## 4. Подземелья, монстры и награды
 

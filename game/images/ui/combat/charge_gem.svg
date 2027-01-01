@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="184" viewBox="0 0 184 184">
+<path fill="#888" stroke="#fff" stroke-width="4" d="M92 6 160 48 168 119 92 178 16 119 24 48Z"/>
+<path fill="#fff" d="M92 6 160 48 92 39 24 48Z"/>
+<path fill="#bbb" d="M24 48 92 39 160 48 132 111 52 111Z"/>
+<path fill="#555" d="M16 119 52 111 92 178ZM168 119 132 111 92 178Z"/>
+<path fill="#eee" d="M16 119 24 48 52 111Z"/>
+</svg>

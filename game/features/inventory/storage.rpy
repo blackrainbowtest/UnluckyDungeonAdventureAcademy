@@ -25,6 +25,9 @@ init python:
         sheet["inventory_selected"] = None
 
     def bag_transfer(sheet,selected,discard=False):
+        if discard and any(item_protected(s) for s in selected.values()):
+            renpy.notify(_("Сначала снимите защиту с предмета."))
+            return
         if squad_battle is not None or (not discard and not storage_here()):
             return
         for (tab,i),stack in selected.items():
@@ -56,6 +59,8 @@ init python:
             return
         slots[:] = draft
         bedroom_stacks.pop(i)
+        if equipment_is_unit(stack):
+            squad_offer_drop(stack[2])
         renpy.hide_screen("storage_details")
         renpy.retain_after_load()
 
@@ -204,11 +209,7 @@ screen storage_details(index, stack):
             scrollbars "vertical"
             vbox:
                 spacing 16
-                use inventory_item_details(item_id, 42, 32, inventory_food_quality(stack))
-                if equipment_is_unit(stack):
-                    use equipment_item_attributes(stack)
-                elif len(stack)>2 and (item_id in tonic_items or item_id in ("health_potion","mana_potion","energy_drink")):
-                    text alchemy_caption(stack[2],item_id) size 30 color "#91F5DE"
+                use item_card(item_id,790,stack,protect=True)
         textbutton _("Забрать стопку"):
             id "storage_take"
             style "modal_primary_button"
@@ -224,6 +225,7 @@ screen bag_operations(sheet,selection):
         button:
             style "modal_button"
             alt _("Выбросить")
+            sensitive not any(item_protected(s) for s in selection.values())
             xysize (108,92)
             action Confirm(renpy.translate_string(_("Выбросить стопки ({}) целиком? Предметы будут безвозвратно утрачены.")).format(len(selection)),Function(bag_transfer,sheet,selection,True))
             add "images/ui/inventory/trash.svg" xysize (62,62) align (.5,.5)

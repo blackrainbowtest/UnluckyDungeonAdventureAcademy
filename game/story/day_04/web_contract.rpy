@@ -27,21 +27,18 @@ init python:
         return True
 
     def web_invite():
-        global squad_members, web_joined
+        global web_joined
         members = list(squad_members)
         for key in ("momo","aurelia"):
             if key not in members:
                 members[members.index(None)] = key
                 if key not in web_joined:
                     web_joined += (key,)
-        squad_members = tuple(members)
+        squad_update_roster(members)
 
     def web_release():
-        global squad_members, web_joined
-        for key in web_joined:
-            if character_friendship(key)<60:
-                squad_equipped.pop(key,None)
-        squad_members = tuple(None if key in web_joined and character_friendship(key)<60 else key for key in squad_members)
+        global web_joined
+        squad_update_roster(None if key in web_joined and character_friendship(key)<60 else key for key in squad_members)
         web_joined = ()
 
 screen web_dressing(owner,key):

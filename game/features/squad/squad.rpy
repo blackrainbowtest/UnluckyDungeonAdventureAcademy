@@ -37,17 +37,13 @@ init python:
         return squad_lock_hint() is None
 
     def squad_assign(index, npc_id):
-        global squad_members
         if not squad_editable() or (npc_id is not None and npc_id not in squad_recruits()):
             return
-        previous = squad_members[index]
         roster = [None if old == npc_id else old for old in squad_members]
         roster[index] = npc_id
-        if previous and previous not in roster:
-            squad_equipped.pop(previous, None)
         if npc_id and npc_id not in squad_members:
             action_cue("join")
-        squad_members = tuple(roster)
+        squad_update_roster(roster)
         renpy.retain_after_load()
 
     def squad_set_formation(formation):
@@ -121,6 +117,8 @@ init python:
 init python:
     def squad_daily_care():
         companion_day_off()
+        squad_gear_deferred.clear()
+        squad_update_roster(squad_members)
         for owner in companion_progress:
             if owner in squad_expedition_vitals:
                 stats = squad_allied_stats(owner)

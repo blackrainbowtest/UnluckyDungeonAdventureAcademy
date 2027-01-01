@@ -120,6 +120,10 @@ init python:
         options = tuple(k for k in pool if k in allowed)
         return options, min(limit, len(options))
 
+    def forge_effect_slots(key, quality):
+        rank = power_rank(key)
+        return power_counts[rank][3] if rank else int(quality >= 90 and item_database[key].get("rarity","common")=="common")
+
     def power_generate(key,source,level=1,quality=None,seed=None,budget=None,context=None):
         if key not in nyra_equipment_items or not power_available(key,source,context):
             return None
@@ -182,7 +186,7 @@ init python:
             left -= flame["cost"]
             emax = 1
         pool = [k for k,e in power_effects.items() if e["enabled"] and k in row.get("allowed_effects",power_effects)]
-        aw_slots = emax if source=="craft" and (context or {}).get("awakening") and not effects else 0
+        aw_slots = forge_effect_slots(key,q) if source=="craft" and (context or {}).get("awakening") and not effects else 0
         # Explicit grants reserve power before random stats, just like awakening at the forge.
         grant_perks = (context or {}).get("perks", ()) if source == "grant" else ()
         if grant_perks:

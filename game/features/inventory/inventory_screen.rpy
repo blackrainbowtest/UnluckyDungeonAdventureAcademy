@@ -265,9 +265,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                         spacing (20 if touch else 16)
                         if selected_stack:
                             $ item_id = selected_stack[0]
-                            use inventory_item_details(item_id, 48 if touch else 38, 36 if touch else 30, inventory_food_quality(selected_stack))
-                            if (item_id in tonic_items or item_id in ("health_potion","mana_potion","energy_drink")) and len(selected_stack)>2:
-                                text alchemy_caption(selected_stack[2],item_id) size 28 color "#91F5DE"
+                            use item_card(item_id,details_width-144,selected_stack,protect=manageable)
                             if equipment_is_unit(selected_stack):
                                 $ worn_by = equipment_wearer(selected_stack)
                                 if worn_by:
@@ -275,7 +273,6 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                                         spacing 18
                                         add Transform(character_portrait(worn_by), xysize=(86,86), fit="contain")
                                         text squad_display_name(worn_by) yalign .5 color "#FFD992" size 34
-                                use equipment_item_attributes(selected_stack)
                             elif item.get("uses"):
                                 $ uses = inventory_tool_uses(selected_stack)
                                 $ maximum = item["uses"]
@@ -386,7 +383,8 @@ screen inventory_slot(stack, show_drag_handle=True, show_amount=True, slot_size=
         $ icon_size = slot_size * 135 // inventory_slot_size
         add Transform(icon, xysize=(icon_size, icon_size), fit="contain") align (0.5, 0.5)
 
-        if show_amount:
+        $ worn_owner = equipment_wearer(stack)
+        if show_amount and not worn_owner:
             $ slot_amount = amount_label or ("{}/{}".format(inventory_tool_uses(stack), item["uses"]) if item.get("uses") else str(amount))
             text slot_amount:
                 align (1.0, 1.0)
@@ -401,13 +399,19 @@ screen inventory_slot(stack, show_drag_handle=True, show_amount=True, slot_size=
         if show_drag_handle:
             $ drag_icon = inventory_art + "drag_handle.webp"
             add Transform(game_art(drag_icon), xysize=(handle_size, handle_size))
-        if equipment_is_worn(stack):
-            text _("Экипировано"):
+        if worn_owner:
+            $ badge = max(40,slot_size*2//5)
+            $ portrait = character_portrait(worn_owner) or squad_sprite(worn_owner)
+            frame:
                 id ("inventory_equipped_" + str(stack[2]))
-                pos (10, handle_size + 3 if show_drag_handle else 10)
-                size 22
-                color "#FFE4A3"
-                outlines [(2, "#21152B", 0, 0)]
+                align (1.,1.)
+                offset (-6,-6)
+                xysize (badge,badge)
+                padding (3,3)
+                background Solid("#FFDB88")
+                fixed:
+                    add Solid("#24172F")
+                    add Transform(portrait,xysize=(badge-6,badge-6),fit="contain") align (.5,.5)
 
 style nyra_inventory_scrollbar is vscrollbar:
     base_bar Frame(inventory_art + "scrollbar_track.webp", 8, 15)

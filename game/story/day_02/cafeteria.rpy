@@ -85,6 +85,13 @@ label academy_cafeteria_table:
         hide aurelia
         hide screen character_relationship
         $ calendar_advance_hour()
+    elif _return == "chat" and academy_aurelia_at_table():
+        hide aurelia_seated
+        show aurelia listening at aurelia_cafeteria_position
+        call room_conversation("aurelia") from lunch_topics_aurelia
+        hide aurelia
+        if _return:
+            $ calendar_advance_hour()
     elif _return in ("profile", "gift") and academy_aurelia_at_table():
         if _return == "profile":
             call character_visit_profile("aurelia") from aurelia_after_lunch_profile

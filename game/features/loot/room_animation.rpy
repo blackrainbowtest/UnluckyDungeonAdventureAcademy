@@ -230,7 +230,7 @@ screen treasure_summary(items):
             padding (0,0)
             background Solid("#513953")
             hover_background Solid("#e8b567")
-            action SetScreenVariable("focus_item",key)
+            action (Show("item_inspection",key=key) if key in item_database else SetScreenVariable("focus_item",key))
             hovered SetScreenVariable("focus_item",key)
             alt prize_name(key)
             fixed:
