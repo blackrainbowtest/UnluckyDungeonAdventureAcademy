@@ -143,6 +143,8 @@ screen forge_work_details(bench):
                 $ reason = _("Мастерство") if hi==craft_level_caps[tier-1] else _("Мастерская") if hi==craft_station_cap else _("Материалы") if hi==craft_material_cap else _("Рецепт")
                 text _("Предел · [reason]") size 30
             $ stat_min,stat_max = power_counts[power_rank(item_id)][:2]
+            if forge_effect_slots(item_id,90) and not power_rank(item_id):
+                text _("Качество от 90% открывает выбор одного особого свойства.") size 28 color "#FFCB80"
             $ fee = item_database[item_id].get("forge_fee",0)
             if fee:
                 $ stat_max = min(stat_max, len(item_database[item_id]["allowed_stats"]))

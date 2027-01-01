@@ -39,7 +39,7 @@ label ironclad_workshop:
                             $ forge_job.stages.append((craft_stage(forge_job.chance(),True,forge_job.errors),65))
                 if forge_job:
                     $ work_chance = craft_quality(forge_job.stages)
-                    if forge_quality(forge_job)>30 and power_rank(forge_job.item_id):
+                    if forge_quality(forge_job)>30 and forge_effect_slots(forge_job.item_id,forge_quality(forge_job)):
                         call aw_forge(forge_job)
                     $ work_result = forge_resolve(forge_job)
                     if craft_result:
