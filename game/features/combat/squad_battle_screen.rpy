@@ -256,6 +256,8 @@ screen squad_battle_scene(battle):
                     add "images/ui/combat/phoenix_egg.webp" pos squad_battle_position(unit) anchor (.5,1.) xysize (egg_size,egg_size) fit "contain" at phoenix_hatch
                 else:
                     use squad_battle_unit(battle, unit, unit is selected, unit in legal, unit in affected, controlling, legal[0]["side"] if legal else None)
+            if visual and visual.get("cast"):
+                use cast_animation(visual["cast"],visual["impact"])
             if contact:
                 use strike_contact(battle,visual)
             if contact and visual["recoil"]:

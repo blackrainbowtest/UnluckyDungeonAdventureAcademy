@@ -75,6 +75,8 @@ label dungeon_squad_combat(monster_id, starting_hp, difficulty, route_risk, supp
             if squad_battle.visual["approach"]:
                 $ battle_steps(background_kind, squad_battle.visual)
                 $ renpy.pause(squad_battle.visual["approach"], hard=True, checkpoint=False)
+            elif squad_battle.visual.get("cast") and squad_battle.visual["cast"]["travel"]:
+                $ renpy.pause(squad_battle.visual["cast"]["travel"], hard=True, checkpoint=False)
             $ squad_battle.visual["impact"] = True
             $ status_played = combat_status_cue(squad_battle, squad_battle.visual)
             $ battle_pulse(squad_battle)

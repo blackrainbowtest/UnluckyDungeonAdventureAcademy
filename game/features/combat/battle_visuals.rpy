@@ -89,6 +89,13 @@ init python:
         support = battle.support_kind(command[0]) if command else None
         if command and command[0] == "heal" and battle.actor == "aurelia":
             support = "purify"
+        caster = battle.units[battle.actor]
+        school = (battle.school or magic_type(battle.actor)) if command else "lightning"
+        if caster["entity"]=="vishap":
+            school = "fire" if caster.get("warning")==1 else "earth"
+        group = ()
+        if command and party_support(battle.actor,support):
+            group = tuple(u["key"] for u in battle.targets(command[0]))
         battle.outcome = None
         battle.resource_changes = []
         try:
@@ -171,6 +178,7 @@ init python:
         ally_hit = any(stat == "hp" and delta < 0 and battle.units[key]["side"] == "ally"
                        for key, stat, delta in changes)
         battle.visual = dict(actor=actor, turn_order=turn_order, riot_mark=battle.riot_mark_triggered, lirissa_wall=battle.lirissa_wall_triggered,
+            cast=cast_plan(battle,action,target,school,group,result),
             action=command[0] if command else action, target=target, before=before, before_pose=before_pose, impact=False,
                              support=support, resolved=action,
                              approach=approach, hold=hold, windup=windup, strike=strike, result=result,
