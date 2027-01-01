@@ -695,14 +695,19 @@ screen squad_battle_controls(battle):
             $ aim_title = renpy.translate_string(_("Фаза {} · Цель · {}")).format(dragon_phase(boss),renpy.translate_string(dragon_parts[boss["aim"]]))
             if boss["warning"] is not None:
                 $ aim_title += renpy.translate_string(_(" · Сбей замах · {}")).format(renpy.translate_string(dragon_parts[boss["warning"]]))
-            textbutton aim_title:
+            button:
                 id "dragon_aim_button"
                 align (.5,.28)
                 style ("academy_danger" if boss["warning"] is not None else "academy_primary")
-                text_style "button_text"
-                padding (22,16)
-                text_color "#ffdf9b"
+                padding (55, 20)
+                yminimum (148 if renpy.variant("touch") else 116)
+                alt aim_title
                 action Show("dragon_aim",boss=boss)
+                hbox:
+                    align (.5, .5)
+                    spacing 18
+                    add "images/ui/combat/radial/confirm.svg" xysize (54,54) yalign .5
+                    text aim_title size 36 bold True color "#FFF0CA" yalign .5 xmaximum 1480 text_align .5
 
         if menu_group=="spells":
             use spell_wheel(battle,actor,target,back)
