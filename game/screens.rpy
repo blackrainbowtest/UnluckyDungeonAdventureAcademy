@@ -1980,7 +1980,11 @@ screen notify(message):
     zorder 160
     style_prefix "notify"
 
-    if isinstance(message, tuple):
+    $ focus_owner = tutorial_focus_misses[0]
+    if focus_owner and tutorial_focus_misses[1] >= 2 and renpy.get_screen(focus_owner[0]) and renpy.get_widget(focus_owner[0], "tutorial_spotlight_message"):
+        # Keep the notification queued until the guided target is clear.
+        null
+    elif isinstance(message, tuple):
         if squad_battle is None and achievement_rank(message[0]) >= message[1]:
             use achievement_toast(*message)
             timer 3.2 action Function(_show_next_notification, _update_screens=False) modal False
@@ -2241,23 +2245,38 @@ style pref_vbox:
 ## Раз мышь может не использоваться, мы заменили быстрое меню версией,
 ## использующей меньше кнопок, но больших по размеру, чтобы их было легче
 ## касаться.
+init python:
+    def touch_quick_available():
+        if not quick_menu or momo_morning_stage or guild_gate_tutorial or kitchen_open:
+            return False
+        if battle_screen_visible() or squad_battle is not None or renpy.get_screen("say"):
+            return False
+        # A modal can be below the overlay in z-order.
+        for tag in renpy.get_showing_tags("screens", sort=True):
+            active = renpy.get_screen(tag)
+            if active and active.modal:
+                return False
+        return True
+
 screen quick_menu():
     variant "touch"
-
     zorder 100
-
-    if quick_menu and not momo_morning_stage and not kitchen_open and not renpy.get_screen("academy_quests") and (dialogue_ui_active() or squad_battle is None) and not renpy.get_screen("say") and not renpy.get_screen("create_nyra_tutorial"):
-
+    if touch_quick_available():
         hbox:
             style "quick_menu"
-            style_prefix "quick"
-            spacing 65
-
-            textbutton _("Назад") action Rollback()
-            textbutton _("Авто") action Preference("auto-forward", "toggle")
-            textbutton _("Меню") action ShowMenu()
-
-    if quick_menu and not renpy.get_screen("say"):
+            spacing 22
+            for icon, title, command in (("back", _("Назад"), Rollback()), ("auto", _("Авто"), Preference("auto-forward", "toggle")), ("options", _("Меню"), ShowMenu())):
+                button:
+                    id ("touch_quick_" + icon)
+                    style "academy_square"
+                    xysize (148, 148)
+                    padding (6, 6)
+                    action command
+                    alt title
+                    vbox:
+                        align (.5, .5)
+                        add Transform("images/ui/dialogue/" + icon + ".webp", xysize=(84,84), fit="contain") xalign .5
+                        text title size 28 color "#FFF1D3" xalign .5
         use dialogue_skip_button()
 
 
