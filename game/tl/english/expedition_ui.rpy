@@ -3684,3 +3684,10 @@ translate english strings:
 
     old "Проверьте снаряжение, здоровье и запас зелий. Внутри сменить экипировку уже не получится."
     new "Check your gear, health and potions. You won't be able to change equipment inside."
+
+translate english strings:
+    old "Начальная пещера · сундуки. Содержимое зависит от сложности и ценности находок."
+    new "Starter Cave · Chests. Contents depend on difficulty and loot value."
+
+    old "Если нужного материала нет в добыче, проверь закупку в кузне."
+    new "If the material isn't listed here, check the forge's supply shop."

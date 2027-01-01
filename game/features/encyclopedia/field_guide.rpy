@@ -92,18 +92,39 @@ init python:
             notes.insert(0,renpy.translate_string(_("По {:.2%} · ")).format(chance/len(pool))+", ".join(forge_item_name(k) for k in pool))
         return notes
 
-screen field_guide(key):
+    def guide_locations(key):
+        groups = {}
+        for site, depth, mode in guide_records(key):
+            groups.setdefault(site, []).append((depth, mode))
+        return groups.items()
+
+    def guide_highlight_odds(note):
+        import re
+        return re.sub(r"\d+(?:[.,]\d+)?%|1 (?:из|in) 3",
+            r"{color=#FFDB85}{b}\g<0>{/b}{/color}", renpy.translate_string(note))
+
+screen field_guide(key, width=1790):
     vbox:
+        xsize width
         spacing 14
         text _("Места встреч и добыча") id "field_guide_title" size 43 color "#F6E6B9" bold True
-        text _("Шансы за победу. Выпадает один вид материалов. Еда может удвоить количество. Для экипировки нужен остаток бюджета, для рецепта — неизученное блюдо.") size 28 color "#D4C8DF" xmaximum 1750
-        for site,depth,mode in guide_records(key):
+        text _("Шансы за победу. Выпадает один вид материалов. Еда может удвоить количество. Для экипировки нужен остаток бюджета, для рецепта — неизученное блюдо.") size 30 color "#D4C8DF" xmaximum width
+        for site, encounters in guide_locations(key):
             frame:
                 background Solid("#25263D")
-                padding (26,18)
-                xsize 1790
+                padding (26, 18)
+                xsize width
                 vbox:
-                    spacing 8
-                    text (renpy.translate_string(site)+renpy.translate_string(_("   ·   Сложность {}")).format(depth)) size 34 color "#FFD27F"
-                    for note in guide_odds(key,depth,mode):
-                        text note size 30 color "#F1EBFF" xmaximum 1720
+                    spacing 10
+                    hbox:
+                        spacing 16
+                        add Transform("images/ui/hud/hud_icon_world_map.webp", xysize=(58,58), fit="contain")
+                        text renpy.translate_string(site) size 38 color "#FFD27F" bold True yalign 0.5 xmaximum (width-130)
+                    for depth, mode in encounters:
+                        add Solid("#57476A") xysize (width-52, 2)
+                        hbox:
+                            spacing 16
+                            add Transform("images/ui/actions/bus_loot.webp", xysize=(50,50), fit="contain")
+                            text renpy.translate_string(_("   ·   Сложность {}")).strip(" ·").format(depth) size 33 color "#C9BCFF" yalign 0.5
+                        for note in guide_odds(key, depth, mode):
+                            text guide_highlight_odds(note) size 31 color "#F1EBFF" xpos 66 xmaximum (width-124) substitute False

@@ -9,8 +9,11 @@ label academy_daily_lesson:
     show nyra thinking at nyra_courtyard_position
     window auto
     if academy_orientation_completed:
-        instructor "Снова карта учебной пещеры. Найдите себя по белой метке у развилки и проложите путь к выходу." id academy_daily_lesson_c46bd8bb
-        "Найра сверила повороты на карте с отметками и начертила обратный маршрут."
+        if after_cycle("orientation_exercise",(False,True,True,True)):
+            call practice_exchange("orientation") from practice_orientation
+        else:
+            instructor "Снова карта учебной пещеры. Найдите себя по белой метке у развилки и проложите путь к выходу." id academy_daily_lesson_c46bd8bb
+            "Найра сверила повороты на карте с отметками и начертила обратный маршрут."
     else:
         instructor "На карте подземелья белые кружки с номерами обозначают метки на стенах. По ним можно понять, где вы находитесь." id academy_daily_lesson_9fc92983
         instructor "Представь, что стоишь у развилки. Рядом белая метка, а на карте таких развилок две. Как понять, какая из них твоя?" id academy_daily_lesson_6a7cdc80

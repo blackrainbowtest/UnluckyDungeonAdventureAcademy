@@ -101,7 +101,7 @@ label bus_fight(pack, arena="cave", guest=None):
     $ story_roster = bus_party(guest)
     if story_roster is None:
         call screen forest_replacement(guest)
-        if _return is None:
+        if _return is False:
             return "retry"
         $ story_roster = bus_party(guest, _return)
     if not bus_entry_paid:

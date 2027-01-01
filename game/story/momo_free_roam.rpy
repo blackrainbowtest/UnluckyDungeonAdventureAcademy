@@ -43,7 +43,7 @@ default momo_lounge_followup_seen = False
 
 init python:
     def momo_room_conversation(room, completed):
-        scenes = (momo_conversations[room],) + momo_extra_conversations[room]
+        scenes = (momo_conversations[room], momo_room_followups[room]) + momo_extra_conversations[room]
         return scenes[completed % len(scenes)]
 
     def momo_personal_topic(room):

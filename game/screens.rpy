@@ -245,9 +245,7 @@ screen choice(items, question=None, question_speaker=None, question_portrait=Non
 
 style choice_button is button:
     padding (54, 23)
-    background Frame(Transform(dialogue_choice_art + "choice_button_idle.webp", xysize=(600, 104)), 48, 25)
-    hover_background Frame(Transform(dialogue_choice_art + "choice_button_hover.webp", xysize=(600, 104)), 48, 25)
-    insensitive_background Frame(Transform(dialogue_choice_art + "choice_button_idle.webp", xysize=(600, 104), alpha=0.62), 48, 25)
+    properties academy_faces["primary"]
 
 style choice_button_text is button_text:
     color "#FFF1DC"
@@ -324,12 +322,6 @@ screen navigation():
     $ phone_layout = renpy.variant("small")
     $ button_size = (384, 128) if phone_layout else (300, 100)
     $ button_x = 62 if phone_layout else 104
-    $ button_idle = "gui/game_menu/nav_button_idle.webp"
-    $ button_hover = "gui/game_menu/nav_button_hover.webp"
-
-    if phone_layout:
-        $ button_idle = Transform(button_idle, xysize=button_size)
-        $ button_hover = Transform(button_hover, xysize=button_size)
 
     fixed:
 
@@ -339,8 +331,7 @@ screen navigation():
             ypos (382 if phone_layout else 448)
             xysize button_size
 
-            background button_idle
-            hover_background button_hover
+            style "academy_primary"
 
             if main_menu:
                 action Start()
@@ -361,8 +352,7 @@ screen navigation():
             ypos (528 if phone_layout else 548)
             xysize button_size
 
-            background button_idle
-            hover_background button_hover
+            style "academy_primary"
 
             action ShowMenu("load")
 
@@ -377,8 +367,7 @@ screen navigation():
             ypos (674 if phone_layout else 648)
             xysize button_size
 
-            background button_idle
-            hover_background button_hover
+            style "academy_primary"
 
             action ShowMenu("preferences")
 
@@ -393,8 +382,7 @@ screen navigation():
             ypos (820 if phone_layout else 748)
             xysize button_size
 
-            background button_idle
-            hover_background button_hover
+            style "academy_primary"
 
             if main_menu:
                 action ShowMenu("about")
@@ -417,8 +405,7 @@ screen navigation():
                 ypos 848
                 xysize button_size
 
-                background button_idle
-                hover_background button_hover
+                style "academy_primary"
 
                 action ShowMenu("help")
 
@@ -437,8 +424,7 @@ screen navigation():
                     ypos 948
                     xysize button_size
 
-                    background button_idle
-                    hover_background button_hover
+                    style "academy_primary"
 
                     action Quit(confirm=True)
 
@@ -454,8 +440,7 @@ screen navigation():
                 ypos (966 if phone_layout else 948)
                 xysize button_size
 
-                background button_idle
-                hover_background button_hover
+                style "academy_primary"
 
                 if _in_replay:
                     action EndReplay(confirm=True)
@@ -692,7 +677,7 @@ screen main_menu():
 
 
 screen title_command(caption, command, icon=None):
-    $ plate = Transform("gui/game_menu/nav_button_idle.webp", xysize=(236, 82) if icon else (876, 240))
+    $ plate = academy_faces["primary"]["background"]
     button:
         action command
         alt caption
@@ -741,13 +726,10 @@ style menu_music_seek is bar:
     thumb_align 0.5
     thumb_offset 0
 
-style menu_music_button is gui_button:
+style menu_music_button is academy_square:
     # Было: xysize (128, 104)
     xysize (120, 120)
     padding (0, 0)
-    idle_background "gui/file_slots/page_button_idle.webp"
-    hover_background "gui/file_slots/page_button_hover.webp"
-    insensitive_background "gui/file_slots/page_button_insensitive.webp"
 
 style menu_music_button_text is gui_button_text:
     size 36
@@ -1185,15 +1167,12 @@ screen file_slots(title):
                             key "save_delete" action FileDelete(slot)
 
                         textbutton "X":
-                            style "page_button"
+                            style "academy_danger"
                             text_style "page_button_text"
                             xysize delete_size
                             xalign 1.0
                             yalign 0.0
                             offset (-8, 8)
-                            idle_background Transform("gui/file_slots/page_button_idle.webp", xysize=delete_size)
-                            hover_background Transform("gui/file_slots/page_button_hover.webp", xysize=delete_size)
-                            insensitive_background Transform("gui/file_slots/page_button_insensitive.webp", xysize=delete_size)
                             text_size (38 if phone_layout else 30)
                             alt _("Удалить сохранение")
                             action FileDelete(slot, confirm=False)
@@ -1258,7 +1237,7 @@ screen file_slots(title):
 
 style page_label is gui_label
 style page_label_text is gui_label_text
-style page_button is gui_button
+style page_button is academy_square
 style page_button_text is gui_button_text
 
 style slot_button is gui_button
@@ -1278,22 +1257,8 @@ style page_label_text:
     hover_color gui.hover_color
 
 style page_button:
-    properties gui.button_properties("page_button")
-    # Полный PNG без Frame: сохраняем цветы, пропорции и прозрачность.
     xysize (120, 120)
     padding (0, 0)
-    idle_background "gui/file_slots/page_button_idle.webp"
-    hover_background "gui/file_slots/page_button_hover.webp"
-    insensitive_background "gui/file_slots/page_button_insensitive.webp"
-
-    # selected_idle_background "gui/file_slots/page_button_idle.webp"
-    # selected_hover_background "gui/file_slots/page_button_hover.webp"
-
-    selected_idle_background "gui/file_slots/page_button_select.webp"
-    selected_hover_background "gui/file_slots/page_button_select.webp"
-
-    selected_insensitive_background "gui/file_slots/page_button_insensitive.webp"
-
 
 style page_button_text:
     properties gui.text_properties("page_button")
@@ -1473,10 +1438,6 @@ style radio_vbox:
 style radio_button:
     properties gui.button_properties("radio_button")
 
-    # Было:
-    # foreground "gui/button/radio_[prefix_]foreground.png"
-
-    # Новое оформление:
     foreground "gui/preferences/radio_idle.webp"
     selected_foreground "gui/preferences/radio_selected.webp"
 
@@ -1491,10 +1452,6 @@ style check_vbox:
 style check_button:
     properties gui.button_properties("check_button")
 
-    # Было:
-    # foreground "gui/button/check_[prefix_]foreground.png"
-
-    # Новое оформление:
     foreground "gui/preferences/checkbox_idle.webp"
     selected_foreground "gui/preferences/checkbox_selected.webp"
 
@@ -1554,25 +1511,48 @@ screen history():
     default week_open = (getattr(_history_list[-1],"story_day",1)-1)//7 if _history_list else 0
     default day_open = getattr(_history_list[-1],"story_day",1) if _history_list else 1
     $ groups = journal_groups(_history_list)
-    use game_menu(_("История"),scroll="viewport",spacing=14):
-        for week,days in reversed(list(groups.items())):
-            textbutton "{}  Неделя {}".format("▼" if week_open==week else "▶",week+1) style "modal_button" xsize 1510 action SetScreenVariable("week_open",None if week_open==week else week)
-            if week_open==week:
-                for day,entries in reversed(list(days.items())):
-                    textbutton "{}  День {}  ·  {}".format("−" if day_open==day else "+",day,len(entries)) style "inventory_tab_button" xsize 1470 action SetScreenVariable("day_open",None if day_open==day else day)
-                    if day_open==day:
-                        for h in entries:
-                            frame:
-                                background Solid("#1a112be0")
-                                padding (28,16)
-                                xsize 1460
-                                vbox:
-                                    spacing 5
-                                    if h.who:
-                                        text h.who size 34 color "#ffd584" xmaximum 1390 substitute False
-                                    text renpy.filter_text_tags(h.what,allow=gui.history_allow_tags) size 32 color "#fff7eb" xmaximum 1390 substitute False
-        if not _history_list:
-            label _("История диалогов пуста.")
+    default position = ui.adjustment()
+    use game_menu(_("История"), scroll="info"):
+        use menu_reading_area(0, position):
+            for week, days in reversed(list(groups.items())):
+                $ week_label = renpy.translate_string(_("Неделя {}")).format(week + 1)
+                textbutton (("−   " if week_open == week else "+   ") + week_label):
+                    id ("journal_week_%d" % week)
+                    style "modal_primary_button"
+                    xsize 1600
+                    selected week_open == week
+                    action SetScreenVariable("week_open", None if week_open == week else week)
+                if week_open == week:
+                    for day, entries in reversed(list(days.items())):
+                        $ day_label = renpy.translate_string(_("День {}")).format(day)
+                        textbutton "{}   {}   ·   {}".format("−" if day_open == day else "+", day_label, len(entries)):
+                            id ("journal_day_%d" % day)
+                            style "modal_action_button"
+                            xsize 1510
+                            xalign 1.0
+                            selected day_open == day
+                            action SetScreenVariable("day_open", None if day_open == day else day)
+                        if day_open == day:
+                            vbox:
+                                spacing 10
+                                xalign 1.0
+                                for h in entries:
+                                    frame:
+                                        background Solid("#201532")
+                                        padding (26, 20)
+                                        xsize 1510
+                                        hbox:
+                                            spacing 22
+                                            vbox:
+                                                xsize 325
+                                                if h.who:
+                                                    text renpy.filter_text_tags(h.who, allow=gui.history_allow_tags) size 34 bold True color "#FFD584" xmaximum 325 substitute False
+                                                else:
+                                                    null height 1
+                                            text renpy.filter_text_tags(h.what, allow=gui.history_allow_tags) size 34 color "#FFF7EB" xmaximum 1100 substitute False
+                                null height 22
+            if not _history_list:
+                text _("История диалогов пуста.") size 38 color "#FFF1D3"
 
 
 ## Это определяет, какие теги могут отображаться на экране истории.
@@ -1860,7 +1840,7 @@ screen confirm(message, yes_action, no_action):
 
         ## Кнопка "Нет".
         button:
-            style "choice_button"
+            style "academy_secondary"
             xpos 644
             ypos 436
             xsize 424
@@ -2000,7 +1980,11 @@ screen notify(message):
     zorder 160
     style_prefix "notify"
 
-    if isinstance(message, tuple):
+    $ focus_owner = tutorial_focus_misses[0]
+    if focus_owner and tutorial_focus_misses[1] >= 2 and renpy.get_screen(focus_owner[0]) and renpy.get_widget(focus_owner[0], "tutorial_spotlight_message"):
+        # Keep the notification queued until the guided target is clear.
+        null
+    elif isinstance(message, tuple):
         if squad_battle is None and achievement_rank(message[0]) >= message[1]:
             use achievement_toast(*message)
             timer 3.2 action Function(_show_next_notification, _update_screens=False) modal False
@@ -2261,23 +2245,38 @@ style pref_vbox:
 ## Раз мышь может не использоваться, мы заменили быстрое меню версией,
 ## использующей меньше кнопок, но больших по размеру, чтобы их было легче
 ## касаться.
+init python:
+    def touch_quick_available():
+        if not quick_menu or momo_morning_stage or guild_gate_tutorial or kitchen_open:
+            return False
+        if battle_screen_visible() or squad_battle is not None or renpy.get_screen("say"):
+            return False
+        # A modal can be below the overlay in z-order.
+        for tag in renpy.get_showing_tags("screens", sort=True):
+            active = renpy.get_screen(tag)
+            if active and active.modal:
+                return False
+        return True
+
 screen quick_menu():
     variant "touch"
-
     zorder 100
-
-    if quick_menu and not momo_morning_stage and not kitchen_open and not renpy.get_screen("academy_quests") and (dialogue_ui_active() or squad_battle is None) and not renpy.get_screen("say") and not renpy.get_screen("create_nyra_tutorial"):
-
+    if touch_quick_available():
         hbox:
             style "quick_menu"
-            style_prefix "quick"
-            spacing 65
-
-            textbutton _("Назад") action Rollback()
-            textbutton _("Авто") action Preference("auto-forward", "toggle")
-            textbutton _("Меню") action ShowMenu()
-
-    if quick_menu and not renpy.get_screen("say"):
+            spacing 22
+            for icon, title, command in (("back", _("Назад"), Rollback()), ("auto", _("Авто"), Preference("auto-forward", "toggle")), ("options", _("Меню"), ShowMenu())):
+                button:
+                    id ("touch_quick_" + icon)
+                    style "academy_square"
+                    xysize (148, 148)
+                    padding (6, 6)
+                    action command
+                    alt title
+                    vbox:
+                        align (.5, .5)
+                        add Transform("images/ui/dialogue/" + icon + ".webp", xysize=(84,84), fit="contain") xalign .5
+                        text title size 28 color "#FFF1D3" xalign .5
         use dialogue_skip_button()
 
 
@@ -2357,9 +2356,6 @@ style slider_slider:
 style menu_music_button:
     variant "android"
     xysize (180, 180)
-    idle_background Transform("gui/file_slots/page_button_idle.webp", xysize=(180, 180))
-    hover_background Transform("gui/file_slots/page_button_hover.webp", xysize=(180, 180))
-    insensitive_background Transform("gui/file_slots/page_button_insensitive.webp", xysize=(180, 180))
 
 style menu_music_seek:
     variant "android"

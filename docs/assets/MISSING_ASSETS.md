@@ -57,18 +57,6 @@
 | `cave_moth_combat_buff.webp` | Усиление |
 | `cave_moth_combat_skill.webp` | Особый приём |
 
-#### `game/images/characters/ember_lizard/sprites/combat/`
-
-| Файл | Поза |
-| --- | --- |
-| `ember_lizard_combat_fast_attack.webp` | Быстрая атака |
-| `ember_lizard_combat_heavy_attack.webp` | Тяжёлый удар |
-| `ember_lizard_combat_critical.webp` | Критическое попадание |
-| `ember_lizard_combat_defend.webp` | Блок |
-| `ember_lizard_combat_buff.webp` | Усиление |
-| `ember_lizard_combat_skill.webp` | Особый приём |
-| `ember_lizard_combat_cast_magic.webp` | Заклинание |
-
 #### `game/images/characters/forest_queen/sprites/combat/`
 
 | Файл | Поза |

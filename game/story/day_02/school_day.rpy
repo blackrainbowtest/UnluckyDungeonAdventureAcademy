@@ -42,30 +42,33 @@ label academy_magic_lesson:
     show nyra thinking at nyra_courtyard_position
     window auto
     if "magic" in academy_completed_subjects:
-        if magic_type("nyra") == "ice":
-            show lirissa ice
-            lirissa "Лёд! Наконец-то. Заморозь каплю с краёв. Видишь, как сходятся грани? Красота." id lirissa_ice
-        elif magic_type("nyra") == "fire":
-            lirissa "Огонь. Опять. Убавь пламя, пока фитиль не перестанет коптить. И отодвинь мою тетрадь." id lirissa_fire
-        elif magic_type("nyra") == "water":
-            show lirissa embarrassed
-            lirissa "Удержи каплю над чашкой. Именно над чашкой, Найра. Хвост у меня до сих пор мокрый." id lirissa_water
-        elif magic_type("nyra") == "earth":
-            show lirissa laughing
-            lirissa "Подними один камешек. Остальные оставь в покое. Пол тоже." id lirissa_earth
-        elif magic_type("nyra") == "wind":
-            show lirissa thinking
-            lirissa "Сдвинь перо на ширину пальца. Если придётся ловить конспекты, пойдёшь за ними сама." id lirissa_wind
-        elif magic_type("nyra") == "lightning":
-            show lirissa angry
-            lirissa "Пусти искру между медными штырями. Уши у меня в цепь не входят." id lirissa_lightning
-        elif magic_type("nyra") == "dark":
-            lirissa "Спрячь в тени монету. Хорошо. Теперь верни мне возможность видеть стол." id lirissa_dark
-        elif magic_type("nyra") == "light":
-            lirissa "Направь луч на страницу. Читатель должен видеть буквы, а не собственный череп." id lirissa_light
-        show lirissa light
-        lirissa "Зажгите огонёк и удерживайте его на месте, пока я считаю до трёх." id academy_magic_lesson_9c0367c9
-        "Огонёк Найры дрогнул, но не погас."
+        if after_cycle("magic_exercise",(False,True,True,True)):
+            call practice_exchange("magic") from practice_magic
+        else:
+            if magic_type("nyra") == "ice":
+                show lirissa ice
+                lirissa "Лёд! Наконец-то. Заморозь каплю с краёв. Видишь, как сходятся грани? Красота." id lirissa_ice
+            elif magic_type("nyra") == "fire":
+                lirissa "Огонь. Опять. Убавь пламя, пока фитиль не перестанет коптить. И отодвинь мою тетрадь." id lirissa_fire
+            elif magic_type("nyra") == "water":
+                show lirissa embarrassed
+                lirissa "Удержи каплю над чашкой. Именно над чашкой, Найра. Хвост у меня до сих пор мокрый." id lirissa_water
+            elif magic_type("nyra") == "earth":
+                show lirissa laughing
+                lirissa "Подними один камешек. Остальные оставь в покое. Пол тоже." id lirissa_earth
+            elif magic_type("nyra") == "wind":
+                show lirissa thinking
+                lirissa "Сдвинь перо на ширину пальца. Если придётся ловить конспекты, пойдёшь за ними сама." id lirissa_wind
+            elif magic_type("nyra") == "lightning":
+                show lirissa angry
+                lirissa "Пусти искру между медными штырями. Уши у меня в цепь не входят." id lirissa_lightning
+            elif magic_type("nyra") == "dark":
+                lirissa "Спрячь в тени монету. Хорошо. Теперь верни мне возможность видеть стол." id lirissa_dark
+            elif magic_type("nyra") == "light":
+                lirissa "Направь луч на страницу. Читатель должен видеть буквы, а не собственный череп." id lirissa_light
+            show lirissa light
+            lirissa "Зажгите огонёк и удерживайте его на месте, пока я считаю до трёх." id academy_magic_lesson_9c0367c9
+            "Огонёк Найры дрогнул, но не погас."
     else:
         show lirissa ice
         lirissa "Я Лирисса. В этом семестре я преподаю вам магию льда." id lirissa_intro
@@ -113,21 +116,24 @@ label academy_monsters_lesson:
     window auto
     if "monsters" in academy_completed_subjects:
         show training_slime_sprite at guild_companion_position
-        if vyrazitha_lesson_count % 2 == 0:
-            show vyrazitha surprised
-            nyra "Пудинг опять ползёт к двери. Он вас боится?" id vyrazitha_class_9
-            show vyrazitha wink
-            vyrazitha "Он знает, когда в столовой дают компот. В прошлый раз я отстала от него на два пролёта." id vyrazitha_class_10
+        if after_cycle("monster_exercise",(False,True,True)):
+            call practice_exchange("monsters") from practice_monsters
         else:
+            if vyrazitha_lesson_count % 2 == 0:
+                show vyrazitha surprised
+                nyra "Пудинг опять ползёт к двери. Он вас боится?" id vyrazitha_class_9
+                show vyrazitha wink
+                vyrazitha "Он знает, когда в столовой дают компот. В прошлый раз я отстала от него на два пролёта." id vyrazitha_class_10
+            else:
+                show vyrazitha teaching
+                vyrazitha "По каким признакам вы отличите голодного хищника?" id vyrazitha_class_11
+                nyra "Он смотрит на часы и грызёт мел." id vyrazitha_class_12
+                show vyrazitha embarrassed
+                vyrazitha "Это безе. И за наблюдательность я бы тебя похвалила, если бы ты смотрела на лоток." id vyrazitha_class_13
+            $ vyrazitha_lesson_count += 1
             show vyrazitha teaching
-            vyrazitha "По каким признакам вы отличите голодного хищника?" id vyrazitha_class_11
-            nyra "Он смотрит на часы и грызёт мел." id vyrazitha_class_12
-            show vyrazitha embarrassed
-            vyrazitha "Это безе. И за наблюдательность я бы тебя похвалила, если бы ты смотрела на лоток." id vyrazitha_class_13
-        $ vyrazitha_lesson_count += 1
-        show vyrazitha teaching
-        vyrazitha "Посмотрите на след под слизнем. Зарисуйте, где полоса обрывается насухо, а где тянется дальше." id academy_monsters_lesson_09171df2
-        "Найра отметила непрерывный след на схеме."
+            vyrazitha "Посмотрите на след под слизнем. Зарисуйте, где полоса обрывается насухо, а где тянется дальше." id academy_monsters_lesson_09171df2
+            "Найра отметила непрерывный след на схеме."
     else:
         vyrazitha "Я Виразита. И я просто обожаю монстров!" id vyrazitha_class_1
         show vyrazitha hungry

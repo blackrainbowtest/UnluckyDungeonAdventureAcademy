@@ -65,7 +65,7 @@ init python:
 label room_chat_choose:
     $ room_guests = room_chat_guests(world_state["current_location"])
     if room_guests:
-        $ nearby_guest = renpy.display_menu([(character_name(k), k) for k in room_guests] + [(_("Назад"), None)])
+        $ nearby_guest = renpy.display_menu([(character_name(k), k) for k in room_guests] + [(_("Назад"), "back")])
         if nearby_guest in room_guests:
             if character_has_sprite(nearby_guest,"neutral"):
                 $ renpy.show((nearby_guest,"neutral"), at_list=[partner_position])
@@ -77,8 +77,8 @@ label room_conversation(who):
     if not room_can_chat(who):
         return False
     $ room_rows = room_faculty_topics[who] if who in room_faculty_topics else social_topics[who]
-    $ room_index = renpy.display_menu([(renpy.translate_string(room_rows[i][0]),i) for i in room_topic_indices(who)] + [(_("Назад"), None)])
-    if room_index is None:
+    $ room_index = renpy.display_menu([(renpy.translate_string(room_rows[i][0]),i) for i in reversed(room_topic_indices(who))] + [(_("Назад"), "back")])
+    if room_index == "back":
         return False
     $ room_line = room_rows[room_index]
     $ room_speaker = character_registry[who]["character"]

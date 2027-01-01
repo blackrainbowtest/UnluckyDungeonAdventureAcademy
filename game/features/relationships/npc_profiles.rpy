@@ -101,7 +101,13 @@ init python:
         if current != previous:
             achievement_event("friendship", npc_id)
             action_cue("friend" if current > previous else "dislike")
-            renpy.show_screen("character_relationship_change", current - previous)
+            show_friendship_change(npc_id, current - previous)
+
+    def show_friendship_change(npc_id, amount):
+        if amount:
+            # Start a fresh timer even when two changes arrive in one interaction.
+            renpy.hide_screen("character_relationship_change", immediately=True)
+            renpy.show_screen("character_relationship_change", amount, npc_id, character_friendship(npc_id))
 
     def character_friendship_delta(npc_id, amount):
         if amount > 0:

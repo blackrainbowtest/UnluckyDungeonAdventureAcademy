@@ -7,19 +7,26 @@ label cael_visit:
     show nyra curious at nyra_courtyard_position
     show cael neutral at partner_position
     window auto
-    if cael_watch_choice == "share":
-        cael "Я уже пообедал. Да, сидя. Да, обе перчатки снял. Что ещё у нас по списку?" id cael_break_1
-    elif cael_watch_choice == "wait":
-        cael "Я оставил тебе место у двери. Вдвоём отсюда прекрасно видно, кто крадётся к пирожкам." id cael_break_2
-    else:
+    if cael_watch_choice in ("share","wait") and cael_watch_choice not in personal_stories_heard:
+        $ personal_stories_heard.add(cael_watch_choice)
+        if cael_watch_choice == "share":
+            cael "Я уже пообедал. Да, сидя. Да, обе перчатки снял. Что ещё у нас по списку?" id cael_break_1
+        else:
+            cael "Я оставил тебе место у двери. Вдвоём отсюда прекрасно видно, кто крадётся к пирожкам." id cael_break_2
+    elif "cael_intro" not in personal_stories_heard:
+        $ personal_stories_heard.add("cael_intro")
         cael "Заходи. Только потише. На последней парте человек впервые за неделю выспался." id cael_break_3
+    else:
+        $ cael_greeting = after_cycle("cael_greeting", (_("Заходи. Я как раз освободил стул. Книги посидят и на полу."), _("Если ищешь мел, он в коробке из-под печенья. Печенье тоже там. Осторожнее."), _("Подержишь угол карты? Вот так. А то река всё время сворачивается в трубочку.")))
+        cael "[cael_greeting!t]"
 label cael_topics:
     menu:
         "Выбрать тему разговора" if room_can_chat("cael"):
             call room_conversation("cael") from room_topics_cael
             if not _return:
                 jump cael_topics
-        "Вы правда держали карту вверх ногами?":
+        "Вы правда держали карту вверх ногами?" if "cael0" not in personal_stories_heard:
+            $ personal_stories_heard.add("cael0")
             show cael map
             cael "Совершенно верно. И сорок человек пошли за мной." id cael_break_4
             nyra "И далеко вы ушли?" id cael_break_5
@@ -32,7 +39,8 @@ label cael_topics:
                 "Вам не было стыдно?":
                     show cael neutral
                     cael "До ужаса. Поэтому на уроке я рассказываю об этом первым. Потом вам легче поднять руку и сказать, что вы потерялись." id cael_break_8
-        "Почему вы всегда стоите у двери?":
+        "Почему вы всегда стоите у двери?" if "cael1" not in personal_stories_heard:
+            $ personal_stories_heard.add("cael1")
             show cael neutral
             cael "Считаю. Сколько вошло, сколько вышло. Если кто-то задержался, я иду проверить." id cael_break_9
             nyra "Даже здесь?" id cael_break_10
@@ -55,7 +63,8 @@ label cael_topics:
                     "Каэль сдвигает хвост со второго стула. Через минуту на парте перед Найрой оказывается половина тёплой булочки." id cael_break_19
                     show cael smile
                     cael "За дневную смену." id cael_break_20
-        "Как звали девочку, которая сделала вторую зарубку?":
+        "Как звали девочку, которая сделала вторую зарубку?" if "cael2" not in personal_stories_heard:
+            $ personal_stories_heard.add("cael2")
             show cael map
             cael "Тея. А почему ты спрашиваешь?" id cael_break_21
             nyra "В учебнике написано «неизвестный проводник». Про неё вообще ни слова." id cael_break_22

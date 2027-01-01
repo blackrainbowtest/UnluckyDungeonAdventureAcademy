@@ -9,7 +9,7 @@ screen character_relationship_meter(npc_id, compact=False):
             text renpy.translate_string(level) size (31 if compact else 42) color "#FFF1C1" yalign 0.5
         bar:
             id "character_relationship_bar"
-            value StaticValue(friendship, 100)
+            value AnimatedValue(friendship, 100, delay=.38)
             xfill True
             ysize 18
             left_bar Solid("#FF88C9")
@@ -36,19 +36,35 @@ screen character_relationship(npc_id):
                 size 25
                 color "#E9B2FF"
 
-screen character_relationship_change(amount):
+transform friendship_beat(gain):
+    subpixel True
+    easeout .16 zoom 1.22 yoffset (-9 if gain else 9)
+    easein .22 zoom 1.0 yoffset 0
+
+screen character_relationship_change(amount, npc_id, current):
     zorder 160
-    text "{:+d}%".format(amount):
-        id "relationship_change_number"
-        xcenter 1840
-        ycenter 550
-        font gui.interface_text_font
-        size 84
-        bold True
-        color ("#FF88C9" if amount > 0 else "#83D8FF")
-        outlines [(3, "#211229", 0, 0)]
-        at squad_battle_number_motion
-    timer 0.65 action Hide("character_relationship_change")
+    $ accent = "#FF96CD" if amount > 0 else "#8BD9FF"
+    frame:
+        xcenter (1840 if renpy.get_screen("character_relationship") or renpy.get_screen("momo_relationship") else 1280)
+        ypos 32
+        xsize 570
+        padding (26, 18)
+        background modal_surface("#21152B", "#95638C", "#F0C48E")
+        vbox:
+            spacing 12
+            hbox:
+                spacing 18
+                add Transform(game_art(character_heart), xysize=(54,54), fit="contain") at friendship_beat(amount > 0) yalign .5
+                text character_name(npc_id) size 38 color "#FFF1C1" xsize 276 yalign .5
+                text "{:+d}%".format(amount) id "relationship_change_number" size 46 bold True color accent yalign .5
+            bar:
+                value AnimatedValue(current, 100, delay=.38, old_value=current-amount)
+                xfill True
+                ysize 18
+                left_bar Solid(accent)
+                right_bar Solid("#543455")
+                thumb None
+    timer 1.25 action Hide("character_relationship_change")
 
 screen character_profile(npc_id, in_visit=False, from_contacts=False):
     modal True

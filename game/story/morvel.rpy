@@ -20,14 +20,16 @@ label morvel_topics:
             hide screen character_relationship
             $ calendar_advance_hour()
             jump academy_location
-        "Зачем на флаконах отпечаток лапы?":
+        "Зачем на флаконах отпечаток лапы?" if "morvel0" not in personal_stories_heard:
+            $ personal_stories_heard.add("morvel0")
             call morvel_seal from morvel_visit_seal
         "Что в розовом флаконе? (Кабинет закроется до завтра)" if morvel_spill_day is None:
             call morvel_spill from morvel_visit_spill
         "Как пользоваться кругом?":
             show morvel casting at partner_position
             morvel "Поставь палец на любую точку. Для треугольника пропускай по три метки и вернись к началу. Можно и от руки, одним движением."
-        "Спросить о проклятиях":
+        "Спросить о проклятиях" if "morvel1" not in personal_stories_heard:
+            $ personal_stories_heard.add("morvel1")
             show morvel thinking at partner_position
             nyra "Если я трижды заблудилась по дороге в одну и ту же аудиторию, это проклятие?"
             morvel "Смотря кто рисовал карту."

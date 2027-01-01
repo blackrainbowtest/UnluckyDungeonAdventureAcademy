@@ -59,7 +59,7 @@ screen hunger_toast():
     frame at notify_appear:
         id "hunger_toast"
         xalign 0.5
-        yalign 0.96
+        yalign (0.79 if renpy.variant("touch") else 0.88)
         padding (14, 10)
         background Solid("#21152BF5")
         hbox:

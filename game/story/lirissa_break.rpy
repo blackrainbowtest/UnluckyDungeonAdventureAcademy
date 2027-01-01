@@ -18,7 +18,8 @@ label lirissa_topics:
             call lirissa_letter from lirissa_mail_visit_2
         "Как дела с обходом?" if lirissa_letter_stage == 3:
             call lirissa_letter from lirissa_mail_visit_3
-        "Почему именно лёд?":
+        "Почему именно лёд?" if "lirissa0" not in personal_stories_heard:
+            $ personal_stories_heard.add("lirissa0")
             show lirissa thinking
             lirissa "В детстве я жила у переправы. Мама по утрам проверяла лёд, а я шла следом и ставила ноги точно в её следы." id lirissa_break_1
             nyra "Она тоже была магом?" id lirissa_break_2
@@ -28,7 +29,8 @@ label lirissa_topics:
             lirissa "Моё первое заклинание было вот таким крохотным. Я заделала трещину под её сапогом." id lirissa_break_4
             show lirissa smile
             lirissa "Мама даже шага не сбавила. До сих пор этим горжусь." id lirissa_break_5
-        "Зачем хранительнице Лунного равновесия столько мела?":
+        "Зачем хранительнице Лунного равновесия столько мела?" if "lirissa1" not in personal_stories_heard:
+            $ personal_stories_heard.add("lirissa1")
             show lirissa neutral
             lirissa "Кто тебе сказал про мел?" id lirissa_break_6
             nyra "У вас хвост весь белый." id lirissa_break_7
@@ -39,7 +41,8 @@ label lirissa_topics:
             lirissa "…Дай щётку. В полнолуние я черчу на полу круги и проверяю, не сместились ли защитные чары академии." id lirissa_break_10
             show lirissa laughing
             lirissa "А потом поворачиваюсь посмотреть, как вышло. И начинаю заново." id lirissa_break_11
-        "А если в бою у меня дрогнет рука?":
+        "А если в бою у меня дрогнет рука?" if "lirissa2" not in personal_stories_heard:
+            $ personal_stories_heard.add("lirissa2")
             show lirissa worried
             lirissa "Она дрогнет. У меня тоже дрожала. Протяни руку." id lirissa_break_12
             show lirissa light
@@ -49,7 +52,8 @@ label lirissa_topics:
             lirissa "Прижми локоть к боку. Вот так. Ещё раз." id lirissa_break_15
             show lirissa smile
             lirissa "Видишь? Рука всё ещё дрожит, а свет уже ровный." id lirissa_break_16
-        "Вы хоть раз были рады магии огня?":
+        "Вы хоть раз были рады магии огня?" if "lirissa3" not in personal_stories_heard:
+            $ personal_stories_heard.add("lirissa3")
             show lirissa neutral
             lirissa "Нет." id lirissa_break_17
             nyra "Даже зимой?" id lirissa_break_18

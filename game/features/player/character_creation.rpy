@@ -344,9 +344,8 @@ screen create_nyra():
         anchor (0.5, 0.5)
         xysize (660, 88)
         padding (70, 0)
-        background Transform(nyra_creation_art + "controls/button_primary_idle.webp", xysize=(660, 88))
-        hover_background Transform(nyra_creation_art + "controls/button_primary_idle.webp", xysize=(660, 88), matrixcolor=BrightnessMatrix(0.14))
-        insensitive_background Transform(nyra_creation_art + "controls/button_primary_idle.webp", xysize=(660, 88), alpha=0.62)
+        style "academy_primary"
+        text_style "button_text"
         text_size 38
         text_align (0.5, 0.5)
         text_color "#FFF1DA"

@@ -23,21 +23,24 @@ screen monster_encyclopedia():
 
         hbox:
             xalign 1.0
-            offset (-42, 24)
+            offset (-42, 10)
             spacing 14
 
             if selected_monster is not None:
                 textbutton _("К списку"):
                     id "encyclopedia_back"
-                    style "encyclopedia_control"
+                    style "modal_action_button"
+                    xysize (330, 100)
                     action back_to_catalog
 
-            textbutton _("Закрыть"):
+            textbutton "×":
+                alt _("Закрыть")
                 id "encyclopedia_close"
-                style "encyclopedia_control"
+                style "modal_close_button"
+                xysize (100, 100)
                 action close_encyclopedia
 
-        add Solid("#564668") pos (42, 119) xysize (1896, 2)
+        add Solid("#BF9558") pos (42, 119) xysize (1896, 2)
 
         if selected_monster is None:
             hbox:
@@ -69,7 +72,7 @@ screen monster_encyclopedia():
 
                 button:
                     id "encyclopedia_search"
-                    style "encyclopedia_control"
+                    style "modal_primary_button"
                     xysize (320, 96)
                     alt _("Найти")
                     action submit_search
@@ -78,7 +81,7 @@ screen monster_encyclopedia():
                         align (0.5, 0.5)
                         spacing 14
                         add Transform(game_art(encyclopedia_art + "search.webp"), xysize=(45, 45), fit="contain") yalign 0.5
-                        text _("Найти") style "encyclopedia_control_text" yalign 0.5
+                        text _("Найти") style "modal_primary_button_text" yalign 0.5
 
             viewport:
                 id "encyclopedia_catalog"
@@ -86,6 +89,7 @@ screen monster_encyclopedia():
                 xysize (1896, 805)
                 yadjustment catalog_scroll
                 scrollbars "vertical"
+                vscrollbar_unscrollable "hide"
                 mousewheel True
                 draggable True
 
@@ -106,19 +110,20 @@ screen monster_encyclopedia():
                         button:
                             id ("encyclopedia_card_" + monster_id)
                             xfill True
-                            padding (18, 16)
+                            padding (24, 18)
                             background Solid("#22243B")
                             hover_background Solid("#36304F")
                             alt encyclopedia_name(monster_id)
                             action SetScreenVariable("selected_monster", monster_id)
 
-                            use encyclopedia_monster_summary(monster_id, 146)
+                            use encyclopedia_monster_summary(monster_id)
         else:
             viewport:
                 id "encyclopedia_record"
                 pos (42, 148)
                 xysize (1896, 928)
                 scrollbars "vertical"
+                vscrollbar_unscrollable "hide"
                 mousewheel True
                 draggable True
 
@@ -126,7 +131,11 @@ screen monster_encyclopedia():
                     xfill True
                     spacing 20
 
-                    use encyclopedia_monster_summary(selected_monster, 235)
+                    frame:
+                        xfill True
+                        padding (24, 18)
+                        background Solid("#22243B")
+                        use encyclopedia_monster_summary(selected_monster)
                     use field_guide(selected_monster)
                     text _("Известные сведения") size 43 color "#F6E6B9" bold True
 
@@ -145,7 +154,8 @@ screen monster_encyclopedia():
     key "game_menu" action (close_encyclopedia if selected_monster is None else back_to_catalog)
 
 
-screen encyclopedia_monster_summary(monster_id, portrait_size):
+screen encyclopedia_monster_summary(monster_id):
+    $ portrait_size = 164
     $ entry = encyclopedia_monsters[monster_id]
     $ metadata = renpy.translate_string(_("Редкость: {rarity} · Ранг опасности: {rank}"))
     $ star_count = encyclopedia_stars(monster_id)
@@ -155,15 +165,15 @@ screen encyclopedia_monster_summary(monster_id, portrait_size):
 
         fixed:
             xysize (portrait_size, portrait_size)
-            add Solid("#302B49")
-            use encyclopedia_glyph(monster_id + ".webp", "?", portrait_size, "#BBA6D9")
+            add modal_surface("#302B49", "#95724F", "#F2CB86")
+            use encyclopedia_glyph(monster_id + ".webp", "?", portrait_size - 12, "#BBA6D9")
 
         vbox:
             yalign 0.5
             spacing 5
 
-            text encyclopedia_name(monster_id) size 49 color "#FFF1D3" bold True
-            text metadata.format(rarity=renpy.translate_string(entry["rarity"]), rank=entry["rank"]) size 36 color "#D4C8DF"
+            text encyclopedia_name(monster_id) size 48 color "#FFDB90" bold True xmaximum 1490
+            text metadata.format(rarity=renpy.translate_string(entry["rarity"]), rank="{b}{color=#FFDA83}" + entry["rank"] + "{/color}{/b}") size 36 color "#E7DDF5"
 
             hbox:
                 spacing 7
@@ -177,6 +187,7 @@ screen encyclopedia_monster_summary(monster_id, portrait_size):
 screen encyclopedia_glyph(filename, symbol, side, tint):
     fixed:
         xysize (side, side)
+        align (0.5, 0.5)
         add Transform(game_art(monster_icon_file(filename)), xysize=(side, side), fit="contain")
 
 style encyclopedia_control is button:

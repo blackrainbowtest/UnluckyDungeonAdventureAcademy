@@ -206,64 +206,60 @@ screen hud_calendar(location_title=None, show_location=True):
     $ date = date_format.format(day=game_calendar["day"], month=game_calendar["month"])
     $ weekday = renpy.translate_string(academy_weekdays[calendar_weekday()])
     $ current_title = location_title
-    if current_title is None:
+    if show_location and current_title is None:
         $ current_location = world_state["current_location"]
         if current_location == "dormitory_5" and player.get("room_access"):
             $ current_title = _("Комната Найры")
         else:
             $ current_title = location_database[current_location]["name"]
 
+    $ with_title = show_location and bool(current_title)
     frame:
-        xalign 0.5
+        xpos (940 if with_title else 985)
         ypos 32
-        xsize 590
         padding (24, 14)
-        background Solid("#21152BE8")
+        background modal_surface("#21152BF5", "#986843", "#FFD382")
+        hbox:
+            spacing 24
+            vbox:
+                xsize 542
+                yalign .5
+                spacing 4
 
-        vbox:
-            xalign 0.5
-            spacing 4
+                add Transform(
+                    Text("{} · {}".format(weekday, date), size=(42 if touch_layout else 36),
+                         color="#FFF1C1", substitute=False, layout="nobreak"),
+                    xysize=(542, 52 if touch_layout else 44), fit="scale-down",
+                ):
+                    id "calendar_date"
+                    xalign 0.5
 
-            add Transform(
-                Text("{} · {}".format(weekday, date), size=(42 if touch_layout else 36),
-                     color="#FFF1C1", substitute=False, layout="nobreak"),
-                xysize=(542, 52 if touch_layout else 44), fit="scale-down",
-            ):
-                id "calendar_date"
-                xalign 0.5
+                hbox:
+                    xalign 0.5
+                    spacing 18
 
-            hbox:
-                xalign 0.5
-                spacing 18
+                    text "{:02d}:00".format(game_calendar["hour"]):
+                        id "calendar_time"
+                        yalign 0.5
+                        size (48 if touch_layout else 40)
+                        bold True
+                        color "#FFF1C1"
 
-                text "{:02d}:00".format(game_calendar["hour"]):
-                    id "calendar_time"
-                    yalign 0.5
-                    size (48 if touch_layout else 40)
-                    bold True
-                    color "#FFF1C1"
+                    text renpy.translate_string(calendar_period_names[game_calendar["time_of_day"]]):
+                        id "calendar_period"
+                        yalign 0.5
+                        size (42 if touch_layout else 34)
+                        color "#E9B2FF"
 
-                text renpy.translate_string(calendar_period_names[game_calendar["time_of_day"]]):
-                    id "calendar_period"
-                    yalign 0.5
-                    size (42 if touch_layout else 34)
-                    color "#E9B2FF"
-
-    if show_location:
-        frame:
-            xpos (config.screen_width // 2 + 315)
-            ypos 32
-            xsize 760
-            yminimum (142 if touch_layout else 122)
-            padding (24, 14)
-            background Solid("#21152BE8")
-
-            text renpy.translate_string(current_title):
-                id "calendar_location"
-                align (0.5, 0.5)
-                text_align 0.5
-                size (46 if touch_layout else 38)
-                color "#FFF1C1"
+            if with_title:
+                add Solid("#BD905C") xysize (3, 94) yalign .5
+                add Transform(
+                    Text(renpy.translate_string(current_title), size=(40 if touch_layout else 36),
+                         color="#FFDF99", bold=True, text_align=.5, xmaximum=740, substitute=False),
+                    xysize=(740, 106), fit="scale-down",
+                ):
+                    id "calendar_location"
+                    align (.5, .5)
 
 
 screen hud_resource_bar(resource, y, current, maximum, mirrored=False):

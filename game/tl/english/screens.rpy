@@ -374,3 +374,10 @@ translate english strings:
 
     old "Язык"
     new "Language"
+
+translate english strings:
+    old "Неделя {}"
+    new "Week {}"
+
+    old "День {}"
+    new "Day {}"

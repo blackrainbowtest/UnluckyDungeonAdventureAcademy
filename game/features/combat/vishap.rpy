@@ -55,25 +55,35 @@ init python:
 screen dragon_aim(boss):
     modal True
     zorder 200
-    key "game_menu" action Hide("dragon_aim")
-    add Solid("#100c22cc")
-    frame:
-        align (.5,.5)
-        background Solid("#261a38")
-        padding (44,40)
+    $ close = Hide("dragon_aim")
+    use nyra_player_panel(_("Вишап · выбери цель удара"), _("Назад"), close, (1920, 1170)):
         vbox:
-            spacing 20
-            text _("Вишап · выбери цель удара") size 46 color "#ffdb94"
-            text _("Крыло открывает сердце. Каждая лапа снижает атаку на 2. Красная цель срывает замах.") size 28
+            pos (110, 170)
+            spacing 22
+            text _("Крыло открывает сердце. Каждая лапа снижает атаку на 2. Красная цель срывает замах.") size 33 color "#F4E3FF" xmaximum 1700
+            add Solid("#BF925E") xysize (1700, 3)
             grid 3 3:
-                spacing 12
-                for i,part in enumerate(dragon_parts):
-                    textbutton part:
-                        id ("dragon_cell_"+str(i))
-                        xysize (430,132)
-                        background Solid("#ad3757" if boss["warning"]==i else "#365965" if i in boss["broken"] else "#503464")
-                        hover_background Solid("#825293")
-                        text_align (.5,.5)
-                        text_color "#ffffff"
-                        action [SetDict(boss,"aim",i),Hide("dragon_aim")]
-            textbutton _("Назад") action Hide("dragon_aim")
+                spacing 22
+                for i, part in enumerate(dragon_parts):
+                    $ aimed = boss["aim"] == i
+                    $ broken = i in boss["broken"]
+                    $ interrupt = boss["warning"] == i
+                    button:
+                        id ("dragon_cell_" + str(i))
+                        xysize (552, 196)
+                        style ("academy_danger" if interrupt else "academy_secondary" if broken else "academy_primary")
+                        selected aimed
+                        action [SetDict(boss, "aim", i), close]
+                        vbox:
+                            align (.5, .5)
+                            spacing 6
+                            text renpy.translate_string(part) xalign .5 size 40 bold True color "#FFF4D8"
+                            if aimed:
+                                hbox:
+                                    xalign .5
+                                    spacing 10
+                                    add "images/ui/combat/radial/confirm.svg" xysize (34,34) yalign .5
+                                    text _("Текущая цель") size 30 color "#FFE18E"
+                            if broken or interrupt:
+                                text (("×  " + renpy.translate_string(_("Сломано"))) if broken else ("!  " + renpy.translate_string(_("Сбить замах")))) size 31 bold True xalign .5 color "#FFFFFF"
+            textbutton _("Назад") id "dragon_back" style "modal_action_button" xsize 610 xalign .5 action close

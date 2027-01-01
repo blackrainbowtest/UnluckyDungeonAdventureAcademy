@@ -8,26 +8,55 @@ screen shop_purchase_summary(items, prices, total, confirm_id, buy_action, back_
         xsize 980
         spacing 16
         text _("Подтвердить покупку") size 48 color "#FFF1C1"
-        for item_id, quantity in items.items():
-            $ price = prices[item_id]
-            frame:
-                xfill True
-                padding (14, 6)
-                background Solid("#211228")
-                hbox:
-                    spacing 18
-                    fixed:
-                        yalign 0.5
-                        xysize (80, 80)
-                        use inventory_slot((item_id, 1), show_drag_handle=False, show_amount=False, slot_size=80, rarity_tint=True)
-                    vbox:
-                        yalign 0.5
-                        xsize 530
-                        text renpy.translate_string(item_database[item_id]["name"]) size 31 color "#FFF1C1"
-                        $ rank, color = item_rarity(item_id)
-                        text rank size 24 color color
-                    text _("[quantity] × [price] зол.") yalign 0.5 size 31 color "#FFD381"
-        text _("Итого: [total] зол. · В сумке: [inventory['gold']]") size 34 color "#FFF1C1"
+        add Solid("#BC8C55") xysize (980, 3)
+        $ list_height = min(620, max(128, len(items) * 128))
+        hbox:
+            spacing 16
+            viewport:
+                id "purchase_rows"
+                xysize (930, list_height)
+                mousewheel True
+                draggable True
+                vbox:
+                    spacing 10
+                    for item_id, quantity in items.items():
+                        $ price = prices[item_id]
+                        frame:
+                            xsize 918
+                            padding (14, 6)
+                            background Solid("#211228")
+                            hbox:
+                                spacing 18
+                                fixed:
+                                    yalign 0.5
+                                    xysize (80, 80)
+                                    use inventory_slot((item_id, 1), show_drag_handle=False, show_amount=False, slot_size=80, rarity_tint=True)
+                                vbox:
+                                    yalign 0.5
+                                    xsize 474
+                                    text renpy.translate_string(item_database[item_id]["name"]) size 31 color "#FFF1C1"
+                                    $ rank, color = item_rarity(item_id)
+                                    text rank size 24 color color
+                                text _("[quantity] × [price] зол.") yalign 0.5 xsize 275 text_align 1.0 size 31 color "#FFD381"
+            vbar:
+                style "nyra_inventory_scrollbar"
+                xysize (32, list_height)
+                value YScrollValue("purchase_rows")
+                unscrollable "hide"
+        frame:
+            xfill True
+            padding (22, 12)
+            background modal_surface("#261638", "#946D46", "#F1D496")
+            hbox:
+                spacing 16
+                add Transform("images/ui/treasure/coin.svg", xysize=(58,58), fit="contain") yalign .5
+                text _("Итого: [total] зол. · В сумке: [inventory['gold']]"):
+                    id "purchase_total"
+                    size 36
+                    bold True
+                    yalign .5
+                    xmaximum 850
+                    color ("#FFD381" if inventory["gold"] >= total else "#FF949C")
         hbox:
             spacing 18
             textbutton _("Купить"):
@@ -50,7 +79,7 @@ screen shop_purchase_dialog(items, prices, total, confirm_id, purchase):
     add "gui/overlay/confirm.png"
     fixed:
         align (0.5, 0.5)
-        xysize (1140, max(610, 450 + 108 * len(items)))
+        xysize (1140, min(1140, max(630, 502 + 128 * len(items))))
         add opaque_panel
         use shop_purchase_summary(items, prices, total, confirm_id, [purchase, back], back)
 

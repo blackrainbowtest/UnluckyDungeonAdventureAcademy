@@ -291,25 +291,51 @@ screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_b
 
 default quest_tracker_collapsed = False
 
+define tracker_icons = {
+    "main": "encyclopedia/star_filled", "side": "inventory/tab_quest",
+    "daily": "actions/academy_timetable_open", "weekly": "actions/guild_board",
+    "personal": "hud/hud_icon_contacts", "lesson": "books/book_01",
+    "repeatable": "hud/hud_icon_quests", "hidden": "hud/eye_closed",
+    "chain": "quests/tracked",
+}
+
 screen quest_tracker():
-    $ tracked_id = quest_tracked
+    if quest_tracked in quest_definitions:
+        use tracked_quest_card(quest_tracked)
+
+screen tracked_quest_card(tracked_id):
     $ waypoint = quest_waypoint()
+    $ category = quest_definitions[tracked_id]["category"]
+    $ icon = tracker_icons.get(category, "quests/tracked")
     frame:
         id "quest_tracker"
         pos (32, 480)
-        xmaximum 590
+        xsize 590
         padding (20, 16)
-        background Solid("#21152B90")
+        background modal_surface("#21152BF5", "#956643", "#FFD382")
         vbox:
             spacing 10
-            textbutton (("+" if quest_tracker_collapsed else "−") + "  " + quest_name(tracked_id)):
+            button:
                 id "quest_tracker_toggle"
-                style "inventory_action_button"
-                text_size 30
-                yminimum 64
-                alt (_("Развернуть задание") if quest_tracker_collapsed else _("Свернуть задание"))
+                background None
+                hover_background Solid("#FFFFFF13")
+                padding (0, 4)
+                xsize 550
+                yminimum 108
+                alt (_("Развернуть задание") if quest_tracker_collapsed else _("Свернуть задание")) + " " + quest_name(tracked_id)
                 action ToggleVariable("quest_tracker_collapsed")
-            if director_waiting(tracked_id):
+                hbox:
+                    yalign .5
+                    spacing 14
+                    add Transform("images/ui/" + icon + ".webp", xysize=(72,72), fit="contain") yalign .5
+                    vbox:
+                        xsize 398
+                        text renpy.translate_string(quest_categories[category]) size 26 color "#D7B9EF"
+                        text quest_name(tracked_id) size 32 bold True color "#FFDA88" xmaximum 398 substitute False
+                    text ("+" if quest_tracker_collapsed else "−") size 44 color "#FFDA88" yalign .5
+            if not quest_tracker_collapsed:
+                add Solid("#946740") xysize (550, 2)
+            if not quest_tracker_collapsed and director_waiting(tracked_id):
                 text _("Свободное время до завтра. Утром зайди к директору.") size 34 color "#FFD992" xmaximum 550
             elif not quest_tracker_collapsed:
                 for index, (kind, subject, required) in enumerate(quest_definitions[tracked_id]["objectives"]):

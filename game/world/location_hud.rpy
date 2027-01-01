@@ -374,9 +374,7 @@ style academy_activity_button is button:
     xalign 1.0
     yminimum 76
     padding (24, 12)
-    background Solid("#21152BE8")
-    hover_background Solid("#67365B")
-    insensitive_background Solid("#21152BE8")
+    properties academy_faces["secondary"]
 
 style academy_activity_button_text is button_text:
     size 42
