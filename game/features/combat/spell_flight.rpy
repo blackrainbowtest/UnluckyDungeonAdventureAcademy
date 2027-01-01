@@ -17,19 +17,28 @@ init python:
         sign = 1 if u["side"]=="ally" else -1
         return x+round(sign*(fx-.5)*size), y-round(size*(fy-squad_bottom_padding.get(u["entity"],0)))
 
-    def cast_plan(battle, action, target, school, group, result):
-        if action not in ("spell","heal") or target not in battle.units:
+    def cast_plan(battle, action, target, school, group, result, shot=None):
+        if (not shot and action not in ("spell","heal")) or target not in battle.units:
             return None
         actor = battle.units[battle.actor]
+        if shot:
+            school = shot
+        if school not in cast_styles:
+            school = "light"
         healing = action=="heal"
         friendly = actor["side"]==battle.units[target]["side"]
         stone = school=="earth" and not friendly
         goals = group or (target,)
         travel = .0 if goals==(battle.actor,) else .36 if friendly else cast_styles.get(school,cast_styles["light"])[0]
-        return dict(school=school, origin=cast_point(actor,True), travel=travel, stone=stone,
-            destinations=tuple(cast_point(battle.units[k],ground=stone) for k in goals),
+        missed = result in ("miss","evade")
+        points = tuple(cast_point(battle.units[k],ground=stone) for k in goals)
+        if missed:
+            side = 1 if actor["side"]=="ally" else -1
+            points = tuple((x+side*175,y-125) for x,y in points)
+        return dict(blocked=result=="block", school=school, origin=cast_point(actor,True), travel=travel, stone=stone,
+            destinations=points,
             color="#5affa1" if healing else spell_hues.get(school,"#abdeff"),
-            friendly=friendly, missed=result in ("miss","evade"))
+            friendly=friendly, missed=missed)
 
 transform arc_flight(origin,goal,duration,delay,scale):
     subpixel True
@@ -63,6 +72,7 @@ transform arc_flash(point):
 
 # Flight time, arc height, impact particle shape, secondary highlight.
 define cast_styles = {
+    "arrow": (.27, 22, "shard", "#ffdf91"),
     "fire": (.46, 60, "ember", "#ffdf72"),
     "ice": (.34, 5, "shard", "#eaffff"),
     "dark": (.52, -48, "star", "#ff79ed"),
@@ -148,8 +158,9 @@ transform elemental_ring(point,inward):
 screen elemental_attack(plan,goal,impact,school):
     $ duration,lift,shape,highlight = cast_styles[school]
     $ start = plan["origin"]
-    $ art = "images/ui/combat/spells/"+school+".webp"
-    $ tint = TintMatrix(plan["color"])
+    $ art = "images/ui/combat/spells/"+school+(".svg" if school=="arrow" else ".webp")
+    $ blocked = plan.get("blocked",False)
+    $ tint = TintMatrix("#86ddff" if blocked else "#ffd27c" if school=="arrow" else plan["color"])
     $ ground = school=="earth"
     $ inward = school=="dark"
     if ground and not (impact and plan["missed"]):
@@ -162,7 +173,7 @@ screen elemental_attack(plan,goal,impact,school):
         $ point = (goal[0],goal[1]-40) if ground else goal
         add "images/ui/combat/spells/ripple.svg" matrixcolor tint at elemental_ring(point,inward)
         add "images/ui/combat/cast_orb.svg" matrixcolor TintMatrix(highlight) at arc_flash(point)
-        for i in range(13):
+        for i in range(5 if blocked or school=="arrow" or len(plan["destinations"])>1 else 13):
             $ angle = i*2.4
             $ radius = 95+(i*47)%126
             $ dx = round(math.cos(angle)*radius)
@@ -181,11 +192,11 @@ screen cast_animation(plan,impact):
             use elemental_attack(plan,goal,impact,plan.get("school","earth" if plan["stone"] else "light"))
         elif impact:
             add orb matrixcolor hue at arc_flash(goal)
-            for i in range(11):
+            for i in range(6 if len(plan["destinations"])>1 else 11):
                 $ radius = 75+(i*37)%90
                 $ dx = round(math.cos(i*2.4)*radius*.48)
                 add orb matrixcolor hue at arc_spark(goal,dx,-radius,.14+i%3*.055)
         elif plan["travel"]:
             for trail in range(5,-1,-1):
                 $ size = .64*(1. if not trail else .53-.08*trail)
-                add orb matrixcolor hue at arc_flight(plan["origin"],goal,plan["travel"],trail*.021,size)
+                add orb matrixcolor hue at arc_flight(plan["origin"],goal,plan["travel"]-trail*.021,trail*.021,size)

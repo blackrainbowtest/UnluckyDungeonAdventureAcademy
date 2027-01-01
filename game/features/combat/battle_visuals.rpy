@@ -56,17 +56,17 @@ init python:
 
     def squad_ranged_weapon(unit):
         if unit["side"] == "enemy":
-            return unit["entity"] == "cultist_archer" or unit["data"].get("role") == "caster"
+            return "arrow" if unit["entity"] == "cultist_archer" else "lightning" if unit["data"].get("role") == "caster" else None
         serial = equipment_loadout(unit["key"]).get("main_hand")
         gear = gear_instances.get(serial)
         if gear and (not gear.get("durability_enabled", True) or gear.get("durability_current")):
             key = gear["template_id"]
             kind = item_database.get(key, {}).get("weapon_type") or forge_blank_kind(key)
             if kind in ("bow", "crossbow", "gun", "rifle", "wand", "staff"):
-                return True
+                return "lightning" if kind in ("wand", "staff") else "arrow"
             if kind:
-                return False
-        return unit["entity"] in ("riot", "lirissa")
+                return None
+        return {"riot":"arrow", "lirissa":"lightning"}.get(unit["entity"])
 
     def squad_resolve_visual(battle, command=None):
         battle.riot_mark_triggered = False
@@ -120,7 +120,8 @@ init python:
             strike = monster_cue(battle.units[actor], "attack") or strike
         approach, hold, windup, backswing, distance, shake = battle_motion.get(
             physical, (0, battle_visual_timing["effect"], 0, 0, 0, battle_motion["normal"][-1]))
-        if ranged and physical in combat_physical_attacks and action != "forgebreaker":
+        shot = ranged if physical in combat_physical_attacks and action != "forgebreaker" else None
+        if shot:
             approach = windup = 0
             hold = battle_visual_timing["effect"]
         dx = dy = back_x = back_y = 0
@@ -178,7 +179,7 @@ init python:
         ally_hit = any(stat == "hp" and delta < 0 and battle.units[key]["side"] == "ally"
                        for key, stat, delta in changes)
         battle.visual = dict(actor=actor, turn_order=turn_order, riot_mark=battle.riot_mark_triggered, lirissa_wall=battle.lirissa_wall_triggered,
-            cast=cast_plan(battle,action,target,school,group,result),
+            cast=cast_plan(battle,action,target,school,group,result,shot),
             action=command[0] if command else action, target=target, before=before, before_pose=before_pose, impact=False,
                              support=support, resolved=action,
                              approach=approach, hold=hold, windup=windup, strike=strike, result=result,
