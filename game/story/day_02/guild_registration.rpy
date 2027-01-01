@@ -82,8 +82,6 @@ label guild_liriel_visit:
         jump web_brief
     elif quest_status("guild_web_nest") == "ready":
         jump web_report
-    elif quest_completed(guild_herb_order) and not web_stage:
-        jump web_invitation
     elif quest_status(guild_herb_order) == "ready":
         show aurelia listening at guild_companion_position
         show liriel checking_herbs
@@ -129,6 +127,9 @@ label guild_liriel_visit:
         else:
             liriel "Все указатели на месте. Отнесу их плотнику. Может, на этот раз он нарисует стрелки с обеих сторон."
         $ quest_claim(guild_spider_order)
+    # Accept completed contracts before opening the next quest board.
+    elif quest_completed(guild_herb_order) and not web_stage:
+        jump web_invitation
     elif any(quest_status(key) == "ready" for key, definition in quest_definitions.items()
             if quest_remote_claim(definition)):
         show screen academy_quests(journal=True, claim_at="liriel")

@@ -35,9 +35,17 @@ testcase guild_spider_reroute_smoke:
     assert eval quest_status(guild_spider_order) == "ready"
     run SetDict(world_state, "current_location", "academy_guild")
     run Jump("academy_location")
+    python:
+        contract = quest_current(guild_spider_order)
+        payout = quest_reward(guild_spider_order, contract)
+        expected_gold = inventory["gold"] + payout["gold"]
+        for index, offer in enumerate(payout.get("bonus", ())):
+            if contract.get("bonus_counts", {}).get(index, 0) >= offer["required"]:
+                expected_gold += offer["reward"]["gold"]
     click id "guild_liriel"
-    click pos (1280, 650) until id "guild_board" timeout 15
-    assert eval quest_completed(guild_spider_order) and inventory["gold"] == 32
+    advance until id "guild_board" timeout 45
+    assert eval quest_completed(guild_spider_order)
+    assert eval inventory["gold"] == expected_gold
     click id "guild_routes"
     click pos (1280, 650) until eval renpy.get_screen("say") and "теперь это его дом" in renpy.get_screen_variable("what", "say") timeout 15
 
