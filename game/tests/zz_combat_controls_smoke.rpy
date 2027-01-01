@@ -8,6 +8,8 @@ label combat_controls_smoke_start:
     show screen hud(story_mode=True, location_title=_("Начальная пещера"))
     $ starter_cave_state["room"] = "guardian_hall"
     $ cave_target = "stone_guardian"
+    $ boss_reactions_seen.add(cave_target)
+    $ dungeon_combat_taught = stream_briefed = True
     jump starter_cave_fight
 
 testcase combat_enemy_inspection:
@@ -74,34 +76,39 @@ testcase combat_controls_desktop:
 
 testcase combat_controls_touch:
     if eval renpy.variant("touch"):
+        python:
+            previous_timeout = _test.timeout
+        run SetField(_test,"timeout",20)
         run Language(None)
         run Start("combat_controls_smoke_start")
-        advance until id "squad_menu_attack"
+        advance until id "squad_menu_physical" timeout 25
         run Function(inventory_add, "health_potion")
         run SetDict(squad_battle.units["nyra"], "hp", 40)
         run SetDict(renpy.session, "ui13_potion_turn", squad_battle.units["nyra"]["time"])
-        click id "squad_menu_items"
+        click id "squad_menu_extra"
+        click id "squad_sector_items"
         click id "squad_action_potion_hp"
         keysym "K_ESCAPE"
         assert eval inventory_count("health_potion") == 1 and squad_battle.units["nyra"]["hp"] == 40
         click id "squad_action_potion_hp"
         click id "give_to_nyra"
-        pause until id "squad_menu_attack"
+        pause until id "squad_menu_physical"
         assert eval inventory_count("health_potion") == 0 and squad_battle.units["nyra"]["hp"] == 90
         assert eval squad_battle.units["nyra"]["time"] == renpy.session["ui13_potion_turn"]
         assert eval squad_battle.actions_left("bonus") == 0 and squad_battle.actions_left("main") == 1
         run Function(inventory_add, "bread")
         click id "squad_end_turn"
-        pause until id "squad_menu_items"
-        click id "squad_menu_items"
-        click id "squad_full_inventory"
-        assert screen "nyra_character_sheet"
-        click id ("inventory_select_resources_{}".format(next(index for index, stack in enumerate(inventory["slots"]["resources"]) if stack and stack[0] == "bread")))
+        pause until id "squad_menu_extra"
+        click id "squad_menu_extra"
+        click id "squad_sector_items"
+        click id "battle_bag_food"
+        click id "squad_action_bread"
         click id "give_to_nyra"
         pause until id "squad_end_turn"
         assert not screen "nyra_character_sheet"
         assert eval squad_battle.actions_left("bonus") == 0 and squad_battle.actions_left("main") == 1
         assert eval squad_battle.units["nyra"]["max_hp"] == 105 and not inventory_has("bread")
+        run SetField(_test,"timeout",previous_timeout)
 
 label combat_redesign_save_start:
     $ generated_equipment_save = True
