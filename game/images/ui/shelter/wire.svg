@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" fill="none" stroke="#ffdb84" stroke-width="5">
+ <ellipse cx="44" cy="29" rx="31" ry="13"/><ellipse cx="44" cy="29" rx="14" ry="5"/>
+ <path d="M13 29V58C13 76 75 76 75 58V29M13 39C13 57 75 57 75 39M13 49C13 67 75 67 75 49M20 66C55 91 72 57 88 81"/>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="144" viewBox="0 0 420 144">
+ <defs>
+  <linearGradient id="gold" x2="0" y2="1">
+   <stop stop-color="#fff2bd"/><stop offset=".22" stop-color="#d49142"/><stop offset=".54" stop-color="#83502c"/><stop offset=".82" stop-color="#ffdc84"/><stop offset="1" stop-color="#ab693b"/>
+  </linearGradient>
+  <linearGradient id="wood" x2="0" y2="1">
+   <stop stop-color="#5a3424"/><stop offset=".4" stop-color="#301c20"/><stop offset="1" stop-color="#170f1c"/>
+  </linearGradient>
+ </defs>
+ <path d="M24 4H396Q396 24 416 24V120Q396 120 396 140H24Q24 120 4 120V24Q24 24 24 4Z" fill="url(#wood)" stroke="url(#gold)" stroke-width="6"/>
+ <path d="M32 13H388Q390 30 407 32V112Q390 114 388 131H32Q30 114 13 112V32Q30 30 32 13Z" fill="none" stroke="#b67542" stroke-width="2"/>
+ <path d="M6 72L17 53L28 72L17 91Z M414 72L403 53L392 72L403 91Z" fill="url(#gold)"/>
+ <path d="M12 72L17 63L22 72L17 81Z M408 72L403 63L398 72L403 81Z" fill="#a43517"/>
+</svg>
