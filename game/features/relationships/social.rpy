@@ -32,8 +32,9 @@ init python:
             social_rewards.add(token)
         if not state.get("dish"):
             social_previous[npc_id] = state["topic"]
+            social_read[npc_id] = social_round(npc_id) | {state["topic"]}
         if npc_id == "momo":
-            momo_change_friendship("chat", points)
+            state["bond"] = momo_change_friendship("chat", points)
         else:
             character_change_friendship(npc_id, "chat", points)
         quest_event("talk", npc_id)
@@ -114,23 +115,7 @@ screen social_dialogue(npc_id, encounter=False, dish=None):
                         style "modal_action_button"
                         xfill True
                         action Function(social_answer, npc_id, state, answer)
-            elif encounter:
+            else:
                 text renpy.translate_string(greeting) size 48 color "#FFF1C1"
                 textbutton _("Давай поговорим") id "social_accept" style "modal_primary_button" xfill True action SetDict(state, "topic", opening_topic)
                 textbutton _("Не сейчас") id "social_decline" style "modal_action_button" xfill True action close
-            else:
-                text renpy.translate_string(greeting) size 48 color "#FFF1C1"
-                viewport:
-                    xysize (1190, 580)
-                    mousewheel True
-                    draggable True
-                    scrollbars "vertical"
-                    vbox:
-                        xsize 1120
-                        spacing 12
-                        for index, line in enumerate(lines):
-                            textbutton renpy.translate_string(line[0]):
-                                id ("social_topic_" + str(index))
-                                style "modal_action_button"
-                                xfill True
-                                action SetDict(state, "topic", index)

@@ -134,6 +134,13 @@ label guild_liriel_visit:
         show screen academy_quests(journal=True, claim_at="liriel")
         jump academy_location_hud
     else:
+        if room_can_chat("liriel"):
+            menu:
+                "Выбрать тему разговора":
+                    call room_conversation("liriel") from guild_topics_liriel
+                    jump academy_location
+                "Спросить о допуске":
+                    pass
         $ rank = guild_rank()
         liriel "Твой допуск сейчас [rank]. Заказы и маршруты лежат на своих местах. Если на карте встретишь карандашную кляксу, это, скорее всего, предупреждение. Я стараюсь писать разборчивее."
     jump academy_location

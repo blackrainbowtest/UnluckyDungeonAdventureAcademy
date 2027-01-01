@@ -13,7 +13,12 @@ label cael_visit:
         cael "Я оставил тебе место у двери. Вдвоём отсюда прекрасно видно, кто крадётся к пирожкам." id cael_break_2
     else:
         cael "Заходи. Только потише. На последней парте человек впервые за неделю выспался." id cael_break_3
+label cael_topics:
     menu:
+        "Выбрать тему разговора" if room_can_chat("cael"):
+            call room_conversation("cael") from room_topics_cael
+            if not _return:
+                jump cael_topics
         "Вы правда держали карту вверх ногами?":
             show cael map
             cael "Совершенно верно. И сорок человек пошли за мной." id cael_break_4

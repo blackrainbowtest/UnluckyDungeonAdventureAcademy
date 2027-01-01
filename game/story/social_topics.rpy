@@ -214,13 +214,22 @@ init 25 python hide:
         social_topics[npc] = social_topics.get(npc, ()) + rows
 
 default social_previous = {}
+default social_read = {}
 default social_visits_count = {}
 default social_rewards = set()
 
 init python:
-    def social_opening(npc):
+    def social_round(npc):
+        seen = social_read.get(npc, set())
+        return seen if len(seen) < len(social_topics[npc]) else set()
+
+    def social_remaining(npc):
+        seen = social_round(npc)
         previous = social_previous.get(npc)
-        return renpy.random.choice([i for i in range(len(social_topics[npc])) if i != previous])
+        return [i for i in range(len(social_topics[npc])) if i not in seen and i != previous] or [0]
+
+    def social_opening(npc):
+        return renpy.random.choice(social_remaining(npc))
 
     def social_visit_line(npc, farewell):
         visits = social_visits_count.get(npc, 0)

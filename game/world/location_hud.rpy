@@ -129,6 +129,8 @@ init python:
             activities.append(("campus_board",_("Жизнь академии"),Show("campus_board")))
         if spider_pact and location=="beginner_forest":
             activities.append(("silk_trade",_("Шёлк королевы"),Jump("silk_trade")))
+        if room_chat_guests(location):
+            activities.append(("room_chat", _("Кто рядом"), Jump("room_chat_choose")))
         return activities
 
 screen academy_activity_buttons(guests):
@@ -184,7 +186,7 @@ screen academy_activity_buttons(guests):
 screen academy_interaction_tile(button_id, title, activity, size, guided=False, icon_id=None, show_lock=False):
     $ art_id = "academy_order" if button_id == "academy_route_order" else (icon_id or button_id)
     $ art_id = {"room_trophies":"room_bookshelf","campus_board":"guild_board","silk_trade":"guild_board","ironclad_visit": "ironclad_talk", "shelter_visit":"guild_board", "shelter_grave":"guild_stop_forest"}.get(art_id, art_id)
-    $ path = "images/ui/hud/hud_icon_contacts.webp" if button_id == "after_class" else action_icon_path(art_id)
+    $ path = "images/ui/hud/hud_icon_contacts.webp" if button_id in ("after_class","room_chat") else action_icon_path(art_id)
     $ label = renpy.translate_string(title)
     $ tile_frame = nyra_creation_art + "portraits/slot_empty.webp"
     $ tile_tint = TintMatrix("#A1E6BE") if guided else IdentityMatrix()

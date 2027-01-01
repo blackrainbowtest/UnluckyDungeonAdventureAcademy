@@ -98,16 +98,6 @@ screen character_profile(npc_id, in_visit=False, from_contacts=False):
                         textbutton _("Экипировка") id "profile_open_gear" style "modal_button" text_size 29 action Show("profile_gear",member=npc_id)
                         textbutton _("Развитие") id "profile_open_stats" style "modal_button" text_size 29 action Show("member_growth",owner=npc_id)
                         textbutton renpy.translate_string(_("Навыки · {}")).format(character_skill_points[npc_id]) id "profile_open_skills" style "modal_button" text_size 29 action Show("member_growth",owner=npc_id,open_skills=True)
-                if (from_contacts or can_interact) and squad_battle is None:
-                    textbutton (_("Поболтать") if character_can_act(npc_id, "chat") else _("Уже общались")):
-                        id "profile_chat"
-                        style "modal_primary_button"
-                        pos (26, 570)
-                        xsize 414
-                        text_size 36
-                        sensitive character_can_act(npc_id, "chat")
-                        action Show("social_dialogue", npc_id=npc_id)
-
                 vbox:
                     pos (490, 44)
                     xsize 930

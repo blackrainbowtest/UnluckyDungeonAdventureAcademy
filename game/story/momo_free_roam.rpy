@@ -69,6 +69,11 @@ label momo_free_roam_visit:
 
 label momo_free_roam_menu:
     menu:
+        "Выбрать тему разговора" if room_can_chat("momo"):
+            call room_conversation("momo") from room_topics_momo
+            if not _return:
+                jump momo_free_roam_menu
+            $ momo_new_bond = _return == "bond"
         "Поговорить" if character_can_act("momo", "talk"):
             if momo_room == "dormitory_5_lounge" and not momo_lounge_followup_seen and "lounge_dispute" in alive_event_progress:
                 call momo_lounge_followup(alive_event_progress["lounge_dispute"]) from momo_after_lounge_followup
@@ -138,6 +143,10 @@ label aurelia_lounge_visit:
 
 label aurelia_lounge_menu:
     menu:
+        "Выбрать тему разговора" if room_can_chat("aurelia"):
+            call room_conversation("aurelia") from room_topics_aurelia
+            if not _return:
+                jump aurelia_lounge_menu
         "Поговорить" if not aurelia_dark_aspect() and character_can_act("aurelia", "talk"):
             call aurelia_day_talk from aurelia_after_day_talk
 
