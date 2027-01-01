@@ -276,7 +276,7 @@ init python:
         if detail is not None:
             # Manual designs add strength without spending it on duration.
             base = min(100+budget,70+score//2+10*int(key in alchemy_variants))
-            strength = base + min(36,4*detail)
+            strength = base + min(90,6*detail)
             barrier = int(key in tonic_items and tails>=2)
             return strength,tails,barrier,hp,mp
         turns = min(tails,budget//5)
