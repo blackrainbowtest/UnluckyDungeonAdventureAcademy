@@ -91,3 +91,37 @@ testcase chapter_boss_growth:
                     wins += chapter_auto_battle(fight)[0]=="victory"
                 print("ChapterGrowth level=%d enemy=%s wins=%d/5" % (level,foe,wins))
     run SetField(_test,"timeout",original_timeout)
+
+testcase chapter_gear_comparison:
+    python:
+        original_timeout = _test.timeout
+    run SetField(_test,"timeout",90)
+    python:
+        party = ("momo","aurelia")
+        for level, enemies, difficulty in ((5,("stone_guardian",),1),(9,web_waves[2],1),
+                                           (11,bus_packs["roof_beam"],2),(15,("vishap",),2)):
+            target_xp = player_exp_for_level(level)
+            gain_player_exp(target_xp-player["exp"])
+            for owner in party:
+                companion_gain((owner,),target_xp-companion_progress[owner]["exp"])
+            gear = {}
+            for index, item in enumerate(("gear_leather_helm","gear_padded_shoulders","gear_grip_gloves",
+                                          "gear_training_vest","gear_travel_trousers","gear_soft_boots","gear_iron_sword")):
+                data = power_generate(item,"grant",level=level,quality=75,seed=100+index)
+                assert data and inventory_add(item,instance=data), item
+                gear[item_database[item]["slot"]] = equipment_serial
+            for dressed in (False,True):
+                wins = actions = 0
+                for attempt in range(5):
+                    nyra_equipped.clear()
+                    if dressed:
+                        nyra_equipped.update(gear)
+                        for serial in gear.values():
+                            piece = gear_instances[serial]
+                            piece["durability_current"] = piece["durability_max"]
+                    fight = SquadCombat(enemies[0],None,difficulty,None,enemies[1:],roster=party,adaptive=level==5)
+                    outcome, turns, health = chapter_auto_battle(fight)
+                    wins += outcome=="victory"
+                    actions += turns
+                print("ChapterKit level=%d geared=%s wins=%d/5 actions=%.1f" % (level,dressed,wins,actions/5.0))
+    run SetField(_test,"timeout",original_timeout)

@@ -79,6 +79,12 @@ init python:
             if adaptive and training_run is None and "vishap" not in ids:
                 self.hp_rate = encounter_hp_rate(roster,difficulty,remember=True)
             stats = [dungeon_enemy_stats(k, difficulty, route_risk, roster, self.hp_rate) for k in ids]
+            # The first nest has six attackers before the queen. Only the
+            # supporting brood is weaker. Repeat visits retain full strength.
+            if not adaptive and difficulty == 1 and ids == web_waves[2]:
+                for spider in stats[1:]:
+                    spider["attack"] = max(1,spider["attack"]*3//4)
+                    spider["hp"] = max(1,spider["hp"]*4//5)
             # A spell on a melee monster is not a reason to leave the front empty.
             depths = [data.get("depth_hint", 2 if data["role"] == "caster" else 0) for data in stats]
             if all(depths):

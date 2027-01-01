@@ -163,7 +163,7 @@ define quest_definitions = {
         "waypoint": "main_gate", "waypoint_button": "guild_forest_entry", "stop_button": "guild_stop_forest",
         "forest_button": "guild_forest_trail",
         "objectives": (("deliver", "silverleaf", 3),),
-        "rewards": {"gold": 12, "xp": 20},
+        "rewards": {"gold": 12, "xp": 85},
     },
     "guild_web_nest": {
         "title": _("Нить за серебролистом"),
@@ -183,7 +183,7 @@ define quest_definitions = {
         "waypoint": "main_gate", "waypoint_button": "guild_forest_entry", "stop_button": "guild_stop_forest",
         "forest_button": "guild_watchpost",
         "objectives": (("dungeon", "beginner_watchpost", 1),),
-        "rewards": {"items": {"chitin": 2, "worn_leather": 1}, "gold": 15, "xp": 24},
+        "rewards": {"items": {"chitin": 2, "worn_leather": 1}, "gold": 15, "xp": 90},
     },
     "guild_missing_signs": {
         "title": _("Кто ворует таблички?"),
@@ -193,7 +193,7 @@ define quest_definitions = {
         "waypoint": "main_gate", "waypoint_button": "guild_forest_entry", "stop_button": "guild_stop_forest",
         "forest_button": "guild_spider_hollow",
         "objectives": (("dungeon", "beginner_spider_hollow", 1),),
-        "rewards": {"items": {"spider_silk": 1}, "gold": 32, "xp": 28},
+        "rewards": {"items": {"spider_silk": 1}, "gold": 32, "xp": 110},
     },
     "guild_forest_patrol": {
         "title": _("Дозор на окраине леса"),
