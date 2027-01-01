@@ -6,6 +6,8 @@ init python:
         squad_battle.inspect("enemy_0")
 
 label last_bus_test_start:
+    $ dungeon_combat_taught = stream_briefed = True
+    $ boss_reactions_seen.add("vishap")
     $ day_01_completed = True
     $ calendar_start_day(4,1)
     $ guild_test_unlock("F")
@@ -39,10 +41,14 @@ testcase last_bus_route:
     click "Передать Лириэль полный отчёт"
     advance until "Ответить тремя ударами и направить жуков к завалу" timeout 18
     click "Ответить тремя ударами и направить жуков к завалу"
-    advance until id "squad_menu_attack" timeout 25
+    advance until id "squad_menu_physical" timeout 25
     run Function(bus_test_weaken)
-    click id "squad_menu_attack"
+    click id "squad_menu_physical"
+    pause .4
+    click id "squad_sector_attack"
+    pause .35
     click id "squad_action_normal"
+    pause until eval squad_battle.target_mode == "normal" timeout 10
     click id "squad_confirm"
     advance until id "guild_liriel" timeout 18
     assert eval quest_completed("last_bus_7")
@@ -51,10 +57,14 @@ testcase last_bus_route:
     click id "last_bus"
     advance until "Оранжерея · переплести корни в изгородь" timeout 18
     click "Оранжерея · переплести корни в изгородь"
-    advance until id "squad_menu_attack" timeout 25
+    advance until id "squad_menu_physical" timeout 25
     run Function(bus_test_weaken)
-    click id "squad_menu_attack"
+    click id "squad_menu_physical"
+    pause .4
+    click id "squad_sector_attack"
+    pause .35
     click id "squad_action_normal"
+    pause until eval squad_battle.target_mode == "normal" timeout 10
     click id "squad_confirm"
     advance until id "guild_liriel" timeout 18
     assert eval quest_completed("last_bus_8")
@@ -63,10 +73,14 @@ testcase last_bus_route:
     click id "last_bus"
     advance until "Показать список Риот и доверить ей погоню" timeout 18
     click "Показать список Риот и доверить ей погоню"
-    advance until id "squad_menu_attack" timeout 25
+    advance until id "squad_menu_physical" timeout 25
     run Function(bus_test_weaken)
-    click id "squad_menu_attack"
+    click id "squad_menu_physical"
+    pause .4
+    click id "squad_sector_attack"
+    pause .35
     click id "squad_action_normal"
+    pause until eval squad_battle.target_mode == "normal" timeout 10
     click id "squad_confirm"
     advance until id "guild_liriel" timeout 18
     assert eval quest_completed("last_bus_9")
@@ -121,8 +135,12 @@ testcase last_bus_route:
     assert eval squad_battle.units["enemy_0"]["aim"]==4
     run SetDict(squad_battle.units["enemy_0"],"hp",1)
     run SetDict(squad_battle.units[squad_battle.actor],"first_strike",True)
-    click id "squad_menu_attack"
+    click id "squad_menu_physical"
+    pause .4
+    click id "squad_sector_attack"
+    pause .35
     click id "squad_action_normal"
+    pause until eval squad_battle.target_mode == "normal" timeout 10
     click id "squad_confirm"
     advance until "Обрушить шахту за последним автобусом" timeout 20
     click "Обрушить шахту за последним автобусом"
