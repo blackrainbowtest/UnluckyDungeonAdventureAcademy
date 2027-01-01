@@ -22,6 +22,10 @@ init python:
             target = track[max(0, self.left):min(100, self.right) + 1]
             canvas.polygon("#76D69E48", [(1280, 775)] + target)
             canvas.lines("#76E6A6", False, target, 23)
+            for i in range(0,101,5):
+                canvas.circle("#FFE3A4",track[i],6 if i%25==0 else 3)
+            for x,y in (target[0],target[-1]):
+                canvas.polygon("#FFFACB",[(x,y-19),(x+11,y),(x,y+19),(x-11,y)])
             return render
 
 screen kitchen_timing(timing, dish=None):

@@ -74,8 +74,21 @@ init python:
             rounded("#361c22",15,22,1070,745,68)
             rounded("#a45c36",15,6,1070,740,68)
             rounded("#da9557",32,21,1036,706,60)
-            for y in range(94,700,95):
-                box("#c37f49",45,y,1010,4)
+            rounded("#814128",49,37,1002,674,44)
+            rounded("#EDB873",55,43,990,662,40)
+            for row in range(7):
+                top = 53+row*92
+                box(("#D99A58","#DFAB6D","#E8AF69")[row%3],78,top,944,89)
+                box("#AC653D",78,top+89,944,3)
+                for n in range(7):
+                    x = 95+(row*179+n*257)%642
+                    y = top+10+n*11
+                    c.lines("#CC864B" if n%2 else "#F1C386",False,[(x+j*28,y+round(3*math.sin(j+row))) for j in range(10)],2)
+            for x in (48,1052):
+                for y in (49,690):
+                    c.circle("#56312B",(x,y),17)
+                    c.circle("#FFDD8C",(x,y-2),12)
+                    c.line("#955133",(x-5,y+3),(x+5,y-7),4)
             value = self.progress(st)
             if self.mode == "squeeze":
                 rounded("#483348",396,450,308,240,44)
@@ -83,6 +96,10 @@ init python:
                 height = 48*self.presses + self.press//4
                 if height:
                     box("#ffeb65",430,649-height,240,height)
+                rounded("#E7F9FF",426,488,12,130,6)
+                rounded("#C5EFFF",656,502,8,100,4)
+                for i in range(self.presses*5):
+                    c.circle("#FFFFCD",(450+i*47%198,636-i*31%max(1,height-17)),4+i%4)
                 if self.press>60:
                     c.line("#ffe358",(550,342),(550,623-height),14)
                 cy = 190+self.press//2
@@ -92,6 +109,8 @@ init python:
                 for i in range(8):
                     a = i*math.pi/4
                     c.line("#fff5ba",(550,cy),(550+round(160*math.cos(a)),cy+round(.83*h*math.sin(a))),8)
+                    t = a+math.pi/8
+                    c.circle("#FFFCE1",(550+round(105*math.cos(t)),cy+round(.5*h*math.sin(t))),6)
                 c.polygon("#fff4c4",[(784,245),(828,245),(828,348),(855,348),(806,410),(757,348),(784,348)])
             elif self.mode == "nuts":
                 for i,(cx,cy) in enumerate(((335,213),(765,213),(335,528),(765,528))):
@@ -106,12 +125,19 @@ init python:
                             c.circle("#86eab6",(cx,cy),135)
                         c.circle("#623221",(cx,cy),109)
                         c.circle("#b96831",(cx,cy),100)
+                        c.circle("#DC914D",(cx-7,cy-13),83)
                         for dx in (-50,0,50):
+                            c.line("#FFBE76",(cx+dx-15,cy-50),(cx+dx-24,cy-20),7)
                             c.lines("#70341b",False,[(cx+dx,cy-76),(cx+dx-18,cy-20),(cx+dx+10,cy+16),(cx+dx,cy+80)],10)
             elif self.mode == "roll":
                 r0 = 148+35*self.passes
                 for radius,col in ((r0+9,"#ac6638"),(r0,"#fce19d")):
                     c.circle(col,(550,368),radius)
+                c.circle("#FFEEC1",(542,359),r0-15)
+                for i in range(50):
+                    a = i*2.4
+                    d = (i*37)%(r0-30)
+                    c.circle("#EBC386",(550+int(d*math.cos(a)),368+int(d*math.sin(a))),2+i%5)
                 right = self.passes%2==0
                 end = 866 if right else 234
                 sign = 1 if right else -1
@@ -122,10 +148,15 @@ init python:
                 rounded("#613524",x-18,63,36,602,16)
                 rounded("#914623",x-71,167,142,405,36)
                 rounded("#e9af63",x-59,171,118,395,32)
+                for y in (197,525):
+                    box("#A96232",x-55,y,110,9)
+                    box("#FFD889",x-55,y+9,110,4)
                 box("#ffdb92",x-37,202,17,326)
             elif self.mode == "stir":
                 for radius,col in ((315,"#302338"),(300,"#e6b768"),(285,"#493444"),(263,"#ffda95")):
                     c.circle(col,(550,370),radius)
+                for arm in (0,math.pi):
+                    c.lines("#FFF0BF",False,[(550+int((30+i*3)*math.cos(arm+self.turn+i*.06)),370+int((30+i*3)*math.sin(arm+self.turn+i*.06))) for i in range(70)],10)
                 for n in range(24):
                     a = n*math.pi/12
                     c.circle("#9f5835",(550+int(191*math.cos(a)),370+int(191*math.sin(a))),6)
@@ -136,6 +167,7 @@ init python:
                 angle = self.angle if self.angle is not None else self.turn
                 x,y = 550+int(191*math.cos(angle)),370+int(191*math.sin(angle))
                 c.line("#714127",(x,y),(x+102,y-135),34)
+                c.line("#DE995C",(x,y),(x+98,y-137),12)
                 c.circle("#79442c",(x,y),51)
                 c.circle("#ba7239",(x,y),39)
             elif self.mode == "spread":
@@ -149,6 +181,8 @@ init python:
                 for i,j in self.paint:
                     x,y = 302+i*45,122+j*45
                     c.circle("#c62a53",(x,y),29)
+                    c.circle("#D93D60",(x-3,y-3),20)
+                    c.circle("#FFCF89",(x+8,y+6),3)
                     if (i*3+j)%5==0:
                         c.line("#ff90a1",(x-11,y-10),(x+4,y-15),6)
             elif self.mode == "cut":
@@ -160,6 +194,10 @@ init python:
                         c.circle("#ffe69c" if i in self.paint else "#f06343" if self.apple else "#a8ca56",(cx,370),90)
                         c.circle("#663427" if i in self.paint else "#fff0ba",(cx-16,345),10)
                     if i not in self.paint:
+                        c.line("#653320",(x,300),(x-22,224),14)
+                        c.polygon("#457632",[(x-12,251),(x+28,206),(x+83,210),(x+46,248)])
+                        c.line("#BCE579",(x,245),(x+62,216),5)
+                        c.line("#FFF1AA",(x-97,338),(x-81,314),12)
                         for y in range(177,553,33):
                             box("#fff9d6",x-4,y,8,22)
                         c.polygon("#fff9d6",[(x-24,550),(x+24,550),(x,581)])
@@ -167,10 +205,16 @@ init python:
                 rounded("#30283d",132,221,836,86,37)
                 rounded("#50475e",224,126,652,521,75)
                 rounded("#231e38",245,145,610,482,56)
+                rounded("#A49CAF",266,134,568,10,5)
+                for y in range(192,590,40):
+                    box("#FFE6BB",248,y,16,4)
                 if value:
                     h = int(value*4.3)
                     box("#fff3d1" if self.mode=="milk" else "#53c5ef",270,590-h,560,h)
                     box("#ffffff",270,590-h,560,5)
+                    if h>32:
+                        for i in range(17):
+                            c.circle("#FFFFFF" if self.mode=="milk" else "#ADEFFF",(289+i*67%515,577-(i*29+int(st*65))%(h-24)),4+i%6,2)
                 c.rect("#83ff9f",(255,194,590,86),9)
                 if self.hold is not None:
                     box("#fff4d9" if self.mode=="milk" else "#a8edff",537,32,26,558-int(value*4.3))
@@ -178,6 +222,8 @@ init python:
             rounded("#261830",114,783,872,48,22)
             if value:
                 box("#ffc34d" if value<=92 or self.mode not in ("water","milk") else "#ed4749",135,793,round(8.3*value),28)
+                box("#FFE8AA",135,795,round(8.3*value),5)
+                c.circle("#FFF5CE",(135+round(8.3*value),807),11)
             if self.message:
                 msg = renpy.render(Text(self.message,size=36,color="#ffffff",outlines=[(3,"#25162b",0,0)]),1000,80,st,at)
                 r.blit(msg,((1100-msg.get_size()[0])//2,669))
@@ -268,6 +314,16 @@ screen kitchen_prep(mode,dish):
     $ instruction = prep_prompts[mode] if mode in prep_prompts else {"spread": _("Размажь джем по всему квадрату на хлебе."), "cut": _("Проведи по каждой линии сверху вниз."), "milk": _("Удерживай кастрюлю, чтобы налить молоко."), "water": _("Удерживай кастрюлю, чтобы налить воду.")}[mode]
     text prep_name xalign .5 ypos 70 size 58 color "#ffdc94"
     text instruction xalign .5 ypos 170 size 43 color "#ffffff"
+    vbox:
+        align (.16,.49)
+        spacing 20
+        for ingredient in list(kitchen_recipes[dish])[:5]:
+            use kitchen_item_picture(ingredient,146,(.5,.5))
+    vbox:
+        align (.88,.5)
+        spacing 24
+        use kitchen_item_picture(dish,280,(.5,.5))
+        use kitchen_mastery_stars(dish)
     add board pos (730,280)
     text (_("Отпусти, когда жидкость достигнет зелёной зоны.") if mode in ("milk","water") else _("Заполни шкалу и отпусти палец.")) xalign .5 ypos 1200 size 38 color "#fff1c1"
 
