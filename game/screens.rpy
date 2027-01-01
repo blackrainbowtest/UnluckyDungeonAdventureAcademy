@@ -245,9 +245,7 @@ screen choice(items, question=None, question_speaker=None, question_portrait=Non
 
 style choice_button is button:
     padding (54, 23)
-    background Frame(Transform(dialogue_choice_art + "choice_button_idle.webp", xysize=(600, 104)), 48, 25)
-    hover_background Frame(Transform(dialogue_choice_art + "choice_button_hover.webp", xysize=(600, 104)), 48, 25)
-    insensitive_background Frame(Transform(dialogue_choice_art + "choice_button_idle.webp", xysize=(600, 104), alpha=0.62), 48, 25)
+    properties academy_faces["primary"]
 
 style choice_button_text is button_text:
     color "#FFF1DC"
@@ -324,12 +322,6 @@ screen navigation():
     $ phone_layout = renpy.variant("small")
     $ button_size = (384, 128) if phone_layout else (300, 100)
     $ button_x = 62 if phone_layout else 104
-    $ button_idle = "gui/game_menu/nav_button_idle.webp"
-    $ button_hover = "gui/game_menu/nav_button_hover.webp"
-
-    if phone_layout:
-        $ button_idle = Transform(button_idle, xysize=button_size)
-        $ button_hover = Transform(button_hover, xysize=button_size)
 
     fixed:
 
@@ -339,8 +331,7 @@ screen navigation():
             ypos (382 if phone_layout else 448)
             xysize button_size
 
-            background button_idle
-            hover_background button_hover
+            style "academy_primary"
 
             if main_menu:
                 action Start()
@@ -361,8 +352,7 @@ screen navigation():
             ypos (528 if phone_layout else 548)
             xysize button_size
 
-            background button_idle
-            hover_background button_hover
+            style "academy_primary"
 
             action ShowMenu("load")
 
@@ -377,8 +367,7 @@ screen navigation():
             ypos (674 if phone_layout else 648)
             xysize button_size
 
-            background button_idle
-            hover_background button_hover
+            style "academy_primary"
 
             action ShowMenu("preferences")
 
@@ -393,8 +382,7 @@ screen navigation():
             ypos (820 if phone_layout else 748)
             xysize button_size
 
-            background button_idle
-            hover_background button_hover
+            style "academy_primary"
 
             if main_menu:
                 action ShowMenu("about")
@@ -417,8 +405,7 @@ screen navigation():
                 ypos 848
                 xysize button_size
 
-                background button_idle
-                hover_background button_hover
+                style "academy_primary"
 
                 action ShowMenu("help")
 
@@ -437,8 +424,7 @@ screen navigation():
                     ypos 948
                     xysize button_size
 
-                    background button_idle
-                    hover_background button_hover
+                    style "academy_primary"
 
                     action Quit(confirm=True)
 
@@ -454,8 +440,7 @@ screen navigation():
                 ypos (966 if phone_layout else 948)
                 xysize button_size
 
-                background button_idle
-                hover_background button_hover
+                style "academy_primary"
 
                 if _in_replay:
                     action EndReplay(confirm=True)
@@ -692,7 +677,7 @@ screen main_menu():
 
 
 screen title_command(caption, command, icon=None):
-    $ plate = Transform("gui/game_menu/nav_button_idle.webp", xysize=(236, 82) if icon else (876, 240))
+    $ plate = academy_faces["primary"]["background"]
     button:
         action command
         alt caption
@@ -741,13 +726,10 @@ style menu_music_seek is bar:
     thumb_align 0.5
     thumb_offset 0
 
-style menu_music_button is gui_button:
+style menu_music_button is academy_square:
     # Было: xysize (128, 104)
     xysize (120, 120)
     padding (0, 0)
-    idle_background "gui/file_slots/page_button_idle.webp"
-    hover_background "gui/file_slots/page_button_hover.webp"
-    insensitive_background "gui/file_slots/page_button_insensitive.webp"
 
 style menu_music_button_text is gui_button_text:
     size 36
@@ -1185,15 +1167,12 @@ screen file_slots(title):
                             key "save_delete" action FileDelete(slot)
 
                         textbutton "X":
-                            style "page_button"
+                            style "academy_danger"
                             text_style "page_button_text"
                             xysize delete_size
                             xalign 1.0
                             yalign 0.0
                             offset (-8, 8)
-                            idle_background Transform("gui/file_slots/page_button_idle.webp", xysize=delete_size)
-                            hover_background Transform("gui/file_slots/page_button_hover.webp", xysize=delete_size)
-                            insensitive_background Transform("gui/file_slots/page_button_insensitive.webp", xysize=delete_size)
                             text_size (38 if phone_layout else 30)
                             alt _("Удалить сохранение")
                             action FileDelete(slot, confirm=False)
@@ -1258,7 +1237,7 @@ screen file_slots(title):
 
 style page_label is gui_label
 style page_label_text is gui_label_text
-style page_button is gui_button
+style page_button is academy_square
 style page_button_text is gui_button_text
 
 style slot_button is gui_button
@@ -1278,22 +1257,8 @@ style page_label_text:
     hover_color gui.hover_color
 
 style page_button:
-    properties gui.button_properties("page_button")
-    # Полный PNG без Frame: сохраняем цветы, пропорции и прозрачность.
     xysize (120, 120)
     padding (0, 0)
-    idle_background "gui/file_slots/page_button_idle.webp"
-    hover_background "gui/file_slots/page_button_hover.webp"
-    insensitive_background "gui/file_slots/page_button_insensitive.webp"
-
-    # selected_idle_background "gui/file_slots/page_button_idle.webp"
-    # selected_hover_background "gui/file_slots/page_button_hover.webp"
-
-    selected_idle_background "gui/file_slots/page_button_select.webp"
-    selected_hover_background "gui/file_slots/page_button_select.webp"
-
-    selected_insensitive_background "gui/file_slots/page_button_insensitive.webp"
-
 
 style page_button_text:
     properties gui.text_properties("page_button")
@@ -1473,10 +1438,6 @@ style radio_vbox:
 style radio_button:
     properties gui.button_properties("radio_button")
 
-    # Было:
-    # foreground "gui/button/radio_[prefix_]foreground.png"
-
-    # Новое оформление:
     foreground "gui/preferences/radio_idle.webp"
     selected_foreground "gui/preferences/radio_selected.webp"
 
@@ -1491,10 +1452,6 @@ style check_vbox:
 style check_button:
     properties gui.button_properties("check_button")
 
-    # Было:
-    # foreground "gui/button/check_[prefix_]foreground.png"
-
-    # Новое оформление:
     foreground "gui/preferences/checkbox_idle.webp"
     selected_foreground "gui/preferences/checkbox_selected.webp"
 
@@ -1860,7 +1817,7 @@ screen confirm(message, yes_action, no_action):
 
         ## Кнопка "Нет".
         button:
-            style "choice_button"
+            style "academy_secondary"
             xpos 644
             ypos 436
             xsize 424
@@ -2357,9 +2314,6 @@ style slider_slider:
 style menu_music_button:
     variant "android"
     xysize (180, 180)
-    idle_background Transform("gui/file_slots/page_button_idle.webp", xysize=(180, 180))
-    hover_background Transform("gui/file_slots/page_button_hover.webp", xysize=(180, 180))
-    insensitive_background Transform("gui/file_slots/page_button_insensitive.webp", xysize=(180, 180))
 
 style menu_music_seek:
     variant "android"

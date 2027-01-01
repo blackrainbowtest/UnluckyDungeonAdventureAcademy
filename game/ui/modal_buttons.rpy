@@ -12,11 +12,7 @@ init -10 python:
         ), 12, 12)
 
 style modal_button is button:
-    background modal_surface("#49294F", "#976B94", "#704470")
-    hover_background modal_surface("#6A3C69", "#FFCF85", "#965783")
-    selected_background modal_surface("#753D64", "#FFD990", "#AC647F")
-    selected_hover_background modal_surface("#884A77", "#FFF0C6", "#BC7797")
-    insensitive_background modal_surface("#302635", "#5B4960", "#423449")
+    properties academy_faces["secondary"]
     padding (18, 10)
 
 style modal_button_text is button_text:
@@ -45,14 +41,13 @@ style modal_action_button_text:
     size 43
 
 style modal_primary_button is modal_action_button:
-    insensitive_background modal_surface("#302635", "#5B4960", "#423449")
-    background modal_surface("#793950", "#F3BE74", "#AC5E69")
-    hover_background modal_surface("#99495F", "#FFE5A8", "#C77370")
+    properties academy_faces["primary"]
 
 style modal_primary_button_text is modal_action_button_text:
     bold True
 
 style modal_close_button is modal_button:
+    properties academy_faces["round"]
     padding (0, 0)
     xysize (88, 88)
 

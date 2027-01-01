@@ -223,7 +223,7 @@ screen bag_operations(sheet,selection):
         if storage_here():
             textbutton _("На склад") style "modal_button" yalign .5 action Function(bag_transfer,sheet,selection)
         button:
-            style "modal_button"
+            style "academy_danger"
             alt _("Выбросить")
             sensitive not any(item_protected(s) for s in selection.values())
             xysize (108,92)

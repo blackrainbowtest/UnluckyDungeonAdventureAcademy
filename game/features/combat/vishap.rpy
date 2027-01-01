@@ -71,9 +71,10 @@ screen dragon_aim(boss):
                     textbutton part:
                         id ("dragon_cell_"+str(i))
                         xysize (430,132)
-                        background Solid("#ad3757" if boss["warning"]==i else "#365965" if i in boss["broken"] else "#503464")
-                        hover_background Solid("#825293")
+                        style ("academy_danger" if boss["warning"]==i else "academy_secondary" if i in boss["broken"] else "academy_primary")
+                        text_style "modal_button_text"
+                        selected boss["aim"]==i
                         text_align (.5,.5)
                         text_color "#ffffff"
                         action [SetDict(boss,"aim",i),Hide("dragon_aim")]
-            textbutton _("Назад") action Hide("dragon_aim")
+            textbutton _("Назад") style "modal_action_button" action Hide("dragon_aim")

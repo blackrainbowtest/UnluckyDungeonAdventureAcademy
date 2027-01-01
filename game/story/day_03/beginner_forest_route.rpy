@@ -23,8 +23,8 @@ screen forest_replacement(guest="aurelia"):
             text _("Кто временно уступит место?") size 32
             text _("После боя вернётся обычный состав.") size 25
             for index, member in enumerate(squad_members):
-                textbutton squad_display_name(member) action Return(index)
-            textbutton _("Вернуться") action Return(None)
+                textbutton squad_display_name(member) style "modal_primary_button" xsize 720 action Return(index)
+            textbutton _("Вернуться") style "modal_action_button" xsize 720 action Return(None)
 
 label guild_gate_departure:
     if world_state["current_location"] != "main_gate" or not guild_registered:

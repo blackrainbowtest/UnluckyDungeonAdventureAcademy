@@ -698,7 +698,8 @@ screen squad_battle_controls(battle):
             textbutton aim_title:
                 id "dragon_aim_button"
                 align (.5,.28)
-                background Solid("#732f48ef" if boss["warning"] is not None else "#36204bef")
+                style ("academy_danger" if boss["warning"] is not None else "academy_primary")
+                text_style "button_text"
                 padding (22,16)
                 text_color "#ffdf9b"
                 action Show("dragon_aim",boss=boss)
