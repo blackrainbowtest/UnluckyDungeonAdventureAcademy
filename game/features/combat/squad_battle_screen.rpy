@@ -255,7 +255,7 @@ screen squad_battle_scene(battle):
                     $ egg_size = int(min(squad_battle_sprite_size(unit))*.78)
                     add "images/ui/combat/phoenix_egg.webp" pos squad_battle_position(unit) anchor (.5,1.) xysize (egg_size,egg_size) fit "contain" at phoenix_hatch
                 else:
-                    use squad_battle_unit(battle, unit, unit is selected, unit in legal, unit in affected, controlling)
+                    use squad_battle_unit(battle, unit, unit is selected, unit in legal, unit in affected, controlling, legal[0]["side"] if legal else None)
             if contact:
                 use strike_contact(battle,visual)
             if contact and visual["recoil"]:
@@ -402,7 +402,7 @@ init python:
             return monster_breathe(seconds * tempo, rise * depth, margin)
         return squad_status_motion(seconds * tempo, rise * depth, margin, size * shift, reaction)
 
-screen squad_battle_unit(battle, unit, selected, targetable, affected, controlling):
+screen squad_battle_unit(battle, unit, selected, targetable, affected, controlling, target_side=None):
     $ key = unit["key"]
     $ x, y = squad_battle_position(unit)
     $ sprite = squad_battle_sprite(battle, unit)
@@ -419,7 +419,7 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
     $ shade = 1.0 if (living or impact and before_hp) else battle_visual_style["fallen_alpha"]
     if controlling and battle.menu_group=="inspect" and not selected:
         $ shade *= .36
-    if controlling and battle.menu_group == "attack" and battle.target_mode and unit["side"]=="enemy" and not selected and not affected:
+    if controlling and battle.menu_group in ("attack","skills","spells") and battle.target_mode and unit["side"]==target_side and not selected and not affected:
         $ shade *= .56
     $ art = Transform(sprite, xysize=sprite_size, fit="contain", alpha=shade) if sprite else Text(unit["name"][:2].upper(), size=52, color=combat_gold, outlines=[(4, "#21152B", 0, 0)], substitute=False)
 

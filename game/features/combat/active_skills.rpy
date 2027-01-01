@@ -155,48 +155,45 @@ screen bonus_skill_wheel(battle,actor,target,close_panel):
         hover_background Solid("#100a221c")
         action close_panel
         alt _("Назад")
-    if move and legal and target in legal:
+    $ side = legal[0]["side"] if legal and move!="talent" and not (len(legal)==1 and legal[0] is actor) else None
+    fixed at wheel_slide(side):
+        if move and legal and target in legal:
+            use wheel_targets(battle,legal,target,legal if move=="heal" and owner=="aurelia" else squad_secondary_targets(battle,actor,target,move))
         fixed:
-            xsize 2110
-            ysize 234
-            xalign .5
-            ypos 158
-            use squad_target_cards(battle,legal,target,move=="heal" and owner=="aurelia","hp",2110)
-    fixed:
-        pos (980,400)
-        xysize (600,600)
-        for i,entry in enumerate(keys):
-            $ angle = i*2*math.pi/len(keys)
-            $ cx,cy = 300+round(201*math.sin(angle)),300-round(201*math.cos(angle))
-            $ enabled = battle.available(entry)
-            $ level = active_rank(owner,entry)
-            $ name = active_caption(owner,entry)
-            $ slot = ("quick","heavy","part","normal")[i] if len(keys)==4 else "{}_{}".format(len(keys),i)
-            $ tile = radial_dir+"wheel_"+slot+".svg"
-            use wheel_sector(battle,entry,name,tile,move,enabled,True)
+            pos (980,400)
+            xysize (600,600)
+            for i,entry in enumerate(keys):
+                $ angle = i*2*math.pi/len(keys)
+                $ cx,cy = 300+round(201*math.sin(angle)),300-round(201*math.cos(angle))
+                $ enabled = battle.available(entry)
+                $ level = active_rank(owner,entry)
+                $ name = active_caption(owner,entry)
+                $ slot = ("quick","heavy","part","normal")[i] if len(keys)==4 else "{}_{}".format(len(keys),i)
+                $ tile = radial_dir+"wheel_"+slot+".svg"
+                use wheel_sector(battle,entry,name,tile,move,enabled,True)
+                vbox:
+                    pos (cx,cy)
+                    anchor (.5,.5)
+                    spacing 2
+                    add active_art(owner,entry) xysize (64,64) fit "contain" xalign .5 alpha (1. if enabled else .45)
+                    $ short_name = renpy.translate_string(name)
+                    text (short_name if len(short_name)<=13 else short_name[:11].rstrip()+"…") size 22 color (combat_gold if enabled else combat_muted) xalign .5
+                    text ("Lv. "+str(level)) size 23 color combat_ink xalign .5
+            use wheel_confirm(ready,Return((move,None if move=="talent" else target["key"],False)) if ready else None)
+        frame:
+            xcenter 1280
+            ypos 1010
+            xmaximum 1120
+            background Solid("#160d29ed")
+            padding (22,10)
             vbox:
-                pos (cx,cy)
-                anchor (.5,.5)
-                spacing 2
-                add active_art(owner,entry) xysize (64,64) fit "contain" xalign .5 alpha (1. if enabled else .45)
-                $ short_name = renpy.translate_string(name)
-                text (short_name if len(short_name)<=13 else short_name[:11].rstrip()+"…") size 22 color (combat_gold if enabled else combat_muted) xalign .5
-                text ("Lv. "+str(level)) size 23 color combat_ink xalign .5
-        use wheel_confirm(ready,Return((move,None if move=="talent" else target["key"],False)) if ready else None)
-    frame:
-        xcenter 1280
-        ypos 1010
-        xmaximum 1120
-        background Solid("#160d29ed")
-        padding (22,10)
-        vbox:
-            xalign .5
-            if move:
-                text ("{} · Lv. {}".format(renpy.translate_string(active_caption(owner,move)),active_rank(owner,move))) size 32 color combat_gold xalign .5
-                text skill_hint(battle,actor,move,target) size 28 color combat_ink xalign .5 textalign .5
-            else:
-                text _("Выбери навык · дополнительное действие") size 30 color combat_gold
-                text _("Каждый приём можно активировать один раз за бой. Лечение расходует ману.") size 25 color combat_ink textalign .5
+                xalign .5
+                if move:
+                    text ("{} · Lv. {}".format(renpy.translate_string(active_caption(owner,move)),active_rank(owner,move))) size 32 color combat_gold xalign .5
+                    text skill_hint(battle,actor,move,target) size 28 color combat_ink xalign .5 textalign .5
+                else:
+                    text _("Выбери навык · дополнительное действие") size 30 color combat_gold
+                    text _("Каждый приём можно активировать один раз за бой. Лечение расходует ману.") size 25 color combat_ink textalign .5
 
 translate english strings:
     old "{actor} · {skill} → {target}"

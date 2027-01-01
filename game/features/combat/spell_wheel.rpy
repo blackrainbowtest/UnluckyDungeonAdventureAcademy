@@ -122,7 +122,7 @@ screen spell_wheel(battle,actor,target,back):
     $ schools = wheel_schools(actor,battle.support_filter)
     $ school = battle.school
     $ choices = schools.get(school,[]) if school else list(schools)
-    $ cx = (1790 if battle.support_filter else 770) if school else 1280
+    $ cx = 1280
     $ cy = 682
     $ picked = battle.target_mode=="spell" and school in schools
     $ legal = battle.targets("spell") if picked else []
@@ -133,94 +133,76 @@ screen spell_wheel(battle,actor,target,back):
         background Solid("#10081d46")
         action back
     textbutton _("Назад") style "combat_command" xpos 2220 ypos 1180 xminimum 205 yminimum 96 action back
-    if not picked:
-        text (_("Выбери заклинание") if school else _("Выбери школу магии") if choices else _("Нет доступных школ")) xcenter cx ypos 248 size 40 color combat_gold outlines [(3,"#180e30",0,0)]
-    if picked:
-        # A tap on the read-only heat gauge must not dismiss the spell.
-        button:
-            pos (cx-420,cy-390)
-            xysize (420,780)
-            background None
-            action NullAction()
-    fixed:
-        pos (cx-315,cy-315)
-        xysize (630,630)
-        for n,slot in enumerate(choices):
-            $ element = school or slot
-            $ selected = picked and battle.spell_index==slot
-            $ label_name = arcana[element][2][slot] if school else arcana[element][0]
-            $ price = spell_details(actor,school,slot)[0] if school else 0
-            $ dx,dy = spell_polar(n*2*wheel_math.pi/len(choices),214)
-            imagebutton:
-                id ("spell_choice_"+str(slot) if school else "school_"+slot)
-                idle spell_slice(len(choices),n,selected)
-                hover spell_slice(len(choices),n,True)
-                focus_mask True
-                alt label_name
-                action (Function(pick_spell,battle,slot) if school else SetField(battle,"school",slot))
-            vbox:
-                pos (315+dx,315+dy)
-                anchor (.5,.5)
-                xsize (146 if len(choices)>6 else 178)
-                add ("images/ui/combat/"+element+".svg") xysize (48,48) xalign .5
-                text label_name size 24 color combat_ink xalign .5 textalign .5
-                if school:
-                    text ("{} MP".format(price)) size 23 color ("#ff848c" if price>actor["mp"] else combat_gold) xalign .5
+    fixed at wheel_slide(("ally" if battle.support_filter else "enemy") if school else None):
+        if not picked:
+            text (_("Выбери заклинание") if school else _("Выбери школу магии") if choices else _("Нет доступных школ")) xcenter cx ypos 248 size 40 color combat_gold outlines [(3,"#180e30",0,0)]
         if picked:
-            use wheel_confirm(ready,Return(("spell",target["key"],False)) if ready else NullAction())
-        else:
-            imagebutton:
-                align (.5,.5)
-                idle Transform(radial_dir+"base.webp",xysize=(208,208))
-                action back
-            add (("images/ui/combat/"+school+".svg") if school else radial_dir+"arcane.webp") xysize (138,138) align (.5,.5)
-    if picked:
-        $ mp,power,limit,risk = charged_spell(battle,actor)
-        $ total = actor["mp"]
-        $ minimum = spell_details(actor,school,battle.spell_index)[0]
-        $ regen = heat_recovery(actor,battle.turn_recovery(actor)[1]+battle_bonus(actor,"mp_regen"))
-        add ChargeArc(battle,minimum,mp,limit,risk,total) pos (cx-420,cy-420)
-        for sign,caption,value,tint in ((-1,_("Перегрев"),str(risk)+"%","#ff8a78" if risk else "#89efad"),(1,_("Расход MP"),"{}/{}".format(mp,total),"#8adfff")):
-            frame:
-                xcenter (cx+sign*534)
-                ycenter cy
-                xsize 228
-                padding (10,18)
-                background modal_surface("#200f36f5",combat_gold,"#694372")
-                vbox:
-                    xalign .5
-                    text caption size 26 xalign .5 color combat_gold
-                    text value size 39 color tint xalign .5
-                    if sign>0 and total>=minimum:
-                        text _("Тяни вверх или вниз") size 23 textalign .5 xalign .5 color "#c3edff"
-        $ page = min(battle.spell_page,max(0,(len(legal)-1)//5))
-        $ visible = legal[page*5:page*5+5]
-        for n,u in enumerate(visible):
-            $ delta = n-(len(visible)-1)/2.
-            $ mark = u is target or party_support(actor["key"],battle.support_kind("spell"))
+            # A tap on the read-only heat gauge must not dismiss the spell.
             button:
-                id ("spell_target_"+u["key"])
-                pos (cx+round(delta*166),205+round(11*delta*delta))
-                anchor (.5,.5)
-                xysize (150,168)
-                padding (6,6)
-                background modal_surface("#241537fa",combat_gold if mark else "#856ea3","#674878")
-                hover_background modal_surface("#543768",combat_gold,"#674878")
-                action Function(squad_select_on_field,battle,u["key"],True)
+                pos (cx-420,cy-390)
+                xysize (420,780)
+                background None
+                action NullAction()
+        fixed:
+            pos (cx-315,cy-315)
+            xysize (630,630)
+            for n,slot in enumerate(choices):
+                $ element = school or slot
+                $ selected = picked and battle.spell_index==slot
+                $ label_name = arcana[element][2][slot] if school else arcana[element][0]
+                $ price = spell_details(actor,school,slot)[0] if school else 0
+                $ dx,dy = spell_polar(n*2*wheel_math.pi/len(choices),214)
+                imagebutton:
+                    id ("spell_choice_"+str(slot) if school else "school_"+slot)
+                    idle spell_slice(len(choices),n,selected)
+                    hover spell_slice(len(choices),n,True)
+                    focus_mask True
+                    alt label_name
+                    action (Function(pick_spell,battle,slot) if school else SetField(battle,"school",slot))
                 vbox:
+                    pos (315+dx,315+dy)
+                    anchor (.5,.5)
+                    xsize (146 if len(choices)>6 else 178)
+                    add ("images/ui/combat/"+element+".svg") xysize (48,48) xalign .5
+                    text label_name size 24 color combat_ink xalign .5 textalign .5
+                    if school:
+                        text ("{} MP".format(price)) size 23 color ("#ff848c" if price>actor["mp"] else combat_gold) xalign .5
+            if picked:
+                use wheel_confirm(ready,Return(("spell",target["key"],False)) if ready else NullAction(),school,charged_spell(battle,actor)[3]>0)
+            else:
+                imagebutton:
                     align (.5,.5)
-                    add combat_portrait(u["side"],u["entity"]) xysize (108,108) fit "contain" xalign .5
-                    bar value u["hp"] range max(1,u["max_hp"]) xysize (130,10) left_bar Solid("#82edba") right_bar Solid("#11091b")
-                    text ("{}/{}".format(u["hp"],u["max_hp"])) size 23 xalign .5 color combat_ink
-        if len(legal)>5:
-            for step in (-1,1):
-                textbutton ("‹" if step<0 else "›") style "combat_command" xcenter (cx+step*490) ycenter 240 action SetField(battle,"spell_page",(page+step)%((len(legal)+4)//5))
-        hbox:
-            xcenter cx
-            ypos 1030
-            spacing 12
-            for caption,amount in ((_("Мин."),minimum),(_("Реген"),min(total,regen)),(_("Безопасно"),min(total,limit)),(_("Все MP"),total)):
-                textbutton caption style "combat_command" xminimum 188 yminimum 80 sensitive (minimum<=amount<=total) action SetField(battle,"charge_mp",amount)
+                    idle Transform(radial_dir+"base.webp",xysize=(208,208))
+                    action back
+                add (("images/ui/combat/"+school+".svg") if school else radial_dir+"arcane.webp") xysize (138,138) align (.5,.5)
+        if picked:
+            $ mp,power,limit,risk = charged_spell(battle,actor)
+            $ total = actor["mp"]
+            $ minimum = spell_details(actor,school,battle.spell_index)[0]
+            $ regen = heat_recovery(actor,battle.turn_recovery(actor)[1]+battle_bonus(actor,"mp_regen"))
+            add ChargeArc(battle,minimum,mp,limit,risk,total) pos (cx-420,cy-420)
+            for sign,caption,value,tint in ((-1,_("Перегрев"),str(risk)+"%","#ff8a78" if risk else "#89efad"),(1,_("Расход MP"),"{}/{}".format(mp,total),"#8adfff")):
+                frame:
+                    xcenter (cx+sign*526)
+                    ycenter (cy-68)
+                    xsize 204
+                    padding (10,18)
+                    background modal_surface("#200f36f5",combat_gold,"#694372")
+                    vbox:
+                        xalign .5
+                        text caption size 26 xalign .5 color combat_gold
+                        text value size 39 color tint xalign .5
+                        if sign>0 and total>=minimum:
+                            text _("Тяни вверх или вниз") size 23 textalign .5 xalign .5 color "#c3edff"
+            if legal:
+                use wheel_targets(battle,legal,target,legal if party_support(actor["key"],battle.support_kind("spell")) else squad_secondary_targets(battle,actor,target,"spell"))
+            hbox:
+                xcenter cx
+                ypos 1030
+                spacing 12
+                for caption,amount in ((_("Мин."),minimum),(_("Реген"),min(total,regen)),(_("Безопасно"),min(total,limit)),(_("Все MP"),total)):
+                    textbutton caption style "combat_command" xminimum 188 yminimum 80 sensitive (minimum<=amount<=total) action SetField(battle,"charge_mp",amount)
+    if picked:
         frame:
             xcenter 1570
             ypos 1140
