@@ -116,7 +116,7 @@ label web_report:
     $ web_bond = min(5,100-character_friendship("liriel"))
     $ player_contacts.setdefault("liriel",{})["friendship"] = character_friendship("liriel")+web_bond
     $ achievement_event("friendship","liriel")
-    show screen character_relationship_change(web_bond)
+    $ show_friendship_change("liriel", web_bond)
     if spider_pact:
         liriel "За ночь по тропе прошли три каравана. Ни одной укушенной лошади. Можешь объяснить, почему у меня в журнале подпись паука?"
         nyra "Могу. А вы объясните, почему она звенит?"
