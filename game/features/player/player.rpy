@@ -41,7 +41,7 @@ default player = {
 
     "talents": {
         "stealth": "silent_step",
-        "physical": "endurance",
+        "physical": "damage",
         "passive": "critical_hit"
     },
 

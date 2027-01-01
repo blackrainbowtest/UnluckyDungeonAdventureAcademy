@@ -677,7 +677,7 @@ screen main_menu():
 
 
 screen title_command(caption, command, icon=None):
-    $ plate = academy_faces["primary"]["background"]
+    $ plate = Transform("gui/game_menu/nav_button_idle.webp", xysize=(236, 82) if icon else (876, 240))
     button:
         action command
         alt caption
@@ -726,10 +726,13 @@ style menu_music_seek is bar:
     thumb_align 0.5
     thumb_offset 0
 
-style menu_music_button is academy_square:
+style menu_music_button is gui_button:
     # Было: xysize (128, 104)
     xysize (120, 120)
     padding (0, 0)
+    idle_background "gui/file_slots/page_button_idle.webp"
+    hover_background "gui/file_slots/page_button_hover.webp"
+    insensitive_background "gui/file_slots/page_button_insensitive.webp"
 
 style menu_music_button_text is gui_button_text:
     size 36
@@ -2356,6 +2359,9 @@ style slider_slider:
 style menu_music_button:
     variant "android"
     xysize (180, 180)
+    idle_background Transform("gui/file_slots/page_button_idle.webp", xysize=(180, 180))
+    hover_background Transform("gui/file_slots/page_button_hover.webp", xysize=(180, 180))
+    insensitive_background Transform("gui/file_slots/page_button_insensitive.webp", xysize=(180, 180))
 
 style menu_music_seek:
     variant "android"

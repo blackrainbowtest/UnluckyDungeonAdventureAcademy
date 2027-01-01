@@ -10,9 +10,18 @@ init python:
             self.hover = self.down = self.burst = None
             self.entered = self.released = 0.
 
+        def allows_overlay(self, widget):
+            # Quest headers already highlight on hover. A zoomed copy over
+            # the translucent face leaves the original lettering visible.
+            widget_id = getattr(widget, "id", None)
+            return not (isinstance(widget_id, str) and (
+                widget_id == "quest_tracker_toggle" or widget_id.startswith("quest_row_")))
+
         def target(self):
             widget = renpy.display.focus.get_focused()
             if not isinstance(widget, renpy.display.behavior.Button) or not widget.clicked:
+                return None
+            if not self.allows_overlay(widget):
                 return None
             x,y,w,h = renpy.display.focus.focus_coordinates()
             if x is None or not (16 <= w <= 1450 and 16 <= h <= 340):

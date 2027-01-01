@@ -8,6 +8,22 @@ label quest_smoke_start:
     $ last_class_day = calendar_elapsed_days()
     jump academy_location
 
+testcase quest_hover_smoke:
+    run Function(quest_accept, "test_visit")
+    run Function(quest_track, "test_visit")
+    run Show("academy_quests", journal=True)
+    move id "quest_row_test_visit"
+    assert eval not button_feedback_layer.allows_overlay(renpy.get_widget("academy_quests", "quest_row_test_visit"))
+    assert eval button_feedback_layer.allows_overlay(renpy.get_widget("academy_quests", "quest_tab_archive"))
+    click id "quest_board_close"
+    run Show("quest_tracker")
+    move id "quest_tracker_toggle"
+    assert eval not button_feedback_layer.allows_overlay(renpy.get_widget("quest_tracker", "quest_tracker_toggle"))
+    click id "quest_tracker_toggle"
+    assert eval quest_tracker_collapsed
+    click id "quest_tracker_toggle"
+    assert not eval quest_tracker_collapsed
+
 testcase quest_board_smoke:
     run Language(None)
     run Start("quest_smoke_start")

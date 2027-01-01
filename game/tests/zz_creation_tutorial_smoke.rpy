@@ -9,6 +9,7 @@ testcase creation_tutorial_smoke:
     assert not screen "create_nyra_tutorial"
     assert screen "create_nyra"
     assert eval player["free_points"] == 6 and player["name"] == ""
+    assert eval player_talent("physical") == "damage"
 
     click id "create_nyra_tutorial_open"
     click id "creation_tutorial_begin"
@@ -58,6 +59,8 @@ testcase creation_tutorial_smoke:
     click id "create_avatar_nyra_02"
     assert eval player["avatar"] == "nyra_02"
     click id "create_talent_physical"
+    click id "create_select_endurance"
+    assert eval player_talent("physical") == "endurance"
     click id "create_select_damage"
     click id "create_talent_done"
     assert eval player_talent("physical") == "damage"

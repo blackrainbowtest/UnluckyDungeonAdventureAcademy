@@ -100,6 +100,17 @@ screen kitchen_workspace(initial_dish):
             use shop_purchase_summary(units, prices, total, "kitchen_confirm_purchase",
                 [Function(kitchen_purchase_missing, dish, ingredient, (units, total)), cancel], cancel)
 
+style kitchen_recipe_card is button:
+    xysize (424, 380)
+    padding (0, 0)
+    background Frame("images/ui/inventory/slot_idle.webp", 54, 54)
+    hover_background Frame("images/ui/inventory/slot_hover.webp", 54, 54)
+    selected_background Frame("images/ui/inventory/slot_hover.webp", 54, 54)
+
+transform kitchen_recipe_caption:
+    xysize (364, 86)
+    fit "scale-down"
+
 screen kitchen_recipe_picker(selected):
     modal True
     zorder 160
@@ -109,30 +120,47 @@ screen kitchen_recipe_picker(selected):
         align (0.5, 0.5)
         xysize (2020, 1210)
         add opaque_panel
-        text _("Книга рецептов") xpos 100 ypos 168 size 43 color "#E9B2FF"
+        text _("Книга рецептов") xalign 0.5 ypos 65 size 54 color "#FFF1C1"
         $ recipes = [key for key in kitchen_recipes if kitchen_knows_recipe(key)]
+        $ book_height = 380 if len(recipes) <= 4 else 780
         vpgrid:
+            id "kitchen_recipe_grid"
             cols 4
-            pos (100, 250)
-            xysize (1820, 806)
-            spacing 18
+            pos (132, 185 + (780 - book_height) // 2)
+            xysize (1756, book_height)
+            spacing 20
             mousewheel True
             draggable True
-            scrollbars "vertical"
             for recipe in recipes:
+                $ dish_name = renpy.translate_string(item_database[recipe]["name"])
                 button:
                     id ("kitchen_recipe_" + recipe)
-                    style "inventory_action_button"
-                    xysize (424, 358)
+                    style "kitchen_recipe_card"
                     selected recipe == selected
                     action [Function(renpy.set_screen_variable, "dish", recipe, screen="kitchen_workspace"), Hide("kitchen_recipe_picker")]
-                    vbox:
-                        align (0.5, 0.5)
-                        spacing 6
-                        use kitchen_item_picture(recipe, 180, (0.5, 0.5))
-                        text renpy.translate_string(item_database[recipe]["name"]) xsize 380 textalign 0.5 size 32
-                        use kitchen_mastery_stars(recipe)
-        textbutton _("Назад") align (0.5, 0.95) style "cooking_button" action Hide("kitchen_recipe_picker")
+                    fixed:
+                        add Transform(kitchen_item_art(recipe), xysize=(186, 186), fit="contain") xalign 0.5 ypos 20
+                        if recipe == selected:
+                            add Transform("images/ui/combat/radial/confirm.svg", xysize=(48, 48)) pos (336, 40)
+                        text dish_name at kitchen_recipe_caption:
+                            xcenter 212
+                            ycenter 255
+                            xsize 364
+                            text_align 0.5
+                            layout "subtitle"
+                            size 33
+                            color ("#FFDA88" if recipe == selected else "#FFF1DA")
+                        fixed:
+                            ypos 305
+                            ysize 48
+                            use kitchen_mastery_stars(recipe, compact=True)
+        if len(recipes) > 8:
+            vbar:
+                style "nyra_inventory_scrollbar"
+                pos (1912, 185)
+                xysize (32, 780)
+                value YScrollValue("kitchen_recipe_grid")
+        textbutton _("Назад") xalign 0.5 ycenter 1072 style "cooking_button" action Hide("kitchen_recipe_picker")
 
 
 define kitchen_recipe_art = {
@@ -144,9 +172,13 @@ define kitchen_recipe_art = {
     "roasted_vegetables": "dishes/roasted_vegetables.webp",
 }
 
+init python:
+    def kitchen_item_art(item_id):
+        recipe_art = kitchen_recipe_art.get(item_id)
+        return "images/ui/kitchen/" + recipe_art if recipe_art else equipment_icon(item_id)
+
 screen kitchen_item_picture(item_id, edge, alignment=(0.0, 0.5)):
-    $ recipe_art = kitchen_recipe_art.get(item_id)
-    $ art = "images/ui/kitchen/" + recipe_art if recipe_art else equipment_icon(item_id)
+    $ art = kitchen_item_art(item_id)
     fixed:
         align alignment
         xysize (edge, edge)
@@ -158,13 +190,18 @@ screen kitchen_item_picture(item_id, edge, alignment=(0.0, 0.5)):
         else:
             text "◇" align (0.5, 0.5) size (edge // 2) color "#BB91C0"
 
-screen kitchen_mastery_stars(dish):
+screen kitchen_mastery_stars(dish, compact=False):
     $ rank = kitchen_mastery(dish)
+    $ edge = 36 if compact else 42
+    $ mastery = renpy.translate_string(_("Мастерство {rank}/5")).format(rank=rank)
     hbox:
         spacing 8
+        if compact:
+            align (0.5, 0.5)
+            alt mastery
         for index in range(5):
-            add Transform("images/ui/encyclopedia/star_" + ("filled" if index < rank else "empty") + ".webp", xysize=(42, 42))
-        text renpy.translate_string(_("Мастерство {rank}/5")).format(rank=rank) size 28 yalign 0.5
+            add Transform("images/ui/encyclopedia/star_" + ("filled" if index < rank else "empty") + ".webp", xysize=(edge, edge))
+        text ("{}/5".format(rank) if compact else mastery) size 28 yalign 0.5 color "#FFF1C1"
 
 screen kitchen_action(button_id, title, icon, action, enabled=True):
     $ path = "images/ui/kitchen/" + icon + ".webp" if icon else None
