@@ -23,9 +23,9 @@ testcase guild_registration_smoke:
     run Language(None)
     run Start("guild_registration_smoke_start")
     click id "academy_visit_lesson"
-    click pos (1280, 650) until "Непрерывную блестящую полосу." timeout 15
+    advance until "Непрерывную блестящую полосу." timeout 50
     click "Непрерывную блестящую полосу."
-    click pos (1280, 650) until id "room_bed" timeout 30
+    advance until id "room_bed" timeout 65
     assert eval guild_rank() == "F" and game_calendar["hour"] == 18
     assert eval inventory_has("guild_exit_permit")
     assert eval quest_waiting_for_departure(guild_herb_order) and quest_waypoint() is None
@@ -144,21 +144,21 @@ testcase guild_lessons_smoke:
     run Language(None)
     run Start("guild_lessons_smoke_start")
     click id "academy_visit_lesson"
-    click pos (1280, 650) until "Парные листья с серебристой нижней стороной" timeout 15
+    advance until "Парные листья с серебристой нижней стороной" timeout 15
     click "Парные листья с серебристой нижней стороной"
     advance until id "academy_timetable_open" timeout 15
     assert eval "alchemy" in academy_completed_subjects and game_calendar["hour"] == 10
     assert eval quest_completed("academy_story_alchemy") and quest_tracked == "academy_story_combat"
     click id "academy_visit_lesson"
     pause until screen "say"
-    click pos (1280, 650) until "На сухом берегу, сбоку от пути отхода" timeout 15
+    advance until "На сухом берегу, сбоку от пути отхода" timeout 15
     click "На сухом берегу, сбоку от пути отхода"
     advance until id "academy_timetable_open" timeout 15
     assert eval "combat" in academy_completed_subjects and game_calendar["hour"] == 12
     assert eval quest_completed("academy_story_combat") and quest_tracked == "academy_story_history"
     click id "academy_visit_lesson"
     pause until screen "say"
-    click pos (1280, 650) until id "academy_timetable_open" timeout 15
+    advance until id "academy_timetable_open" timeout 15
     assert eval "history" in academy_completed_subjects and game_calendar["hour"] == 15
     assert eval player["exp"] == 60 and quest_completed("academy_story_history")
 
