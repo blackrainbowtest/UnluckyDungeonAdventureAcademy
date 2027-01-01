@@ -7,7 +7,34 @@ define social_places = {
 
 default nyra_treat_opinions = {}
 
+default social_previous = {}
+default social_read = {}
+default social_visits_count = {}
+default social_rewards = set()
+
 init python:
+    def social_round(npc):
+        seen = social_read.get(npc, set())
+        return seen if len(seen) < len(social_topics[npc]) else set()
+
+    def social_remaining(npc):
+        seen = social_round(npc)
+        previous = social_previous.get(npc)
+        return [i for i in range(len(social_topics[npc])) if i not in seen and i != previous] or [0]
+
+    def social_opening(npc):
+        return renpy.random.choice(social_remaining(npc))
+
+    def social_visit_line(npc, farewell):
+        visits = social_visits_count.get(npc, 0)
+        lines = social_visits.get(npc, ((), ()))[int(farewell)]
+        if not lines:
+            return _("До встречи!") if farewell else _("Привет! Есть минутка?")
+        line = lines[visits % len(lines)]
+        if not farewell and character_friendship(npc) >= character_friend_threshold:
+            return renpy.translate_string(_("Найра! {greeting}")).format(greeting=renpy.translate_string(line))
+        return line
+
     def social_candidates(location):
         if squad_battle is not None or momo_morning_stage or not 8 <= game_calendar["hour"] < 21:
             return []

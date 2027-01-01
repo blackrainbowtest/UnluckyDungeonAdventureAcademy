@@ -140,15 +140,6 @@ init python:
         extra = min(100,battle_bonus(actor,"critical_chance"))
         return damage,hit,round(critical+(100-critical)*extra/100.)
 
-    def squad_battle_title(battle, actor, action, title):
-        if action == "spell":
-            return _("Заклинания")
-        if action == "heal":
-            if actor["key"] == "aurelia" and not battle.dark_aspect(actor):
-                title = _("Свет и очищение")
-            return "{} · {} MP".format(renpy.translate_string(title), aw_mana(actor,combat_heal_cost))
-        return renpy.translate_string(title)
-
     def squad_battle_action_note(battle, actor, action):
         if action=="retreat" and battle.background_kind=="boss_room":
             return _("Двери заперты")

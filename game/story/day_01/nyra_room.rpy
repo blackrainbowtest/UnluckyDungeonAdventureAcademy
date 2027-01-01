@@ -5,7 +5,7 @@ label day_01_nyra_room:
     momo "А вот и твоя комната!"
     show nyra excited
     nyra "Наконец-то!"
-    $ player["room_access"] = True
+    $ academy_grant_room_access()
     "Найра открывает дверь ключом."
     $ exit_scene_sprites()
     scene day01_bg_nyra_room_evening

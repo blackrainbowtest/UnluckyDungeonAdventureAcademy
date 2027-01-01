@@ -9,8 +9,6 @@ define equipment_stat_labels = (
 )
 
 init python:
-    import math
-
     def gear_indicator(delta):
         return ("▲", "#83F2AE") if delta > 0 else ("▼", "#FF929D") if delta < 0 else ("−", "#FFD660")
 
@@ -31,11 +29,6 @@ init python:
                 "legs":(0,560,210),"feet":(0,813,228),"hands":(0,394,292),
                 "main_hand":(-112,430,80),"off_hand":(112,430,80),
                 "ring_left":(-113,424,56),"ring_right":(113,424,56)}[slot]
-
-    def equipment_connection(x, y, active):
-        dx, dy = x - 585, y - 450
-        line = Solid("#FFE4A3" if active else "#775922", xysize=(round(math.hypot(dx, dy)), 6 if active else 4))
-        return Transform(line, rotate=math.degrees(math.atan2(dy, dx)), rotate_pad=False, subpixel=True)
 
     def equipment_icon(item_id):
         return next((path for path in item_database[item_id].get("icons", {}).values() if renpy.loadable(path)), missing_art)

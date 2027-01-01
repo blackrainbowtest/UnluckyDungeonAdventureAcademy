@@ -11,5 +11,4 @@ define 5 cael_data = character_data(
 
 init python:
     def cael_available():
-        return ("history" in academy_completed_subjects and not momo_morning_stage
-                and 9 <= game_calendar["hour"] < 15 and academy_current_lesson() is None)
+        return academy_classmate_available("history")

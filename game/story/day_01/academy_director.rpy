@@ -117,7 +117,7 @@ label day_01_director_office:
     academy_director "Добро пожаловать в академию."
     show nyra smile
     nyra "Спасибо!"
-    $ day01_register_at_academy()
+    $ academy_register_student()
     $ renpy.notify(renpy.translate_string(_("Получен ключ от комнаты. Следующая цель — найти общежитие №5.")))
 
     jump day_01_dormitory_path

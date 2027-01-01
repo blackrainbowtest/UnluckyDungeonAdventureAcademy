@@ -16,5 +16,4 @@ define 5 lirissa_data = character_data(
 
 init python:
     def lirissa_available():
-        return ("magic" in academy_completed_subjects and not momo_morning_stage
-                and 9 <= game_calendar["hour"] < 15 and academy_current_lesson() is None)
+        return academy_classmate_available("magic")

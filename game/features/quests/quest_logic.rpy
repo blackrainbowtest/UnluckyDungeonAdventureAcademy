@@ -333,8 +333,8 @@ init python:
         for npc, amount in rewards.get("friendship", {}).items():
             activity = "quest:{}:{}".format(quest_id, len(quest_runs[quest_id]))
             character_change_friendship(npc, activity, amount)
-        if quest_id == "academy_library_dust" and "library" not in world_state["unlocked_locations"]:
-            world_state["unlocked_locations"].append("library")
+        if quest_id == "academy_library_dust":
+            academy_unlock_location("library")
         quest_event("quest", quest_id)
         quest_refresh_clock()
         renpy.retain_after_load()

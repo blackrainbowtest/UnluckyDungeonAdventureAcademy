@@ -5,6 +5,13 @@ label social_smoke_start:
     return
 
 label social_treat_start:
+    $ calendar_start_day(5, 1)
+    $ calendar_set_hour(13)
+    $ day_01_completed = True
+    $ alive_base_chance = 100
+    $ alive_max_chance = 100
+    $ assert alive_pick_event("academy_hall") == "social_meeting"
+    $ assert alive_pick_event("academy_hall") is None
     $ character_satiety["nyra"] = 50
     call screen social_dialogue("director", encounter=True, dish="spiced_pear")
     call screen social_dialogue("director", encounter=True, dish="spiced_pear")
@@ -20,21 +27,15 @@ testcase social_smoke:
     assert eval all(social_visit_line(npc, end) for npc in social_topics for end in (False, True))
     assert eval all(len(rows) >= 2 and all(len(row) == 6 for row in rows) for rows in social_topics.values())
     click id "nyra_contact_director"
-    click id "profile_chat"
-    click id "social_topic_1"
+    click id "character_contact_profile_close"
+    run Show("social_dialogue", npc_id="director")
+    click id "social_accept"
     click id "social_answer_0"
     assert id "social_reply"
     assert eval character_friendship("director") == 3 and not character_can_act("director", "chat")
+    assert eval social_previous["director"] in social_read["director"]
+    assert eval social_previous["director"] not in social_remaining("director")
     click id "social_close"
-    click id "character_contact_profile_close"
-    run Function(calendar_start_day, 5, 1)
-    run Function(calendar_set_hour, 13)
-    run SetVariable("day_01_completed", True)
-    run SetVariable("alive_base_chance", 100)
-    run SetVariable("alive_max_chance", 100)
-    assert eval alive_pick_event("academy_hall") == "social_meeting"
-    assert eval alive_pick_event("academy_hall") is None
-    click id "player_panel_close"
     run Jump("social_treat_start")
     click id "social_decline"
     assert eval satiety_value() == 50

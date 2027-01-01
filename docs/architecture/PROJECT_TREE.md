@@ -950,7 +950,7 @@
 | `core/game_sounds.rpy` | Выбор оружия до износа, звуковые каналы и воспроизведение в момент попадания. |
 | `core/save_load.rpy` | Порядок обработчиков загрузки и глобальный сценарий after_load. |
 | `debug/cheat_menu.rpy` | Экран и действия разработчика. |
-| `features/academy/academy_cycle.rpy` | Допуск к практике и однократное получение опыта за урок. |
+| `features/academy/academy_cycle.rpy` | Регистрация в академии, выдача ключа, доступ в комнату и допуск к практике. |
 | `features/academy/academy_schedule.rpy` | Расписание, окна занятий и обеда, завершение предметов. |
 | `features/academy/instructors.rpy` | Имена инструкторов и подключение спрайтов для уроков. |
 | `features/academy/cafeteria_screen.rpy` | Экраны столовой, ожидания и выбора еды. |

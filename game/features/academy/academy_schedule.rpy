@@ -42,6 +42,10 @@ init python:
     def academy_first_school_day():
         return (game_calendar["day"], game_calendar["month"]) == (2, 1)
 
+    def academy_classmate_available(subject):
+        return (subject in academy_completed_subjects and not momo_morning_stage
+                and 9 <= game_calendar["hour"] < 15 and academy_current_lesson() is None)
+
     def academy_current_lesson():
         hour = game_calendar["hour"]
         for (start, end), subject in zip(academy_lesson_hours, academy_weekly_schedule[calendar_weekday()]):

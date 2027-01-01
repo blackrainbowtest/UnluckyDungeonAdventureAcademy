@@ -1,3 +1,16 @@
+testcase academy_registration_smoke:
+    run Function(academy_register_student)
+    run Function(academy_register_student)
+    assert eval player["academy_registered"] and player["dormitory"] == 5
+    assert eval inventory_count("academy_key") == 1
+    assert eval world_state["unlocked_locations"].count("dormitory_5") == 1
+    assert eval not player.get("room_access")
+    run Function(academy_grant_room_access)
+    assert eval player["room_access"]
+    run Function(training_open_practice)
+    run Function(training_open_practice)
+    assert eval world_state["unlocked_locations"].count("training_grounds") == 1
+
 label day01_media_smoke_start:
     $ generated_equipment_save = True
     scene day01_bg_nyra_room_evening

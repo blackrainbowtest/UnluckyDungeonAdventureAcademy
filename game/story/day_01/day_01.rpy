@@ -1,14 +1,5 @@
 default day_01_completed = False
 
-init python:
-    def day01_register_at_academy():
-        player["academy_registered"] = True
-        player["dormitory"] = 5
-        if not inventory_has("academy_key"):
-            inventory_add("academy_key")
-        if "dormitory_5" not in world_state["unlocked_locations"]:
-            world_state["unlocked_locations"].append("dormitory_5")
-
 label day_01_start:
     show screen hud(story_mode=True)
     jump day_01_arrival

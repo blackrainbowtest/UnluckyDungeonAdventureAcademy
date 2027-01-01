@@ -2,14 +2,14 @@ init python:
     def cheat_complete_registration():
         name = player["name"].strip()
         player["name"] = name if name and valid_nyra_name(name) else renpy.translate_string(character_registry["nyra"]["name"])
-        day01_register_at_academy()
+        academy_register_student()
         add_momo_contact()
-        player["room_access"] = True
+        academy_grant_room_access()
 
     def cheat_unlock_locations():
         global training_permit
-        day01_register_at_academy()
-        player["room_access"] = True
+        academy_register_student()
+        academy_grant_room_access()
         unlocked = world_state["unlocked_locations"]
         unlocked.extend(location_id for location_id in location_database if location_id not in unlocked)
         training_permit = True

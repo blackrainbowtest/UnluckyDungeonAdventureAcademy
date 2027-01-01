@@ -1,17 +1,15 @@
 define academy_daily_lesson_xp = 20
 
-default academy_last_lesson_date = None
-
 init python:
+    def academy_register_student():
+        player["academy_registered"] = True
+        player["dormitory"] = 5
+        if not inventory_has("academy_key"):
+            inventory_add("academy_key")
+        academy_unlock_location("dormitory_5")
+
+    def academy_grant_room_access():
+        player["room_access"] = True
+
     def training_open_practice():
-        if "training_grounds" not in world_state["unlocked_locations"]:
-            world_state["unlocked_locations"].append("training_grounds")
-
-    def academy_finish_daily_lesson():
-        global academy_last_lesson_date
-        date = (game_calendar["day"], game_calendar["month"])
-        if academy_last_lesson_date == date:
-            return 0, 0
-
-        academy_last_lesson_date = date
-        return gain_player_exp(academy_daily_lesson_xp)
+        academy_unlock_location("training_grounds")

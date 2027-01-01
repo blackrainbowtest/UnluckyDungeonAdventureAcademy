@@ -123,9 +123,6 @@ init python:
                 return _("Эта вещь не нуждается в ремонте.")
         return None
 
-    def forge_repair_max(current,maximum,chance):
-        return maximum
-
     def repair_price(stack):
         if not stack or equipment_durability(stack)>=equipment_max_durability(stack):
             return 0

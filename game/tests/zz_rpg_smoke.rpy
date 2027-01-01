@@ -117,6 +117,34 @@ init python:
         battle.change(hero,"hp",-500)
         assert hero["hp"]==0 and battle.result()=="defeated"
 
+init python:
+    def rpg_player_potions_check():
+        player.update(max_hp=100, max_mp=100)
+        for item, stat, other, use, healing in (
+            ("health_potion", "hp", "mp", health_potion_use, health_potion_healing),
+            ("mana_potion", "mp", "hp", mana_potion_use, mana_potion_healing),
+        ):
+            player[stat], player[other] = 100, 0
+            traits = (75, 2, 1, 5, 7)
+            assert inventory_add(item, potion=traits)
+            count = inventory_count(item)
+            assert not use()
+            player[stat] = 10
+            assert not use(-1)
+            assert inventory_count(item) == count
+            slots = inventory["slots"]["resources"]
+            index = next(i for i, stack in enumerate(slots) if stack and stack[0] == item and stack[2:] == (traits,))
+            assert use(index)
+            assert inventory_count(item) == count - 1
+            assert player[stat] == 10 + healing * 75 // 100 + 4 + (5 if stat == "hp" else 7)
+            assert player[other] == 3 + (5 if other == "hp" else 7)
+        change_player_hp(-200)
+        change_player_mp(200)
+        assert player["hp"] == 0 and player["mp"] == 100
+
+testcase rpg_player_potions:
+    run Function(rpg_player_potions_check)
+
 testcase rpg_generation:
     assert eval rpg_generation_check()
 

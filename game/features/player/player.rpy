@@ -211,70 +211,46 @@ init python:
             achievement_event("level")
         return amount, points
 
+    def _change_player_resource(stat, default_max, amount):
+        maximum = player.get("max_" + stat, default_max)
+        player[stat] = max(0, min(maximum, player.get(stat, maximum) + amount))
+
     def change_player_hp(amount):
-        maximum = player.get("max_hp", player_start_max_hp)
-        player["hp"] = max(0, min(maximum, player.get("hp", maximum) + amount))
+        _change_player_resource("hp", player_start_max_hp, amount)
 
     def change_player_mp(amount):
-        maximum = player.get("max_mp", player_start_max_mp)
-        player["mp"] = max(0, min(maximum, player.get("mp", maximum) + amount))
+        _change_player_resource("mp", player_start_max_mp, amount)
+
+    def _can_use_potion(item_id, stat, default_max):
+        maximum = player.get("max_" + stat, default_max)
+        return player.get(stat, maximum) < maximum and inventory_has(item_id)
 
     def health_potion_can_use():
-        maximum = player.get("max_hp", player_start_max_hp)
-        return player.get("hp", maximum) < maximum and inventory_has("health_potion")
-
-    def health_potion_use(index=None):
-        if not health_potion_can_use():
-            return False
-        traits = inventory_take_potion("health_potion",index)
-        if not traits:
-            return False
-        strength, turns, extra = traits[:3]
-        change_player_hp(health_potion_healing * strength // 100 + 2*turns)
-        if extra:
-            change_player_mp(3)
-        alchemy_restore(traits)
-        return True
+        return _can_use_potion("health_potion", "hp", player_start_max_hp)
 
     def mana_potion_can_use():
-        maximum = player.get("max_mp", player_start_max_mp)
-        return player.get("mp", maximum) < maximum and inventory_has("mana_potion")
+        return _can_use_potion("mana_potion", "mp", player_start_max_mp)
 
-    def mana_potion_use(index=None):
-        if not mana_potion_can_use():
-            return False
-        traits = inventory_take_potion("mana_potion",index)
+    def _use_player_potion(item_id, index, healing, restore, bonus):
+        traits = inventory_take_potion(item_id, index)
         if not traits:
             return False
         strength, turns, extra = traits[:3]
-        change_player_mp(mana_potion_healing * strength // 100 + 2*turns)
+        restore(healing * strength // 100 + 2 * turns)
         if extra:
-            change_player_hp(3)
+            bonus(3)
         alchemy_restore(traits)
         return True
+
+    def health_potion_use(index=None):
+        return health_potion_can_use() and _use_player_potion(
+            "health_potion", index, health_potion_healing, change_player_hp, change_player_mp)
+
+    def mana_potion_use(index=None):
+        return mana_potion_can_use() and _use_player_potion(
+            "mana_potion", index, mana_potion_healing, change_player_mp, change_player_hp)
 
 default nyra_starting_strength = None
 
-define room_rest_energy = 2
 define health_potion_healing = 50
 define mana_potion_healing = 30
-
-default room_last_rest_date = None
-
-init python:
-    def room_rest():
-        global room_last_rest_date
-        date = (game_calendar["day"], game_calendar["month"])
-        if game_calendar["time_of_day"] != "day":
-            return _("Отдохнуть можно днём.")
-        if room_last_rest_date == date:
-            return _("Найра уже отдыхала сегодня.")
-        if nyra_energy["locked"]:
-            return _("Энергия заблокирована до следующего дня.")
-        restored = energy_restore(room_rest_energy)
-        if not restored:
-            return _("Все капсулы энергии уже заполнены.")
-        room_last_rest_date = date
-        calendar_set_period("evening")
-        message = renpy.translate_string(_("Восстановлено энергии: {amount}."))
-        return message.format(amount=restored)

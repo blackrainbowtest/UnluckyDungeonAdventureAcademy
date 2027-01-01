@@ -92,6 +92,11 @@ define academy_lesson_unlocks = {
 }
 
 init python:
+    def academy_unlock_location(location_id):
+        unlocked = world_state["unlocked_locations"]
+        if location_id not in unlocked:
+            unlocked.append(location_id)
+
     def academy_location_available(location_id):
         if location_id in ("greenhouse", "observatory") and "garden" in bus_flags:
             return location_id != bus_damaged_room() or quest_completed("bus_repair")
