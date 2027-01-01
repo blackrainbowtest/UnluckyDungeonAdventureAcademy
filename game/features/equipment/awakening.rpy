@@ -68,12 +68,13 @@ init 2 python:
             cards.append(aw_card(data,k,max(tier,int(i==0 and q>=75))))
         return cards
 
-    def aw_description(e):
+    def aw_card_values(e):
         k,n = e["effect_id"],e["magnitude"]
         if e["trigger"]=="passive":
             if k=="slow_ward":
-                return renpy.translate_string(aw_names[k])
-            return "{} +{}{}".format(renpy.translate_string(aw_names[k]),n*power_keys[k][1],"" if k in ("spd","combat_hp_regen","armor_penetration") else "%")
+                return renpy.translate_string(_("Иммунитет")), renpy.translate_string(_("Замедление не действует"))
+            unit = "" if k in ("spd","combat_hp_regen","armor_penetration") else "%"
+            return "+{}{}".format(n*power_keys[k][1],unit), renpy.translate_string(_("Пока предмет надет"))
         detail = dict(burn="5 урона за ход, −10% атаки",poison="3 урона за ход",bleed="4 урона за ход",
             stun="Пропуск хода",shock="Цепная молния по мокрой цели",dragon_fire="5 урона сразу и ожог на 2 хода",drain="Похитить 3 MP",extra_attack="8 урона",
             counter="8 урона в ответ",shield="+12 защиты",resurrection="Вернуть 20% HP",extra_turn="Ещё один ход",
@@ -81,6 +82,14 @@ init 2 python:
         detail = renpy.translate_string(detail)
         if k in dungeon_effect_specs:
             detail += renpy.translate_string(_(" · {} х.")).format(e["duration_turns"])
+        return "{:.1%}".format(e["chance"]), detail
+
+    def aw_description(e):
+        k = e["effect_id"]
+        title = renpy.translate_string(aw_names[k])
+        value, detail = aw_card_values(e)
+        if e["trigger"]=="passive":
+            return title if k=="slow_ward" else title+" "+value
         return renpy.translate_string(_("{} · {:.1%} · {} · до {} за бой")).format(renpy.translate_string(aw_names[k]),e["chance"],detail,e["max_activations"])
 
     def aw_available(stack):
@@ -96,8 +105,8 @@ init 2 python:
         else:
             renpy.notify(renpy.translate_string(_("Нет места для пыли или предмет недоступен.")))
 
-    def aw_price(data):
-        n = 1+data.get("reforges",0)
+    def aw_price(data, paid=False):
+        n = data.get("reforges",0) + (0 if paid else 1)
         return 50*n*power_rank(data["template_id"]),n
 
     def aw_pay(serial,index):

@@ -1,4 +1,5 @@
 transform aw_deal(i,count):
+    rotate_pad False
     subpixel True
     alpha 0.0
     xoffset int((count-1-2*i)*240)
@@ -38,40 +39,56 @@ screen aw_cards(data,cards,reroll=False,old=None):
     $ step = len(data["effects"])+1
     $ total = data["aw_slots"]
     $ quality = data["quality_pct"]
-    text ("Перековка" if old else renpy.translate_string(_("Пробуждение · %d / %d"))%(step,total)) xalign .5 ypos 64 size 60 color "#ffe5ae"
-    add "images/ui/treasure/glow.svg" xysize (560,440) align (.5,.145)
-    add equipment_icon(item) xysize (210,210) align (.5,.16)
-    text (forge_item_name(item)+"  ·  "+str(quality)+"%") xalign .5 ypos 440 size 39
+    $ heading = renpy.translate_string(_("Перековка")) if old else renpy.translate_string(_("Пробуждение · %d / %d"))%(step,total)
+    text heading xalign .5 ypos 44 size 60 bold True color "#ffe5ae"
+    add "images/ui/treasure/glow.svg" xysize (420,320) anchor (.5,.5) pos (1280,222)
+    add equipment_icon(item) xysize (166,166) fit "contain" anchor (.5,.5) pos (1280,222)
+    text (forge_item_name(item)+"  ·  "+str(quality)+"%") xalign .5 ypos 326 size 39 color "#FFF1DA"
+    text _("Выбери одно свойство") xalign .5 ypos 396 color "#d7c6ed" size 33
     hbox:
-        align (.5,.59)
-        spacing 28
+        xalign .5
+        ypos 490
+        spacing 34
         for i,e in enumerate(cards):
-            $ tint = aw_colors[e["tier"]]
+            $ title, effect_tint, rarity, icon = card_effect_meta(e)
+            $ tint = rarity[1]
+            $ value, detail = aw_card_values(e)
             button:
                 id ("aw_pick_"+str(i))
                 at aw_deal(i,len(cards))
-                xysize (488,540)
+                xysize (536,584)
                 padding (6,6)
-                background Solid(tint)
-                hover_background Solid("#ffffff")
+                background modal_surface("#26173D",tint,tint)
+                hover_background modal_surface("#493060","#FFF1C1",tint)
                 action Return(e)
-                frame:
-                    background Solid("#17162e")
-                    padding (24,28)
-                    xfill True
-                    yfill True
-                    vbox:
-                        xalign .5
-                        spacing 19
-                        text aw_titles[e["tier"]] xalign .5 color tint size 30
-                        add "images/ui/treasure/gem.svg" xysize (125,125) xalign .5
-                        text aw_names[e["effect_id"]] color tint size 39 text_align .5 xalign .5
-                        text aw_description(e) text_align .5 size 30 xalign .5
-    if reroll:
-        textbutton "Обновить бесплатно · 1" style "modal_action_button" align (.5,.88) action Return("reroll") id "aw_reroll"
+                fixed:
+                    add CardWash(tint,524,86)
+                    text renpy.translate_string(rarity[0]) align (.5,.0) yoffset 20 color tint size 34 bold True
+                    add Solid(tint) pos (26,85) xysize (472,2)
+                    add "images/ui/combat/radial/base.webp" anchor (.5,.5) pos (262,178) xysize (152,152)
+                    add (icon or "images/ui/treasure/gem.svg") anchor (.5,.5) pos (262,178) xysize (106,106) fit "contain"
+                    text title anchor (.5,.5) pos (262,310) xmaximum 488 text_align .5 size 38 bold True color "#fff1da"
+                    text value anchor (.5,.5) pos (262,402) size 52 color tint bold True
+                    text detail anchor (.5,.5) pos (262,481) xmaximum 480 text_align .5 size 30 color "#F5EBFF"
+                    if e["trigger"]!="passive":
+                        text (renpy.translate_string(_("До {} за бой")).format(e["max_activations"])) anchor (.5,.5) pos (262,542) size 26 color "#CFBFE1"
     if old:
-        textbutton (renpy.translate_string(_("Оставить · "))+aw_description(old)) style "modal_action_button" align (.5,.88) id "aw_keep" action Return(False)
-    text "Выбери одно свойство" align (.5,.96) color "#c8bad9" size 32
+        $ paid = aw_price(data, paid=True)
+        frame:
+            xalign .5
+            ypos 1110
+            xysize (2280,248)
+            padding (42,20)
+            background modal_surface("#211434","#896139","#402950")
+            vbox:
+                yalign .5
+                spacing 10
+                text _("Текущее свойство") size 31 color "#FFD892"
+                text aw_description(old) xmaximum 1570 size 34 color "#FFF1DA"
+                text (renpy.translate_string(_("Уже списано за показ карт · %d зол. + %d пыли"))%paid) size 30 color "#D5BEE9"
+            textbutton _("Оставить прежнее") style "modal_action_button" align (1.,.5) xsize 570 id "aw_keep" action Return(False)
+    elif reroll:
+        textbutton _("Обновить бесплатно · 1") style "modal_primary_button" align (.5,.91) xsize 730 action Return("reroll") id "aw_reroll"
 
 screen aw_finish(item,card,final):
     modal True
@@ -91,7 +108,7 @@ screen aw_finish(item,card,final):
         background Solid(aw_colors[card["tier"]])
         padding (36,60)
         at aw_absorb
-        text aw_names[card["effect_id"]] color "#19142d" size 48
+        text renpy.translate_string(aw_names[card["effect_id"]]) color "#19142d" size 48
     for i in range(14):
         add "images/ui/treasure/star.svg" xysize (36,36) align (.5,.26) at aw_spark(i*math.pi/7)
     timer 1.2 action Return(True)

@@ -82,3 +82,25 @@ testcase aw_cancel_flow:
     pause until screen "aw_cards"
     click id "aw_keep"
     pause until id "forge_repair_tab"
+
+label aw_compare_flow:
+    $ compare_data = power_generate("gear_dragonstar","craft",1,100,context={"awakening":True})
+    $ compare_old = aw_card(compare_data,"burn",2)
+    $ compare_data["effects"].append(compare_old)
+    $ compare_data["reforges"] = 2
+    $ compare_cards = aw_draw(compare_data)
+    call screen aw_cards(compare_data, compare_cards, old=compare_old)
+    $ assert _return is False
+    call screen aw_cards(compare_data, compare_cards, old=compare_old)
+    $ compare_choice = _return
+    pause
+
+testcase aw_compare_prices:
+    run Start("aw_compare_flow")
+    pause until id "aw_keep" timeout 15
+    pause 1.3
+    assert eval aw_price(compare_data, paid=True)==(500,2) and aw_price(compare_data)==(750,3)
+    click id "aw_keep"
+    pause until id "aw_pick_3"
+    click id "aw_pick_3"
+    assert eval compare_choice==compare_cards[3]
