@@ -61,7 +61,6 @@
 
 | Файл | Поза |
 | --- | --- |
-| `ember_lizard_combat_buff.webp` | Усиление |
 | `ember_lizard_combat_skill.webp` | Особый приём |
 | `ember_lizard_combat_cast_magic.webp` | Заклинание |
 
