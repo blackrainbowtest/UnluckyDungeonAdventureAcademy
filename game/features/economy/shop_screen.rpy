@@ -113,131 +113,107 @@ screen academy_shop(expedition=False, cafeteria=False, initial_feedback=None, gu
         else:
             $ visible_stock = [(tool, shop_retail_price(value)) for tool, (_, value) in forge_tools.items()] if tools_tab else [(material, forge_material_buy_price(material)) for material in forge_supply_ids if market_supply(material,("forge",))]
     else:
-        $ buy_stock = academy_lunch_menu.items() if cafeteria else expedition_shop_buy_stock if expedition else academy_shop_buy_stock
-        $ stock = [(item_id, shop_retail_price(value)) for item_id, value in buy_stock] if buying else academy_shop_owned_stock()
-        if market and buying:
+        if cafeteria:
+            $ stock = [(item_id,shop_retail_price(value)) for item_id,value in academy_lunch_menu.items()]
+        elif not buying:
+            $ stock = academy_shop_owned_stock()
+        else:
             $ stock = [(k,v["price"]) for k,v in market_stock.get(market,{}).get("rows",{}).items() if v["left"] and power_available(k,"shop",dict(shop=market))]
         $ visible_stock = [(item_id, price) for item_id, price in stock if category == "all" or academy_shop_category(item_id) == category]
 
-    if not cafeteria and not guided_lunch:
-        $ shop_owner = "morvel_store" if morvel else "forge_supply_shop" if forge_vendor else "academy_shop"
-        $ list_left = (config.screen_width-panel_width)//2 + inset
-        $ list_top = (config.screen_height-panel_height)//2 + list_y
-        timer .08 action (Function(shop_spotlight, shop_owner, visible_stock, scroll, list_left, list_top, list_height, touch) if buying and category == opening_category else NullAction())
+    if market:
+        use goblin_counter(market, shop_title, buying, category, visible_stock, feedback, scroll)
+    else:
+        if not cafeteria and not guided_lunch:
+            $ shop_owner = "morvel_store" if morvel else "forge_supply_shop" if forge_vendor else "academy_shop"
+            $ list_left = (config.screen_width-panel_width)//2 + inset
+            $ list_top = (config.screen_height-panel_height)//2 + list_y
+            timer .08 action (Function(shop_spotlight, shop_owner, visible_stock, scroll, list_left, list_top, list_height, touch) if buying and category == opening_category else NullAction())
 
-    add "gui/overlay/confirm.png"
+        add "gui/overlay/confirm.png"
 
-    fixed:
-        align (0.5, 0.5)
-        xysize (panel_width, panel_height)
-        add opaque_panel
+        fixed:
+            align (0.5, 0.5)
+            xysize (panel_width, panel_height)
+            add opaque_panel
 
-        text shop_title xalign 0.5 ypos 44 size (64 if touch else 56) color "#FFF1C1"
-        textbutton "×":
-            id ("player_panel_close" if forge_vendor else "academy_shop_close")
-            style "modal_close_button"
-            xalign 1.0
-            xoffset -inset
-            ypos 36
-            alt _("Закрыть магазин")
-            action (Function(tutorial_focus_miss, "academy_shop", "academy_buy_student_lunch") if guided_lunch else Return())
+            text shop_title xalign 0.5 ypos 44 size (64 if touch else 56) color "#FFF1C1"
+            textbutton "×":
+                id ("player_panel_close" if forge_vendor else "academy_shop_close")
+                style "modal_close_button"
+                xalign 1.0
+                xoffset -inset
+                ypos 36
+                alt _("Закрыть магазин")
+                action (Function(tutorial_focus_miss, "academy_shop", "academy_buy_student_lunch") if guided_lunch else Return())
 
-        if not cafeteria and not forge_vendor:
             hbox:
-                pos (inset, 139 if touch else 126)
-                spacing 16
-                for buy_tab, title in ((True, _("Купить")), (False, _("Продать"))):
-                    textbutton renpy.translate_string(title):
-                        id ("academy_shop_buy_tab" if buy_tab else "academy_shop_sell_tab")
-                        style "inventory_tab_button"
-                        ysize (82 if touch else 68)
-                        text_size (38 if touch else 32)
-                        selected (buying == buy_tab)
-                        action [SetScreenVariable("buying", buy_tab), SetScreenVariable("category", "all"),
-                                SetScreenVariable("feedback", None),
-                                Function(scroll.change, 0)]
+                xalign 1.0
+                xoffset -inset
+                ycenter (180 if touch else 160)
+                spacing 10
+                $ coin_size = 58 if touch else 48
+                add "images/ui/treasure/coin.svg" xysize (coin_size, coin_size) yalign .5
+                text _("Золото: [inventory['gold']]"):
+                    id "academy_shop_balance"
+                    yalign .5
+                    size (42 if touch else 36)
+                    color "#FFF1C1"
 
-        hbox:
-            xalign 1.0
-            xoffset -inset
-            ycenter (180 if touch else 160)
-            spacing 10
-            $ coin_size = 58 if touch else 48
-            add "images/ui/treasure/coin.svg" xysize (coin_size, coin_size) yalign .5
-            text _("Золото: [inventory['gold']]"):
-                id "academy_shop_balance"
-                yalign .5
-                size (42 if touch else 36)
-                color "#FFF1C1"
+            if forge_vendor:
+                hbox:
+                    pos (inset, 240 if touch else 210)
+                    spacing 16
+                    for tab_id, title in (("all", _("Инструменты")), ("materials", _("Материалы") if morvel else _("Материалы и топливо"))):
+                        textbutton title:
+                            id ("morvel_materials" if morvel and tab_id=="materials" else "forge_supply_tools" if tab_id == "all" else "forge_supply_materials")
+                            style "inventory_tab_button"
+                            ysize (80 if touch else 68)
+                            text_size (36 if touch else 31)
+                            selected (category == tab_id)
+                            action [SetLocalVariable("category", tab_id), Function(scroll.change, 0)]
+            elif cafeteria:
+                text _("Бесплатный обед в большую перемену · 12:00–14:00"):
+                    pos (inset, 240 if touch else 210)
+                    size 36
+                    color "#E9B2FF"
+            viewport:
+                id "academy_shop_list"
+                pos (inset, list_y)
+                xysize (list_width, list_height)
+                yadjustment scroll
+                mousewheel True
+                draggable True
 
-        if forge_vendor:
-            hbox:
-                pos (inset, 240 if touch else 210)
-                spacing 16
-                for tab_id, title in (("all", _("Инструменты")), ("materials", _("Материалы") if morvel else _("Материалы и топливо"))):
-                    textbutton title:
-                        id ("morvel_materials" if morvel and tab_id=="materials" else "forge_supply_tools" if tab_id == "all" else "forge_supply_materials")
-                        style "inventory_tab_button"
-                        ysize (80 if touch else 68)
-                        text_size (36 if touch else 31)
-                        selected (category == tab_id)
-                        action [SetLocalVariable("category", tab_id), Function(scroll.change, 0)]
-        elif cafeteria:
-            text _("Бесплатный обед в большую перемену · 12:00–14:00"):
-                pos (inset, 240 if touch else 210)
-                size 36
-                color "#E9B2FF"
-        else:
-            hbox:
-                pos (inset, 240 if touch else 210)
-                spacing 16
-                for category_id, title in academy_shop_categories:
-                    textbutton renpy.translate_string(title):
-                        id ("academy_shop_category_" + category_id)
-                        style "inventory_tab_button"
-                        ysize (80 if touch else 68)
-                        text_size (36 if touch else 31)
-                        selected (category == category_id)
-                        action [SetScreenVariable("category", category_id), SetScreenVariable("feedback", None),
-                                Function(scroll.change, 0)]
+                vbox:
+                    id "shop_rows"
+                    spacing 14
+                    if cafeteria:
+                        use academy_shop_row("student_lunch", 0, True, list_width, touch, cafeteria=True, guided_lunch=guided_lunch)
+                    for item_id, price in visible_stock:
+                        use academy_shop_row(item_id, price, buying, list_width, touch, cafeteria=cafeteria, guided_lunch=guided_lunch, forge_vendor=forge_vendor, market=market, morvel=morvel)
+                    if not visible_stock:
+                        text _("В этой категории товаров нет."):
+                            id "academy_shop_empty"
+                            size (36 if touch else 30)
+                            color "#E0C9EB"
 
-        viewport:
-            id "academy_shop_list"
-            pos (inset, list_y)
-            xysize (list_width, list_height)
-            yadjustment scroll
-            mousewheel True
-            draggable True
+            vbar:
+                style "nyra_inventory_scrollbar"
+                unscrollable "hide"
+                pos (inset + list_width + 15, list_y)
+                xysize ((38 if touch else 32), list_height)
+                value YScrollValue("academy_shop_list")
 
-            vbox:
-                id "shop_rows"
-                spacing 14
-                if cafeteria:
-                    use academy_shop_row("student_lunch", 0, True, list_width, touch, cafeteria=True, guided_lunch=guided_lunch)
-                for item_id, price in visible_stock:
-                    use academy_shop_row(item_id, price, buying, list_width, touch, cafeteria=cafeteria, guided_lunch=guided_lunch, forge_vendor=forge_vendor, market=market, morvel=morvel)
-                if not visible_stock:
-                    text _("В этой категории товаров нет."):
-                        id "academy_shop_empty"
-                        size (36 if touch else 30)
-                        color "#E0C9EB"
-
-        vbar:
-            style "nyra_inventory_scrollbar"
-            unscrollable "hide"
-            pos (inset + list_width + 15, list_y)
-            xysize ((38 if touch else 32), list_height)
-            value YScrollValue("academy_shop_list")
-
-        if not feedback and not cafeteria and buying and (not forge_vendor or category == "materials"):
-            text market_notice("morvel" if morvel else "forge" if forge_vendor else market) pos (inset, list_y + list_height + 24) size 32 color "#FFD992"
-        if feedback:
-            text renpy.translate_string(feedback):
-                id "academy_shop_feedback"
-                pos (inset, list_y + list_height + 24)
-                xmaximum list_width
-                size (36 if touch else 30)
-                color "#E9B2FF"
+            if not feedback and not cafeteria and buying and (not forge_vendor or category == "materials"):
+                text market_notice("morvel" if morvel else "forge" if forge_vendor else market) pos (inset, list_y + list_height + 24) size 32 color "#FFD992"
+            if feedback:
+                text renpy.translate_string(feedback):
+                    id "academy_shop_feedback"
+                    pos (inset, list_y + list_height + 24)
+                    xmaximum list_width
+                    size (36 if touch else 30)
+                    color "#E9B2FF"
 
     if guided_lunch:
         use tutorial_focus("academy_shop", "academy_buy_student_lunch")

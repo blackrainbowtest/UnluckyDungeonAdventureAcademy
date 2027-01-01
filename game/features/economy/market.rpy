@@ -1,4 +1,5 @@
 default market_stock = {}
+default goblin_deal_day = -1
 default market_factor = 1.0
 
 init python:
@@ -108,16 +109,31 @@ init python:
         state["day"] = day
         state["access"] = access
 
-    def market_buy(shop,key,quote):
+    def goblin_offer(shop, price):
+        # One concession shared by both counters. Integer prices never drop below 80%.
+        day = quest_now() // 24
+        if shop not in ("academy", "expedition") or goblin_deal_day >= day or inventory["gold"] >= price:
+            return None
+        reduced = price - price // 5
+        return (day, reduced) if reduced < price else None
+
+    def market_buy(shop,key,quote,deal=None):
+        global goblin_deal_day
         market_refresh(shop)
         entry = market_stock.get(shop,{}).get("rows",{}).get(key)
         if not entry or not entry["left"] or entry["price"]!=quote or entry["until"]<=quest_now()//24 or not power_available(key,"shop",dict(shop=shop)):
             return _("Товар недоступен.")
+        if deal is not None:
+            if deal != goblin_offer(shop, quote):
+                return _("Товар недоступен.")
+            quote = deal[1]
         if inventory["gold"]<quote:
             return _("Не хватает золота.")
         if not inventory_add(key,instance=entry["instance"]):
             return _("В сумке нет места для покупки.")
         inventory_spend_gold(quote)
+        if deal is not None:
+            goblin_deal_day = deal[0]
         entry["left"] -= 1
         quest_event("buy",key)
         return _("Покупка добавлена в сумку.")

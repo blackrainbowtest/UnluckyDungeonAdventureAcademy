@@ -106,11 +106,13 @@ init python:
                 result.append((item_id, offer[1]))
         return result
 
-    def academy_shop_trade(buying, item_id, price, shop=None):
+    def academy_shop_trade(buying, item_id, price, shop=None, deal=None):
         gold_before = inventory["gold"]
-        feedback = market_buy(shop,item_id,price) if buying and shop else academy_buy_item(item_id, price) if buying else academy_sell_item(item_id)
+        feedback = market_buy(shop,item_id,price,deal) if buying and shop else academy_buy_item(item_id, price) if buying else academy_sell_item(item_id)
         if inventory["gold"] != gold_before:
             renpy.retain_after_load()
+            if deal is not None:
+                feedback = _("По рукам! Только другим про эту цену ни слова.")
         renpy.set_screen_variable("feedback", feedback, screen="academy_shop")
 
 init python:
