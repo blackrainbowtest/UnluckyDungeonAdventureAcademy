@@ -1,6 +1,10 @@
 init python:
-    def dialogue_skip_test_position(screen_name):
-        return renpy.get_widget(screen_name, "dialogue_skip_position").get_placement()[:6]
+    def dialogue_skip_test_position():
+        row = renpy.get_widget("say", "dialogue_control_row")
+        skip = renpy.get_widget("say", "dialogue_quick_skip")
+        side = 100 if renpy.variant("touch") else 78
+        assert skip.style.xminimum == skip.style.yminimum == side
+        return row.get_placement()[:6]
 
 label dialogue_skip_smoke_start:
     $ quick_menu = True
@@ -14,10 +18,10 @@ testcase dialogue_skip_smoke:
     run Language(None)
     run Start("dialogue_skip_smoke_start")
     pause until eval renpy.get_widget("say", "dialogue_quick_skip") is not None
-    run SetDict(renpy.session, "dialogue_skip_test_placement", dialogue_skip_test_position("say"))
-    assert eval renpy.session["dialogue_skip_test_placement"] == ((1.0, 1.0, 1.0, 1.0, -96, -80) if renpy.variant("touch") else (1.0, 1.0, 1.0, 1.0, -56, -52))
+    run SetDict(renpy.session, "dialogue_skip_test_placement", dialogue_skip_test_position())
+    assert eval renpy.session["dialogue_skip_test_placement"][:2] == (0.5, 57)
     advance
-    assert eval dialogue_skip_test_position("say") == renpy.session["dialogue_skip_test_placement"]
+    assert eval dialogue_skip_test_position() == renpy.session["dialogue_skip_test_placement"]
     assert id "dialogue_quick_back"
     assert id "dialogue_quick_save"
     assert id "dialogue_quick_quick_save"
@@ -36,9 +40,9 @@ testcase dialogue_skip_smoke:
     keysym "K_ESCAPE"
     assert screen "say"
     advance
-    assert eval dialogue_skip_test_position("say") == renpy.session["dialogue_skip_test_placement"]
+    assert eval dialogue_skip_test_position() == renpy.session["dialogue_skip_test_placement"]
     advance until eval renpy.get_widget("quick_menu", "dialogue_quick_skip") is not None
-    assert eval dialogue_skip_test_position("quick_menu") == renpy.session["dialogue_skip_test_placement"]
+    assert eval renpy.get_widget("quick_menu", "dialogue_skip_position").get_placement()[:6] == ((1.0, 1.0, 1.0, 1.0, -96, -80) if renpy.variant("touch") else (1.0, 1.0, 1.0, 1.0, -56, -52))
 label redesign_choice_smoke_start:
     $ hud_collapsed = True
     show screen hud(story_mode=True)

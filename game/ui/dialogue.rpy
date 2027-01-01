@@ -50,7 +50,6 @@ screen dialogue_panel(who, what, is_nyra=False, portrait=None, on_dismiss=None, 
     $ speaker_on_right = who is not None and not is_nyra
     $ touch_layout = renpy.variant("touch")
     $ panel_zoom = (0.85 if touch_layout else 0.65) if on_dismiss else (1.16 if touch_layout else 1.0)
-    $ skip_clearance = 64 if show_controls and _skipping and touch_layout and not speaker_on_right else 0
     if is_nyra:
         $ portrait = character_portrait("nyra")
     elif who is not None and portrait is None:
@@ -95,7 +94,7 @@ screen dialogue_panel(who, what, is_nyra=False, portrait=None, on_dismiss=None, 
             viewport:
                 id "dialogue_scroll"
                 pos (115 if speaker_on_right or who is None else 390, 132)
-                xysize ((1615 if who is not None else 1890) - skip_clearance, 254)
+                xysize (1615 if who is not None else 1890, 254)
                 scrollbars "vertical"
                 mousewheel True
                 draggable True
@@ -106,15 +105,12 @@ screen dialogue_panel(who, what, is_nyra=False, portrait=None, on_dismiss=None, 
                     id "what"
                     xpos 0
                     ypos 0
-                    xsize ((1555 if who is not None else 1830) - skip_clearance)
+                    xsize (1555 if who is not None else 1830)
                     size (66 if on_dismiss else gui.text_size)
                     color "#FFF1C1"
 
             if show_controls:
                 use dialogue_quick_controls(touch_layout)
-
-    if show_controls:
-        use dialogue_skip_button()
 
 
 screen dialogue_quick_controls(touch):
@@ -124,39 +120,50 @@ screen dialogue_quick_controls(touch):
         ("quick_save", _("Быстро сохранить"), _("Б.Сохр"), QuickSave(message=_("Сохранено"))),
     )
 
+    $ side = 100 if touch else 78
     hbox:
+        id "dialogue_control_row"
         xalign 0.5
         ycenter 57
         spacing (14 if touch else 8)
         for icon, title, short_title, button_action in actions:
-            use dialogue_quick_button(icon, title, short_title, button_action, 100 if touch else 78)
+            use dialogue_quick_button(icon, title, short_title, button_action, side)
+        if _skipping and not battle_screen_visible():
+            null width (30 if touch else 20)
+            use dialogue_skip_control(side)
 
 
 screen dialogue_skip_button():
-    # Respect the same scoped lock as Ctrl, Tab and both Skip actions.
     if _skipping and not battle_screen_visible():
         $ touch = renpy.variant("touch")
-        $ button_size = 128 if touch else 104
         fixed:
             id "dialogue_skip_position"
             align (1.0, 1.0)
             offset ((-96, -80) if touch else (-56, -52))
-            xysize (button_size, button_size)
-            use dialogue_quick_button("skip", _("Пропуск"), _("Пропуск"), Skip(), button_size,
-                alternate_action=Skip(fast=True, confirm=True))
+            xysize ((128, 128) if touch else (104, 104))
+            use dialogue_skip_control(128 if touch else 104)
+
+
+screen dialogue_skip_control(side):
+    use dialogue_quick_button("skip", _("Пропуск"), _("Пропуск"), Skip(), side,
+        alternate_action=Skip(fast=True, confirm=True))
 
 
 screen dialogue_quick_button(icon, title, short_title, button_action, button_size, alternate_action=None):
     $ path = "images/ui/dialogue/" + icon + ".webp"
     button:
         id ("dialogue_quick_" + icon)
-        style "inventory_action_button"
+        style "academy_square"
         xysize (button_size, button_size)
-        padding (4, 4)
+        padding (0, 0)
         alt title
         action button_action
         alternate alternate_action
-        add Transform(game_art(path), xysize=(button_size - 20, button_size - 20), fit="contain") align (0.5, 0.5)
+        if icon == "skip":
+            # Centre the visible arrows, excluding the asymmetric glow margins.
+            add Transform(Crop((245, 30, 992, 992), game_art(path)), xysize=(button_size - 16, button_size - 16)) align (.5, .5)
+        else:
+            add Transform(game_art(path), xysize=(button_size - 20, button_size - 20), fit="contain") align (.5, .5)
 
 
 style dialogue_quick_label:
