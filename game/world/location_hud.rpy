@@ -65,6 +65,8 @@ init python:
             if academy_lunch_is_open():
                 activities.append(("academy_lunch_wait", _("Дождаться занятия"), Jump("academy_cafeteria_wait")))
         elif location == "library":
+            if quest_status("academy_library_dust") == "completed" or "library" in world_state["unlocked_locations"]:
+                activities.append(("reading_room", _("Читальный зал"), Jump("reading_room")))
             if quest_status("academy_library_dust") == "accepted":
                 activities.append(("library_dust", _("Протереть полки"), Jump("academy_library_clean")))
         elif location == "academy_guild":

@@ -21,7 +21,7 @@ init python:
             shelf_rows[book] = row
 
     def shelf_study(key):
-        if key not in shelf_order or key in shelf_read or not energy_spend(1):
+        if (key not in shelf_order and key not in library_volumes) or key in shelf_read or not energy_spend(1):
             return
         shelf_read.append(key)
         xp,points = gain_player_exp(24 if key=="steps" else 10)
@@ -107,10 +107,10 @@ screen dorm_books():
                                     padding (4,4)
                                     selected (shelf_row(key)==row)
                                     action Function(shelf_place,key,row)
-                            textbutton (_("Прочитано") if key in shelf_read else _("Читать")):
+                            textbutton (_("Перечитать") if key in shelf_read else _("Читать")):
                                 id ("shelf_read_"+key)
                                 style "modal_action_button"
                                 xysize (274,92)
                                 text_size 31
-                                sensitive (key not in shelf_read and energy_can_spend())
-                                action Function(shelf_study,key)
+                                sensitive (key in shelf_read or energy_can_spend())
+                                action [Function(shelf_study,key), Show("open_volume",volume=key)]
