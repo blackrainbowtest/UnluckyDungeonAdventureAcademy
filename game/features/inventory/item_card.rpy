@@ -39,7 +39,7 @@ transform card_enter:
         alpha 0.0 yoffset 18
         easeout .16 alpha 1.0 yoffset 0
 
-screen item_card(key, wide, piece=None, instance=None, baseline=None, hero="nyra", protect=False, quote=None):
+screen item_card(key, wide, piece=None, instance=None, baseline=None, hero="nyra", protect=False, quote=None, framed=True):
     $ row = item_database[key]
     $ rarity_name, rim = item_rarity(key)
     $ info = gear_data(piece) if equipment_is_unit(piece) else instance
@@ -49,8 +49,8 @@ screen item_card(key, wide, piece=None, instance=None, baseline=None, hero="nyra
     frame:
         at card_enter
         xsize wide
-        background Solid(rim)
-        padding (4,4)
+        background Solid(rim if framed else "#151320")
+        padding ((4,4) if framed else (0,0))
         frame:
             background Solid("#151320")
             padding (28,23)
@@ -148,6 +148,22 @@ screen item_card(key, wide, piece=None, instance=None, baseline=None, hero="nyra
                         add "images/ui/treasure/coin.svg" xysize (39,39) yalign .5
                         text str(worth) size (font_px+2) bold True color "#FFE3A0" yalign .5
 
+screen comparison_column(piece, hero, heading, baseline=None):
+    vbox:
+        xsize 1000
+        spacing 16
+        text heading size 39 color "#F1D098"
+        frame:
+            xysize (1000,980)
+            padding (4,4)
+            background Solid(item_rarity(piece[0])[1])
+            fixed:
+                add Solid("#151320")
+                viewport:
+                    draggable True
+                    mousewheel True
+                    use item_card(piece[0],992,piece,hero=hero,baseline=baseline,protect=True,framed=False)
+
 screen item_inspection(key, piece=None, other=None, hero="nyra"):
     modal True
     zorder 299
@@ -157,21 +173,17 @@ screen item_inspection(key, piece=None, other=None, hero="nyra"):
         yfill True
         background Solid("#0C0916")
         action Hide("item_inspection")
-    viewport:
-        align (.5,.55)
-        xysize (2030 if other else 1000,1100)
-        draggable True
-        mousewheel True
+    if other:
         hbox:
+            align (.5,.5)
             spacing 30
-            if other:
-                vbox:
-                    spacing 16
-                    text _("Экипировано") size 39 color "#F1D098"
-                    use item_card(other[0],1000,other,hero=hero,protect=True)
-            vbox:
-                spacing 16
-                if other:
-                    text _("Выбрано  •  разница в скобках") size 39 color "#F1D098"
-                use item_card(key,1000,piece,baseline=other,hero=hero,protect=bool(piece))
+            use comparison_column(other,hero,_("Экипировано"))
+            use comparison_column(piece,hero,_("Выбрано  •  разница в скобках"),other)
+    else:
+        viewport:
+            align (.5,.55)
+            xysize (1000,1100)
+            draggable True
+            mousewheel True
+            use item_card(key,1000,piece,hero=hero,protect=bool(piece))
     textbutton "×" style "modal_close_button" align (.96,.06) action Hide("item_inspection")

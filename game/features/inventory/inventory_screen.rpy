@@ -383,7 +383,8 @@ screen inventory_slot(stack, show_drag_handle=True, show_amount=True, slot_size=
         $ icon_size = slot_size * 135 // inventory_slot_size
         add Transform(icon, xysize=(icon_size, icon_size), fit="contain") align (0.5, 0.5)
 
-        if show_amount:
+        $ worn_owner = equipment_wearer(stack)
+        if show_amount and not worn_owner:
             $ slot_amount = amount_label or ("{}/{}".format(inventory_tool_uses(stack), item["uses"]) if item.get("uses") else str(amount))
             text slot_amount:
                 align (1.0, 1.0)
@@ -398,13 +399,19 @@ screen inventory_slot(stack, show_drag_handle=True, show_amount=True, slot_size=
         if show_drag_handle:
             $ drag_icon = inventory_art + "drag_handle.webp"
             add Transform(game_art(drag_icon), xysize=(handle_size, handle_size))
-        if equipment_is_worn(stack):
-            text _("Экипировано"):
+        if worn_owner:
+            $ badge = max(40,slot_size*2//5)
+            $ portrait = character_portrait(worn_owner) or squad_sprite(worn_owner)
+            frame:
                 id ("inventory_equipped_" + str(stack[2]))
-                pos (10, handle_size + 3 if show_drag_handle else 10)
-                size 22
-                color "#FFE4A3"
-                outlines [(2, "#21152B", 0, 0)]
+                align (1.,1.)
+                offset (-6,-6)
+                xysize (badge,badge)
+                padding (3,3)
+                background Solid("#FFDB88")
+                fixed:
+                    add Solid("#24172F")
+                    add Transform(portrait,xysize=(badge-6,badge-6),fit="contain") align (.5,.5)
 
 style nyra_inventory_scrollbar is vscrollbar:
     base_bar Frame(inventory_art + "scrollbar_track.webp", 8, 15)
