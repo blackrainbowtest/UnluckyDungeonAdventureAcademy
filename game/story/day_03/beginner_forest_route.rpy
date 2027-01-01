@@ -8,23 +8,44 @@ image forest_bus_exterior = day01_background("forest_bus_exterior", _("Оста�
 default momo_forest_compass_seen = False
 default guild_gate_tutorial = False
 
-screen forest_replacement(guest="aurelia"):
+screen forest_replacement(guest="aurelia", forest=False):
     modal True
-    frame:
-        align (0.5, 0.5)
-        padding (32, 28)
-        background Solid("#241732")
-        vbox:
-            spacing 12
+    zorder 175
+    $ cancel = Return(False)
+    use nyra_player_panel(_("Кто временно уступит место?"), _("Вернуться"), cancel, (1840, 1040)):
+        frame:
+            pos (100, 175)
+            xysize (1640, 200)
+            padding (30, 16)
+            background modal_surface("#29163F", "#C69A60", "#FCE2A1")
             hbox:
-                spacing 18
-                add character_portrait(guest) xysize (108,108) fit "contain"
-                text (renpy.translate_string(_("Сюжетный союзник · {}")).format(character_name(guest))) yalign .5 size 36 color "#FFD992"
-            text _("Кто временно уступит место?") size 32
-            text _("После боя вернётся обычный состав.") size 25
+                spacing 30
+                add Transform(game_art(character_portrait(guest)), xysize=(164,164), fit="contain")
+                vbox:
+                    yalign .5
+                    spacing 12
+                    text renpy.translate_string(_("Сюжетный союзник · {}")).format(character_name(guest)) size 42 bold True color "#FFE0A2"
+                    text (_("После вылазки в лес вернётся обычный состав.") if forest else _("После боя вернётся обычный состав.")) size 34 color "#F4DEFF" xmaximum 1330
+        grid 2 2:
+            pos (100, 405)
+            spacing 24
             for index, member in enumerate(squad_members):
-                textbutton squad_display_name(member) style "modal_primary_button" xsize 720 action Return(index)
-            textbutton _("Вернуться") style "modal_action_button" xsize 720 action Return(None)
+                button:
+                    id ("guest_slot_" + str(index))
+                    style "modal_action_button"
+                    xysize (808, 182)
+                    padding (44, 16)
+                    action Return(index)
+                    hbox:
+                        spacing 22
+                        yalign .5
+                        add Transform(game_art(character_portrait(member)), xysize=(142,142), fit="contain")
+                        vbox:
+                            yalign .5
+                            spacing 6
+                            text squad_display_name(member) size 38 bold True color "#FFF1CD" xmaximum 550
+                            text renpy.translate_string(squad_roles[member][0]) size 30 color "#DED4FF" xmaximum 550
+        textbutton _("Вернуться") id "guest_cancel" style "modal_action_button" xsize 590 xalign .5 ypos 820 action cancel
 
 label guild_gate_departure:
     if world_state["current_location"] != "main_gate" or not guild_registered:
@@ -123,8 +144,8 @@ label beginner_forest_departure:
         jump academy_location
     $ forest_guest_roster = squad_guest_roster("aurelia")
     if forest_guest_roster is None:
-        call screen forest_replacement
-        if _return is None:
+        call screen forest_replacement(forest=True)
+        if _return is False:
             jump academy_location
         $ forest_guest_roster = squad_guest_roster("aurelia", _return)
     if not pay_expedition(field=True):
