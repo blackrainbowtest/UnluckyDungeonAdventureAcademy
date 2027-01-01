@@ -601,6 +601,7 @@ screen material_routes(material):
             draggable True
             mousewheel True
             scrollbars "vertical"
+            vscrollbar_unscrollable "hide"
             vbox:
                 spacing 20
                 if any(material in pool for pool in forge_chest_materials.values()):
@@ -608,5 +609,5 @@ screen material_routes(material):
                 for enemy, pool in dungeon_material_groups.items():
                     if material in pool and enemy in dungeon_enemies:
                         text encyclopedia_name(enemy) size 39 color "#ffdb86"
-                        use field_guide(enemy)
+                        use field_guide(enemy, width=1580)
                 text _("Если нужного материала нет в добыче, проверь закупку в кузне.") size 30

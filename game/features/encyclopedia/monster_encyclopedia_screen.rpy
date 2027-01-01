@@ -30,7 +30,7 @@ screen monster_encyclopedia():
                 textbutton _("К списку"):
                     id "encyclopedia_back"
                     style "modal_action_button"
-                    ysize 100
+                    xysize (330, 100)
                     action back_to_catalog
 
             textbutton "×":
