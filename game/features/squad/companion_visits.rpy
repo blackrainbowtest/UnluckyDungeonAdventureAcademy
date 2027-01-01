@@ -8,14 +8,12 @@ init python:
         return companion_plans.get(key) == calendar_elapsed_days()
 
     def companion_day_off():
-        global squad_members
         if not companion_plans or not squad_editable():
             return
         today = calendar_elapsed_days()
         for key, date in list(companion_plans.items()):
             if today == date and key in squad_members:
-                # Keep their equipment. A temporary replacement may use the empty slot.
-                squad_members = tuple(None if member == key else member for member in squad_members)
+                squad_update_roster(None if member == key else member for member in squad_members)
                 renpy.notify(character_short_name(key) + _(" сегодня по делам. В отряд можно взять замену."))
             elif today > date:
                 del companion_plans[key]

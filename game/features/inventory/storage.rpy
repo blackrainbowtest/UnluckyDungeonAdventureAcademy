@@ -59,6 +59,8 @@ init python:
             return
         slots[:] = draft
         bedroom_stacks.pop(i)
+        if equipment_is_unit(stack):
+            squad_offer_drop(stack[2])
         renpy.hide_screen("storage_details")
         renpy.retain_after_load()
 

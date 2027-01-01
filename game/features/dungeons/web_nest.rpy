@@ -18,8 +18,6 @@ init python:
             received = bool(data and inventory_add(key,instance=data))
         else:
             received = inventory_add(key)
-        if received and key in nyra_equipment_items:
-            squad_offer_drop(equipment_serial)
         return received
 
     def web_collect():
