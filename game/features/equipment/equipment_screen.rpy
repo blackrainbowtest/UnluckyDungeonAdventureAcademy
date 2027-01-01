@@ -30,7 +30,7 @@ init python:
                 "cloak":(0,226,268),"body":(0,256,154),"bag":(-78,401,90),
                 "legs":(0,560,210),"feet":(0,813,228),"hands":(0,394,292),
                 "main_hand":(-112,430,80),"off_hand":(112,430,80),
-                "ring_left":(113,453,56),"ring_right":(-113,453,56)}[slot]
+                "ring_left":(-113,424,56),"ring_right":(113,424,56)}[slot]
 
     def equipment_connection(x, y, active):
         dx, dy = x - 585, y - 450
