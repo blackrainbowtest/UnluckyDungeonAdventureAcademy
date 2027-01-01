@@ -77,7 +77,7 @@ label room_conversation(who):
     if not room_can_chat(who):
         return False
     $ room_rows = room_faculty_topics[who] if who in room_faculty_topics else social_topics[who]
-    $ room_index = renpy.display_menu([(renpy.translate_string(room_rows[i][0]),i) for i in room_topic_indices(who)] + [(_("Назад"), None)])
+    $ room_index = renpy.display_menu([(renpy.translate_string(room_rows[i][0]),i) for i in reversed(room_topic_indices(who))] + [(_("Назад"), None)])
     if room_index is None:
         return False
     $ room_line = room_rows[room_index]

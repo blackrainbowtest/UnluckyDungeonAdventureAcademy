@@ -47,7 +47,13 @@ label aurelia_night_talk:
         aurelia "Кто-то краснеет, кто-то злится. А ты задала вопрос. Мне уже интересно, каким будет следующий." id aurelia_night_talk_f688298d
         $ aurelia_night_seen = True
     else:
-        $ aurelia_line = aurelia_night_lines[aurelia_night_talk_count % len(aurelia_night_lines)]
-        aurelia "[aurelia_line!t]"
+        if aurelia_night_talk_count % 2:
+            $ aurelia_line = after_cycle("aurelia_night", aurelia_night_lines)
+            aurelia "[aurelia_line!t]"
+        else:
+            $ evening_exchange = after_cycle("aurelia_evening", aurelia_evening_exchanges)
+            aurelia "[evening_exchange[0]!t]"
+            nyra "[evening_exchange[1]!t]"
+            aurelia "[evening_exchange[2]!t]"
         $ aurelia_night_talk_count += 1
     return

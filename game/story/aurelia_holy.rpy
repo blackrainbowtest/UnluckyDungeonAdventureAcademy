@@ -26,28 +26,35 @@ label aurelia_holy_arrival:
 label aurelia_holy_topics:
     show aurelia listening
     menu:
-        "Расскажи о Священном Свете":
+        "Как прошёл твой день?":
+            call aurelia_small_talk from aurelia_ask_about_day
+        "Расскажи о Священном Свете" if "aurelia0" not in personal_stories_heard:
+            $ personal_stories_heard.add("aurelia0")
             show aurelia devout
             aurelia "Каждое утро я прошу Свет подсказать, кому сегодня нужна помощь. Иногда ответ приходит ещё до конца молитвы. Обычно он стучит в дверь и просит одолжить полотенце." id aurelia_holy_topics_df71f082
             nyra "А ты одалживаешь?"
             aurelia "Держу два чистых у двери. Свет ведь может послать сразу двоих." id aurelia_holy_topics_796b44db
 
-        "Почему монстры злые?":
+        "Почему монстры злые?" if "aurelia1" not in personal_stories_heard:
+            $ personal_stories_heard.add("aurelia1")
             nyra "Если крыса бросается на меня от голода, почему ты называешь её злой?"
             show aurelia thinking
             aurelia "Я бы назвала её голодной. А если бы она вцепилась тебе в сапог, я бы сначала помогла, а потом уже подбирала слово." id aurelia_holy_topics_51e05bb4
 
-        "Почему ты веришь только в Свет?" if world_state["current_location"] == "library":
+        "Почему ты веришь только в Свет?" if world_state["current_location"] == "library" and "aurelia2" not in personal_stories_heard:
+            $ personal_stories_heard.add("aurelia2")
             show aurelia praying
             aurelia "В храме меня учили верить, что Свет один. Но если человек другой веры накормил голодного, я спрошу у него рецепт, а потом могу и о вере поговорить." id aurelia_holy_topics_00eed068
 
-        "Почему тебя называют Святой?" if world_state["current_location"] == "dormitory_5_lounge":
+        "Почему тебя называют Святой?" if world_state["current_location"] == "dormitory_5_lounge" and "aurelia3" not in personal_stories_heard:
+            $ personal_stories_heard.add("aurelia3")
             show aurelia confused
             aurelia "В храме объявили об этом так торжественно, что я неделю не решалась сказать, что потеряла ключ от кладовки." id aurelia_holy_topics_366f9cbb
             show aurelia warm_smile
             aurelia "С тех пор прошу звать меня по имени. Особенно когда нужно попросить помощи." id aurelia_holy_topics_3ec15765
 
-        "Поговорить о стирке" if world_state["current_location"] == "dormitory_5_laundry":
+        "Поговорить о стирке" if world_state["current_location"] == "dormitory_5_laundry" and "aurelia4" not in personal_stories_heard:
+            $ personal_stories_heard.add("aurelia4")
             show aurelia talking
             aurelia "Я попросила Свет указать, куда делся второй носок. Потом проверила рукав. В следующий раз начну с рукава." id aurelia_holy_topics_5b72359b
 
