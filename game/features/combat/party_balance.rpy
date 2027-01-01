@@ -1,5 +1,5 @@
 # Calibration uses ordinary weapon + armour equivalents. Never roll equipment in a forecast.
-define encounter_balance = dict(ally=35, hero=10, cap=90, ally_cap=125, offense=65)
+define encounter_balance = dict(ally=18, hero=4, cap=45, ally_cap=125, offense=65)
 
 init python:
     def encounter_reference(owner, level, tier):

@@ -7,7 +7,7 @@ init python:
 
     def chapter_auto_battle(fight):
         initial = sum(u["hp"] for u in fight.living("ally"))
-        for turn in range(120):
+        for turn in range(240):
             actor = fight.units[fight.actor]
             if actor["side"] == "ally":
                 fight.prepare_actor()
@@ -69,3 +69,25 @@ testcase chapter_cave_sweep:
                 clears = sum([chapter_sweep(rooms,roster,difficulty) for rooms in maps])
                 print("CaveSweep difficulty=%d party=%d clears=%d/10" % (difficulty,1+len(roster),clears))
     run SetField(_test, "timeout", original_timeout)
+
+testcase chapter_boss_growth:
+    python:
+        original_timeout = _test.timeout
+    run SetField(_test,"timeout",90)
+    python:
+        party = ("momo","aurelia")
+        for level in (5,9,12,15):
+            target_xp = player_exp_for_level(level)
+            gain_player_exp(target_xp-player["exp"])
+            for owner in party:
+                companion_gain((owner,),target_xp-companion_progress[owner]["exp"])
+            assert all([member_level(k)==level for k in party])
+            for foe in ("stone_guardian","forest_queen","vishap"):
+                difficulty = 2 if foe=="vishap" else 1
+                wins = 0
+                for attempt in range(5):
+                    fight = SquadCombat(foe,None,difficulty,None,(),roster=party)
+                    fight.background_kind = "boss_room"
+                    wins += chapter_auto_battle(fight)[0]=="victory"
+                print("ChapterGrowth level=%d enemy=%s wins=%d/5" % (level,foe,wins))
+    run SetField(_test,"timeout",original_timeout)

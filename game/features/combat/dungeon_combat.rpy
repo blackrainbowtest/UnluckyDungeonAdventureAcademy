@@ -107,25 +107,29 @@ init 1 python hide:
 init python:
     def dungeon_enemy_stats(enemy_id, difficulty=1, route_risk=None, roster=None, hp_rate=None):
         enemy = dungeon_enemies[enemy_id].copy()
-        base_level = enemy["level"]
+        base_level = chapter_enemy_level(enemy_id, enemy)
         level = player.get("level", 1)
-        enemy["level"] += max(0, 2 * (level - base_level) // 3)
-        if route_risk is not None:
-            enemy["level"] = max(base_level, level + difficulty - 2, difficulty + 1) + route_risk
-        elif difficulty == 3:
-            enemy["level"] = max(enemy["level"], level + 1)
+        # One level per three gained by Nyra, with a hard ceiling per tier.
+        bonus = min(2, max(0, level-base_level)//3)
+        enemy["level"] = base_level + bonus + max(0,difficulty-1) + (route_risk or 0)
+        if training_run is not None:
+            enemy["level"] = base_level
         if difficulty == 3 and enemy_id in dungeon_hard_spellbooks:
             enemy["mp"], enemy["spells"] = dungeon_hard_spellbooks[enemy_id]
         enemy["xp"] = encounter_reward(enemy.get("xp", training_victory_xp), enemy["level"], base_level)
         enemy["gold"] = encounter_reward(enemy.get("gold", training_gold_range[0]), enemy["level"], base_level)
         for field,bonus in (("xp","experience_bonus"),("gold","gold_bonus")):
             enemy[field] = round(enemy[field]*(1+equipment_bonus(bonus)/100.))
-        enemy_apply_growth(enemy_id,enemy,base_level,difficulty,route_risk or 0)
+        # Only part of the new level gap adds HP before tier multipliers.
+        original_hp = enemy["hp"]
+        enemy_apply_growth(enemy_id,enemy,dungeon_enemies[enemy_id]["level"],difficulty,route_risk or 0)
+        if base_level > dungeon_enemies[enemy_id]["level"]:
+            enemy["hp"] = original_hp + (enemy["hp"]-original_hp) // 3
         if roster is None:
             roster = squad_members
             if training_run is None and enemy_id != "vishap":
                 hp_rate = encounter_hp_rate(roster,difficulty)
-        return adapt_enemy(enemy, roster, hp_rate)
+        return chapter_enemy_power(enemy_id, adapt_enemy(enemy, roster, hp_rate))
 
     def dungeon_enemy_damage(enemy, bypass=False, charged=False):
         if bypass:

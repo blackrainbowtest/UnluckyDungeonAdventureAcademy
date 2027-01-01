@@ -40,7 +40,7 @@ init python:
             for ally in battle.living("ally"):
                 if mark!=1 and ally["cell"][0]!=mark-6:
                     continue
-                power = 9+phase*3
+                power = battle.stat(unit,"atk") * (45 + phase*10) // 100
                 if ally["guard"] or (mark==1 and "hound" in helps) or (mark!=1 and "proof" in helps):
                     power //= 2
                 total += battle.receive_hit(unit,ally,power,"fire" if mark==1 else "physical")

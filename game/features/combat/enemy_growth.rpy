@@ -55,7 +55,7 @@ init python:
             bonuses = gear_totals(equipment_loadout(owner))
             total += sum(power_cost(k, n) for k,n in bonuses.items()
                          if n > 0 and k not in field_affixes and k not in ("slots", "control_percent", "web_ward"))
-        return min(15, total // (40 * len(members)))
+        return min(4, total // (100 * len(members)))
 
     def adapt_enemy(enemy, roster, hp_rate=None):
         run = starter_cave_run or training_run
@@ -63,7 +63,7 @@ init python:
         if training_run is None:
             if hp_rate is None:
                 party = len({member for member in roster if member and member != "nyra"})
-                enemy["hp"] = (enemy["hp"]*(150+20*party)+99)//100
+                enemy["hp"] = (enemy["hp"]*(150+10*party)+99)//100
             else:
                 solo = (enemy["hp"]*3+1)//2
                 enemy["hp"] = (solo*hp_rate+9999)//10000
@@ -73,4 +73,41 @@ init python:
         for key in ("hp", "attack", "magic_attack", "charged_attack"):
             if key in enemy:
                 enemy[key] += enemy[key] * pressure // (100 if key == "hp" else 200)
+        return enemy
+
+# Levels are encounter baselines, not requirements to enter a scene.
+define chapter_foe_levels = {
+    "stone_guardian": 5, "silk_spider": 7, "venom_spider": 7, "forest_queen": 9,
+    "blacktail_scout": 10, "blacktail_assassin": 11, "blacktail_heavy": 12,
+    "shade_hound_alpha": 12, "ghost_passenger": 12, "possessed_guard": 12,
+    "cult_leader": 13, "ghost_conductor": 13, "vishap": 15,
+}
+define chapter_elites = ("cave_mimic","ore_elemental","blacktail_heavy","shade_hound_alpha","crystal_crab")
+define chapter_power = {
+    # HP, physical attack, armor, magic attack, speed
+    "normal": (200,160,140,150,110),
+    "elite": (250,180,160,170,115),
+    "boss": (300,200,180,200,120),
+}
+
+init python:
+    def chapter_enemy_level(key, enemy):
+        if training_run is not None:
+            return enemy["level"]
+        floor = 7 if key in bus_enemy_ids else 1
+        return max(enemy["level"],chapter_foe_levels.get(key,floor))
+
+    def chapter_enemy_power(key, enemy):
+        if training_run is not None:
+            return enemy
+        boss = enemy.get("boss") or key in ("stone_guardian","basalt_construct")
+        elite = enemy.get("elite") or key in chapter_elites
+        tier = "boss" if boss else "elite" if elite else "normal"
+        hp, atk, armor, magic, speed = chapter_power[tier]
+        for stat, rate in (("hp",hp),("attack",atk),("charged_attack",atk),
+                           ("armor",armor),("magic_attack",magic),("speed",speed)):
+            if stat in enemy:
+                enemy[stat] = (enemy[stat]*rate+50)//100
+        enemy["speed"] = min(25,enemy["speed"])
+        enemy["xp"] = (enemy["xp"]*hp+50)//100
         return enemy
