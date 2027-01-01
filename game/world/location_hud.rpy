@@ -303,14 +303,8 @@ screen academy_routes():
 screen academy_timetable_panel():
     modal True
     zorder 150
-    key "game_menu" action Hide("academy_timetable_panel")
-    add "gui/overlay/confirm.png"
-    use academy_timetable(academy_current_lesson())
-    textbutton _("Закрыть"):
-        style "modal_action_button"
-        xalign 0.5
-        yalign 0.93
-        action Hide("academy_timetable_panel")
+    use nyra_player_panel(_("Расписание на неделю"), _("Закрыть"), Hide("academy_timetable_panel"), (2220,1260), close_id="timetable_close"):
+        use academy_timetable(academy_current_lesson())
 
 
 screen academy_timetable(lesson):
@@ -319,55 +313,62 @@ screen academy_timetable(lesson):
     $ next_lesson_text = renpy.translate_string(_("Ближайшее занятие: {day}, {start:02d}:00–{end:02d}:00 · {subject}"))
     $ time_headers = ["{:02d}:00–{:02d}:00".format(start, end) for start, end in academy_lesson_hours]
 
-    frame:
+    fixed:
         id "academy_timetable"
-        xalign 0.32
-        ypos 430
-        padding (32, 24)
-        background Solid("#21152BF5")
-
-        vbox:
-            spacing 16
-            text _("Расписание на неделю") size 46 color "#FFF1C1"
-
-            use academy_timetable_row([_("День недели")] + time_headers, "#E9B2FF")
-
-            for weekday, subjects in enumerate(academy_weekly_schedule):
-                $ text_color = "#FFF1C1" if weekday == today else "#E9DCEF"
-                $ day_subjects = [academy_subject_names[subject] for subject in subjects] or [_("Выходной")]
-                frame:
-                    xsize 1370
-                    padding (0, 8)
-                    background (Solid("#59345F") if weekday == today else None)
-                    use academy_timetable_row([academy_weekdays[weekday]] + day_subjects, text_color, weekday == today)
-
-            text academy_classroom_status(lesson) id "academy_classroom_status" size 36 color "#FFF1C1"
+        pos (90,174)
+        xysize (2040,1010)
+        frame:
+            xysize (2040,100)
+            background modal_surface("#332050","#AC8052","#583458")
+            padding (32,0)
             text next_lesson_text.format(
                 day=renpy.translate_string(academy_weekdays[next_day]),
                 start=next_start, end=next_end,
                 subject=renpy.translate_string(academy_subject_names[next_subject])
-            ) xmaximum 1370 size 32 color "#E9DCEF"
-            $ break_times = renpy.translate_string(_("{0:02d}:00–{1:02d}:00 · короткая перемена     {2:02d}:00–{3:02d}:00 · обеденная перемена     С {4:02d}:00 · свободное время"))
-            text break_times.format(
-                academy_lesson_hours[0][1], academy_lesson_hours[1][0],
-                academy_lesson_hours[1][1], academy_lesson_hours[2][0],
-                academy_lesson_hours[2][1]
-            ):
-                xmaximum 1370
-                size 25
-                color "#E9DCEF"
+            ) id "timetable_next" align (.5,.5) size 40 bold True color "#FFDF97"
+
+        vbox:
+            ypos 126
+            use academy_timetable_row([_("День недели")] + time_headers, "#DBBAFF")
+            for weekday, subjects in enumerate(academy_weekly_schedule):
+                $ current = weekday == today
+                $ day_subjects = [academy_subject_names[key] for key in subjects] or [_("Выходной")]
+                $ next_column = 1 + academy_lesson_hours.index((next_start,next_end)) if weekday == next_day else None
+                add Solid("#70517C") xysize (2040,2)
+                fixed:
+                    xysize (2040,84)
+                    if current:
+                        add Solid("#56305D")
+                        add Solid("#FFD383") xysize (8,84)
+                    elif weekday % 2:
+                        add Solid("#FFFFFF09")
+                    use academy_timetable_row([academy_weekdays[weekday]] + day_subjects, "#FFE6AC" if current else "#F1E7FF", current, next_column)
+            add Solid("#A67D54") xysize (2040,3)
+
+        text renpy.translate_string(academy_classroom_status(lesson)) id "academy_classroom_status" xalign .5 ypos 855 size 39 color "#FFE2A5"
+        $ break_times = renpy.translate_string(_("{0:02d}:00–{1:02d}:00 · короткая перемена     {2:02d}:00–{3:02d}:00 · обеденная перемена     С {4:02d}:00 · свободное время"))
+        text break_times.format(
+            academy_lesson_hours[0][1], academy_lesson_hours[1][0],
+            academy_lesson_hours[1][1], academy_lesson_hours[2][0],
+            academy_lesson_hours[2][1]
+        ) xalign .5 ypos 940 xmaximum 2020 text_align .5 size 31 color "#D9C6EF"
 
 
-screen academy_timetable_row(cells, text_color, current_day=False):
+screen academy_timetable_row(cells, text_color, current_day=False, next_column=None):
     hbox:
         for index, cell in enumerate(cells):
             fixed:
-                xysize ((290 if index == 0 else 360), 42)
+                xysize ((390 if index == 0 else 1650 if len(cells)==2 else 550),84)
+                if index == next_column:
+                    add Solid("#FFCF7629")
+                    add Solid("#FFCE78") xysize (550,4) yalign 1.
+                if index:
+                    add Solid("#85669299") xysize (2,84)
                 text renpy.translate_string(cell):
-                    yalign 0.5
-                    size 32
-                    color text_color
-                    bold (current_day and index == 0)
+                    align (.5,.5)
+                    size 34
+                    color ("#FFD180" if index==next_column else text_color)
+                    bold (current_day or index==next_column)
 
 
 style academy_activity_button is button:
