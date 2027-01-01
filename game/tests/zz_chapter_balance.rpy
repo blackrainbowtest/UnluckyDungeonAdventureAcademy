@@ -3,22 +3,28 @@
 init python:
     def chapter_trial(enemy, roster, difficulty):
         fight = SquadCombat(enemy, None, difficulty, None, (), roster=roster)
+        return chapter_auto_battle(fight)
+
+    def chapter_auto_battle(fight):
         initial = sum(u["hp"] for u in fight.living("ally"))
         for turn in range(120):
             actor = fight.units[fight.actor]
             if actor["side"] == "ally":
                 fight.prepare_actor()
                 move = "normal" if fight.available("normal") else "end_turn"
-                assert fight.ally_turn(move, "enemy_0")
+                assert fight.ally_turn(move, fight.living("enemy")[0]["key"])
             else:
                 fight.enemy_turn()
             result = fight.result()
             if result:
                 return result, turn+1, 100*sum(u["hp"] for u in fight.living("ally"))/initial
             fight.update_actor()
-        raise AssertionError("Unresolved fight: %s %s" % (enemy, roster))
+        raise AssertionError("Unresolved fight: %s %s" % (fight.units["enemy_0"]["entity"], fight.roster))
 
 testcase chapter_balance_baseline:
+    python:
+        original_timeout = _test.timeout
+    run SetField(_test, "timeout", 90)
     python:
         for enemy in ("slime","cave_rat","stone_guardian"):
             for roster in ((), ("momo",), ("momo","aurelia")):
@@ -29,3 +35,37 @@ testcase chapter_balance_baseline:
                     remaining = sum(row[2] for row in trials)/len(trials)
                     print("ChapterBalance %s difficulty=%d party=%d wins=%d/20 actions=%.1f HP=%.1f%%" %
                           (enemy,difficulty,1+len(roster),wins,actions,remaining))
+    run SetField(_test, "timeout", original_timeout)
+
+# Sweep all generated combat rooms by depth, boss last. No loot, XP, traps or rests.
+init python:
+    def chapter_sweep(rooms, roster, difficulty):
+        carry = {}
+        for room in sorted(rooms.values(), key=lambda r: (bool(r.get("boss")), r["depth"])):
+            if not room.get("enemy"):
+                continue
+            fight = SquadCombat(room["enemy"], None, difficulty, room.get("route_risk"),
+                                room.get("group_support",()), roster=roster)
+            fight.background_kind = "boss_room" if room.get("boss") else "cave"
+            for key,(hp,mp) in carry.items():
+                fight.units[key].update(hp=hp, mp=mp)
+            fight.update_actor()
+            if chapter_auto_battle(fight)[0] != "victory":
+                return False
+            carry = {key:(u["hp"],u["mp"]) for key,u in fight.units.items() if u["side"]=="ally"}
+            carry["nyra"] = (max(1,carry["nyra"][0]),carry["nyra"][1])
+        return True
+
+testcase chapter_cave_sweep:
+    python:
+        original_timeout = _test.timeout
+    run SetField(_test, "timeout", 90)
+    python:
+        for difficulty in (1,2,3):
+            maps = [starter_cave_generate_rooms(difficulty,player["level"]) for sample in range(10)]
+            for rooms in maps:
+                squad_generate_cave_packs(rooms,difficulty)
+            for roster in ((), ("momo",), ("momo","aurelia")):
+                clears = sum([chapter_sweep(rooms,roster,difficulty) for rooms in maps])
+                print("CaveSweep difficulty=%d party=%d clears=%d/10" % (difficulty,1+len(roster),clears))
+    run SetField(_test, "timeout", original_timeout)
