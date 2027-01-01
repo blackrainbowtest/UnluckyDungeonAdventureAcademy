@@ -265,9 +265,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                         spacing (20 if touch else 16)
                         if selected_stack:
                             $ item_id = selected_stack[0]
-                            use inventory_item_details(item_id, 48 if touch else 38, 36 if touch else 30, inventory_food_quality(selected_stack))
-                            if (item_id in tonic_items or item_id in ("health_potion","mana_potion","energy_drink")) and len(selected_stack)>2:
-                                text alchemy_caption(selected_stack[2],item_id) size 28 color "#91F5DE"
+                            use item_card(item_id,details_width-144,selected_stack,protect=manageable)
                             if equipment_is_unit(selected_stack):
                                 $ worn_by = equipment_wearer(selected_stack)
                                 if worn_by:
@@ -275,7 +273,6 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                                         spacing 18
                                         add Transform(character_portrait(worn_by), xysize=(86,86), fit="contain")
                                         text squad_display_name(worn_by) yalign .5 color "#FFD992" size 34
-                                use equipment_item_attributes(selected_stack)
                             elif item.get("uses"):
                                 $ uses = inventory_tool_uses(selected_stack)
                                 $ maximum = item["uses"]

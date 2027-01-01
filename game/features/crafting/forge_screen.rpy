@@ -428,9 +428,7 @@ screen forge_result(message, chance, repair=False):
                 text message size 40 color "#FFF1C1"
                 if craft_result:
                     use kitchen_item_picture(craft_result["template_id"],130)
-                    $ rarity = equipment_rarity_labels[craft_result["rarity"]]
-                    text renpy.translate_string(rarity[0]) color rarity[1] size 33
-                    use gear_offer(craft_result)
+                    use item_card(craft_result["template_id"],1260,instance=craft_result)
                 else:
                     text _("Качество [chance]%") size 34
         textbutton _("Продолжить") align (0.5, 0.91) style "modal_primary_button" xsize 640 action Return(False) id "forge_result_close"

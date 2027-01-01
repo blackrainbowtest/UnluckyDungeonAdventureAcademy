@@ -57,35 +57,39 @@ init python:
         values = {"common": 3, "uncommon": 4, "rare": 6, "epic": 10, "legendary": 16}
         return academy_shop_base_prices.get(item_id, item.get("value", values.get(item.get("rarity"), 3)))
 
-    def academy_shop_sale_offer(item_id):
+    def card_sale_value(item_id,stack):
         if item_id in kitchen_scroll_items and not duplicate_recipe(item_id):
             return None
         item = item_database[item_id]
         if item["type"] in ("key", "quest") or not item.get("tradeable", True) or not item.get("sellable", True):
             return None
         value = resource_vp(item_id)
+        if equipment_is_unit(stack):
+            data = gear_data(stack)
+            if data.get("bound") or data.get("quest_locked") or item.get("bound"):
+                return None
+            condition, maximum = equipment_durability(stack), equipment_max_durability(stack)
+        elif item.get("uses"):
+            condition, maximum = inventory_tool_uses(stack), item["uses"]
+        elif item_id in kitchen_recipes:
+            condition, maximum = inventory_food_quality(stack), 100
+        else:
+            condition, maximum = 1, 1
+        reference = gear_data(stack)["reference_vp"] if equipment_is_unit(stack) else value
+        price = market_price(reference,condition/float(maximum),"sell")
+        if item_id in kitchen_scroll_items:
+            price = max(1, price)
+        cap = resale_limit(item_id,stack)
+        if cap is not None:
+            price = min(price,cap)
+        return price
+
+    def academy_shop_sale_offer(item_id):
         offers = []
         for index, stack in enumerate(inventory["slots"][inventory_category(item_id)]):
-            if not stack or stack[0] != item_id or equipment_is_worn(stack):
+            if not stack or stack[0] != item_id or item_protected(stack) or equipment_is_worn(stack):
                 continue
-            if equipment_is_unit(stack):
-                data = gear_data(stack)
-                if data.get("bound") or data.get("quest_locked") or item.get("bound"):
-                    continue
-                condition, maximum = equipment_durability(stack), equipment_max_durability(stack)
-            elif item.get("uses"):
-                condition, maximum = inventory_tool_uses(stack), item["uses"]
-            elif item_id in kitchen_recipes:
-                condition, maximum = inventory_food_quality(stack), 100
-            else:
-                condition, maximum = 1, 1
-            reference = gear_data(stack)["reference_vp"] if equipment_is_unit(stack) else value
-            price = market_price(reference,condition/float(maximum),"sell")
-            if item_id in kitchen_scroll_items:
-                price = max(1, price)
-            cap = resale_limit(item_id,stack)
-            if cap is not None:
-                price = min(price,cap)
+            price = card_sale_value(item_id,stack)
             if not price:
                 continue
             offers.append((price, index))

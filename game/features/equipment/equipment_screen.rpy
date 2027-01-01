@@ -214,24 +214,11 @@ screen equipment_slot_choice(sheet, width, height, owner="nyra", gear_lock=None)
                 draggable True
                 vbox:
                     spacing 9
-                    use inventory_item_details(selected[0], 36, 28)
-                    use equipment_item_attributes(selected, show_stats=False)
-                    $ before_item = equipment_modifiers(equipped) if equipped else {}
-                    $ after_item = equipment_modifiers(selected)
-                    $ compared = set(equipment_item_stats(selected)) | (set(equipment_item_stats(equipped)) if equipped else set())
+                    use item_card(selected[0],width-20,selected,baseline=equipped,hero=owner,protect=True)
                     if equipment_wearer(selected):
                         text squad_display_name(equipment_wearer(selected)) size 26 color "#FFD992"
                     if not gear_level_ok(selected,owner):
                         text _("Недостаточный уровень персонажа.") color "#FF929D" size 30
-                    for key, label in tuple(nyra_stat_labels) + equipment_stat_labels:
-                        if key in compared:
-                            $ before, after = before_item.get(key, 0), after_item.get(key, 0)
-                            hbox:
-                                spacing 16
-                                text renpy.translate_string(label) xsize 350 size 28 color "#FFF1D3"
-                                text "{:+d} → {:+d}".format(before, after) size 28 color "#E0C9EB"
-                                $ arrow, shade = gear_indicator(after-before)
-                                text arrow id ("equipment_delta_" + key) size 28 color shade
         if reason:
             text reason size 28 xmaximum width color "#FFD992"
         hbox:
@@ -243,6 +230,7 @@ screen equipment_slot_choice(sheet, width, height, owner="nyra", gear_lock=None)
                     text_size 38
                     sensitive (not gear_lock and not reason)
                     action Function(equipment_set, slot, selected[2], owner)
+                textbutton (_("Сравнить") if equipped and equipped!=selected else _("Подробнее")) style "modal_action_button" text_size 30 action Show("item_inspection",key=selected[0],piece=selected,other=equipped if equipped!=selected else None,hero=owner)
             if equipped:
                 textbutton _("Снять"):
                     id "equipment_remove"
@@ -292,7 +280,12 @@ screen gear_description(data):
             for threshold, bonuses in sorted(power_sets[data["set_id"]].items()):
                 $ line = ", ".join("{} +{}".format(renpy.translate_string(labels[k]),v) for k,v in bonuses.items())
                 text _("Предметов [threshold] · [line]") size 24 color "#C5B4DB"
-        for effect in data["effects"]:
+        use card_procs(data)
+
+screen card_procs(data):
+    vbox:
+        spacing 5
+        for effect in [e for e in data["effects"] if e["trigger"]!="passive"]:
             $ gauge = "HP" if effect["effect_id"]=="heal" else "MP"
             $ probability = round(effect["chance"]*100)
             $ gain = effect["magnitude"]

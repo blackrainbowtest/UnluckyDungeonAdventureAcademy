@@ -255,10 +255,8 @@ screen academy_shop_row(item_id, price, buying, row_width, touch, cafeteria=Fals
                     text item_name size (46 if touch else 38) color "#FFF1C1"
                     text tool_rank_name size (34 if touch else 29) color tool_color
                 else:
-                    use inventory_item_details(item_id, 46 if touch else 38, 34 if touch else 29,
-                        inventory_food_quality(sale_stack) if sale_stack else 100)
-                if equipment_is_unit(sale_stack) and gear_data(sale_stack):
-                    use gear_offer(gear_data(sale_stack))
+                    $ sale_data = market_stock[market]["rows"][item_id]["instance"] if market and buying else None
+                    use item_card(item_id,details_width,sale_stack,sale_data,quote=price)
                 if forge_vendor and not tool:
                     $ available = market_stock["morvel" if morvel else "forge"]["rows"][item_id]["left"]
                     text _("Осталось ×[available]") size 28 color "#FFD992"
@@ -266,8 +264,6 @@ screen academy_shop_row(item_id, price, buying, row_width, touch, cafeteria=Fals
                     $ entry = market_stock[market]["rows"][item_id]
                     $ available = entry["left"]
                     text _("Осталось ×[available]") size 28 color "#FFD992"
-                    if entry["instance"]:
-                        use gear_offer(entry["instance"])
                 if not tool:
                     hbox:
                         spacing 24
