@@ -63,7 +63,10 @@ screen item_card(key, wide, piece=None, instance=None, baseline=None, hero="nyra
                     if picture:
                         fixed:
                             xysize (96,96)
-                            add Solid("#292538")
+                            add CardWash(rim,96,96)
+                            if row.get("rarity") in ("legendary","mythical","unique"):
+                                for sx,sy,delay in ((4,40,.1),(70,76,.85),(28,80,1.7)):
+                                    text "✦" size 24 color rim pos (sx,sy) at card_glint(delay)
                             add Transform(picture,xysize=(90,90),fit="contain") align (.5,.5)
                     vbox:
                         xsize (inner-(106 if protect else 0)-(112 if picture else 0))
@@ -93,21 +96,22 @@ screen item_card(key, wide, piece=None, instance=None, baseline=None, hero="nyra
                                 $ val = stats.get(stat,0)
                                 $ delta = val-old.get(stat,0) if baseline else 0
                                 $ suffix = " ({:+d})".format(delta) if delta else ""
-                                $ unit = "%" if stat=="critical_chance" else ""
+                                $ unit = "%" if stat=="critical_chance" or labels[stat].endswith(", %") else ""
                                 vbox:
                                     xsize ((inner-26)//2)
-                                    text "{} {:+d}{}{}".format(renpy.translate_string(labels[stat]),val,unit,suffix) id ("equipment_delta_"+stat if baseline else "card_"+key+"_"+stat) bold True size (font_px-1) color ("#91EFAC" if delta>0 else "#FF909D" if delta<0 or val<0 else "#FAF7FF")
+                                    text "{} {:+d}{}{}".format(renpy.translate_string(labels[stat]).removesuffix(", %"),val,unit,suffix) id ("equipment_delta_"+stat if baseline else "card_"+key+"_"+stat) bold True size (font_px-1) color ("#91EFAC" if delta>0 else "#FF909D" if delta<0 or val<0 else "#FAF7FF")
                     $ condition = info["durability_current"]
                     $ maximum = info["durability_max"]
                     $ grade = info["quality_pct"]
-                    text _("Прочность [condition]/[maximum]   •   Качество [grade]%") size (font_px-3) color ("#D3CBE1" if condition else "#FF909D")
+                    hbox:
+                        spacing 30
+                        use card_meter(_("Прочность"),condition,maximum,"#FF786C" if 4*condition<=maximum else "#FFCA69",(inner-30)//2)
+                        use card_meter(_("Качество"),grade,None,"#66DCCA",(inner-30)//2)
                     $ req = max(1,info["item_level"]-max(5,min(15,gear_gap)))
                     if req>1:
                         text _("Требуется уровень [req]") size (font_px-3) color "#FFDB98"
-                    if any(e["trigger"]!="passive" for e in info["effects"]):
-                        add Solid("#494354") xysize (inner,2)
-                        text _("Особые свойства") size (font_px+4) bold True color "#95EA98"
-                        use card_procs(info)
+                    for proc in info["effects"]:
+                        use card_effect_block(proc,equipment_wearer(piece) or hero,inner)
                     $ group = info.get("set_id")
                     if group:
                         add Solid("#494354") xysize (inner,2)
