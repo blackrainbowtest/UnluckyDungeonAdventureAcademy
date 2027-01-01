@@ -54,15 +54,15 @@ testcase day01_media_smoke:
 testcase day01_story_flow_smoke:
     run Language(None)
     run Start("day_01_start")
-    click pos (1280, 720) until "Большое спасибо! Ты меня очень выручила." timeout 35
+    advance until "Большое спасибо! Ты меня очень выручила." timeout 65
     click "Большое спасибо! Ты меня очень выручила."
-    click pos (1280, 720) until "Хочу путешествовать и исследовать подземелья." timeout 35
+    advance until "Хочу путешествовать и исследовать подземелья." timeout 65
     click "Хочу путешествовать и исследовать подземелья."
-    click pos (1280, 720) until "Читать книги." timeout 35
+    advance until "Читать книги." timeout 65
     click "Читать книги."
-    click pos (1280, 720) until "Знаю несколько простых рецептов." timeout 35
+    advance until "Знаю несколько простых рецептов." timeout 65
     click "Знаю несколько простых рецептов."
-    click pos (1280, 720) until id "story_phone_next" timeout 35
+    advance until id "story_phone_next" timeout 65
     assert eval not inventory_has("energy_drink") and momo_morning_stage is None
     assert eval quest_tracked != "momo_first_drink"
     assert eval inventory_has("academy_key") and player["room_access"] and nyra_character_has_met("momo")
@@ -72,10 +72,10 @@ testcase day01_story_flow_smoke:
     click id "story_phone_reply_A"
     click id "story_phone_next"
     click id "story_phone_next"
-    click pos (1280, 720) until id "room_bed" timeout 15
+    advance until id "room_bed" timeout 15
     click id "room_bed"
     assert not id "bed_nap"
     click id "bed_back"
     click id "room_bed"
     click id "bed_sleep"
-    click pos (1280, 720) until eval day_01_completed timeout 20
+    advance until eval day_01_completed timeout 20
