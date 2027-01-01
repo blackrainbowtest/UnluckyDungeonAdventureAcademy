@@ -1511,25 +1511,48 @@ screen history():
     default week_open = (getattr(_history_list[-1],"story_day",1)-1)//7 if _history_list else 0
     default day_open = getattr(_history_list[-1],"story_day",1) if _history_list else 1
     $ groups = journal_groups(_history_list)
-    use game_menu(_("История"),scroll="viewport",spacing=14):
-        for week,days in reversed(list(groups.items())):
-            textbutton "{}  Неделя {}".format("▼" if week_open==week else "▶",week+1) style "modal_button" xsize 1510 action SetScreenVariable("week_open",None if week_open==week else week)
-            if week_open==week:
-                for day,entries in reversed(list(days.items())):
-                    textbutton "{}  День {}  ·  {}".format("−" if day_open==day else "+",day,len(entries)) style "inventory_tab_button" xsize 1470 action SetScreenVariable("day_open",None if day_open==day else day)
-                    if day_open==day:
-                        for h in entries:
-                            frame:
-                                background Solid("#1a112be0")
-                                padding (28,16)
-                                xsize 1460
-                                vbox:
-                                    spacing 5
-                                    if h.who:
-                                        text h.who size 34 color "#ffd584" xmaximum 1390 substitute False
-                                    text renpy.filter_text_tags(h.what,allow=gui.history_allow_tags) size 32 color "#fff7eb" xmaximum 1390 substitute False
-        if not _history_list:
-            label _("История диалогов пуста.")
+    default position = ui.adjustment()
+    use game_menu(_("История"), scroll="info"):
+        use menu_reading_area(0, position):
+            for week, days in reversed(list(groups.items())):
+                $ week_label = renpy.translate_string(_("Неделя {}")).format(week + 1)
+                textbutton (("−   " if week_open == week else "+   ") + week_label):
+                    id ("journal_week_%d" % week)
+                    style "modal_primary_button"
+                    xsize 1600
+                    selected week_open == week
+                    action SetScreenVariable("week_open", None if week_open == week else week)
+                if week_open == week:
+                    for day, entries in reversed(list(days.items())):
+                        $ day_label = renpy.translate_string(_("День {}")).format(day)
+                        textbutton "{}   {}   ·   {}".format("−" if day_open == day else "+", day_label, len(entries)):
+                            id ("journal_day_%d" % day)
+                            style "modal_action_button"
+                            xsize 1510
+                            xalign 1.0
+                            selected day_open == day
+                            action SetScreenVariable("day_open", None if day_open == day else day)
+                        if day_open == day:
+                            vbox:
+                                spacing 10
+                                xalign 1.0
+                                for h in entries:
+                                    frame:
+                                        background Solid("#201532")
+                                        padding (26, 20)
+                                        xsize 1510
+                                        hbox:
+                                            spacing 22
+                                            vbox:
+                                                xsize 325
+                                                if h.who:
+                                                    text renpy.filter_text_tags(h.who, allow=gui.history_allow_tags) size 34 bold True color "#FFD584" xmaximum 325 substitute False
+                                                else:
+                                                    null height 1
+                                            text renpy.filter_text_tags(h.what, allow=gui.history_allow_tags) size 34 color "#FFF7EB" xmaximum 1100 substitute False
+                                null height 22
+            if not _history_list:
+                text _("История диалогов пуста.") size 38 color "#FFF1D3"
 
 
 ## Это определяет, какие теги могут отображаться на экране истории.
