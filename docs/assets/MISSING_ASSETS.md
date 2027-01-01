@@ -61,7 +61,6 @@
 
 | Файл | Поза |
 | --- | --- |
-| `ember_lizard_combat_heavy_attack.webp` | Тяжёлый удар |
 | `ember_lizard_combat_critical.webp` | Критическое попадание |
 | `ember_lizard_combat_buff.webp` | Усиление |
 | `ember_lizard_combat_skill.webp` | Особый приём |
