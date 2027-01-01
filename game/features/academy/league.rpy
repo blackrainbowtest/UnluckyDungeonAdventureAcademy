@@ -66,7 +66,11 @@ screen campus_board():
                 for key,row in campus_cast.items():
                     hbox:
                         spacing 20
-                        add character_portrait(key) xysize (106,106) fit "contain"
+                        imagebutton:
+                            idle Transform(character_portrait(key),xysize=(106,106),fit="contain")
+                            hover Transform(character_portrait(key),xysize=(106,106),fit="contain",matrixcolor=BrightnessMatrix(.16))
+                            alt row[0]
+                            action Show("campus_portrait",student=key)
                         vbox:
                             yalign .5
                             xsize 1700
@@ -85,7 +89,9 @@ label campus_duel:
     $ rival_name = campus_cast[rival][0]
     $ rival_move = renpy.random.randrange(3)
     $ rival_hint = (_("Соперница низко опускает щит."),_("Соперница заносит меч над головой."),_("Соперница поднимает щит к лицу."))[rival_move]
+    show expression character_sprite(rival) as campus_rival at partner_position, sprite_idle
     "[rival_name]" "Давай до первого касания. Кто проиграет, тот завтра просит реванш!"
+    show expression character_sprite(rival,"focused") as campus_rival at partner_position, sprite_idle
     "[rival_hint]"
     menu:
         "Коснуться плеча":
@@ -94,10 +100,37 @@ label campus_duel:
             $ duel_choice = 1
         "Сделать подсечку":
             $ duel_choice = 2
+    show expression character_sprite(rival) as campus_rival at partner_position, sprite_idle
     if duel_choice == rival_move:
         $ league_add("duel")
         "[rival_name]" "Ладно, это было красиво. Только не показывай остальным, как ты это сделала!"
     else:
         $ league_scores[rival] = league_scores.get(rival,0)+3
         "[rival_name]" "Ты следила за клинком, а надо было за руками. Завтра ещё раз?"
+    hide campus_rival
     jump academy_location
+
+screen campus_portrait(student):
+    modal True
+    zorder 191
+    default focused = False
+    key "game_menu" action Hide("campus_portrait")
+    button:
+        xfill True
+        yfill True
+        background Solid("#0c071adf")
+        action Hide("campus_portrait")
+    use nyra_player_panel(campus_cast[student][0],_("Закрыть"),Hide("campus_portrait"),(1760,1260)):
+        add character_sprite(student,"focused" if focused else "neutral") xcenter 1200 yalign 1.
+        vbox:
+            pos (115,300)
+            xsize 700
+            spacing 36
+            text campus_cast[student][1] size 46 color "#ffdc8e"
+            text campus_cast[student][2] size 38 color "#a8ddff"
+            text campus_cast[student][3] size 36
+            textbutton _("Сменить позу") style "modal_action_button" action ToggleScreenVariable("focused")
+
+translate english strings:
+    old "Сменить позу"
+    new "Change pose"
