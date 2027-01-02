@@ -11,3 +11,7 @@ translate english strings:
     new "Herbalist satchel"
     old "Пахнет мятой даже после трёх походов в стоки."
     new "Still smells of mint after three trips through the sewers."
+    old "Саквояж полевого лекаря"
+    new "Field medic case"
+    old "Всё для первой помощи. Нести лучше двумя руками."
+    new "Everything for first aid. Best carried with both hands."
