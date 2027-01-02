@@ -75,5 +75,5 @@ init python:
     def squad_aura_clearance(unit, visual):
         if not squad_visible_streams(unit, visual):
             return 0
-        size = squad_battle_sprite_size(unit)
+        size = squad_render_size(unit)
         return round(size[0] * .125 - min(size) * .035)

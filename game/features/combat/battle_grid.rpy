@@ -93,6 +93,50 @@ init python:
         scale = squad_floor_scale(squad_unit_lane(unit)) / squad_floor_scale(2.5)
         return round(width * scale), round(height * scale)
 
+    def squad_footprint_width(unit):
+        depths = [d for d, lane in squad_cells(unit)]
+        lane = squad_unit_lane(unit)
+        left = squad_floor_point(unit["side"], min(depths), lane)[0]
+        right = squad_floor_point(unit["side"], max(depths)+1, lane)[0]
+        return abs(right-left)
+
+    def squad_art_key(unit):
+        return "cave_beetle" if unit["entity"] == "beetle" else unit["entity"]
+
+    def squad_render_size(unit):
+        # Keep the logical box for movement and HUD. Scale all living poses
+        # together so an extended blade never makes the attacker shrink.
+        w, h = squad_battle_sprite_size(unit)
+        aspect, span = squad_standing_bounds.get(squad_art_key(unit), (1., 1.))
+        scale = min(1., squad_footprint_width(unit)*.98 / (min(w, h*aspect)*span))
+        return round(w*scale), round(h*scale)
+
+    def squad_visible_hp(unit, visual):
+        # Damage has already been resolved while the strike is still travelling.
+        if visual and not visual["impact"]:
+            return visual["before"][unit["key"]][0]
+        return unit["hp"]
+
+    def squad_sprite_order(units, visual, moving):
+        # Stable sort preserves perspective within each layer.
+        return sorted(units, key=lambda u: 2 if u["key"] == moving else
+                      int(bool(squad_visible_hp(u, visual) or u.get("rebirth"))))
+
+    def squad_fallen_layout(unit, x, y, size):
+        entity = unit["entity"]
+        bounds = squad_defeated_bounds.get(squad_art_key(unit))
+        if not bounds:
+            return x, y + round(min(size)*squad_bottom_padding.get(entity, 0)), size
+        aspect, span, center, floor = bounds
+        side = unit["side"]
+        if side == "enemy":
+            center = 1. - center
+        # Limit the silhouette, not transparent margins. Never enlarge a small
+        # body to fill a boss footprint. Keep the source aspect even on mobile.
+        width = min(size[0], size[1]*aspect, squad_footprint_width(unit)*.96/span)
+        w, h = round(width), round(width/aspect)
+        return x + round((.5-center)*w), y + round((1.-floor)*h), (w,h)
+
     # Center the falloff in local UVs, independent of the device's canvas scale.
     renpy.register_shader("udaa.ground_shadow", variables="""
         attribute vec2 a_tex_coord;

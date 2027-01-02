@@ -926,7 +926,7 @@ init python:
         silk = None
         intensity = flags[1][0]
         if intensity:
-            layer = squad_silk_layer(art, squad_battle_sprite_size(unit))
+            layer = squad_silk_layer(art, squad_render_size(unit))
             if layer is not None:
                 silk = Transform(layer, alpha=intensity)
                 # A faint shader underlay fills gaps between the anchored curves.

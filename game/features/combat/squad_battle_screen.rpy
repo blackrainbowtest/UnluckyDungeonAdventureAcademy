@@ -215,9 +215,7 @@ screen squad_battle_scene(battle):
         $ controlling = visual is None and renpy.get_screen("squad_battle_controls") is not None and acting["side"] == "ally"
         $ ordered_units = sorted(battle.units.values(), key=lambda unit: squad_battle_position(unit)[1])
         $ moving = visual["actor"] if visual and visual["approach"] else None
-        $ sprite_order = [unit for unit in ordered_units if unit["key"] != moving]
-        if moving:
-            $ sprite_order.append(battle.units[moving])
+        $ sprite_order = squad_sprite_order(ordered_units, visual, moving)
         $ inspecting = controlling and battle.menu_group=="inspect"
         $ selected = inspection_focus(battle) if inspecting else squad_battle_target(battle) if controlling else None
         $ action = battle.target_mode if controlling else None
@@ -237,9 +235,9 @@ screen squad_battle_scene(battle):
                 else:
                     add tile pos tile.origin
             for unit in ordered_units:
-                if unit["hp"] and unit["key"] != moving:
+                if squad_visible_hp(unit, visual) and unit["key"] != moving:
                     $ foot_x, foot_y = squad_battle_position(unit)
-                    $ foot_width = int(squad_battle_sprite_size(unit)[0] * .65)
+                    $ foot_width = int(squad_render_size(unit)[0] * .65)
                     add SquadGroundShadow(foot_width) xcenter foot_x ycenter (foot_y - 5)
             for unit in sprite_order:
                 if unit.get("rebirth") and not visual:
@@ -399,13 +397,15 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
     $ key = unit["key"]
     $ x, y = squad_battle_position(unit)
     $ sprite = squad_battle_sprite(battle, unit)
-    $ sprite_size = squad_battle_sprite_size(unit)
+    $ sprite_size = squad_render_size(unit)
     $ padding = squad_bottom_padding.get(unit["entity"], 0)
     $ sprite_y = y + round(min(sprite_size)*padding)
     $ visual = battle.visual
     $ impact = visual and visual["impact"]
     $ before_hp = visual["before"][key][0] if visual else unit["hp"]
-    $ living = bool(unit["hp"] if impact else before_hp)
+    $ living = bool(squad_visible_hp(unit, visual))
+    if not living:
+        $ x, sprite_y, sprite_size = squad_fallen_layout(unit, x, y, squad_battle_sprite_size(unit))
     $ active = key == battle.actor
     $ moving = visual and visual["actor"] == key and visual["approach"]
     $ select_pulse = controlling and battle.selection and battle.selection[0] == key

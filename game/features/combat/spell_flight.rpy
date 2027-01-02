@@ -29,12 +29,12 @@ init python:
         fx, fy = point
         x, y = squad_battle_position(actor)
         # Square art is bottom-aligned inside the perspective-scaled unit box.
-        size = min(squad_battle_sprite_size(actor))
+        size = min(squad_render_size(actor))
         return x + round((fx-.5)*size), y - round((1.-fy)*size)
 
     def cast_point(u, source=False, ground=False):
         x,y = squad_battle_position(u)
-        size = min(squad_battle_sprite_size(u))
+        size = min(squad_render_size(u))
         if ground:
             return x,y
         fx,fy = cast_origins.get(u["entity"],(.81,.47)) if source else (.5,.44)

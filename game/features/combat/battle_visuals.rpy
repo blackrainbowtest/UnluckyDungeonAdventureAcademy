@@ -432,7 +432,7 @@ screen strike_contact(battle,v):
         $ secondary = victim != v["target"]
         $ px, py = squad_battle_position(body)
         $ facing = 1 if px >= ax else -1
-        $ width, height = squad_battle_sprite_size(body)
+        $ width, height = squad_render_size(body)
         $ center = (px-facing*int(width*.21), py-int(height*.46))
         $ power = 1.28 if v["reactions"].get(victim) == "critical" else 1.
         $ reach = round((152+v["shake"]*7)*power*(.55 if secondary else 1.)*min(1.22,width/515.))
@@ -520,7 +520,7 @@ screen combat_impact_debris(battle, v):
     for victim, direction in v["recoil"].items():
         $ body = battle.units[victim]
         $ px, py = squad_battle_position(body)
-        $ w, h = squad_battle_sprite_size(body)
+        $ w, h = squad_render_size(body)
         $ facing = 1 if direction[0] >= 0 else -1
         $ primary = victim == v["target"]
         $ radius = min(165, max(64, int(w*.31))) if primary else 65
