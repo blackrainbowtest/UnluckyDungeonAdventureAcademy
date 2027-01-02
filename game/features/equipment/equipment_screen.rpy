@@ -33,6 +33,44 @@ init python:
     def equipment_icon(item_id):
         return next((path for path in item_database[item_id].get("icons", {}).values() if renpy.loadable(path)), missing_art)
 
+    def equipment_slot_graphics():
+        def svg(key, w, h, body):
+            data = '<svg xmlns="http://www.w3.org/2000/svg" width="{}" height="{}">{}</svg>'.format(w,h,body)
+            return im.Data(data.encode("ascii"), "gear_cell_"+key+".svg")
+
+        paths = {
+            "head": "M10 34V26A22 22 0 0 1 54 26V34L36 37V51L32 59L28 51V37Z M10 38L23 42V58L10 50Z M54 38L41 42V58L54 50Z M32 9L35 18L32 27L29 18Z",
+            "shoulders": "M2 38Q4 11 24 15L27 27L18 39Z M62 38Q60 11 40 15L37 27L46 39Z M7 42L20 43L25 33L32 39L39 33L44 43L57 42L54 49L40 50L32 44L24 50L10 49Z",
+            "amulet": "M6 7H11Q32 55 53 7H58Q49 30 36 34L47 45L32 61L17 45L28 34Q15 30 6 7Z M32 38L25 45L32 53L39 45Z",
+            "off_hand": "M7 13L32 4L57 13Q57 48 32 61Q7 48 7 13Z M32 12L15 18Q16 40 32 52Z",
+            "ring": "M16 14L23 5H41L48 14L32 29Z M20 23L25 28A14 14 0 1 0 39 28L44 23A21 21 0 1 1 20 23Z",
+            "cloak": "M20 23Q18 4 32 4Q46 4 44 23L32 29Z M24 20L32 24L40 20Q32 4 24 20Z M18 27L29 33L23 57L4 52Z M46 27L35 33L41 57L60 52Z M32 39L37 60H27Z",
+            "bag": "M21 13V6H43V13H51L56 29L38 33V29H26V33L8 29L13 13Z M26 13H38V10H26Z M9 33L26 37V42H38V37L55 33V57H9Z M29 33H35V39H29Z",
+            "feet": "M14 6H46V15H14Z M17 19H43L39 38L56 46V52H13L16 37Z M13 55H56V60H33L26 57V60H13Z M24 25L37 28V32L24 29Z",
+            "legs": "M14 6H50V14H14Z M14 18H50L57 56L39 59L32 29L25 59L7 56Z",
+            "body": "M20 5L25 8Q32 26 39 8L44 5L52 10Q46 26 56 28L47 40L32 45L17 40L8 28Q18 26 12 10Z M17 44L32 50L47 44L51 54L32 60L13 54Z",
+            "hands": "M18 46L6 29Q5 21 13 25L20 32V10Q24 4 27 10V26H30V6Q34 0 37 6V26H40V10Q44 5 47 10V28H50V17Q53 12 56 17V34L48 46Z M18 50H48V59H18Z",
+            "main_hand": "M19 36L48 7L60 4L57 16L28 45Z M8 33L12 29L35 52L31 56L22 47L11 59L5 53L17 42Z",
+        }
+        graphics = {key: svg(key,64,64,'<path fill="#aaa1bb" fill-rule="evenodd" d="'+path+'"/>') for key,path in paths.items()}
+        for key, fill, edge in (("idle","#241e31","#574c67"), ("hover","#352c46","#9582aa"), ("focus","#3b2e49","#e3bb77")):
+            graphics[key] = svg(key,184,116,'<rect x="2" y="2" width="180" height="112" rx="17" fill="{}" stroke="{}" stroke-width="3"/>'.format(fill,edge))
+        graphics["available"] = svg("available",36,36,
+            '<circle cx="18" cy="18" r="16" fill="#ffcf20" stroke="#160e21" stroke-width="4"/>'
+            '<circle cx="14" cy="13" r="5" fill="#fff4a6"/>')
+        return graphics
+
+    def equipment_can_fill(slot, owner):
+        for item in equipment_choices(slot):
+            if equipment_is_worn(item) or not equipment_durability(item) or not gear_level_ok(item, owner):
+                continue
+            if slot == "bag" and owner == "nyra" and inventory_occupied("resources") > inventory_capacity_with_bag(item):
+                continue
+            return True
+        return False
+
+define gear_cells = equipment_slot_graphics()
+
 transform equipment_connection_glow:
     alpha 0.75
     ease 0.8 alpha 1.0
@@ -65,11 +103,14 @@ screen nyra_equipment_contents(sheet, panel_width, panel_height, owner="nyra"):
             $ icon = equipment_icon(stack[0]) if stack else None
             button:
                 id ("equipment_slot_" + slot_id)
-                style "inventory_action_button"
+                background gear_cells["idle"]
+                hover_background gear_cells["hover"]
+                selected_idle_background gear_cells["focus"]
+                selected_hover_background gear_cells["focus"]
                 pos (x, y)
                 anchor (0.5, 0.5)
-                xysize (146, 121)
-                padding (6, 6)
+                xysize (184, 116)
+                padding (0, 0)
                 selected (sheet["equipment_slot"] == slot_id)
                 alt slot_name
                 action [SetDict(sheet, "equipment_slot", slot_id), SetDict(sheet, "equipment_selected", None)]
@@ -88,14 +129,17 @@ screen nyra_equipment_contents(sheet, panel_width, panel_height, owner="nyra"):
                             left_bar Solid("#FFE4A3")
                             right_bar Solid("#60493D")
                             thumb None
-                    elif any(not equipment_is_worn(candidate) and equipment_durability(candidate) and gear_level_ok(candidate,owner) for candidate in equipment_choices(slot_id)):
-                        text "●" align (.96,.0) size 29 color "#FFDB38" outlines [(2,"#39251c",0,0)]
+                    else:
+                        add gear_cells[equipment_slot_type(slot_id)] xalign .5 ypos 9
                     text slot_name:
-                        align (0.5, 1.0 if stack else 0.5)
-                        xmaximum 120
-                        text_align 0.5
-                        size (18 if stack else 23)
-                        color "#FFD992"
+                        xalign .5
+                        ycenter 91
+                        xmaximum 175
+                        text_align .5
+                        size (17 if len(renpy.translate_string(slot_name)) > 14 else 21)
+                        color ("#ffe1a8" if stack else "#d0c6df")
+                    if not gear_lock and equipment_can_fill(slot_id, owner):
+                        add gear_cells["available"] pos (145, 2)
 
     $ width, height = panel_width - 1258, panel_height - 282
     frame:
@@ -148,7 +192,7 @@ screen equipment_slot_choice(sheet, width, height, owner="nyra", gear_lock=None)
                 if equipped:
                     use inventory_slot(equipped,show_drag_handle=False,show_amount=False,slot_size=112,rarity_tint=True)
                 else:
-                    text "+" align (.5,.5) size 58 color "#bd9acc"
+                    add gear_cells[equipment_slot_type(slot)] align (.5,.5)
             vbox:
                 xsize (width-135)
                 text dict(nyra_equipment_slots)[slot] size 40 color "#FFD992"
