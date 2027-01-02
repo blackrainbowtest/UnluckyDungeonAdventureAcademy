@@ -198,32 +198,103 @@ screen xp_meter(value,goal):
             left_bar Transform("images/ui/hud/hud_hp_fill.webp",xysize=(1099,72),matrixcolor=TintMatrix("#ffbd36")*BrightnessMatrix(.4)*SaturationMatrix(0.))
         text "{} / {} XP".format(value,goal) align (.5,.5) size 35 color "#ffecaf" outlines [(3,"#2b1238",0,0)]
 
+define effect_stat_art = {
+    "max_hp": "images/ui/hud/hud_hp_icon.webp",
+    "max_mp": "images/ui/hud/hud_mp_icon.webp",
+    "loot": "images/ui/hud/hud_icon_inventory.webp",
+    "friendship": "images/ui/hud/hud_icon_contacts.webp",
+    "combat_hp_regen": "images/ui/combat/stats/heal_ally.webp",
+}
+
+screen nyra_effect_stat(stat, caption, amount):
+    frame:
+        background modal_list_panels["row"]
+        padding (18,12)
+        xsize 592
+        side "l r c":
+            xfill True
+            spacing 14
+            add (effect_stat_art.get(stat) or combat_symbol("stats",stat)) xysize (50,50) fit "contain" yalign .5
+            text "{:+}".format(amount) size 34 bold True xalign 1.0 textalign 1.0 yalign .5 color ("#98e6bf" if amount>0 else "#ffaaa6")
+            text renpy.translate_string(caption) size 30 xmaximum 392 yalign .5 color "#f4edf9"
+
 screen nyra_effects():
     modal True
     zorder 185
-    use nyra_player_panel(_("Активные эффекты"), _("Закрыть"), Hide("nyra_effects"), (1480,1060)):
+    $ statuses = combat_statuses(squad_battle.units["nyra"]) if squad_battle is not None and "nyra" in squad_battle.units else []
+    $ fullness = satiety_value()
+    $ meals = [(k,t,daily_food_bonuses[k]) for k,t in food_bonus_labels if daily_food_bonuses.get(k)]
+    $ panel_height = 1060 if statuses or len(meals) > 4 else 910
+    use nyra_player_panel(_("Активные эффекты"), _("Закрыть"), Hide("nyra_effects"), (1480,panel_height)):
         viewport:
-            pos (90,160)
-            xysize (1300,810)
+            pos (88,158)
+            xysize (1304,panel_height-240)
             mousewheel True
             draggable True
             scrollbars "vertical"
+            vscrollbar_unscrollable "hide"
             vbox:
-                spacing 18
-                text _("Еда · до конца дня") size 44 color "#FFDB93"
-                if not daily_food_bonuses:
-                    text _("Бонусов блюд пока нет") size 34
-                for stat, title in food_bonus_labels:
-                    if daily_food_bonuses.get(stat):
-                        text "{}  +{}".format(renpy.translate_string(title),daily_food_bonuses[stat]) size 34 color "#ABEEC4"
-                text renpy.translate_string(_("Сытость · {}%")).format(satiety_value()) size 44 color "#FFDB93"
-                for stat, title in nyra_stat_labels:
-                    if satiety_bonus("nyra",stat):
-                        text "{}  +{}".format(renpy.translate_string(title),satiety_bonus("nyra",stat)) size 34 color "#ABEEC4"
-                if nyra_energy["locked"]:
-                    text _("Переутомление · энергия недоступна до завтра") size 34 color "#FF969C"
-                else:
-                    text renpy.translate_string(_("Бонусная энергия · {}")).format(nyra_energy["bonus"]) size 34
-                if squad_battle is not None and "nyra" in squad_battle.units:
-                    for effect, title, turns, positive in combat_statuses(squad_battle.units["nyra"]):
-                        text renpy.translate_string(_("{} · ходов осталось {}")).format(title,turns) size 34 color ("#ABEEC4" if positive else "#FF969C")
+                spacing 20
+                if statuses:
+                    text renpy.translate_string(_("Эффекты · {}")).format(len(statuses)) size 34 color "#ffda99"
+                    for symbol,caption,duration,positive in statuses:
+                        button:
+                            style "modal_filter_button"
+                            xsize 1272
+                            action Show("combat_status_info",symbol=symbol,caption=caption,duration=duration)
+                            hbox:
+                                spacing 18
+                                add combat_symbol("effects",symbol) xysize (58,58) yalign .5
+                                text caption size 31 xsize 896 yalign .5 color ("#98e6bf" if positive else "#ffaaa6") substitute False
+                                text renpy.translate_string(_("Ходов · {}")).format(duration or "—") size 29 xsize 230 textalign 1.0 yalign .5 color "#ffda99"
+                frame:
+                    background modal_list_panels["remove" if nyra_energy["locked"] else "member"]
+                    padding (26,14)
+                    xsize 1272
+                    hbox:
+                        spacing 20
+                        add ("images/ui/hud/energy/energy_"+("unavailable" if nyra_energy["locked"] else "bonus")+".webp") xysize (64,64) fit "contain"
+                        if nyra_energy["locked"]:
+                            text _("Переутомление · энергия недоступна до завтра") size 32 yalign .5 color "#ffaaa6"
+                        else:
+                            text renpy.translate_string(_("Бонусная энергия · {}")).format(nyra_energy["bonus"]) size 32 yalign .5 color "#ffe2a8"
+                hbox:
+                    spacing 24
+                    frame:
+                        background modal_list_panels["member"]
+                        padding (16,22)
+                        xsize 624
+                        vbox:
+                            spacing 14
+                            text renpy.translate_string(_("Сытость · {}%")).format(fullness) size 37 color "#ffda99" xalign .5
+                            fixed:
+                                xysize (552,16)
+                                xalign .5
+                                add Solid("#171121")
+                                if fullness:
+                                    add Solid("#87d9ba" if fullness>=satiety_full else "#ecb663") xsize int(552*fullness/satiety_max)
+                                add Solid("#fff0cb") xpos int(552*satiety_full/satiety_max) xsize 4
+                            text renpy.translate_string(_("Бонус от {}%  ·  Максимум {}%")).format(satiety_full,satiety_max) size 26 color "#d6c5e1" xalign .5
+                            for stat, title in nyra_stat_labels:
+                                if satiety_bonus("nyra",stat):
+                                    use nyra_effect_stat(stat,title,satiety_bonus("nyra",stat))
+                    frame:
+                        background modal_list_panels["member"]
+                        padding (16,22)
+                        xsize 624
+                        vbox:
+                            spacing 14
+                            text _("Еда · до конца дня") size 37 color "#ffda99" xalign .5
+                            if not meals:
+                                frame:
+                                    background modal_list_panels["row"]
+                                    xysize (592,176)
+                                    text _("Бонусов блюд пока нет") size 30 color "#cdbedb" align (.5,.5)
+                            for stat,title,amount in meals:
+                                use nyra_effect_stat(stat,title,amount)
+
+translate english strings:
+    old "Ходов · {}"
+    new "Turns · {}"
+    old "Бонус от {}%  ·  Максимум {}%"
+    new "Bonus at {}%  ·  Maximum {}%"
