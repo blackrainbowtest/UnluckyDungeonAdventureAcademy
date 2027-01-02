@@ -50,6 +50,9 @@ init python:
     def equipment_item_stats(stack):
         data = gear_data(stack)
         stats = dict(data["stats"], **data["negative_stats"])
+        # Old saves still carry the former rolled capacity.
+        if "slots" in stats:
+            stats["slots"] = bag_capacity_bonus(stack[0])
         for e in data["effects"]:
             if e["trigger"]=="passive":
                 k = e["effect_id"]

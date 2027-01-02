@@ -22,7 +22,11 @@
 # Slots contain None or (ID, quantity), with a third field for equipment serials or remaining tool uses.
 define inventory_resource_slots = 32
 define inventory_category_limit = 200
-define inventory_bag_bonuses = (0, 6, 8, 12, 24, 32, 36, 42, 48, 52)
+define -5 inventory_bag_bonuses = dict(common=6, uncommon=8, rare=12, epic=24, legendary=36, mythical=48)
+
+init python:
+    def bag_capacity_bonus(key):
+        return inventory_bag_bonuses[item_database[key].get("rarity","common")]
 
 init python:
     def inventory_resource_capacity():

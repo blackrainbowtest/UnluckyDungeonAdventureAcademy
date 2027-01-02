@@ -27,7 +27,7 @@ init python:
     power_keys = {"vit":("vitality",1,5,12),"control_percent":("control_percent",1,25,25),"web_ward":("web_ward",1,1,1),"atk":("attack",1,10,24),"matk":("magic_attack",1,10,24),"def":("defense",1,8,24),
         "mdef":("magic_defense",1,8,24),"mana":("max_mp",5,6,20),"spd":("speed",1,4,12),
         "accuracy":("accuracy",1,12,35),"eva":("evasion",3,6,12),"combat_hp_regen":("hp_regen",1,2,3),
-        "slots":("inventory_capacity",1,12,12)}
+        "slots":("inventory_capacity",1,max(inventory_bag_bonuses.values()),max(inventory_bag_bonuses.values()))}
     power_registry = {k:dict(enabled=False,price=v,unit="pp" if k not in ("attack","magic_attack","defense","magic_defense","max_hp","max_mp","speed","inventory_capacity","max_energy","hp_regen","mp_regen") else "unit",
                          slots=(),step=1,limit=0,cap=0,curve=power_curves.get(k)) for k,v in power_prices.items()}
     for _pk, (_pid,_step,_limit,_cap) in power_keys.items():
@@ -142,6 +142,8 @@ init python:
         low,high,emin,emax = power_counts[r]
         profile = power_profiles[t["profile"]]
         primary = t["primary"]
+        if primary == "slots":
+            base = max(base, power_cost("slots", bag_capacity_bonus(key)))
         weights = {s:profile.get(s,2 if s in affix_labels else 6)*rng.uniform(.8,1.2) for s in power_keys if
             (s in profile or s in row["affinities"] or s in affix_labels or s in ("accuracy","mdef","combat_hp_regen")) and
             s not in row.get("excluded_stats",()) and s in row.get("allowed_stats",power_keys) and t["slot"] in power_registry[power_keys[s][0]]["slots"]}
@@ -167,7 +169,7 @@ init python:
         if primary=="eva" and left<power_cost("eva",1):
             primary = "spd" if "spd" in weights else "mdef"
         if primary:
-            count = min(left//power_cost("slots",1),12,inventory_bag_bonuses[row.get("bag_level",1)]) if primary=="slots" else 1
+            count = bag_capacity_bonus(key) if primary=="slots" else 1
             if not count or primary not in weights or power_cost(primary,count)>left:
                 return None
             stats[primary] = count

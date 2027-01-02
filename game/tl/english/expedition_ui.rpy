@@ -3447,8 +3447,8 @@ translate english strings:
     old "Шахта гильдии"
     new "Guild Mine"
 
-    old "Шесть дополнительных мест."
-    new "Six extra slots."
+    old "Восемь дополнительных мест."
+    new "Eight extra slots."
 
     old "Широкие пластины на кожаных ремнях."
     new "Wide plates on leather straps."

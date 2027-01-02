@@ -110,16 +110,16 @@ testcase cib_inventory:
     run Language(None)
     run Start("cib_inventory_start")
     assert eval inventory_resource_capacity() == 32
-    assert eval [32 + bonus for bonus in inventory_bag_bonuses] == [32, 38, 40, 44, 56, 64, 68, 74, 80, 84]
+    assert eval [32 + inventory_bag_bonuses[r] for r in power_ranks] == [38, 40, 44, 56, 68, 80]
     run Function(equipment_set, "bag", 1)
     assert eval inventory_resource_capacity() == 38
     run Function(equipment_set, "bag", 2)
-    assert eval inventory_resource_capacity() == 40
-    run Function(inventory_add, "bread", 760)
+    assert eval inventory_resource_capacity() == 44
+    run Function(inventory_add, "bread", 840)
     run Function(equipment_set, "bag", 1)
     run Function(equipment_set, "bag", None)
-    assert eval nyra_equipped["bag"] == 2 and inventory_occupied("resources") == 40
-    run Function(inventory_remove, "bread", 760)
+    assert eval nyra_equipped["bag"] == 2 and inventory_occupied("resources") == 44
+    run Function(inventory_remove, "bread", 840)
     run Function(equipment_set, "bag", None)
     assert eval inventory_resource_capacity() == 32
     run Function(inventory_add, "academy_key", 199)
@@ -228,3 +228,17 @@ testcase cib_window_aspects:
     assert id "breakfast_cook"
     click id "kitchen_close"
     assert eval not kitchen_open
+
+testcase bag_capacity_scale:
+    python:
+        for key, bonus in (("gear_canvas_bag",6),("gear_leather_pack",8),("gear_prospectors_pack",12),("gear_smuggler_pack",36)):
+            source = "hideout" if key=="gear_smuggler_pack" else "grant"
+            for quality in (0,100):
+                bag = power_generate(key,source,level=1,quality=quality,seed=1)
+                assert bag and bag["stats"]["slots"]==bonus, key
+            assert inventory_add(key,instance=bag)
+            stack = equipment_stack(renpy.store.equipment_serial)
+            assert stack and stack[0]==key
+            assert inventory_capacity_with_bag(stack)==32+bonus
+        gear_data(stack)["stats"]["slots"]=12
+        assert inventory_capacity_with_bag(stack)==68

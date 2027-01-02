@@ -11,7 +11,7 @@ define dungeon_equipment_catalog = {
     "gear_bronze_charm": (_("Бронзовый оберег"), _("Янтарь в бронзовой оправе."), "amulet", "uncommon", 20, ('mdef', 'mana')),
     "gear_bronze_ring": (_("Бронзовое кольцо"), _("Широкий обод с янтарной вставкой."), "ring", "uncommon", 18, ('mana', 'eva')),
     "gear_ranger_cloak": (_("Плащ следопыта"), _("Тихая ткань с прочной подкладкой."), "cloak", "uncommon", 22, ('eva', 'spd')),
-    "gear_leather_pack": (_("Кожаный рюкзак"), _("Шесть дополнительных мест."), "bag", "uncommon", 24, ('slots',)),
+    "gear_leather_pack": (_("Кожаный рюкзак"), _("Восемь дополнительных мест."), "bag", "uncommon", 24, ('slots',)),
     "gear_bronze_vest": (_("Бронзовый жилет"), _("Бронзовые пластины поверх льняной основы."), "body", "uncommon", 24, ('def',)),
     "gear_leather_legs": (_("Кожаные поножи"), _("Усиленные колени и гнущиеся ремни."), "legs", "uncommon", 21, ('spd', 'def')),
     "gear_bronze_shoulders": (_("Бронзовые наплечники"), _("Широкие пластины на кожаных ремнях."), "shoulders", "uncommon", 21, ('def',)),
@@ -52,7 +52,6 @@ define equipment_rarity_labels = {
 }
 
 define equipment_value_scale = {"uncommon": 650, "rare": 1000, "epic": 2000, "legendary": 4200, "mythical": 6500}
-define dungeon_bag_levels = {"gear_leather_pack": 1, "gear_prospectors_pack": 2}
 
 define nyra_equipment_items = {
     **{key: dict(name=name,description=desc,type="equipment",slot=slot,max_stack=1,
@@ -68,8 +67,7 @@ define nyra_equipment_items = {
         )},
     **{item_id: dict(name=row[0], description=row[1], type="equipment", max_stack=1, slot=row[2],
                      rarity=row[3], value=row[4] * equipment_value_scale[row[3]] // 100, affinities=row[5],
-                     icons={"small": "images/items/small/" + item_id + ".webp"},
-                     **({"bag_level": dungeon_bag_levels[item_id]} if item_id in dungeon_bag_levels else {}))
+                     icons={"small": "images/items/small/" + item_id + ".webp"})
        for item_id, row in dungeon_equipment_catalog.items()},
     "gear_quiet_prayer": {
         "name": _("Венец тихой молитвы"),
@@ -161,13 +159,13 @@ define nyra_equipment_items = {
         "description": _("Под потайной подкладкой вышито «Здесь пусто». Очень убедительно."),
         "type":"equipment", "slot":"bag", "rarity":"legendary", "max_stack":1,
         "availability":{"allowed_sources":("hideout",)}, "value":4200,
-        "bag_level":3, "affinities":("slots",), "icons":{"small":"images/items/small/gear_prospectors_pack.webp"},
+        "affinities":("slots",), "icons":{"small":"images/items/small/gear_prospectors_pack.webp"},
     },
     "gear_canvas_bag": {
         "name": _("Холщовая сумка"),
         "description": _("Увеличивает вместимость инвентаря."),
         "type": "equipment", "max_stack": 1, "slot": "bag",
-        "bag_level": 1, "affinities": ('slots',), "icons": {"small": "images/items/small/gear_canvas_bag.webp"},
+        "affinities": ('slots',), "icons": {"small": "images/items/small/gear_canvas_bag.webp"},
     },
 }
 
