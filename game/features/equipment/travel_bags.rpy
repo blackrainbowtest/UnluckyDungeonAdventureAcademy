@@ -35,4 +35,8 @@ define -5 travel_bags = {
         name=_("Крылья хранителя"), description=_("Белые перья теплеют, когда хозяин ранен."),
         rarity="legendary", value=4300,
         bag_bonus={'def': 6, 'mdef': 6, 'combat_hp_regen': 2}, bag_penalty={'spd': -3}),
+    "gear_pack_moon": dict(
+        name=_("Архив полуночи"), description=_("Свитки сами раскрываются на нужной странице."),
+        rarity="legendary", value=4650,
+        bag_bonus={'matk': 9, 'mana': 6, 'mdef': 4}, bag_penalty={'def': -4}),
 }

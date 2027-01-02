@@ -35,3 +35,7 @@ translate english strings:
     new "Guardian wings"
     old "Белые перья теплеют, когда хозяин ранен."
     new "The white feathers warm up when their wearer is hurt."
+    old "Архив полуночи"
+    new "Midnight archive"
+    old "Свитки сами раскрываются на нужной странице."
+    new "Scrolls unroll to exactly the right passage."
