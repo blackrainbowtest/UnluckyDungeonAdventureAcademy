@@ -43,3 +43,7 @@ translate english strings:
     new "Crimson dragon maw"
     old "Рубин отбивает пульс дракона. Спать с ним невозможно."
     new "The ruby beats with a dragon's pulse. Impossible to sleep beside."
+    old "Сердце ледяного феникса"
+    new "Ice phoenix heart"
+    old "Снег на крыльях не тает даже у горна."
+    new "Snow on the wings never melts, even beside a forge."
