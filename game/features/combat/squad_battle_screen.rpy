@@ -9,7 +9,7 @@ define squad_bottom_padding = {
     "acid_centipede": .20, "blade_stalker": .18, "beetle": .19,
     "cave_mimic": .04, "cave_rat": .125, "crystal_crab": .18,
     "ember_lizard": .21, "frost_crawler": .16, "moss_slug": .22,
-    "rootling": .18, "slime": .30, "sporecap": .23, "venom_spider": .15,
+    "rootling": .18, "slime": .30, "sporecap": .23, "venom_spider": .15, "vishap": .054,
 }
 
 # Additional clearance of the resting frame only. Attack, cast and
@@ -19,7 +19,7 @@ define squad_idle_floor = {
     "embertail": .007, "lirissa": .017, "ironclad": .014,
     "stone_guardian": .029, "basalt_construct": .041, "ash_salamander": .216,
     "forest_queen": .043, "sewer_weaver": .044, "silk_spider": .043,
-    "shade_hound": .089, "vishap": .055,
+    "shade_hound": .089,
 }
 
 define squad_battle_backgrounds = {
@@ -710,7 +710,9 @@ screen squad_battle_controls(battle):
                 $ aim_title += renpy.translate_string(_(" · Сбей замах · {}")).format(renpy.translate_string(dragon_parts[boss["warning"]]))
             button:
                 id "dragon_aim_button"
-                align (.5,.28)
+                xalign .5
+                ypos 356
+                yanchor 1.0
                 style ("academy_danger" if boss["warning"] is not None else "academy_primary")
                 padding (55, 20)
                 yminimum (148 if renpy.variant("touch") else 116)
@@ -731,7 +733,7 @@ screen squad_battle_controls(battle):
         else:
             use radial_commands_bar(battle, actor, reset_action, close_panel)
             if not menu_group and not selected_action and duo_options(battle):
-                textbutton _("Вместе") style "modal_action_button" align (.94,.69) action Show("duo_select",b=battle)
+                textbutton _("Вместе") style "modal_action_button" align (.94, .21 if boss["entity"]=="vishap" else .69) action Show("duo_select",b=battle)
 
         if menu_group=="inspect":
             use squad_inspection(battle,close_panel)

@@ -109,6 +109,11 @@ init python:
         # Keep the logical box for movement and HUD. Scale all living poses
         # together so an extended blade never makes the attacker shrink.
         w, h = squad_battle_sprite_size(unit)
+        # Vishap owns the full enemy field. Allow the horns and tail past
+        # the tile edges, reserving room for recoil and the selection pulse.
+        if unit["entity"] == "vishap" and len(squad_cells(unit)) == 9:
+            side = round(h * 1.40)
+            return side, side
         aspect, span = squad_standing_bounds.get(squad_art_key(unit), (1., 1.))
         scale = min(1., squad_footprint_width(unit)*.98 / (min(w, h*aspect)*span))
         return round(w*scale), round(h*scale)
