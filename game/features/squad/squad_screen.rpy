@@ -1,3 +1,32 @@
+init python:
+    def squad_panel_art():
+        def panel(name, fill, edge, border=2, dashed=False):
+            dash = ' stroke-dasharray="10 8"' if dashed else ''
+            svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80">'
+                   '<rect x="3" y="3" width="74" height="74" rx="14" fill="{}" stroke="{}" stroke-width="{}"{}/></svg>').format(fill, edge, border, dash)
+            return Frame(im.Data(svg.encode("ascii"), "party_"+name+".svg"), 20, 20, tile=dashed)
+        return {
+            "empty": panel("empty","#211a2b","#5c4e69",2,True),
+            "member": panel("member","#302539","#776281"),
+            "focus": panel("focus","#453043","#f3c672",4),
+            "hover": panel("hover","#43344e","#b399c5"),
+            "action": panel("action","#362941","#90729f"),
+            "growth": panel("growth","#25403f","#699e90"),
+            "remove": panel("remove","#412431","#985562"),
+        }
+
+define party_panels = squad_panel_art()
+
+style party_control_button is button:
+    background party_panels["action"]
+    hover_background party_panels["hover"]
+    insensitive_background party_panels["empty"]
+    padding (12, 5)
+    ysize 74
+
+style party_control_button_text is modal_button_text:
+    size 28
+
 screen nyra_squad_contents(panel_width, panel_height):
     default squad_view = {"selected": 0, "picker": None, "gear": None,
                           "equipment_slot": None, "equipment_selected": None}
@@ -9,7 +38,7 @@ screen nyra_squad_contents(panel_width, panel_height):
         textbutton _("К отряду"):
             id "squad_gear_back"
             pos (66, 224)
-            style "inventory_action_button"
+            style "party_control_button"
             text_size 29
             action SetDict(squad_view, "gear", None)
         use nyra_equipment_contents(squad_view, panel_width, panel_height, squad_view["gear"])
@@ -21,7 +50,9 @@ screen nyra_squad_contents(panel_width, panel_height):
             for index, npc_id in enumerate(roster):
                 button:
                     id ("squad_roster_" + str(index))
-                    style "inventory_tab_button"
+                    background party_panels["member" if npc_id else "empty"]
+                    hover_background party_panels["hover"]
+                    selected_background party_panels["focus"]
                     xysize (339, 232)
                     padding (12, 10)
                     selected (index == active_index)
@@ -30,8 +61,8 @@ screen nyra_squad_contents(panel_width, panel_height):
                     action [SetDict(squad_view, "selected", index), SetDict(squad_view, "picker", index if npc_id is None else None)]
                     fixed:
                         if npc_id:
-                            text "Lv. {}".format(member_level(npc_id)) size 26 color "#FFD992" pos (4,6)
-                            add ("images/ui/combat/"+magic_type(npc_id)+".svg") pos (4,56) xysize (56,56)
+                            text "Lv. {}".format(member_level(npc_id)) size 26 color "#FFD992" pos (12,9)
+                            add ("images/ui/combat/"+magic_type(npc_id)+".svg") pos (12,56) xysize (56,56)
                             if growth_pending(npc_id):
                                 use tutorial_marker(287,22)
                             $ portrait = character_portrait(npc_id)
@@ -43,8 +74,8 @@ screen nyra_squad_contents(panel_width, panel_height):
                                 text _("Сюжетный союзник") id ("story_guest_"+npc_id) xalign .5 ypos 180 size 22 color "#FFD992"
                             text character_short_name(npc_id) align (0.5, 0.82 if squad_story_guest(npc_id) else 0.93) size 30 color "#FFF1DA" substitute False
                         else:
-                            text "+" align (0.5, 0.36) size 90 color "#FFD992"
-                            text _("Добавить друга") align (0.5, 0.9) size 30 color "#E9DCEF"
+                            text "+" align (0.5, 0.36) size 78 color "#b09aba"
+                            text _("Добавить друга") align (0.5, 0.9) size 28 color "#c5b4cf"
 
         if not locked and "lirissa" in squad_members and academy_current_lesson() and academy_current_lesson()[2] == "magic":
             text _("Лирисса ведёт урок магии. После звонка она вернётся в бой.") xalign 0.5 ypos 490 size 30 color "#FFD992"
@@ -67,7 +98,7 @@ screen squad_picker(squad_view, panel_width, panel_height):
             text _("Друзья") size 42 color "#FFF1DA"
             if companion_busy("embertail"):
                 text _("Эмбертейл на поединке до завтра") size 30 color "#FFD992"
-            textbutton _("К построению") style "inventory_action_button" text_size 30 action SetDict(squad_view, "picker", None)
+            textbutton _("К построению") style "party_control_button" text_size 30 action SetDict(squad_view, "picker", None)
         if not friends:
             text _("Пригласить можно знакомых со статусом «Друзья» или выше (от 60% отношений).") size 34 color "#E9DCEF"
         else:
@@ -177,8 +208,8 @@ screen squad_formation_editor(squad_view, roster, locked):
     if previous:
         timer .58 action SetDict(squad_view,"previous",None)
     vbox:
-        pos (155, 510)
-        spacing 16
+        pos (160, 535)
+        spacing 8
         hbox:
             spacing 18
             $ presets = list(squad_formations)
@@ -187,25 +218,27 @@ screen squad_formation_editor(squad_view, roster, locked):
             for arrow in (-1,0,1):
                 $ target_preset = presets[(idx+arrow)%len(presets)]
                 textbutton (("◀" if arrow<0 else "▶") if arrow else squad_formations[current][0] if current else _("Своя расстановка")):
-                    style "inventory_tab_button"
+                    style "party_control_button"
                     text_size 27
                     xysize ((92 if arrow else 550),76)
                     sensitive (not locked and not previous)
                     action ([SetDict(squad_view,"previous",squad_formation),Function(squad_set_formation,target_preset)] if arrow else Show("formation_list",view=squad_view))
         fixed:
-            xysize (810,558)
+            xysize (810,566)
             for depth in (2,1,0):
                 $ cx = (2-depth)*256
                 text squad_lines[depth] pos (cx,0) xsize 244 text_align .5 size 28 color "#FFD992"
-                text squad_line_tips[depth] pos (cx,42) xsize 244 text_align .5 size 20 color "#E9DCEF"
+                text squad_line_tips[depth] pos (cx,37) xsize 244 text_align .5 size 19 color "#c5b4cf"
                 for lane in range(3):
                     $ cell = (depth,lane)
                     $ occupant = squad_formation.index(cell) if cell in squad_formation else None
                     $ member = roster[occupant] if occupant is not None else None
                     button:
                         id ("squad_cell_{}_{}".format(depth,lane))
-                        style "inventory_tab_button"
-                        pos (cx+20,104+lane*148)
+                        background party_panels["member" if member else "empty"]
+                        hover_background party_panels["hover"]
+                        selected_background party_panels["focus"]
+                        pos (cx+20,120+lane*148)
                         xysize (204,138)
                         padding (0,0)
                         selected (occupant == active_index and active_id is not None)
@@ -213,26 +246,27 @@ screen squad_formation_editor(squad_view, roster, locked):
                         alt (squad_display_name(member) if member else squad_lines[depth])
                         action [SetDict(squad_view,"previous",squad_formation), Function(squad_move_member,active_index,cell)]
                         if not member:
-                            text "·" size 54 color "#977da9" align (.5,.5)
+                            text "+" size 38 color "#977da9" align (.5,.5)
             for index,npc in enumerate(roster):
                 if npc:
                     $ depth,lane = squad_formation[index]
                     $ start = previous[index] if previous else (depth,lane)
                     fixed:
-                        pos ((2-depth)*256+54,105+lane*148)
+                        pos ((2-depth)*256+54,121+lane*148)
                         xysize (136,136)
                         use squad_token(npc,(depth-start[0])*256,(start[1]-lane)*148,squad_view.get("arrival")==npc)
     if active_id:
         $ stats = squad_allied_stats(active_id, squad_formation[active_index])
         vbox:
-            pos (1110, 510)
-            xsize 800
-            spacing 4
+            pos (1100, 535)
+            xsize 820
+            spacing 6
             $ points = (player if active_id=="nyra" else companion_progress[active_id])["free_points"]
             $ skills = character_skill_points[active_id]
             textbutton _("Развитие  |  Характеристики [points]  |  Навыки [skills]"):
                 id "squad_growth"
-                style "modal_action_button"
+                style "party_control_button"
+                background party_panels["growth"]
                 xysize (820,76)
                 text_size 27
                 action Show("member_growth",owner=active_id)
@@ -242,13 +276,14 @@ screen squad_formation_editor(squad_view, roster, locked):
                 $ baseline = sum(neutral[k] for k in satiety_stats[active_id])
                 $ bonus = sum(stats[k]-neutral[k] for k in satiety_stats[active_id])
                 $ percent = 100.0*bonus/max(1,baseline)
-                text renpy.translate_string(_("Общая сытость {}% · {:+.1f}%")).format(satiety_value(active_id),percent) size 28 color "#FFD992" yalign 0.5
+                text renpy.translate_string(_("Общая сытость {}% · {:+.1f}%")).format(satiety_value(active_id),percent) size 26 xsize 490 color "#FFD992" yalign 0.5
                 if active_id == "nyra":
-                    textbutton (nyra_styles[nyra_style][0] if nyra_style else _("Выбрать стиль")) style "inventory_tab_button" text_size 25 action Show("nyra_style_picker")
+                    textbutton (nyra_styles[nyra_style][0] if nyra_style else _("Выбрать стиль")) style "party_control_button" xysize (312,66) text_size 25 action Show("nyra_style_picker")
                 if active_id != "nyra":
                     textbutton _("Дать блюдо"):
                         id "squad_feed_member"
-                        style "inventory_tab_button"
+                        style "party_control_button"
+                        xysize (312,66)
                         text_size 26
                         sensitive (squad_battle is None)
                         action Show("squad_feed_picker", npc_id=active_id)
@@ -263,12 +298,12 @@ screen squad_formation_editor(squad_view, roster, locked):
                     frame:
                         background Solid("#3b3049" if not extra else "#244744")
                         padding (6,2)
-                        xysize (388,38)
+                        xysize (408,38)
                         hbox:
                             spacing 8
                             add combat_symbol("stats",key) xysize (34,34)
                             text renpy.translate_string(short) size 23 xsize 191 color "#fff0da"
-                            text str(stats[key]) size 24 color "#ffe59d"
+                            text str(stats[key]) xsize 58 text_align 1.0 size 24 color "#ffe59d"
                             if extra:
                                 text "(+[extra])" size 23 color "#8df8bd"
             if active_id in combat_passives:
@@ -279,27 +314,27 @@ screen squad_formation_editor(squad_view, roster, locked):
                 text _("Пассивные способности") size 29 color "#FFD992" xalign .5
                 hbox:
                     spacing 8
-                    textbutton "◀" style "inventory_tab_button" xysize (86,80) sensitive (not locked) action Function(combat_passive_select,active_id,options[cursor-1])
+                    textbutton "◀" style "party_control_button" xysize (94,74) sensitive (not locked) action Function(combat_passive_select,active_id,options[cursor-1])
                     textbutton passive_title:
                         id "squad_passive_settings"
-                        style "inventory_action_button"
+                        style "party_control_button"
                         text_size 28
-                        xysize (480,80)
+                        xysize (616,74)
                         action Show("squad_passive_picker", npc_id=active_id)
-                    textbutton "▶" style "inventory_tab_button" xysize (86,80) sensitive (not locked) action Function(combat_passive_select,active_id,options[(cursor+1)%len(options)])
+                    textbutton "▶" style "party_control_button" xysize (94,74) sensitive (not locked) action Function(combat_passive_select,active_id,options[(cursor+1)%len(options)])
             if active_id != "nyra":
-                textbutton _("Экипировка"):
-                    id "squad_member_gear"
-                    style "inventory_action_button"
-                    text_size 30
-                    xysize (670,74)
-                    action [SetDict(squad_view, "gear", active_id), SetDict(squad_view, "equipment_slot", None),
-                            SetDict(squad_view, "equipment_selected", None)]
-                if not locked:
-                    hbox:
-                        spacing 12
-                        textbutton _("Заменить") style "inventory_tab_button" text_size 28 action SetDict(squad_view, "picker", active_index)
-                        textbutton _("Убрать") style "inventory_tab_button" text_size 28 action Function(squad_assign, active_index - 1, None)
+                hbox:
+                    spacing 10
+                    textbutton _("Экипировка"):
+                        id "squad_member_gear"
+                        style "party_control_button"
+                        text_size 30
+                        xysize (340 if not locked else 820,78)
+                        action [SetDict(squad_view, "gear", active_id), SetDict(squad_view, "equipment_slot", None),
+                                SetDict(squad_view, "equipment_selected", None)]
+                    if not locked:
+                        textbutton _("Заменить") style "party_control_button" xysize (240,78) action SetDict(squad_view, "picker", active_index)
+                        textbutton _("Убрать") style "party_control_button" background party_panels["remove"] text_color "#ffc2be" xysize (220,78) action Function(squad_assign, active_index - 1, None)
 
 screen squad_feed_picker(npc_id):
     modal True
