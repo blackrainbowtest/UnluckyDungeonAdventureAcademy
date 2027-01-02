@@ -8,6 +8,7 @@ define quest_categories = {
 }
 
 define quest_objective_labels = {
+    "practice_craft": _("Изготовить"),
     "shelter_help": _("Помочь Нами"),
     "hideout_clear": _("Разгромить лагерь бандитов"),
     "menu": _("Разные блюда"),
@@ -29,6 +30,12 @@ define quest_objective_labels = {
 # Each objective is (event or live condition, subject ID or None, required amount).
 define quest_definitions = {
     **bus_quests,
+    "practice_blade": dict(title=_("Пока слизень переваривает"), category="lesson", source="story", hidden=True,
+        description=_("Виразита дала материалы и инструменты. В кузне у наковальни выбери железный меч первого уровня и автозаполнение. Держи жар в зелёной зоне и бей по зелёной метке. Меч останется у тебя."),
+        waypoint="academy_forge", waypoint_button="forge_anvil", objectives=(("practice_craft","gear_iron_sword",1),), rewards={}),
+    "practice_brew": dict(title=_("Ловить только мячи"), category="lesson", source="story", hidden=True,
+        description=_("Момо принесла всё для зелья здоровья. В мастерской Морвель выбери его на алхимическом столе, заполни слоты и начерти замкнутый треугольник. Нажми «Сварить». Зелье останется в сумке."),
+        waypoint="academy_alchemy", waypoint_button="academy_use_alchemy", objectives=(("practice_craft","health_potion",1),), rewards={}),
     "shelter_errands": dict(title=_("Лишних деталей не осталось"), category="personal", source="story", hidden=True,
         description=_("Нами из приюта иногда встречается в Лесу новичков и на тренировочной площадке. Загляни туда в другой день, когда будет поменьше дел. Помощь добровольная и без оплаты."),
         objectives=(("shelter_help",None,3),), rewards={}),

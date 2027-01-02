@@ -74,6 +74,7 @@ init python:
         novelty = max(.1,1-.05*repeats) if difficulty<=1 else 1.
         xp = max(1,round(item_database.get(key,{}).get("base_xp",10)*difficulty*(.5+q/100.)*novelty))
         craft_counts[key] = repeats+1
+        practice_finish(key)
         craft_gain(skill,xp)
         return xp
 

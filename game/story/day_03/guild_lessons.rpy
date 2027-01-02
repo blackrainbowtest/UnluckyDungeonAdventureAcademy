@@ -33,6 +33,9 @@ label academy_guild_alchemy_lesson:
         momo "Корень оставляем. Запомнила. А тот, круглый, в чай можно?" id academy_guild_alchemy_lesson_d3e9d724
         nyra "Момо, я всё ещё собираюсь дожить до обеда." id academy_guild_alchemy_lesson_54109408
     $ academy_finish_lesson(guest_lesson)
+    if not quest_current("practice_brew"):
+        hide morvel
+        call practice_brew_offer from alchemy_loan
     if guild_school_morning_seen and not guild_break_invite_seen and not beginner_forest_first_ride and quest_status(guild_herb_order) in ("accepted", "progress"):
         $ guild_break_invite_seen = True
         show momo happy at partner_position, sprite_happy

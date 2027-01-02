@@ -168,6 +168,9 @@ label academy_monsters_lesson:
     if encyclopedia_learn("slime", "trail"):
         "Найра записала новый факт о слизнях в энциклопедию."
     hide training_slime_sprite
+    if not quest_current("practice_blade"):
+        hide momo
+        call practice_blade_offer from monsters_loan
     hide vyrazitha
     if academy_first_school_day() and not day_02_after_classes_done:
         call day_02_after_classes from academy_after_day_02_classes

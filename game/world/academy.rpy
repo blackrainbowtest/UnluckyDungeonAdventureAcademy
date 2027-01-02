@@ -132,10 +132,14 @@ label academy_location:
             academy_director "Найра, я сейчас занята. Пожалуйста, не мешай мне."
     elif location_id == "academy_alchemy":
         show morvel neutral at partner_position
+        if practice_pending("health_potion"):
+            call practice_workshop_intro("health_potion") from brew_welcome
         if morvel_spill_day is not None and calendar_elapsed_days() > morvel_spill_day and not morvel_apologized:
             call morvel_apology from morvel_apology_on_return
     elif location_id == "academy_forge":
         show ironclad neutral at partner_position
+        if practice_pending("gear_iron_sword"):
+            call practice_workshop_intro("gear_iron_sword") from blade_welcome
 
     if location_id == "dining_hall" and academy_aurelia_at_table():
         show expression Transform(game_art(character_sprite_path("aurelia", "cafeteria_seated")), xysize=(config.screen_width, config.screen_height)) as aurelia_seated
@@ -147,6 +151,11 @@ label academy_location:
     jump academy_location_story_events
 
 label academy_location_hud:
+    if world_state["current_location"] == "academy_hall" and not momo_morning_stage and squad_editable():
+        if "monsters" in academy_completed_subjects and not quest_current("practice_blade"):
+            call practice_blade_offer from hall_blade_loan
+        elif "alchemy" in academy_completed_subjects and not quest_current("practice_brew"):
+            call practice_brew_offer from hall_brew_loan
     if world_state["current_location"] == "academy_hall" and rescue_due:
         call rescue_reunion from academy_rescue_return
     $ companion_day_off()

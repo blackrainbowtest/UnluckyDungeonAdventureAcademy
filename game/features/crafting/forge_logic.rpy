@@ -206,6 +206,12 @@ init python:
                 return _("В сумке нет места для готового предмета.")
         if data and essence:
             inventory_remove("essence_"+essence)
+        # The instructor salvages the first failed level-one practice blank.
+        if not data and plan and key == "gear_iron_sword" and job.level == 1 and practice_pending(key):
+            run = quest_current("practice_blade")
+            if not run.get("salvaged"):
+                run["salvaged"] = True
+                return _("Айронклад спасла заготовку. Первая ошибка без затрат. Попробуй ещё раз!")
         if plan:
             if fee:
                 inventory_spend_gold(fee)

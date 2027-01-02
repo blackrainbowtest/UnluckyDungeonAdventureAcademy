@@ -18,7 +18,7 @@ screen forge_workshop(default_repair=False):
     zorder 152
     key "game_menu" action Return(False)
     default repair = default_repair
-    default expanded = None
+    default expanded = (item_database["gear_iron_sword"].get("rarity","common") if not default_repair and practice_pending("gear_iron_sword") else None)
     default bench = {"item": None, "serial": None, "materials": [], "picker": None, "fuel": 0}
     $ touch = renpy.variant("touch")
     $ item_id = bench["item"]
@@ -150,7 +150,10 @@ screen forge_work_details(bench):
                 $ stat_max = min(stat_max, len(item_database[item_id]["allowed_stats"]))
                 text _("Цена попытки · [fee] зол.") size 30 color "#FFE299"
             text _("Энергия [cost_energy] · [cost_hours] ч · сложность [difficulty] · до [stat_max] свойств") size 30
-            text _("Отмена без затрат. При качестве до 30% материалы сгорают, основа остаётся.") size 28 color "#FFC1CF"
+            if item_id == "gear_iron_sword" and craft_level == 1 and practice_pending(item_id) and not quest_current("practice_blade").get("salvaged"):
+                text _("Айронклад подстрахует при первой неудаче. Расходов не будет.") size 28 color "#A8F8CF"
+            else:
+                text _("Отмена без затрат. При качестве до 30% материалы сгорают, основа остаётся.") size 28 color "#FFC1CF"
             if craft_auto(item_id):
                 $ predict = craft_predict(item_id)
                 textbutton _("Авто · [predict]% · +[craft_auto_fee] зол."):
