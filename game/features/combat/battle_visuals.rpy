@@ -179,7 +179,6 @@ init python:
         ally_hit = any(stat == "hp" and delta < 0 and battle.units[key]["side"] == "ally"
                        for key, stat, delta in changes)
         battle.visual = dict(actor=actor, turn_order=turn_order, riot_mark=battle.riot_mark_triggered, lirissa_wall=battle.lirissa_wall_triggered,
-            cast=cast_plan(battle,action,target,school,group,result,shot),
             action=command[0] if command else action, target=target, before=before, before_pose=before_pose, impact=False,
                              support=support, resolved=action,
                              approach=approach, hold=hold, windup=windup, strike=strike, result=result,
@@ -187,6 +186,9 @@ init python:
                              dx=dx, dy=dy, back_x=back_x, back_y=back_y, shake=shake,
                              recoil=recoil, ally_hit=ally_hit,
                              numbers=numbers, reactions=reactions)
+        # A crit or passive can replace the commanded attack sprite.
+        pose = combat_pose(battle.visual, caster) if shot else None
+        battle.visual["cast"] = cast_plan(battle,action,target,school,group,result,shot,pose)
         return used
 
     def squad_sprite_reaction(visual, key, living):
@@ -311,16 +313,68 @@ transform dash_wave(angle, delay):
     linear .035 alpha .84 zoom .68
     easeout .12 alpha 0. zoom 1.45
 
-transform dash_wind(angle, delay, dx, dy):
-    anchor (.5,.5)
-    subpixel True
-    alpha 0. rotate angle
-    pause delay
-    linear .035 alpha .82
-    easein .095 xoffset dx yoffset dy alpha 0.
+# The two swatches are the trail and the hot edge of a physical strike.
+define strike_palettes = {
+    "nyra": ("#18dfff", "#c0f9ff"),
+    "momo": ("#ff5799", "#ffe1ec"),
+    "aurelia": ("#ffbe31", "#fff6cf"),
+    "ironclad": ("#ff872a", "#ffe2a1"),
+    "embertail": ("#ff3521", "#ffcd55"),
+    "lirissa": ("#578fff", "#c9fdff"),
+    "riot": ("#ff1686", "#ffabd9"),
+}
 
-transform strike_flash:
+init python:
+    def strike_palette(entity):
+        return strike_palettes.get(entity, ("#ff864e", "#ffe3ad"))
+
+    # Bake the shapes once. ATL moves and tints the same masks on every hit.
+    def strike_masks():
+        paths = {
+            "tracer": (210, 48, """
+                <path opacity=".36" d="M0 24L166 5Q194 24 166 43Z"/>
+                <path d="M18 24L166 17Q184 24 166 31Z"/>"""),
+            "wake": (512, 216, """
+                <path opacity=".26" d="M0 109L478 77L506 121Z M76 30L411 11L464 37Z M37 190L444 165L498 190Z"/>
+                <path d="M1 104L455 89L494 106Z M95 30L413 20L441 29Z M124 59L369 51L349 60Z M63 185L437 175L490 184Z M180 142L371 133L398 140Z"/>
+                <path opacity=".75" d="M233 5H368L338 9Z M0 156L210 150L189 156Z M142 211L405 204L375 211Z"/>"""),
+            "burst": (320, 320, """
+                <path opacity=".32" d="M4 170L107 131L68 49L157 103L259 23L218 129L316 159L216 187L272 270L162 211L83 295L108 193Z"/>
+                <path d="M0 173L128 142L51 48L145 120L174 4L184 123L290 44L201 148L318 152L194 179L257 289L165 196L111 318L131 184L41 214L111 174Z"/>"""),
+            "cut": (320, 320, """
+                <path d="M8 303Q194 221 307 10Q224 233 8 303Z M112 278Q212 237 268 151Q229 229 112 278Z"/>"""),
+        }
+        template = '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" fill="white">%s</svg>'
+        return {name: im.Data((template % data).encode("ascii"), "strike_"+name+".svg")
+                for name, data in paths.items()}
+
+define strike_shapes = strike_masks()
+
+# Local to the moving fighter, so the wake follows the same acceleration
+# and perspective as the body even when the target is in another lane.
+transform strike_wake(delay, duration, heading, stretch):
+    subpixel True
+    transform_anchor True
+    anchor (1.,.5)
+    rotate_pad False
+    rotate heading
+    alpha 0. xzoom .03
+    pause delay
+    easeout (duration*.6) alpha .93 xzoom stretch
+    linear (duration*.4) alpha .52 xzoom (stretch*.8)
+
+screen strike_trail(v, size, palette):
+    $ distance = math.hypot(v["dx"],v["dy"])
+    if distance > 30:
+        $ angle = math.degrees(math.atan2(v["dy"],v["dx"]))
+        $ span = v["approach"] - v["windup"]
+        $ length = min(1.35, distance/570.)
+        for shade, factor in ((palette[0],1.),(palette[1],.66)):
+            add strike_shapes["wake"] pos (.5,.53) matrixcolor TintMatrix(shade) yzoom (min(size)/515.*factor) at strike_wake(v["windup"],span,angle,length*factor)
+
+transform strike_flash(angle=0):
     anchor (.5,.5)
+    rotate angle
     zoom .38 alpha 1.
     easeout .045 zoom 1.15
     easeout .12 zoom .42 alpha 0.
@@ -329,7 +383,19 @@ transform strike_splinter(angle, radius):
     anchor (.5,.5)
     rotate angle
     subpixel True
-    easeout .16 xoffset int(radius*math.cos(math.radians(angle))) yoffset int(radius*math.sin(math.radians(angle))) alpha 0. zoom .4
+    easeout .2 xoffset int(radius*math.cos(math.radians(angle))) yoffset int(radius*math.sin(math.radians(angle))) alpha 0. zoom .4
+
+screen strike_splash(point, palette, reach, facing, blocked=False, secondary=False):
+    $ main, edge = ("#65ccff","#defaff") if blocked else palette
+    $ tilt = -16 if facing > 0 else 16
+    $ mask = "images/ui/combat/spells/ripple.svg" if blocked else strike_shapes["burst"]
+    add mask xysize (reach,reach) pos point matrixcolor TintMatrix(main) at strike_flash(tilt)
+    add strike_shapes["burst"] xysize (reach//2,reach//2) pos point matrixcolor TintMatrix(edge) at strike_flash(-tilt)
+    if not (blocked or secondary):
+        add strike_shapes["cut"] xysize (reach,reach) pos point xzoom facing matrixcolor TintMatrix(edge) at strike_flash()
+    for n in range(4 if secondary else 9):
+        $ radius = reach*(.42+.08*(n%4))
+        add Solid(main if n%2 else edge) xysize (reach//6,5) pos point at strike_splinter(n*137+tilt,radius)
 
 transform strike_kick(amount):
     subpixel True
@@ -338,10 +404,9 @@ transform strike_kick(amount):
     easein .05 xoffset int(-amount*.45) yoffset -2
     easeout .075 offset (0,0)
 
-screen dash_trail(v,art,x,y,w,h):
+screen dash_trail(v,art,x,y,w,h,palette):
     $ dx,dy = v["dx"],v["dy"]
     $ angle = math.degrees(math.atan2(dy,dx))
-    $ travel = v["approach"]-v["windup"]
     for i in range(4):
         $ f = .08+i*.18
         $ part = 1.-math.cos(f*math.pi/2.)
@@ -354,22 +419,24 @@ screen dash_trail(v,art,x,y,w,h):
             yanchor 1.
             xysize (w,h)
             add art align (.5,1.) zoom scale
-    add "images/ui/combat/dash_wave.svg" pos (x,y-h//2) at dash_wave(angle,v["windup"])
-    for j in (-2,-1,1,2):
-        $ length = max(84,min(470,int(math.hypot(dx,dy)*.45)))
-        add Solid("#dcf6ff") xysize (length,3 if abs(j)==2 else 6) pos (x+int(dx*.33),y-h//2+65*j) at dash_wind(angle,v["windup"]+travel*.25,int(dx*.38),int(dy*.38))
+    if dx or dy:
+        add "images/ui/combat/dash_wave.svg" matrixcolor TintMatrix(palette[0]) pos (x,y-h//2) at dash_wave(angle,v["windup"])
 
 screen strike_contact(battle,v):
-    $ target = battle.units[v["target"]]
-    $ tx,ty = squad_battle_position(target)
-    $ tw,th = squad_battle_sprite_size(target)
-    $ side = 1 if v["dx"]>=0 else -1
-    $ cx,cy = tx-side*int(tw*.21),ty-int(th*.46)
-    $ color = "#a3eaff" if v["result"]=="block" else "#ffd172"
-    $ reach = 80+v["shake"]*6
-    add "images/ui/treasure/star.svg" xysize (reach,reach) pos (cx,cy) at strike_flash
-    for i in range(10):
-        add Solid(color if i%2 else "#fffdeb") xysize (reach//3,6) pos (cx,cy) at strike_splinter(i*36+13,reach*(.7+.3*(i%2)))
+    $ attacker = battle.units[v["actor"]]
+    $ palette = strike_palette(attacker["entity"])
+    $ ax = squad_battle_position(attacker)[0]
+    # A full block need not subtract HP. Secondary targets must actually take damage.
+    for victim in [v["target"]] + [k for k in v["recoil"] if k != v["target"]]:
+        $ body = battle.units[victim]
+        $ secondary = victim != v["target"]
+        $ px, py = squad_battle_position(body)
+        $ facing = 1 if px >= ax else -1
+        $ width, height = squad_battle_sprite_size(body)
+        $ center = (px-facing*int(width*.21), py-int(height*.46))
+        $ power = 1.28 if v["reactions"].get(victim) == "critical" else 1.
+        $ reach = round((152+v["shake"]*7)*power*(.55 if secondary else 1.)*min(1.22,width/515.))
+        use strike_splash(center, palette, reach, facing, v["reactions"].get(victim)=="block", secondary)
 
 transform run_stride(delay, step, facing):
     subpixel True
@@ -448,6 +515,7 @@ transform impact_cinder(dx, dy, span):
         linear span alpha 0. zoom .32
 
 screen combat_impact_debris(battle, v):
+    $ sparks = strike_palette(battle.units[v["actor"]]["entity"])
     $ strong = v["result"] == "critical" or v["resolved"] in ("heavy", "forgebreaker")
     for victim, direction in v["recoil"].items():
         $ body = battle.units[victim]
@@ -468,4 +536,4 @@ screen combat_impact_debris(battle, v):
             $ dx = int(facing*radius*(.48+(n*37%13)*.16)) * (-1 if n%4==0 else 1)
             $ dy = -int(radius*(.25+(n*17%9)*.15))
             $ edge = 9+(n%3)*5
-            add "images/ui/treasure/star.svg" xysize (edge,edge) pos center at impact_cinder(dx,dy,span)
+            add cast_fragments["star"] matrixcolor TintMatrix(sparks[n%2]) xysize (edge,edge) pos center at impact_cinder(dx,dy,span)

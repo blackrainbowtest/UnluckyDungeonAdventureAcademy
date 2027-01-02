@@ -449,7 +449,8 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
                     if streams:
                         use squad_stream_layer(streams, stream_size, stream_base, stream_seed, True)
         else:
-            use dash_trail(visual,rest_art,x,sprite_y,sprite_size[0],sprite_size[1])
+            $ palette = strike_palette(unit["entity"])
+            use dash_trail(visual,rest_art,x,sprite_y,sprite_size[0],sprite_size[1],palette)
             $ strike_at = visual["approach"] - .16 * (visual["approach"] - visual["windup"])
             $ art = squad_pose_change(rest_art, art, strike_at)
             fixed at battle_lunge(visual["approach"], visual["windup"], visual["back_x"], visual["back_y"], visual["dx"], visual["dy"], perspective):
@@ -457,6 +458,7 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
                 ypos sprite_y
                 yanchor 1.0
                 xysize sprite_size
+                use strike_trail(visual, sprite_size, palette)
                 if streams:
                     use squad_stream_layer(streams, stream_size, stream_base, stream_seed, False)
                 add art align (.5,1.) at run_stride(visual["windup"], (visual["approach"]-visual["windup"])/2., facing)

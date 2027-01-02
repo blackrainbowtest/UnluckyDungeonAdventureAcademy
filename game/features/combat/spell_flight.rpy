@@ -7,7 +7,31 @@ define cast_origins = {
     "cult_leader":(.78,.66), "cultist_mage":(.79,.78), "vishap":(.88,.40),
 }
 
+# Normalized muzzle/palm coordinates from the top left of each physical attack.
+define strike_origins = {
+    "riot": {
+        "combat_attack": (.797,.300), "combat_fast_attack": (.873,.443),
+        "combat_heavy_attack": (.713,.443), "combat_critical": (.727,.473),
+        "combat_skill": (.690,.333),
+    },
+    "lirissa": {
+        "combat_attack": (.74,.45), "combat_fast_attack": (.83,.57),
+        "combat_heavy_attack": (.61,.79), "combat_critical": (.69,.19),
+        "combat_skill": (.76,.40),
+    },
+}
+
 init python:
+    def strike_origin(actor, pose):
+        point = strike_origins.get(actor["entity"], {}).get(pose)
+        if not point:
+            return cast_point(actor, True)
+        fx, fy = point
+        x, y = squad_battle_position(actor)
+        # Square art is bottom-aligned inside the perspective-scaled unit box.
+        size = min(squad_battle_sprite_size(actor))
+        return x + round((fx-.5)*size), y - round((1.-fy)*size)
+
     def cast_point(u, source=False, ground=False):
         x,y = squad_battle_position(u)
         size = min(squad_battle_sprite_size(u))
@@ -17,7 +41,7 @@ init python:
         sign = 1 if u["side"]=="ally" else -1
         return x+round(sign*(fx-.5)*size), y-round(size*(fy-squad_bottom_padding.get(u["entity"],0)))
 
-    def cast_plan(battle, action, target, school, group, result, shot=None):
+    def cast_plan(battle, action, target, school, group, result, shot=None, pose=None):
         if (not shot and action not in ("spell","heal")) or target not in battle.units:
             return None
         actor = battle.units[battle.actor]
@@ -35,8 +59,10 @@ init python:
         if missed:
             side = 1 if actor["side"]=="ally" else -1
             points = tuple((x+side*175,y-125) for x,y in points)
-        return dict(blocked=result=="block", school=school, origin=cast_point(actor,True), travel=travel, stone=stone,
-            destinations=points,
+        origin = strike_origin(actor,pose) if shot else cast_point(actor,True)
+        return dict(blocked=result=="block", school=school, origin=origin, travel=travel, stone=stone,
+            rifle=school=="arrow" and actor["entity"]=="riot",
+            destinations=points, shot_palette=strike_palette(actor["entity"]) if shot else None,
             color="#5affa1" if healing else spell_hues.get(school,"#abdeff"),
             friendly=friendly, missed=missed)
 
@@ -168,8 +194,15 @@ screen elemental_attack(plan,goal,impact,school):
     elif not impact:
         $ heading = math.degrees(math.atan2(goal[1]-start[1],goal[0]-start[0]))
         $ mirror = 1. if goal[0]>=start[0] else -1.
-        add art xysize (350,188) fit "contain" at elemental_flight(start,goal,duration,lift,heading,mirror,school,10 if school in ('fire','water','wind') else 0)
-    if impact and not plan["missed"]:
+        if plan.get("rifle"):
+            add strike_shapes["tracer"] matrixcolor TintMatrix(plan["shot_palette"][0]) at elemental_flight(start,goal,duration,0,heading,mirror,school,0)
+        else:
+            add art xysize (350,188) fit "contain" at elemental_flight(start,goal,duration,lift,heading,mirror,school,10 if school in ('fire','water','wind') else 0)
+    if plan.get("shot_palette") and not impact:
+        add strike_shapes["burst"] pos start xysize (142,142) matrixcolor TintMatrix(plan["shot_palette"][0]) at strike_flash()
+    if impact and not plan["missed"] and plan.get("shot_palette"):
+        use strike_splash(goal, plan["shot_palette"], 228, 1 if goal[0]>=start[0] else -1, blocked)
+    elif impact and not plan["missed"]:
         $ point = (goal[0],goal[1]-40) if ground else goal
         add "images/ui/combat/spells/ripple.svg" matrixcolor tint at elemental_ring(point,inward)
         add "images/ui/combat/cast_orb.svg" matrixcolor TintMatrix(highlight) at arc_flash(point)
