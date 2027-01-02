@@ -251,7 +251,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                     ysize (130 if touch else 124)
                     spacing 28
                     if manageable and bag_movable(selected_stack):
-                        use bag_operations(sheet,{(tab,selected):selected_stack})
+                        use bag_operations(sheet,{(tab,selected):selected_stack},detail=True)
                     textbutton "×":
                         id "inventory_detail_close"
                         style "modal_close_button"

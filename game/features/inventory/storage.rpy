@@ -217,15 +217,25 @@ screen storage_details(index, stack):
             ypos 765
             action Function(withdraw_stack,index,stack)
 
-screen bag_operations(sheet,selection):
+screen bag_operations(sheet,selection,detail=False):
+    $ diameter = 130 if renpy.variant("touch") else 88
+    $ icon_size = int(diameter * .6) if detail else 62
     hbox:
-        spacing 20
+        spacing (28 if detail else 20)
+        yalign .5
         if storage_here():
-            textbutton _("На склад") style "modal_button" yalign .5 action Function(bag_transfer,sheet,selection)
+            if detail:
+                button:
+                    style "modal_close_button"
+                    alt _("На склад")
+                    action Function(bag_transfer,sheet,selection)
+                    add "images/ui/inventory/store_stack.svg" xysize (icon_size,icon_size) align (.5,.5)
+            else:
+                textbutton _("На склад") style "modal_button" yalign .5 action Function(bag_transfer,sheet,selection)
         button:
-            style "academy_danger"
+            style ("modal_close_button" if detail else "academy_danger")
             alt _("Выбросить")
             sensitive not any(item_protected(s) for s in selection.values())
-            xysize (108,92)
+            xysize ((diameter,diameter) if detail else (108,92))
             action Confirm(renpy.translate_string(_("Выбросить стопки ({}) целиком? Предметы будут безвозвратно утрачены.")).format(len(selection)),Function(bag_transfer,sheet,selection,True))
-            add "images/ui/inventory/trash.svg" xysize (62,62) align (.5,.5)
+            add "images/ui/inventory/trash.svg" xysize (icon_size,icon_size) align (.5,.5)
