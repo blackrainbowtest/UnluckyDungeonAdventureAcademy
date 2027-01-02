@@ -23,6 +23,7 @@ define academy_shop_buy_stock = (
     ("pickaxe", academy_pickaxe_price),
     ("lockpick", academy_lockpick_price),
     *nyra_equipment_prices.items(),
+    *((k,row["value"]) for k,row in travel_bags.items() if power_rank(k)<2),
     *((k,item_database[k]["value"]) for k in tonic_items if item_database[k]["rarity"]=="uncommon"),
 )
 define expedition_shop_buy_stock = tuple((item_id, item_database[item_id]["value"]) for item_id in (
@@ -31,6 +32,7 @@ define expedition_shop_buy_stock = tuple((item_id, item_database[item_id]["value
     "gear_ranger_cloak","gear_blue_vest","gear_blue_legs","gear_blue_shoulders",
     "gear_moonweave_cloak","gear_moonweave_legs","gear_ember_ring","gear_ember_amulet",
     "gear_starblade","gear_nightmantle","gear_echo_ring",
+    *(k for k in travel_bags if power_rank(k)>=2),
 )) + tuple((k,item_database[k]["value"]) for k in tonic_items if item_database[k]["rarity"]=="rare")
 define academy_shop_base_prices = dict(academy_shop_buy_stock)
 define academy_shop_categories = (

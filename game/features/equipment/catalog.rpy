@@ -54,6 +54,9 @@ define equipment_rarity_labels = {
 define equipment_value_scale = {"uncommon": 650, "rare": 1000, "epic": 2000, "legendary": 4200, "mythical": 6500}
 
 define nyra_equipment_items = {
+    **{key: dict(row, type="equipment", slot="bag", max_stack=1, affinities=("slots",),
+                 icons={"small":"images/items/small/"+key+".webp"})
+       for key,row in travel_bags.items()},
     **{key: dict(name=name,description=desc,type="equipment",slot=slot,max_stack=1,
         rarity=rarity,affinities=(stat,),availability={"allowed_sources":("quest","nest")},bound=True,
         sellable=False,icons={"small":"images/items/small/"+key+".webp"})

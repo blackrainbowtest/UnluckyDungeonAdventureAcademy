@@ -147,9 +147,12 @@ init python:
         weights = {s:profile.get(s,2 if s in affix_labels else 6)*rng.uniform(.8,1.2) for s in power_keys if
             (s in profile or s in row["affinities"] or s in affix_labels or s in ("accuracy","mdef","combat_hp_regen")) and
             s not in row.get("excluded_stats",()) and s in row.get("allowed_stats",power_keys) and t["slot"] in power_registry[power_keys[s][0]]["slots"]}
-        negatives = {}
+        fixed = row.get("bag_bonus", {})
+        negatives = dict(row.get("bag_penalty", {}))
+        for stat in (*fixed, *negatives):
+            weights.pop(stat, None)
         odds,comp,cap,lo,hi,nmax = power_debuffs[r]
-        if not row.get("outfit") and key!="gear_guild_torch" and rng.random()<odds:
+        if not fixed and not row.get("outfit") and key!="gear_guild_torch" and rng.random()<odds:
             for s in power_pairs.get(primary,())[:rng.randint(1,nmax)]:
                 choices = [n for n in range(1,power_keys[s][2]+1) if base*lo<=100*power_cost(s,n)<=base*hi]
                 if choices:
@@ -158,6 +161,11 @@ init python:
         debt = sum(power_cost(s,n) for s,n in negatives.items())
         refund = sum(power_cost(s,n)*comp*(1 if s in row["affinities"] else .75 if s in profile else .35) for s,n in negatives.items())
         total = math.floor(base-.2*debt+min(refund,.75*debt,.2*debt+base*cap)+1e-8)
+        if fixed:
+            # Reserve the signature traits before random rolls, even at minimum quality.
+            minimum = power_cost("slots", bag_capacity_bonus(key)) + sum(power_cost(k,n) for k,n in fixed.items())
+            total = max(total, minimum)
+            base = max(base, minimum)
         reserve = base*power_reserves[r]//100 if t["set_id"] else 0
         if t["set_id"]=="arachnid":
             reserve = max(32,reserve)
@@ -174,6 +182,9 @@ init python:
                 return None
             stats[primary] = count
             left -= power_cost(primary,count)
+        for stat, amount in fixed.items():
+            stats[stat] = amount
+            left -= power_cost(stat, amount)
         if crown:
             stats.update(web_ward=1, control_percent=25)
             left -= power_cost("web_ward",1) + power_cost("control_percent",25)
