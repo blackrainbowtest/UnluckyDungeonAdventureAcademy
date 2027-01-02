@@ -246,19 +246,20 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                     xysize (124,124)
                     use inventory_slot(selected_stack,show_drag_handle=False,slot_size=124,rarity_tint=True)
                 text _("Предмет") pos (152,28) size 46 color "#ffe1a4"
-                textbutton "×":
-                    id "inventory_detail_close"
-                    style "modal_close_button"
+                hbox:
                     xalign 1.0
-                    action dismiss_item
-                if manageable and bag_movable(selected_stack):
-                    fixed:
-                        align (1.,1.)
-                        xysize (412,94)
+                    ysize (130 if touch else 124)
+                    spacing 28
+                    if manageable and bag_movable(selected_stack):
                         use bag_operations(sheet,{(tab,selected):selected_stack})
+                    textbutton "×":
+                        id "inventory_detail_close"
+                        style "modal_close_button"
+                        yalign .5
+                        action dismiss_item
                 viewport:
                     ypos 145
-                    ysize (card_height - (385 if manageable else 285))
+                    ysize (card_height - 285)
                     mousewheel True
                     draggable True
                     vbox:
