@@ -23,3 +23,7 @@ translate english strings:
     new "Quiet lockpick belt"
     old "Каждая отмычка сидит в отдельном бархатном гнезде."
     new "Each pick sits in its own velvet sleeve."
+    old "Дорожная лаборатория"
+    new "Travelling laboratory"
+    old "Флаконы не бьются. Проверено падением с лестницы."
+    new "Shatterproof vials. Tested on a staircase."
