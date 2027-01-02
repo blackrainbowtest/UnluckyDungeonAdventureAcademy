@@ -710,8 +710,8 @@ screen squad_battle_controls(battle):
                 $ aim_title += renpy.translate_string(_(" · Сбей замах · {}")).format(renpy.translate_string(dragon_parts[boss["warning"]]))
             button:
                 id "dragon_aim_button"
-                xalign .5
-                ypos 356
+                xcenter 628
+                ypos 408
                 yanchor 1.0
                 style ("academy_danger" if boss["warning"] is not None else "academy_primary")
                 padding (55, 20)
@@ -722,7 +722,7 @@ screen squad_battle_controls(battle):
                     align (.5, .5)
                     spacing 18
                     add "images/ui/combat/radial/confirm.svg" xysize (54,54) yalign .5
-                    text aim_title size 36 bold True color "#FFF0CA" yalign .5 xmaximum 1480 text_align .5
+                    text aim_title size 36 bold True color "#FFF0CA" yalign .5 xmaximum 990 text_align .5
 
         if menu_group=="spells":
             use spell_wheel(battle,actor,target,back)

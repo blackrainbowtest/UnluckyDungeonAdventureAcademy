@@ -84,6 +84,14 @@ init python:
     def squad_battle_position(unit):
         cells = squad_cells(unit)
         depth = sum(d for d,l in cells) / float(len(cells)) + .5
+        first = min(l for d,l in cells)
+        last = max(l for d,l in cells)
+        if first != last:
+            # Center the feet between the projected rear and front edges.
+            # Keep the original front-row scale for large silhouettes.
+            far = squad_floor_point(unit["side"], depth, first)
+            near = squad_floor_point(unit["side"], depth, last + 1)
+            return (far[0]+near[0])//2, (far[1]+near[1])//2
         return squad_floor_point(unit["side"], depth, squad_unit_lane(unit))
 
     def squad_battle_sprite_size(unit):
