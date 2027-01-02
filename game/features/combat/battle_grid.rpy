@@ -10,7 +10,10 @@ define enemy_footprints = {
     "vishap": (3,3),
 }
 
-define squad_horizon = 60
+# The boss room steps end near y=760. Keep the far edge below them
+# and leave room for the action panel (y=1120) at the near edge.
+define squad_horizon = 268
+define squad_floor_near = 1132
 
 init python:
     def squad_cells(unit):
@@ -68,16 +71,15 @@ init python:
     def squad_floor_point(side, depth, lane):
         scale = squad_floor_scale(lane)
         # Shared corners keep the mirrored wedge and click masks aligned.
-        bend = min(1.0, lane, 3 - lane)
-        offset = (52 + 388 * depth - 45 * bend) * scale
-        return round(1280 + (-offset if side == "ally" else offset)), round(squad_horizon + (1145 - squad_horizon) * scale)
+        offset = (54 + 382 * depth) * scale
+        return round(1280 + (-offset if side == "ally" else offset)), round(squad_horizon + (squad_floor_near - squad_horizon) * scale)
 
     def squad_motion_scale(y, offset):
         return 1.0 + offset / float(y - squad_horizon)
 
     def squad_unit_lane(unit):
         lane = max(l for d,l in squad_cells(unit))
-        return lane + (.5, .6, .9)[lane]
+        return lane + (.55, .60, .82)[lane]
 
     def squad_battle_position(unit):
         cells = squad_cells(unit)
@@ -144,7 +146,9 @@ init python:
     """, vertex_200="""
         v_ground_pos = a_tex_coord * 2.0 - 1.0;
     """, fragment_200="""
-        float alpha = 0.47 * (1.0 - smoothstep(0.0, 1.0, dot(v_ground_pos, v_ground_pos)));
+        float r2 = dot(v_ground_pos, v_ground_pos);
+        float alpha = .48 * (1.0 - smoothstep(.0, 1.0, r2))
+                    + .25 * (1.0 - smoothstep(.0, .24, r2));
         gl_FragColor = vec4(vec3(0.086, 0.055, 0.149) * alpha, alpha);
     """)
 

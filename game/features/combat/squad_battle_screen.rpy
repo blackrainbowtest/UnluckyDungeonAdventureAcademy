@@ -12,6 +12,16 @@ define squad_bottom_padding = {
     "rootling": .18, "slime": .30, "sporecap": .23, "venom_spider": .15,
 }
 
+# Additional clearance of the resting frame only. Attack, cast and
+# flight frames keep their own origins; the fallen layout owns its floor.
+define squad_idle_floor = {
+    "aurelia": .074, "nyra": .010, "momo": .009, "riot": .010,
+    "embertail": .007, "lirissa": .017, "ironclad": .014,
+    "stone_guardian": .029, "basalt_construct": .041, "ash_salamander": .216,
+    "forest_queen": .043, "sewer_weaver": .044, "silk_spider": .043,
+    "shade_hound": .089, "vishap": .055,
+}
+
 define squad_battle_backgrounds = {
     "stone_dungeon": "images/locations/battle/stone_dungeon.webp",
     "cave": "images/locations/battle/cave.webp",
@@ -67,16 +77,26 @@ init python:
             return monster_icon_file(character_id + ".webp")
         return clean_sprite_matte(path, character_id, pose) if renpy.loadable(path) else None
 
-    def squad_battle_sprite(battle, unit, resting=False):
+    def squad_sprite_frame(battle, unit, resting=False):
         sequence = battle.visual
         if sequence and not sequence["impact"] and (resting or unit["key"] != sequence["actor"]):
             unit = dict(unit, **sequence.get("before_pose", {}).get(unit["key"], {}))
             resting = True
         visual = None if resting else sequence
+        pose = combat_pose(visual, unit)
         if unit["side"] == "ally":
-            pose = combat_pose(visual, unit)
             if unit["hp"] and not sequence and battle.result() == "victory":
                 pose = "combat_victory"
+        elif unit["hp"] and pose == "combat":
+            if unit.get("charging"):
+                pose = "combat_skill"
+            elif Enrage.bonus(unit):
+                pose = "combat_buff"
+        return unit, visual, resting, pose
+
+    def squad_battle_sprite(battle, unit, resting=False, frame_data=None):
+        unit, visual, resting, pose = frame_data or squad_sprite_frame(battle, unit, resting)
+        if unit["side"] == "ally":
             return ally_combat_art(unit["entity"], pose)
         monster_id = unit["entity"]
         defeated = not unit["hp"] and (not visual or visual["impact"])
@@ -92,11 +112,8 @@ init python:
         tag = dungeon_enemy_sprite_tag(monster_id)
         if not resting and battle.heavy_pose == unit["key"] and renpy.has_image((tag,"heavy_attack"),exact=True):
             return tag + " heavy_attack"
-        pose = combat_pose(visual,unit) if unit["hp"] else "combat"
-        if pose == "combat" and unit.get("charging"):
-            pose = "combat_skill"
-        if pose == "combat" and Enrage.bonus(unit):
-            pose = "combat_buff"
+        if not unit["hp"]:
+            pose = "combat"
         if pose != "combat":
             frame = "combat_debuff" if pose in squad_status_frames else pose
             art = enemy_combat_art(monster_id,frame)
@@ -238,7 +255,7 @@ screen squad_battle_scene(battle):
                 if squad_visible_hp(unit, visual) and unit["key"] != moving:
                     $ foot_x, foot_y = squad_battle_position(unit)
                     $ foot_width = int(squad_render_size(unit)[0] * .65)
-                    add SquadGroundShadow(foot_width) xcenter foot_x ycenter (foot_y - 5)
+                    add SquadGroundShadow(foot_width) xcenter foot_x ycenter (foot_y - 2)
             for unit in sprite_order:
                 if unit.get("rebirth") and not visual:
                     $ egg_size = int(min(squad_battle_sprite_size(unit))*.78)
@@ -396,9 +413,12 @@ init python:
 screen squad_battle_unit(battle, unit, selected, targetable, affected, controlling, target_side=None):
     $ key = unit["key"]
     $ x, y = squad_battle_position(unit)
-    $ sprite = squad_battle_sprite(battle, unit)
+    $ frame_data = squad_sprite_frame(battle, unit)
+    $ sprite = squad_battle_sprite(battle, unit, frame_data=frame_data)
     $ sprite_size = squad_render_size(unit)
     $ padding = squad_bottom_padding.get(unit["entity"], 0)
+    if frame_data[3] == "combat" and battle.heavy_pose != key:
+        $ padding = squad_idle_floor.get(unit["entity"], padding)
     $ sprite_y = y + round(min(sprite_size)*padding)
     $ visual = battle.visual
     $ impact = visual and visual["impact"]
