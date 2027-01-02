@@ -19,3 +19,7 @@ translate english strings:
     new "Backshield"
     old "Лев на щите принимает удары без единой жалобы."
     new "The lion on the shield takes every blow without complaint."
+    old "Пояс тихого взломщика"
+    new "Quiet lockpick belt"
+    old "Каждая отмычка сидит в отдельном бархатном гнезде."
+    new "Each pick sits in its own velvet sleeve."

@@ -19,4 +19,8 @@ define -5 travel_bags = {
         name=_("Бастион за плечами"), description=_("Лев на щите принимает удары без единой жалобы."),
         rarity="rare", value=420,
         bag_bonus={'def': 5, 'vit': 1}, bag_penalty={'spd': -2}),
+    "gear_pack_picks": dict(
+        name=_("Пояс тихого взломщика"), description=_("Каждая отмычка сидит в отдельном бархатном гнезде."),
+        rarity="rare", value=455,
+        bag_bonus={'eva': 1, 'spd': 2}, bag_penalty={'def': -2}),
 }
