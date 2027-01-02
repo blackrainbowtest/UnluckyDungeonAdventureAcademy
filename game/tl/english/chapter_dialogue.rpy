@@ -1,6 +1,6 @@
 # game/features/academy/league.rpy:93
 translate english campus_duel_2d158a75:
-    "[rival_name!t]" "First touch wins. Loser has to ask for a rematch tomorrow!"
+    "[rival_name!t]" "First touch wins. Loser has to ask for a rematch tomorrow!" (show_portrait=character_portrait(rival))
 
 # game/features/academy/league.rpy:95
 translate english campus_duel_870286b1:
@@ -8,11 +8,11 @@ translate english campus_duel_870286b1:
 
 # game/features/academy/league.rpy:106
 translate english campus_duel_79beec22:
-    "[rival_name!t]" "All right, that was gorgeous. Just don't show the others how you did it!"
+    "[rival_name!t]" "All right, that was gorgeous. Just don't show the others how you did it!" (show_portrait=character_portrait(rival))
 
 # game/features/academy/league.rpy:109
 translate english campus_duel_9b0bcdfe:
-    "[rival_name!t]" "You were watching the blade. Watch my hands next time. Tomorrow?"
+    "[rival_name!t]" "You were watching the blade. Watch my hands next time. Tomorrow?" (show_portrait=character_portrait(rival))
 
 # game/features/relationships/room_conversations.rpy:86
 translate english room_conversation_5d70c70f:

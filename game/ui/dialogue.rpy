@@ -17,6 +17,22 @@
 # /* ******************************************************************************************************** */
 
 
+# Literal speakers have no Character tag. Keep their original translation IDs.
+define dialogue_guest_portraits = {
+    name: "images/characters/{0}/avatars/{0}.webp".format(key)
+    for key, names in (
+        ("wounded_adventurer", ("Авантюрист", "Adventurer")),
+        ("lost_student", ("Студентка", "Student")),
+        ("silk_trader", ("Торговка", "Merchant")),
+        ("queue_mother", ("Женщина из очереди", "Woman in line")),
+        ("cage_contact", ("Человек у клетки", "Man by the cage")),
+        ("hooded_voice", ("Голос под капюшоном", "Hooded voice", "A voice under the hood")),
+        ("blacktail_scout", ("Разведчик", "scout", "Scout")),
+        ("bus_mother", ("Женщина", "Woman")),
+        ("bus_boy", ("Мальчик", "Boy")),
+    ) for name in names
+}
+
 init python:
     def current_npc_dialogue_portrait():
         npc_id = renpy.get_say_image_tag()
@@ -37,7 +53,6 @@ init python:
             path = character_sprite_path("momo", emotion)
             if path and renpy.loadable(path):
                 return Transform(path, crop=(150, 0, 760, 760), xzoom=-1.0)
-            return missing_art
         return npc_dialogue_portraits.get("momo")
 
 
@@ -53,7 +68,7 @@ screen dialogue_panel(who, what, is_nyra=False, portrait=None, on_dismiss=None, 
     if is_nyra:
         $ portrait = character_portrait("nyra")
     elif who is not None and portrait is None:
-        $ portrait = current_npc_dialogue_portrait() or missing_art
+        $ portrait = dialogue_guest_portraits.get(who) or current_npc_dialogue_portrait() or missing_art
 
     window:
         id "window"

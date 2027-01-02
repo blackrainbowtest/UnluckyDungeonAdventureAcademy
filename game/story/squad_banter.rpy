@@ -136,13 +136,13 @@ define trail_exchanges = {
 }
 
 init python:
-    def trail_pair(event, members):
+    def trail_pair(event, members, speaker=False):
         pool = [key for key in trail_exchanges[event] if key in members]
         if not pool or "nyra" not in members:
             return None
         key = after_cycle("trail_" + event, pool)
         first, second = trail_exchanges[event][key]
-        return (squad_display_name(key), renpy.translate_string(first),
+        return (character_registry[key]["character"] if speaker else squad_display_name(key), renpy.translate_string(first),
                 squad_display_name("nyra"), renpy.translate_string(second))
 
     def trail_comment(event, battle):
