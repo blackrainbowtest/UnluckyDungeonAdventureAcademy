@@ -42,15 +42,18 @@ init python:
             # Avoid placing a small support directly in front of a large silhouette.
             def priority(p):
                 d,l = p
+                # Keep escorts beside tall units whenever a free column exists.
+                # A valid tile behind a large sprite can still be invisible.
+                stacked = any(d <= x < d+w for x,y in large)
                 covered = any(d <= x < d+w and y < l for x,y in large)
-                return (depth == 0 and d != 0), covered, abs(d-min(depth, 3-w)), abs(2*(l-lane)+h-1)
+                return stacked, (depth == 0 and d != 0), covered, abs(d-min(depth, 3-w)), abs(2*(l-lane)+h-1)
             starts.sort(key=priority)
             for d,l in starts:
                 cells = tuple((x,y) for y in range(l,l+h) for x in range(d,d+w))
                 if not used.isdisjoint(cells):
                     continue
                 occupied = used.union(cells)
-                if pack(order[1:], occupied, occupied if len(cells)>1 else large):
+                if pack(order[1:], occupied, large.union(cells) if len(cells)>1 else large):
                     placed[i] = cells
                     return True
             return False

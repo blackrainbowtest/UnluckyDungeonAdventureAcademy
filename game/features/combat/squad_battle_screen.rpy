@@ -733,7 +733,7 @@ screen squad_battle_controls(battle):
         else:
             use radial_commands_bar(battle, actor, reset_action, close_panel)
             if not menu_group and not selected_action and duo_options(battle):
-                textbutton _("Вместе") style "modal_action_button" align (.94, .21 if boss["entity"]=="vishap" else .69) action Show("duo_select",b=battle)
+                textbutton _("Вместе") style "modal_action_button" align (.94, .21 if boss["entity"]=="vishap" or any((2,2) in squad_cells(u) for u in battle.living("enemy")) else .69) action Show("duo_select",b=battle)
 
         if menu_group=="inspect":
             use squad_inspection(battle,close_panel)

@@ -59,7 +59,7 @@ init 5 python hide:
     foe("blacktail_assassin", _("Ассасин «Чёрного хвоста»"), "swift", (1,1), 4, 37, 14, 3, 10,
         "black_flint", _("Оставляет кровоточащие раны. Быстрые удары надёжнее против уклонения."),
         effect="bleed", evasion=10)
-    foe("blacktail_heavy", _("Тяжеловес «Чёрного хвоста»"), "tank", (2,1), 4, 64, 17, 6, 7,
+    foe("blacktail_heavy", _("Тяжеловес «Чёрного хвоста»"), "tank", (2,2), 4, 64, 17, 6, 7,
         "iron_ore", _("Прикрывает стрелка. Перед тяжёлым ударом выбирает цель."), charged_attack=28)
     encounter("roof_rope", "bus_roof", _("Крыша автобуса"), "blacktail_assassin", "blacktail_scout")
     encounter("roof_beam", "bus_roof", _("Крыша автобуса"), "blacktail_heavy", "blacktail_assassin")
