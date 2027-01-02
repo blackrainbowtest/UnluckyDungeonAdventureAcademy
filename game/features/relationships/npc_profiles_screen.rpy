@@ -152,10 +152,24 @@ screen character_profile(npc_id, in_visit=False, from_contacts=False):
                         if npc_id == "aurelia" and aurelia_night_seen:
                             text renpy.translate_string(profile["revealed_details"]) size 35 color "#E9B2FF"
                         $ tasted = character_tasted_food.get(npc_id, {})
-                        for affinity, heading, tint in (("liked", _("Любимая еда"), "#FFB2D9"), ("disliked", _("Нелюбимая еда"), "#9BDFFF")):
-                            text heading id ("character_favorite_food" if affinity == "liked" else "character_disliked_food") size 39 color tint bold True
-                            $ names = [renpy.translate_string(item_database[key]["name"]) for key, taste in tasted.items() if taste == affinity]
-                            text (", ".join(names) if names else _("Пока неизвестно")) size 35 color "#FFF1C1" substitute False
+                        hbox:
+                            spacing 14
+                            for affinity, heading, tint, widget in (("liked", _("Любимая еда"), "#A8EBBE", "character_favorite_food"), ("neutral", _("Нейтральная еда"), "#FFDA90", "character_neutral_food"), ("disliked", _("Нелюбимая еда"), "#FFA1A8", "character_disliked_food")):
+                                $ foods = [key for key, taste in tasted.items() if taste == affinity and key in item_database]
+                                frame:
+                                    xsize 434
+                                    padding (20, 20)
+                                    background modal_surface("#231932", "#584063", tint)
+                                    vbox:
+                                        spacing 14
+                                        text heading id widget size 34 color tint bold True
+                                        if not foods:
+                                            text _("Пока неизвестно") size 29 color "#C5B4D2"
+                                        for food in foods:
+                                            hbox:
+                                                spacing 12
+                                                use kitchen_item_picture(food, 62)
+                                                text renpy.translate_string(item_database[food]["name"]) xsize 318 yalign .5 size 30 color "#FFF1DA" substitute False
                         if profile.get("materials"):
                             text _("Любимые материалы") size 39 color "#9BDFFF" bold True
                             text ", ".join(renpy.translate_string(item_database[key]["name"]) for key in profile["materials"]) size 35 color "#FFF1C1" substitute False

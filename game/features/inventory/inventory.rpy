@@ -279,6 +279,8 @@ init python:
             return False
         if play_audio:
             meal_fx(item_id)
+        if eater != "nyra" and eater in character_profiles:
+            character_note_food(eater, item_id, character_food_affinity(eater, item_id))
         satiety_change(eater, food_satiety_points(item_id))
         if eater == "nyra":
             player_apply_food(food_bonuses(item_id, quality))
