@@ -460,23 +460,23 @@ translate english after_march_422ba5f9:
 
 # game/story/after_class/guard.rpy:6
 translate english after_guard_6509667d:
-    "Guard" "Jumping onto the roof of a moving vehicle. Two violations. Each."
+    gate_guard "Jumping onto the roof of a moving vehicle. Two violations. Each."
 
 # game/story/after_class/guard.rpy:7
 translate english after_guard_a318e0dc:
-    "Riven" "The older one held the cable. The younger one kept it from taking your head off."
+    riven "The older one held the cable. The younger one kept it from taking your head off."
 
 # game/story/after_class/guard.rpy:8
 translate english after_guard_cfa461cf:
-    "Guard" "That's precisely why I'm writing in pencil. Last name?"
+    gate_guard "That's precisely why I'm writing in pencil. Last name?"
 
 # game/story/after_class/guard.rpy:9
 translate english after_guard_de228af2:
-    "Riven" "Mine? Put me down. I gave the order."
+    riven "Mine? Put me down. I gave the order."
 
 # game/story/after_class/guard.rpy:11
 translate english after_guard_ac2dbb6c:
-    "Guard" "And who let the younger one lead the chase?"
+    gate_guard "And who let the younger one lead the chase?"
 
 # game/story/after_class/guard.rpy:12
 translate english after_guard_6465c51f:
@@ -744,19 +744,19 @@ translate english after_wheel_2bc2c3d0:
 
 # game/story/after_class/wheel.rpy:10
 translate english after_wheel_f50461f8:
-    "Driver" "Who drew ears on me in the mirror? Kids in the back row again?"
+    bus_driver "Who drew ears on me in the mirror? Kids in the back row again?"
 
 # game/story/after_class/wheel.rpy:11
 translate english after_wheel_d3a8c750:
-    "Conductor" "I did. You haven't counted them once all morning."
+    bus_conductor "I did. You haven't counted them once all morning."
 
 # game/story/after_class/wheel.rpy:12
 translate english after_wheel_9181f33c:
-    "Driver" "Seven. Look, the seventh one's got a braid sticking out of her coat. Is she asleep?"
+    bus_driver "Seven. Look, the seventh one's got a braid sticking out of her coat. Is she asleep?"
 
 # game/story/after_class/wheel.rpy:15
 translate english after_wheel_d2660e3f:
-    "Conductor" "Let her sleep. I'll wake her at the terminus. I promised she could announce the stop."
+    bus_conductor "Let her sleep. I'll wake her at the terminus. I promised she could announce the stop."
 
 # game/story/after_class/wheel.rpy:17
 translate english after_wheel_68ee648c:

@@ -1,5 +1,14 @@
 translate english strings:
 
+    old "Ривен"
+    new "Riven"
+
+    old "Стражник"
+    new "Guard"
+
+    old "Кондуктор"
+    new "Conductor"
+
     # game/characters/campus_cast.rpy:1
     old "Вельта"
     new "Velta"

@@ -17,6 +17,9 @@ label last_bus_test_start:
     $ calendar_sleep_next_day()
     jump academy_location
 
+testcase last_bus_dialogue_portraits:
+    assert eval all(renpy.render(speaker.show_args["portrait"], 1024, 1536, 0, 0).get_size() == (size, size) for speaker, size in ((riven, 620), (gate_guard, 280), (bus_driver, 610), (bus_conductor, 610)))
+
 testcase last_bus_route:
     run Language(None)
     run Start("last_bus_test_start")

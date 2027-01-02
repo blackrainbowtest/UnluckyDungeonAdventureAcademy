@@ -1,3 +1,13 @@
+# Крупные планы для реплик в «Последнем автобусе» и встречах после занятий.
+define riven = Character(_("Ривен"), show_portrait=Transform(
+    "images/characters/riven/sprites/riven_neutral.webp", crop=(260, 0, 620, 620)))
+define gate_guard = Character(_("Стражник"), show_portrait=Transform(
+    "images/characters/academy_guards/sprites/guard_left.webp", crop=(198, 0, 280, 280)))
+define bus_driver = Character(_("Водитель"), show_portrait=Transform(
+    "images/characters/bus_driver/sprites/bus_driver_neutral.webp", crop=(190, 0, 610, 610)))
+define bus_conductor = Character(_("Кондуктор"), show_portrait=Transform(
+    "images/characters/bus_conductor/sprites/bus_conductor_neutral.webp", crop=(168, 0, 610, 610)))
+
 define -10 marta_name = _("Марта")
 define marta = Character(marta_name, image="marta")
 define 5 marta_data = character_data("marta", marta_name, marta, "npc", None, {}, None, False, "neutral warm")
