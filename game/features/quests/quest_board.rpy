@@ -187,6 +187,8 @@ screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_b
                     text _("Свободное время до завтра. Утром зайди к директору.") size 38 color "#FFD992"
                 else:
                     text renpy.translate_string(definition["description"]) size (37 if touch else 33) color "#F1E3F3"
+                if status in ("ready", "claimed") and definition.get("outcome"):
+                    text renpy.translate_string(definition["outcome"]) size 32 color "#B4EAA8"
                 if quest_waiting_for_departure(quest_id):
                     text _("Выход после уроков, с 15:00 до 18:00.") size 32 color "#FFD992"
                 if definition.get("npc"):

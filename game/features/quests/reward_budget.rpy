@@ -3,7 +3,7 @@ define reward_columns = 5
 define quest_level_step = 0.08
 
 init python:
-    qp_cost = dict(tidy=10,lesson=10,use=3,minigame=10,talk=5,visit=10,kill=10,strong=20,elite=40,mini=100,boss=250,room=15,dungeon=60,
+    qp_cost = dict(menu=15,species=10,favorite_gift=10,tidy=10,lesson=10,use=3,minigame=10,talk=5,visit=10,kill=10,strong=20,elite=40,mini=100,boss=250,room=15,dungeon=60,
         hidden=30,chest=30,cook=15,craft=15,escort=40,stealth=50)
     qp_ranks = ("F","E","D","C","B","A","S","SS")
     qp_limits = (0,1,1,2,3,4,4,5)

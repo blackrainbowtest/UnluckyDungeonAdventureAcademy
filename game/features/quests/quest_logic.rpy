@@ -1,3 +1,4 @@
+define distinct_quest_events = {"menu": "cook", "species": "kill"}
 default quest_runs = {}
 default quest_tracked = None
 default quest_clock_high = -1
@@ -286,13 +287,26 @@ init python:
                 continue
             run = runs[-1]
             quest_bonus_event(run,kind,subject,amount)
-            for index, (goal, target, required) in enumerate(quest_definitions[quest_id]["objectives"]):
-                if goal != kind or goal in quest_live_objectives or (target is not None and target != subject):
-                    continue
+            definition = quest_definitions[quest_id]
+            for index, (goal, target, required) in enumerate(definition["objectives"]):
                 count = run["progress"].get(index, 0)
                 if count >= required:
                     continue
-                run["progress"][index] = min(required, count + amount)
+                if definition.get("ordered") and index and quest_progress(quest_id, index-1, run) < definition["objectives"][index-1][2]:
+                    break
+                distinct = distinct_quest_events.get(goal)
+                if distinct:
+                    if kind != distinct or not subject:
+                        continue
+                    seen = run.setdefault("distinct", {}).setdefault(index, [])
+                    if subject in seen:
+                        continue
+                    seen.append(subject)
+                    run["progress"][index] = len(seen)
+                elif goal != kind or goal in quest_live_objectives or (target is not None and target != subject):
+                    continue
+                else:
+                    run["progress"][index] = min(required, count + amount)
                 if not renpy.music.is_playing(channel="notice_fx"):
                     action_cue("journal", volume=.35)
 
@@ -338,5 +352,5 @@ init python:
         quest_event("quest", quest_id)
         quest_refresh_clock()
         renpy.retain_after_load()
-        renpy.notify(_("Награда получена."))
+        renpy.notify(renpy.translate_string(definition.get("outcome", _("Награда получена."))))
         notify_catchup(bonuses)

@@ -61,6 +61,8 @@ init python:
             meal_fx(item_id)
             affinity = character_food_affinity(npc_id, item_id)
             character_note_food(npc_id, item_id, affinity)
+        if affinity == "liked":
+            quest_event("favorite_gift", npc_id)
         line = character_food_reply(npc_id, item_id, affinity)
         points = character_gift_points[affinity]
         if npc_id == "momo":
