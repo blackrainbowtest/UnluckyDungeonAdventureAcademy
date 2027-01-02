@@ -20,7 +20,8 @@ screen nyra_contacts_content(panel_width, panel_height):
                 button:
                     id ("nyra_contact_" + npc_id if revealed else "unknown_contact_" + npc_id)
                     sensitive revealed
-                    style "modal_button"
+                    style "modal_filter_button"
+                    background modal_list_panels["member"]
                     xysize ((panel_width-254)//2,210)
                     padding (24, 22)
                     alt display_name

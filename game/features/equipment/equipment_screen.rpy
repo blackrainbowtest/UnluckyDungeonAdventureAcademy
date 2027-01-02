@@ -263,16 +263,16 @@ screen equipment_slot_choice(sheet, width, height, owner="nyra", gear_lock=None)
             if selected:
                 textbutton _("Экипировать"):
                     id "equipment_apply"
-                    style "modal_action_button"
-                    text_size 38
+                    style "modal_action_button" xpadding 36
+                    text_size 31
                     sensitive (not gear_lock and not reason)
                     action Function(equipment_set, slot, selected[2], owner)
-                textbutton (_("Сравнить") if equipped and equipped!=selected else _("Подробнее")) style "modal_action_button" text_size 30 action Show("item_inspection",key=selected[0],piece=selected,other=equipped if equipped!=selected else None,hero=owner)
+                textbutton (_("Сравнить") if equipped and equipped!=selected else _("Подробнее")) style "modal_action_button" xpadding 36 text_size 30 action Show("item_inspection",key=selected[0],piece=selected,other=equipped if equipped!=selected else None,hero=owner)
             if equipped:
                 textbutton _("Снять"):
                     id "equipment_remove"
-                    style "modal_action_button"
-                    text_size 38
+                    style "modal_action_button" xpadding 36
+                    text_size 31
                     sensitive (not gear_lock)
                     action Function(equipment_set, slot, None, owner)
 

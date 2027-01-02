@@ -133,9 +133,14 @@ screen nyra_creation_stat_button(stat_key, stat_label, increase, x, button_actio
         yalign 0.5
         xysize (72, 74)
         padding (0, 0)
-        background Transform(button_art, xysize=(66, 66), align=(0.5, 0.5))
-        hover_background Transform(button_art, xysize=(66, 66), align=(0.5, 0.5), matrixcolor=BrightnessMatrix(0.14))
-        insensitive_background Transform(button_art, xysize=(66, 66), align=(0.5, 0.5), alpha=0.55)
+        if button_action is not None:
+            background modal_list_panels["action"]
+            hover_background modal_list_panels["hover"]
+            insensitive_background modal_list_panels["row"]
+        else:
+            background Transform(button_art, xysize=(66, 66), align=(0.5, 0.5))
+            hover_background Transform(button_art, xysize=(66, 66), align=(0.5, 0.5), matrixcolor=BrightnessMatrix(0.14))
+            insensitive_background Transform(button_art, xysize=(66, 66), align=(0.5, 0.5), alpha=0.55)
         alt renpy.translate_string(action_label).format(renpy.translate_string(stat_label))
         sensitive enabled
         action (button_action if button_action is not None else Function(change_nyra_stat, stat_key, 1 if increase else -1))

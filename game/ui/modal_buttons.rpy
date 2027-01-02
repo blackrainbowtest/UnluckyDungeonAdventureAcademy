@@ -1,3 +1,23 @@
+init -2 python:
+    def modal_list_art():
+        def panel(name, fill, edge, border=2, dashed=False):
+            dash = ' stroke-dasharray="10 8"' if dashed else ''
+            svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80">'
+                   '<rect x="3" y="3" width="74" height="74" rx="14" fill="{}" stroke="{}" stroke-width="{}"{}/></svg>').format(fill, edge, border, dash)
+            return Frame(im.Data(svg.encode("ascii"), "modal_list_"+name+".svg"), 20, 20, tile=dashed)
+        return {
+            "row": panel("row","#241d30","#52445f"),
+            "empty": panel("empty","#211a2b","#5c4e69",2,True),
+            "member": panel("member","#302539","#776281"),
+            "focus": panel("focus","#453043","#f3c672",4),
+            "hover": panel("hover","#43344e","#b399c5"),
+            "action": panel("action","#362941","#90729f"),
+            "growth": panel("growth","#25403f","#699e90"),
+            "remove": panel("remove","#412431","#985562"),
+        }
+
+define -1 modal_list_panels = modal_list_art()
+
 define opaque_panel = Frame(Composite((600,900),
     (32,32), Solid("#180e30", xysize=(536,836)),
     (0,0), "images/ui/inventory/inventory_panel.webp"), 85,85)
@@ -57,3 +77,17 @@ style modal_close_button:
 
 style modal_close_button_text is modal_button_text:
     size 62
+
+# Secondary navigation within a sheet. Reserve the ornate faces for primary actions.
+style modal_filter_button is button:
+    background modal_list_panels["row"]
+    hover_background modal_list_panels["hover"]
+    selected_background modal_list_panels["focus"]
+    insensitive_background modal_list_panels["empty"]
+    padding (24, 10)
+    yminimum 74
+
+style modal_filter_button_text is modal_button_text:
+    color "#e3d8ec"
+    selected_color "#ffe0a6"
+    size 30

@@ -73,8 +73,8 @@ screen nyra_character_sheet_content(initial_tab, owner, tutorial_food=None, batt
                     id ("nyra_sheet_tab_" + tab_id)
                     style "inventory_tab_button"
                     xysize (242, 100 if renpy.variant("touch") else 72)
-                    padding (4, 6)
-                    text_size (30 if renpy.variant("touch") else 26)
+                    padding (31, 6)
+                    text_size (25 if len(renpy.translate_string(title)) >= 10 else 29 if renpy.variant("touch") else 26)
                     text_xalign 0.5
                     selected (tab == tab_id)
                     sensitive (not (tutorial_food or battle) or tab_id == "inventory") and (tab_id != "quests" or squad_battle is None)
@@ -139,12 +139,12 @@ screen nyra_profile_content():
                 add Transform(game_art(portrait),xysize=(500,500),fit="contain") align (.5,.5)
                 add ("images/ui/combat/"+magic_type("nyra")+".svg") xysize (92,92) align (.9,.9)
             text class_caption("nyra") size 39 xalign .5 color "#f4d598"
-            textbutton _("Активные эффекты") style "modal_action_button" xysize (565,84) action Show("nyra_effects")
+            textbutton _("Активные эффекты") style "modal_filter_button" xysize (565,84) action Show("nyra_effects")
             if guild_registered:
                 $ badge = guild_rank()
                 textbutton (renpy.translate_string(_("Гильдейская карточка"))+"   ·   "+badge):
                     id "profile_guild_card"
-                    style "modal_action_button"
+                    style "modal_filter_button"
                     xysize (565,105)
                     text_color guild_card_colors.get(badge,"#ffe5b2")
                     text_size 34
@@ -179,7 +179,7 @@ screen nyra_skills_content():
         pos (240,228)
         xysize (1810,1080)
         at Transform(zoom=.87,xanchor=0.)
-        use growth_body("nyra")
+        use growth_body("nyra", scroll_height=535)
     hbox:
         xalign .5
         ypos 1110

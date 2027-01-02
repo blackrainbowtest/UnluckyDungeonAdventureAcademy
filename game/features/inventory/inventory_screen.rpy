@@ -87,7 +87,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
         for category, title in inventory_tabs:
             button:
                 id ("inventory_tab_" + category)
-                style "inventory_tab_button"
+                style "modal_filter_button"
                 ysize (82 if touch else 68)
                 selected (tab == category)
                 sensitive (not tutorial_food or category == "resources")
@@ -101,7 +101,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
     if manageable and storage_here() and not batch:
         textbutton _("Ресурсы на склад"):
             id "inventory_store_resources"
-            style "inventory_action_button"
+            style "inventory_action_button" xpadding 38
             text_size (31 if touch else 28)
             xpos (panel_width - grid_x)
             xanchor 1.0
@@ -124,14 +124,14 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
             for field, title in (("name", _("По имени")), ("price", _("По цене")), ("quantity", _("По количеству"))):
                 button:
                     id ("inventory_sort_" + field)
-                    style "inventory_action_button"
+                    style "modal_filter_button"
                     selected sort_field == field
                     action [SetLocalVariable("sort_field", field), SetDict(sheet, "inventory_selected", None),
                             Function(inventory_sort, tab, field, sort_descending)]
                     use inventory_control_caption("sort_" + field, title, 30 if touch else 26)
             button:
                 id "inventory_sort_direction"
-                style "inventory_action_button"
+                style "modal_filter_button"
                 alt (_("По убыванию") if sort_descending else _("По возрастанию"))
                 action [SetLocalVariable("sort_descending", not sort_descending), SetDict(sheet, "inventory_selected", None),
                         Function(inventory_sort, tab, sort_field, not sort_descending)]
@@ -328,7 +328,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                                     use tutorial_marker()
                                 textbutton renpy.translate_string(use_label):
                                     id "inventory_consume"
-                                    style "inventory_action_button"
+                                    style "inventory_action_button" xpadding 38
                                     xfill True
                                     yminimum (104 if touch else 80)
                                     text_size (42 if touch else 34)
@@ -339,7 +339,7 @@ screen nyra_inventory_contents(sheet, owner, tutorial_food, panel_width, panel_h
                                 and (item.get("edible") or item_id in tonic_items or item_id in ("health_potion", "mana_potion"))
                                 and item_id != "energy_drink" and len(inventory_party(battle)) > 1):
                                 textbutton _("Дать члену отряда"):
-                                    style "inventory_action_button"
+                                    style "inventory_action_button" xpadding 38
                                     xfill True
                                     yminimum (104 if touch else 80)
                                     text_size (42 if touch else 34)

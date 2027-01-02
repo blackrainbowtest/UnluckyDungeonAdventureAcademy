@@ -100,14 +100,14 @@ screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_b
         for tab_id, title in tabs:
             textbutton title:
                 id ("quest_tab_" + tab_id)
-                style "inventory_tab_button"
+                style "inventory_tab_button" xpadding 44
                 text_size (37 if touch else 32)
                 yminimum 94
                 selected tab_id == tab
                 action [SetDict(view, "tab", tab_id), SetDict(view, "selected", None), SetDict(view, "opened", None)]
 
         if quest_pending_bonus:
-            textbutton _("Забрать бонусы") style "inventory_tab_button" action Function(quest_collect_bonus)
+            textbutton _("Забрать бонусы") style "inventory_tab_button" xpadding 44 action Function(quest_collect_bonus)
 
     viewport:
         id "quest_list"
@@ -120,42 +120,59 @@ screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_b
             for tier in qp_ranks:
                 if tier in groups:
                     $ group_rows = groups[tier]
-                    textbutton "{}  {}  ·  {}".format("−" if opened==tier else "+", _("Ранг [tier]"), len(group_rows)):
+                    $ expanded = opened == tier
+                    button:
                         id ("quest_rank_" + tier)
-                        style "modal_action_button"
-                        xysize (708, 90)
-                        text_size 34
-                        selected (opened == tier)
-                        action [SetDict(view,"opened","" if opened==tier else tier), SetDict(view,"selected",group_rows[0][0])]
-                    if opened == tier:
+                        background modal_list_panels["action" if expanded else "member"]
+                        hover_background modal_list_panels["hover"]
+                        padding (22, 0)
+                        xysize (708, 94 if touch else 84)
+                        selected expanded
+                        action [SetDict(view,"opened","" if expanded else tier), SetDict(view,"selected",group_rows[0][0])]
+                        fixed:
+                            text ("−" if expanded else "+") size 44 color "#d7bddf" xcenter 26 yalign .5
+                            text _("Ранг [tier]") size 34 color "#f6daaa" xpos 74 yalign .5
+                            fixed:
+                                xysize (68,54)
+                                align (1.,.5)
+                                add modal_list_panels["row"]
+                                text str(len(group_rows)) size 28 color "#e0cde9" align (.5,.5)
+                    if expanded:
                         for quest_id, run, status in group_rows:
+                            $ current_row = bool(chosen and chosen[0] == quest_id)
+                            $ tracking = quest_tracked == quest_id and tab == "active"
                             button:
                                 id ("quest_row_" + quest_id)
-                                style "inventory_tab_button"
-                                xsize 708
+                                background modal_list_panels["row"]
+                                hover_background modal_list_panels["hover"]
+                                selected_background modal_list_panels["focus"]
+                                xalign 1.0
+                                xsize 668
+                                padding (24, 15)
                                 yminimum (116 if touch else 104)
-                                selected bool(chosen and chosen[0] == quest_id)
+                                selected current_row
                                 action SetDict(view, "selected", quest_id)
                                 vbox:
                                     spacing 6
+                                    yalign .5
                                     hbox:
-                                        spacing 10
-                                        if quest_tracked == quest_id and tab == "active":
+                                        spacing 12
+                                        if tracking:
                                             fixed:
-                                                xysize (34,34)
+                                                xysize (28,28)
                                                 yalign .5
-                                                add ForgeCircle(34,"#ff8b24")
-                                                add ForgeCircle(18,"#482538") align (.5,.5)
-                                        text quest_name(quest_id) size (35 if touch else 30) color "#FFF1C1"
+                                                add ForgeCircle(28,"#ffb446")
+                                                add ForgeCircle(14,"#482538") align (.5,.5)
+                                        text quest_name(quest_id) size (34 if touch else 30) xmaximum (580 if tracking else 620) color ("#ffe0a6" if current_row else "#f2eaf6")
                                     $ category = renpy.translate_string(quest_categories[quest_definitions[quest_id]["category"]])
                                     $ badge = renpy.translate_string(_("Тест")) + " · " if quest_definitions[quest_id].get("test") else ""
-                                    if quest_tracked == quest_id and tab == "active":
+                                    if tracking:
                                         $ badge += renpy.translate_string(_("Отслеживается")) + " · "
                                     $ source = quest_definitions[quest_id]["source"]
                                     $ rank = quest_definitions[quest_id].get("guild_rank")
                                     $ issuer = _("Гильдия") if source == "guild_board" else _("Академия") if source == "academy_board" else None
                                     $ issuer_label = " · " + renpy.translate_string(issuer) + (" " + rank if rank else "") if issuer else ""
-                                    text "{}{} · {}{}".format(badge, category, renpy.translate_string(quest_status_labels[status]), issuer_label) size 26 color "#E0C9EB"
+                                    text "{}{} · {}{}".format(badge, category, renpy.translate_string(quest_status_labels[status]), issuer_label) xmaximum 620 size (26 if touch else 24) color ("#99e3c0" if status == "ready" else "#ccbbd9")
             if not rows:
                 text _("Здесь пока нет заданий.") size 32 color "#E0C9EB"
 
@@ -255,8 +272,8 @@ screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_b
                 textbutton _("Принять"):
                     id "quest_accept"
                     style "inventory_action_button"
-                    xsize action_width
-                    text_size (36 if touch else 31)
+                    xsize action_width xpadding 36
+                    text_size (28 if action_width < 400 else 34 if touch else 31)
                     yminimum 100
                     if quest_id == "guild_web_nest":
                         action [Hide("academy_quests"), Jump("web_accept")]
@@ -269,24 +286,24 @@ screen academy_quest_contents(panel_size, journal=False, top=0, board="academy_b
                     textbutton _("Получить награду"):
                         id "quest_claim"
                         style "inventory_action_button"
-                        xsize action_width
-                        text_size (36 if touch else 31)
+                        xsize action_width xpadding 36
+                        text_size (28 if action_width < 400 else 34 if touch else 31)
                         yminimum 100
                         action (Confirm(_("Передать предметы и получить награду?"), Function(quest_claim, quest_id))
                             if quest_delivery(definition) else Function(quest_claim, quest_id))
                 textbutton (_("Не отслеживать") if quest_tracked == quest_id else _("Отслеживать")):
                     id "quest_track"
                     style "inventory_action_button"
-                    xsize action_width
-                    text_size (36 if touch else 31)
+                    xsize action_width xpadding 36
+                    text_size (28 if action_width < 400 else 34 if touch else 31)
                     yminimum 100
                     action Function(quest_track, None if quest_tracked == quest_id else quest_id)
                 if quest_can_cancel(quest_id):
                     textbutton _("Отменить задание"):
                         id "quest_cancel"
                         style "inventory_action_button"
-                        xsize action_width
-                        text_size (36 if touch else 31)
+                        xsize action_width xpadding 36
+                        text_size (28 if action_width < 400 else 34 if touch else 31)
                         yminimum 100
                         action Confirm(_("Отменить задание и сбросить прогресс?"), Function(quest_cancel, quest_id))
 

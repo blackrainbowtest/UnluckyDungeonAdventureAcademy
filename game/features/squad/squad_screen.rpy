@@ -1,26 +1,7 @@
-init python:
-    def squad_panel_art():
-        def panel(name, fill, edge, border=2, dashed=False):
-            dash = ' stroke-dasharray="10 8"' if dashed else ''
-            svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80">'
-                   '<rect x="3" y="3" width="74" height="74" rx="14" fill="{}" stroke="{}" stroke-width="{}"{}/></svg>').format(fill, edge, border, dash)
-            return Frame(im.Data(svg.encode("ascii"), "party_"+name+".svg"), 20, 20, tile=dashed)
-        return {
-            "empty": panel("empty","#211a2b","#5c4e69",2,True),
-            "member": panel("member","#302539","#776281"),
-            "focus": panel("focus","#453043","#f3c672",4),
-            "hover": panel("hover","#43344e","#b399c5"),
-            "action": panel("action","#362941","#90729f"),
-            "growth": panel("growth","#25403f","#699e90"),
-            "remove": panel("remove","#412431","#985562"),
-        }
-
-define party_panels = squad_panel_art()
-
 style party_control_button is button:
-    background party_panels["action"]
-    hover_background party_panels["hover"]
-    insensitive_background party_panels["empty"]
+    background modal_list_panels["action"]
+    hover_background modal_list_panels["hover"]
+    insensitive_background modal_list_panels["empty"]
     padding (12, 5)
     ysize 74
 
@@ -50,9 +31,9 @@ screen nyra_squad_contents(panel_width, panel_height):
             for index, npc_id in enumerate(roster):
                 button:
                     id ("squad_roster_" + str(index))
-                    background party_panels["member" if npc_id else "empty"]
-                    hover_background party_panels["hover"]
-                    selected_background party_panels["focus"]
+                    background modal_list_panels["member" if npc_id else "empty"]
+                    hover_background modal_list_panels["hover"]
+                    selected_background modal_list_panels["focus"]
                     xysize (339, 232)
                     padding (12, 10)
                     selected (index == active_index)
@@ -235,9 +216,9 @@ screen squad_formation_editor(squad_view, roster, locked):
                     $ member = roster[occupant] if occupant is not None else None
                     button:
                         id ("squad_cell_{}_{}".format(depth,lane))
-                        background party_panels["member" if member else "empty"]
-                        hover_background party_panels["hover"]
-                        selected_background party_panels["focus"]
+                        background modal_list_panels["member" if member else "empty"]
+                        hover_background modal_list_panels["hover"]
+                        selected_background modal_list_panels["focus"]
                         pos (cx+20,120+lane*148)
                         xysize (204,138)
                         padding (0,0)
@@ -266,7 +247,7 @@ screen squad_formation_editor(squad_view, roster, locked):
             textbutton _("Развитие  |  Характеристики [points]  |  Навыки [skills]"):
                 id "squad_growth"
                 style "party_control_button"
-                background party_panels["growth"]
+                background modal_list_panels["growth"]
                 xysize (820,76)
                 text_size 27
                 action Show("member_growth",owner=active_id)
@@ -334,7 +315,7 @@ screen squad_formation_editor(squad_view, roster, locked):
                                 SetDict(squad_view, "equipment_selected", None)]
                     if not locked:
                         textbutton _("Заменить") style "party_control_button" xysize (240,78) action SetDict(squad_view, "picker", active_index)
-                        textbutton _("Убрать") style "party_control_button" background party_panels["remove"] text_color "#ffc2be" xysize (220,78) action Function(squad_assign, active_index - 1, None)
+                        textbutton _("Убрать") style "party_control_button" background modal_list_panels["remove"] text_color "#ffc2be" xysize (220,78) action Function(squad_assign, active_index - 1, None)
 
 screen squad_feed_picker(npc_id):
     modal True
@@ -453,7 +434,7 @@ screen member_growth(owner,open_skills=False,lesson=False):
             xysize (1820,1090)
             use growth_body(owner,open_skills)
 
-screen growth_body(owner,open_skills=False):
+screen growth_body(owner,open_skills=False,scroll_height=615):
     default school = magic_type(owner)
     default draft = {}
     default skills_tab = open_skills
@@ -479,7 +460,7 @@ screen growth_body(owner,open_skills=False):
             text class_growth(owner) size 26 color "#FFD992"
             textbutton (renpy.translate_string(growth_roles[role][0])+" · "+role_summary(role)):
                 id "subclass_open"
-                style "inventory_tab_button"
+                style "modal_filter_button"
                 text_size 24
                 sensitive (can_edit and not any(draft.values()))
                 action Show("nyra_role_picker",owner=owner,creating=False)
@@ -496,13 +477,13 @@ screen growth_body(owner,open_skills=False):
             text (arcana[magic_type(owner)][0]+(_(" · Резонанс +20%") if resonance(squad_display_roster(),magic_type(owner)) else "")) size 30 color "#ffd891" yalign .5
         hbox:
             spacing 20
-            textbutton _("Характеристики · [stats_left]") style "modal_action_button" xysize (570,100) selected (not skills_tab) action SetLocalVariable("skills_tab",False)
-            textbutton _("Навыки · [skill_left]") style "modal_action_button" xysize (570,100) selected (skills_tab==True) action SetLocalVariable("skills_tab",True)
-            textbutton _("Магия · [skill_left]") style "modal_action_button" xysize (570,100) selected (skills_tab=="magic") action SetLocalVariable("skills_tab","magic")
+            textbutton _("Характеристики · [stats_left]") style "modal_filter_button" text_size 34 xysize (570,100) selected (not skills_tab) action SetLocalVariable("skills_tab",False)
+            textbutton _("Навыки · [skill_left]") style "modal_filter_button" text_size 34 xysize (570,100) selected (skills_tab==True) action SetLocalVariable("skills_tab",True)
+            textbutton _("Магия · [skill_left]") style "modal_filter_button" text_size 34 xysize (570,100) selected (skills_tab=="magic") action SetLocalVariable("skills_tab","magic")
         hbox:
             viewport:
                 id "growth_scroll"
-                xysize (1766,615)
+                xysize (1766,scroll_height)
                 draggable True
                 mousewheel True
                 vbox:
@@ -512,7 +493,7 @@ screen growth_body(owner,open_skills=False):
                             spacing 10
                             for element in arcana:
                                 button:
-                                    style "inventory_tab_button"
+                                    style "modal_filter_button"
                                     xysize (196,88)
                                     padding (6,4)
                                     selected (element==school)
@@ -568,14 +549,15 @@ screen growth_body(owner,open_skills=False):
                                     use growth_controls(owner,draft,key,can_edit,skill_left>0 and rank<=growth_skill_cap,rank)
                     else:
                         grid 2 5:
-                            spacing 16
+                            xspacing 16
+                            yspacing 6
                             allow_underfull True
                             for key,label in nyra_stat_labels:
                                 $ amount = draft.get(key,0)
                                 $ value = projected[key]
                                 fixed:
-                                    xysize (845,106)
-                                    add Transform(nyra_creation_art+"stats/stat_row_bg.webp",xysize=(845,106))
+                                    xysize (845,100)
+                                    add modal_list_panels["member" if amount else "row"] xysize (845,100)
                                     vbox:
                                         xpos 26
                                         yalign .5
@@ -585,14 +567,14 @@ screen growth_body(owner,open_skills=False):
                                             text growth_projection(owner,stats,draft,key,example,projected) size 21 color "#A9EDC2" substitute False
                                     use growth_controls(owner,draft,key,can_edit,stats_left>0,value,490)
                             fixed:
-                                xysize (845,106)
+                                xysize (845,100)
                                 $ hp_rate,mp_rate = attribute_recovery(projected["vit"],projected["atk"],projected["def"],projected["mana"],projected["matk"])
                                 $ safe = safe_spell_mp(projected["control"],projected["matk"],projected["mana"],1,True,owner)
                                 vbox:
                                     align (.5,.5)
                                     text renpy.translate_string(_("За ход от характеристик · +{} HP · +{} MP")).format(hp_rate,mp_rate) size 26 color "#A9EDC2"
                                     text renpy.translate_string(_("Безопасно · основная школа, ур. 1 · {} MP")).format(safe) size 26 color "#FFD992"
-            vbar value YScrollValue("growth_scroll") style "nyra_inventory_scrollbar" xysize (34,615) unscrollable "hide"
+            vbar value YScrollValue("growth_scroll") style "nyra_inventory_scrollbar" xysize (34,scroll_height) unscrollable "hide"
 
 
         if not can_edit:
@@ -607,7 +589,7 @@ screen growth_body(owner,open_skills=False):
             hbox:
                 spacing 22
                 textbutton (point_hint if no_points else _("Сохранить")) text_size (30 if no_points else 36) style "modal_primary_button" xysize (750,122) sensitive (can_edit and sum(draft.values())>0) action Function(growth_save,owner,draft)
-                textbutton _("Сбросить изменения") style "modal_action_button" xysize (850,122) action Function(draft.clear)
+                textbutton _("Сбросить изменения") style "modal_action_button" xpadding 42 xysize (850,122) action Function(draft.clear)
 
 
 screen growth_controls(owner,draft,key,can_edit,available,value=None,left=0):
@@ -618,7 +600,7 @@ screen growth_controls(owner,draft,key,can_edit,available,value=None,left=0):
         yalign .5
         xysize (330,100)
         use nyra_creation_stat_button(key,title,False,0,Function(growth_adjust,owner,draft,key,-1),can_edit and invested>0)
-        add Transform(nyra_creation_art+"stats/stat_value.webp",xysize=(134,68)) align (.5,.5)
+        add modal_list_panels["row"] xysize (134,68) align (.5,.5)
         text (str(value) if value is not None else "+{}".format(invested)) align (.5,.5) size 37 color ("#A9EDC2" if invested else "#FFF1C1")
         use nyra_creation_stat_button(key,title,True,258,Function(growth_adjust,owner,draft,key,1),can_edit and available)
 
