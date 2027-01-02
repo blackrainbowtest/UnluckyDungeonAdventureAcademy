@@ -17,18 +17,24 @@ define hunger_notification = _("Уф, опять урчит в животе. Н�
 
 default character_satiety = {"nyra": satiety_full}
 default nyra_hunger_notice_day = None
+default nyra_low_satiety_since = None
 
 init python:
     def satiety_value(character="nyra"):
         return character_satiety.get("nyra", satiety_start)
 
     def satiety_change(character, amount, automatic=True):
+        global nyra_low_satiety_since
         character = "nyra"
         character_satiety[character] = max(0, min(satiety_max, satiety_value(character) + amount))
 
         if satiety_value(character) >= auto_meal_threshold:
+            nyra_low_satiety_since = None
             hungry_waiting.discard(character)
-        elif automatic and amount < 0:
+            return
+        if nyra_low_satiety_since is None:
+            nyra_low_satiety_since = calendar_elapsed_days()*24 + game_calendar["hour"]
+        if automatic and amount < 0:
             if squad_battle is not None or momo_morning_stage:
                 hungry_waiting.add(character)
             else:

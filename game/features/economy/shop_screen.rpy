@@ -96,6 +96,7 @@ screen academy_shop(expedition=False, cafeteria=False, initial_feedback=None, gu
     default opening_category = shop_initial_category(forge_vendor, morvel)
     default category = opening_category
     default feedback = initial_feedback
+    default serving = False
     default scroll = ui.adjustment()
 
     $ touch = renpy.variant("touch")
@@ -121,7 +122,9 @@ screen academy_shop(expedition=False, cafeteria=False, initial_feedback=None, gu
             $ stock = [(k,v["price"]) for k,v in market_stock.get(market,{}).get("rows",{}).items() if v["left"] and power_available(k,"shop",dict(shop=market))]
         $ visible_stock = [(item_id, price) for item_id, price in stock if category == "all" or academy_shop_category(item_id) == category]
 
-    if market:
+    if cafeteria:
+        use cafeteria_counter(shop_title, visible_stock, feedback, guided_lunch, serving)
+    elif market:
         use goblin_counter(market, shop_title, buying, category, visible_stock, feedback, scroll)
     else:
         if not cafeteria and not guided_lunch:
@@ -172,11 +175,6 @@ screen academy_shop(expedition=False, cafeteria=False, initial_feedback=None, gu
                             text_size (36 if touch else 31)
                             selected (category == tab_id)
                             action [SetLocalVariable("category", tab_id), Function(scroll.change, 0)]
-            elif cafeteria:
-                text _("Бесплатный обед в большую перемену · 12:00–14:00"):
-                    pos (inset, 240 if touch else 210)
-                    size 36
-                    color "#E9B2FF"
             viewport:
                 id "academy_shop_list"
                 pos (inset, list_y)
@@ -188,10 +186,8 @@ screen academy_shop(expedition=False, cafeteria=False, initial_feedback=None, gu
                 vbox:
                     id "shop_rows"
                     spacing 14
-                    if cafeteria:
-                        use academy_shop_row("student_lunch", 0, True, list_width, touch, cafeteria=True, guided_lunch=guided_lunch)
                     for item_id, price in visible_stock:
-                        use academy_shop_row(item_id, price, buying, list_width, touch, cafeteria=cafeteria, guided_lunch=guided_lunch, forge_vendor=forge_vendor, market=market, morvel=morvel)
+                        use academy_shop_row(item_id, price, buying, list_width, touch, forge_vendor=forge_vendor, market=market, morvel=morvel)
                     if not visible_stock:
                         text _("В этой категории товаров нет."):
                             id "academy_shop_empty"
@@ -219,8 +215,7 @@ screen academy_shop(expedition=False, cafeteria=False, initial_feedback=None, gu
         use tutorial_focus("academy_shop", "academy_buy_student_lunch")
 
 
-screen academy_shop_row(item_id, price, buying, row_width, touch, cafeteria=False, guided_lunch=False, forge_vendor=False, market=None, morvel=False):
-    $ guided_item = guided_lunch and item_id == "student_lunch"
+screen academy_shop_row(item_id, price, buying, row_width, touch, forge_vendor=False, market=None, morvel=False):
     $ icon_size, price_width, button_size = (156, 236, 152) if touch else (124, 185, 94)
     $ details_width = row_width - icon_size - price_width - button_size - 108
     $ trade_label = _("Купить: {item}") if buying else _("Продать: {item}")
@@ -283,35 +278,27 @@ screen academy_shop_row(item_id, price, buying, row_width, touch, cafeteria=Fals
             fixed:
                 xysize (price_width, button_size)
                 yalign 0.5
-                text (_("Куплено") if owned_tool else (_("Бесплатно") if academy_can_take_free_lunch() else _("Получено")) if item_id == "student_lunch" else _("[price] зол.")):
+                text (_("Куплено") if owned_tool else _("[price] зол.")):
                     align (0.5, 0.5)
                     size (40 if touch else 34)
                     color "#FFF1C1"
 
             button:
-                id (("morvel_tool_" if morvel and tool else "morvel_buy_" if morvel else "forge_buy_" if forge_vendor else "academy_buy_" if cafeteria else "academy_shop_buy_" if buying else "academy_shop_sell_") + item_id)
+                id (("morvel_tool_" if morvel and tool else "morvel_buy_" if morvel else "forge_buy_" if forge_vendor else "academy_shop_buy_" if buying else "academy_shop_sell_") + item_id)
                 style "inventory_action_button"
                 xysize (button_size, button_size)
                 yalign 0.5
                 padding (0, 0)
                 alt renpy.translate_string(trade_label).format(item=item_name)
-                if guided_item:
-                    action [Function(academy_take_free_lunch, tutorial=True), Return(True)]
-                elif guided_lunch:
-                    action Function(tutorial_focus_miss, "academy_shop", "academy_buy_student_lunch")
-                elif cafeteria:
-                    action Function(shop_pay, academy_cafeteria_shop_trade, item_id)
-                elif morvel:
+                if morvel:
                     action (Function(shop_pay, alchemy_buy_tool,item_id) if tool else Function(shop_pay, morvel_trade,item_id,price))
                 elif forge_vendor:
                     action Function(shop_pay, forge_buy_tool if tool else forge_buy_material, item_id)
                 else:
                     action Function(shop_pay, academy_shop_trade, buying, item_id, price, market)
-                sensitive (academy_can_take_free_lunch() if item_id == "student_lunch" else not owned_tool and inventory["gold"] >= price if forge_vendor else buying or sale_offer is not None)
+                sensitive (not owned_tool and inventory["gold"] >= price if forge_vendor else buying or sale_offer is not None)
 
-                if guided_item:
-                    use tutorial_marker(button_size // 2, button_size // 2)
-                elif buying:
+                if buying:
                     $ symbol_size = button_size * 2 // 3
                     add Transform(academy_shop_buy_icon, xysize=(symbol_size, symbol_size), fit="contain") align (0.5, 0.5)
                 else:
