@@ -1800,10 +1800,10 @@ screen confirm(message, yes_action, no_action):
         xalign 0.5
         yalign 0.5
         xsize 1200
-        ysize 620
+        ysize 680
 
         add Frame(Transform(dialogue_choice_art + "choice_panel_bg.webp", xysize=(750, 565)), 84, 104):
-            xysize (1200, 620)
+            xysize (1200, 680)
 
         viewport:
             pos (75, 90)
