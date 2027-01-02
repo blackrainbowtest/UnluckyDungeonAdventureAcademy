@@ -27,3 +27,7 @@ translate english strings:
     new "Travelling laboratory"
     old "Флаконы не бьются. Проверено падением с лестницы."
     new "Shatterproof vials. Tested on a staircase."
+    old "Ранец ярости"
+    new "Rage pack"
+    old "На каждом привале приходится кормить череп. Не спрашивай."
+    new "The skull needs feeding at every stop. Don't ask."

@@ -27,4 +27,8 @@ define -5 travel_bags = {
         name=_("Дорожная лаборатория"), description=_("Флаконы не бьются. Проверено падением с лестницы."),
         rarity="epic", value=1320,
         bag_bonus={'matk': 5, 'mana': 3}, bag_penalty={'atk': -3}),
+    "gear_pack_rage": dict(
+        name=_("Ранец ярости"), description=_("На каждом привале приходится кормить череп. Не спрашивай."),
+        rarity="epic", value=1450,
+        bag_bonus={'atk': 7, 'spd': 2}, bag_penalty={'mdef': -4}),
 }
