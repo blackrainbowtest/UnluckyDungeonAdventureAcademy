@@ -15,3 +15,7 @@ translate english strings:
     new "Field medic case"
     old "Всё для первой помощи. Нести лучше двумя руками."
     new "Everything for first aid. Best carried with both hands."
+    old "Бастион за плечами"
+    new "Backshield"
+    old "Лев на щите принимает удары без единой жалобы."
+    new "The lion on the shield takes every blow without complaint."
