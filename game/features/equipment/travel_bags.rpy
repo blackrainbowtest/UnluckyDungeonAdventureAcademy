@@ -31,4 +31,8 @@ define -5 travel_bags = {
         name=_("Ранец ярости"), description=_("На каждом привале приходится кормить череп. Не спрашивай."),
         rarity="epic", value=1450,
         bag_bonus={'atk': 7, 'spd': 2}, bag_penalty={'mdef': -4}),
+    "gear_pack_seraph": dict(
+        name=_("Крылья хранителя"), description=_("Белые перья теплеют, когда хозяин ранен."),
+        rarity="legendary", value=4300,
+        bag_bonus={'def': 6, 'mdef': 6, 'combat_hp_regen': 2}, bag_penalty={'spd': -3}),
 }

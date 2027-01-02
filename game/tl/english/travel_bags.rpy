@@ -31,3 +31,7 @@ translate english strings:
     new "Rage pack"
     old "На каждом привале приходится кормить череп. Не спрашивай."
     new "The skull needs feeding at every stop. Don't ask."
+    old "Крылья хранителя"
+    new "Guardian wings"
+    old "Белые перья теплеют, когда хозяин ранен."
+    new "The white feathers warm up when their wearer is hurt."
