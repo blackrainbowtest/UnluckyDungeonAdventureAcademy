@@ -39,3 +39,7 @@ translate english strings:
     new "Midnight archive"
     old "Свитки сами раскрываются на нужной странице."
     new "Scrolls unroll to exactly the right passage."
+    old "Пасть алого дракона"
+    new "Crimson dragon maw"
+    old "Рубин отбивает пульс дракона. Спать с ним невозможно."
+    new "The ruby beats with a dragon's pulse. Impossible to sleep beside."

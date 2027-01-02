@@ -3,7 +3,7 @@ default goblin_deal_day = -1
 default market_factor = 1.0
 
 init python:
-    market_profiles = {"morvel":(1,18,(.25,.36,.24,.12,.03,0)),"forge":(1,20,(.45,.35,.15,.045,.005,0)),"academy":(1,12,(.75,.20,.05,0,0,0)), "expedition":(4,14,(.25,.35,.25,.12,.03,0)),
+    market_profiles = {"morvel":(1,18,(.25,.36,.24,.12,.03,0)),"forge":(1,20,(.45,.35,.15,.045,.005,0)),"academy":(1,12,(.75,.20,.05,0,0,0)), "expedition":(4,14,(.25,.35,.25,.12,.025,.005)),
                        "elite":(10,10,(.15,.30,.35,.15,.048,.002))}
     market_amounts = ((10,30),(5,15),(2,5),(1,2),(1,1),(1,1))
     market_rates = dict(normal=1.25,expensive=1.50,sale=1.05,sell=.4,specialist=.55,reputation=.65)
@@ -34,6 +34,8 @@ init python:
         rank = power_rank(key)
         if key in tonic_items and "alchemy" not in academy_completed_subjects:
             return False
+        if shop=="expedition" and rank==5:
+            return guild_rank() in ("D","C") and player["level"]>=15
         if shop=="expedition" and rank>=3:
             return guild_rank() in (("D","C") if rank>=4 else ("E","D","C")) and player["level"] >= (10 if rank>=4 else 5)
         if shop=="forge" and rank>=2:

@@ -39,4 +39,8 @@ define -5 travel_bags = {
         name=_("Архив полуночи"), description=_("Свитки сами раскрываются на нужной странице."),
         rarity="legendary", value=4650,
         bag_bonus={'matk': 9, 'mana': 6, 'mdef': 4}, bag_penalty={'def': -4}),
+    "gear_pack_wyrm": dict(
+        name=_("Пасть алого дракона"), description=_("Рубин отбивает пульс дракона. Спать с ним невозможно."),
+        rarity="mythical", value=8400,
+        bag_bonus={'atk': 10, 'spd': 4, 'accuracy': 6, 'vit': 3}, bag_penalty={'mdef': -6}),
 }
