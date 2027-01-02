@@ -7,3 +7,7 @@ translate english strings:
     new "Woodcutter pack"
     old "Топор всегда под рукой. И всегда цепляется за ветки."
     new "The axe is always handy. It also catches every branch."
+    old "Сумка травницы"
+    new "Herbalist satchel"
+    old "Пахнет мятой даже после трёх походов в стоки."
+    new "Still smells of mint after three trips through the sewers."

@@ -7,4 +7,8 @@ define -5 travel_bags = {
         name=_("Ранец лесоруба"), description=_("Топор всегда под рукой. И всегда цепляется за ветки."),
         rarity="common", value=70,
         bag_bonus={'atk': 2}, bag_penalty={'spd': -1}),
+    "gear_pack_sage": dict(
+        name=_("Сумка травницы"), description=_("Пахнет мятой даже после трёх походов в стоки."),
+        rarity="uncommon", value=145,
+        bag_bonus={'mdef': 3}, bag_penalty={'atk': -1}),
 }
