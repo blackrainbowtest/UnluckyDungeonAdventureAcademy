@@ -80,11 +80,14 @@ screen character_profile(npc_id, in_visit=False, from_contacts=False):
             xalign 0.5
             ypos 124
             spacing 16
-            for tab_id, title in (("profile", _("Профиль")), ("schedule", _("Расписание")), ("details", _("Подробности"))):
+            $ pages = [("profile", _("Профиль")), ("schedule", _("Расписание")), ("details", _("Подробности"))]
+            if npc_id in combat_passives:
+                $ pages = pages + [("abilities", _("Навыки"))]
+            for tab_id, title in pages:
                 textbutton title:
                     id ("character_profile_" + tab_id)
                     style "modal_button"
-                    xysize (408, 100 if renpy.variant("touch") else 78)
+                    xysize (354, 100 if renpy.variant("touch") else 78)
                     text_xalign 0.5
                     text_size 38
                     selected (tab == tab_id)
@@ -99,7 +102,7 @@ screen character_profile(npc_id, in_visit=False, from_contacts=False):
                     pos (26, 54)
                     xysize (414, 496)
                     padding (24, 24)
-                    background Solid("#302039")
+                    background modal_surface("#241833", "#90608C", "#FFD992")
                     if portrait:
                         add Transform(portrait, xysize=(366, 448), fit="contain") align (0.5, 0.5)
                     else:
@@ -109,30 +112,92 @@ screen character_profile(npc_id, in_visit=False, from_contacts=False):
                     add ("images/ui/combat/"+magic_type(npc_id)+".svg") pos (338,444) xysize (84,84)
                 if npc_id in companion_roles and squad_battle is None and (npc_id in squad_members or npc_id in squad_recruits()):
                     hbox:
-                        pos (26,700)
+                        pos (26,692)
                         spacing 12
-                        textbutton _("Экипировка") id "profile_open_gear" style "modal_button" text_size 29 action Show("profile_gear",member=npc_id)
-                        textbutton _("Развитие") id "profile_open_stats" style "modal_button" text_size 29 action Show("member_growth",owner=npc_id)
-                        textbutton renpy.translate_string(_("Навыки · {}")).format(character_skill_points[npc_id]) id "profile_open_skills" style "modal_button" text_size 29 action Show("member_growth",owner=npc_id,open_skills=True)
-                vbox:
-                    pos (490, 44)
-                    xsize 930
-                    spacing 26
-                    text renpy.translate_string(profile["description"]) size 43 color "#FFF1C1"
-                    use character_relationship_meter(npc_id)
-                    if from_contacts and character_accepts_delivery(npc_id):
-                        textbutton (_("Передать угощение") if character_can_act(npc_id, "gift") else _("Сегодня уже угощали")):
-                            id "contact_send_food"
-                            style "modal_action_button"
-                            xfill True
-                            sensitive character_can_act(npc_id, "gift")
-                            action Show("character_food_picker", npc_id=npc_id, delivery=True)
-                    elif can_interact and character_can_act(npc_id, "gift"):
-                        textbutton _("Угостить едой"):
-                            id "character_profile_gift"
-                            style "modal_action_button"
-                            xfill True
-                            action Return("gift")
+                        textbutton _("Экипировка") id "profile_open_gear" style "modal_button" xysize (464,96) text_size 34 action Show("profile_gear",member=npc_id)
+                        textbutton _("Развитие") id "profile_open_stats" style "modal_button" xysize (464,96) text_size 34 action Show("member_growth",owner=npc_id)
+                        textbutton renpy.translate_string(_("Навыки · {}")).format(character_skill_points[npc_id]) id "profile_open_skills" style "modal_button" xysize (464,96) text_size 34 action Show("member_growth",owner=npc_id,open_skills=True)
+                if npc_id in companion_roles:
+                    vbox:
+                        pos (26,570)
+                        xsize 414
+                        spacing 6
+                        text class_caption(npc_id) size 30 color "#FFE2A3" xalign .5 text_align .5
+                        text renpy.translate_string(_("Ур. {}")).format(member_level(npc_id)) size 30 color "#D7BCF6" xalign .5
+                viewport:
+                    pos (478, 36)
+                    xysize (966, 640)
+                    mousewheel True
+                    draggable True
+                    vbox:
+                        xsize 948
+                        spacing 18
+                        text renpy.translate_string(profile["description"]) size 34 color "#FFF1DA"
+                        use character_relationship_meter(npc_id)
+                        if from_contacts and character_accepts_delivery(npc_id):
+                            textbutton (_("Передать угощение") if character_can_act(npc_id, "gift") else _("Сегодня уже угощали")):
+                                id "contact_send_food"
+                                style "modal_action_button"
+                                xfill True
+                                sensitive character_can_act(npc_id, "gift")
+                                action Show("character_food_picker", npc_id=npc_id, delivery=True)
+                        elif can_interact and character_can_act(npc_id, "gift"):
+                            textbutton _("Угостить едой"):
+                                id "character_profile_gift"
+                                style "modal_action_button"
+                                xfill True
+                                action Return("gift")
+                        if npc_id in companion_roles:
+                            $ values = squad_allied_stats(npc_id)
+                            grid 3 3:
+                                spacing 9
+                                for stat, caption in nyra_stat_labels:
+                                    $ short = {"matk":_("Маг. атака"),"mdef":_("Маг. защита"),"mana":_("Запас маны")}.get(stat,caption)
+                                    frame:
+                                        background Solid("#382944")
+                                        xysize (308,64)
+                                        padding (10,6)
+                                        fixed:
+                                            add combat_symbol("stats",stat) xysize (38,38) yalign .5
+                                            text renpy.translate_string(short) xpos 46 yalign .5 size 24 color "#FBECD9"
+                                            text str(values[stat]) align (1.,.5) size 28 color "#FFDA8B" bold True
+            elif tab == "abilities":
+                viewport:
+                    id "profile_abilities_scroll"
+                    pos (46,36)
+                    xysize (1370,740)
+                    draggable True
+                    mousewheel True
+                    vbox:
+                        spacing 16
+                        xsize 1350
+                        text _("Приёмы можно применять вручную раз за бой. Выбранный талант также срабатывает автоматически.") size 30 color "#E7D5FA"
+                        for skill, (title, description, base, effect) in combat_passives[npc_id].items():
+                            $ active = combat_passive_selected(npc_id) == skill
+                            $ accent = "#FFD789" if active else "#BFA7E6"
+                            frame:
+                                xsize 1350
+                                background modal_surface("#37243D" if active else "#231932", "#584063", accent)
+                                padding (24,18)
+                                hbox:
+                                    spacing 22
+                                    add squad_passive_art(effect) xysize (90,90) yalign .5
+                                    vbox:
+                                        xsize 1170
+                                        spacing 8
+                                        hbox:
+                                            spacing 24
+                                            text renpy.translate_string(title) size 36 bold True color accent
+                                            text renpy.translate_string(_("Ур. {}")).format(combat_passive_rank(skill)) size 30 color "#D9C5F2" yalign .5
+                                            if active:
+                                                text renpy.translate_string(_("Автосрабатывание · {}%")).format(combat_passive_chance(npc_id, skill)) size 29 color "#A8EBBE" yalign .5
+                                        text renpy.translate_string(description) size 31 color "#FFF1DA"
+                vbar:
+                    style "nyra_inventory_scrollbar"
+                    pos (1440,36)
+                    xysize (32,740)
+                    value YScrollValue("profile_abilities_scroll")
+                    unscrollable "hide"
             elif tab == "schedule":
                 if npc_id in character_schedules:
                     use character_profile_schedule(npc_id)

@@ -59,6 +59,10 @@ testcase contact_profile_smoke:
     assert not id "character_profile_gift"
     click id "character_profile_details"
     assert id "character_favorite_food"
+    assert id "character_neutral_food"
+    assert id "character_disliked_food"
+    click id "character_profile_abilities"
+    assert id "profile_abilities_scroll"
     click id "character_profile_schedule"
     pause until id "character_schedule_status"
     assert eval "Сейчас · Комната отдыха" in str(renpy.get_widget("character_profile", "character_schedule_status").text)
