@@ -1,5 +1,5 @@
 translate english shelter_trail_line_0:
-    "[trail_speaker]" "Hanging around with street kids now, Nyra? Better keep an eye on your boots."
+    "[trail_speaker]" "Hanging around with street kids now, Nyra? Better keep an eye on your boots." (show_portrait=character_portrait(trail_notice))
 
 translate english shelter_trail_line_1:
     nyra "Who'd want these? The sole's coming off."
@@ -8,7 +8,7 @@ translate english shelter_trail_line_2:
     "Odelle bent down to check the seam out of habit. Nyra was already around the corner."
 
 translate english shelter_trail_line_3:
-    "[trail_speaker]" "I hear you've got a new entourage. Waist-high on average."
+    "[trail_speaker]" "I hear you've got a new entourage. Waist-high on average." (show_portrait=character_portrait(trail_notice))
 
 translate english shelter_trail_line_4:
     nyra "Mine come running for hugs. How about yours?"

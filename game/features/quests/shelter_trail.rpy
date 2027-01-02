@@ -76,14 +76,19 @@ label shelter_trail_meeting:
     window auto
     if trail_notice != "help":
         $ trail_speaker = renpy.translate_string(campus_cast[trail_notice][0])
+        show nyra deadpan at nyra_courtyard_position, sprite_idle
         show expression character_sprite(trail_notice) as trail_rival at partner_position, sprite_idle
         if trail_notice == "odelle":
-            "[trail_speaker]" "Найра, ты теперь с беспризорниками водишься? Смотри, сапоги утащат." id shelter_trail_line_0
+            "[trail_speaker]" "Найра, ты теперь с беспризорниками водишься? Смотри, сапоги утащат." (show_portrait=character_portrait(trail_notice)) id shelter_trail_line_0
+            show nyra shrug
             nyra "Да кто ж их возьмёт? Подошва отходит." id shelter_trail_line_1
+            show nyra shrug at nyra_exit_left
             "Одель машинально нагнулась проверить шов. Найра уже свернула за угол." id shelter_trail_line_2
         else:
-            "[trail_speaker]" "Говорят, у тебя новая свита. Средний рост — по пояс." id shelter_trail_line_3
+            "[trail_speaker]" "Говорят, у тебя новая свита. Средний рост — по пояс." (show_portrait=character_portrait(trail_notice)) id shelter_trail_line_3
+            show nyra smug
             nyra "Зато при встрече бегут обниматься. Твои к тебе так бегут?" id shelter_trail_line_4
+        hide nyra
         hide trail_rival
         return
     show nami neutral at child_left

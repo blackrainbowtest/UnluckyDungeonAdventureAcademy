@@ -164,13 +164,15 @@ label campus_duel:
     $ league_duel_day = calendar_elapsed_days()
     $ rival = ("velta","roka","tessa")[league_duel_day%3]
     $ rival_name = campus_cast[rival][0]
+    show expression character_sprite(rival) as campus_rival at partner_position, sprite_idle
     if rival=="tessa":
+        show nyra deadpan at nyra_courtyard_position, sprite_idle
         $ taunt = rival_line()
-        "[rival_name]" "[taunt]"
+        "[rival_name]" "[taunt]" (show_portrait=character_portrait(rival))
+        show nyra ready
     $ rival_move = renpy.random.randrange(3)
     $ rival_hint = (_("Соперница низко опускает щит."),_("Соперница заносит меч над головой."),_("Соперница поднимает щит к лицу."))[rival_move]
-    show expression character_sprite(rival) as campus_rival at partner_position, sprite_idle
-    "[rival_name]" "Давай до первого касания. Кто проиграет, тот завтра просит реванш!"
+    "[rival_name]" "Давай до первого касания. Кто проиграет, тот завтра просит реванш!" (show_portrait=character_portrait(rival))
     show expression character_sprite(rival,"focused") as campus_rival at partner_position, sprite_idle
     "[rival_hint]"
     menu:
@@ -183,10 +185,12 @@ label campus_duel:
     show expression character_sprite(rival) as campus_rival at partner_position, sprite_idle
     if duel_choice == rival_move:
         $ league_add("duel")
-        "[rival_name]" "Ладно, это было красиво. Только не показывай остальным, как ты это сделала!"
+        "[rival_name]" "Ладно, это было красиво. Только не показывай остальным, как ты это сделала!" (show_portrait=character_portrait(rival))
     else:
         $ league_scores[rival] = league_scores.get(rival,0)+3
-        "[rival_name]" "Ты следила за клинком, а надо было за руками. Завтра ещё раз?"
+        "[rival_name]" "Ты следила за клинком, а надо было за руками. Завтра ещё раз?" (show_portrait=character_portrait(rival))
+    if rival=="tessa":
+        hide nyra
     hide campus_rival
     jump academy_location
 
