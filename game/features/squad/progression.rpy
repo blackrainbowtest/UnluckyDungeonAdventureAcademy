@@ -218,13 +218,25 @@ init python:
         renpy.retain_after_load()
 
 init python:
+    def growth_summary(owner, stats, projected):
+        def rates(values):
+            hp, mp = attribute_recovery(values["vit"], values["atk"], values["def"], values["mana"], values["matk"])
+            safe = safe_spell_mp(values["control"], values["matk"], values["mana"], 1, True, owner)
+            return hp, mp, safe
+
+        current = rates(stats)
+        if stats == projected:
+            return current
+        return tuple(old if old == new else "{} → {}".format(old, new)
+                     for old, new in zip(current, rates(projected)))
+
     def growth_projection(owner, stats, draft, key, enemy=None, projected=None):
         projected = projected or squad_allied_stats(owner,pending=draft)
-        # Preview one point before allocation, then compare the draft with that row reverted.
+        # Compare allocated rows against the saved build, including shared effects.
+        # Untouched rows show the benefit of the next point on top of the draft.
         count = draft.get(key,0)
-        before = dict(projected)
-        before[key] = stats[key]
-        after = dict(projected)
+        before = stats if count else projected
+        after = projected if count else dict(projected)
         if not count:
             after[key] = squad_allied_stats(owner,pending={key:1})[key] if key == "control" else stats[key]+1
         def result(title, metric):

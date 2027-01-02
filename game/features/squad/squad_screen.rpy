@@ -565,11 +565,10 @@ screen growth_body(owner,open_skills=False,scroll_height=615):
                                         text renpy.translate_string(label) size 32 color "#FFF1DA"
                                         if can_edit and (amount or stats_left>0):
                                             text growth_projection(owner,stats,draft,key,example,projected) size 21 color "#A9EDC2" substitute False
-                                    use growth_controls(owner,draft,key,can_edit,stats_left>0,value,490)
+                                    use growth_controls(owner,draft,key,can_edit,stats_left>0,value,490,original=stats[key])
                             fixed:
                                 xysize (845,100)
-                                $ hp_rate,mp_rate = attribute_recovery(projected["vit"],projected["atk"],projected["def"],projected["mana"],projected["matk"])
-                                $ safe = safe_spell_mp(projected["control"],projected["matk"],projected["mana"],1,True,owner)
+                                $ hp_rate, mp_rate, safe = growth_summary(owner, stats, projected)
                                 vbox:
                                     align (.5,.5)
                                     text renpy.translate_string(_("За ход от характеристик · +{} HP · +{} MP")).format(hp_rate,mp_rate) size 26 color "#A9EDC2"
@@ -592,7 +591,7 @@ screen growth_body(owner,open_skills=False,scroll_height=615):
                 textbutton _("Сбросить изменения") style "modal_action_button" xpadding 42 xysize (850,122) action Function(draft.clear)
 
 
-screen growth_controls(owner,draft,key,can_edit,available,value=None,left=0):
+screen growth_controls(owner,draft,key,can_edit,available,value=None,left=0,original=None):
     $ invested = draft.get(key,0)
     $ title = dict(nyra_stat_labels).get(key) or next((active_caption(owner,a) for a in innate_actions.get(owner,()) if innate_key(owner,a)==key), None) or combat_passives[owner].get(key,(_("Заклинание"),))[0]
     fixed:
@@ -600,8 +599,17 @@ screen growth_controls(owner,draft,key,can_edit,available,value=None,left=0):
         yalign .5
         xysize (330,100)
         use nyra_creation_stat_button(key,title,False,0,Function(growth_adjust,owner,draft,key,-1),can_edit and invested>0)
-        add modal_list_panels["row"] xysize (134,68) align (.5,.5)
-        text (str(value) if value is not None else "+{}".format(invested)) align (.5,.5) size 37 color ("#A9EDC2" if invested else "#FFF1C1")
+        if original is not None and invested:
+            $ comparison = "{} → {}".format(original, value)
+            add modal_list_panels["row"] xysize (176,68) align (.5,.5)
+            text comparison:
+                id ("growth_preview_" + key)
+                align (.5,.5)
+                size (34 if len(comparison) <= 7 else 28 if len(comparison) <= 9 else 23)
+                color "#A9EDC2"
+        else:
+            add modal_list_panels["row"] xysize (134,68) align (.5,.5)
+            text (str(value) if value is not None else "+{}".format(invested)) align (.5,.5) size 37 color ("#A9EDC2" if invested else "#FFF1C1")
         use nyra_creation_stat_button(key,title,True,258,Function(growth_adjust,owner,draft,key,1),can_edit and available)
 
 screen formation_list(view):
