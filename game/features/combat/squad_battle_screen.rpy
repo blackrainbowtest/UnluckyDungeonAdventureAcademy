@@ -134,6 +134,31 @@ init python:
             return missing_art
         return Transform(art, xzoom=dungeon_idle_facing(monster_id))
 
+    def squad_contact_mask(battle, frame_data, size):
+        unit, visual, resting, pose = frame_data
+        entity = unit["entity"]
+        name = "cave_beetle" if entity == "beetle" else entity
+        facing = 1
+        if unit["side"] == "ally":
+            pose = squad_ally_frame(entity, pose)
+        elif entity == "stone_guardian" and unit["data"].get("arm_hp") and not unit["arm"]:
+            pose = "arm_broken"
+        elif not resting and battle.heavy_pose == unit["key"] and (name, "heavy_attack") in squad_contacts:
+            pose = "heavy_attack"
+        else:
+            if pose in squad_status_frames:
+                pose = "combat_debuff"
+            facing = -1 if pose != "combat" and (name, pose) in squad_contacts else dungeon_idle_facing(entity)
+        tile = squad_contacts.get((name, pose), squad_contacts.get((name, "combat")))
+        if not tile:
+            return None
+        tx, ty, aspect, gap = tile
+        scale = min(size[0], size[1] * aspect) / 160.
+        crop = Transform("images/ui/combat/contact_shadows.webp", crop=(tx, ty, 192, 56))
+        contact = Transform(crop, xysize=(round(192*scale), round(56*scale)), xzoom=facing,
+                            xalign=.5, ypos=size[1]-round((40+gap)*scale))
+        return Fixed(contact, xysize=size)
+
     def squad_battle_target(battle):
         action = battle.target_mode or "normal"
         targets = battle.targets(action)
@@ -252,10 +277,10 @@ screen squad_battle_scene(battle):
                 else:
                     add tile pos tile.origin
             for unit in ordered_units:
-                if squad_visible_hp(unit, visual) and unit["key"] != moving:
+                if squad_visible_hp(unit, visual) and unit["key"] != moving and ("cave_beetle" if unit["entity"] == "beetle" else unit["entity"], "combat") not in squad_contacts:
                     $ foot_x, foot_y = squad_battle_position(unit)
                     $ foot_width = int(squad_render_size(unit)[0] * .65)
-                    add SquadGroundShadow(foot_width) xcenter foot_x ycenter (foot_y - 2)
+                    add SquadGroundShadow(foot_width) alpha .65 xcenter foot_x ycenter (foot_y - 2)
             for unit in sprite_order:
                 if unit.get("rebirth") and not visual:
                     $ egg_size = int(min(squad_battle_sprite_size(unit))*.78)
@@ -444,7 +469,9 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
         $ stream_base = sprite_y - y + round(min(sprite_size) * .035)
         $ stream_seed = (sum(map(ord, key)) % 17) / 17.0
 
+    $ shadow = squad_contact_mask(battle, frame_data, sprite_size) if living else None
     if moving:
+        $ rest_shadow = squad_contact_mask(battle, squad_sprite_frame(battle, unit, True), sprite_size) if shadow else None
         $ rest_sprite = squad_battle_sprite(battle, unit, resting=True)
         $ rest_art = Transform(rest_sprite, xysize=sprite_size, fit="contain", alpha=shade) if rest_sprite else art
         if rest_sprite:
@@ -460,6 +487,8 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
                 ypos sprite_y
                 yanchor 1.0
                 xysize sprite_size
+                if rest_shadow:
+                    add squad_pose_change(shadow, rest_shadow, squad_contact_time)
                 fixed at run_brake(facing):
                     align (.5,1.)
                     xysize sprite_size
@@ -478,6 +507,8 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
                 ypos sprite_y
                 yanchor 1.0
                 xysize sprite_size
+                if rest_shadow:
+                    add squad_pose_change(rest_shadow, shadow, strike_at)
                 use strike_trail(visual, sprite_size, palette)
                 if streams:
                     use squad_stream_layer(streams, stream_size, stream_base, stream_seed, False)
@@ -490,6 +521,12 @@ screen squad_battle_unit(battle, unit, selected, targetable, affected, controlli
             ypos sprite_y
             yanchor 1.0
             xysize sprite_size
+            if shadow:
+                if impact and visual["reactions"].get(key) in ("hit", "critical", "block", "evade") and key != visual["actor"]:
+                    $ recovery_shadow = squad_contact_mask(battle, squad_sprite_frame(battle, unit, True), sprite_size)
+                    add squad_pose_change(shadow, recovery_shadow, min(.28, visual["hold"] * .75))
+                else:
+                    add shadow
             if streams:
                 use squad_stream_layer(streams, stream_size, stream_base, stream_seed, False)
             if impact and (living or before_hp):
