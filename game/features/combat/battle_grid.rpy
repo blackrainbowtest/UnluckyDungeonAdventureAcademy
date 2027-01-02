@@ -87,10 +87,10 @@ init python:
         first = min(l for d,l in cells)
         last = max(l for d,l in cells)
         if first != last:
-            # Center the feet between the projected rear and front edges.
-            # Keep the original front-row scale for large silhouettes.
-            far = squad_floor_point(unit["side"], depth, first)
-            near = squad_floor_point(unit["side"], depth, last + 1)
+            # Center in the projected bounds. The inner extreme lies on
+            # the far edge, the outer one on the wider near edge.
+            far = squad_floor_point(unit["side"], min(d for d,l in cells), first)
+            near = squad_floor_point(unit["side"], max(d for d,l in cells)+1, last + 1)
             return (far[0]+near[0])//2, (far[1]+near[1])//2
         return squad_floor_point(unit["side"], depth, squad_unit_lane(unit))
 
@@ -122,7 +122,12 @@ init python:
         if unit["entity"] == "vishap" and len(squad_cells(unit)) == 9:
             side = round(h * 1.40)
             return side, side
-        aspect, span = squad_standing_bounds.get(squad_art_key(unit), (1., 1.))
+        aspect, span, height = squad_standing_bounds.get(squad_art_key(unit), (1., 1., 1.))
+        if unit["side"] == "ally":
+            # Match standing height within each row. A shield, tail or weapon
+            # may extend past the cell without shrinking the entire fighter.
+            scale = min(1., .83 / height)
+            return round(w*scale), round(h*scale)
         scale = min(1., squad_footprint_width(unit)*.98 / (min(w, h*aspect)*span))
         return round(w*scale), round(h*scale)
 
