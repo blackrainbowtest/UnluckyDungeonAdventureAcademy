@@ -176,6 +176,7 @@ label starter_cave_explore:
             call room_open(room_found)
             $ room_received = starter_cave_claim_chest(cave_target)
             call room_absorb(room_found,room_received,"chest")
+            call nyra_react_to_find(nyra_find_reaction(room_received)) from cave_find_reaction
             $ room_received = room_found = None
         elif cave_hazard == "trap":
             $ action_cue("trap_fire")

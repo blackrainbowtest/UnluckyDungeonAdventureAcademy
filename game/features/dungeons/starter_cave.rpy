@@ -457,7 +457,7 @@ init python:
             contents["items"].update(dungeon_roll_equipment(difficulty, level, reserved=starter_cave_reserved_gear(),pending=contents.setdefault("gear",{}),profile="chest",remaining=budget))
             budget -= sum(d["reference_vp"] for entries in contents["gear"].values() for d in entries)
             if renpy.random.randrange(100) < 30 + party_food_bonus("loot"):
-                ingredient = renpy.random.choice(("blueberries", "walnuts", "dried_mushrooms", "honey", "bread"))
+                ingredient = renpy.random.choice(("blueberries", "walnuts", "dried_mushrooms", "honey", "bread", "cucumber"))
                 if power_available(ingredient,"chest") and resource_vp(ingredient)<=budget:
                     contents["items"][ingredient] = contents["items"].get(ingredient, 0) + 1
                     budget -= resource_vp(ingredient)

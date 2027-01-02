@@ -101,14 +101,17 @@ init python:
             action_cue("herbs", "item_fx")
         # Содержимое корзины уже заработано в мини-игре. Бюджет ограничивает только добавочную добычу.
         gold,items = exploration_loot("explore",harvest,twigs,bonus=bool(harvest),guaranteed=True)
+        received = {}
         for key,count in items.items():
             if inventory_add(key, count):
+                received[key] = count
                 quest_event("gather", key, count)
             else:
                 renpy.notify(_("Для части добычи не хватило места в сумке."))
         if gold:
             inventory_gain_gold(gold)
             renpy.notify(renpy.translate_string(_("Ветки · +{gold} зол.")).format(gold=gold))
+        return received
 
 
 label forest_gathering_run(target=0):

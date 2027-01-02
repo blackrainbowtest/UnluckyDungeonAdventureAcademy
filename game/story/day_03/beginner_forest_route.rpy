@@ -237,7 +237,7 @@ label beginner_forest_clearing:
         window auto
         aurelia "Листья ещё остались. Давай попробуем снова."
         jump beginner_forest_return
-    $ forest_gathering_store_loot(_return)
+    call nyra_react_to_find(nyra_find_reaction(forest_gathering_store_loot(_return))) from first_forest_find_reaction
     window auto
     if quest_status(guild_herb_order) == "ready":
         aurelia "Все три. Не прижимай их к крышке сумки. В приюте стараются высушить листья целыми."
@@ -327,7 +327,7 @@ label beginner_forest_free_gather:
     window hide
     call forest_gathering_run from forest_after_free_gathering
     if _return:
-        $ forest_gathering_store_loot(_return)
+        call nyra_react_to_find(nyra_find_reaction(forest_gathering_store_loot(_return))) from free_forest_find_reaction
     jump academy_location
 
 
