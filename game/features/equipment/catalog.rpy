@@ -156,6 +156,13 @@ define nyra_equipment_items = {
         "type": "equipment", "max_stack": 1, "slot": "cloak",
         "affinities": ('eva',), "icons": {"small": "images/items/small/gear_travel_cloak.webp"},
     },
+    "gear_smuggler_pack": {
+        "name": _("Сумка с двойным дном"),
+        "description": _("Под потайной подкладкой вышито «Здесь пусто». Очень убедительно."),
+        "type":"equipment", "slot":"bag", "rarity":"legendary", "max_stack":1,
+        "availability":{"allowed_sources":("hideout",)}, "value":4200,
+        "bag_level":3, "affinities":("slots",), "icons":{"small":"images/items/small/gear_prospectors_pack.webp"},
+    },
     "gear_canvas_bag": {
         "name": _("Холщовая сумка"),
         "description": _("Увеличивает вместимость инвентаря."),

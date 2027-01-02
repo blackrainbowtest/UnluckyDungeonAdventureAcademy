@@ -8,6 +8,8 @@ define quest_categories = {
 }
 
 define quest_objective_labels = {
+    "shelter_help": _("Помочь Нами"),
+    "hideout_clear": _("Разгромить лагерь бандитов"),
     "menu": _("Разные блюда"),
     "favorite_gift": _("Угостить любимым блюдом"),
     "room": _("Новые комнаты"),
@@ -27,6 +29,13 @@ define quest_objective_labels = {
 # Each objective is (event or live condition, subject ID or None, required amount).
 define quest_definitions = {
     **bus_quests,
+    "shelter_errands": dict(title=_("Лишних деталей не осталось"), category="personal", source="story", hidden=True,
+        description=_("Нами из приюта иногда встречается в Лесу новичков и на тренировочной площадке. Загляни туда в другой день, когда будет поменьше дел. Помощь добровольная и без оплаты."),
+        objectives=(("shelter_help",None,3),), rewards={}),
+    "shelter_hideout": dict(title=_("Звон краденых кружек"), category="personal", source="story", hidden=True,
+        description=_("Нами и Люнетта нашли лагерь за поваленной сосной в Лесу новичков. Подготовь отряд к четырём волнам без отдыха. Добыча останется в четырёх сундуках."),
+        waypoint="beginner_forest", stop_button="guild_stop_forest", forest_button="shelter_raid",
+        objectives=(("hideout_clear",None,1),), rewards={}),
     "companions_apples": dict(title=_("Яблоко для дракона"), category="personal", source="story",
         hidden=True, story_turn_in=True, waypoint="dormitory_5_kitchen", location="academy_hall",
         description=_("Испеки яблоко с корицей для спектакля в приюте. Принеси его Аурелии в главный корпус."),

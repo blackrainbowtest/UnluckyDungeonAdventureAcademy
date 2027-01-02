@@ -172,6 +172,8 @@ screen academy_activity_buttons(guests):
                 hbox:
                     xalign .5
                     spacing 18
+                    if trail_available():
+                        use academy_interaction_tile("shelter_raid", _("Тайник бандитов") if trail_chests else _("Лагерь бандитов"), Jump("shelter_raid"), forest_size, guided=(suggested_action=="shelter_raid"), icon_id="guild_watchpost")
                     use academy_interaction_tile("web_nest", _("Логово пауков"), Jump("web_enter") if web_stage in ("hunt","done","loot") else None, forest_size, guided=(suggested_action=="web_nest"), show_lock=True)
                     use academy_interaction_tile("guild_forest_edge", _("Окраина леса · лёгкая"), Jump("beginner_forest_edge_visit") if guild_rank() in ("F","E") and beginner_forest_route_clear() else None, forest_size, show_lock=True)
             if activities:
